@@ -16,42 +16,6 @@ export type ResourceCategory = 'rawMaterial' | 'manufactured' | 'metaphysical';
 
 /** All resources the engine tracks. */
 export const RESOURCES = {
-  /** The basic building material, harvested by lumberjacks. */
-  wood: {
-    capped: true,
-    name: 'Wood',
-    description: 'The basic building material. Used for construction and upkeep.',
-    baseFactor: 0.5,
-    baseRarity: 1,
-    tradeable: true,
-    category: 'rawMaterial' as const,
-    production: 'lumberjack',
-    unlocksTech: null as TechnologyId | null,
-  },
-  /** Mined from quarries; the other basic building material. */
-  stone: {
-    capped: true,
-    name: 'Stone',
-    description: 'Mined for sturdy buildings and fortifications.',
-    baseFactor: 0.75,
-    baseRarity: 1,
-    tradeable: true,
-    category: 'rawMaterial' as const,
-    production: 'quarrier',
-    unlocksTech: null as TechnologyId | null,
-  },
-  /** Grown by farmers; consumed by every person. */
-  food: {
-    capped: true,
-    name: 'Food',
-    description: 'Keeps your population fed. A shortage stalls growth.',
-    baseFactor: 0.4,
-    baseRarity: 1,
-    tradeable: true,
-    category: 'rawMaterial' as const,
-    production: 'farmer',
-    unlocksTech: null as TechnologyId | null,
-  },
   /** The medium of exchange; never traded on the market. */
   gold: {
     capped: false,
@@ -76,17 +40,41 @@ export const RESOURCES = {
     production: null,
     unlocksTech: null as TechnologyId | null,
   },
-  /** Shaped by ceramists from stone; used for pottery and other wares. */
-  clay: {
+  /** Grown by farmers; consumed by every person. */
+  food: {
     capped: true,
-    name: 'Clay',
-    description: 'Shaped into pottery and other useful wares.',
-    baseFactor: 1.5,
-    baseRarity: 2,
+    name: 'Food',
+    description: 'Keeps your population fed. A shortage stalls growth.',
+    baseFactor: 0.4,
+    baseRarity: 1,
     tradeable: true,
-    category: 'manufactured' as const,
-    production: 'ceramist',
-    unlocksTech: 'clay_making' as TechnologyId,
+    category: 'rawMaterial' as const,
+    production: 'farmer',
+    unlocksTech: null as TechnologyId | null,
+  },
+  /** The basic building material, harvested by lumberjacks. */
+  wood: {
+    capped: true,
+    name: 'Wood',
+    description: 'The basic building material. Used for construction and upkeep.',
+    baseFactor: 0.5,
+    baseRarity: 1,
+    tradeable: true,
+    category: 'rawMaterial' as const,
+    production: 'lumberjack',
+    unlocksTech: null as TechnologyId | null,
+  },
+  /** Mined from quarries; the other basic building material. */
+  stone: {
+    capped: true,
+    name: 'Stone',
+    description: 'Mined for sturdy buildings and fortifications.',
+    baseFactor: 0.75,
+    baseRarity: 1,
+    tradeable: true,
+    category: 'rawMaterial' as const,
+    production: 'quarrier',
+    unlocksTech: null as TechnologyId | null,
   },
   /** Mined by copper miners; a raw material for bronze. */
   copper: {
@@ -112,17 +100,17 @@ export const RESOURCES = {
     production: 'tin_miner',
     unlocksTech: 'mining' as TechnologyId,
   },
-  /** Cast from copper and tin; a strong alloy for tools and weapons. */
-  bronze: {
+  /** Shaped by ceramists from stone; used for pottery and other wares. */
+  clay: {
     capped: true,
-    name: 'Bronze',
-    description: 'A strong alloy of copper and tin. Superior to either metal alone.',
-    baseFactor: 8.25,
-    baseRarity: 5,
+    name: 'Clay',
+    description: 'Shaped into pottery and other useful wares.',
+    baseFactor: 1.5,
+    baseRarity: 2,
     tradeable: true,
     category: 'manufactured' as const,
-    production: 'bronze_caster',
-    unlocksTech: 'bronze_alloy' as TechnologyId,
+    production: 'ceramist',
+    unlocksTech: 'clay_making' as TechnologyId,
   },
   /** Pressed from wood pulp; used for writing and record-keeping. */
   paper: {
@@ -136,10 +124,24 @@ export const RESOURCES = {
     production: 'paper_maker',
     unlocksTech: 'paper_making' as TechnologyId,
   },
+  /** Cast from copper and tin; a strong alloy for tools and weapons. */
+  bronze: {
+    capped: true,
+    name: 'Bronze',
+    description: 'A strong alloy of copper and tin. Superior to either metal alone.',
+    baseFactor: 8.25,
+    baseRarity: 5,
+    tradeable: true,
+    category: 'manufactured' as const,
+    production: 'bronze_caster',
+    unlocksTech: 'bronze_alloy' as TechnologyId,
+  },
 } as const;
 
 export type ResourceEnum = keyof typeof RESOURCES;
 export type ResourceEntry = (typeof RESOURCES)[ResourceEnum];
+
+export const RESOURCE_DISPLAY_ORDER: ResourceEnum[] = Object.keys(RESOURCES);
 
 /**
  * The resource shape used by the engine.

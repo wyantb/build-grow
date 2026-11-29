@@ -9,15 +9,7 @@ import {
 import type { BuildingType, BuildingCategory } from '../../data/buildings.js';
 import type { Resource } from '../../types/worldState.js';
 import { timeToIncome, timeToAvailable, formatTime } from '../../utils/formatTimeToAfford.js';
-import type { ResourceEnum } from '../../data/resources.js';
-import { RESOURCES } from '../../data/resources.js';
-
-/** The resource keys that a building can cost, in tooltip display order. */
-const COST_RESOURCE_ORDER: ResourceEnum[] = [
-  'wood', 'stone', 'food',
-  'clay', 'copper', 'tin', 'bronze',
-  'paper', 'gold',
-];
+import { RESOURCE_DISPLAY_ORDER, RESOURCES } from '../../data/resources.js';
 
 const BuildingGrid: Component = () => {
   const gameState = getGameState();
@@ -73,13 +65,13 @@ const BuildingGrid: Component = () => {
                               <div class="tooltip-description">{type().description}</div>
                               <div class="tooltip-divider" />
                               <div class="tooltip-costs">
-                                <For each={COST_RESOURCE_ORDER.filter((key) => (scaledCost()[key] ?? 0) > 0)}>
+                                <For each={RESOURCE_DISPLAY_ORDER.filter((key) => (scaledCost()[key] ?? 0) > 0)}>
                                   {(key) => {
                                     const value = scaledCost()[key] ?? 0;
                                     const resource = gameState.getResources();
                                     const affordableKey = resource[key] !== undefined ? (resource[key as keyof Resource] as number) >= value : true;
                                     const unaffordable = !affordable() && !affordableKey;
-                                    const label = key === 'gold' ? 'g' : key;
+                                    const label = RESOURCES[key].name;
 
                                     return (
                                       <span class={`cost ${unaffordable ? 'cost-unaffordable' : ''}`}>

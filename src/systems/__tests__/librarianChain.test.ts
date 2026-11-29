@@ -20,6 +20,7 @@ describe('the librarian research chain', () => {
   });
 
   it('a librarian consumes paper but does not produce research directly', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['library'],
       unlockedBuildings: ['library'],

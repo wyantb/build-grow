@@ -173,9 +173,8 @@ describe('Market allocation', () => {
 
     engine.assignWorkers('merchant', -1);
 
-    // Food is the bottom-most resource, so it loses its sale first.
-    expect(engine.getMarketOrders().sells['food']).toBeUndefined();
-    expect(engine.getMarketOrders().sells['wood']).toBe(1);
+    expect(engine.getMarketOrders().sells['wood']).toBeUndefined();
+    expect(engine.getMarketOrders().sells['food']).toBe(1);
   });
 
   it('takes one trade off a sale when a merchant is removed', () => {
