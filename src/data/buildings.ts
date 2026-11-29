@@ -86,7 +86,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'Provides work for a farmer; increasing food production.',
     cost: { wood: 35 },
     category: 'Rural District',
-    housingBonus: 5,
+    housingBonus: 2,
     housingRequiresTech: 'farm_houses',
   },
   {

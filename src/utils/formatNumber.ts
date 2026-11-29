@@ -15,6 +15,10 @@ export const formatNumber = (num: number): string => {
   }
 
   // For very large numbers, use scientific notation
+  if (absNum >= 1000000000) {
+    return (isNegative ? '-' : '') + absNum.toExponential(2);
+  }
+
   if (absNum >= 1000000) {
     const millions = (absNum / 1000000).toFixed(2);
 
