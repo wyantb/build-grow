@@ -53,8 +53,8 @@ describe('the bronze production chain', () => {
     const after = engine.getState().resources.copper;
 
     // Strength 130 gives +30% rate vs neutral stats (strength 100).
-    // Base copper_miner rate is 0.3/tick, 10 ticks, 1 worker => 3.0 * 1.3 = 3.9
-    expect(after - before).toBeCloseTo(3.9, 5);
+    // Base copper_miner rate is 0.25/tick, 10 ticks, 1 worker => 2.5 * 1.3 = 3.25
+    expect(after - before).toBeCloseTo(3.25, 5);
   });
 
   it('tin_miner benefits from dexterity stat', () => {

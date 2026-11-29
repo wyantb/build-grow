@@ -13,8 +13,8 @@ describe('the brazier productivity chain', () => {
     }));
 
     const rates = engine.getTickRates();
-    // Without a tender: 0.3 copper/tick. With 1 active tender: 10% boost → 0.3 * 1.10 = 0.33
-    expect(rates.copper).toBeCloseTo(0.33, 5);
+    // Without a tender: 0.25 copper/tick. With 1 active tender: 10% boost → 0.25 * 1.10 = 0.275
+    expect(rates.copper).toBeCloseTo(0.275, 5);
   });
 
   it('two active tenders give a larger boost', () => {
@@ -27,8 +27,8 @@ describe('the brazier productivity chain', () => {
     }));
 
     const rates = engine.getTickRates();
-    // With 2 active tenders: 20% boost → 0.3 * 1.20 = 0.36
-    expect(rates.copper).toBeCloseTo(0.36, 5);
+    // With 2 active tenders: 20% boost → 0.25 * 1.20 = 0.3
+    expect(rates.copper).toBeCloseTo(0.3, 5);
   });
 
   it('a brazier with no tender grants no boost', () => {
@@ -42,7 +42,7 @@ describe('the brazier productivity chain', () => {
 
     const rates = engine.getTickRates();
     // The brazier stands idle: no tender, no boost.
-    expect(rates.copper).toBeCloseTo(0.3, 5);
+    expect(rates.copper).toBeCloseTo(0.25, 5);
   });
 
   it('a tender grants no boost without the matching bronze tool tech', () => {
@@ -56,7 +56,7 @@ describe('the brazier productivity chain', () => {
 
     const rates = engine.getTickRates();
     // bronze_pick is not researched, so the tender burns bronze for nothing.
-    expect(rates.copper).toBeCloseTo(0.3, 5);
+    expect(rates.copper).toBeCloseTo(0.25, 5);
   });
 
   it('a tender that cannot afford bronze grants no boost and burns nothing', () => {
@@ -65,13 +65,13 @@ describe('the brazier productivity chain', () => {
       unlockedBuildings: ['brazier', 'copper_mine'],
       researchedTechs: ['bronze_pick', 'mining'],
       workers: { copper_miner: 1, brazier_tender: 1 },
-      // Not enough bronze for even one tick (needs 0.5/tick).
+      // Not enough bronze for even one tick (needs 0.4/tick).
       resources: { bronze: 0.1 },
     }));
 
     const rates = engine.getTickRates();
     // The tender is cold: no boost, and no bronze consumed this tick.
-    expect(rates.copper).toBeCloseTo(0.3, 5);
+    expect(rates.copper).toBeCloseTo(0.25, 5);
     expect(rates.bronze).toBeCloseTo(0, 5);
   });
 
@@ -103,8 +103,8 @@ describe('the brazier productivity chain', () => {
     }));
 
     const rates = engine.getTickRates();
-    // 0.3 base * 1.3 strength * 1.1 tender boost = 0.429
-    expect(rates.copper).toBeCloseTo(0.429, 5);
+    // 0.25 base * 1.3 strength * 1.1 tender boost = 0.3575
+    expect(rates.copper).toBeCloseTo(0.3575, 5);
   });
 
   it('the boost holds across a batch of ticks while bronze lasts', () => {
@@ -116,17 +116,17 @@ describe('the brazier productivity chain', () => {
       researchedTechs: ['bronze_pick', 'mining', 'bronze_alloy'],
       workers: { copper_miner: 1, brazier_tender: 1 },
       // 40 bronze: enough for 40 / 0.4 = 100 ticks of burning.
-      resources: { bronze: 40, stone: 1000 },
+      resources: { bronze: 40 },
     }));
 
     const before = engine.getState().resources.copper;
     engine.runTicks(100);
     const after = engine.getState().resources.copper;
 
-    // Over 100 ticks: 0.3 base * 1.10 boost * 100 = 33 copper produced.
-    // (copper_miner consumes stone, not bronze, so the boost stays on for
-    // the full batch as long as the tender's bronze holds.)
-    expect(after - before).toBeCloseTo(33, 5);
+    // Over 100 ticks: 0.25 base * 1.10 boost * 100 = 27.5 copper produced.
+    // (copper_miner consumes nothing, so the boost stays on for the full
+    // batch as long as the tender's bronze holds.)
+    expect(after - before).toBeCloseTo(27.5, 5);
     // Bronze was burned down to near zero over the batch.
     expect(engine.getState().resources.bronze).toBeCloseTo(0, 5);
   });
@@ -138,16 +138,16 @@ describe('the brazier productivity chain', () => {
       researchedTechs: ['bronze_pick', 'mining', 'bronze_alloy'],
       workers: { copper_miner: 1, brazier_tender: 1 },
       // 4 bronze: enough for 4 / 0.4 = 10 ticks of burning.
-      resources: { bronze: 4, stone: 1000 },
+      resources: { bronze: 4 },
     }));
 
     const copperBefore = engine.getState().resources.copper;
     engine.runTicks(20);
     const copperAfter = engine.getState().resources.copper;
 
-    // First 10 ticks at boosted rate (0.3 * 1.10 = 0.33/tick → 3.3),
-    // last 10 ticks at base rate (0.3/tick → 3.0). Total 6.3.
-    expect(copperAfter - copperBefore).toBeCloseTo(6.3, 5);
+    // First 10 ticks at boosted rate (0.25 * 1.10 = 0.275/tick → 2.75),
+    // last 10 ticks at base rate (0.25/tick → 2.5). Total 5.25.
+    expect(copperAfter - copperBefore).toBeCloseTo(5.25, 5);
     // Bronze is exhausted.
     expect(engine.getState().resources.bronze).toBeCloseTo(0, 5);
   });
