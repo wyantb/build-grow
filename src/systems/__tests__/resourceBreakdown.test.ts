@@ -29,22 +29,22 @@ describe('getResourceBreakdown', () => {
     expect(breakdown.multipliers).toHaveLength(0);
   });
 
-  it('breaks down bronze into caster production and brazier consumption', () => {
+  it('breaks down bronze into caster production and tender consumption', () => {
     const engine = new GameEngine(createTestWorld({
       buildings: ['copper_mine', 'tin_mine', 'copper_kiln', 'brazier'],
       unlockedBuildings: ['copper_mine', 'tin_mine', 'copper_kiln', 'brazier'],
       researchedTechs: ['mining', 'bronze_alloy', 'bronze_axe'],
-      workers: { copper_miner: 1, tin_miner: 1, bronze_caster: 1 },
+      workers: { copper_miner: 1, tin_miner: 1, bronze_caster: 1, brazier_tender: 1 },
       resources: { copper: 50, tin: 50, bronze: 50 },
     }));
 
     const breakdown = engine.getResourceBreakdown('bronze');
 
-    // Caster produces bronze; braziers consume it.
+    // Caster produces bronze; the tender burns it.
     expect(breakdown.producers.some((e) => e.label === JOBS['bronze_caster']!.name)).toBe(true);
-    const brazier = breakdown.consumers.find((e) => e.label.startsWith('Braziers'));
-    expect(brazier).toBeDefined();
-    expect(brazier!.value).toBeCloseTo(BRAZIER_BRONZE_PER_SECOND, 5);
+    const tender = breakdown.consumers.find((e) => e.label === JOBS['brazier_tender']!.name);
+    expect(tender).toBeDefined();
+    expect(tender!.value).toBeCloseTo(BRAZIER_BRONZE_PER_SECOND, 5);
   });
 
   it('lists each species as a food consumer', () => {

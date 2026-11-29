@@ -164,7 +164,7 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'brazier',
     name: 'Brazier',
-    description: 'A communal forge that consumes bronze to empower workers with bronze tools.',
+    description: 'A communal forge tended by a Brazier Tender, who burns bronze to empower workers with bronze tools. Each active tender boosts matching tool-tech jobs.',
     cost: { wood: 50, stone: 80 },
     requiresTechs: ['bronze_hoe'],
     category: 'Factory District',

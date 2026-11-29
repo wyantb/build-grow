@@ -40,13 +40,13 @@ export { _REBIRTH_GOLD_COST as REBIRTH_GOLD_COST };
 
 export { TICKS_PER_SECOND };
 
-/** Bronze consumed per brazier per tick (2x bronze_caster raw rate). */
+/** Bronze consumed per brazier tender per tick (2x bronze_caster raw rate). */
 const BRAZIER_BRONZE_PER_TICK = 0.5;
 
 /** Research multiplier per librarian. */
 const LIBRARIAN_RESEARCH_MULTIPLIER = 0.05;
 
-/** Productivity boost per brazier for matching tool tech (10%). */
+/** Productivity boost per active brazier tender for matching tool tech (10%). */
 const BRAZIER_PRODUCTIVITY_BOOST = 0.10;
 
 /** Which bronze tool tech boosts which job. */
@@ -285,8 +285,9 @@ class GameEngine {
 
   // Process resource generation from jobs
   private processResourceGeneration(): void {
-    // Compute how many braziers the player has and which tool techs are unlocked.
-    const brazierCount = this.state.buildingCounts['brazier'] ?? 0;
+    // Active brazier tenders drive the bronze-tool boost; a tender that
+    // cannot afford its bronze is cold and grants nothing.
+    const activeTenders = this.getActiveBrazierTenders();
     const unlockedTechs = new Set(this.state.researchedTechnologies);
 
     // Production and consumption from each job
@@ -296,7 +297,7 @@ class GameEngine {
       // Check if the job can afford its consumption for all workers.
       // If any consumed resource is insufficient, skip the entire job.
       const factor = this.getJobFactor(job);
-      const toolBoost = this.getJobToolBoost(job.id, brazierCount, unlockedTechs);
+      const toolBoost = this.getJobToolBoost(job.id, activeTenders, unlockedTechs);
 
       let canAfford = true;
       for (const key of RESOURCE_DISPLAY_ORDER) {
@@ -345,10 +346,8 @@ class GameEngine {
       this.state.resources.research += librarianBoost;
     }
 
-    // Braziers consume bronze: each brazier burns BRAZIER_BRONZE_PER_TICK.
-    if (brazierCount > 0) {
-      this.state.resources.bronze -= BRAZIER_BRONZE_PER_TICK * brazierCount;
-    }
+    // Braziers consume bronze via the brazier_tender job in the loop above,
+    // gated on canAfford — no separate deduction here.
 
     // Clamp resources to their storage caps.
     this.clampResources();
@@ -383,21 +382,42 @@ class GameEngine {
   /**
    * The bronze tool productivity boost for a job.
    *
-   * Each brazier gives a BRAZIER_PRODUCTIVITY_BOOST to jobs matching an
-   * unlocked bronze tool tech. Multiple braziers stack linearly, multiple
-   * tool techs affecting the same job stack linearly.
+   * Each active brazier tender gives a BRAZIER_PRODUCTIVITY_BOOST to jobs
+   * matching an unlocked bronze tool tech. Multiple tenders stack linearly,
+   * multiple tool techs affecting the same job stack linearly. A tender
+   * that cannot pay for its bronze consumption this tick is not counted:
+   * the brazier is cold, so it grants no boost (and, via the normal job
+   * loop, consumes no bronze).
    */
   private getJobToolBoost(
     jobId: string,
-    brazierCount: number,
+    activeTenders: number,
     unlockedTechs: ReadonlySet<string>,
   ): number {
-    if (brazierCount <= 0) {return 1;}
+    if (activeTenders <= 0) {return 1;}
 
     const matchingTechs = JOB_TOOL_TECH_MAP[jobId]?.filter((tech) => unlockedTechs.has(tech));
     if (!matchingTechs || matchingTechs.length === 0) {return 1;}
 
-    return 1 + brazierCount * matchingTechs.length * BRAZIER_PRODUCTIVITY_BOOST;
+    return 1 + activeTenders * matchingTechs.length * BRAZIER_PRODUCTIVITY_BOOST;
+  }
+
+  /**
+   * How many brazier tenders are actually working this tick.
+   *
+   * A tender needs enough bronze to burn for all of its workers. If the
+   * stock is short, none of the tenders fire: the boost they would grant
+   * drops to zero and, via the normal job loop, no bronze is consumed.
+   * This mirrors the canAfford rule every other consuming job follows.
+   */
+  private getActiveBrazierTenders(): number {
+    const tenderJob = this.state.jobs['brazier_tender'];
+    if (!tenderJob || tenderJob.workers <= 0) {return 0;}
+
+    const need = BRAZIER_BRONZE_PER_TICK * tenderJob.workers;
+    if (this.state.resources.bronze < need) {return 0;}
+
+    return tenderJob.workers;
   }
 
   // Apply the effects of a building that has just been paid for
@@ -1448,17 +1468,19 @@ class GameEngine {
   getTickRates(): Resource {
     const rates: Resource = { ...EMPTY_RESOURCE_BASE };
 
-    // Compute how many braziers the player has and which tool techs are unlocked.
-    const brazierCount = this.state.buildingCounts['brazier'] ?? 0;
+    // Active brazier tenders drive the bronze-tool boost; a tender that
+    // cannot afford its bronze is cold and grants nothing. Its bronze
+    // consumption is handled by the job loop below, gated on canAfford.
+    const activeTenders = this.getActiveBrazierTenders();
     const unlockedTechs = new Set(this.state.researchedTechnologies);
 
     for (const job of Object.values(this.state.jobs)) {
       if (job.workers <= 0) {continue;}
 
       // Production is scaled by the stats of the people working the job
-      // and by any bronze tool boosts from braziers.
+      // and by any bronze tool boosts from active brazier tenders.
       const factor = this.getJobFactor(job);
-      const toolBoost = this.getJobToolBoost(job.id, brazierCount, unlockedTechs);
+      const toolBoost = this.getJobToolBoost(job.id, activeTenders, unlockedTechs);
 
       let canAfford = true;
       for (const key of RESOURCE_DISPLAY_ORDER) {
@@ -1472,11 +1494,6 @@ class GameEngine {
       for (const key of RESOURCE_DISPLAY_ORDER) {
         rates[key] += (job.production[key] * factor * toolBoost - job.consumption[key]) * job.workers;
       }
-    }
-
-    // Braziers consume bronze: each brazier burns BRAZIER_BRONZE_PER_TICK.
-    if (brazierCount > 0) {
-      rates.bronze -= BRAZIER_BRONZE_PER_TICK * brazierCount;
     }
 
     const marketRates = this.marketSystem.getTickRates();
@@ -1560,8 +1577,9 @@ class GameEngine {
    *   research and the chief bonus). Each entry is one job or one named
    *   source that adds to the resource.
    * - `consumers`: job consumption (and, for food, the per-species
-   *   population consumption; for bronze, the braziers). Each entry is one
-   *   job or one named source that removes from the resource.
+   *   population consumption). Each entry is one job or one named source
+   *   that removes from the resource. The brazier tender's bronze burn is a
+   *   normal job-consumption entry here.
    * - `multipliers`: multiplicative boosts applied after the producers and
    *   consumers are summed. Research is the only resource with these today
    *   (the librarian bonus); the list is generic so more can be added.
@@ -1575,7 +1593,7 @@ class GameEngine {
     }
 
     const tps = this.ticksPerSecond();
-    const brazierCount = this.state.buildingCounts['brazier'] ?? 0;
+    const activeTenders = this.getActiveBrazierTenders();
     const unlockedTechs = new Set(this.state.researchedTechnologies);
 
     const producers: BreakdownEntry[] = [];
@@ -1585,7 +1603,7 @@ class GameEngine {
       if (job.workers <= 0) {continue;}
 
       const factor = this.getJobFactor(job);
-      const toolBoost = this.getJobToolBoost(job.id, brazierCount, unlockedTechs);
+      const toolBoost = this.getJobToolBoost(job.id, activeTenders, unlockedTechs);
 
       // A job that cannot pay for its consumption is skipped entirely, so
       // it contributes neither production nor consumption this tick.
@@ -1613,14 +1631,6 @@ class GameEngine {
           consumers.push({ label: JOBS[job.id]?.name ?? job.id, value: perTick * tps });
         }
       }
-    }
-
-    // Braziers burn bronze.
-    if (resource === 'bronze' && brazierCount > 0) {
-      consumers.push({
-        label: `Braziers (${brazierCount})`,
-        value: BRAZIER_BRONZE_PER_TICK * brazierCount * tps,
-      });
     }
 
     // Food: every person of every species eats, employed or not.
