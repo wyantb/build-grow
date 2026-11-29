@@ -4,9 +4,10 @@ import { createTestWorld } from './testWorld.js';
 import { JOBS } from '../../data/jobs.js';
 import { SPECIES } from '../../data/species.js';
 
-// Braziers burn 0.5 bronze per tick (2× the bronze_caster raw rate); the
-// engine rate is that × 5 ticks/sec per brazier.
-const BRAZIER_BRONZE_PER_SECOND = 0.5 * 5;
+// The bronzesmith burns bronze per its catalog consumption (0.5/tick); the
+// engine rate is that × 5 ticks/sec.
+const TENDER_CONSUMPTION = JOBS['brazier_tender']?.consumption.bronze ?? 0;
+const BRAZIER_BRONZE_PER_SECOND = TENDER_CONSUMPTION * 5;
 
 const sum = (entries: Array<{ value: number }>): number =>
   entries.reduce((acc, e) => acc + e.value, 0);

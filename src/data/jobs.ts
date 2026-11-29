@@ -14,6 +14,21 @@ type JobCatalogEntry = Omit<Job, 'workers' | 'species' | 'production' | 'consump
   buildingId: BuildingId | null;
   production: ResourceOptional;
   consumption: ResourceOptional;
+  /**
+   * A productivity multiplier this job grants to other jobs while it has
+   * active workers (workers that can afford their consumption).
+   *
+   * Omitted when the job grants no boost. The engine reads this dynamically,
+   * so a new granting job is just another catalog entry — no engine edits
+   * needed. The catalog base lives here; a player-earned rebirth bonus is
+   * held separately so catalog balance changes still apply to old saves.
+   */
+  boosts?: {
+    /** Additive per-worker multiplier granted for each matching researched tech. */
+    perWorker: number;
+    /** Tech id → the job ids that tech's boost applies to. */
+    byTech: Record<string, string[]>;
+  };
 };
 
 export const JOBS: Record<string, JobCatalogEntry> = {
@@ -164,6 +179,15 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     buildingId: 'brazier',
     production: {},
     consumption: { bronze: 0.5 },
+    boosts: {
+      perWorker: 0.10,
+      byTech: {
+        bronze_hoe: ['farmer'],
+        bronze_axe: ['lumberjack'],
+        bronze_chisel: ['quarrier'],
+        bronze_pick: ['copper_miner', 'tin_miner'],
+      },
+    },
   },
 };
 
