@@ -141,7 +141,7 @@ export const RESOURCES = {
 export type ResourceEnum = keyof typeof RESOURCES;
 export type ResourceEntry = (typeof RESOURCES)[ResourceEnum];
 
-export const RESOURCE_DISPLAY_ORDER: ResourceEnum[] = Object.keys(RESOURCES);
+export const RESOURCE_DISPLAY_ORDER: ResourceEnum[] = Object.keys(RESOURCES) as ResourceEnum[];
 
 /**
  * The resource shape used by the engine.
@@ -166,7 +166,7 @@ export type ResourceOptional = Partial<Record<ResourceEnum, number>>;
 /** Fill a partial resource object with 0 for every missing key. */
 export function fillResource(partial: ResourceOptional): Resource {
   const result = {} as Resource;
-  for (const key of Object.keys(RESOURCES) as ResourceEnum[]) {
+  for (const key of Object.keys(RESOURCES) as ResourceEnum[] as ResourceEnum[]) {
     result[key] = partial[key] ?? 0;
   }
 

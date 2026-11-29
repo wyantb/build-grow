@@ -517,7 +517,7 @@ class GameEngine {
         buildingBonus += count * b;
       }
 
-      if (type === 'shed') {
+      if (type.id === 'shed') {
         ceramistMultiplier = 1 + 0.05 * (this.state.jobs['ceramist']?.workers ?? 0);
       }
     }
@@ -539,6 +539,52 @@ class GameEngine {
       : 0;
 
     return (base + buildingBonus * ceramistMultiplier) + librarianBonus;
+  }
+
+  /**
+   * Break down storage capacity by source for a resource.
+   *
+   * Returns an array of `{ label, value }` pairs, one per source that
+   * contributes (city center always first, then each building with a
+   * non-zero count).
+   */
+  getStorageBreakdown(resource: CappedResource): Array<{ label: string; value: number }> {
+    // Tech gates for resources that must be unlocked.
+    const techGate: Partial<Record<CappedResource, string>> = {
+      clay: 'clay_making',
+      copper: 'mining',
+      tin: 'mining',
+      bronze: 'bronze_alloy',
+    };
+    if (techGate[resource] && !this.isTechnologyResearched(techGate[resource]!)) {
+      return [];
+    }
+
+    const shedsResources = new Set<CappedResource>(['wood', 'stone', 'clay']);
+    const ceramistMultiplier = shedsResources.has(resource)
+      ? 1 + 0.05 * (this.state.jobs['ceramist']?.workers ?? 0)
+      : 1;
+
+    const entries: Array<{ label: string; value: number }> = [];
+    entries.push({ label: 'City Center', value: this.state.cityCenter.storage[resource] });
+
+    for (const type of BUILDING_TYPES) {
+      const bonus = type.storageBonus?.[resource];
+      if (!bonus) {continue;}
+      const count = this.state.buildingCounts[type.id] ?? 0;
+      if (count === 0) {continue;}
+      entries.push({ label: type.name, value: count * bonus * ceramistMultiplier });
+    }
+
+    // Librarians add per-worker research storage.
+    if (resource === 'research') {
+      const librarianWorkers = this.state.jobs['librarian']?.workers ?? 0;
+      if (librarianWorkers > 0) {
+        entries.push({ label: 'Librarians', value: librarianWorkers * 100 });
+      }
+    }
+
+    return entries;
   }
 
   /**

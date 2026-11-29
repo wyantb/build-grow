@@ -9,7 +9,7 @@ import {
 import type { BuildingType, BuildingCategory } from '../../data/buildings.js';
 import type { Resource } from '../../types/worldState.js';
 import { timeToIncome, timeToAvailable, formatTime } from '../../utils/formatTimeToAfford.js';
-import { RESOURCE_DISPLAY_ORDER, RESOURCES } from '../../data/resources.js';
+import { RESOURCE_DISPLAY_ORDER, RESOURCES, type ResourceEnum } from '../../data/resources.js';
 
 const BuildingGrid: Component = () => {
   const gameState = getGameState();

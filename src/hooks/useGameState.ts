@@ -1,8 +1,9 @@
 import { createSignal, createMemo } from 'solid-js';
 import { createStore } from 'solid-js';
 import type { WorldState, Resource, Stats } from '../types/worldState.js';
-import type { CappedResource } from '../data/resources.js';
 import { createInitialState } from '../types/worldState.js';
+import type { CappedResource, ResourceEnum } from '../data/resources.js';
+import { RESOURCES } from '../data/resources.js';
 import { BUILDING_TYPES, getBuildingType } from '../data/buildings.js';
 import type { BuildingType } from '../data/buildings.js';
 import type { TechnologyEntry } from '../data/technologies.js';
@@ -159,12 +160,9 @@ export const useGameState = () => {
       state.defaultJob = engineState.defaultJob;
       syncArray(state.jobOrder, engineState.jobOrder);
 
-      state.resources.wood = engineState.resources.wood;
-      state.resources.stone = engineState.resources.stone;
-      state.resources.food = engineState.resources.food;
-      state.resources.gold = engineState.resources.gold;
-      state.resources.research = engineState.resources.research;
-      state.resources.clay = engineState.resources.clay;
+      for (const key of Object.keys(RESOURCES) as ResourceEnum[]) {
+        state.resources[key] = engineState.resources[key];
+      }
 
       for (const [jobId, job] of Object.entries(engineState.jobs)) {
         if (state.jobs[jobId]) {
@@ -246,12 +244,9 @@ export const useGameState = () => {
       state.population = gameEngine.getPopulation();
       state.defaultJob = engineState.defaultJob;
 
-      state.resources.wood = engineState.resources.wood;
-      state.resources.stone = engineState.resources.stone;
-      state.resources.food = engineState.resources.food;
-      state.resources.gold = engineState.resources.gold;
-      state.resources.research = engineState.resources.research;
-      state.resources.clay = engineState.resources.clay;
+      for (const key of Object.keys(RESOURCES) as ResourceEnum[]) {
+        state.resources[key] = engineState.resources[key];
+      }
 
       // The order is written onto the array the store already holds, so
       // only the places that really moved notify their readers.
@@ -649,108 +644,13 @@ export const useGameState = () => {
     return housing;
   };
 
-  /**
-   * The maximum amount of a resource the storage structures can hold.
-   *
-   * Gold is uncapped. Read from the mirrored building counts so the figure
-   * stays reactive. Each building that declares a storageBonus in the catalog
-   * adds its per-copy amount to the relevant cap.
-   * Clay storage is only revealed once clay making is researched.
-   * Each ceramist employed makes sheds 5% more spacious for wood, stone,
-   * and clay.
-   */
-  const getMaxStorage = (resource: CappedResource): number => {
-    const shedsResources = new Set<CappedResource>(['wood', 'stone', 'clay']);
+  const getMaxStorage = (resource: CappedResource): number =>
+    gameEngine.getMaxStorage(resource);
 
-    // Sum per-copy bonuses across all building types for the target resource.
-    let buildingBonus = 0;
-    for (const type of BUILDING_TYPES) {
-      const bonus = type.storageBonus;
-      if (!bonus) {continue;}
-      const count = state.buildingCounts[type.id] ?? 0;
-      if (count === 0) {continue;}
-      const b = bonus[resource];
-      if (b && b > 0) {
-        buildingBonus += count * b;
-      }
-    }
-
-    // Each ceramist makes sheds 5% more spacious for wood, stone, clay.
-    const ceramistMultiplier = shedsResources.has(resource)
-      ? 1 + 0.05 * (state.jobs['ceramist']?.workers ?? 0)
-      : 1;
-
-    // Tech gates for resources that must be unlocked.
-    const techGate: Partial<Record<CappedResource, string>> = {
-      clay: 'clay_making',
-      copper: 'mining',
-      tin: 'mining',
-      bronze: 'bronze_alloy',
-    };
-    if (techGate[resource] && !isTechnologyResearched(techGate[resource]!)) {
-      return 0;
-    }
-
-    const base = state.cityCenter.storage[resource];
-    const librarianBonus = resource === 'research'
-      ? (state.jobs['librarian']?.workers ?? 0) * 100
-      : 0;
-
-    return base + buildingBonus * ceramistMultiplier + librarianBonus;
-  };
-
-  /**
-   * Break down storage capacity by source for a resource.
-   *
-   * Returns an array of `{ label, value }` pairs, one per source that
-   * contributes (city center always first, then each building with a
-   * non-zero count).
-   */
   const getStorageBreakdown = (
     resource: CappedResource,
-  ): Array<{ label: string; value: number }> => {
-    const entries: Array<{ label: string; value: number }> = [];
-
-    // Tech gates for resources that must be unlocked.
-    const techGate: Partial<Record<CappedResource, string>> = {
-      clay: 'clay_making',
-      copper: 'mining',
-      tin: 'mining',
-      bronze: 'bronze_alloy',
-    };
-    if (techGate[resource] && !isTechnologyResearched(techGate[resource]!)) {
-      return [];
-    }
-
-    const shedsResources = new Set<CappedResource>(['wood', 'stone', 'clay']);
-
-    // Wood and stone share city-center storage, so read whichever slot.
-    const centerKey = resource === 'stone' ? 'wood' : resource;
-    entries.push({ label: 'City Center', value: state.cityCenter.storage[centerKey] });
-
-    // Sum per-copy bonuses for this resource.
-    const ceramistMultiplier = shedsResources.has(resource)
-      ? 1 + 0.05 * (state.jobs['ceramist']?.workers ?? 0)
-      : 1;
-
-    for (const type of BUILDING_TYPES) {
-      const bonus = type.storageBonus?.[resource];
-      if (!bonus) {continue;}
-      const count = state.buildingCounts[type.id] ?? 0;
-      if (count === 0) {continue;}
-      entries.push({ label: type.name, value: count * bonus * ceramistMultiplier });
-    }
-
-    // Librarians add per-worker research storage.
-    if (resource === 'research') {
-      const librarianWorkers = state.jobs['librarian']?.workers ?? 0;
-      if (librarianWorkers > 0) {
-        entries.push({ label: 'Librarians', value: librarianWorkers * 100 });
-      }
-    }
-
-    return entries;
-  };
+  ): Array<{ label: string; value: number }> =>
+    gameEngine.getStorageBreakdown(resource);
 
   const getJobs = () => state.jobs;
   const getBuildings = () => state.buildings;
