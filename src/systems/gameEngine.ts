@@ -133,7 +133,16 @@ class GameEngine {
     for (const [buildingTypeId, count] of Object.entries(this.state.buildingCounts)) {
       const jobId = BUILDING_JOB_MAP[buildingTypeId];
       if (jobId && this.state.jobs[jobId]) {
-        this.state.jobs[jobId].capacity = count;
+        const type = getBuildingType(buildingTypeId);
+        // Each building grants +1 to its mapped job, plus a tech-gated
+        // jobBonus (e.g. a farm supports a second farmer once bronze_hoe
+        // is researched).
+        const bonus = type && type.jobBonus
+          && (!type.jobBonusRequiresTech
+              || isTechnologyResearchedFn(this.state, type.jobBonusRequiresTech))
+          ? type.jobBonus
+          : 0;
+        this.state.jobs[jobId].capacity = count * (1 + bonus);
       }
     }
 
@@ -663,10 +672,17 @@ class GameEngine {
   private applyBuildingEffects(buildingId: string): void {
     console.info(`Building ${buildingId} built!`);
 
-    // Each building adds +1 capacity to its associated job
+    // Each building adds its job capacity (1 plus any tech-gated jobBonus)
+    // to its associated job.
     const jobId = BUILDING_JOB_MAP[buildingId];
     if (jobId && this.state.jobs[jobId]) {
-      this.state.jobs[jobId].capacity += 1;
+      const type = getBuildingType(buildingId);
+      const bonus = type && type.jobBonus
+        && (!type.jobBonusRequiresTech
+            || isTechnologyResearchedFn(this.state, type.jobBonusRequiresTech))
+        ? type.jobBonus
+        : 0;
+      this.state.jobs[jobId].capacity += 1 + bonus;
       this.balanceWorkers();
     }
   }
@@ -2037,6 +2053,10 @@ class GameEngine {
         this.state.unlockedBuildings.push(building.id);
       }
     }
+
+    // A tech may unlock a building's jobBonus (e.g. bronze_hoe gives each
+    // farm a second farmer), so capacities are recomputed from scratch.
+    this.recalculateJobCapacities();
 
     this.notify();
 

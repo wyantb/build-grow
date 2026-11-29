@@ -46,6 +46,21 @@ export interface BuildingType {
    * takes effect. Absent means the housing is active from the start.
    */
   housingRequiresTech?: TechnologyId;
+  /**
+   * Extra job capacity each copy of this building grants on top of the +1
+   * it already provides its mapped job, once `jobBonusRequiresTech` is
+   * researched (or when absent).
+   *
+   * Mirrors `housingBonus`/`housingRequiresTech`: the engine sums these
+   * across every copy at runtime, and researching the tech recalcuates
+   * capacities immediately.
+   */
+  jobBonus?: number;
+  /**
+   * Technology that must be researched before this building's jobBonus
+   * takes effect. Absent means the bonus is active from the start.
+   */
+  jobBonusRequiresTech?: TechnologyId;
 }
 
 export const BUILDING_TYPES: BuildingType[] = [
@@ -94,6 +109,9 @@ export const BUILDING_TYPES: BuildingType[] = [
     category: 'Rural District',
     housingBonus: 2,
     housingRequiresTech: 'farm_houses',
+    // Bronze hoes let a farm support a second farmer.
+    jobBonus: 1,
+    jobBonusRequiresTech: 'bronze_hoe',
   },
   {
     id: 'shed',
