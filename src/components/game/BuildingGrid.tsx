@@ -10,6 +10,7 @@ import type { BuildingType, BuildingCategory } from '../../data/buildings.js';
 import type { Resource } from '../../types/worldState.js';
 import { timeToIncome, timeToAvailable, formatTime } from '../../utils/formatTimeToAfford.js';
 import type { ResourceEnum } from '../../data/resources.js';
+import { RESOURCES } from '../../data/resources.js';
 
 /** The resource keys that a building can cost, in tooltip display order. */
 const COST_RESOURCE_ORDER: ResourceEnum[] = [
@@ -90,24 +91,20 @@ const BuildingGrid: Component = () => {
                               </div>
                               <Show when={type().storageBonus}>
                                 {(bonus) => {
-                                  const parts: string[] = [];
-                                  if (bonus().woodStone) {
-                                    parts.push(`${bonus().woodStone} wood/stone`);
-                                  }
-                                  if (bonus().food) {
-                                    parts.push(`${bonus().food} food`);
-                                  }
-                                  if (bonus().clay) {
-                                    parts.push(`${bonus().clay} clay`);
-                                  }
-                                  if (parts.length === 0) {
+                                  const entries = Object.entries(bonus())
+                                    .filter(([, v]) => v && (v as number) > 0) as [ResourceEnum, number][];
+                                  if (entries.length === 0) {
                                     return null;
                                   }
 
                                   return (
                                     <>
                                       <div class="tooltip-divider" />
-                                      <div class="tooltip-storage">+{parts.join(', ')} per building</div>
+                                      <For each={entries}>
+                                        {([key, amount]) => (
+                                          <div class="tooltip-storage">+{amount} {RESOURCES[key].name} per building</div>
+                                        )}
+                                      </For>
                                     </>
                                   );
                                 }}

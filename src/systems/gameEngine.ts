@@ -500,75 +500,47 @@ class GameEngine {
    * Each building that declares a storageBonus in the catalog adds its
    * per-copy amount to the relevant cap.
    * Clay storage is only revealed once clay making is researched.
-   * Each ceramist employed makes sheds 5% more spacious.
+   * Each ceramist employed makes sheds 5% more spacious for wood, stone,
+   * and clay.
    */
   getMaxStorage(resource: CappedResource): number {
-    let woodStoneBonus = 0;
-    let foodBonus = 0;
-    let clayBonus = 0;
-    let researchBonus = 0;
+    const shedsResources = new Set<CappedResource>(['wood', 'stone', 'clay']);
 
+    // Sum per-copy bonuses across all building types for the target resource.
+    let buildingBonus = 0;
     for (const type of BUILDING_TYPES) {
       const bonus = type.storageBonus;
       if (!bonus) {continue;}
       const count = this.state.buildingCounts[type.id] ?? 0;
       if (count === 0) {continue;}
-      if (bonus.woodStone) {
-        woodStoneBonus += count * bonus.woodStone;
-      }
-      if (bonus.food) {
-        foodBonus += count * bonus.food;
-      }
-      if (bonus.clay) {
-        clayBonus += count * bonus.clay;
-      }
-      if (bonus.research) {
-        researchBonus += count * bonus.research;
+      const b = bonus[resource];
+      if (b && b > 0) {
+        buildingBonus += count * b;
       }
     }
 
-    // Each ceramist makes sheds 5% more spacious.
-    const ceramistWorkers = this.state.jobs['ceramist']?.workers ?? 0;
-    const ceramistShedMultiplier = 1 + 0.05 * ceramistWorkers;
+    // Each ceramist makes sheds 5% more spacious for wood, stone, clay.
+    const ceramistMultiplier = shedsResources.has(resource)
+      ? 1 + 0.05 * (this.state.jobs['ceramist']?.workers ?? 0)
+      : 1;
 
-    switch (resource) {
-      case 'wood':
-      case 'stone':
-        return this.state.cityCenter.storage[resource] + woodStoneBonus * ceramistShedMultiplier;
-      case 'food':
-        return this.state.cityCenter.storage.food + foodBonus;
-      case 'research': {
-        const librarianWorkers = this.state.jobs['librarian']?.workers ?? 0;
-
-        return this.state.cityCenter.storage.research + researchBonus + librarianWorkers * 100;
-      }
-      case 'clay':
-        if (!this.isTechnologyResearched('clay_making')) {
-          return 0;
-        }
-
-        return this.state.cityCenter.storage.clay + clayBonus * ceramistShedMultiplier;
-      case 'copper':
-        if (!this.isTechnologyResearched('mining')) {
-          return 0;
-        }
-
-        return this.state.cityCenter.storage.copper;
-      case 'tin':
-        if (!this.isTechnologyResearched('mining')) {
-          return 0;
-        }
-
-        return this.state.cityCenter.storage.tin;
-      case 'bronze':
-        if (!this.isTechnologyResearched('bronze_alloy')) {
-          return 0;
-        }
-
-        return this.state.cityCenter.storage.bronze;
-      case 'paper':
-        return this.state.cityCenter.storage.paper;
+    // Tech gates for resources that must be unlocked.
+    const techGate: Partial<Record<CappedResource, string>> = {
+      clay: 'clay_making',
+      copper: 'mining',
+      tin: 'mining',
+      bronze: 'bronze_alloy',
+    };
+    if (techGate[resource] && !this.isTechnologyResearched(techGate[resource]!)) {
+      return 0;
     }
+
+    const base = this.state.cityCenter.storage[resource];
+    const librarianBonus = resource === 'research'
+      ? (this.state.jobs['librarian']?.workers ?? 0) * 100
+      : 0;
+
+    return base + buildingBonus * ceramistMultiplier + librarianBonus;
   }
 
   /**

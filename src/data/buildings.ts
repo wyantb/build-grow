@@ -19,17 +19,15 @@ export interface BuildingType {
   /**
    * How much storage this building adds per copy.
    *
+   * Keys are resource ids from the RESOURCES catalog; display should read
+   * RESOURCES[key].name so new storage types need no UI changes.
+   *
    * Absent or zero means the building does not increase storage.
    * The engine sums these across all copies of the building to
    * derive the cap at runtime; the UI reads the same values so
    * tooltips and the city-center panel stay in sync.
    */
-  storageBonus?: {
-    woodStone?: number;
-    food?: number;
-    clay?: number;
-    research?: number;
-  };
+  storageBonus?: ResourceOptional;
   /**
    * How much population housing this building provides per copy.
    *
@@ -94,7 +92,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     name: 'Shed',
     description: 'Stores a small amount of productive resources.',
     cost: { wood: 30, stone: 10 },
-    storageBonus: { woodStone: 200, clay: 50 },
+    storageBonus: { wood: 200, stone: 200, clay: 50 },
     category: 'Storage',
   },
   {

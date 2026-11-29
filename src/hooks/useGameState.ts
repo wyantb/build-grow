@@ -656,75 +656,47 @@ export const useGameState = () => {
    * stays reactive. Each building that declares a storageBonus in the catalog
    * adds its per-copy amount to the relevant cap.
    * Clay storage is only revealed once clay making is researched.
-   * Each ceramist employed makes sheds 5% more spacious.
+   * Each ceramist employed makes sheds 5% more spacious for wood, stone,
+   * and clay.
    */
   const getMaxStorage = (resource: CappedResource): number => {
-    let woodStoneBonus = 0;
-    let foodBonus = 0;
-    let clayBonus = 0;
-    let researchBonus = 0;
+    const shedsResources = new Set<CappedResource>(['wood', 'stone', 'clay']);
 
+    // Sum per-copy bonuses across all building types for the target resource.
+    let buildingBonus = 0;
     for (const type of BUILDING_TYPES) {
       const bonus = type.storageBonus;
       if (!bonus) {continue;}
       const count = state.buildingCounts[type.id] ?? 0;
       if (count === 0) {continue;}
-      if (bonus.woodStone) {
-        woodStoneBonus += count * bonus.woodStone;
-      }
-      if (bonus.food) {
-        foodBonus += count * bonus.food;
-      }
-      if (bonus.clay) {
-        clayBonus += count * bonus.clay;
-      }
-      if (bonus.research) {
-        researchBonus += count * bonus.research;
+      const b = bonus[resource];
+      if (b && b > 0) {
+        buildingBonus += count * b;
       }
     }
 
-    // Each ceramist makes sheds 5% more spacious.
-    const ceramistWorkers = state.jobs['ceramist']?.workers ?? 0;
-    const ceramistShedMultiplier = 1 + 0.05 * ceramistWorkers;
+    // Each ceramist makes sheds 5% more spacious for wood, stone, clay.
+    const ceramistMultiplier = shedsResources.has(resource)
+      ? 1 + 0.05 * (state.jobs['ceramist']?.workers ?? 0)
+      : 1;
 
-    switch (resource) {
-      case 'wood':
-      case 'stone':
-        return state.cityCenter.storage[resource] + woodStoneBonus * ceramistShedMultiplier;
-      case 'food':
-        return state.cityCenter.storage.food + foodBonus;
-      case 'research': {
-        const librarianWorkers = state.jobs['librarian']?.workers ?? 0;
-
-        return state.cityCenter.storage.research + researchBonus + librarianWorkers * 100;
-      }
-      case 'clay':
-        if (!isTechnologyResearched('clay_making')) {
-          return 0;
-        }
-
-        return state.cityCenter.storage.clay + clayBonus * ceramistShedMultiplier;
-      case 'copper':
-        if (!isTechnologyResearched('mining')) {
-          return 0;
-        }
-
-        return state.cityCenter.storage.copper;
-      case 'tin':
-        if (!isTechnologyResearched('mining')) {
-          return 0;
-        }
-
-        return state.cityCenter.storage.tin;
-      case 'bronze':
-        if (!isTechnologyResearched('bronze_alloy')) {
-          return 0;
-        }
-
-        return state.cityCenter.storage.bronze;
-      case 'paper':
-        return state.cityCenter.storage.paper;
+    // Tech gates for resources that must be unlocked.
+    const techGate: Partial<Record<CappedResource, string>> = {
+      clay: 'clay_making',
+      copper: 'mining',
+      tin: 'mining',
+      bronze: 'bronze_alloy',
+    };
+    if (techGate[resource] && !isTechnologyResearched(techGate[resource]!)) {
+      return 0;
     }
+
+    const base = state.cityCenter.storage[resource];
+    const librarianBonus = resource === 'research'
+      ? (state.jobs['librarian']?.workers ?? 0) * 100
+      : 0;
+
+    return base + buildingBonus * ceramistMultiplier + librarianBonus;
   };
 
   /**
@@ -750,33 +722,23 @@ export const useGameState = () => {
       return [];
     }
 
+    const shedsResources = new Set<CappedResource>(['wood', 'stone', 'clay']);
+
     // Wood and stone share city-center storage, so read whichever slot.
     const centerKey = resource === 'stone' ? 'wood' : resource;
     entries.push({ label: 'City Center', value: state.cityCenter.storage[centerKey] });
 
-    // Map from storageBonus keys to resource enum keys.
-    const bonusKeys: Partial<Record<CappedResource, keyof NonNullable<typeof BUILDING_TYPES[number]['storageBonus']>>> = {
-      wood: 'woodStone',
-      stone: 'woodStone',
-      food: 'food',
-      clay: 'clay',
-      research: 'research',
-    };
-    const bonusKey = bonusKeys[resource];
+    // Sum per-copy bonuses for this resource.
+    const ceramistMultiplier = shedsResources.has(resource)
+      ? 1 + 0.05 * (state.jobs['ceramist']?.workers ?? 0)
+      : 1;
 
-    if (bonusKey) {
-      const ceramistWorkers = state.jobs['ceramist']?.workers ?? 0;
-      const ceramistShedMultiplier = 1 + 0.05 * ceramistWorkers;
-      const shedsBoost = bonusKey === 'woodStone' || bonusKey === 'clay';
-
-      for (const type of BUILDING_TYPES) {
-        const bonus = type.storageBonus?.[bonusKey];
-        if (!bonus) {continue;}
-        const count = state.buildingCounts[type.id] ?? 0;
-        if (count === 0) {continue;}
-        const value = shedsBoost ? count * bonus * ceramistShedMultiplier : count * bonus;
-        entries.push({ label: type.name, value });
-      }
+    for (const type of BUILDING_TYPES) {
+      const bonus = type.storageBonus?.[resource];
+      if (!bonus) {continue;}
+      const count = state.buildingCounts[type.id] ?? 0;
+      if (count === 0) {continue;}
+      entries.push({ label: type.name, value: count * bonus * ceramistMultiplier });
     }
 
     // Librarians add per-worker research storage.

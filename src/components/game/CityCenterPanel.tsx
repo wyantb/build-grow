@@ -4,6 +4,7 @@ import { getGameState } from '../../hooks/useGameState.js';
 import { formatNumber } from '../../utils/formatNumber.js';
 import Tooltip from '../ui/Tooltip.js';
 import { BUILDING_TYPES } from '../../data/buildings.js';
+import type { ResourceEnum } from '../../data/resources.js';
 import { POPULATION_PER_HUT } from '../../systems/population.js';
 
 /** A shared dialog that is currently open. */
@@ -141,14 +142,14 @@ const CityCenterPanel: Component = () => {
             </div>
             <div class="dialog-body">
               <For each={[
-                { name: 'Wood', amount: maxWood(), center: gameState.state.cityCenter.storage.wood, buildings: storageBuildings.filter((b) => b.storageBonus?.woodStone) },
-                { name: 'Stone', amount: maxStone(), center: gameState.state.cityCenter.storage.wood, buildings: storageBuildings.filter((b) => b.storageBonus?.woodStone) },
+                { name: 'Wood', amount: maxWood(), center: gameState.state.cityCenter.storage.wood, buildings: storageBuildings.filter((b) => b.storageBonus?.wood) },
+                { name: 'Stone', amount: maxStone(), center: gameState.state.cityCenter.storage.stone, buildings: storageBuildings.filter((b) => b.storageBonus?.stone) },
                 { name: 'Food', amount: maxFood(), center: gameState.state.cityCenter.storage.food, buildings: storageBuildings.filter((b) => b.storageBonus?.food) },
               ]}>
                 {(group) => {
                   const ceramistWorkers = createMemo(() => gameState.state.jobs['ceramist']?.workers ?? 0);
                   const ceramistShedMultiplier = createMemo(() => 1 + 0.05 * ceramistWorkers());
-                  const isCeramistAffected = group.buildings.some((b) => b.storageBonus?.woodStone);
+                  const isCeramistAffected = group.name === 'Wood' || group.name === 'Stone' || group.name === 'Clay';
 
                   return (
                     <>
@@ -160,7 +161,8 @@ const CityCenterPanel: Component = () => {
                       <For each={group.buildings}>
                         {(type) => {
                           const count = createMemo(() => gameState.getBuildingCounts()[type.id] ?? 0);
-                          const perBuilding = type.storageBonus!.woodStone ?? type.storageBonus!.food!;
+                          const key = group.name.toLowerCase() as ResourceEnum;
+                          const perBuilding = type.storageBonus![key] ?? 0;
                           const total = createMemo(() => {
                             const base = count() * perBuilding;
 
