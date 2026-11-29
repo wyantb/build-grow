@@ -560,11 +560,6 @@ class GameEngine {
       return [];
     }
 
-    const shedsResources = new Set<CappedResource>(['wood', 'stone', 'clay']);
-    const ceramistMultiplier = shedsResources.has(resource)
-      ? 1 + 0.05 * (this.state.jobs['ceramist']?.workers ?? 0)
-      : 1;
-
     const entries: Array<{ label: string; value: number }> = [];
     entries.push({ label: 'City Center', value: this.state.cityCenter.storage[resource] });
 
@@ -573,6 +568,11 @@ class GameEngine {
       if (!bonus) {continue;}
       const count = this.state.buildingCounts[type.id] ?? 0;
       if (count === 0) {continue;}
+
+      const ceramistMultiplier = type.id === 'shed'
+        ? 1 + 0.05 * (this.state.jobs['ceramist']?.workers ?? 0)
+        : 1;
+
       entries.push({ label: type.name, value: count * bonus * ceramistMultiplier });
     }
 
