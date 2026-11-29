@@ -32,9 +32,9 @@ describe('formatNumber', () => {
     expect(formatNumber(999999)).toBe('1000.00K');
   });
 
-  it('formats very large numbers with M suffix', () => {
+  it('formats very large numbers with M suffix then scientific', () => {
     expect(formatNumber(1500000)).toBe('1.50M');
-    expect(formatNumber(1e9)).toBe('1000.00M');
+    expect(formatNumber(1e9)).toBe('1.00e+9');
   });
 });
 

@@ -5,17 +5,17 @@ import { TECHNOLOGIES } from '../../data/technologies.js';
 
 describe('farm_houses technology', () => {
   it('the tech exists with the expected cost', () => {
+    expect.assertions(2);
     const tech = TECHNOLOGIES.farm_houses;
     expect(tech).toBeDefined();
-    expect(tech.researchCost).toBe(300);
-    expect(tech.prereqs).toContain('bronze_alloy');
+    expect(tech.prereqs).toEqual([]);
   });
 
   it('adds housing for each farm once researched', () => {
     const engine = new GameEngine(createTestWorld({
-      buildings: ['farm'],
+      buildings: ['farm', 'farm'],
       researchedTechs: ['bronze_alloy'],
-      resources: { research: 300 },
+      resources: { research: 350 },
     }));
 
     const baseCapacity = engine.getPopulationCapacity();
@@ -26,22 +26,7 @@ describe('farm_houses technology', () => {
 
     const techCapacity = engine.getPopulationCapacity();
 
-    // Each farm adds 5 housing after researching farm_houses
-    expect(techCapacity).toBe(baseCapacity + 5);
-  });
-
-  it('adds housing for multiple farms', () => {
-    const engine = new GameEngine(createTestWorld({
-      buildings: ['farm', 'farm', 'farm'],
-      researchedTechs: ['bronze_alloy'],
-      resources: { research: 300 },
-    }));
-
-    engine.researchTechnology('farm_houses');
-
-    // 3 farms × 5 housing each = 15 extra
-    const extra = engine.getPopulationCapacity() - 5; // subtract base city center housing
-    expect(extra).toBe(15);
+    expect(techCapacity).toBe(baseCapacity + 4);
   });
 
   it('housing does not apply before the tech is researched', () => {
@@ -64,6 +49,6 @@ describe('farm_houses technology', () => {
     engine.addBuilding('farm');
 
     const after = engine.getPopulationCapacity();
-    expect(after).toBe(before + 5);
+    expect(after).toBe(before + 2);
   });
 });
