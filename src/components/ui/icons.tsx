@@ -68,3 +68,29 @@ export const StorageFullIcon = (props: IconProps): JSX.Element => {
     </svg>
   );
 };
+
+/**
+ * A triangle with an exclamation mark, the usual sign for "attention".
+ *
+ * Drawn with a plain SVG so it takes the color of the text around it and
+ * needs no extra asset.
+ */
+export const WarningIcon = (props: IconProps): JSX.Element => {
+  const size = () => props.size ?? 12;
+
+  return (
+    <svg
+      class={props.class}
+      width={size()}
+      height={size()}
+      viewBox="0 0 12 12"
+      aria-hidden={props.title ? undefined : 'true'}
+      role={props.title ? 'img' : undefined}
+      >
+      {props.title ? <title>{props.title}</title> : null}
+      <path d="M6 1 L11.5 11 H0.5 Z" fill="currentColor" />
+      <line x1="6" y1="4.2" x2="6" y2="7.2" stroke="#1a1a1a" stroke-width="1.3" stroke-linecap="round" />
+      <circle cx="6" cy="9.1" r="0.75" fill="#1a1a1a" />
+    </svg>
+  );
+};

@@ -49,6 +49,21 @@ export interface BreakdownEntry {
   value: number;
 }
 
+/**
+ * How long every staffed producer of a resource must be stalled — unable to
+ * afford its inputs — before the UI flags the resource with a warning.
+ */
+export const STALL_WARNING_SECONDS = 5;
+
+/** A resource whose producers have been waiting for inputs. */
+export interface ProductionStall {
+  resource: ResourceEnum;
+  /** How long the stall has lasted, in seconds. */
+  seconds: number;
+  /** Display names of the jobs waiting on inputs. */
+  jobs: string[];
+}
+
 /** A multiplicative boost applied after a resource's producers/consumers. */
 export interface MultiplierEntry {
   /** The source's display name, e.g. "Librarian (2)". */
@@ -82,6 +97,19 @@ class GameEngine {
   private buildingInstanceCounter: Record<string, number> = {};
   private loadEpoch = 0;
   private random: () => number;
+
+  /**
+   * The tick a resource's producers last all failed the canAfford gate.
+   *
+   * A resource becomes stalled when a tick produces none of it because every
+   * staffed job that makes it could not afford its inputs. The entry holds
+   * the tick the stall started, so the elapsed time is derived from the
+   * current tick; an absent key means the resource is being produced (or
+   * nothing staffed produces it). Deleted the moment a tick produces any of
+   * the resource, and cleared whenever the world is replaced.
+   */
+  private stallSinceTick: Partial<Record<ResourceEnum, number>> = {};
+  private stalledJobNames: Partial<Record<ResourceEnum, string[]>> = {};
 
   constructor(initialState?: WorldState, random: () => number = Math.random) {
     this.state = initialState ?? createInitialState();
@@ -152,6 +180,10 @@ class GameEngine {
 
     this.buildingInstanceCounter = {};
     this.recalculateJobCapacities();
+
+    // The new world's producers have not waited on anything yet.
+    this.stallSinceTick = {};
+    this.stalledJobNames = {};
 
     // A load replaces the world, so anything that captured the old one is
     // now stale.
@@ -265,6 +297,11 @@ class GameEngine {
     const activeGranters = this.getActiveGranters();
     const unlockedTechs = new Set(this.state.researchedTechnologies);
 
+    // Stall bookkeeping: which resources had no production this tick because
+    // their producers could not afford their inputs, and who is waiting.
+    const waitingProducers = new Map<ResourceEnum, string[]>();
+    const producedAny = new Set<ResourceEnum>();
+
     // Production and consumption from each job
     for (const job of Object.values(this.state.jobs)) {
       if (job.workers <= 0) {continue;}
@@ -281,12 +318,31 @@ class GameEngine {
           break;
         }
       }
-      if (!canAfford) {continue;}
+
+      if (!canAfford) {
+        // A stalled job waits on inputs for whatever it produces; a pure
+        // consumer produces nothing, so it stalls no resource.
+        for (const key of RESOURCE_DISPLAY_ORDER) {
+          if (job.production[key] > 0) {
+            const waiting = waitingProducers.get(key) ?? [];
+            waiting.push(job.name);
+            waitingProducers.set(key, waiting);
+          }
+        }
+        continue;
+      }
 
       for (const key of RESOURCE_DISPLAY_ORDER) {
-        this.state.resources[key] += (job.production[key] * factor * toolBoost - job.consumption[key]) * job.workers;
+        const delta
+          = (job.production[key] * factor * toolBoost - job.consumption[key]) * job.workers;
+        this.state.resources[key] += delta;
+        if (job.production[key] > 0) {
+          producedAny.add(key);
+        }
       }
     }
+
+    this.updateStalls(waitingProducers, producedAny);
 
     // Species-based consumption and research from the whole population.
     let naturalResearch = 0;
@@ -305,6 +361,12 @@ class GameEngine {
       naturalResearch += speciesData.baseResearch * entry.count;
     }
 
+    // Natural research is production too: while the population generates
+    // research, the resource is not stalled even if a job is waiting.
+    if (naturalResearch > 0) {
+      producedAny.add('research');
+    }
+
     // Chief job: each chief adds research equal to the total natural population
     // research, modified by the chief's stats (wisdom primary, charisma secondary).
     const chiefJob = this.state.jobs['chief'];
@@ -312,6 +374,7 @@ class GameEngine {
       const chiefStats = this.getJobAverageStats(chiefJob);
       const chiefFactor = getJobFactor({ primary: 'wisdom', secondary: 'charisma' }, chiefStats);
       this.state.resources.research += naturalResearch * chiefJob.workers * chiefFactor;
+      producedAny.add('research');
     }
 
     // Librarians: each active librarian multiplies this tick's research
@@ -326,8 +389,65 @@ class GameEngine {
     // Granting jobs (e.g. the bronzesmith) consume their resource via the
     // normal job loop above, gated on canAfford — no separate deduction here.
 
+    this.updateStalls(waitingProducers, producedAny);
+
     // Clamp resources to their storage caps.
     this.clampResources();
+  }
+
+  /**
+   * Fold this tick's job outcomes into the per-resource stall tracking.
+   *
+   * A resource is stalled for a tick when some job is waiting to produce it
+   * and no staffed producer made any that tick. The stall's start tick is
+   * kept, so the elapsed time survives across ticks, and the waiting job
+   * names are refreshed each tick so they stay current.
+   */
+  private updateStalls(
+    waitingProducers: Map<ResourceEnum, string[]>,
+    producedAny: Set<ResourceEnum>,
+  ): void {
+    for (const key of RESOURCE_DISPLAY_ORDER) {
+      const waiting = waitingProducers.get(key);
+
+      if (!waiting || waiting.length === 0) {
+        delete this.stallSinceTick[key];
+        delete this.stalledJobNames[key];
+        continue;
+      }
+
+      // A resource some producer still makes is not stalled, even if
+      // another of its producers is waiting.
+      if (producedAny.has(key)) {
+        delete this.stallSinceTick[key];
+        delete this.stalledJobNames[key];
+        continue;
+      }
+
+      if (this.stallSinceTick[key] === undefined) {
+        // Anchor to the tick before the first stalled one, so N stalled
+        // ticks read as N / TICKS_PER_SECOND seconds.
+        this.stallSinceTick[key] = this.state.tick - 1;
+      }
+
+      this.stalledJobNames[key] = waiting;
+    }
+  }
+
+  /**
+   * The resources whose producers have been waiting on inputs, and for how
+   * long, in seconds.
+   *
+   * Derived from the stall start tick, so the elapsed time advances with
+   * the world's clock rather than a wall-clock timer that would keep
+   * counting while the game is paused.
+   */
+  getProductionStalls(): ProductionStall[] {
+    return (Object.keys(this.stallSinceTick) as ResourceEnum[]).map((resource) => ({
+      resource,
+      seconds: (this.state.tick - this.stallSinceTick[resource]!) / TICKS_PER_SECOND,
+      jobs: this.stalledJobNames[resource] ?? [],
+    }));
   }
 
   /**

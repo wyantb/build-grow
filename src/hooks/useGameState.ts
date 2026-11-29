@@ -9,7 +9,7 @@ import type { BuildingType } from '../data/buildings.js';
 import type { TechnologyEntry } from '../data/technologies.js';
 import type { MarketResource } from '../data/market.js';
 import type { MarketAction, MarketFlow } from '../systems/marketSystem.js';
-import type { ResourceBreakdown } from '../systems/gameEngine.js';
+import type { ResourceBreakdown, ProductionStall } from '../systems/gameEngine.js';
 import GameEngine from '../systems/gameEngine.js';
 import { DEBUG } from '../utils/debug.js';
 import { getDebugPreset, buildDebugState } from '../utils/debugState.js';
@@ -155,6 +155,11 @@ export const useGameState = () => {
     setResourceRates(rates);
   };
 
+  // The engine's transient production stalls, mirrored per notify. A
+  // signal rather than store state: the stalls are not part of the world,
+  // and the UI only needs to know which rows to flag.
+  const [productionStalls, setProductionStalls] = createSignal<ProductionStall[]>([]);
+
   // Get resource production rates
   const getResourceRates = createMemo((): Resource => {
     return resourceRates();
@@ -239,6 +244,8 @@ export const useGameState = () => {
     setMarketTickRates(gameEngine.getMarketTickRates());
     setMarketRates(gameEngine.getMarketRates());
     setMarketFlow(gameEngine.getMarketFlow());
+
+    setProductionStalls(gameEngine.getProductionStalls());
   };
 
   /**
@@ -305,6 +312,8 @@ export const useGameState = () => {
     setMarketTickRates(gameEngine.getMarketTickRates());
     setMarketRates(gameEngine.getMarketRates());
     setMarketFlow(gameEngine.getMarketFlow());
+
+    setProductionStalls(gameEngine.getProductionStalls());
   };
 
   /**
@@ -651,6 +660,12 @@ export const useGameState = () => {
   const getResourceBreakdown = (resource: ResourceEnum): ResourceBreakdown =>
     gameEngine.getResourceBreakdown(resource);
 
+  /**
+   * The resources whose producers are waiting on inputs, mirrored from the
+   * engine. Delegates to the engine, the single source for rates.
+   */
+  const getProductionStalls = createMemo((): ProductionStall[] => productionStalls());
+
   const getJobs = () => state.jobs;
   const getBuildings = () => state.buildings;
   const getGameTime = () => state.gameTime;
@@ -695,6 +710,7 @@ export const useGameState = () => {
     getMaxStorage,
     getStorageBreakdown,
     getResourceBreakdown,
+    getProductionStalls,
     getJobs,
     getBuildings,
     getGameTime,

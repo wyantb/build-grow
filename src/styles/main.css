@@ -571,6 +571,17 @@ body.light-mode .solid-resource-divider {
   vertical-align: middle;
 }
 
+/* The warning icon on a stalled resource's rate. */
+.resource-stall-icon {
+  margin-left: 3px;
+  vertical-align: middle;
+  color: #e0b341;
+}
+
+body.light-mode .resource-stall-icon {
+  color: #8a6d00;
+}
+
 .header-rate, .resource-rate {
   flex: 1;
   text-align: right;
