@@ -2,7 +2,7 @@ import type { Resource, ResourceOptional } from '../types/worldState.js';
 import type { TechnologyId } from './technologies.js';
 import { fillResource } from './resources.js';
 
-export type BuildingCategory = 'Residential Block' | 'Commercial District' | 'Rural District' | 'Factory District' | 'Storage';
+export type BuildingCategory = 'Residential Block' | 'Commercial District' | 'Rural District' | 'Factory District' | 'Research District' | 'Storage';
 
 export interface BuildingType {
   id: string;
@@ -116,7 +116,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'A workshop for shaping clay into useful wares.',
     cost: { wood: 30, stone: 80 },
     requiresTechs: ['clay_making'],
-    category: 'Commercial District',
+    category: 'Factory District',
   },
   {
     id: 'estate',
@@ -124,7 +124,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'A grand hall for the chief to govern and inspire.',
     cost: { wood: 150, stone: 150 },
     requiresTechs: ['hierarchy'],
-    category: 'Commercial District',
+    category: 'Research District',
   },
   {
     id: 'copper_mine',
@@ -156,7 +156,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'Processes wood pulp into sheets of paper. Provides work for paper makers.',
     cost: { wood: 60, stone: 40 },
     requiresTechs: ['paper_making'],
-    category: 'Commercial District',
+    category: 'Factory District',
   },
   {
     id: 'library',
@@ -165,7 +165,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     cost: { wood: 100, stone: 100, clay: 20, paper: 20 },
     requiresTechs: ['writing'],
     storageBonus: { research: 100 },
-    category: 'Commercial District',
+    category: 'Research District',
   },
   {
     id: 'brazier',
@@ -189,6 +189,7 @@ export const BUILDING_CATEGORY_ORDER: BuildingCategory[] = [
   'Residential Block',
   'Rural District',
   'Factory District',
+  'Research District',
   'Commercial District',
   'Storage',
 ];

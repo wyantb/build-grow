@@ -30,5 +30,8 @@ See src/data/buildings.ts
 | Category | Buildings |
 |----------|----------|
 | Residential Block | Hut |
+| Rural District | Lumberjack Post, Quarry, Farm, Copper Mine, Tin Mine |
+| Factory District | Copper Kiln, Bronzesmith, Pottery Studio, Paper Mill |
+| Research District | Estate, Library |
 | Commercial District | Market, Caravanserai |
-| Rural District | Lumberjack Post, Quarry, Farm |
+| Storage | Shed, Grain Silo |
