@@ -268,10 +268,19 @@ class GameEngine {
     for (const job of Object.values(this.state.jobs)) {
       if (job.workers <= 0) {continue;}
 
-      // The stats of the people working the job decide how well they work.
-      // A job with no stats of its own is neither helped nor hindered.
+      // Check if the job can afford its consumption for all workers.
+      // If any consumed resource is insufficient, skip the entire job.
       const factor = this.getJobFactor(job);
       const toolBoost = this.getJobToolBoost(job.id, brazierCount, unlockedTechs);
+
+      let canAfford = true;
+      for (const key of RESOURCE_KEYS) {
+        if (job.consumption[key] && job.consumption[key] * job.workers > this.state.resources[key]) {
+          canAfford = false;
+          break;
+        }
+      }
+      if (!canAfford) {continue;}
 
       for (const key of RESOURCE_KEYS) {
         this.state.resources[key] += (job.production[key] * factor * toolBoost - job.consumption[key]) * job.workers;
@@ -1493,6 +1502,15 @@ class GameEngine {
       // and by any bronze tool boosts from braziers.
       const factor = this.getJobFactor(job);
       const toolBoost = this.getJobToolBoost(job.id, brazierCount, unlockedTechs);
+
+      let canAfford = true;
+      for (const key of RESOURCE_KEYS) {
+        if (job.consumption[key] && job.consumption[key] * job.workers > this.state.resources[key]) {
+          canAfford = false;
+          break;
+        }
+      }
+      if (!canAfford) {continue;}
 
       for (const key of RESOURCE_KEYS) {
         rates[key] += (job.production[key] * factor * toolBoost - job.consumption[key]) * job.workers;

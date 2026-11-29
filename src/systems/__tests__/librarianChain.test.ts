@@ -101,7 +101,7 @@ describe('the librarian research chain', () => {
     expect(engine.getState().resources.research).toBeCloseTo(4.4, 5);
   });
 
-  it('a librarian consumes paper even without a paper source', () => {
+  it('a librarian skips its turn without enough paper', () => {
     const engine = new GameEngine(createTestWorld({
       buildings: ['library'],
       unlockedBuildings: ['library'],
@@ -112,7 +112,7 @@ describe('the librarian research chain', () => {
 
     engine.runTicks(10);
 
-    // Paper goes negative (librarian consumes 0.2/tick, no source to offset it)
-    expect(engine.getState().resources.paper).toBeCloseTo(-2.0, 5);
+    // Librarian consumes 0.2/tick but has no paper, so the job is skipped.
+    expect(engine.getState().resources.paper).toBe(0);
   });
 });
