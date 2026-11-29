@@ -32,13 +32,12 @@ const BuildingGrid: Component = () => {
     return groups;
   });
 
-  const canAfford = (cost: Resource): boolean => {
+  const canAfford = (cost: Partial<Resource>): boolean => {
     const res = resources();
 
-    return res.wood >= cost.wood
-      && res.stone >= cost.stone
-      && res.food >= cost.food
-      && res.gold >= cost.gold;
+    return Object.entries(cost).every(
+      ([key, value]) => (value ?? 0) <= (res[key as keyof Resource] ?? 0),
+    );
   };
 
   // Build a building
