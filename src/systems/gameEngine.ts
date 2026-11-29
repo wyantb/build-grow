@@ -16,7 +16,6 @@ import type { MarketAction, MarketFlow, MarketOrders } from './marketSystem.js';
 import {
   GROWTH_INTERVAL_TICKS,
   getBirthChance,
-  getPopulationCapacity,
 } from './population.js';
 import { getAverageStats, getJobFactor } from './stats.js';
 import { getRebirthStatsPerSpecies, pickBirthSpecies } from './rebirth.js';
@@ -25,6 +24,19 @@ import { DEBUG } from '../utils/debug.js';
 import { TECHNOLOGIES, getTechnology } from '../data/technologies.js';
 import type { TechnologyEntry } from '../data/technologies.js';
 import { CAPPED_RESOURCES, type CappedResource, EMPTY_RESOURCE_BASE, RESOURCE_DISPLAY_ORDER } from '../data/resources.js';
+import {
+  REBIRTH_GOLD_COST as _REBIRTH_GOLD_COST,
+  canRebirthState as canRebirthFn,
+  isTechnologyResearchedState as isTechnologyResearchedFn,
+  canResearchState as canResearchFn,
+  canAffordResearchState as canAffordResearchFn,
+  getPopulationCapacityState,
+  getMaxStorageState,
+  getStorageBreakdownState,
+} from './engineLogic.js';
+
+// Re-export so existing consumers (tests, RebirthPanel) keep working
+export { _REBIRTH_GOLD_COST as REBIRTH_GOLD_COST };
 
 export { TICKS_PER_SECOND };
 
@@ -53,13 +65,6 @@ for (const [tech, jobs] of Object.entries(BRONZE_TOOL_BOOSTS)) {
     JOB_TOOL_TECH_MAP[job].push(tech);
   }
 }
-
-/**
- * The gold a rebirth costs.
- *
- * A rebirth throws the world away, so the gold is spent by doing it.
- */
-export const REBIRTH_GOLD_COST = 1000;
 
 /**
  * How many lives a village starts with.
@@ -473,20 +478,7 @@ class GameEngine {
    * the relevant tech is researched.
    */
   getPopulationCapacity(): number {
-    let housing = this.state.cityCenter.housing
-      + getPopulationCapacity(this.state.buildingCounts['hut'] ?? 0);
-
-    for (const type of BUILDING_TYPES) {
-      if (!type.housingBonus) {continue;}
-      const count = this.state.buildingCounts[type.id] ?? 0;
-      if (count === 0) {continue;}
-      if (type.housingRequiresTech && !this.isTechnologyResearched(type.housingRequiresTech)) {
-        continue;
-      }
-      housing += count * type.housingBonus;
-    }
-
-    return housing;
+    return getPopulationCapacityState(this.state);
   }
 
   /**
@@ -501,41 +493,7 @@ class GameEngine {
    * and clay.
    */
   getMaxStorage(resource: CappedResource): number {
-    // Sum per-copy bonuses across all building types for the target resource.
-    let buildingBonus = 0;
-    let ceramistMultiplier = 1;
-    for (const type of BUILDING_TYPES) {
-      const bonus = type.storageBonus;
-      if (!bonus) {continue;}
-      const count = this.state.buildingCounts[type.id] ?? 0;
-      if (count === 0) {continue;}
-      const b = bonus[resource];
-      if (b && b > 0) {
-        buildingBonus += count * b;
-      }
-
-      if (type.id === 'shed') {
-        ceramistMultiplier = 1 + 0.05 * (this.state.jobs['ceramist']?.workers ?? 0);
-      }
-    }
-
-    // Tech gates for resources that must be unlocked.
-    const techGate: Partial<Record<CappedResource, string>> = {
-      clay: 'clay_making',
-      copper: 'mining',
-      tin: 'mining',
-      bronze: 'bronze_alloy',
-    };
-    if (techGate[resource] && !this.isTechnologyResearched(techGate[resource]!)) {
-      return 0;
-    }
-
-    const base = this.state.cityCenter.storage[resource];
-    const librarianBonus = resource === 'research'
-      ? (this.state.jobs['librarian']?.workers ?? 0) * 100
-      : 0;
-
-    return (base + buildingBonus * ceramistMultiplier) + librarianBonus;
+    return getMaxStorageState(this.state, resource);
   }
 
   /**
@@ -546,42 +504,7 @@ class GameEngine {
    * non-zero count).
    */
   getStorageBreakdown(resource: CappedResource): Array<{ label: string; value: number }> {
-    // Tech gates for resources that must be unlocked.
-    const techGate: Partial<Record<CappedResource, string>> = {
-      clay: 'clay_making',
-      copper: 'mining',
-      tin: 'mining',
-      bronze: 'bronze_alloy',
-    };
-    if (techGate[resource] && !this.isTechnologyResearched(techGate[resource]!)) {
-      return [];
-    }
-
-    const entries: Array<{ label: string; value: number }> = [];
-    entries.push({ label: 'City Center', value: this.state.cityCenter.storage[resource] });
-
-    for (const type of BUILDING_TYPES) {
-      const bonus = type.storageBonus?.[resource];
-      if (!bonus) {continue;}
-      const count = this.state.buildingCounts[type.id] ?? 0;
-      if (count === 0) {continue;}
-
-      const ceramistMultiplier = type.id === 'shed'
-        ? 1 + 0.05 * (this.state.jobs['ceramist']?.workers ?? 0)
-        : 1;
-
-      entries.push({ label: type.name, value: count * bonus * ceramistMultiplier });
-    }
-
-    // Librarians add per-worker research storage.
-    if (resource === 'research') {
-      const librarianWorkers = this.state.jobs['librarian']?.workers ?? 0;
-      if (librarianWorkers > 0) {
-        entries.push({ label: 'Librarians', value: librarianWorkers * 100 });
-      }
-    }
-
-    return entries;
+    return getStorageBreakdownState(this.state, resource);
   }
 
   /**
@@ -961,7 +884,7 @@ class GameEngine {
    * so the world never carries a gold balance across a rebirth.
    */
   canRebirth(): boolean {
-    return this.state.resources.gold >= REBIRTH_GOLD_COST;
+    return canRebirthFn(this.state);
   }
 
   /**
@@ -1623,28 +1546,21 @@ class GameEngine {
    * Whether a technology has been researched.
    */
   isTechnologyResearched(techId: string): boolean {
-    return this.state.researchedTechnologies.includes(techId);
+    return isTechnologyResearchedFn(this.state, techId);
   }
 
   /**
    * Whether a technology's prereqs are all met.
    */
   canResearch(techId: string): boolean {
-    const tech = getTechnology(techId);
-    if (!tech) {return false;}
-    if (this.isTechnologyResearched(techId)) {return false;}
-
-    return tech.prereqs.every((prereq) => this.isTechnologyResearched(prereq));
+    return canResearchFn(this.state, techId);
   }
 
   /**
    * Whether the player can afford the research cost.
    */
   canAffordResearch(techId: string): boolean {
-    const tech = getTechnology(techId);
-    if (!tech) {return false;}
-
-    return this.state.resources.research >= tech.researchCost;
+    return canAffordResearchFn(this.state, techId);
   }
 
   /**

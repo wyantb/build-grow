@@ -4,10 +4,17 @@ import {
   UNITS_PER_TRADE_PER_TICK,
   getBuyPrice,
   getSellPrice,
-  getTradeCapacity,
 } from '../data/market.js';
 import type { MarketResource } from '../data/market.js';
 import { EMPTY_RESOURCE_BASE } from '../data/resources.js';
+import {
+  getMerchantCountState,
+  getCaravanseraiCountState,
+  getUsedTradesState,
+  getFreeTradesState,
+  getMarketTradeCapacityState,
+  isMarketBuiltState,
+} from './engineLogic.js';
 
 /**
  * Per-tick market orders.
@@ -67,17 +74,12 @@ class MarketSystem {
    * zero until then.
    */
   getMerchantCount(): number {
-    const marketCount = this.state.buildingCounts['market'] ?? 0;
-    if (marketCount <= 0) {return 0;}
-
-    const merchantJob = this.state.jobs['merchant'];
-
-    return merchantJob ? merchantJob.workers : 0;
+    return getMerchantCountState(this.state);
   }
 
   /** True once a market has been built. */
   isMarketBuilt(): boolean {
-    return (this.state.buildingCounts['market'] ?? 0) > 0;
+    return isMarketBuiltState(this.state);
   }
 
   /**
@@ -86,7 +88,7 @@ class MarketSystem {
    * Each one gives every merchant an extra trade position.
    */
   getCaravanseraiCount(): number {
-    return this.state.buildingCounts['caravanserai'] ?? 0;
+    return getCaravanseraiCountState(this.state);
   }
 
   /** The price the player pays to buy one unit of `resource`. */
@@ -108,22 +110,17 @@ class MarketSystem {
    * capacity the merchants provide.
    */
   getUsedTrades(action: MarketAction): number {
-    const allocations = this.state.market[ALLOCATION_KEY[action]];
-
-    return MARKET_RESOURCES.reduce(
-      (sum, resource) => sum + (allocations[resource] ?? 0),
-      0,
-    );
+    return getUsedTradesState(this.state, action);
   }
 
   /** Total trades per tick the merchants can carry, in each direction. */
   getTradeCapacity(): number {
-    return getTradeCapacity(this.getMerchantCount(), this.getCaravanseraiCount());
+    return getMarketTradeCapacityState(this.state);
   }
 
   /** Trades still free for `action`. */
   getFreeTrades(action: MarketAction): number {
-    return Math.max(0, this.getTradeCapacity() - this.getUsedTrades(action));
+    return getFreeTradesState(this.state, action);
   }
 
   /** The current per-tick orders. */

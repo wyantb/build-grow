@@ -1,0 +1,242 @@
+/**
+ * Pure, stateless computation functions for game-engine rules.
+ *
+ * Every function takes a `WorldState` and returns a derived value without
+ * mutating anything. Both the engine instance and the Solid store call the
+ * same functions, so game logic lives in exactly one place.
+ *
+ * Instance methods in `gameEngine.ts` and `marketSystem.ts` delegate here
+ * by passing `this.state`. The store passes its reactive `state` proxy.
+ */
+
+import { BUILDING_TYPES } from '../data/buildings.js';
+import { getTechnology } from '../data/technologies.js';
+import type { CappedResource } from '../data/resources.js';
+import { getTradeCapacity, MARKET_RESOURCES } from '../data/market.js';
+import type { MarketAction } from './marketSystem.js';
+import type { WorldState } from '../types/worldState.js';
+import { getPopulationCapacity as getCapacityFromHuts } from './population.js';
+
+export const REBIRTH_GOLD_COST = 1000;
+
+/** Whether the player has enough gold to rebirth. */
+export function canRebirthState(state: WorldState): boolean {
+  return state.resources.gold >= REBIRTH_GOLD_COST;
+}
+
+/** Whether a technology has been researched. */
+export function isTechnologyResearchedState(
+  state: WorldState,
+  techId: string,
+): boolean {
+  return state.researchedTechnologies.includes(techId);
+}
+
+/**
+ * Whether a technology's prereqs are all met.
+ *
+ * Does not check if it is already researched; the caller must do that.
+ */
+export function canResearchState(state: WorldState, techId: string): boolean {
+  const tech = getTechnology(techId);
+  if (!tech) {return false;}
+
+  return tech.prereqs.every((prereq) => isTechnologyResearchedState(state, prereq));
+}
+
+/**
+ * Whether the player can afford the research cost for a technology.
+ */
+export function canAffordResearchState(
+  state: WorldState,
+  techId: string,
+): boolean {
+  const tech = getTechnology(techId);
+  if (!tech) {return false;}
+
+  return state.resources.research >= tech.researchCost;
+}
+
+/** The people the huts, the city center, and any tech-gated housing can hold. */
+export function getPopulationCapacityState(state: WorldState): number {
+  let housing = state.cityCenter.housing
+    + getCapacityFromHuts(state.buildingCounts['hut'] ?? 0);
+
+  for (const type of BUILDING_TYPES) {
+    if (!type.housingBonus) {continue;}
+    const count = state.buildingCounts[type.id] ?? 0;
+    if (count === 0) {continue;}
+    if (type.housingRequiresTech
+        && !isTechnologyResearchedState(state, type.housingRequiresTech)) {
+      continue;
+    }
+    housing += count * type.housingBonus;
+  }
+
+  return housing;
+}
+
+/**
+ * The maximum amount of a resource the storage structures can hold.
+ *
+ * Gold is uncapped. Tech-gated resources return 0 until unlocked.
+ * Each ceramist employed makes sheds 5% more spacious.
+ * Each librarian adds 100 research storage.
+ */
+export function getMaxStorageState(
+  state: WorldState,
+  resource: CappedResource,
+): number {
+  // Sum per-copy bonuses across all building types for the target resource.
+  let buildingBonus = 0;
+  let ceramistMultiplier = 1;
+  for (const type of BUILDING_TYPES) {
+    const bonus = type.storageBonus;
+    if (!bonus) {continue;}
+    const count = state.buildingCounts[type.id] ?? 0;
+    if (count === 0) {continue;}
+    const b = bonus[resource];
+    if (b && b > 0) {
+      buildingBonus += count * b;
+    }
+
+    if (type.id === 'shed') {
+      ceramistMultiplier = 1 + 0.05 * (state.jobs['ceramist']?.workers ?? 0);
+    }
+  }
+
+  // Tech gates for resources that must be unlocked.
+  const techGate: Partial<Record<CappedResource, string>> = {
+    clay: 'clay_making',
+    copper: 'mining',
+    tin: 'mining',
+    bronze: 'bronze_alloy',
+  };
+  if (techGate[resource] && !isTechnologyResearchedState(state, techGate[resource]!)) {
+    return 0;
+  }
+
+  const base = state.cityCenter.storage[resource];
+  const librarianBonus = resource === 'research'
+    ? (state.jobs['librarian']?.workers ?? 0) * 100
+    : 0;
+
+  return (base + buildingBonus * ceramistMultiplier) + librarianBonus;
+}
+
+/**
+ * Break down storage capacity by source for a resource.
+ *
+ * Returns an array of `{ label, value }` pairs, one per source that
+ * contributes (city center always first, then each building with a
+ * non-zero count).
+ */
+export function getStorageBreakdownState(
+  state: WorldState,
+  resource: CappedResource,
+): Array<{ label: string; value: number }> {
+  // Tech gates for resources that must be unlocked.
+  const techGate: Partial<Record<CappedResource, string>> = {
+    clay: 'clay_making',
+    copper: 'mining',
+    tin: 'mining',
+    bronze: 'bronze_alloy',
+  };
+  if (techGate[resource] && !isTechnologyResearchedState(state, techGate[resource]!)) {
+    return [];
+  }
+
+  const entries: Array<{ label: string; value: number }> = [];
+  entries.push({ label: 'City Center', value: state.cityCenter.storage[resource] });
+
+  for (const type of BUILDING_TYPES) {
+    const bonus = type.storageBonus?.[resource];
+    if (!bonus) {continue;}
+    const count = state.buildingCounts[type.id] ?? 0;
+    if (count === 0) {continue;}
+
+    const ceramistMultiplier = type.id === 'shed'
+      ? 1 + 0.05 * (state.jobs['ceramist']?.workers ?? 0)
+      : 1;
+
+    entries.push({ label: type.name, value: count * bonus * ceramistMultiplier });
+  }
+
+  // Librarians add per-worker research storage.
+  if (resource === 'research') {
+    const librarianWorkers = state.jobs['librarian']?.workers ?? 0;
+    if (librarianWorkers > 0) {
+      entries.push({ label: 'Librarians', value: librarianWorkers * 100 });
+    }
+  }
+
+  return entries;
+}
+
+/**
+ * Whether a market has been built (at least one market building).
+ */
+export function isMarketBuiltState(state: WorldState): boolean {
+  return (state.buildingCounts['market'] ?? 0) > 0;
+}
+
+/**
+ * Number of merchants available to trade.
+ *
+ * Returns 0 until a market has been built.
+ */
+export function getMerchantCountState(state: WorldState): number {
+  const marketCount = state.buildingCounts['market'] ?? 0;
+  if (marketCount <= 0) {return 0;}
+
+  const merchantJob = state.jobs['merchant'];
+
+  return merchantJob ? merchantJob.workers : 0;
+}
+
+/**
+ * Caravanserai that are completed.
+ */
+export function getCaravanseraiCountState(state: WorldState): number {
+  return state.buildingCounts['caravanserai'] ?? 0;
+}
+
+/**
+ * Total trades per tick the merchants can carry, in each direction.
+ */
+export function getMarketTradeCapacityState(state: WorldState): number {
+  return getTradeCapacity(
+    getMerchantCountState(state),
+    getCaravanseraiCountState(state),
+  );
+}
+
+const ALLOCATION_KEY: Record<MarketAction, 'buys' | 'sells'> = {
+  buy: 'buys',
+  sell: 'sells',
+};
+
+/**
+ * Trades in use for `action`.
+ */
+export function getUsedTradesState(
+  state: WorldState,
+  action: MarketAction,
+): number {
+  const allocations = state.market[ALLOCATION_KEY[action]];
+
+  return MARKET_RESOURCES.reduce(
+    (sum, resource) => sum + (allocations[resource] ?? 0),
+    0,
+  );
+}
+
+/**
+ * Trades still free for `action`.
+ */
+export function getFreeTradesState(
+  state: WorldState,
+  action: MarketAction,
+): number {
+  return Math.max(0, getMarketTradeCapacityState(state) - getUsedTradesState(state, action));
+}

@@ -7,13 +7,25 @@ import { RESOURCES } from '../data/resources.js';
 import { BUILDING_TYPES, getBuildingType } from '../data/buildings.js';
 import type { BuildingType } from '../data/buildings.js';
 import type { TechnologyEntry } from '../data/technologies.js';
-import { getTechnology } from '../data/technologies.js';
-import { getTradeCapacity } from '../data/market.js';
 import type { MarketResource } from '../data/market.js';
 import type { MarketAction, MarketFlow } from '../systems/marketSystem.js';
 import GameEngine from '../systems/gameEngine.js';
 import { DEBUG } from '../utils/debug.js';
 import { getDebugPreset, buildDebugState } from '../utils/debugState.js';
+import {
+  canRebirthState,
+  isTechnologyResearchedState,
+  canResearchState,
+  canAffordResearchState,
+  getPopulationCapacityState,
+  getMaxStorageState,
+  getStorageBreakdownState,
+  isMarketBuiltState,
+  getMerchantCountState,
+  getCaravanseraiCountState,
+  getMarketTradeCapacityState,
+  getFreeTradesState,
+} from '../systems/engineLogic.js';
 
 /**
  * Bring a store array in line with a plain array, in place.
@@ -396,10 +408,9 @@ export const useGameState = () => {
   /**
    * True when the player has enough gold to rebirth.
    *
-   * Delegated to the engine — the hook mirrors reactive state but delegates
-   * business logic to the authoritative source.
+   * Reads from the reactive store so the memo re-runs when gold changes.
    */
-  const canRebirth = (): boolean => gameEngine.canRebirth();
+  const canRebirth = (): boolean => canRebirthState(state);
 
   /**
    * The rebirth the player is in the middle of, if any.
@@ -541,22 +552,21 @@ export const useGameState = () => {
     return true;
   };
 
-  const isMarketBuilt = () => gameEngine.getMerchantCount() > 0;
+  const isMarketBuilt = () => isMarketBuiltState(state);
 
   /**
    * Merchants available to trade.
    *
-   * Delegated to the engine. The engine already performs the market check
-   * internally.
+   * Reads from the reactive store so the count stays reactive.
    */
-  const getMerchantCount = (): number => gameEngine.getMerchantCount();
+  const getMerchantCount = (): number => getMerchantCountState(state);
 
   /**
    * Caravanserai that are completed.
    *
-   * Delegated to the engine's market system.
+   * Reads from the reactive store so the count stays reactive.
    */
-  const getCaravanseraiCount = (): number => gameEngine.getCaravanseraiCount();
+  const getCaravanseraiCount = (): number => getCaravanseraiCountState(state);
 
   /**
    * Total trade positions the merchants can carry per tick.
@@ -564,7 +574,7 @@ export const useGameState = () => {
    * Each caravanserai gives every merchant one more position.
    */
   const getMarketTradeCapacity = (): number =>
-    getTradeCapacity(getMerchantCount(), getCaravanseraiCount());
+    getMarketTradeCapacityState(state);
 
   /**
    * Trades still free for `action`.
@@ -573,10 +583,7 @@ export const useGameState = () => {
    * quantity in use is what counts against the merchant capacity.
    */
   const getFreeMarketTrades = (action: MarketAction): number => {
-    const orders = action === 'buy' ? state.market.buys : state.market.sells;
-    const used = Object.values(orders).reduce((sum, count) => sum + (count ?? 0), 0);
-
-    return Math.max(0, getMarketTradeCapacity() - used);
+    return getFreeTradesState(state, action);
   };
 
   /**
@@ -622,17 +629,17 @@ export const useGameState = () => {
   /**
    * The people the huts, the city center, and any tech-gated housing can hold.
    *
-   * Delegated to the engine — the authoritative source for population math.
+   * Reads from the reactive store so the figure stays reactive.
    */
-  const getPopulationCapacity = (): number => gameEngine.getPopulationCapacity();
+  const getPopulationCapacity = (): number => getPopulationCapacityState(state);
 
   const getMaxStorage = (resource: CappedResource): number =>
-    gameEngine.getMaxStorage(resource);
+    getMaxStorageState(state, resource);
 
   const getStorageBreakdown = (
     resource: CappedResource,
   ): Array<{ label: string; value: number }> =>
-    gameEngine.getStorageBreakdown(resource);
+    getStorageBreakdownState(state, resource);
 
   const getJobs = () => state.jobs;
   const getBuildings = () => state.buildings;
@@ -649,21 +656,14 @@ export const useGameState = () => {
   // Read technology state from the Solid store so the UI reacts when
   // research points change or a technology is completed.
   const isTechnologyResearched = (techId: string): boolean =>
-    gameEngine.isTechnologyResearched(techId);
+    isTechnologyResearchedState(state, techId);
 
   const canResearch = (techId: string): boolean => {
-    const tech = getTechnology(techId);
-    if (!tech) {return false;}
-    if (isTechnologyResearched(techId)) {return false;}
-
-    return tech.prereqs.every((prereq) => isTechnologyResearched(prereq));
+    return canResearchState(state, techId);
   };
 
   const canAffordResearch = (techId: string): boolean => {
-    const tech = getTechnology(techId);
-    if (!tech) {return false;}
-
-    return state.resources.research >= tech.researchCost;
+    return canAffordResearchState(state, techId);
   };
 
   const doResearch = (techId: string): boolean => {

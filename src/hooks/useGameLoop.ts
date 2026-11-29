@@ -11,7 +11,7 @@ export const useGameLoop = () => {
 
   // Debug query param: start the game paused so the player can inspect the world
   if (DEBUG && getDebugPreset()) {
-    setPaused(true);
+    queueMicrotask(() => setPaused(true));
   }
 
   // Mirror engine state into the reactive store on every engine change
