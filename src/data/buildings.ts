@@ -13,9 +13,15 @@ export interface BuildingType {
   category: BuildingCategory;
   /**
    * Technologies that must be researched before this building is visible.
-   * An empty array means the building is visible from the start.
+   *
+   * Two shapes:
+   *  - `TechnologyId[]`: every listed tech must be researched (AND). An
+   *    empty array means the building is visible from the start.
+   *  - `{ or: TechnologyId[] }`: any one of the listed techs reveals the
+   *    building. Use this when several techs are equally valid paths to the
+   *    same building (e.g. any bronze-age tool tech reveals the Bronzesmith).
    */
-  requiresTechs?: TechnologyId[];
+  requiresTechs?: TechnologyId[] | { or: TechnologyId[] };
   /**
    * How much storage this building adds per copy.
    *
@@ -166,7 +172,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     name: 'Bronzesmith',
     description: 'A forge tended by a Bronzesmith, who forms bronze into useful tools. Each active tender boosts matching tool-tech jobs.',
     cost: { wood: 50, stone: 80, bronze: 5, copper: 25, tin: 20 },
-    requiresTechs: ['bronze_hoe'],
+    requiresTechs: { or: ['bronze_hoe', 'bronze_axe', 'bronze_chisel', 'bronze_pick'] },
     category: 'Factory District',
   },
 ];

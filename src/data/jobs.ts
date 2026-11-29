@@ -1,4 +1,5 @@
 import type { Job, ResourceOptional } from '../types/worldState.js';
+import type { ResourceEnum } from './resources.js';
 import type { BuildingId } from './buildings.js';
 import type { JobStats } from '../systems/stats.js';
 
@@ -15,19 +16,31 @@ type JobCatalogEntry = Omit<Job, 'workers' | 'species' | 'production' | 'consump
   production: ResourceOptional;
   consumption: ResourceOptional;
   /**
-   * A productivity multiplier this job grants to other jobs while it has
-   * active workers (workers that can afford their consumption).
+   * A productivity multiplier this job grants to other jobs, or a rate
+   * multiplier it grants to a resource, while it has active workers
+   * (workers that can afford their consumption).
    *
    * Omitted when the job grants no boost. The engine reads this dynamically,
    * so a new granting job is just another catalog entry — no engine edits
    * needed. The catalog base lives here; a player-earned rebirth bonus is
    * held separately so catalog balance changes still apply to old saves.
+   *
+   * A job boosts in one of two modes:
+   *  - `byTech`: boosts the productivity of the listed jobs, once per
+   *    matching researched tech (the bronzesmith's bronze tools).
+   *  - `resource`: boosts a resource's overall rate by a flat per-worker
+   *    multiplier (the librarian's research multiplier).
+   * Both modes share `perWorker` and the canAfford gate: a granter that
+   * cannot pay for its consumption grants nothing and consumes nothing
+   * this tick, exactly like every other consuming job.
    */
   boosts?: {
-    /** Additive per-worker multiplier granted for each matching researched tech. */
+    /** Additive per-worker multiplier granted for each applicable boost. */
     perWorker: number;
-    /** Tech id → the job ids that tech's boost applies to. */
-    byTech: Record<string, string[]>;
+    /** Mode A: tech id → the job ids that tech's boost applies to. */
+    byTech?: Record<string, string[]>;
+    /** Mode B: the resource whose overall rate this boosts. */
+    resource?: ResourceEnum;
   };
 };
 
@@ -169,6 +182,10 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     buildingId: 'library',
     production: {},
     consumption: { paper: 0.2 },
+    boosts: {
+      perWorker: 0.05,
+      resource: 'research',
+    },
   },
   brazier_tender: {
     id: 'brazier_tender',

@@ -9,7 +9,7 @@
  * by passing `this.state`. The store passes its reactive `state` proxy.
  */
 
-import { BUILDING_TYPES } from '../data/buildings.js';
+import { BUILDING_TYPES, type BuildingType } from '../data/buildings.js';
 import { getTechnology } from '../data/technologies.js';
 import type { CappedResource } from '../data/resources.js';
 import { getTradeCapacity, MARKET_RESOURCES } from '../data/market.js';
@@ -30,6 +30,28 @@ export function isTechnologyResearchedState(
   techId: string,
 ): boolean {
   return state.researchedTechnologies.includes(techId);
+}
+
+/** The tech-requirement shape declared on a `BuildingType`. */
+export type TechReqs = NonNullable<BuildingType['requiresTechs']>;
+
+/**
+ * Whether a building's tech requirements are all met.
+ *
+ * Supports both shapes of `requiresTechs`:
+ *  - an array: every tech must be researched (AND).
+ *  - `{ or: [...] }`: any one tech reveals the building.
+ *
+ * `undefined` means the building has no tech gate.
+ */
+export function meetsTechReqs(
+  reqs: TechReqs | undefined,
+  researched: ReadonlyArray<string>,
+): boolean {
+  if (!reqs) {return true;}
+  if (Array.isArray(reqs)) {return reqs.every((t) => researched.includes(t));}
+
+  return reqs.or.some((t) => researched.includes(t));
 }
 
 /**

@@ -33,15 +33,13 @@ import {
   getPopulationCapacityState,
   getMaxStorageState,
   getStorageBreakdownState,
+  meetsTechReqs,
 } from './engineLogic.js';
 
 // Re-export so existing consumers (tests, RebirthPanel) keep working
 export { _REBIRTH_GOLD_COST as REBIRTH_GOLD_COST };
 
 export { TICKS_PER_SECOND };
-
-/** Research multiplier per librarian. */
-const LIBRARIAN_RESEARCH_MULTIPLIER = 0.05;
 
 /** One named additive contribution to a resource's per-second rate. */
 export interface BreakdownEntry {
@@ -316,11 +314,13 @@ class GameEngine {
       this.state.resources.research += naturalResearch * chiefJob.workers * chiefFactor;
     }
 
-    // Librarians: each librarian multiplies this tick's research yield by 5%.
-    const librarianJob = this.state.jobs['librarian'];
-    if (librarianJob && librarianJob.workers > 0) {
-      const librarianBoost = naturalResearch * librarianJob.workers * LIBRARIAN_RESEARCH_MULTIPLIER;
-      this.state.resources.research += librarianBoost;
+    // Librarians: each active librarian multiplies this tick's research
+    // yield. A librarian that cannot afford its paper is inactive (counted
+    // out by getActiveGranters), so it grants no boost — though it still
+    // provides its +100 research storage, which is independent of paper.
+    if (naturalResearch > 0) {
+      const researchBoost = this.getResourceBoost('research', activeGranters);
+      this.state.resources.research += naturalResearch * (researchBoost - 1);
     }
 
     // Granting jobs (e.g. the bronzesmith) consume their resource via the
@@ -381,15 +381,43 @@ class GameEngine {
     for (const [granterId, activeWorkers] of activeGranters) {
       if (activeWorkers <= 0) {continue;}
 
-      const config = JOBS[granterId]?.boosts;
-      if (!config) {continue;}
+      const byTech = JOBS[granterId]?.boosts?.byTech;
+      if (!byTech) {continue;}
 
-      for (const [tech, targets] of Object.entries(config.byTech)) {
+      const perWorker = JOBS[granterId]?.boosts?.perWorker ?? 0;
+      for (const [tech, targets] of Object.entries(byTech)) {
         if (!unlockedTechs.has(tech)) {continue;}
         if (!targets.includes(jobId)) {continue;}
 
-        boost += activeWorkers * config.perWorker;
+        boost += activeWorkers * perWorker;
       }
+    }
+
+    return 1 + boost;
+  }
+
+  /**
+   * The rate multiplier a resource receives this tick from resource-boosting
+   * granters (jobs whose catalog entry has `boosts.resource`).
+   *
+   * Each active granter adds `perWorker × activeWorkers` to the multiplier,
+   * so the result is `1 + sum` and is meant to multiply the resource's
+   * accumulated rate. The same canAfford gate applies: a granter that cannot
+   * pay for its consumption grants nothing this tick.
+   */
+  private getResourceBoost(
+    resource: ResourceEnum,
+    activeGranters: ReadonlyMap<string, number>,
+  ): number {
+    let boost = 0;
+
+    for (const [granterId, activeWorkers] of activeGranters) {
+      if (activeWorkers <= 0) {continue;}
+
+      const config = JOBS[granterId]?.boosts;
+      if (!config?.resource || config.resource !== resource) {continue;}
+
+      boost += activeWorkers * config.perWorker;
     }
 
     return 1 + boost;
@@ -1529,12 +1557,9 @@ class GameEngine {
       rates.research += rates.research * chiefJob.workers * chiefFactor;
     }
 
-    // Librarians: each librarian adds 5% to the total research rate.
-    const librarianJob = this.state.jobs['librarian'];
-    if (librarianJob && librarianJob.workers > 0) {
-      const librarianBoost = librarianJob.workers * LIBRARIAN_RESEARCH_MULTIPLIER;
-      rates.research *= 1 + librarianBoost;
-    }
+    // Librarians: each active librarian multiplies the research rate. A
+    // librarian that cannot afford its paper grants no boost this tick.
+    rates.research *= this.getResourceBoost('research', activeGranters);
 
     return rates;
   }
@@ -1680,11 +1705,17 @@ class GameEngine {
         });
       }
 
-      const librarianJob = this.state.jobs['librarian'];
-      if (librarianJob && librarianJob.workers > 0) {
+      // Resource-boosting granters (e.g. librarians) multiply the research
+      // rate. A granter that cannot afford its consumption is inactive and
+      // contributes no multiplier this tick.
+      for (const [granterId, activeWorkers] of activeGranters) {
+        const config = JOBS[granterId]?.boosts;
+        if (!config?.resource || config.resource !== 'research') {continue;}
+        if (activeWorkers <= 0) {continue;}
+
         multipliers.push({
-          label: `Librarian (${librarianJob.workers})`,
-          value: 1 + librarianJob.workers * LIBRARIAN_RESEARCH_MULTIPLIER,
+          label: `${JOBS[granterId]?.name ?? granterId} (${activeWorkers})`,
+          value: 1 + activeWorkers * config.perWorker,
         });
       }
     }
@@ -1754,12 +1785,11 @@ class GameEngine {
     this.state.resources.research -= tech.researchCost;
     this.state.researchedTechnologies.push(techId);
 
-    // Unlock any building whose tech requirements are now all met.
+    // Unlock any building whose tech requirements are now met.
     for (const building of BUILDING_TYPES) {
-      const reqs = building.requiresTechs ?? [];
-      if (reqs.length === 0) {continue;}
+      if (!building.requiresTechs) {continue;}
       if (this.state.unlockedBuildings.includes(building.id)) {continue;}
-      if (reqs.every((t) => this.state.researchedTechnologies.includes(t))) {
+      if (meetsTechReqs(building.requiresTechs, this.state.researchedTechnologies)) {
         this.state.unlockedBuildings.push(building.id);
       }
     }

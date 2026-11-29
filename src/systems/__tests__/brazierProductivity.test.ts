@@ -152,3 +152,39 @@ describe('the brazier productivity chain', () => {
     expect(engine.getState().resources.bronze).toBeCloseTo(0, 5);
   });
 });
+
+describe('the brazier building unlock', () => {
+  // The brazier is revealed by { or: [any bronze tool tech] }, so the player
+  // can pick any tool first instead of being forced down the food path.
+  const bronzeToolTechs = ['bronze_hoe', 'bronze_axe', 'bronze_chisel', 'bronze_pick'] as const;
+  // Every tool tech's prereqs, so each one is researchable from this world.
+  const toolPrereqs = ['bronze_alloy', 'writing', 'mining', 'clay_making', 'paper_making'];
+
+  it('any one bronze tool tech unlocks the brazier', () => {
+    expect.assertions(8);
+    for (const tech of bronzeToolTechs) {
+      const engine = new GameEngine(createTestWorld({
+        researchedTechs: [...toolPrereqs],
+        resources: { research: 1000 },
+      }));
+
+      expect(engine.researchTechnology(tech)).toBe(true);
+
+      expect(engine.getState().unlockedBuildings).toContain('brazier');
+    }
+  });
+
+  it('the brazier stays locked while only the tool techs\' prereqs are researched', () => {
+    const engine = new GameEngine(createTestWorld({
+      researchedTechs: [...toolPrereqs],
+      resources: { research: 1000 },
+    }));
+
+    // Research an unrelated tech: the unlock loop runs, but neither
+    // bronze_alloy nor writing is itself a bronze tool tech, so the
+    // brazier stays locked.
+    expect(engine.researchTechnology('hierarchy')).toBe(true);
+
+    expect(engine.getState().unlockedBuildings).not.toContain('brazier');
+  });
+});

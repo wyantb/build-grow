@@ -2,6 +2,7 @@ import type { WorldState } from '../types/worldState.js';
 import { createInitialState } from '../types/worldState.js';
 import { TECHNOLOGIES } from '../data/technologies.js';
 import { BUILDING_TYPES } from '../data/buildings.js';
+import { meetsTechReqs } from '../systems/engineLogic.js';
 
 /**
  * Named debug presets selectable via `?debugState=<name>`.
@@ -81,7 +82,7 @@ function applyCivilizedBronzeLevel(state: WorldState): WorldState {
   const buildingsToBuild: Record<string, number> = {};
 
   for (const type of BUILDING_TYPES) {
-    if (type.requiresTechs && type.requiresTechs.some((t) => !state.researchedTechnologies.includes(t))) {
+    if (!meetsTechReqs(type.requiresTechs, state.researchedTechnologies)) {
       continue; // skip tech-gated buildings whose tech we didn't set
     }
 

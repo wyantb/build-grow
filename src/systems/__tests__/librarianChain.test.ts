@@ -99,6 +99,46 @@ describe('the librarian research chain', () => {
     expect(engine.getState().resources.paper).toBe(0);
   });
 
+  it('a librarian without paper grants no research boost', () => {
+    // Two worlds, identical except one has paper and one does not. The
+    // librarian's boost is gated on canAfford: without paper it is inactive,
+    // so the research rate matches a world with no librarian at all.
+    const withPaper = new GameEngine(createTestWorld({
+      population: 2,
+      maxPopulation: 2,
+      buildings: ['library'],
+      unlockedBuildings: ['library'],
+      researchedTechs: ['writing'],
+      workers: { librarian: 1 },
+      resources: { paper: 100 },
+    }));
+    const withoutPaper = new GameEngine(createTestWorld({
+      population: 2,
+      maxPopulation: 2,
+      buildings: ['library'],
+      unlockedBuildings: ['library'],
+      researchedTechs: ['writing'],
+      workers: { librarian: 1 },
+      resources: { paper: 0 },
+    }));
+    const noLibrarian = new GameEngine(createTestWorld({
+      population: 2,
+      maxPopulation: 2,
+      buildings: ['library'],
+      unlockedBuildings: ['library'],
+      researchedTechs: ['writing'],
+      workers: {},
+      resources: { paper: 0 },
+    }));
+
+    // 2 humans = 0.04/tick base. With paper: ×1.05 = 0.042/tick.
+    expect(withPaper.getTickRates().research).toBeCloseTo(0.042, 5);
+    // Without paper the librarian is inactive: rate equals the no-librarian
+    // base rate (0.04), not the boosted rate.
+    expect(withoutPaper.getTickRates().research).toBeCloseTo(0.04, 5);
+    expect(withoutPaper.getTickRates().research).toBeCloseTo(noLibrarian.getTickRates().research, 5);
+  });
+
   it('research is capped at the storage limit even with many ticks of production', () => {
     const engine = new GameEngine(createTestWorld({
       population: 5,

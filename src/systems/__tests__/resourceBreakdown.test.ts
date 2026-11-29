@@ -72,6 +72,9 @@ describe('getResourceBreakdown', () => {
       buildings: ['estate', 'library'],
       unlockedBuildings: ['estate', 'library'],
       workers: { chief: 1, librarian: 1 },
+      // The librarian's boost is gated on paper: without it the job is
+      // inactive and grants no multiplier. Provide paper so it fires.
+      resources: { paper: 100 },
     }));
 
     const breakdown = engine.getResourceBreakdown('research');
