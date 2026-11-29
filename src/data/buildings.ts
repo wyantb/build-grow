@@ -59,15 +59,17 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'market',
     name: 'Market',
-    description: 'Provides 1 merchant job; enabling resource trading.',
+    description: 'Provides 1 merchant job; enabling resource trading. Requires a friendly outsider village to build.',
     cost: { wood: 30, stone: 30, food: 15 },
+    requiresTechs: ['trading'],
     category: 'Commercial District',
   },
   {
     id: 'caravanserai',
     name: 'Caravanserai',
-    description: 'A trading house on the caravan route. It has no staff of its own, but it gives every merchant room for one more trade position.',
+    description: 'A trading house on the caravan route. It has no staff of its own, but it gives every merchant room for one more trade position. Requires a friendly outsider village to build.',
     cost: { wood: 500, stone: 500 },
+    requiresTechs: ['trading'],
     category: 'Commercial District',
   },
   {
@@ -174,6 +176,22 @@ export const BUILDING_TYPES: BuildingType[] = [
     cost: { wood: 50, stone: 80, bronze: 5, copper: 25, tin: 20 },
     requiresTechs: { or: ['bronze_hoe', 'bronze_axe', 'bronze_chisel', 'bronze_pick'] },
     category: 'Factory District',
+  },
+  {
+    id: 'explorers_guild',
+    name: 'Explorer\'s Guild',
+    description: 'A base for explorers, who gather geo-knowledge and uncover the world beyond the village.',
+    cost: { wood: 120, stone: 100, bronze: 5 },
+    requiresTechs: ['bronze_machete'],
+    category: 'Rural District',
+  },
+  {
+    id: 'theatre',
+    name: 'Theatre',
+    description: 'A stage for playwrights, who produce plays and cultural influence.',
+    cost: { wood: 80, stone: 150, clay: 80, bronze: 5 },
+    requiresTechs: ['drama'],
+    category: 'Research District',
   },
 ];
 

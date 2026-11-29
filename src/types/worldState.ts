@@ -241,6 +241,9 @@ export const createInitialState = (): WorldState => {
       tin: 0,
       bronze: 0,
       paper: 0,
+      geo_knowledge: 0,
+      plays: 0,
+      cultural_influence: 0,
     },
     population: startingPopulation,
     jobs: Object.fromEntries(
@@ -274,7 +277,7 @@ export const createInitialState = (): WorldState => {
         count: 0,
       }]),
     ),
-    unlockedBuildings: ['hut', 'market', 'caravanserai', 'lumberjack', 'quarry', 'farm', 'shed'],
+    unlockedBuildings: ['hut', 'lumberjack', 'quarry', 'farm', 'shed'],
     unlockedJobs: ['settler'],
     researchedTechnologies: [],
     gameTime: 0,
@@ -301,6 +304,9 @@ export const createInitialState = (): WorldState => {
         tin: 350,
         bronze: 150,
         paper: 200,
+        geo_knowledge: 100,
+        plays: 100,
+        cultural_influence: 0,
       },
     },
     rebirthPool: {

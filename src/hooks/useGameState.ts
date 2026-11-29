@@ -3,7 +3,7 @@ import { createStore } from 'solid-js';
 import type { WorldState, Resource, Stats } from '../types/worldState.js';
 import { createInitialState } from '../types/worldState.js';
 import type { CappedResource, ResourceEnum } from '../data/resources.js';
-import { RESOURCES } from '../data/resources.js';
+import { RESOURCES, EMPTY_RESOURCE_BASE } from '../data/resources.js';
 import { BUILDING_TYPES, getBuildingType } from '../data/buildings.js';
 import type { BuildingType } from '../data/buildings.js';
 import type { TechnologyEntry } from '../data/technologies.js';
@@ -141,14 +141,7 @@ export const useGameState = () => {
   const [state, setState] = createStore<WorldState>(debugState ?? createInitialState());
 
   // Resource rates - to be updated by the game loop
-  const [resourceRates, setResourceRates] = createSignal<Resource>({
-    wood: 0,
-    stone: 0,
-    food: 0,
-    gold: 0,
-    research: 0,
-    clay: 0, copper: 0, tin: 0, bronze: 0, paper: 0,
-  });
+  const [resourceRates, setResourceRates] = createSignal<Resource>(EMPTY_RESOURCE_BASE);
 
   // Set resource rates from external source (game engine)
   const setResourceRatesExternal = (rates: Resource) => {
@@ -603,24 +596,10 @@ export const useGameState = () => {
    * matches what actually settles: a buy that cannot be paid for does not
    * show up here.
    */
-  const [marketTickRates, setMarketTickRates] = createSignal<Resource>({
-    wood: 0,
-    stone: 0,
-    food: 0,
-    gold: 0,
-    research: 0,
-    clay: 0, copper: 0, tin: 0, bronze: 0, paper: 0,
-  });
+  const [marketTickRates, setMarketTickRates] = createSignal<Resource>(EMPTY_RESOURCE_BASE);
 
   // The market's own per-second rates, with no job production mixed in.
-  const [marketRates, setMarketRates] = createSignal<Resource>({
-    wood: 0,
-    stone: 0,
-    food: 0,
-    gold: 0,
-    research: 0,
-    clay: 0, copper: 0, tin: 0, bronze: 0, paper: 0,
-  });
+  const [marketRates, setMarketRates] = createSignal<Resource>(EMPTY_RESOURCE_BASE);
 
   // The units bought and sold per second, split by direction.
   const [marketFlow, setMarketFlow] = createSignal<MarketFlow>({ bought: {}, sold: {} });

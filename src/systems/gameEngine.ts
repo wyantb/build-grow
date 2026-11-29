@@ -1536,18 +1536,12 @@ class GameEngine {
     const tickRates = this.marketSystem.getTickRates();
     const ticksPerSecond = 1000 / this.tickRate;
 
-    return {
-      wood: tickRates.wood * ticksPerSecond,
-      stone: tickRates.stone * ticksPerSecond,
-      food: tickRates.food * ticksPerSecond,
-      gold: tickRates.gold * ticksPerSecond,
-      research: tickRates.research * ticksPerSecond,
-      clay: tickRates.clay * ticksPerSecond,
-      copper: tickRates.copper * ticksPerSecond,
-      tin: tickRates.tin * ticksPerSecond,
-      bronze: tickRates.bronze * ticksPerSecond,
-      paper: tickRates.paper * ticksPerSecond,
-    };
+    const rates: Resource = { ...EMPTY_RESOURCE_BASE };
+    for (const key of RESOURCE_DISPLAY_ORDER) {
+      rates[key] = tickRates[key] * ticksPerSecond;
+    }
+
+    return rates;
   }
 
   /**
@@ -1695,18 +1689,12 @@ class GameEngine {
     const tickRates = this.getTickRates();
     const ticksPerSecond = (1000 / this.tickRate) * this.tickMultiplier;
 
-    return {
-      wood: tickRates.wood * ticksPerSecond,
-      stone: tickRates.stone * ticksPerSecond,
-      food: tickRates.food * ticksPerSecond,
-      gold: tickRates.gold * ticksPerSecond,
-      research: tickRates.research * ticksPerSecond,
-      clay: tickRates.clay * ticksPerSecond,
-      copper: tickRates.copper * ticksPerSecond,
-      tin: tickRates.tin * ticksPerSecond,
-      bronze: tickRates.bronze * ticksPerSecond,
-      paper: tickRates.paper * ticksPerSecond,
-    };
+    const rates: Resource = { ...EMPTY_RESOURCE_BASE };
+    for (const key of RESOURCE_DISPLAY_ORDER) {
+      rates[key] = tickRates[key] * ticksPerSecond;
+    }
+
+    return rates;
   }
 
   /**

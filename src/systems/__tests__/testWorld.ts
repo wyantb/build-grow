@@ -3,6 +3,7 @@ import type { Building, Resource, Stats, WorldState } from '../../types/worldSta
 import type { MarketResource } from '../../data/market.js';
 import { DEFAULT_SPECIES_ID, NEUTRAL_STATS, SPECIES } from '../../data/species.js';
 import { normalizeJobOrder } from '../../data/jobs.js';
+import { EMPTY_RESOURCE_BASE } from '../../data/resources.js';
 
 export interface WorldOverrides {
   population?: number;
@@ -52,7 +53,7 @@ export interface WorldOverrides {
   researchedTechs?: string[];
 }
 
-const zeroResource = (): Resource => ({ wood: 0, stone: 0, food: 0, gold: 0, research: 0, clay: 0, copper: 0, tin: 0, bronze: 0, paper: 0 });
+const zeroResource = (): Resource => ({ ...EMPTY_RESOURCE_BASE });
 
 /**
  * Build a world state for tests.

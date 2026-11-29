@@ -12,7 +12,7 @@
 import type { TechnologyId } from './technologies.js';
 
 /** Where a resource comes from. */
-export type ResourceCategory = 'rawMaterial' | 'manufactured' | 'metaphysical';
+export type ResourceCategory = 'rawMaterial' | 'manufactured' | 'metaphysical' | 'abstract';
 
 /** All resources the engine tracks. */
 export const RESOURCES = {
@@ -136,6 +136,47 @@ export const RESOURCES = {
     production: 'bronze_caster',
     unlocksTech: 'bronze_alloy' as TechnologyId,
   },
+  /** Accumulated by explorers; measures how much of the world is known. */
+  geo_knowledge: {
+    capped: true,
+    name: 'Geo-knowledge',
+    description: 'Knowledge of the surrounding world, gathered by explorers. Discover outsider villages at thresholds.',
+    baseFactor: 0,
+    baseRarity: 0,
+    tradeable: false,
+    category: 'metaphysical' as const,
+    production: 'explorer',
+    unlocksTech: null as TechnologyId | null,
+  },
+  /** Written by playwrights; the raw material of cultural influence. */
+  plays: {
+    capped: true,
+    name: 'Plays',
+    description: 'Written works performed for the people. The foundation of cultural influence.',
+    baseFactor: 5.0,
+    baseRarity: 3,
+    tradeable: true,
+    category: 'manufactured' as const,
+    production: 'playwright',
+    unlocksTech: 'drama' as TechnologyId,
+  },
+  /**
+   * Cultural influence, generated from plays.
+   *
+   * An abstract resource: it is carried across rebirth and spent on the
+   * rebirth screen. It promotes outsider villages to friendly relations.
+   */
+  cultural_influence: {
+    capped: false,
+    name: 'Cultural Influence',
+    description: 'The reach of your civilization\'s culture. Carried across rebirth; promotes outsider villages to friendly.',
+    baseFactor: 0,
+    baseRarity: 0,
+    tradeable: false,
+    category: 'abstract' as const,
+    production: null,
+    unlocksTech: null as TechnologyId | null,
+  },
 } as const;
 
 export type ResourceEnum = keyof typeof RESOURCES;
@@ -153,7 +194,7 @@ export const EMPTY_RESOURCE_BASE: Resource = Object.fromEntries(Object.keys(RESO
  * catalog automatically.
  */
 /** Resources that have a storage cap (and a capped display in the UI). */
-export type CappedResource = 'wood' | 'stone' | 'food' | 'research' | 'clay' | 'copper' | 'tin' | 'bronze' | 'paper';
+export type CappedResource = 'wood' | 'stone' | 'food' | 'research' | 'clay' | 'copper' | 'tin' | 'bronze' | 'paper' | 'geo_knowledge' | 'plays';
 
 /** Runtime array of capped resource keys, derived from the RESOURCES catalog. */
 export const CAPPED_RESOURCES = (
@@ -204,4 +245,11 @@ export const METAPHYSICAL_RESOURCES = (
   Object.entries(RESOURCES) as [ResourceEnum, ResourceEntry][]
 )
   .filter(([, r]) => r.category === 'metaphysical')
+  .map(([key]) => key);
+
+/** Abstract resources: carried across rebirth and spent on the rebirth screen. */
+export const ABSTRACT_RESOURCES = (
+  Object.entries(RESOURCES) as [ResourceEnum, ResourceEntry][]
+)
+  .filter(([, r]) => r.category === 'abstract')
   .map(([key]) => key);

@@ -133,6 +133,8 @@ export function getMaxStorageState(
     copper: 'mining',
     tin: 'mining',
     bronze: 'bronze_alloy',
+    geo_knowledge: 'bronze_machete',
+    plays: 'drama',
   };
   if (techGate[resource] && !isTechnologyResearchedState(state, techGate[resource]!)) {
     return 0;
@@ -163,6 +165,8 @@ export function getStorageBreakdownState(
     copper: 'mining',
     tin: 'mining',
     bronze: 'bronze_alloy',
+    geo_knowledge: 'bronze_machete',
+    plays: 'drama',
   };
   if (techGate[resource] && !isTechnologyResearchedState(state, techGate[resource]!)) {
     return [];

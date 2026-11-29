@@ -203,8 +203,29 @@ export const JOBS: Record<string, JobCatalogEntry> = {
         bronze_axe: ['lumberjack'],
         bronze_chisel: ['quarrier'],
         bronze_pick: ['copper_miner', 'tin_miner'],
+        bronze_machete: ['explorer'],
       },
     },
+  },
+  explorer: {
+    id: 'explorer',
+    name: 'Explorer',
+    description: 'Surveys the world beyond the village, gathering geo-knowledge. Does not function unless at least one bronzesmith is staffed and can afford its bronze.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'explorers_guild',
+    production: { geo_knowledge: 0.02 },
+    consumption: ZERO,
+  },
+  playwright: {
+    id: 'playwright',
+    name: 'Playwright',
+    description: 'Writes plays from paper, producing cultural influence. Each playwright consumes paper like a librarian.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'theatre',
+    production: { plays: 0.15 },
+    consumption: { paper: 0.2 },
   },
 };
 
@@ -237,6 +258,8 @@ export const JOB_STATS: JobStatsCompleteMap = {
   chief: { primary: 'wisdom', secondary: 'charisma' },
   librarian: null,
   brazier_tender: { primary: 'constitution', secondary: 'wisdom' },
+  explorer: { primary: 'charisma', secondary: 'wisdom' },
+  playwright: { primary: 'charisma', secondary: 'intelligence' },
 };
 
 /**

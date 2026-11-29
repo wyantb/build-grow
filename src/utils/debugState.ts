@@ -2,6 +2,7 @@ import type { WorldState } from '../types/worldState.js';
 import { createInitialState } from '../types/worldState.js';
 import { TECHNOLOGIES } from '../data/technologies.js';
 import { BUILDING_TYPES } from '../data/buildings.js';
+import { EMPTY_RESOURCE_BASE } from '../data/resources.js';
 import { meetsTechReqs } from '../systems/engineLogic.js';
 
 /**
@@ -112,8 +113,7 @@ function applyCivilizedBronzeLevel(state: WorldState): WorldState {
 
     // Fill sparse cost into a full Resource
     const fullCost = {
-      wood: 0, stone: 0, food: 0, gold: 0, research: 0,
-      clay: 0, copper: 0, tin: 0, bronze: 0, paper: 0,
+      ...EMPTY_RESOURCE_BASE,
       ...type.cost,
     };
 

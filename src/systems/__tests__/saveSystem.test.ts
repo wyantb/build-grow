@@ -18,6 +18,7 @@ import { gzipBytes } from '../gzip.js';
 import { GAME_VERSION, isVersionCompatible } from '../gameVersion.js';
 import { SAVE_FORMAT, SAVE_VERSION } from '../../types/saveFile.js';
 import { createTestWorld } from './testWorld.js';
+import { EMPTY_RESOURCE_BASE } from '../../data/resources.js';
 
 /**
  * The tests run in Node, which has no DOM. The save code only touches the
@@ -99,7 +100,7 @@ describe('deserializePayload', () => {
   it('rebuilds the world from a payload', () => {
     const world = createTestWorld({
       population: 12,
-      resources: { wood: 300, stone: 100, food: 50, gold: 25, research: 0, clay: 0, copper: 0, tin: 0, bronze: 0, paper: 0 },
+      resources: { ...EMPTY_RESOURCE_BASE, wood: 300, stone: 100, food: 50, gold: 25 },
       workers: { lumberjack: 3 },
       buildings: ['hut', 'farm'],
       marketBuys: { wood: 2 },
@@ -108,7 +109,7 @@ describe('deserializePayload', () => {
     const restored = deserializePayload(serializeState(world));
 
     expect(restored.population).toBe(12);
-    expect(restored.resources).toEqual({ wood: 300, stone: 100, food: 50, gold: 25, research: 0, clay: 0, copper: 0, tin: 0, bronze: 0, paper: 0 });
+    expect(restored.resources).toEqual({ ...EMPTY_RESOURCE_BASE, wood: 300, stone: 100, food: 50, gold: 25 });
     expect(restored.jobs['lumberjack']?.workers).toBe(3);
     expect(restored.buildingCounts).toEqual({ hut: 1, farm: 1 });
     expect(restored.market.buys.wood).toBe(2);
@@ -206,14 +207,14 @@ describe('deserializePayload', () => {
     const world = createTestWorld({ buildings: ['hut'] });
     const payload = serializeState(world);
 
-    // A save from before the caravanserai existed does not list it.
-    payload.unlockedBuildings = payload.unlockedBuildings.filter((id) => id !== 'caravanserai');
+    // A save from before the shed existed does not list it.
+    payload.unlockedBuildings = payload.unlockedBuildings.filter((id) => id !== 'shed');
 
-    expect(payload.unlockedBuildings).not.toContain('caravanserai');
+    expect(payload.unlockedBuildings).not.toContain('shed');
 
     const restored = deserializePayload(payload);
 
-    expect(restored.unlockedBuildings).toContain('caravanserai');
+    expect(restored.unlockedBuildings).toContain('shed');
   });
 
   it('keeps the unlocks a save lists that a new game does not', () => {
@@ -232,7 +233,7 @@ describe('save and load round trip', () => {
   it('keeps every part of the world through a round trip', async () => {
     const engine = new GameEngine(createTestWorld({
       population: 40,
-      resources: { wood: 1234, stone: 567, food: 890, gold: 321, research: 0, clay: 0, copper: 0, tin: 0, bronze: 0, paper: 0 },
+      resources: { ...EMPTY_RESOURCE_BASE, wood: 1234, stone: 567, food: 890, gold: 321 },
       workers: { lumberjack: 5, quarrier: 3, farmer: 2, merchant: 1 },
       buildings: ['hut', 'hut', 'lumberjack', 'quarry', 'farm', 'market'],
       marketBuys: { wood: 4, stone: 1 },
@@ -252,7 +253,7 @@ describe('save and load round trip', () => {
     const restored = deserializePayload(decoded.envelope.state);
 
     expect(restored.population).toBe(40);
-    expect(restored.resources).toEqual({ wood: 1234, stone: 567, food: 890, gold: 321, research: 0, clay: 0, copper: 0, tin: 0, bronze: 0, paper: 0 });
+    expect(restored.resources).toEqual({ ...EMPTY_RESOURCE_BASE, wood: 1234, stone: 567, food: 890, gold: 321 });
     expect(restored.jobs['lumberjack']?.workers).toBe(5);
     expect(restored.jobs['quarrier']?.workers).toBe(3);
     expect(restored.jobs['farmer']?.workers).toBe(2);

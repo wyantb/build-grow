@@ -91,6 +91,34 @@ export const TECHNOLOGIES = {
     researchCost: 600,
     prereqs: ['writing', 'bronze_alloy'],
   },
+  exploration: {
+    id: 'exploration',
+    name: 'Exploration',
+    description: 'There may be peoples, or rich resourceful areas, on this planet. Surely, we can find them with some effort.',
+    researchCost: 650,
+    prereqs: ['hierarchy', 'mining'],
+  },
+  bronze_machete: {
+    id: 'bronze_machete',
+    name: 'Bronze Machete',
+    description: 'Our explorers will need tools to function effectively.',
+    researchCost: 750,
+    prereqs: ['exploration'],
+  },
+  trading: {
+    id: 'trading',
+    name: 'Trading',
+    description: 'Open formal trade with outsider villages. Markets and caravanserais may be built once a village is friendly.',
+    researchCost: 845,
+    prereqs: ['exploration'],
+  },
+  drama: {
+    id: 'drama',
+    name: 'Drama',
+    description: 'Stage written works for the people. Playwrights produce plays, the foundation of cultural influence.',
+    researchCost: 700,
+    prereqs: ['writing'],
+  },
 } as const;
 
 export type TechnologyId = keyof typeof TECHNOLOGIES;
