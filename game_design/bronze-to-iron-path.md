@@ -167,6 +167,20 @@ pattern again). Each resource gets its own dedicated building, per the
 
 ## Open questions (need answers before coding)
 
+### Resolved decisions (confirmed by the prompter)
+
+| Q | Decision |
+|---|----------|
+| Q1 | Exploration prereqs = `hierarchy` + `mining`. Cost 650 (slightly above `bronze_pick` at 600). |
+| Q2 | Trading cost = 1.30 × Exploration = 845. Prereq = `exploration` only. |
+| Q3 | Build gate is **per building type**, not shared: `canBuild(market)` = `existingMarkets < friendlyVillageCount`, and the same rule separately for caravanserai. |
+| Q5 | "Bronzesmith effectively working" = **staffed AND able to afford** its bronze consumption this tick (the same canAfford gate the boosts system uses). The gate is **global**: one working bronzesmith anywhere keeps all explorers functioning. |
+| Q6 | Geo-knowledge is **metaphysical** (a this-world progress meter, not carried to rebirth). `abstract` is reserved for rebirth-carried currency (Cultural Influence). |
+| Q14 | Cultural Influence **resets on rebirth** (the carry-over/spend UI is deferred). The prompter will describe an "exponential persistence mechanism" later — for now, treat it as resetting with the rest of the world. |
+
+The catalog scaffolding for all of the above is committed. What remains
+below is still open.
+
 ### Tech structure
 
 **Q1. What are Exploration's prerequisites?** "Slightly more expensive
