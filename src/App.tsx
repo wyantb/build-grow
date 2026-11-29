@@ -4,6 +4,7 @@ import { useGameLoop } from './hooks/useGameLoop.js';
 import { getGameState } from './hooks/useGameState.js';
 import { useSaveSystem } from './hooks/useSaveSystem.js';
 import GameHeader from './components/game/GameHeader.js';
+import PausedBanner from './components/game/PausedBanner.js';
 import ResourcePanel from './components/game/ResourcePanel.js';
 import BuildingGrid from './components/game/BuildingGrid.js';
 import JobPanel from './components/game/JobPanel.js';
@@ -70,6 +71,7 @@ const App: Component = () => {
       <header>
         <GameHeader />
       </header>
+      <PausedBanner />
 
       <Show
         when={rebirthing()}

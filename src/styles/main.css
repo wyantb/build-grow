@@ -90,6 +90,24 @@ body.light-mode .header-version {
   color: #666;
 }
 
+.paused-banner {
+  height: 20px;
+  line-height: 20px;
+  padding: 0 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+  background-color: #5a4a00;
+  color: #ffd54a;
+  border-bottom: 1px solid #000;
+}
+
+body.light-mode .paused-banner {
+  background-color: #fff3cd;
+  color: #7a5c00;
+  border-bottom-color: #e0c869;
+}
+
 .pause-toggle {
   cursor: pointer;
   z-index: 10;
