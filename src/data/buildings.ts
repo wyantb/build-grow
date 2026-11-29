@@ -109,9 +109,10 @@ export const BUILDING_TYPES: BuildingType[] = [
     category: 'Rural District',
     housingBonus: 2,
     housingRequiresTech: 'farm_houses',
-    // Bronze hoes let a farm support a second farmer.
+    // Farm houses (the same tech that adds farm housing) let a farm support
+    // a second farmer.
     jobBonus: 1,
-    jobBonusRequiresTech: 'bronze_hoe',
+    jobBonusRequiresTech: 'farm_houses',
   },
   {
     id: 'shed',
