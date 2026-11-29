@@ -1,11 +1,18 @@
 import { createEffect, onCleanup } from 'solid-js';
 import { getGameState } from './useGameState.js';
 import { useSettings } from './useSettings.js';
+import { DEBUG } from '../utils/debug.js';
+import { getDebugPreset } from '../utils/debugState.js';
 
 export const useGameLoop = () => {
   const gameState = getGameState();
   const { gameEngine } = gameState;
-  const { isPaused } = useSettings();
+  const { isPaused, setPaused } = useSettings();
+
+  // Debug query param: start the game paused so the player can inspect the world
+  if (DEBUG && getDebugPreset()) {
+    setPaused(true);
+  }
 
   // Mirror engine state into the reactive store on every engine change
   const unsubscribe = gameEngine.subscribe(() => {

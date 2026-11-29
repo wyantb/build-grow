@@ -14,6 +14,9 @@ import { RESOURCE_DISPLAY_ORDER, RESOURCES, type ResourceEnum } from '../../data
 const BuildingGrid: Component = () => {
   const gameState = getGameState();
 
+  const resources = createMemo(() => gameState.getResources());
+  const rates = createMemo(() => gameState.getResourceRates());
+
   // Group buildings by category
   const buildingsByCategory = createMemo(() => {
     const catalog = gameState.getBuildingCatalog();
@@ -30,12 +33,12 @@ const BuildingGrid: Component = () => {
   });
 
   const canAfford = (cost: Resource): boolean => {
-    const resources = gameState.getResources();
+    const res = resources();
 
-    return resources.wood >= cost.wood
-      && resources.stone >= cost.stone
-      && resources.food >= cost.food
-      && resources.gold >= cost.gold;
+    return res.wood >= cost.wood
+      && res.stone >= cost.stone
+      && res.food >= cost.food
+      && res.gold >= cost.gold;
   };
 
   // Build a building
@@ -68,8 +71,8 @@ const BuildingGrid: Component = () => {
                                 <For each={RESOURCE_DISPLAY_ORDER.filter((key) => (scaledCost()[key] ?? 0) > 0)}>
                                   {(key) => {
                                     const value = scaledCost()[key] ?? 0;
-                                    const resource = gameState.getResources();
-                                    const affordableKey = resource[key] !== undefined ? (resource[key as keyof Resource] as number) >= value : true;
+                                    const res = resources();
+                                    const affordableKey = res[key] !== undefined ? (res[key as keyof Resource] as number) >= value : true;
                                     const unaffordable = !affordable() && !affordableKey;
                                     const label = RESOURCES[key].name;
 
@@ -102,8 +105,8 @@ const BuildingGrid: Component = () => {
                                 }}
                               </Show>
                               <div class="tooltip-divider" />
-                              <div class="tooltip-time">To buy at current income: {formatTime(timeToIncome(scaledCost(), gameState.getResourceRates()) ?? 0)}</div>
-                              <div class="tooltip-available">Available in: {affordable() ? 'now' : (formatTime(timeToAvailable(scaledCost(), gameState.getResourceRates(), gameState.getResources()) ?? 0))}</div>
+                              <div class="tooltip-time">To buy at current income: {formatTime(timeToIncome(scaledCost(), rates()) ?? 0)}</div>
+                              <div class="tooltip-available">Available in: {affordable() ? 'now' : (formatTime(timeToAvailable(scaledCost(), rates(), resources()) ?? 0))}</div>
                             </div>
                           }
                           placement="top"

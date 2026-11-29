@@ -142,7 +142,7 @@ const CityCenterPanel: Component = () => {
       </Show>
 
       {/* Storage Breakdown Dialog — all capped resources */}
-      <Show when={['storage', 'research'].includes(activeDialog())}>
+      <Show when={(activeDialog() === 'storage' || activeDialog() === 'research')}>
         <div class="dialog-overlay">
           <div class="dialog-panel" onClick={(e) => e.stopPropagation()}>
             <div class="dialog-header">

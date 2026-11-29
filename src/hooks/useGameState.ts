@@ -12,6 +12,8 @@ import { getTradeCapacity } from '../data/market.js';
 import type { MarketResource } from '../data/market.js';
 import type { MarketAction, MarketFlow } from '../systems/marketSystem.js';
 import GameEngine from '../systems/gameEngine.js';
+import { DEBUG } from '../utils/debug.js';
+import { getDebugPreset, buildDebugState } from '../utils/debugState.js';
 
 /**
  * Bring a store array in line with a plain array, in place.
@@ -118,10 +120,12 @@ const syncPendingRebirth = (
 export const useGameState = () => {
   // The engine owns the authoritative game state; the store mirrors it
   // reactively so the UI can bind to plain reactive reads.
-  const gameEngine = new GameEngine();
+  const debugPreset = DEBUG ? getDebugPreset() : null;
+  const debugState = debugPreset ? buildDebugState(debugPreset) : undefined;
+  const gameEngine = new GameEngine(debugState);
 
   // Create the main game state store
-  const [state, setState] = createStore<WorldState>(createInitialState());
+  const [state, setState] = createStore<WorldState>(debugState ?? createInitialState());
 
   // Resource rates - to be updated by the game loop
   const [resourceRates, setResourceRates] = createSignal<Resource>({
