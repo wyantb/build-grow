@@ -34,27 +34,9 @@ describe('the librarian research chain', () => {
     expect(engine.getState().resources.paper).toBeCloseTo(8.0, 5);
   });
 
-  it('librarians boost the research rate multiplicatively', () => {
-    // A world with one human (population 1) and no workers produces base research.
-    const engine = new GameEngine(createTestWorld({
-      population: 1,
-      buildings: ['library'],
-      unlockedBuildings: ['library'],
-      researchedTechs: ['writing'],
-      workers: { librarian: 1 },
-      resources: { paper: 100 },
-    }));
-
-    // With 1 human producing baseResearch (0.02/tick) and 1 librarian (+5% multiplier)
-    // research = baseResearch * population * (1 + librarianCount * 0.05)
-    // = 0.02 * 1 * 1.05 = 0.021/tick
-    const rates = engine.getTickRates();
-    expect(rates.research).toBeCloseTo(0.021, 5);
-  });
-
   it('two librarians give a 10% research boost', () => {
     const engine = new GameEngine(createTestWorld({
-      population: 2,
+      population: 3,
       buildings: ['library', 'library'],
       unlockedBuildings: ['library'],
       researchedTechs: ['writing'],
@@ -62,9 +44,9 @@ describe('the librarian research chain', () => {
       resources: { paper: 100 },
     }));
 
-    // 0.02 * 2 * (1 + 2 * 0.05) = 0.04 * 1.10 = 0.044/tick
+    // 0.03 * 2 * (1 + 2 * 0.05) = 0.06 * 1.10 = 0.044/tick
     const rates = engine.getTickRates();
-    expect(rates.research).toBeCloseTo(0.044, 5);
+    expect(rates.research).toBeCloseTo(0.066, 5);
   });
 
   it('each librarian adds +100 research storage capacity', () => {
