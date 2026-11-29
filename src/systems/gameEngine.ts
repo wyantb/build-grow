@@ -504,10 +504,9 @@ class GameEngine {
    * and clay.
    */
   getMaxStorage(resource: CappedResource): number {
-    const shedsResources = new Set<CappedResource>(['wood', 'stone', 'clay']);
-
     // Sum per-copy bonuses across all building types for the target resource.
     let buildingBonus = 0;
+    let ceramistMultiplier = 1;
     for (const type of BUILDING_TYPES) {
       const bonus = type.storageBonus;
       if (!bonus) {continue;}
@@ -517,12 +516,11 @@ class GameEngine {
       if (b && b > 0) {
         buildingBonus += count * b;
       }
-    }
 
-    // Each ceramist makes sheds 5% more spacious for wood, stone, clay.
-    const ceramistMultiplier = shedsResources.has(resource)
-      ? 1 + 0.05 * (this.state.jobs['ceramist']?.workers ?? 0)
-      : 1;
+      if (type === 'shed') {
+        ceramistMultiplier = 1 + 0.05 * (this.state.jobs['ceramist']?.workers ?? 0);
+      }
+    }
 
     // Tech gates for resources that must be unlocked.
     const techGate: Partial<Record<CappedResource, string>> = {
@@ -540,7 +538,7 @@ class GameEngine {
       ? (this.state.jobs['librarian']?.workers ?? 0) * 100
       : 0;
 
-    return base + buildingBonus * ceramistMultiplier + librarianBonus;
+    return (base + buildingBonus * ceramistMultiplier) + librarianBonus;
   }
 
   /**
