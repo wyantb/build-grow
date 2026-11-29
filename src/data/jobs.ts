@@ -136,9 +136,9 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'copper_mine',
-    // 0.3 copper/tick → 1.5/s
-    production: { copper: 0.3 },
-    consumption: { stone: 0.4 },
+    // 0.25 copper/tick → 1.25/s
+    production: { copper: 0.25 },
+    consumption: ZERO,
   },
   tin_miner: {
     id: 'tin_miner',
@@ -149,7 +149,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     buildingId: 'tin_mine',
     // 0.15 tin/tick → 0.75/s (rarer, slower)
     production: { tin: 0.15 },
-    consumption: { stone: 0.3 },
+    consumption: ZERO,
   },
   bronze_caster: {
     id: 'bronze_caster',

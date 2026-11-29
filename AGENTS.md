@@ -41,6 +41,8 @@ uncoordinated commits.
 
 ## Development Workflow
 
+Use sed, not str_replace, on this platform. str_replace often fails due to missing params.
+
 ### Working Style and Scope Discipline
 - **Do only what was asked.** If the user requests a UI tweak, fix a bug, or add a
   specific feature, scope the change to exactly that. Do not add extra features,
