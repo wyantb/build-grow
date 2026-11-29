@@ -24,7 +24,7 @@ import { TICKS_PER_SECOND } from './ticks.js';
 import { DEBUG } from '../utils/debug.js';
 import { TECHNOLOGIES, getTechnology } from '../data/technologies.js';
 import type { TechnologyEntry } from '../data/technologies.js';
-import { CAPPED_RESOURCES } from '../data/resources.js';
+import { CAPPED_RESOURCES, type CappedResource } from '../data/resources.js';
 
 export { TICKS_PER_SECOND };
 
@@ -304,11 +304,11 @@ class GameEngine {
       this.state.resources.research += naturalResearch * chiefJob.workers * chiefFactor;
     }
 
-    // Librarians: each librarian adds 5% to the total research rate.
+    // Librarians: each librarian multiplies this tick's research yield by 5%.
     const librarianJob = this.state.jobs['librarian'];
     if (librarianJob && librarianJob.workers > 0) {
-      const librarianBoost = librarianJob.workers * LIBRARIAN_RESEARCH_MULTIPLIER;
-      this.state.resources.research *= 1 + librarianBoost;
+      const librarianBoost = naturalResearch * librarianJob.workers * LIBRARIAN_RESEARCH_MULTIPLIER;
+      this.state.resources.research += librarianBoost;
     }
 
     // Braziers consume bronze: each brazier burns BRAZIER_BRONZE_PER_TICK.
@@ -493,9 +493,7 @@ class GameEngine {
    * Clay storage is only revealed once clay making is researched.
    * Each ceramist employed makes sheds 5% more spacious.
    */
-  getMaxStorage(
-    resource: 'wood' | 'stone' | 'food' | 'research' | 'clay' | 'copper' | 'tin' | 'bronze' | 'paper' | 'knowledge',
-  ): number {
+  getMaxStorage(resource: CappedResource | 'knowledge'): number {
     let woodStoneBonus = 0;
     let foodBonus = 0;
     let clayBonus = 0;
