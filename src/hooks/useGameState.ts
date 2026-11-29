@@ -11,10 +11,7 @@ import { getTechnology } from '../data/technologies.js';
 import { getTradeCapacity } from '../data/market.js';
 import type { MarketResource } from '../data/market.js';
 import type { MarketAction, MarketFlow } from '../systems/marketSystem.js';
-import { getPopulationCapacity as getCapacityFromHuts } from '../systems/population.js';
-import GameEngine, {
-  REBIRTH_GOLD_COST,
-} from '../systems/gameEngine.js';
+import GameEngine from '../systems/gameEngine.js';
 
 /**
  * Bring a store array in line with a plain array, in place.
@@ -395,10 +392,10 @@ export const useGameState = () => {
   /**
    * True when the player has enough gold to rebirth.
    *
-   * Read from the mirrored store, so the figure stays reactive. The engine's
-   * own state is not a tracking scope.
+   * Delegated to the engine — the hook mirrors reactive state but delegates
+   * business logic to the authoritative source.
    */
-  const canRebirth = (): boolean => (state.resources.gold ?? 0) >= REBIRTH_GOLD_COST;
+  const canRebirth = (): boolean => gameEngine.canRebirth();
 
   /**
    * The rebirth the player is in the middle of, if any.
@@ -540,26 +537,22 @@ export const useGameState = () => {
     return true;
   };
 
-  const isMarketBuilt = () => (state.buildingCounts['market'] ?? 0) > 0;
+  const isMarketBuilt = () => gameEngine.getMerchantCount() > 0;
 
   /**
    * Merchants available to trade.
    *
-   * Read from the mirrored store so the count stays reactive; the engine's
-   * own state is not a tracking scope.
+   * Delegated to the engine. The engine already performs the market check
+   * internally.
    */
-  const getMerchantCount = (): number => {
-    if (!isMarketBuilt()) {return 0;}
-
-    return state.jobs['merchant']?.workers ?? 0;
-  };
+  const getMerchantCount = (): number => gameEngine.getMerchantCount();
 
   /**
    * Caravanserai that are completed.
    *
-   * Read from the mirrored store so the count stays reactive.
+   * Delegated to the engine's market system.
    */
-  const getCaravanseraiCount = (): number => state.buildingCounts['caravanserai'] ?? 0;
+  const getCaravanseraiCount = (): number => gameEngine.getCaravanseraiCount();
 
   /**
    * Total trade positions the merchants can carry per tick.
@@ -625,24 +618,9 @@ export const useGameState = () => {
   /**
    * The people the huts, the city center, and any tech-gated housing can hold.
    *
-   * Read from the mirrored building counts so the figure stays reactive.
+   * Delegated to the engine — the authoritative source for population math.
    */
-  const getPopulationCapacity = (): number => {
-    let housing = state.cityCenter.housing
-      + getCapacityFromHuts(state.buildingCounts['hut'] ?? 0);
-
-    for (const type of BUILDING_TYPES) {
-      if (!type.housingBonus) {continue;}
-      const count = state.buildingCounts[type.id] ?? 0;
-      if (count === 0) {continue;}
-      if (type.housingRequiresTech && !isTechnologyResearched(type.housingRequiresTech)) {
-        continue;
-      }
-      housing += count * type.housingBonus;
-    }
-
-    return housing;
-  };
+  const getPopulationCapacity = (): number => gameEngine.getPopulationCapacity();
 
   const getMaxStorage = (resource: CappedResource): number =>
     gameEngine.getMaxStorage(resource);
@@ -667,7 +645,7 @@ export const useGameState = () => {
   // Read technology state from the Solid store so the UI reacts when
   // research points change or a technology is completed.
   const isTechnologyResearched = (techId: string): boolean =>
-    state.researchedTechnologies.includes(techId);
+    gameEngine.isTechnologyResearched(techId);
 
   const canResearch = (techId: string): boolean => {
     const tech = getTechnology(techId);

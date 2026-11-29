@@ -3,12 +3,11 @@ import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
 import { formatNumber } from '../../utils/formatNumber.js';
 import Tooltip from '../ui/Tooltip.js';
-import { BUILDING_TYPES } from '../../data/buildings.js';
-import type { ResourceEnum } from '../../data/resources.js';
 import { POPULATION_PER_HUT } from '../../systems/population.js';
+import { CAPPED_RESOURCES, RESOURCES } from '../../data/resources.js';
 
 /** A shared dialog that is currently open. */
-type ActiveDialog = 'housing' | 'storage' | 'research' | null;
+type ActiveDialog = 'housing' | 'storage' | null;
 
 const CityCenterPanel: Component = () => {
   const gameState = getGameState();
@@ -17,13 +16,6 @@ const CityCenterPanel: Component = () => {
   const popCapacity = createMemo(() => gameState.getPopulationCapacity());
   const hutCount = createMemo(() => gameState.getBuildingCounts()['hut'] ?? 0);
   const cityHousing = createMemo(() => gameState.state.cityCenter.housing);
-  const maxWood = createMemo(() => gameState.getMaxStorage('wood'));
-  const maxStone = createMemo(() => gameState.getMaxStorage('stone'));
-  const maxFood = createMemo(() => gameState.getMaxStorage('food'));
-  const maxResearch = createMemo(() => gameState.getMaxStorage('research'));
-
-  // Storage bonus buildings
-  const storageBuildings = BUILDING_TYPES.filter((b) => b.storageBonus);
 
   const openDialog = (dialog: ActiveDialog) => setActiveDialog(dialog);
   const closeDialog = () => setActiveDialog(null);
@@ -73,7 +65,7 @@ const CityCenterPanel: Component = () => {
             onClick={() => openDialog('storage')}
           >
             <span class="city-source-name">City Storage</span>
-            <span class="city-source-value">{formatNumber(maxWood())} wood/stone, {formatNumber(maxFood())} food</span>
+            <span class="city-source-value">View all resources</span>
           </button>
         </Tooltip>
       </section>
@@ -95,10 +87,10 @@ const CityCenterPanel: Component = () => {
         >
           <button
             class="city-source-btn"
-            onClick={() => openDialog('research')}
+            onClick={() => openDialog('storage')}
           >
             <span class="city-source-name">City Library</span>
-            <span class="city-source-value">{formatNumber(maxResearch())} research</span>
+            <span class="city-source-value">{formatNumber(gameState.getMaxStorage('research'))} research</span>
           </button>
         </Tooltip>
       </section>
@@ -129,7 +121,7 @@ const CityCenterPanel: Component = () => {
         </div>
       </Show>
 
-      {/* Storage Breakdown Dialog */}
+      {/* Storage Breakdown Dialog — all capped resources */}
       <Show when={activeDialog() === 'storage'}>
         <div class="dialog-overlay" onClick={closeDialog} onKeyDown={(e) => { if (e.key === 'Escape') {closeDialog();} }}>
           <div class="dialog-panel" onClick={(e) => e.stopPropagation()}>
@@ -138,75 +130,35 @@ const CityCenterPanel: Component = () => {
               <button class="dialog-close" onClick={closeDialog} aria-label="Close">✕</button>
             </div>
             <div class="dialog-body">
-              <For each={[
-                { name: 'Wood', amount: maxWood(), center: gameState.state.cityCenter.storage.wood, buildings: storageBuildings.filter((b) => b.storageBonus?.wood) },
-                { name: 'Stone', amount: maxStone(), center: gameState.state.cityCenter.storage.stone, buildings: storageBuildings.filter((b) => b.storageBonus?.stone) },
-                { name: 'Food', amount: maxFood(), center: gameState.state.cityCenter.storage.food, buildings: storageBuildings.filter((b) => b.storageBonus?.food) },
-              ]}>
-                {(group) => {
-                  const ceramistWorkers = createMemo(() => gameState.state.jobs['ceramist']?.workers ?? 0);
-                  const ceramistShedMultiplier = createMemo(() => 1 + 0.05 * ceramistWorkers());
+              <For each={CAPPED_RESOURCES}>
+                {(resource) => {
+                  const breakdown = () => gameState.getStorageBreakdown(resource);
+                  const maxStorage = () => gameState.getMaxStorage(resource);
+                  const entries = () => breakdown();
+                  const hasEntries = () => entries().length > 0;
 
                   return (
-                    <>
-                      <div class="dialog-resource-header">{group.name}</div>
-                      <div class="dialog-row">
-                        <span class="dialog-label">City Storage</span>
-                        <span class="dialog-value">{formatNumber(group.center)}</span>
-                      </div>
-                      <For each={group.buildings}>
-                        {(type) => {
-                          const count = createMemo(() => gameState.getBuildingCounts()[type.id] ?? 0);
-                          const key = group.name.toLowerCase() as ResourceEnum;
-                          const perBuilding = type.storageBonus![key] ?? 0;
-                          const isCeramistAffected = type.id === 'shed';
-                          const total = createMemo(() => {
-                            const base = count() * perBuilding;
-
-                            return isCeramistAffected ? base * ceramistShedMultiplier() : base;
-                          });
-
-                          return (
-                            <Show when={count() > 0}>
-                              <div class="dialog-row">
-                                <span class="dialog-label">{type.name}s ({count()})</span>
-                                <span class="dialog-value">+{formatNumber(total())}</span>
-                              </div>
-                            </Show>
-                          );
-                        }}
-                      </For>
-                      <div class="dialog-row dialog-total-row">
-                        <span class="dialog-label">Total {group.name}</span>
-                        <span class="dialog-value">{formatNumber(group.amount)}</span>
-                      </div>
-                      <div class="dialog-divider" />
-                    </>
+                    <Show when={hasEntries()}>
+                      <>
+                        <div class="dialog-resource-header">{RESOURCES[resource].name}</div>
+                        <For each={entries()}>
+                          {(entry) => (
+                            <div class="dialog-row">
+                              <span class="dialog-label">{entry.label}</span>
+                              <span class="dialog-value">{formatNumber(entry.value)}</span>
+                            </div>
+                          )}
+                        </For>
+                        <div class="dialog-row dialog-total-row">
+                          <span class="dialog-label">Total {RESOURCES[resource].name}</span>
+                          <span class="dialog-value">{formatNumber(maxStorage())}</span>
+                        </div>
+                        <div class="dialog-divider" />
+                      </>
+                    </Show>
                   );
                 }}
               </For>
-            </div>
-          </div>
-        </div>
-      </Show>
-
-      {/* Research Breakdown Dialog */}
-      <Show when={activeDialog() === 'research'}>
-        <div class="dialog-overlay" onClick={closeDialog} onKeyDown={(e) => { if (e.key === 'Escape') {closeDialog();} }}>
-          <div class="dialog-panel" onClick={(e) => e.stopPropagation()}>
-            <div class="dialog-header">
-              <h3>Research Capacity</h3>
-              <button class="dialog-close" onClick={closeDialog} aria-label="Close">✕</button>
-            </div>
-            <div class="dialog-body">
-              <div class="dialog-row">
-                <span class="dialog-label">City Library</span>
-                <span class="dialog-value">{formatNumber(gameState.state.cityCenter.storage.research)}</span>
-              </div>
-              <div class="dialog-row dialog-total-row">
-                <span class="dialog-label">Total Research</span>
-                <span class="dialog-value">{formatNumber(maxResearch())}</span>
-              </div>
             </div>
           </div>
         </div>

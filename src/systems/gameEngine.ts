@@ -612,18 +612,16 @@ class GameEngine {
     const buildingCost = cost ?? getScaledCost(buildingType.cost, count);
 
     // Check if player has enough resources
-    if (this.state.resources.wood < buildingCost.wood
-        || this.state.resources.stone < buildingCost.stone
-        || this.state.resources.food < buildingCost.food
-        || this.state.resources.gold < buildingCost.gold) {
-      return false; // Not enough resources
+    for (const [key, amount] of Object.entries(buildingCost)) {
+      if ((this.state.resources[key as keyof typeof buildingCost] ?? 0) < amount) {
+        return false;
+      }
     }
 
     // Deduct resources
-    this.state.resources.wood -= buildingCost.wood;
-    this.state.resources.stone -= buildingCost.stone;
-    this.state.resources.food -= buildingCost.food;
-    this.state.resources.gold -= buildingCost.gold;
+    for (const [key, amount] of Object.entries(buildingCost)) {
+      this.state.resources[key as keyof typeof this.state.resources] -= amount;
+    }
 
     // Generate a unique instance key for this building
     const instanceIndex = this.buildingInstanceCounter[buildingId] ?? 0;

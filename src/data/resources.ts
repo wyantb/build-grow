@@ -144,7 +144,7 @@ export type ResourceEntry = (typeof RESOURCES)[ResourceEnum];
 export const RESOURCE_DISPLAY_ORDER: ResourceEnum[] = Object.keys(RESOURCES) as ResourceEnum[];
 
 /** Represents a tally of 0 for all resources */
-export const EMPTY_RESOURCE_BASE = Object.fromEntries(Object.keys(RESOURCES).map(k => [k, 0]));
+export const EMPTY_RESOURCE_BASE: Resource = Object.fromEntries(Object.keys(RESOURCES).map(k => [k, 0])) as Resource;
 
 /**
  * The resource shape used by the engine.
