@@ -528,8 +528,11 @@ class GameEngine {
         return this.state.cityCenter.storageWoodStone + woodStoneBonus * ceramistShedMultiplier;
       case 'food':
         return this.state.cityCenter.storageFood + foodBonus;
-      case 'research':
-        return this.state.cityCenter.storageResearch + researchBonus;
+      case 'research': {
+        const librarianWorkers = this.state.jobs['librarian']?.workers ?? 0;
+
+        return this.state.cityCenter.storageResearch + researchBonus + librarianWorkers * 100;
+      }
       case 'clay':
         if (!this.isTechnologyResearched('clay_making')) {
           return 0;

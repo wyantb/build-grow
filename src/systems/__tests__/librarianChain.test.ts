@@ -55,7 +55,7 @@ describe('the librarian research chain', () => {
   it('two librarians give a 10% research boost', () => {
     const engine = new GameEngine(createTestWorld({
       population: 2,
-      buildings: ['library'],
+      buildings: ['library', 'library'],
       unlockedBuildings: ['library'],
       researchedTechs: ['writing'],
       workers: { librarian: 2 },
@@ -67,16 +67,38 @@ describe('the librarian research chain', () => {
     expect(rates.research).toBeCloseTo(0.044, 5);
   });
 
-  it('library increases research storage capacity by 100', () => {
+  it('each librarian adds +100 research storage capacity', () => {
     const engine = new GameEngine(createTestWorld({
-      buildings: ['library'],
+      buildings: ['library', 'library', 'library'],
       unlockedBuildings: ['library'],
       researchedTechs: ['writing'],
+      workers: { librarian: 3 },
     }));
 
-    // Base storageResearch is 200, library adds +100
-    const maxResearch = engine.getMaxStorage('research');
-    expect(maxResearch).toBe(300);
+    // 200 base + 300 from 3 library buildings + 300 from 3 librarians = 800
+    expect(engine.getMaxStorage('research')).toBe(800);
+  });
+
+  it('librarian storage bonus persists across ticks', () => {
+    const engine = new GameEngine(createTestWorld({
+      population: 2,
+      maxPopulation: 2,
+      buildings: ['library', 'library'],
+      unlockedBuildings: ['library'],
+      researchedTechs: ['writing'],
+      workers: { librarian: 2 },
+      resources: { paper: 100, research: 0 },
+    }));
+
+    // 2 humans = 0.04/tick, librarianBoost = 2 * 0.05 = 0.10x → 0.044/tick
+    // 200 base + 200 from 2 library buildings + 200 from 2 librarians = 600 cap
+    // maxPopulation = 2 means no births during the test.
+    expect(engine.getMaxStorage('research')).toBe(600);
+
+    engine.runTicks(100);
+
+    // After 100 ticks: 0.044 × 100 = 4.4 research produced
+    expect(engine.getState().resources.research).toBeCloseTo(4.4, 5);
   });
 
   it('a librarian consumes paper even without a paper source', () => {

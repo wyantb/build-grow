@@ -6,6 +6,13 @@ import { normalizeJobOrder } from '../../data/jobs.js';
 
 export interface WorldOverrides {
   population?: number;
+  /**
+   * The maximum population the city can hold before births are triggered.
+   *
+   * When not provided, defaults to the current `population`, so tests
+   * start at full capacity and no births occur during ticks.
+   */
+  maxPopulation?: number;
   resources?: Partial<Resource>;
   /** Workers per job id. Jobs not listed start empty. */
   workers?: Record<string, number>;
@@ -57,6 +64,10 @@ export function createTestWorld(overrides: WorldOverrides = {}): WorldState {
   const state = createInitialState();
 
   state.population = overrides.population ?? state.population;
+
+  if (overrides.maxPopulation !== undefined) {
+    state.cityCenter.housing = overrides.maxPopulation;
+  }
 
   if (overrides.jobOrder) {
     state.jobOrder = normalizeJobOrder(overrides.jobOrder);

@@ -693,8 +693,11 @@ export const useGameState = () => {
         return state.cityCenter.storageWoodStone + woodStoneBonus * ceramistShedMultiplier;
       case 'food':
         return state.cityCenter.storageFood + foodBonus;
-      case 'research':
-        return state.cityCenter.storageResearch + researchBonus;
+      case 'research': {
+        const librarianWorkers = state.jobs['librarian']?.workers ?? 0;
+
+        return state.cityCenter.storageResearch + researchBonus + librarianWorkers * 100;
+      }
       case 'clay':
         if (!isTechnologyResearched('clay_making')) {
           return 0;
@@ -769,6 +772,10 @@ export const useGameState = () => {
         const count = state.buildingCounts[type.id] ?? 0;
         if (count === 0) {continue;}
         entries.push({ label: type.name, value: count * bonus });
+      }
+      const librarianWorkers = state.jobs['librarian']?.workers ?? 0;
+      if (librarianWorkers > 0) {
+        entries.push({ label: 'Librarians', value: librarianWorkers * 100 });
       }
     } else if (resource === 'clay') {
       entries.push({ label: 'City Center', value: state.cityCenter.storageClay });
