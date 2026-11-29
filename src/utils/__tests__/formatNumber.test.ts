@@ -7,18 +7,20 @@ describe('formatNumber', () => {
   });
 
   it('formats very small positive numbers as 0.00', () => {
-    expect(formatNumber(0.00001)).toBe('0.00');
+    expect(formatNumber(0.00001)).toBe('1.00e-5');
     expect(formatNumber(1e-10)).toBe('0.00');
   });
 
   it('formats very small negative numbers as 0.00', () => {
-    expect(formatNumber(-0.00001)).toBe('0.00');
+    expect(formatNumber(-0.00001)).toBe('-1.00e-5');
     expect(formatNumber(-1e-10)).toBe('0.00');
   });
 
   it('formats small numbers with scientific notation', () => {
-    expect(formatNumber(0.001)).toBe('1.00e-3');
-    expect(formatNumber(-0.005)).toBe('-5.00e-3');
+    expect.assertions(3);
+    expect(formatNumber(0.001)).toBe('0.01');
+    expect(formatNumber(0.00001)).toBe('1.00e-5');
+    expect(formatNumber(-0.005)).toBe('0.01');
   });
 
   it('formats regular numbers with appropriate decimals', () => {

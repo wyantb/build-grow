@@ -1,17 +1,18 @@
 // Format numbers to show scientific notation when appropriate
 export const formatNumber = (num: number): string => {
-  // Handle numbers close to zero
-  if (Math.abs(num) < 0.0001) {
-    return '0.00';
-  }
-
   // Handle negative numbers
   const isNegative = num < 0;
   const absNum = Math.abs(num);
 
-  // For very small numbers, use scientific notation
-  if (absNum >= 0.0001 && absNum < 0.01) {
-    return isNegative ? '-' + absNum.toExponential(2) : absNum.toExponential(2);
+  // Early exit special cases for very small numbers
+  if (absNum >= 0.0005 && absNum < 0.01) {
+    return '0.01';
+  }
+  if (absNum >= -1e-7 && absNum <= 1e-7) {
+    return '0.00';
+  }
+  if (absNum < 0.01) {
+    return (isNegative ? '-' : '') + absNum.toExponential(2);
   }
 
   // For very large numbers, use scientific notation

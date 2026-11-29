@@ -162,6 +162,8 @@ export const CAPPED_RESOURCES = (
   .filter(([, r]) => r.capped)
   .map(([key]) => key) as CappedResource[];
 
+// TODO add compile-time test if there's a capped resource mismatch
+
 export type Resource = { [K in ResourceEnum]: number };
 /** A resource record where omitted fields default to 0 at runtime. */
 export type ResourceOptional = Partial<Record<ResourceEnum, number>>;

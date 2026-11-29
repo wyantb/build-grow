@@ -6,7 +6,7 @@ import { BUILDING_TYPES } from '../data/buildings.js';
 /**
  * Named debug presets selectable via `?debugState=<name>`.
  */
-export const DEBUG_PRESETS = ['civilizedBronzeLevel'] as const;
+export const DEBUG_PRESETS = ['grantAll'] as const;
 export type DebugPreset = (typeof DEBUG_PRESETS)[number];
 
 /**
@@ -30,16 +30,16 @@ export function getDebugPreset(): DebugPreset | null {
 }
 
 /**
- * Build a WorldState for a debug preset.
+ * Build a WorldState for a debug preset. ?debugState=XYZ
  *
- * The engine owns the state, so we start from a fresh world and mutate
- * it before handing it to the constructor.
+ * Options:
+ * * grantAll
  */
 export function buildDebugState(preset: DebugPreset): WorldState {
   const state = createInitialState();
 
   switch (preset) {
-    case 'civilizedBronzeLevel':
+    case 'grantAll':
       return applyCivilizedBronzeLevel(state);
   }
 }
