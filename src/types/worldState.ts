@@ -182,8 +182,6 @@ export const CityCenterSchema = z.object({
   storageBronze: z.number(),
   /** Base storage capacity for paper (revealed once paper making is researched). */
   storagePaper: z.number(),
-  /** Base storage capacity for knowledge (revealed once writing is researched). */
-  storageKnowledge: z.number(),
 });
 
 export type CityCenterState = z.infer<typeof CityCenterSchema>;
@@ -314,7 +312,6 @@ export const createInitialState = (): WorldState => {
       storageTin: 350,
       storageBronze: 150,
       storagePaper: 200,
-      storageKnowledge: 200,
     },
     rebirthPool: {
       human: 5,

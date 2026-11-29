@@ -28,7 +28,7 @@ export interface BuildingType {
     woodStone?: number;
     food?: number;
     clay?: number;
-    knowledge?: number;
+    research?: number;
   };
   /**
    * How much population housing this building provides per copy.
@@ -157,10 +157,10 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'library',
     name: 'Library',
-    description: 'A repository of written knowledge. Provides a librarian job and +100 knowledge storage.',
+    description: 'A repository of written research. Provides a librarian job and +100 research storage.',
     cost: { wood: 100, stone: 100, clay: 20, paper: 20 },
     requiresTechs: ['writing'],
-    storageBonus: { knowledge: 100 },
+    storageBonus: { research: 100 },
     category: 'Commercial District',
   },
   {

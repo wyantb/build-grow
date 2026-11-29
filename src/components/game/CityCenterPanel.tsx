@@ -88,7 +88,7 @@ const CityCenterPanel: Component = () => {
             <div class="tooltip-city-item">
               <div class="tooltip-city-title">City Library</div>
               <div class="tooltip-divider" />
-              <div class="tooltip-description">The city library provides a place to store the knowledge your people discover.</div>
+              <div class="tooltip-description">The city library provides a place to store the research your people discover.</div>
               <div class="tooltip-divider" />
               <div class="tooltip-city-stat">Capacity: {formatNumber(gameState.state.cityCenter.storageResearch)} research</div>
             </div>

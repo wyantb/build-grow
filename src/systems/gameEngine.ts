@@ -493,11 +493,11 @@ class GameEngine {
    * Clay storage is only revealed once clay making is researched.
    * Each ceramist employed makes sheds 5% more spacious.
    */
-  getMaxStorage(resource: CappedResource | 'knowledge'): number {
+  getMaxStorage(resource: CappedResource): number {
     let woodStoneBonus = 0;
     let foodBonus = 0;
     let clayBonus = 0;
-    let knowledgeBonus = 0;
+    let researchBonus = 0;
 
     for (const type of BUILDING_TYPES) {
       const bonus = type.storageBonus;
@@ -513,8 +513,8 @@ class GameEngine {
       if (bonus.clay) {
         clayBonus += count * bonus.clay;
       }
-      if (bonus.knowledge) {
-        knowledgeBonus += count * bonus.knowledge;
+      if (bonus.research) {
+        researchBonus += count * bonus.research;
       }
     }
 
@@ -529,7 +529,7 @@ class GameEngine {
       case 'food':
         return this.state.cityCenter.storageFood + foodBonus;
       case 'research':
-        return this.state.cityCenter.storageResearch;
+        return this.state.cityCenter.storageResearch + researchBonus;
       case 'clay':
         if (!this.isTechnologyResearched('clay_making')) {
           return 0;
@@ -555,9 +555,7 @@ class GameEngine {
 
         return this.state.cityCenter.storageBronze;
       case 'paper':
-        return this.state.cityCenter.storagePaper + knowledgeBonus;
-      case 'knowledge':
-        return this.state.cityCenter.storageKnowledge + knowledgeBonus;
+        return this.state.cityCenter.storagePaper;
     }
   }
 

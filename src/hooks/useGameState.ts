@@ -662,7 +662,7 @@ export const useGameState = () => {
     let woodStoneBonus = 0;
     let foodBonus = 0;
     let clayBonus = 0;
-    let knowledgeBonus = 0;
+    let researchBonus = 0;
 
     for (const type of BUILDING_TYPES) {
       const bonus = type.storageBonus;
@@ -678,8 +678,8 @@ export const useGameState = () => {
       if (bonus.clay) {
         clayBonus += count * bonus.clay;
       }
-      if (bonus.knowledge) {
-        knowledgeBonus += count * bonus.knowledge;
+      if (bonus.research) {
+        researchBonus += count * bonus.research;
       }
     }
 
@@ -694,7 +694,7 @@ export const useGameState = () => {
       case 'food':
         return state.cityCenter.storageFood + foodBonus;
       case 'research':
-        return state.cityCenter.storageResearch;
+        return state.cityCenter.storageResearch + researchBonus;
       case 'clay':
         if (!isTechnologyResearched('clay_making')) {
           return 0;
@@ -724,7 +724,7 @@ export const useGameState = () => {
           return 0;
         }
 
-        return state.cityCenter.storagePaper + knowledgeBonus;
+        return state.cityCenter.storagePaper;
     }
   };
 
@@ -763,6 +763,13 @@ export const useGameState = () => {
       }
     } else if (resource === 'research') {
       entries.push({ label: 'City Center', value: state.cityCenter.storageResearch });
+      for (const type of BUILDING_TYPES) {
+        const bonus = type.storageBonus?.research;
+        if (!bonus) {continue;}
+        const count = state.buildingCounts[type.id] ?? 0;
+        if (count === 0) {continue;}
+        entries.push({ label: type.name, value: count * bonus });
+      }
     } else if (resource === 'clay') {
       entries.push({ label: 'City Center', value: state.cityCenter.storageClay });
       for (const type of BUILDING_TYPES) {
@@ -782,14 +789,7 @@ export const useGameState = () => {
       if (!isTechnologyResearched('bronze_alloy')) {return [];}
       entries.push({ label: 'City Center', value: state.cityCenter.storageBronze });
     } else if (resource === 'paper') {
-      entries.push({ label: 'City Center', value: state.cityCenter.storageKnowledge });
-      for (const type of BUILDING_TYPES) {
-        const bonus = type.storageBonus?.knowledge;
-        if (!bonus) {continue;}
-        const count = state.buildingCounts[type.id] ?? 0;
-        if (count === 0) {continue;}
-        entries.push({ label: type.name, value: count * bonus });
-      }
+      entries.push({ label: 'City Center', value: state.cityCenter.storagePaper });
     }
 
     return entries;

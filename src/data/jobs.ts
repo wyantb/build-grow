@@ -148,7 +148,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   librarian: {
     id: 'librarian',
     name: 'Librarian',
-    description: 'Preserves and multiplies knowledge. Consumes paper, +100 knowledge storage each.',
+    description: 'Preserves and multiplies research. Consumes paper, +100 research storage each.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'library',

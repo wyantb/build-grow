@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 
-describe('the librarian knowledge chain', () => {
+describe('the librarian research chain', () => {
   it('a paper maker produces paper from wood', () => {
     const engine = new GameEngine(createTestWorld({
       buildings: ['paper_mill'],
@@ -19,7 +19,7 @@ describe('the librarian knowledge chain', () => {
     expect(engine.getState().resources.wood).toBeCloseTo(97.0, 5);
   });
 
-  it('a librarian consumes paper but does not produce knowledge directly', () => {
+  it('a librarian consumes paper but does not produce research directly', () => {
     const engine = new GameEngine(createTestWorld({
       buildings: ['library'],
       unlockedBuildings: ['library'],
@@ -67,16 +67,16 @@ describe('the librarian knowledge chain', () => {
     expect(rates.research).toBeCloseTo(0.044, 5);
   });
 
-  it('library increases knowledge storage capacity by 100', () => {
+  it('library increases research storage capacity by 100', () => {
     const engine = new GameEngine(createTestWorld({
       buildings: ['library'],
       unlockedBuildings: ['library'],
       researchedTechs: ['writing'],
     }));
 
-    // Base storageKnowledge is 200, library adds +100
-    const maxKnowledge = engine.getMaxStorage('knowledge');
-    expect(maxKnowledge).toBe(300);
+    // Base storageResearch is 200, library adds +100
+    const maxResearch = engine.getMaxStorage('research');
+    expect(maxResearch).toBe(300);
   });
 
   it('a librarian consumes paper even without a paper source', () => {
