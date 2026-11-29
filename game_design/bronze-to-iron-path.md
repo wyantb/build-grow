@@ -177,6 +177,15 @@ pattern again). Each resource gets its own dedicated building, per the
 | Q5 | "Bronzesmith effectively working" = **staffed AND able to afford** its bronze consumption this tick (the same canAfford gate the boosts system uses). The gate is **global**: one working bronzesmith anywhere keeps all explorers functioning. |
 | Q6 | Geo-knowledge is **metaphysical** (a this-world progress meter, not carried to rebirth). `abstract` is reserved for rebirth-carried currency (Cultural Influence). |
 | Q14 | Cultural Influence **resets on rebirth** (the carry-over/spend UI is deferred). The prompter will describe an "exponential persistence mechanism" later — for now, treat it as resetting with the rest of the world. |
+| Q4 | Explorer stats = **wisdom (primary) / constitution (secondary)**. |
+| Q9 | Cache "1 minute of production" = the **current staffed rate** of the producing job (scales with stats and boosts), × 300 ticks (60s at 5 ticks/s). Not the catalog base rate. |
+| Q10 | Cache overflow = **add up to cap and discard the rest** (clamp). |
+| Q12 | No separate Entertainer job. The Theatre grants only the **Playwright** job. |
+| Q13 | Playwright **consumes paper** (closes the paper loop) and produces plays. |
+| Q15 | Cultural Influence rate is **per-tick** (flow→flow), reading the per-tick plays production, not the banked plays stock. |
+| Q16 | The rate multiplier is **`plays.baseFactor`** (5.0). Cultural Influence per tick = per-tick plays produced × `plays.baseFactor`. |
+| Q7 | The Diplomacy tab is **hidden until `exploration` is researched**. |
+| Q18 | A rebirth **resets** geo-knowledge, discovered villages, and friendly status (new world = new map). The rebirth-screen Cultural Influence spend UI is **deferred** — wire only the carry-over/reset for now (cultural influence resets with the rest of the world per Q14). |
 
 The catalog scaffolding for all of the above is committed. What remains
 below is still open.

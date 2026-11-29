@@ -258,7 +258,7 @@ export const JOB_STATS: JobStatsCompleteMap = {
   chief: { primary: 'wisdom', secondary: 'charisma' },
   librarian: null,
   brazier_tender: { primary: 'constitution', secondary: 'wisdom' },
-  explorer: { primary: 'charisma', secondary: 'wisdom' },
+  explorer: { primary: 'wisdom', secondary: 'constitution' },
   playwright: { primary: 'charisma', secondary: 'intelligence' },
 };
 

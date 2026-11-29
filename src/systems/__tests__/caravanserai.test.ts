@@ -33,6 +33,7 @@ describe('Caravanserai building', () => {
   it('takes the resources when it is built', () => {
     const engine = new GameEngine(createTestWorld({
       resources: { wood: 500, stone: 500 },
+      friendlyVillages: 1,
     }));
 
     expect(engine.addBuilding('caravanserai')).toBe(true);
@@ -46,16 +47,28 @@ describe('Caravanserai building', () => {
   it('is refused when the resources do not cover it', () => {
     const engine = new GameEngine(createTestWorld({
       resources: { wood: 499, stone: 500 },
+      friendlyVillages: 1,
     }));
 
     expect(engine.addBuilding('caravanserai')).toBe(false);
     expect(engine.getState().buildings['caravanserai-0']).toBeUndefined();
   });
 
+  it('is refused when no village is friendly, even with the resources', () => {
+    const engine = new GameEngine(createTestWorld({
+      resources: { wood: 500, stone: 500 },
+      friendlyVillages: 0,
+    }));
+
+    expect(engine.addBuilding('caravanserai')).toBe(false);
+    expect(engine.getVillageGatedBuildRemaining('caravanserai')).toBe(0);
+  });
+
   it('grants no job slots of its own', () => {
     const engine = new GameEngine(createTestWorld({
       population: 4,
       resources: { wood: 5000, stone: 5000 },
+      friendlyVillages: 1,
     }));
 
     const before = Object.entries(engine.getState().jobs)
@@ -77,6 +90,7 @@ describe('Caravanserai building', () => {
       workers: { merchant: 2 },
       buildings: ['market'],
       resources: { wood: 500, stone: 500 },
+      friendlyVillages: 1,
     }));
 
     expect(engine.getTradeCapacity()).toBe(2);

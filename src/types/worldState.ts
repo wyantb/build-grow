@@ -4,6 +4,7 @@ import { MARKET_RESOURCES } from '../data/market.js';
 import { DEFAULT_SPECIES_ID, SPECIES, STARTING_SPECIES_IDS } from '../data/species.js';
 import { GAME_VERSION } from '../systems/gameVersion.js';
 import { RESOURCES, fillResource } from '../data/resources.js';
+import { createInitialVillages } from '../data/villages.js';
 import type { ResourceEnum } from '../data/resources.js';
 
 /**
@@ -156,6 +157,56 @@ export const MarketSchema = z.object({
 export type MarketState = z.infer<typeof MarketSchema>;
 
 /**
+ * The diplomatic state of an outsider village.
+ *
+ * - `undiscovered`: the village exists on the map but is not yet revealed
+ *   to the player. Geo-knowledge thresholds flip it to `discovered`.
+ * - `discovered`: the player knows the village is there, but has no formal
+ *   relations. Cultural Influence thresholds can promote it to `friendly`.
+ * - `friendly`: the village trades with the player. Each friendly village
+ *   allows one more Market and one more Caravanserai to be built.
+ */
+export const VillageStatusSchema = z.enum(['undiscovered', 'discovered', 'friendly']);
+export type VillageStatus = z.infer<typeof VillageStatusSchema>;
+
+/**
+ * An outsider village on the world map.
+ *
+ * Villages are discovered by accumulating geo-knowledge and made friendly by
+ * spending cultural influence. They are created in the `undiscovered` state
+ * and only ever move forward in the chain.
+ */
+export const VillageSchema = z.object({
+  /** Stable id, e.g. `village-1`. */
+  id: z.string(),
+  /** Display name. */
+  name: z.string(),
+  /** The geo-knowledge threshold at which this village is discovered. */
+  discoveryThreshold: z.number(),
+  /** The cultural-influence threshold at which this village becomes friendly. */
+  friendlyThreshold: z.number(),
+  /** Whether the village is known to the player yet. */
+  status: VillageStatusSchema,
+});
+
+export type Village = z.infer<typeof VillageSchema>;
+
+/**
+ * The world state for exploration, diplomacy, and culture.
+ *
+ * Villages are generated when a new world is created (or loaded from a save
+ * that predates them, via migration). The player never sees villages that
+ * are still `undiscovered`; they are revealed as geo-knowledge crosses each
+ * one's `discoveryThreshold`.
+ */
+export const ExplorationSchema = z.object({
+  /** Every village on the map, in discovery order. */
+  villages: z.array(VillageSchema),
+});
+
+export type ExplorationState = z.infer<typeof ExplorationSchema>;
+
+/**
  * The city center — a virtual building that is always present.
  *
  * It grants housing and storage from the start, and can be upgraded through
@@ -218,6 +269,15 @@ export const WorldStateSchema = z.object({
    * elves and grows by one each time the player confirms a gold rebirth.
    */
   rebirthPool: RebirthPoolSchema,
+  /**
+   * Exploration, diplomacy, and culture state.
+   *
+   * Holds the outsider villages on the world map. A new world starts with a
+   * fixed set, all undiscovered; geo-knowledge and cultural influence move
+   * them through the discovery → friendly chain. Resets with the world on
+   * rebirth.
+   */
+  exploration: ExplorationSchema,
 });
 
 export type WorldState = z.infer<typeof WorldStateSchema>;
@@ -312,6 +372,9 @@ export const createInitialState = (): WorldState => {
     rebirthPool: {
       human: 5,
       elf: 0,
+    },
+    exploration: {
+      villages: createInitialVillages(),
     },
   };
 

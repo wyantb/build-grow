@@ -13,6 +13,8 @@ import type { MarketResource } from '../data/market.js';
 import { DEFAULT_SPECIES_ID, NEUTRAL_STATS, SPECIES } from '../data/species.js';
 import MarketSystem from './marketSystem.js';
 import type { MarketAction, MarketFlow, MarketOrders } from './marketSystem.js';
+import ExplorationSystem from './explorationSystem.js';
+import type { Village } from '../types/worldState.js';
 import {
   GROWTH_INTERVAL_TICKS,
   getBirthChance,
@@ -93,6 +95,7 @@ class GameEngine {
   private tickRate: number = 1000 / TICKS_PER_SECOND;
   private tickMultiplier: number = 1;
   private marketSystem: MarketSystem;
+  private explorationSystem: ExplorationSystem;
   private listeners = new Set<() => void>();
   private buildingInstanceCounter: Record<string, number> = {};
   private loadEpoch = 0;
@@ -114,6 +117,7 @@ class GameEngine {
   constructor(initialState?: WorldState, random: () => number = Math.random) {
     this.state = initialState ?? createInitialState();
     this.marketSystem = new MarketSystem(this.state);
+    this.explorationSystem = new ExplorationSystem(this.state, random);
     this.random = random;
 
     // The priority order holds every job exactly once, so a world that
@@ -177,6 +181,7 @@ class GameEngine {
     this.state = state;
     this.state.jobOrder = normalizeJobOrder(this.state.jobOrder);
     this.marketSystem = new MarketSystem(this.state);
+    this.explorationSystem = new ExplorationSystem(this.state, this.random);
 
     this.buildingInstanceCounter = {};
     this.recalculateJobCapacities();
@@ -297,14 +302,33 @@ class GameEngine {
     const activeGranters = this.getActiveGranters();
     const unlockedTechs = new Set(this.state.researchedTechnologies);
 
+    // The explorer gate is global: one bronzesmith that is staffed and can
+    // afford its bronze keeps every explorer functioning. When the gate is
+    // closed, explorers produce no geo-knowledge this tick.
+    const explorerGateOpen = this.explorationSystem.isExplorerGateOpen();
+
     // Stall bookkeeping: which resources had no production this tick because
     // their producers could not afford their inputs, and who is waiting.
     const waitingProducers = new Map<ResourceEnum, string[]>();
     const producedAny = new Set<ResourceEnum>();
 
+    // Per-job net production this tick, for the explorer cache roll and the
+    // first-village friendly gift. Only jobs that produced are recorded.
+    const perTickRatesByJob = new Map<string, Resource>();
+
     // Production and consumption from each job
     for (const job of Object.values(this.state.jobs)) {
       if (job.workers <= 0) {continue;}
+
+      // Explorers do not function unless the bronzesmith gate is open. They
+      // wait on the gate the same way a consuming job waits on its inputs.
+      const isExplorer = job.id === 'explorer';
+      if (isExplorer && !explorerGateOpen) {
+        const waiting = waitingProducers.get('geo_knowledge') ?? [];
+        waiting.push(job.name);
+        waitingProducers.set('geo_knowledge', waiting);
+        continue;
+      }
 
       // Check if the job can afford its consumption for all workers.
       // If any consumed resource is insufficient, skip the entire job.
@@ -332,14 +356,17 @@ class GameEngine {
         continue;
       }
 
+      const jobRates: Resource = { ...EMPTY_RESOURCE_BASE };
       for (const key of RESOURCE_DISPLAY_ORDER) {
         const delta
           = (job.production[key] * factor * toolBoost - job.consumption[key]) * job.workers;
         this.state.resources[key] += delta;
+        jobRates[key] = delta;
         if (job.production[key] > 0) {
           producedAny.add(key);
         }
       }
+      perTickRatesByJob.set(job.id, jobRates);
     }
 
     this.updateStalls(waitingProducers, producedAny);
@@ -392,6 +419,62 @@ class GameEngine {
     this.updateStalls(waitingProducers, producedAny);
 
     // Clamp resources to their storage caps.
+    this.clampResources();
+
+    this.processExploration(perTickRatesByJob);
+  }
+
+  /**
+   * Run the exploration, diplomacy, and culture rules for this tick.
+   *
+   * This runs after the job loop and the storage clamp, so it reads the
+   * settled geo-knowledge and plays amounts. It:
+   * - generates cultural influence from this tick's plays production,
+   * - discovers villages whose geo-knowledge threshold has been crossed,
+   * - promotes discovered villages to friendly (the first promotion grants a
+   *   one-time production gift),
+   * - rolls a cache find for each functioning explorer job.
+   *
+   * Cultural influence and the gift/caches touch resources, so a final
+   * clamp keeps everything within storage.
+   */
+  private processExploration(perTickRatesByJob: ReadonlyMap<string, Resource>): void {
+    // Cultural influence flows from this tick's plays production.
+    const playsThisTick = perTickRatesByJob.get('playwright')?.plays ?? 0;
+    if (playsThisTick > 0) {
+      const influence = this.explorationSystem.generateCulturalInfluence(playsThisTick);
+      this.state.resources.cultural_influence += influence;
+    }
+
+    // Village discovery and promotion read the settled resource totals.
+    const discovered = this.explorationSystem.discoverVillages();
+    for (const village of discovered) {
+      console.info(`Discovered ${village.name} at ${this.state.resources.geo_knowledge} geo-knowledge.`);
+    }
+
+    const { promoted, gift } = this.explorationSystem.promoteVillages(perTickRatesByJob);
+    for (const village of promoted) {
+      console.info(`${village.name} is now friendly at ${this.state.resources.cultural_influence} cultural influence.`);
+    }
+
+    if (gift) {
+      for (const key of RESOURCE_DISPLAY_ORDER) {
+        if (gift[key] > 0) {
+          this.state.resources[key] += gift[key];
+        }
+      }
+    }
+
+    // Cache finds: each functioning explorer job rolls once per worker.
+    const caches = this.explorationSystem.rollCaches(['explorer'], perTickRatesByJob);
+    for (const cache of caches) {
+      this.state.resources[cache.resource] += cache.amount;
+      if (cache.amount > 0) {
+        console.info(`Explorer found a cache of ${cache.amount.toFixed(1)} ${cache.resource}.`);
+      }
+    }
+
+    // The gift and caches may push a resource over its cap; clamp again.
     this.clampResources();
   }
 
@@ -729,6 +812,17 @@ class GameEngine {
     }
 
     const count = this.state.buildingCounts[buildingId] ?? 0;
+
+    // Market and Caravanserai are gated by friendly villages: each friendly
+    // village allows one more of each, counted per building type. A player
+    // with zero friendly villages cannot build either, even with `trading`
+    // researched.
+    if (this.isVillageGatedBuilding(buildingId)) {
+      const friendly = this.explorationSystem.getFriendlyVillageCount();
+      if (count >= friendly) {
+        return false;
+      }
+    }
 
     // Use provided cost or calculate scaled cost
     const buildingCost = cost ?? getScaledCost(buildingType.cost, count);
@@ -1503,6 +1597,48 @@ class GameEngine {
   /** Caravanserai that are completed. */
   getCaravanseraiCount(): number {
     return this.marketSystem.getCaravanseraiCount();
+  }
+
+  /**
+   * Whether a building type is gated by the friendly-village count.
+   *
+   * Market and Caravanserai each allow `friendlyVillageCount` copies: the
+   * first friendly village allows one of each, the second allows a second,
+   * and so on. The gate is per building type, never shared.
+   */
+  isVillageGatedBuilding(buildingId: string): boolean {
+    return buildingId === 'market' || buildingId === 'caravanserai';
+  }
+
+  /**
+   * How many more of a village-gated building the player may build.
+   *
+   * Negative-safe; returns 0 when the building is not village-gated but has
+   * no room, and a large number when the building is not gated at all.
+   */
+  getVillageGatedBuildRemaining(buildingId: string): number {
+    if (!this.isVillageGatedBuilding(buildingId)) {
+      return Number.POSITIVE_INFINITY;
+    }
+    const friendly = this.explorationSystem.getFriendlyVillageCount();
+    const existing = this.state.buildingCounts[buildingId] ?? 0;
+
+    return Math.max(0, friendly - existing);
+  }
+
+  /** The friendly-village count, used to gate market/caravanserai builds. */
+  getFriendlyVillageCount(): number {
+    return this.explorationSystem.getFriendlyVillageCount();
+  }
+
+  /** Every village on the map, in discovery order. */
+  getVillages(): Village[] {
+    return this.explorationSystem.getVillages();
+  }
+
+  /** Whether the explorer bronzesmith gate is open this tick. */
+  isExplorerGateOpen(): boolean {
+    return this.explorationSystem.isExplorerGateOpen();
   }
 
   /** Total trade positions the merchants can carry per tick, in each direction. */

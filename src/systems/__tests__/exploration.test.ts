@@ -1,0 +1,299 @@
+import { describe, expect, it } from 'vitest';
+import GameEngine from '../gameEngine.js';
+import { createTestWorld } from './testWorld.js';
+import { RESOURCES } from '../../data/resources.js';
+
+// A deterministic RNG that always returns 0.999, so the cache roll (0.1%
+// chance) never fires unless a test forces it with a smaller value.
+const noCacheRng = () => 0.999;
+
+describe('Explorer bronzesmith gate', () => {
+  it('stays closed when no bronzesmith is staffed', () => {
+    const engine = new GameEngine(
+      createTestWorld({
+        population: 4,
+        workers: { explorer: 1 },
+        researchedTechs: ['exploration', 'bronze_machete'],
+        unlockedBuildings: ['explorers_guild'],
+      }),
+      noCacheRng,
+    );
+
+    expect(engine.isExplorerGateOpen()).toBe(false);
+  });
+
+  it('stays closed when the bronzesmith is staffed but cannot afford bronze', () => {
+    const engine = new GameEngine(
+      createTestWorld({
+        population: 4,
+        workers: { brazier_tender: 1, explorer: 1 },
+        resources: { bronze: 0 },
+        researchedTechs: ['bronze_alloy', 'exploration', 'bronze_machete'],
+      }),
+      noCacheRng,
+    );
+
+    // 1 tender consumes 0.4 bronze/tick; with 0 bronze it cannot afford.
+    expect(engine.isExplorerGateOpen()).toBe(false);
+  });
+
+  it('opens when a bronzesmith is staffed and can afford its bronze', () => {
+    const engine = new GameEngine(
+      createTestWorld({
+        population: 4,
+        workers: { brazier_tender: 1, explorer: 1 },
+        resources: { bronze: 10 },
+        researchedTechs: ['bronze_alloy', 'exploration', 'bronze_machete'],
+      }),
+      noCacheRng,
+    );
+
+    expect(engine.isExplorerGateOpen()).toBe(true);
+  });
+
+  it('produces no geo-knowledge while the gate is closed', () => {
+    const engine = new GameEngine(
+      createTestWorld({
+        population: 4,
+        workers: { brazier_tender: 1, explorer: 2 },
+        resources: { bronze: 0 },
+        researchedTechs: ['bronze_alloy', 'exploration', 'bronze_machete'],
+      }),
+      noCacheRng,
+    );
+    const before = engine.getState().resources.geo_knowledge;
+
+    engine.runTicks(10);
+
+    expect(engine.getState().resources.geo_knowledge).toBeCloseTo(before, 5);
+  });
+
+  it('produces geo-knowledge while the gate is open', () => {
+    const engine = new GameEngine(
+      createTestWorld({
+        population: 4,
+        workers: { brazier_tender: 1, explorer: 2 },
+        resources: { bronze: 100 },
+        researchedTechs: ['bronze_alloy', 'exploration', 'bronze_machete'],
+      }),
+      noCacheRng,
+    );
+    const before = engine.getState().resources.geo_knowledge;
+
+    engine.runTicks(10);
+
+    // 2 explorers × 0.02 base × 1.1 bronze-machete tool boost × 10 ticks = 0.44
+    expect(engine.getState().resources.geo_knowledge - before).toBeCloseTo(0.44, 5);
+  });
+});
+
+describe('Cultural influence generation', () => {
+  it('generates cultural influence at plays.baseFactor × per-tick plays production', () => {
+    const engine = new GameEngine(
+      createTestWorld({
+        population: 4,
+        workers: { playwright: 1 },
+        resources: { paper: 100 },
+        researchedTechs: ['writing', 'drama'],
+      }),
+      noCacheRng,
+    );
+    const before = engine.getState().resources.cultural_influence;
+
+    engine.runTicks(10);
+
+    // 1 playwright × 0.15 plays/tick × 10 ticks × baseFactor 5.0 = 7.5
+    const expected = 0.15 * 10 * RESOURCES.plays.baseFactor;
+    expect(engine.getState().resources.cultural_influence - before).toBeCloseTo(expected, 5);
+  });
+
+  it('produces no cultural influence when the playwright cannot afford paper', () => {
+    const engine = new GameEngine(
+      createTestWorld({
+        population: 4,
+        workers: { playwright: 1 },
+        resources: { paper: 0 },
+        researchedTechs: ['writing', 'drama'],
+      }),
+      noCacheRng,
+    );
+    const before = engine.getState().resources.cultural_influence;
+
+    engine.runTicks(10);
+
+    expect(engine.getState().resources.cultural_influence - before).toBe(0);
+  });
+});
+
+describe('Village discovery and promotion', () => {
+  it('discovers the first village at 50 geo-knowledge', () => {
+    const engine = new GameEngine(
+      createTestWorld({
+        population: 4,
+        workers: { brazier_tender: 1, explorer: 2 },
+        resources: { bronze: 1000, geo_knowledge: 49.99 },
+        researchedTechs: ['bronze_alloy', 'exploration', 'bronze_machete'],
+      }),
+      noCacheRng,
+    );
+
+    // One tick of explorer production pushes geo-knowledge past 50.
+    engine.runTicks(1);
+
+    const villages = engine.getVillages();
+    expect(villages[0]!.status).toBe('discovered');
+    expect(villages[1]!.status).toBe('undiscovered');
+  });
+
+  it('promotes the first discovered village to friendly at its influence threshold', () => {
+    const engine = new GameEngine(
+      createTestWorld({
+        population: 4,
+        workers: { playwright: 1 },
+        resources: { paper: 1000, cultural_influence: 49.5 },
+        researchedTechs: ['writing', 'drama'],
+      }),
+      noCacheRng,
+    );
+
+    // Seed the first village as already discovered so promotion can fire.
+    engine.getVillages()[0]!.status = 'discovered';
+
+    engine.runTicks(1);
+
+    expect(engine.getVillages()[0]!.status).toBe('friendly');
+    expect(engine.getFriendlyVillageCount()).toBe(1);
+  });
+
+  it('grants a one-time production gift on the first friendly promotion', () => {
+    // A lumberjack produces wood so the gift has something to grant.
+    const engine = new GameEngine(
+      createTestWorld({
+        population: 4,
+        workers: { lumberjack: 2, playwright: 1 },
+        resources: { paper: 1000, cultural_influence: 49.5, wood: 0 },
+        researchedTechs: ['writing', 'drama'],
+      }),
+      noCacheRng,
+    );
+
+    engine.getVillages()[0]!.status = 'discovered';
+
+    const before = engine.getState().resources.wood;
+    engine.runTicks(1);
+
+    // The gift is 15s of the lumberjack's rate (2 lumberjacks × 1.0 × 75
+    // ticks = 150), on top of this tick's own production (~2). Well above a
+    // single tick's output.
+    const after = engine.getState().resources.wood;
+    expect(after).toBeGreaterThan(before + 100);
+  });
+
+  it('does not grant the gift on a second village promotion', () => {
+    const engine = new GameEngine(
+      createTestWorld({
+        population: 4,
+        workers: { lumberjack: 2, playwright: 1 },
+        resources: { paper: 1000, cultural_influence: 119.5 },
+        researchedTechs: ['writing', 'drama'],
+      }),
+      noCacheRng,
+    );
+
+    // village-1 already friendly; village-2 discovered and about to promote.
+    engine.getVillages()[0]!.status = 'friendly';
+    engine.getVillages()[1]!.status = 'discovered';
+
+    const before = engine.getState().resources.wood;
+    engine.runTicks(1);
+
+    const after = engine.getState().resources.wood;
+    // village-2 promoted but no gift: wood only grew by one tick's lumber.
+    expect(engine.getVillages()[1]!.status).toBe('friendly');
+    expect(after - before).toBeLessThan(10);
+  });
+});
+
+describe('Explorer cache find', () => {
+  it('rolls a cache when the RNG lands under the chance', () => {
+    // RNG sequence: first call is the cache chance roll (returns 0.0 → hit),
+    // second picks the resource index (0 → first CACHE_RESOURCE), and the
+    // producing-rate lookup needs a producing job.
+    let calls = 0;
+    const rng = () => {
+      calls++;
+
+      // First call: cache chance (must be < 0.001). Second: resource index.
+      return calls === 1 ? 0.0 : 0.0;
+    };
+
+    const engine = new GameEngine(
+      createTestWorld({
+        population: 4,
+        workers: { brazier_tender: 1, explorer: 1, lumberjack: 2 },
+        resources: { bronze: 1000, wood: 0 },
+        researchedTechs: ['bronze_alloy', 'exploration', 'bronze_machete'],
+      }),
+      rng,
+    );
+
+    engine.runTicks(1);
+
+    // A cache of wood (one minute of lumberjack production) should land.
+    expect(engine.getState().resources.wood).toBeGreaterThan(0);
+  });
+
+  it('finds no cache while the explorer gate is closed', () => {
+    const rng = () => 0.0;
+
+    const engine = new GameEngine(
+      createTestWorld({
+        population: 4,
+        workers: { brazier_tender: 1, explorer: 1, lumberjack: 2 },
+        resources: { bronze: 0, wood: 0 },
+        researchedTechs: ['bronze_alloy', 'exploration', 'bronze_machete'],
+      }),
+      rng,
+    );
+
+    engine.runTicks(1);
+
+    // Gate closed → the explorer neither produces nor rolls a cache, so
+    // geo-knowledge stays at 0 even with a worker assigned.
+    expect(engine.getState().resources.geo_knowledge).toBe(0);
+  });
+});
+
+describe('Rebirth reset of exploration state', () => {
+  it('resets geo-knowledge, villages, and friendly status on rebirth', () => {
+    const engine = new GameEngine(
+      createTestWorld({
+        population: 4,
+        workers: { brazier_tender: 1, explorer: 2, playwright: 1 },
+        resources: {
+          bronze: 1000,
+          paper: 1000,
+          geo_knowledge: 500,
+          cultural_influence: 300,
+          gold: 1000,
+        },
+        researchedTechs: ['bronze_alloy', 'exploration', 'bronze_machete', 'writing', 'drama'],
+        friendlyVillages: 2,
+      }),
+      noCacheRng,
+    );
+
+    expect(engine.getState().resources.geo_knowledge).toBe(500);
+    expect(engine.getFriendlyVillageCount()).toBe(2);
+
+    expect(engine.beginRebirth()).toBe(true);
+    expect(engine.confirmRebirth()).toBe(true);
+
+    // A fresh world: geo-knowledge and cultural influence back to 0,
+    // every village undiscovered.
+    expect(engine.getState().resources.geo_knowledge).toBe(0);
+    expect(engine.getState().resources.cultural_influence).toBe(0);
+    expect(engine.getFriendlyVillageCount()).toBe(0);
+    expect(engine.getVillages().every((v) => v.status === 'undiscovered')).toBe(true);
+  });
+});

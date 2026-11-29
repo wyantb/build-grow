@@ -1,0 +1,331 @@
+import type { Resource, WorldState } from '../types/worldState.js';
+import type { Village } from '../types/worldState.js';
+import {
+  RESOURCES,
+  RESOURCE_DISPLAY_ORDER,
+  RAW_MATERIAL_RESOURCES,
+  MANUFACTURED_RESOURCES,
+  EMPTY_RESOURCE_BASE,
+  CAPPED_RESOURCES,
+} from '../data/resources.js';
+import type { ResourceEnum, CappedResource } from '../data/resources.js';
+import {
+  getMaxStorageState,
+} from './engineLogic.js';
+
+/**
+ * The cache-eligible resources.
+ *
+ * A cache rolls a resource the player can store, so it is drawn from the raw
+ * materials and manufactures. `bronze` is included: finding a bronze cache
+ * is a windfall, not a shortcut around the bronze chain, because the chain
+ * still has to be unlocked to spend the bronze on tool-boosting braziers.
+ */
+const CACHE_RESOURCES: ResourceEnum[] = [
+  ...RAW_MATERIAL_RESOURCES,
+  ...MANUFACTURED_RESOURCES,
+];
+
+/**
+ * The per-tick chance each explorer job has of finding a resource cache.
+ *
+ * 0.1% per tick, per the design doc. With `Math.random` (the engine's
+ * default RNG) this is not reproducible, like the birth roll.
+ */
+const CACHE_CHANCE_PER_TICK = 0.001;
+
+/**
+ * One second, in ticks. The engine runs at 5 ticks per second, so 60 seconds
+ * (a "minute of production") is 300 ticks. The cache value is the current
+ * staffed rate of the producing job × 300.
+ */
+const TICKS_PER_SECOND = 5;
+const TICKS_PER_MINUTE = 60 * TICKS_PER_SECOND;
+
+/** The 15-second gift a village grants on its first promotion to friendly. */
+const TICKS_PER_GIFT = 15 * TICKS_PER_SECOND;
+
+/**
+ * The exploration, diplomacy, and culture system.
+ *
+ * It owns the rules that sit outside the normal job production loop:
+ * - Explorers do not function unless a bronzesmith (the `brazier_tender`
+ *   job) is staffed and can afford its bronze. This is a global gate, not
+ *   per guild.
+ * - Playwrights generate cultural influence at a rate of their per-tick
+ *   plays production × `plays.baseFactor`.
+ * - Geo-knowledge thresholds discover villages; cultural-influence
+ *   thresholds promote them to friendly.
+ * - While explorers are functioning, each explorer job has a small chance
+ *   per tick of finding a resource cache.
+ *
+ * The system reads engine state and mutates the world in place, the same
+ * pattern `MarketSystem` uses. It holds no state of its own beyond a
+ * reference to the world, so a load rebuilds it trivially.
+ */
+class ExplorationSystem {
+  constructor(private state: WorldState, private random: () => number = Math.random) {}
+
+  /**
+   * Whether the explorer gate is open this tick.
+   *
+   * The gate is global: one `brazier_tender` that is staffed AND can afford
+   * its bronze consumption keeps every explorer functioning. "Can afford"
+   * uses the same test the job loop applies — the stock covers the full
+   * consumption of all the tender's workers.
+   */
+  isExplorerGateOpen(): boolean {
+    const tender = this.state.jobs['brazier_tender'];
+    if (!tender || tender.workers <= 0) {
+      return false;
+    }
+
+    for (const key of RESOURCE_DISPLAY_ORDER) {
+      if (tender.consumption[key] && tender.consumption[key] * tender.workers > this.state.resources[key]) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  /**
+   * Generate cultural influence from this tick's plays production.
+   *
+   * Cultural Influence per tick = per-tick plays produced × `plays.baseFactor`.
+   * The rate is a flow→flow: it reads the plays produced this tick, not the
+   * banked plays stock. Cultural influence is uncapped (it carries to
+   * rebirth), so it is not clamped here.
+   */
+  generateCulturalInfluence(playsProducedThisTick: number): number {
+    if (playsProducedThisTick <= 0) {
+      return 0;
+    }
+
+    const baseFactor = RESOURCES.plays.baseFactor;
+
+    return playsProducedThisTick * baseFactor;
+  }
+
+  /**
+   * Reveal villages whose geo-knowledge discovery threshold has been crossed.
+   *
+   * Villages are checked in order; each `undiscovered` village whose
+   * threshold the current geo-knowledge meets becomes `discovered`. Returns
+   * the villages that changed, so the engine can log or react to the event.
+   */
+  discoverVillages(): Village[] {
+    const changed: Village[] = [];
+    const geo = this.state.resources.geo_knowledge;
+
+    for (const village of this.state.exploration.villages) {
+      if (village.status !== 'undiscovered') {
+        continue;
+      }
+      if (geo >= village.discoveryThreshold) {
+        village.status = 'discovered';
+        changed.push(village);
+      }
+    }
+
+    return changed;
+  }
+
+  /**
+   * Promote discovered villages to friendly when their cultural-influence
+   * threshold is crossed.
+   *
+   * The first village promoted to friendly grants a one-time gift of 15
+   * seconds of production of every resource (ignoring consumption), clamped
+   * to storage. Returns the gift (a full Resource, zeroed outside the gift)
+   * so the engine can apply it; `null` when no promotion happened or the
+   * gift was already granted.
+   *
+   * The gift is computed from the *current staffed rate* of each producing
+   * job, the same definition the cache uses.
+   */
+  promoteVillages(
+    perTickRatesByJob: ReadonlyMap<string, Resource>,
+  ): { promoted: Village[]; gift: Resource | null } {
+    const promoted: Village[] = [];
+    const influence = this.state.resources.cultural_influence;
+
+    // The gift is "first village to friendly": it fires only when the world
+    // starts the tick with zero friendly villages. Capture that before the
+    // loop mutates any status, so a same-tick promotion of village-2 does not
+    // mistake village-1's just-set status for "already had a friendly".
+    const hadFriendlyBefore = this.state.exploration.villages.some(
+      (v) => v.status === 'friendly',
+    );
+    let firstFriendlyThisTick = false;
+
+    for (const village of this.state.exploration.villages) {
+      if (village.status !== 'discovered') {
+        continue;
+      }
+      if (influence >= village.friendlyThreshold) {
+        village.status = 'friendly';
+        promoted.push(village);
+
+        if (!hadFriendlyBefore && !firstFriendlyThisTick) {
+          firstFriendlyThisTick = true;
+        }
+      }
+    }
+
+    const gift = firstFriendlyThisTick
+      ? this.computeGift(perTickRatesByJob)
+      : null;
+
+    return { promoted, gift };
+  }
+
+  /**
+   * The 15-second gift: each resource's current staffed rate × 15 seconds,
+   * clamped to storage capacity. Consumption is ignored (a pure gift).
+   *
+   * `perTickRatesByJob` is the net per-tick production of each producing job,
+   * already gated on affordability by the engine. Resources that nothing
+   * produces get nothing.
+   */
+  private computeGift(perTickRatesByJob: ReadonlyMap<string, Resource>): Resource {
+    const gift: Resource = { ...EMPTY_RESOURCE_BASE };
+
+    for (const rates of perTickRatesByJob.values()) {
+      for (const key of RESOURCE_DISPLAY_ORDER) {
+        if (rates[key] > 0) {
+          gift[key] += rates[key] * TICKS_PER_GIFT;
+        }
+      }
+    }
+
+    this.clampToStorage(gift);
+
+    return gift;
+  }
+
+  /**
+   * Roll for a cache find on each functioning explorer job.
+   *
+   * Each staffed explorer job whose gate is open has a 0.1% chance per tick
+   * of finding a cache. The cache is one minute (300 ticks) of the *current
+   * staffed rate* of the job that produces the rolled resource, clamped to
+   * storage; overflow is discarded.
+   *
+   * `perTickRatesByJob` maps producing-job id → its net per-tick production,
+   * so the cache value reflects stats and boosts, not the catalog base rate.
+   *
+   * Returns the caches found this tick (resource + amount), so the engine
+   * applies them in the same tick and can log the event.
+   */
+  rollCaches(
+    explorerJobs: ReadonlyArray<string>,
+    perTickRatesByJob: ReadonlyMap<string, Resource>,
+  ): { resource: ResourceEnum; amount: number }[] {
+    if (!this.isExplorerGateOpen()) {
+      return [];
+    }
+
+    const finds: { resource: ResourceEnum; amount: number }[] = [];
+
+    for (const jobId of explorerJobs) {
+      const job = this.state.jobs[jobId];
+      if (!job || job.workers <= 0) {
+        continue;
+      }
+
+      // One roll per staffed worker, so a fuller guild finds more.
+      for (let w = 0; w < job.workers; w++) {
+        if (this.random() >= CACHE_CHANCE_PER_TICK) {
+          continue;
+        }
+
+        const resource = CACHE_RESOURCES[Math.floor(this.random() * CACHE_RESOURCES.length)];
+        if (!resource) {
+          continue;
+        }
+        const rate = this.producingRate(resource, perTickRatesByJob);
+        if (rate <= 0) {
+          // Nothing produces this resource yet; the cache is empty.
+          continue;
+        }
+
+        let amount = rate * TICKS_PER_MINUTE;
+        amount = this.clampSingleToStorage(resource, amount);
+        if (amount > 0) {
+          finds.push({ resource, amount });
+        }
+      }
+    }
+
+    return finds;
+  }
+
+  /**
+   * The current per-tick production rate of `resource`, summed across every
+   * producing job. Net of consumption, as the engine gates it.
+   */
+  private producingRate(
+    resource: ResourceEnum,
+    perTickRatesByJob: ReadonlyMap<string, Resource>,
+  ): number {
+    let rate = 0;
+    for (const rates of perTickRatesByJob.values()) {
+      if (rates[resource] > 0) {
+        rate += rates[resource];
+      }
+    }
+
+    return rate;
+  }
+
+  /**
+   * Clamp a positive addition to a single resource's storage cap.
+   *
+   * Overflow is discarded (the design choice for caches and gifts). Resources
+   * without a cap (abstract, and gold) are not clamped.
+   */
+  private clampSingleToStorage(resource: ResourceEnum, amount: number): number {
+    if (amount <= 0) {
+      return 0;
+    }
+    if (!CAPPED_RESOURCES.includes(resource as CappedResource)) {
+      return amount;
+    }
+    const cap = getMaxStorageState(this.state, resource as CappedResource);
+    if (cap <= 0) {
+      // Tech-gated but not yet unlocked: no room.
+      return 0;
+    }
+    const current = this.state.resources[resource];
+
+    return Math.min(amount, Math.max(0, cap - current));
+  }
+
+  /**
+   * Clamp a full Resource gift to storage, in place.
+   *
+   * Each resource is clamped to its own cap; overflow is discarded. The gift
+   * is applied to the world by the engine after this returns.
+   */
+  private clampToStorage(gift: Resource): void {
+    for (const key of RESOURCE_DISPLAY_ORDER) {
+      if (gift[key] <= 0) {
+        continue;
+      }
+      gift[key] = this.clampSingleToStorage(key, gift[key]);
+    }
+  }
+
+  /** The friendly-village count, used by the market/caravanserai build gate. */
+  getFriendlyVillageCount(): number {
+    return this.state.exploration.villages.filter((v) => v.status === 'friendly').length;
+  }
+
+  /** Every village, in discovery order. */
+  getVillages(): Village[] {
+    return this.state.exploration.villages;
+  }
+}
+
+export default ExplorationSystem;

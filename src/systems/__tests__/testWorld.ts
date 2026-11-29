@@ -51,6 +51,14 @@ export interface WorldOverrides {
    * Without this, the world starts with no technologies.
    */
   researchedTechs?: string[];
+  /**
+   * The number of villages to mark friendly at world start.
+   *
+   * Without this, every village starts undiscovered. This sets the first
+   * `n` villages to `friendly`, so a test can build market/caravanserai
+   * without first running the discovery and promotion loops.
+   */
+  friendlyVillages?: number;
 }
 
 const zeroResource = (): Resource => ({ ...EMPTY_RESOURCE_BASE });
@@ -204,6 +212,13 @@ export function createTestWorld(overrides: WorldOverrides = {}): WorldState {
 
   if (overrides.marketSells) {
     state.market.sells = { ...overrides.marketSells };
+  }
+
+  if (overrides.friendlyVillages !== undefined) {
+    const villages = state.exploration.villages;
+    for (let i = 0; i < villages.length && i < overrides.friendlyVillages; i++) {
+      villages[i]!.status = 'friendly';
+    }
   }
 
   return state;
