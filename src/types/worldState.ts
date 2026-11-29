@@ -166,22 +166,8 @@ export type MarketState = z.infer<typeof MarketSchema>;
 export const CityCenterSchema = z.object({
   /** How many people the city center can house. */
   housing: z.number(),
-  /** Base storage capacity for wood and stone (wood and stone share this cap). */
-  storageWoodStone: z.number(),
-  /** Base storage capacity for food (before sheds and grain silos). */
-  storageFood: z.number(),
-  /** Base storage capacity for research. */
-  storageResearch: z.number(),
-  /** Base storage capacity for clay (revealed once clay making is researched). */
-  storageClay: z.number(),
-  /** Base storage capacity for copper (revealed once mining is researched). */
-  storageCopper: z.number(),
-  /** Base storage capacity for tin (revealed once mining is researched). */
-  storageTin: z.number(),
-  /** Base storage capacity for bronze (revealed once bronze alloy is researched). */
-  storageBronze: z.number(),
-  /** Base storage capacity for paper (revealed once paper making is researched). */
-  storagePaper: z.number(),
+  /** Base storage capacity for every capped resource. */
+  storage: ResourceSchema,
 });
 
 export type CityCenterState = z.infer<typeof CityCenterSchema>;
@@ -304,14 +290,18 @@ export const createInitialState = (): WorldState => {
      */
     cityCenter: {
       housing: 5,
-      storageWoodStone: 750,
-      storageFood: 500,
-      storageResearch: 200,
-      storageClay: 250,
-      storageCopper: 400,
-      storageTin: 350,
-      storageBronze: 150,
-      storagePaper: 200,
+      storage: {
+        wood: 750,
+        stone: 750,
+        food: 500,
+        gold: 0,
+        research: 200,
+        clay: 250,
+        copper: 400,
+        tin: 350,
+        bronze: 150,
+        paper: 200,
+      },
     },
     rebirthPool: {
       human: 5,

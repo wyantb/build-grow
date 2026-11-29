@@ -534,40 +534,40 @@ class GameEngine {
     switch (resource) {
       case 'wood':
       case 'stone':
-        return this.state.cityCenter.storageWoodStone + woodStoneBonus * ceramistShedMultiplier;
+        return this.state.cityCenter.storage[resource] + woodStoneBonus * ceramistShedMultiplier;
       case 'food':
-        return this.state.cityCenter.storageFood + foodBonus;
+        return this.state.cityCenter.storage.food + foodBonus;
       case 'research': {
         const librarianWorkers = this.state.jobs['librarian']?.workers ?? 0;
 
-        return this.state.cityCenter.storageResearch + researchBonus + librarianWorkers * 100;
+        return this.state.cityCenter.storage.research + researchBonus + librarianWorkers * 100;
       }
       case 'clay':
         if (!this.isTechnologyResearched('clay_making')) {
           return 0;
         }
 
-        return this.state.cityCenter.storageClay + clayBonus * ceramistShedMultiplier;
+        return this.state.cityCenter.storage.clay + clayBonus * ceramistShedMultiplier;
       case 'copper':
         if (!this.isTechnologyResearched('mining')) {
           return 0;
         }
 
-        return this.state.cityCenter.storageCopper;
+        return this.state.cityCenter.storage.copper;
       case 'tin':
         if (!this.isTechnologyResearched('mining')) {
           return 0;
         }
 
-        return this.state.cityCenter.storageTin;
+        return this.state.cityCenter.storage.tin;
       case 'bronze':
         if (!this.isTechnologyResearched('bronze_alloy')) {
           return 0;
         }
 
-        return this.state.cityCenter.storageBronze;
+        return this.state.cityCenter.storage.bronze;
       case 'paper':
-        return this.state.cityCenter.storagePaper;
+        return this.state.cityCenter.storage.paper;
     }
   }
 

@@ -690,44 +690,40 @@ export const useGameState = () => {
     switch (resource) {
       case 'wood':
       case 'stone':
-        return state.cityCenter.storageWoodStone + woodStoneBonus * ceramistShedMultiplier;
+        return state.cityCenter.storage[resource] + woodStoneBonus * ceramistShedMultiplier;
       case 'food':
-        return state.cityCenter.storageFood + foodBonus;
+        return state.cityCenter.storage.food + foodBonus;
       case 'research': {
         const librarianWorkers = state.jobs['librarian']?.workers ?? 0;
 
-        return state.cityCenter.storageResearch + researchBonus + librarianWorkers * 100;
+        return state.cityCenter.storage.research + researchBonus + librarianWorkers * 100;
       }
       case 'clay':
         if (!isTechnologyResearched('clay_making')) {
           return 0;
         }
 
-        return state.cityCenter.storageClay + clayBonus * ceramistShedMultiplier;
+        return state.cityCenter.storage.clay + clayBonus * ceramistShedMultiplier;
       case 'copper':
         if (!isTechnologyResearched('mining')) {
           return 0;
         }
 
-        return state.cityCenter.storageCopper;
+        return state.cityCenter.storage.copper;
       case 'tin':
         if (!isTechnologyResearched('mining')) {
           return 0;
         }
 
-        return state.cityCenter.storageTin;
+        return state.cityCenter.storage.tin;
       case 'bronze':
         if (!isTechnologyResearched('bronze_alloy')) {
           return 0;
         }
 
-        return state.cityCenter.storageBronze;
+        return state.cityCenter.storage.bronze;
       case 'paper':
-        if (!isTechnologyResearched('paper_making')) {
-          return 0;
-        }
-
-        return state.cityCenter.storagePaper;
+        return state.cityCenter.storage.paper;
     }
   };
 
@@ -743,60 +739,52 @@ export const useGameState = () => {
   ): Array<{ label: string; value: number }> => {
     const entries: Array<{ label: string; value: number }> = [];
 
-    const ceramistWorkers = state.jobs['ceramist']?.workers ?? 0;
-    const ceramistShedMultiplier = 1 + 0.05 * ceramistWorkers;
+    // Tech gates for resources that must be unlocked.
+    const techGate: Partial<Record<CappedResource, string>> = {
+      clay: 'clay_making',
+      copper: 'mining',
+      tin: 'mining',
+      bronze: 'bronze_alloy',
+    };
+    if (techGate[resource] && !isTechnologyResearched(techGate[resource]!)) {
+      return [];
+    }
 
-    if (resource === 'wood' || resource === 'stone') {
-      entries.push({ label: 'City Center', value: state.cityCenter.storageWoodStone });
+    // Wood and stone share city-center storage, so read whichever slot.
+    const centerKey = resource === 'stone' ? 'wood' : resource;
+    entries.push({ label: 'City Center', value: state.cityCenter.storage[centerKey] });
+
+    // Map from storageBonus keys to resource enum keys.
+    const bonusKeys: Partial<Record<CappedResource, keyof NonNullable<typeof BUILDING_TYPES[number]['storageBonus']>>> = {
+      wood: 'woodStone',
+      stone: 'woodStone',
+      food: 'food',
+      clay: 'clay',
+      research: 'research',
+    };
+    const bonusKey = bonusKeys[resource];
+
+    if (bonusKey) {
+      const ceramistWorkers = state.jobs['ceramist']?.workers ?? 0;
+      const ceramistShedMultiplier = 1 + 0.05 * ceramistWorkers;
+      const shedsBoost = bonusKey === 'woodStone' || bonusKey === 'clay';
+
       for (const type of BUILDING_TYPES) {
-        const bonus = type.storageBonus?.woodStone;
+        const bonus = type.storageBonus?.[bonusKey];
         if (!bonus) {continue;}
         const count = state.buildingCounts[type.id] ?? 0;
         if (count === 0) {continue;}
-        entries.push({ label: type.name, value: count * bonus * ceramistShedMultiplier });
+        const value = shedsBoost ? count * bonus * ceramistShedMultiplier : count * bonus;
+        entries.push({ label: type.name, value });
       }
-    } else if (resource === 'food') {
-      entries.push({ label: 'City Center', value: state.cityCenter.storageFood });
-      for (const type of BUILDING_TYPES) {
-        const bonus = type.storageBonus?.food;
-        if (!bonus) {continue;}
-        const count = state.buildingCounts[type.id] ?? 0;
-        if (count === 0) {continue;}
-        entries.push({ label: type.name, value: count * bonus });
-      }
-    } else if (resource === 'research') {
-      entries.push({ label: 'City Center', value: state.cityCenter.storageResearch });
-      for (const type of BUILDING_TYPES) {
-        const bonus = type.storageBonus?.research;
-        if (!bonus) {continue;}
-        const count = state.buildingCounts[type.id] ?? 0;
-        if (count === 0) {continue;}
-        entries.push({ label: type.name, value: count * bonus });
-      }
+    }
+
+    // Librarians add per-worker research storage.
+    if (resource === 'research') {
       const librarianWorkers = state.jobs['librarian']?.workers ?? 0;
       if (librarianWorkers > 0) {
         entries.push({ label: 'Librarians', value: librarianWorkers * 100 });
       }
-    } else if (resource === 'clay') {
-      entries.push({ label: 'City Center', value: state.cityCenter.storageClay });
-      for (const type of BUILDING_TYPES) {
-        const bonus = type.storageBonus?.clay;
-        if (!bonus) {continue;}
-        const count = state.buildingCounts[type.id] ?? 0;
-        if (count === 0) {continue;}
-        entries.push({ label: type.name, value: count * bonus * ceramistShedMultiplier });
-      }
-    } else if (resource === 'copper') {
-      if (!isTechnologyResearched('mining')) {return [];}
-      entries.push({ label: 'City Center', value: state.cityCenter.storageCopper });
-    } else if (resource === 'tin') {
-      if (!isTechnologyResearched('mining')) {return [];}
-      entries.push({ label: 'City Center', value: state.cityCenter.storageTin });
-    } else if (resource === 'bronze') {
-      if (!isTechnologyResearched('bronze_alloy')) {return [];}
-      entries.push({ label: 'City Center', value: state.cityCenter.storageBronze });
-    } else if (resource === 'paper') {
-      entries.push({ label: 'City Center', value: state.cityCenter.storagePaper });
     }
 
     return entries;

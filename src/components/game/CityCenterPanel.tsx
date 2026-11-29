@@ -64,8 +64,8 @@ const CityCenterPanel: Component = () => {
               <div class="tooltip-divider" />
               <div class="tooltip-description">The city center provides base storage for wood, stone, and food.</div>
               <div class="tooltip-divider" />
-              <div class="tooltip-city-stat">{formatNumber(gameState.state.cityCenter.storageWoodStone)} wood / stone</div>
-              <div class="tooltip-city-stat">{formatNumber(gameState.state.cityCenter.storageFood)} food</div>
+              <div class="tooltip-city-stat">{formatNumber(gameState.state.cityCenter.storage.wood)} wood / stone</div>
+              <div class="tooltip-city-stat">{formatNumber(gameState.state.cityCenter.storage.food)} food</div>
             </div>
           }
           placement="top"
@@ -90,7 +90,7 @@ const CityCenterPanel: Component = () => {
               <div class="tooltip-divider" />
               <div class="tooltip-description">The city library provides a place to store the research your people discover.</div>
               <div class="tooltip-divider" />
-              <div class="tooltip-city-stat">Capacity: {formatNumber(gameState.state.cityCenter.storageResearch)} research</div>
+              <div class="tooltip-city-stat">Capacity: {formatNumber(gameState.state.cityCenter.storage.research)} research</div>
             </div>
           }
           placement="top"
@@ -141,9 +141,9 @@ const CityCenterPanel: Component = () => {
             </div>
             <div class="dialog-body">
               <For each={[
-                { name: 'Wood', amount: maxWood(), center: gameState.state.cityCenter.storageWoodStone, buildings: storageBuildings.filter((b) => b.storageBonus?.woodStone) },
-                { name: 'Stone', amount: maxStone(), center: gameState.state.cityCenter.storageWoodStone, buildings: storageBuildings.filter((b) => b.storageBonus?.woodStone) },
-                { name: 'Food', amount: maxFood(), center: gameState.state.cityCenter.storageFood, buildings: storageBuildings.filter((b) => b.storageBonus?.food) },
+                { name: 'Wood', amount: maxWood(), center: gameState.state.cityCenter.storage.wood, buildings: storageBuildings.filter((b) => b.storageBonus?.woodStone) },
+                { name: 'Stone', amount: maxStone(), center: gameState.state.cityCenter.storage.wood, buildings: storageBuildings.filter((b) => b.storageBonus?.woodStone) },
+                { name: 'Food', amount: maxFood(), center: gameState.state.cityCenter.storage.food, buildings: storageBuildings.filter((b) => b.storageBonus?.food) },
               ]}>
                 {(group) => {
                   const ceramistWorkers = createMemo(() => gameState.state.jobs['ceramist']?.workers ?? 0);
@@ -202,7 +202,7 @@ const CityCenterPanel: Component = () => {
             <div class="dialog-body">
               <div class="dialog-row">
                 <span class="dialog-label">City Library</span>
-                <span class="dialog-value">{formatNumber(gameState.state.cityCenter.storageResearch)}</span>
+                <span class="dialog-value">{formatNumber(gameState.state.cityCenter.storage.research)}</span>
               </div>
               <div class="dialog-row dialog-total-row">
                 <span class="dialog-label">Total Research</span>
