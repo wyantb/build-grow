@@ -1,0 +1,177 @@
+import { describe, expect, it } from 'vitest';
+import GameEngine from '../gameEngine.js';
+import { createTestWorld } from './testWorld.js';
+import { JOBS } from '../../data/jobs.js';
+import { SPECIES } from '../../data/species.js';
+
+// Braziers burn 0.5 bronze per tick (2× the bronze_caster raw rate); the
+// engine rate is that × 5 ticks/sec per brazier.
+const BRAZIER_BRONZE_PER_SECOND = 0.5 * 5;
+
+const sum = (entries: Array<{ value: number }>): number =>
+  entries.reduce((acc, e) => acc + e.value, 0);
+
+describe('getResourceBreakdown', () => {
+  it('lists a single job as the producer of wood', () => {
+    const engine = new GameEngine(createTestWorld({
+      buildings: ['lumberjack'],
+      unlockedBuildings: ['lumberjack'],
+      workers: { lumberjack: 1 },
+    }));
+
+    const breakdown = engine.getResourceBreakdown('wood');
+
+    expect(breakdown.producers).toHaveLength(1);
+    expect(breakdown.producers[0]!.label).toBe(JOBS['lumberjack']!.name);
+    // Base rate 1.0/tick × 5 ticks/sec = 5/s, neutral stats.
+    expect(breakdown.producers[0]!.value).toBeCloseTo(5, 5);
+    expect(breakdown.consumers).toHaveLength(0);
+    expect(breakdown.multipliers).toHaveLength(0);
+  });
+
+  it('breaks down bronze into caster production and brazier consumption', () => {
+    const engine = new GameEngine(createTestWorld({
+      buildings: ['copper_mine', 'tin_mine', 'copper_kiln', 'brazier'],
+      unlockedBuildings: ['copper_mine', 'tin_mine', 'copper_kiln', 'brazier'],
+      researchedTechs: ['mining', 'bronze_alloy', 'bronze_axe'],
+      workers: { copper_miner: 1, tin_miner: 1, bronze_caster: 1 },
+      resources: { copper: 50, tin: 50, bronze: 50 },
+    }));
+
+    const breakdown = engine.getResourceBreakdown('bronze');
+
+    // Caster produces bronze; braziers consume it.
+    expect(breakdown.producers.some((e) => e.label === JOBS['bronze_caster']!.name)).toBe(true);
+    const brazier = breakdown.consumers.find((e) => e.label.startsWith('Braziers'));
+    expect(brazier).toBeDefined();
+    expect(brazier!.value).toBeCloseTo(BRAZIER_BRONZE_PER_SECOND, 5);
+  });
+
+  it('lists each species as a food consumer', () => {
+    const engine = new GameEngine(createTestWorld({
+      population: 5,
+      workers: { lumberjack: 1 },
+      buildings: ['lumberjack'],
+      unlockedBuildings: ['lumberjack'],
+    }));
+
+    const breakdown = engine.getResourceBreakdown('food');
+
+    // The default world holds humans; one lumberjack (1) plus the remaining
+    // unassigned population (4) all eat as humans.
+    const human = SPECIES.find((s) => s.id === 'human')!;
+    const humanEntry = breakdown.consumers.find((e) => e.label.startsWith(human.name));
+    expect(humanEntry).toBeDefined();
+    expect(humanEntry!.value).toBeCloseTo(human.foodConsumption * 5 * 5, 5);
+  });
+
+  it('aggregates research base, chief bonus, and librarian multiplier', () => {
+    const engine = new GameEngine(createTestWorld({
+      population: 5,
+      buildings: ['estate', 'library'],
+      unlockedBuildings: ['estate', 'library'],
+      workers: { chief: 1, librarian: 1 },
+    }));
+
+    const breakdown = engine.getResourceBreakdown('research');
+
+    // Every producer is positive and the librarian shows as a multiplier.
+    const human = SPECIES.find((s) => s.id === 'human')!;
+    const base = breakdown.producers.find((e) => e.label.includes('base research'));
+    expect(base).toBeDefined();
+    expect(base!.value).toBeCloseTo(human.baseResearch * 5 * 5, 5);
+
+    const chief = breakdown.producers.find((e) => e.label.startsWith('Chief'));
+    expect(chief).toBeDefined();
+    expect(chief!.value).toBeGreaterThan(0);
+
+    expect(breakdown.multipliers).toHaveLength(1);
+    expect(breakdown.multipliers[0]!.label).toContain('Librarian');
+    // 1 librarian → ×1.05
+    expect(breakdown.multipliers[0]!.value).toBeCloseTo(1.05, 5);
+  });
+
+  it('the breakdown sums to the resource rate for wood', () => {
+    const engine = new GameEngine(createTestWorld({
+      buildings: ['lumberjack'],
+      unlockedBuildings: ['lumberjack'],
+      workers: { lumberjack: 2 },
+    }));
+
+    const breakdown = engine.getResourceBreakdown('wood');
+    const rate = engine.getResourceRates().wood;
+
+    // No consumers, no multipliers for wood, so producers alone match.
+    expect(sum(breakdown.producers) - sum(breakdown.consumers)).toBeCloseTo(rate, 5);
+  });
+
+  it('the breakdown sums to the resource rate for food', () => {
+    const engine = new GameEngine(createTestWorld({
+      population: 5,
+      buildings: ['farm'],
+      unlockedBuildings: ['farm'],
+      workers: { farmer: 1 },
+    }));
+
+    const breakdown = engine.getResourceBreakdown('food');
+    const rate = engine.getResourceRates().food;
+
+    expect(sum(breakdown.producers) - sum(breakdown.consumers)).toBeCloseTo(rate, 5);
+  });
+
+  it('the breakdown (producers × multipliers) matches the research rate', () => {
+    const engine = new GameEngine(createTestWorld({
+      population: 5,
+      buildings: ['estate', 'library'],
+      unlockedBuildings: ['estate', 'library'],
+      workers: { chief: 1, librarian: 2 },
+    }));
+
+    const breakdown = engine.getResourceBreakdown('research');
+    const rate = engine.getResourceRates().research;
+
+    let combined = sum(breakdown.producers) - sum(breakdown.consumers);
+    for (const m of breakdown.multipliers) {
+      combined *= m.value;
+    }
+
+    expect(combined).toBeCloseTo(rate, 5);
+  });
+
+  it('gold has no breakdown', () => {
+    const engine = new GameEngine(createTestWorld({
+      buildings: ['market'],
+      unlockedBuildings: ['market'],
+      workers: { merchant: 1 },
+      resources: { gold: 100, wood: 50 },
+      marketBuys: { wood: 1 },
+    }));
+
+    const breakdown = engine.getResourceBreakdown('gold');
+
+    expect(breakdown.producers).toHaveLength(0);
+    expect(breakdown.consumers).toHaveLength(0);
+    expect(breakdown.multipliers).toHaveLength(0);
+  });
+
+  it('a job that cannot afford its consumption contributes nothing', () => {
+    const engine = new GameEngine(createTestWorld({
+      buildings: ['copper_mine', 'copper_kiln'],
+      unlockedBuildings: ['copper_mine', 'copper_kiln'],
+      researchedTechs: ['mining', 'bronze_alloy'],
+      workers: { bronze_caster: 1 },
+      // No copper or tin available, so the caster cannot afford consumption.
+      resources: { copper: 0, tin: 0 },
+    }));
+
+    const bronze = engine.getResourceBreakdown('bronze');
+    const copper = engine.getResourceBreakdown('copper');
+    const tin = engine.getResourceBreakdown('tin');
+
+    // The caster is skipped entirely: it neither produces bronze nor
+    // consumes copper/tin this tick.
+    expect(bronze.producers).toHaveLength(0);
+    expect(copper.consumers).toHaveLength(0);
+    expect(tin.consumers).toHaveLength(0);
+  });
+});

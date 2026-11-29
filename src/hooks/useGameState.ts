@@ -9,6 +9,7 @@ import type { BuildingType } from '../data/buildings.js';
 import type { TechnologyEntry } from '../data/technologies.js';
 import type { MarketResource } from '../data/market.js';
 import type { MarketAction, MarketFlow } from '../systems/marketSystem.js';
+import type { ResourceBreakdown } from '../systems/gameEngine.js';
 import GameEngine from '../systems/gameEngine.js';
 import { DEBUG } from '../utils/debug.js';
 import { getDebugPreset, buildDebugState } from '../utils/debugState.js';
@@ -641,6 +642,15 @@ export const useGameState = () => {
   ): Array<{ label: string; value: number }> =>
     getStorageBreakdownState(state, resource);
 
+  /**
+   * The per-source breakdown of a resource's rate.
+   *
+   * Delegates to the engine, the single source for rates, so the breakdown
+   * always agrees with the rate shown in the resources panel.
+   */
+  const getResourceBreakdown = (resource: ResourceEnum): ResourceBreakdown =>
+    gameEngine.getResourceBreakdown(resource);
+
   const getJobs = () => state.jobs;
   const getBuildings = () => state.buildings;
   const getGameTime = () => state.gameTime;
@@ -684,6 +694,7 @@ export const useGameState = () => {
     getPopulationCapacity,
     getMaxStorage,
     getStorageBreakdown,
+    getResourceBreakdown,
     getJobs,
     getBuildings,
     getGameTime,

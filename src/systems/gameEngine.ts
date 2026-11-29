@@ -23,7 +23,7 @@ import { TICKS_PER_SECOND } from './ticks.js';
 import { DEBUG } from '../utils/debug.js';
 import { TECHNOLOGIES, getTechnology } from '../data/technologies.js';
 import type { TechnologyEntry } from '../data/technologies.js';
-import { CAPPED_RESOURCES, type CappedResource, EMPTY_RESOURCE_BASE, RESOURCE_DISPLAY_ORDER } from '../data/resources.js';
+import { CAPPED_RESOURCES, type CappedResource, EMPTY_RESOURCE_BASE, RESOURCE_DISPLAY_ORDER, type ResourceEnum } from '../data/resources.js';
 import {
   REBIRTH_GOLD_COST as _REBIRTH_GOLD_COST,
   canRebirthState as canRebirthFn,
@@ -56,6 +56,29 @@ const BRONZE_TOOL_BOOSTS: Record<string, string[]> = {
   bronze_chisel: ['quarrier'],
   bronze_pick: ['copper_miner', 'tin_miner'],
 };
+
+/** One named additive contribution to a resource's per-second rate. */
+export interface BreakdownEntry {
+  /** The source's display name, e.g. "Lumberjack". */
+  label: string;
+  /** Units per second. Positive for producers, negative for consumers. */
+  value: number;
+}
+
+/** A multiplicative boost applied after a resource's producers/consumers. */
+export interface MultiplierEntry {
+  /** The source's display name, e.g. "Librarian (2)". */
+  label: string;
+  /** The factor this source multiplies the running total by. */
+  value: number;
+}
+
+/** The per-source split of a resource's rate. */
+export interface ResourceBreakdown {
+  producers: BreakdownEntry[];
+  consumers: BreakdownEntry[];
+  multipliers: MultiplierEntry[];
+}
 
 /** Reverse map: job id → array of tool tech ids that boost it. */
 const JOB_TOOL_TECH_MAP: Record<string, string[]> = {};
@@ -1514,6 +1537,141 @@ class GameEngine {
       bronze: tickRates.bronze * ticksPerSecond,
       paper: tickRates.paper * ticksPerSecond,
     };
+  }
+
+  /**
+   * One named contribution to a resource's rate, in units per second.
+   *
+   * A positive `value` is a producer (adds to the resource) and a negative
+   * one is a consumer (removes from it). The sign is kept on the value so a
+   * single list can hold both directions.
+   */
+  private ticksPerSecond(): number {
+    return (1000 / this.tickRate) * this.tickMultiplier;
+  }
+
+  /**
+   * The per-source breakdown of a resource's rate, in units per second.
+   *
+   * This mirrors {@link getTickRates} source by source, so the entries it
+   * returns add up to the rate shown in the resources panel. The split is:
+   *
+   * - `producers`: job production (and, for research, the population base
+   *   research and the chief bonus). Each entry is one job or one named
+   *   source that adds to the resource.
+   * - `consumers`: job consumption (and, for food, the per-species
+   *   population consumption; for bronze, the braziers). Each entry is one
+   *   job or one named source that removes from the resource.
+   * - `multipliers`: multiplicative boosts applied after the producers and
+   *   consumers are summed. Research is the only resource with these today
+   *   (the librarian bonus); the list is generic so more can be added.
+   *
+   * Gold has no job-based source and is skipped (the market handles it).
+   */
+  getResourceBreakdown(resource: ResourceEnum): ResourceBreakdown {
+    // Gold is traded, not produced by jobs. The market panel covers it.
+    if (resource === 'gold') {
+      return { producers: [], consumers: [], multipliers: [] };
+    }
+
+    const tps = this.ticksPerSecond();
+    const brazierCount = this.state.buildingCounts['brazier'] ?? 0;
+    const unlockedTechs = new Set(this.state.researchedTechnologies);
+
+    const producers: BreakdownEntry[] = [];
+    const consumers: BreakdownEntry[] = [];
+
+    for (const job of Object.values(this.state.jobs)) {
+      if (job.workers <= 0) {continue;}
+
+      const factor = this.getJobFactor(job);
+      const toolBoost = this.getJobToolBoost(job.id, brazierCount, unlockedTechs);
+
+      // A job that cannot pay for its consumption is skipped entirely, so
+      // it contributes neither production nor consumption this tick.
+      let canAfford = true;
+      for (const key of RESOURCE_DISPLAY_ORDER) {
+        if (job.consumption[key] && job.consumption[key] * job.workers > this.state.resources[key]) {
+          canAfford = false;
+          break;
+        }
+      }
+      if (!canAfford) {continue;}
+
+      const prodRate = job.production[resource];
+      if (prodRate) {
+        const perTick = prodRate * factor * toolBoost * job.workers;
+        if (perTick !== 0) {
+          producers.push({ label: JOBS[job.id]?.name ?? job.id, value: perTick * tps });
+        }
+      }
+
+      const consRate = job.consumption[resource];
+      if (consRate) {
+        const perTick = consRate * job.workers;
+        if (perTick !== 0) {
+          consumers.push({ label: JOBS[job.id]?.name ?? job.id, value: perTick * tps });
+        }
+      }
+    }
+
+    // Braziers burn bronze.
+    if (resource === 'bronze' && brazierCount > 0) {
+      consumers.push({
+        label: `Braziers (${brazierCount})`,
+        value: BRAZIER_BRONZE_PER_TICK * brazierCount * tps,
+      });
+    }
+
+    // Food: every person of every species eats, employed or not.
+    if (resource === 'food') {
+      for (const [speciesId, entry] of Object.entries(this.state.species)) {
+        if (entry.count <= 0) {continue;}
+        const speciesData = SPECIES.find((s) => s.id === speciesId);
+        if (!speciesData) {continue;}
+        consumers.push({
+          label: `${speciesData.name} (${entry.count})`,
+          value: speciesData.foodConsumption * entry.count * tps,
+        });
+      }
+    }
+
+    // Research: population base research, the chief bonus, and multipliers.
+    const multipliers: MultiplierEntry[] = [];
+    if (resource === 'research') {
+      let naturalPerTick = 0;
+      for (const [speciesId, entry] of Object.entries(this.state.species)) {
+        if (entry.count <= 0) {continue;}
+        const speciesData = SPECIES.find((s) => s.id === speciesId);
+        if (!speciesData) {continue;}
+        naturalPerTick += speciesData.baseResearch * entry.count;
+        producers.push({
+          label: `${speciesData.name} base research (${entry.count})`,
+          value: speciesData.baseResearch * entry.count * tps,
+        });
+      }
+
+      const chiefJob = this.state.jobs['chief'];
+      if (chiefJob && chiefJob.workers > 0 && naturalPerTick > 0) {
+        const chiefStats = this.getJobAverageStats(chiefJob);
+        const chiefFactor = getJobFactor({ primary: 'wisdom', secondary: 'charisma' }, chiefStats);
+        const chiefPerTick = naturalPerTick * chiefJob.workers * chiefFactor;
+        producers.push({
+          label: `Chief (${chiefJob.workers})`,
+          value: chiefPerTick * tps,
+        });
+      }
+
+      const librarianJob = this.state.jobs['librarian'];
+      if (librarianJob && librarianJob.workers > 0) {
+        multipliers.push({
+          label: `Librarian (${librarianJob.workers})`,
+          value: 1 + librarianJob.workers * LIBRARIAN_RESEARCH_MULTIPLIER,
+        });
+      }
+    }
+
+    return { producers, consumers, multipliers };
   }
 
   // Update method for external control

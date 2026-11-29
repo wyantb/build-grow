@@ -99,6 +99,44 @@ const ResourceRow = (props: { row: ResourceRowDef; rates: () => { [K in Resource
       <div>Changes by {formatNumber(rate)} per second.</div>,
     ];
 
+    const breakdown = gameState.getResourceBreakdown(props.row.key);
+
+    if (breakdown.producers.length > 0) {
+      parts.push(<div class="tooltip-divider" />);
+      parts.push(<div class="tooltip-storage-header">Producing</div>);
+      for (const entry of breakdown.producers) {
+        parts.push(
+          <div class="tooltip-storage-line">
+            {entry.label}: +{formatNumber(entry.value)}/s
+          </div>,
+        );
+      }
+    }
+
+    if (breakdown.consumers.length > 0) {
+      parts.push(<div class="tooltip-divider" />);
+      parts.push(<div class="tooltip-storage-header">Consuming</div>);
+      for (const entry of breakdown.consumers) {
+        parts.push(
+          <div class="tooltip-storage-line">
+            {entry.label}: -{formatNumber(entry.value)}/s
+          </div>,
+        );
+      }
+    }
+
+    if (breakdown.multipliers.length > 0) {
+      parts.push(<div class="tooltip-divider" />);
+      parts.push(<div class="tooltip-storage-header">Multipliers</div>);
+      for (const entry of breakdown.multipliers) {
+        parts.push(
+          <div class="tooltip-storage-line">
+            {entry.label}: ×{formatNumber(entry.value)}
+          </div>,
+        );
+      }
+    }
+
     if (props.row.cappedKey) {
       const amount = gameState.getResources()[props.row.key];
       const maxStorage = gameState.getMaxStorage(props.row.cappedKey);
