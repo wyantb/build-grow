@@ -98,22 +98,19 @@ Rules of the gate:
 
 ## Nonfunctional Design Principles
 
-- **Derive, don't hardcode.** Use `Object.keys(RESOURCES)`, `CAPPED_RESOURCES`,
+- **Derive, don't hardcode, by default.** Use `Object.keys(RESOURCES)`, `CAPPED_RESOURCES`,
   `RESOURCE_DISPLAY_ORDER`, `BUILDING_TYPES`, `JOB_TYPES`, and other catalog-derived
-  arrays instead of inline lists like `['wood', 'stone', 'food']`. New resources
+  arrays instead of inline lists like `['wood', 'stone', 'food']` whenever possible. New resources
   (copper, tin, bronze, paper) have broken hardcoded paths before.
 - **Initialize resource records from the catalog.** Never write
-  `{ wood: 0, stone: 0, ... }` by hand. Use
-  `Object.fromEntries(Object.keys(RESOURCES).map(k => [k, 0]))` or
-  `EMPTY_RESOURCE_BASE` to zero-init a `Resource` object.
+  `{ wood: 0, stone: 0, ... }` by hand. Use `EMPTY_RESOURCE_BASE` to zero-init a `Resource` object.
 - **Loop over building cost keys.** When checking or deducting costs, iterate
   `Object.entries(buildingCost)` rather than a fixed set of four resources.
-  Buildings like `paper_mill` (costs paper) and `library` (costs clay + paper)
-  will otherwise silently skip unpaid resources.
+  Buildings like `library` (costs clay + paper) will otherwise silently skip unpaid resources.
 - **Engine is the single source of business logic.** `gameEngine` owns the
   authoritative rules — `getPopulationCapacity`, `getMaxStorage`,
   `getStorageBreakdown`, `canRebirth`, `isTechnologyResearched`,
-  `getMerchantCount`, `getCaravanseraiCount`. Hooks and UI components should
+  `getMerchantCount`, `getCaravanseraiCount`, etc. Hooks and UI components should
   delegate to the engine, not reimplement the same logic from mirrored state.
 - **Hook mirror, don't compute.** `useGameState` is a reactive mirror of engine
   state. If a method needs to compute something (rates, capacities, affordability

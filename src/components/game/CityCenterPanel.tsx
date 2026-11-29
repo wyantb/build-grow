@@ -7,7 +7,7 @@ import { POPULATION_PER_HUT } from '../../systems/population.js';
 import { CAPPED_RESOURCES, RESOURCES } from '../../data/resources.js';
 
 /** A shared dialog that is currently open. */
-type ActiveDialog = 'housing' | 'storage' | null;
+type ActiveDialog = 'housing' | 'storage' | 'research' | null;
 
 const CityCenterPanel: Component = () => {
   const gameState = getGameState();
@@ -107,7 +107,7 @@ const CityCenterPanel: Component = () => {
         >
           <button
             class="city-source-btn"
-            onClick={() => openDialog('storage')}
+            onClick={() => openDialog('research')}
           >
             <span class="city-source-name">City Library</span>
             <span class="city-source-value">{formatNumber(gameState.getMaxStorage('research'))} research</span>
@@ -142,7 +142,7 @@ const CityCenterPanel: Component = () => {
       </Show>
 
       {/* Storage Breakdown Dialog — all capped resources */}
-      <Show when={activeDialog() === 'storage'}>
+      <Show when={['storage', 'research'].includes(activeDialog())}>
         <div class="dialog-overlay">
           <div class="dialog-panel" onClick={(e) => e.stopPropagation()}>
             <div class="dialog-header">
@@ -152,6 +152,13 @@ const CityCenterPanel: Component = () => {
             <div class="dialog-body">
               <For each={CAPPED_RESOURCES}>
                 {(resource) => {
+                  if (resource === 'research' && activeDialog() !== 'research') {
+                    return;
+                  }
+                  if (resource !== 'research' && activeDialog() === 'research') {
+                    return;
+                  }
+
                   const breakdown = () => gameState.getStorageBreakdown(resource);
                   const maxStorage = () => gameState.getMaxStorage(resource);
                   const entries = () => breakdown();
