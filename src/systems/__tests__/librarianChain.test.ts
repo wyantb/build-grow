@@ -98,4 +98,26 @@ describe('the librarian research chain', () => {
     // Librarian consumes 0.2/tick but has no paper, so the job is skipped.
     expect(engine.getState().resources.paper).toBe(0);
   });
+
+  it('research is capped at the storage limit even with many ticks of production', () => {
+    const engine = new GameEngine(createTestWorld({
+      population: 5,
+      maxPopulation: 5,
+      buildings: ['paper_mill', 'library', 'library'],
+      unlockedBuildings: ['paper_mill', 'library'],
+      researchedTechs: ['paper_making', 'writing'],
+      workers: { paper_maker: 3, librarian: 1 },
+      resources: { wood: 1000, paper: 100, research: 490 },
+    }));
+
+    // 200 base + 200 from 2 libraries + 100 from 1 librarian = 500 cap
+    expect(engine.getMaxStorage('research')).toBe(500);
+
+    engine.runTicks(300);
+
+    // 5 humans × 0.02 = 0.1/tick base research
+    // librarianBoost = 1 × 0.05 = 0.05 → 0.1 × 1.05 = 0.105/tick
+    // 300 ticks would produce ~31.5, but the cap is 500 and we start at 490.
+    expect(engine.getState().resources.research).toBeLessThanOrEqual(500);
+  });
 });

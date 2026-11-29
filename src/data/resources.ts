@@ -30,7 +30,7 @@ export const RESOURCES = {
   },
   /** Accumulates from per-person research; used to unlock technologies. */
   research: {
-    capped: false,
+    capped: true,
     name: 'Research',
     description: 'Accumulates from everyday discoveries. Used to unlock technologies.',
     baseFactor: 0,

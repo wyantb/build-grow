@@ -590,8 +590,8 @@ class GameEngine {
   /**
    * Clamp all capped resources to their storage limits.
    *
-   * Gold and research are never capped. Production can overshoot a cap within
-   * a tick, so this is called after every production step.
+   * Gold is never capped. Production can overshoot a cap within a tick, so
+   * this is called after every production step.
    */
   private clampResources(): void {
     for (const key of CAPPED_RESOURCES) {
