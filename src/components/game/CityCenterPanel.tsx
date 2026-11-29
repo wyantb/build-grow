@@ -1,4 +1,4 @@
-import { createMemo, For, createSignal, Show } from 'solid-js';
+import { createMemo, For, createSignal, Show, createEffect } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
 import { formatNumber } from '../../utils/formatNumber.js';
@@ -19,6 +19,26 @@ const CityCenterPanel: Component = () => {
 
   const openDialog = (dialog: ActiveDialog) => setActiveDialog(dialog);
   const closeDialog = () => setActiveDialog(null);
+
+  // Close any open dialog when Escape is pressed
+  createEffect(
+    () => activeDialog(),
+    (dialog) => {
+      const handler = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          closeDialog();
+        }
+      };
+
+      if (dialog) {
+        document.addEventListener('keydown', handler);
+      }
+
+      return () => {
+        document.removeEventListener('keydown', handler);
+      };
+    },
+  );
 
   return (
     <div class="city-center-panel">
@@ -97,7 +117,7 @@ const CityCenterPanel: Component = () => {
 
       {/* Population Breakdown Dialog */}
       <Show when={activeDialog() === 'housing'}>
-        <div class="dialog-overlay" onClick={closeDialog} onKeyDown={(e) => { if (e.key === 'Escape') {closeDialog();} }}>
+        <div class="dialog-overlay">
           <div class="dialog-panel" onClick={(e) => e.stopPropagation()}>
             <div class="dialog-header">
               <h3>Maximum Population</h3>
@@ -123,7 +143,7 @@ const CityCenterPanel: Component = () => {
 
       {/* Storage Breakdown Dialog — all capped resources */}
       <Show when={activeDialog() === 'storage'}>
-        <div class="dialog-overlay" onClick={closeDialog} onKeyDown={(e) => { if (e.key === 'Escape') {closeDialog();} }}>
+        <div class="dialog-overlay">
           <div class="dialog-panel" onClick={(e) => e.stopPropagation()}>
             <div class="dialog-header">
               <h3>Storage Capacity</h3>
