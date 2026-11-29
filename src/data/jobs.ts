@@ -195,7 +195,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     canDefault: false,
     buildingId: 'brazier',
     production: {},
-    consumption: { bronze: 0.5 },
+    consumption: { bronze: 0.4 },
     boosts: {
       perWorker: 0.10,
       byTech: {
