@@ -157,8 +157,8 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   },
   brazier_tender: {
     id: 'brazier_tender',
-    name: 'Brazier Tender',
-    description: 'Tends the brazier forge, burning bronze to empower workers with bronze tools. Each active tender boosts matching tool-tech jobs by 10% per researched bronze tech. Stops working (and boosting) when there is not enough bronze to burn.',
+    name: 'Bronzesmith',
+    description: 'Produces bronze tools for other workers, especially those working with raw resources, based on unlocked Bronze-age technologies. This is an ongoing effort as tools are continually broken and replaced.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'brazier',
@@ -195,7 +195,7 @@ export const JOB_STATS: JobStatsCompleteMap = {
   merchant: null,
   chief: { primary: 'wisdom', secondary: 'charisma' },
   librarian: null,
-  brazier_tender: { primary: 'constitution', secondary: 'strength' },
+  brazier_tender: { primary: 'constitution', secondary: 'wisdom' },
 };
 
 /**
