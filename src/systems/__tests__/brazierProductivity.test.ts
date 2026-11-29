@@ -85,8 +85,8 @@ describe('the brazier productivity chain', () => {
     }));
 
     const rates = engine.getTickRates();
-    // Each tender burns 0.5 bronze/tick.
-    expect(rates.bronze).toBeCloseTo(-0.5, 5);
+    // Each tender burns 0.4 bronze/tick.
+    expect(rates.bronze).toBeCloseTo(-0.4, 5);
   });
 
   it('tender boost stacks with stat bonuses', () => {
@@ -115,8 +115,8 @@ describe('the brazier productivity chain', () => {
       // storage, so without it the bronze stock clamps to 0 each tick.
       researchedTechs: ['bronze_pick', 'mining', 'bronze_alloy'],
       workers: { copper_miner: 1, brazier_tender: 1 },
-      // 50 bronze: enough for 50 / 0.5 = 100 ticks of burning.
-      resources: { bronze: 50, stone: 1000 },
+      // 40 bronze: enough for 40 / 0.4 = 100 ticks of burning.
+      resources: { bronze: 40, stone: 1000 },
     }));
 
     const before = engine.getState().resources.copper;
@@ -137,8 +137,8 @@ describe('the brazier productivity chain', () => {
       unlockedBuildings: ['brazier', 'copper_mine'],
       researchedTechs: ['bronze_pick', 'mining', 'bronze_alloy'],
       workers: { copper_miner: 1, brazier_tender: 1 },
-      // 5 bronze: enough for 5 / 0.5 = 10 ticks of burning.
-      resources: { bronze: 5, stone: 1000 },
+      // 4 bronze: enough for 4 / 0.4 = 10 ticks of burning.
+      resources: { bronze: 4, stone: 1000 },
     }));
 
     const copperBefore = engine.getState().resources.copper;
