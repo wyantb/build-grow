@@ -3,6 +3,7 @@ import type { Component } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { getGameState } from '../../hooks/useGameState.js';
 import { formatExact, formatNumber } from '../../utils/formatNumber.js';
+import { timeToFull, formatTime } from '../../utils/formatTimeToAfford.js';
 import Tooltip from '../ui/Tooltip.js';
 import { RESOURCES, RAW_MATERIAL_RESOURCES, MANUFACTURED_RESOURCES } from '../../data/resources.js';
 import type { ResourceEnum, CappedResource } from '../../data/resources.js';
@@ -70,6 +71,24 @@ const ResourceRow = (props: { row: ResourceRowDef; rates: () => { [K in Resource
     );
   };
 
+  const rateTooltip = (): JSX.Element => {
+    const rate = props.rates()[props.row.key];
+    const parts: JSX.Element[] = [
+      <div>Changes by {formatNumber(rate)} per second.</div>,
+    ];
+
+    if (props.row.cappedKey) {
+      const amount = gameState.getResources()[props.row.key];
+      const maxStorage = gameState.getMaxStorage(props.row.cappedKey);
+      const ttf = timeToFull(amount, maxStorage, rate);
+
+      parts.push(<div class="tooltip-divider" />);
+      parts.push(<div>Time to full: {formatTime(ttf ?? 0)}</div>);
+    }
+
+    return <>{parts}</>;
+  };
+
   return (
     <div class="resource-row">
       <Tooltip content={RESOURCES[props.row.key].description} placement="right">
@@ -82,7 +101,7 @@ const ResourceRow = (props: { row: ResourceRowDef; rates: () => { [K in Resource
             : formatNumber(gameState.getResources()[props.row.key])}
         </span>
       </Tooltip>
-      <Tooltip content={`Changes by ${formatNumber(props.rates()[props.row.key])} per second.`} placement="right">
+      <Tooltip content={rateTooltip()} placement="right">
         <span class={{
           'resource-rate': true,
           'positive': props.rates()[props.row.key] >= 0,

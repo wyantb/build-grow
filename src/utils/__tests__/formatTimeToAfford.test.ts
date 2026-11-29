@@ -1,8 +1,41 @@
 import { describe, expect, it } from 'vitest';
-import { timeToIncome, timeToAvailable, formatTime } from '../formatTimeToAfford.js';
+import { timeToFull, timeToIncome, timeToAvailable, formatTime } from '../formatTimeToAfford.js';
 import type { Resource } from '../../types/worldState.js';
 
 const zeroRates: Resource = { wood: 0, stone: 0, food: 0, gold: 0, research: 0, clay: 0, copper: 0, tin: 0, bronze: 0, paper: 0 };
+
+describe('timeToFull', () => {
+  it('returns undefined when storage is already full', () => {
+    expect(timeToFull(500, 500, 25)).toBeUndefined();
+  });
+
+  it('returns undefined when storage is overfull', () => {
+    expect(timeToFull(600, 500, 25)).toBeUndefined();
+  });
+
+  it('returns undefined when rate is zero', () => {
+    expect(timeToFull(200, 500, 0)).toBe(Infinity);
+  });
+
+  it('returns Infinity when rate is negative', () => {
+    expect(timeToFull(200, 500, -5)).toBe(Infinity);
+  });
+
+  it('calculates correct time at positive rate', () => {
+    // 200/500 at 25/s → 300 remaining / 25 = 12s
+    expect(timeToFull(200, 500, 25)).toBe(12);
+  });
+
+  it('handles fractional time', () => {
+    // 490/500 at 3/s → 10/3 ≈ 3.333
+    expect(timeToFull(490, 500, 3)).toBeCloseTo(10 / 3, 5);
+  });
+
+  it('handles large storage gaps', () => {
+    // 0/10000 at 5/s → 2000s
+    expect(timeToFull(0, 10000, 5)).toBe(2000);
+  });
+});
 
 describe('timeToIncome', () => {
   it('returns undefined when the cost is zero', () => {

@@ -15,7 +15,7 @@ export function timeToIncome(
   let maxTime = 0;
   let hasCost = false;
 
-  for (const key of ['wood', 'stone', 'food', 'gold', 'research', 'clay'] as const) {
+  for (const key of Object.keys(cost) as Array<keyof Resource>) {
     const needed = cost[key] ?? 0;
     if (needed <= 0) {continue;}
 
@@ -47,7 +47,7 @@ export function timeToAvailable(
   let maxTime = 0;
   let hasDeficit = false;
 
-  for (const key of ['wood', 'stone', 'food', 'gold', 'research', 'clay'] as const) {
+  for (const key of Object.keys(cost) as Array<keyof Resource>) {
     const needed = cost[key] ?? 0;
     if (needed <= 0) {continue;}
 
@@ -65,6 +65,25 @@ export function timeToAvailable(
   }
 
   return hasDeficit ? maxTime : undefined;
+}
+
+/**
+ * How many seconds to fill a capped resource's storage at the current
+ * positive rate.
+ *
+ * Returns `undefined` when rate is zero (no change) or storage is already
+ * full/overfull. Returns `Infinity` when rate is negative (storage draining).
+ */
+export function timeToFull(
+  amount: number,
+  maxStorage: number,
+  rate: number,
+): number | undefined {
+  const remaining = maxStorage - amount;
+  if (remaining <= 0) {return undefined;}
+  if (rate <= 0) {return Infinity;}
+
+  return remaining / rate;
 }
 
 /**
