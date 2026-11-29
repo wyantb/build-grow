@@ -37,3 +37,34 @@ export const DragHandleIcon = (props: IconProps): JSX.Element => {
     </svg>
   );
 };
+
+/**
+ * A closed padlock, the sign for "capped / storage full".
+ *
+ * Drawn with a plain SVG so it takes the color of the text around it and
+ * needs no extra asset.
+ */
+export const StorageFullIcon = (props: IconProps): JSX.Element => {
+  const size = () => props.size ?? 12;
+
+  return (
+    <svg
+      class={props.class}
+      width={size()}
+      height={size()}
+      viewBox="0 0 12 14"
+      aria-hidden={props.title ? undefined : 'true'}
+      role={props.title ? 'img' : undefined}
+      >
+      {props.title ? <title>{props.title}</title> : null}
+      <path
+        d="M3 6.5 V4 a3 3 0 0 1 6 0 V6.5"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.4"
+        stroke-linecap="round"
+      />
+      <rect x="1.5" y="6.5" width="9" height="6" rx="1.2" fill="currentColor" />
+    </svg>
+  );
+};

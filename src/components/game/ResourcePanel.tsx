@@ -5,6 +5,7 @@ import { getGameState } from '../../hooks/useGameState.js';
 import { formatExact, formatNumber } from '../../utils/formatNumber.js';
 import { timeToFull, formatTime } from '../../utils/formatTimeToAfford.js';
 import Tooltip from '../ui/Tooltip.js';
+import { StorageFullIcon } from '../ui/icons.js';
 import { RESOURCES, RAW_MATERIAL_RESOURCES, MANUFACTURED_RESOURCES } from '../../data/resources.js';
 import type { ResourceEnum, CappedResource } from '../../data/resources.js';
 
@@ -58,7 +59,9 @@ const ResourceRow = (props: { row: ResourceRowDef; rates: () => { [K in Resource
       <>
         {formatNumber(amount)} / {formatNumber(cap)}
         <Show when={isFull}>
-          <span class="resource-capacity-icon" title="Storage full">⬛</span>
+          <span class="resource-capacity-icon">
+            <StorageFullIcon title="Storage full" />
+          </span>
         </Show>
       </>
     );
