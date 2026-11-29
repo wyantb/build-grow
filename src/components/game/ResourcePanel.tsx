@@ -45,6 +45,25 @@ const MANUFACTURED_ROWS: ResourceRowDef[] = MANUFACTURED_RESOURCES.map(
 const ResourceRow = (props: { row: ResourceRowDef; rates: () => { [K in ResourceEnum]: number } }) => {
   const gameState = getGameState();
 
+  const amountDisplay = (): JSX.Element => {
+    if (!props.row.cappedKey) {
+      return formatNumber(gameState.getResources()[props.row.key]);
+    }
+
+    const amount = gameState.getResources()[props.row.key];
+    const cap = gameState.getMaxStorage(props.row.cappedKey);
+    const isFull = amount >= cap;
+
+    return (
+      <>
+        {formatNumber(amount)} / {formatNumber(cap)}
+        <Show when={isFull}>
+          <span class="resource-capacity-icon" title="Storage full">⬛</span>
+        </Show>
+      </>
+    );
+  };
+
   const amountTooltip = (): JSX.Element => {
     if (!props.row.cappedKey) {
       return formatExact(gameState.getResources()[props.row.key]);
@@ -96,9 +115,7 @@ const ResourceRow = (props: { row: ResourceRowDef; rates: () => { [K in Resource
       </Tooltip>
       <Tooltip content={amountTooltip()} placement="right">
         <span class="resource-amount" tabindex="0">
-          {props.row.cappedKey
-            ? `${formatNumber(gameState.getResources()[props.row.key])} / ${formatNumber(gameState.getMaxStorage(props.row.cappedKey))}`
-            : formatNumber(gameState.getResources()[props.row.key])}
+          {amountDisplay()}
         </span>
       </Tooltip>
       <Tooltip content={rateTooltip()} placement="right">

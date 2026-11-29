@@ -229,7 +229,7 @@ body.light-mode header {
 }
 
 .resources-panel {
-  flex: 0 0 350px;
+  flex: 0 0 365px;
 }
 
 .main-panel {
@@ -546,6 +546,12 @@ body.light-mode .solid-resource-divider {
   outline: 2px solid #4d9de0;
   outline-offset: 1px;
   border-radius: 2px;
+}
+
+.resource-capacity-icon {
+  margin-left: 4px;
+  font-size: 0.75rem;
+  vertical-align: middle;
 }
 
 .header-rate, .resource-rate {
