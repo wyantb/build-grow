@@ -24,12 +24,9 @@ import { TICKS_PER_SECOND } from './ticks.js';
 import { DEBUG } from '../utils/debug.js';
 import { TECHNOLOGIES, getTechnology } from '../data/technologies.js';
 import type { TechnologyEntry } from '../data/technologies.js';
-import { CAPPED_RESOURCES, type CappedResource } from '../data/resources.js';
+import { CAPPED_RESOURCES, type CappedResource, EMPTY_RESOURCE_BASE, RESOURCE_DISPLAY_ORDER } from '../data/resources.js';
 
 export { TICKS_PER_SECOND };
-
-/** Resource keys the engine tracks. */
-const RESOURCE_KEYS = ['wood', 'stone', 'food', 'gold', 'research', 'clay', 'copper', 'tin', 'bronze', 'paper'] as const;
 
 /** Bronze consumed per brazier per tick (2x bronze_caster raw rate). */
 const BRAZIER_BRONZE_PER_TICK = 0.5;
@@ -274,7 +271,7 @@ class GameEngine {
       const toolBoost = this.getJobToolBoost(job.id, brazierCount, unlockedTechs);
 
       let canAfford = true;
-      for (const key of RESOURCE_KEYS) {
+      for (const key of RESOURCE_DISPLAY_ORDER) {
         if (job.consumption[key] && job.consumption[key] * job.workers > this.state.resources[key]) {
           canAfford = false;
           break;
@@ -282,7 +279,7 @@ class GameEngine {
       }
       if (!canAfford) {continue;}
 
-      for (const key of RESOURCE_KEYS) {
+      for (const key of RESOURCE_DISPLAY_ORDER) {
         this.state.resources[key] += (job.production[key] * factor * toolBoost - job.consumption[key]) * job.workers;
       }
     }
@@ -1505,7 +1502,7 @@ class GameEngine {
    * cannot leak into the rate.
    */
   getTickRates(): Resource {
-    const rates: Resource = { wood: 0, stone: 0, food: 0, gold: 0, research: 0, clay: 0, copper: 0, tin: 0, bronze: 0, paper: 0 };
+    const rates: Resource = { ...EMPTY_RESOURCE_BASE };
 
     // Compute how many braziers the player has and which tool techs are unlocked.
     const brazierCount = this.state.buildingCounts['brazier'] ?? 0;
@@ -1520,7 +1517,7 @@ class GameEngine {
       const toolBoost = this.getJobToolBoost(job.id, brazierCount, unlockedTechs);
 
       let canAfford = true;
-      for (const key of RESOURCE_KEYS) {
+      for (const key of RESOURCE_DISPLAY_ORDER) {
         if (job.consumption[key] && job.consumption[key] * job.workers > this.state.resources[key]) {
           canAfford = false;
           break;
@@ -1528,7 +1525,7 @@ class GameEngine {
       }
       if (!canAfford) {continue;}
 
-      for (const key of RESOURCE_KEYS) {
+      for (const key of RESOURCE_DISPLAY_ORDER) {
         rates[key] += (job.production[key] * factor * toolBoost - job.consumption[key]) * job.workers;
       }
     }
@@ -1539,7 +1536,7 @@ class GameEngine {
     }
 
     const marketRates = this.marketSystem.getTickRates();
-    for (const key of RESOURCE_KEYS) {
+    for (const key of RESOURCE_DISPLAY_ORDER) {
       rates[key] += marketRates[key];
     }
 

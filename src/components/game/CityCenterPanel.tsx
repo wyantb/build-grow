@@ -63,10 +63,7 @@ const CityCenterPanel: Component = () => {
             <div class="tooltip-city-item">
               <div class="tooltip-city-title">City Storage</div>
               <div class="tooltip-divider" />
-              <div class="tooltip-description">The city center provides base storage for wood, stone, and food.</div>
-              <div class="tooltip-divider" />
-              <div class="tooltip-city-stat">{formatNumber(gameState.state.cityCenter.storage.wood)} wood / stone</div>
-              <div class="tooltip-city-stat">{formatNumber(gameState.state.cityCenter.storage.food)} food</div>
+              <div class="tooltip-description">The city center provides a small amount of base storage for all resources.</div>
             </div>
           }
           placement="top"
@@ -149,7 +146,6 @@ const CityCenterPanel: Component = () => {
                 {(group) => {
                   const ceramistWorkers = createMemo(() => gameState.state.jobs['ceramist']?.workers ?? 0);
                   const ceramistShedMultiplier = createMemo(() => 1 + 0.05 * ceramistWorkers());
-                  const isCeramistAffected = group.name === 'Wood' || group.name === 'Stone' || group.name === 'Clay';
 
                   return (
                     <>
@@ -163,6 +159,7 @@ const CityCenterPanel: Component = () => {
                           const count = createMemo(() => gameState.getBuildingCounts()[type.id] ?? 0);
                           const key = group.name.toLowerCase() as ResourceEnum;
                           const perBuilding = type.storageBonus![key] ?? 0;
+                          const isCeramistAffected = type.id === 'shed';
                           const total = createMemo(() => {
                             const base = count() * perBuilding;
 

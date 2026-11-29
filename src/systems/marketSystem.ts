@@ -7,6 +7,7 @@ import {
   getTradeCapacity,
 } from '../data/market.js';
 import type { MarketResource } from '../data/market.js';
+import { EMPTY_RESOURCE_BASE } from '../data/resources.js';
 
 /**
  * Per-tick market orders.
@@ -358,7 +359,7 @@ class MarketSystem {
    * reflects what the market actually does.
    */
   getTickRates(): Resource {
-    const rates: Resource = { wood: 0, stone: 0, food: 0, gold: 0, research: 0, clay: 0, copper: 0, tin: 0, bronze: 0, paper: 0 };
+    const rates: Resource = { ...EMPTY_RESOURCE_BASE };
 
     const plan = this.planTrades();
 
