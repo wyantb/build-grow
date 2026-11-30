@@ -162,3 +162,7 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# GitHub Pages deploy worktree (scripts/deploy.mjs)
+.gh-pages-worktree
+.gh-pages-tmp

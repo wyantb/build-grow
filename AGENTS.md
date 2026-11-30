@@ -228,6 +228,45 @@ See `tech_debt.md` for the known limits: compression needs a browser with the
 Compression Streams API, and it falls back to the main thread when a worker
 cannot be started.
 
+## Releases / GitHub Pages
+
+Playable builds ship to GitHub Pages at
+`https://wyantb.github.io/build-grow/<version>/index.html`, one directory
+per release on the `gh-pages` branch. A root landing page at
+`https://wyantb.github.io/build-grow/` lists every released version and
+links to the latest.
+
+- **One command deploys the current version.** `npm run deploy` reads
+  `GAME_VERSION` from `src/systems/gameVersion.ts`, runs the full gate
+  (`npm run check`), builds with `VITE_BASE=/build-grow/<version>/`, and
+  pushes the `dist/` output to `gh-pages/<version>/`. Pass an explicit
+  version (`node scripts/deploy.mjs 0.2.0`) to deploy a tag that differs
+  from `GAME_VERSION`. The script lives in `scripts/deploy.mjs`.
+- **`VITE_BASE` is what makes the assets resolve.** Vite rewrites every
+  asset URL to start with `base`. The default `/` is correct for `dev`
+  and local `preview`; a release build sets it to the Pages subpath so
+  the browser finds `/build-grow/<version>/assets/...` instead of
+  asking for `/assets/...` and 404ing. Never hand-edit the built
+  `index.html`; change `base` and rebuild.
+- **The deploy never touches `main`.** It builds from the current
+  working tree and pushes only to `gh-pages`, via a temporary worktree
+  in `.gh-pages-worktree` (gitignored). Each run replaces only the
+  target version's directory and rewrites the root landing page; every
+  other released version stays intact, so old saves keep a playable
+  build at their original URL.
+- **`GAME_VERSION` is the release coordinate.** Bump it in
+  `src/systems/gameVersion.ts` before deploying a new release, then run
+  `npm run deploy`. The version must be `major.minor.patch`; the deploy
+  refuses anything else. Because each version lands in its own
+  directory, a player's save (which records `gameVersion`) always loads
+  against the build that wrote it — point them at the matching URL.
+- **Pages must be enabled once, in the GitHub UI.** The repo's GitHub
+  Pages setting must point at the `gh-pages` branch, path `/`. The
+  deploy script pushes the branch but cannot enable Pages itself (the
+  token lacks `pages:write`). If `https://wyantb.github.io/build-grow/`
+  404s after a deploy, enable Pages in
+  `Settings → Pages → Source: gh-pages`.
+
 ## Testing
 
 **Engine behavior is covered by Vitest. That is the primary strategy.**

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "deploy": "node scripts/deploy.mjs",
     "preview": "vite preview",
     "clean": "rm -rf dist node_modules/.vite node_modules/.cache .vitepress/dist || true",
     "clean-all": "npm run clean && rm -rf node_modules package-lock.json || true",
