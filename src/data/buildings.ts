@@ -143,11 +143,11 @@ export const BUILDING_TYPES: BuildingType[] = [
     storageBonusUpgrades: [
       {
         requiresTech: 'bronze_reinforcement',
-        bonus: { wood: 100, stone: 100, clay: 50, copper: 100, tin: 100, paper: 50, bronze: 50 },
+        bonus: { wood: 150, stone: 150, clay: 100, copper: 100, tin: 100, paper: 100, bronze: 50 },
       },
       {
         requiresTech: 'iron_reinforcement',
-        bonus: { wood: 100, stone: 100, iron_ore: 100, iron: 50 },
+        bonus: { wood: 150, stone: 150, clay: 100, copper: 100, tin: 100, paper: 100, bronze: 50, iron_ore: 100, iron: 50 },
       },
     ],
     costUpgrades: [
