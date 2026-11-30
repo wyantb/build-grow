@@ -210,11 +210,11 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   explorer: {
     id: 'explorer',
     name: 'Explorer',
-    description: 'Surveys the world beyond the village, gathering geo-knowledge. Does not function unless at least one bronzesmith is staffed and can afford its bronze.',
+    description: 'Surveys the world beyond the village. Does not function unless at least one bronzesmith is staffed and can afford its bronze; explorers cannot work without tools.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'explorers_guild',
-    production: { geo_knowledge: 0.02 },
+    production: { geo_knowledge: 0.05 },
     consumption: ZERO,
   },
   playwright: {

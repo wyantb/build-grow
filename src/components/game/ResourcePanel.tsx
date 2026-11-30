@@ -6,7 +6,7 @@ import { formatExact, formatNumber } from '../../utils/formatNumber.js';
 import { timeToFull, formatTime } from '../../utils/formatTimeToAfford.js';
 import Tooltip from '../ui/Tooltip.js';
 import { StorageFullIcon, WarningIcon } from '../ui/icons.js';
-import { RESOURCES, RAW_MATERIAL_RESOURCES, MANUFACTURED_RESOURCES } from '../../data/resources.js';
+import { RESOURCES, RAW_MATERIAL_RESOURCES, MANUFACTURED_RESOURCES, METAPHYSICAL_RESOURCES } from '../../data/resources.js';
 import type { ResourceEnum, CappedResource } from '../../data/resources.js';
 
 type ResourceRowDef = {
@@ -40,6 +40,10 @@ const RAW_MATERIAL_ROWS: ResourceRowDef[] = RAW_MATERIAL_RESOURCES.map(
  * researched; more manufactured resources will appear here later.
  */
 const MANUFACTURED_ROWS: ResourceRowDef[] = MANUFACTURED_RESOURCES.map(
+  (key) => ({ key, cappedKey: key as CappedResource }),
+);
+
+const METAPHYSICAL_ROWS: ResourceRowDef[] = METAPHYSICAL_RESOURCES.map(
   (key) => ({ key, cappedKey: key as CappedResource }),
 );
 
@@ -231,6 +235,7 @@ const ResourcePanel: Component = () => {
           if (row.key === 'food') {
             return;
           }
+
           const techId = RESOURCES[row.key].unlocksTech;
           const isVisible = () => !techId || gameState.isTechnologyResearched(techId);
 
@@ -241,6 +246,21 @@ const ResourcePanel: Component = () => {
         <div class="solid-resource-divider" />
         <For each={MANUFACTURED_ROWS}>
           {(row) => {
+            const techId = RESOURCES[row.key].unlocksTech;
+            const isVisible = () => !techId || gameState.isTechnologyResearched(techId);
+
+            return <Show when={isVisible()}><ResourceRow row={row} rates={rates} /></Show>;
+          }}
+        </For>
+      </Show>
+      <Show when={METAPHYSICAL_ROWS.length > 0}>
+        <div class="solid-resource-divider" />
+        <For each={METAPHYSICAL_ROWS}>
+          {(row) => {
+            if (row.key === 'gold' || row.key === 'research') {
+              return;
+            }
+
             const techId = RESOURCES[row.key].unlocksTech;
             const isVisible = () => !techId || gameState.isTechnologyResearched(techId);
 
