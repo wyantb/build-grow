@@ -233,7 +233,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     name: 'Blacksmith',
     description: 'A forge tended by a Blacksmith, who forms iron into stronger tools. Each active smith boosts matching tool-tech jobs.',
     cost: { wood: 80, stone: 120, iron: 10, bronze: 10, copper: 40, tin: 30 },
-    requiresTechs: ['iron_tools'],
+    requiresTechs: { or: ['iron_hoe', 'iron_axe', 'iron_chisel', 'iron_pick', 'iron_machete', 'iron_kiln', 'iron_press'] },
     category: 'Factory District',
   },
   {

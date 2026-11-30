@@ -147,6 +147,14 @@ class GameEngine {
    */
   private bronzeToolsMadeThisTick: boolean | undefined;
 
+  /**
+   * Whether the blacksmith produced tools this tick. The iron-era parallel
+   * of `bronzeToolsMadeThisTick`: a blacksmith that passes its affordability
+   * check (with `iron_machete` researched) also holds the explorer gate
+   * open. Undefined until the blacksmith is processed.
+   */
+  private ironToolsMadeThisTick: boolean | undefined;
+
   constructor(initialState?: WorldState, random: () => number = Math.random) {
     this.state = initialState ?? createInitialState();
     this.marketSystem = new MarketSystem(this.state);
@@ -233,6 +241,10 @@ class GameEngine {
     this.stallLastTick = {};
     this.stallKind = {};
     this.stalledJobNames = {};
+
+    // The new world's forges have not run yet.
+    this.bronzeToolsMadeThisTick = undefined;
+    this.ironToolsMadeThisTick = undefined;
 
     // A load replaces the world, so anything that captured the old one is
     // now stale.
@@ -367,27 +379,31 @@ class GameEngine {
     // first-village friendly gift. Only jobs that produced are recorded.
     const perTickRatesByJob = new Map<string, Resource>();
 
-    // Reset the tick-level bronzesmith flag; it is set when the bronzesmith
-    // is processed below.
+    // Reset the tick-level forge flags; each is set when its forge is
+    // processed below.
     this.bronzeToolsMadeThisTick = undefined;
+    this.ironToolsMadeThisTick = undefined;
 
     // Production and consumption from each job
     for (const job of Object.values(this.state.jobs)) {
       if (job.workers <= 0) {continue;}
 
-      // Explorers do not function unless the bronzesmith gate is open. They
+      // Explorers do not function unless a tool-forge gate is open. They
       // are blocked by the gate, not by their own inputs (explorers consume
       // nothing), so they are routed to the gate stall kind.
       //
-      // The gate follows whether the bronzesmith actually made tools this
-      // tick, recorded at the moment the bronzesmith ran (before it drained
-      // its bronze). The bronzesmith runs earlier than the explorer in the
-      // default job order, so by here the flag is settled and a caster that
-      // replenished bronze mid-tick opens the gate on the same tick. If the
-      // explorer was reordered ahead of the bronzesmith, the flag is unset
-      // and we fall back to the live-stock check.
+      // The gate follows whether a forge actually made tools this tick,
+      // recorded at the moment the forge ran (before it drained its metal).
+      // Either forge qualifies: the bronzesmith (bronze_machete) or the
+      // blacksmith (iron_machete). A forge runs earlier than the explorer in
+      // the default job order, so by here at least the bronzesmith's flag is
+      // settled and a caster that replenished bronze mid-tick opens the gate
+      // on the same tick. If the explorer was reordered ahead of both
+      // forges, the flags are unset and we fall back to the live-stock check.
       if (job.id === 'explorer') {
-        const gateOpen = this.bronzeToolsMadeThisTick ?? this.explorationSystem.isExplorerGateOpen();
+        const bronzeGate = this.bronzeToolsMadeThisTick ?? false;
+        const ironGate = this.ironToolsMadeThisTick ?? false;
+        const gateOpen = bronzeGate || ironGate || this.explorationSystem.isExplorerGateOpen();
         if (!gateOpen) {
           const blocked = gatedProducers.get('geo_knowledge') ?? [];
           blocked.push(job.name);
@@ -435,12 +451,14 @@ class GameEngine {
       }
 
       if (!canAfford) {
-        // The bronzesmith is staffed but cold this tick: no tools are made.
+        // A tool forge is staffed but cold this tick: no tools are made.
         // Record that so the explorer gate does not fall back to a
-        // live-stock check that could read the caster's mid-tick bronze and
+        // live-stock check that could read the caster's mid-tick metal and
         // wrongly open the gate.
         if (job.id === 'brazier_tender') {
           this.bronzeToolsMadeThisTick = false;
+        } else if (job.id === 'blacksmith') {
+          this.ironToolsMadeThisTick = false;
         }
         // A stalled job also waits on inputs for whatever it produces; a
         // pure consumer produces nothing, so it stalls no output resource.
@@ -455,11 +473,15 @@ class GameEngine {
       }
 
       const jobRates: Resource = { ...EMPTY_RESOURCE_BASE };
-      // The bronzesmith making tools this tick is a tick-level signal the
-      // explorer gate reads; record it here, at the moment the bronzesmith
-      // passes its affordability check and before it consumes its bronze.
-      if (job.id === 'brazier_tender') {
+      // A tool forge making tools this tick is a tick-level signal the
+      // explorer gate reads; record it here, at the moment the forge passes
+      // its affordability check and before it consumes its metal. Each flag
+      // is gated on its machete tech, since only that tech lets the forge's
+      // work satisfy the explorer gate.
+      if (job.id === 'brazier_tender' && unlockedTechs.has('bronze_machete')) {
         this.bronzeToolsMadeThisTick = true;
+      } else if (job.id === 'blacksmith' && unlockedTechs.has('iron_machete')) {
+        this.ironToolsMadeThisTick = true;
       }
       // Record any productivity granter that worked this tick, so the
       // explorer's tool boost can follow the bronzesmith's tick-level state
@@ -531,10 +553,12 @@ class GameEngine {
     // Clamp resources to their storage caps.
     this.clampResources();
 
-    // The explorer gate for the cache roll follows whether the bronzesmith
-    // made tools this tick (recorded in the job loop), falling back to the
-    // live-stock check only if the bronzesmith was never processed.
-    const cacheGateOpen = this.bronzeToolsMadeThisTick ?? this.explorationSystem.isExplorerGateOpen();
+    // The explorer gate for the cache roll follows whether a forge made
+    // tools this tick (recorded in the job loop), falling back to the
+    // live-stock check only if no forge was processed.
+    const cacheGateOpen = (this.bronzeToolsMadeThisTick ?? false)
+      || (this.ironToolsMadeThisTick ?? false)
+      || this.explorationSystem.isExplorerGateOpen();
     this.processExploration(perTickRatesByJob, cacheGateOpen);
   }
 

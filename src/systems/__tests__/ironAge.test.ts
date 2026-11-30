@@ -76,27 +76,27 @@ describe('the iron mining chain', () => {
 });
 
 describe('the blacksmith tool boost', () => {
-  it('a staffed blacksmith boosts a tool job by 10% per worker', () => {
+  it('a staffed blacksmith boosts a tool job by 12.5% per worker', () => {
     const engine = new GameEngine(createTestWorld({
       buildings: ['blacksmith', 'copper_mine'],
       unlockedBuildings: ['blacksmith', 'copper_mine'],
-      researchedTechs: ['iron_tools', 'mining', 'bronze_pick'],
+      researchedTechs: ['iron_pick', 'mining', 'bronze_pick'],
       workers: { copper_miner: 1, blacksmith: 1 },
       resources: { iron: 100 },
     }));
 
     const rates = engine.getTickRates();
-    // Base 0.25 copper, +10% from one blacksmith → 0.275. The blacksmith
+    // Base 0.25 copper, +12.5% from one blacksmith → 0.28125. The blacksmith
     // is the only granter here (no bronzesmith), so this matches the
     // single-granter case the bronze tests assert.
-    expect(rates.copper).toBeCloseTo(0.275, 5);
+    expect(rates.copper).toBeCloseTo(0.25 * 1.125, 5);
   });
 
   it('a blacksmith with no iron grants no boost', () => {
     const engine = new GameEngine(createTestWorld({
       buildings: ['blacksmith', 'copper_mine'],
       unlockedBuildings: ['blacksmith', 'copper_mine'],
-      researchedTechs: ['iron_tools', 'mining', 'bronze_pick'],
+      researchedTechs: ['iron_pick', 'mining', 'bronze_pick'],
       workers: { copper_miner: 1, blacksmith: 1 },
       resources: { iron: 0 },
     }));
@@ -105,7 +105,7 @@ describe('the blacksmith tool boost', () => {
     expect(rates.copper).toBeCloseTo(0.25, 5);
   });
 
-  it('a blacksmith grants no boost without iron_tools', () => {
+  it('a blacksmith grants no boost without the matching iron tool tech', () => {
     const engine = new GameEngine(createTestWorld({
       buildings: ['blacksmith', 'copper_mine'],
       unlockedBuildings: ['blacksmith', 'copper_mine'],
@@ -120,47 +120,148 @@ describe('the blacksmith tool boost', () => {
 
   it('iron tools compound multiplicatively with bronze tools', () => {
     // The core invariant of the iron tier: one bronzesmith (10%) and one
-    // blacksmith (10%) multiply to 1.21×, not add to 1.20×. A copper
-    // miner at base 0.25 therefore yields 0.25 × 1.21 = 0.3025.
+    // blacksmith (12.5%) multiply, not add. A copper miner at base 0.25
+    // therefore yields 0.25 × 1.10 × 1.125 = 0.309375.
     const engine = new GameEngine(createTestWorld({
       buildings: ['brazier', 'blacksmith', 'copper_mine'],
       unlockedBuildings: ['brazier', 'blacksmith', 'copper_mine'],
-      researchedTechs: ['bronze_pick', 'iron_tools', 'mining'],
+      researchedTechs: ['bronze_pick', 'iron_pick', 'mining'],
       workers: { copper_miner: 1, brazier_tender: 1, blacksmith: 1 },
       resources: { bronze: 100, iron: 100 },
     }));
 
     const rates = engine.getTickRates();
-    expect(rates.copper).toBeCloseTo(0.25 * 1.21, 5);
+    expect(rates.copper).toBeCloseTo(0.25 * 1.10 * 1.125, 5);
   });
 
   it('two blacksmiths stack additively within the granter', () => {
-    // Within one granter type, workers add: two blacksmiths → 1.20×.
-    // Combined with one bronzesmith (1.10×) → 1.10 × 1.20 = 1.32×.
+    // Within one granter type, workers add: two blacksmiths → 1.25×.
+    // Combined with one bronzesmith (1.10×) → 1.10 × 1.25 = 1.375×.
     const engine = new GameEngine(createTestWorld({
       buildings: ['brazier', 'blacksmith', 'blacksmith', 'copper_mine'],
       unlockedBuildings: ['brazier', 'blacksmith', 'copper_mine'],
-      researchedTechs: ['bronze_pick', 'iron_tools', 'mining'],
+      researchedTechs: ['bronze_pick', 'iron_pick', 'mining'],
       workers: { copper_miner: 1, brazier_tender: 1, blacksmith: 2 },
       resources: { bronze: 100, iron: 100 },
     }));
 
     const rates = engine.getTickRates();
-    expect(rates.copper).toBeCloseTo(0.25 * 1.10 * 1.20, 5);
+    expect(rates.copper).toBeCloseTo(0.25 * 1.10 * 1.25, 5);
   });
 
-  it('a blacksmith also boosts the iron miner', () => {
+  it('a blacksmith with iron_pick boosts the iron miner', () => {
     const engine = new GameEngine(createTestWorld({
       buildings: ['blacksmith', 'iron_mine'],
       unlockedBuildings: ['blacksmith', 'iron_mine'],
-      researchedTechs: ['iron_tools', 'iron_mining'],
+      researchedTechs: ['iron_pick', 'iron_mining'],
       workers: { iron_miner: 1, blacksmith: 1 },
       resources: { iron: 100 },
     }));
 
     const rates = engine.getTickRates();
-    // 0.20 base × 1.10 = 0.22
-    expect(rates.iron_ore).toBeCloseTo(0.22, 5);
+    // 0.20 base × 1.125 = 0.225
+    expect(rates.iron_ore).toBeCloseTo(0.20 * 1.125, 5);
+  });
+
+  it('iron_pick does not boost the bronzesmith-only jobs (farmer)', () => {
+    // iron_pick covers copper_miner, tin_miner, iron_miner — not farmer.
+    // Farmer gets iron_hoe. A blacksmith with only iron_pick must not boost
+    // a farmer, so the farmer's food rate is the same with or without one.
+    const withSmith = new GameEngine(createTestWorld({
+      buildings: ['blacksmith', 'farm'],
+      unlockedBuildings: ['blacksmith', 'farm'],
+      researchedTechs: ['iron_pick', 'iron_mining'],
+      workers: { farmer: 1, blacksmith: 1 },
+      resources: { iron: 100 },
+    }));
+    const withoutSmith = new GameEngine(createTestWorld({
+      buildings: ['farm'],
+      unlockedBuildings: ['farm'],
+      researchedTechs: ['iron_pick', 'iron_mining'],
+      workers: { farmer: 1 },
+    }));
+    expect(withSmith.getTickRates().food).toBeCloseTo(withoutSmith.getTickRates().food, 5);
+  });
+
+  it('iron_kiln boosts the ceramist', () => {
+    const engine = new GameEngine(createTestWorld({
+      buildings: ['blacksmith', 'pottery_studio'],
+      unlockedBuildings: ['blacksmith', 'pottery_studio'],
+      researchedTechs: ['iron_kiln', 'clay_making'],
+      workers: { ceramist: 1, blacksmith: 1 },
+      resources: { iron: 100 },
+    }));
+
+    const base = new GameEngine(createTestWorld({
+      buildings: ['pottery_studio'],
+      unlockedBuildings: ['pottery_studio'],
+      researchedTechs: ['clay_making'],
+      workers: { ceramist: 1 },
+    }));
+    const boost = 1.125;
+    expect(engine.getTickRates().clay).toBeCloseTo(base.getTickRates().clay * boost, 5);
+  });
+
+  it('iron_press boosts the paper maker', () => {
+    const engine = new GameEngine(createTestWorld({
+      buildings: ['blacksmith', 'paper_mill'],
+      unlockedBuildings: ['blacksmith', 'paper_mill'],
+      researchedTechs: ['iron_press', 'paper_making'],
+      workers: { paper_maker: 1, blacksmith: 1 },
+      resources: { iron: 100 },
+    }));
+
+    const base = new GameEngine(createTestWorld({
+      buildings: ['paper_mill'],
+      unlockedBuildings: ['paper_mill'],
+      researchedTechs: ['paper_making'],
+      workers: { paper_maker: 1 },
+    }));
+    const boost = 1.125;
+    expect(engine.getTickRates().paper).toBeCloseTo(base.getTickRates().paper * boost, 5);
+  });
+});
+
+describe('the explorer gate', () => {
+  it('a blacksmith with iron_machete opens the explorer gate', () => {
+    const engine = new GameEngine(createTestWorld({
+      buildings: ['blacksmith', 'explorers_guild'],
+      unlockedBuildings: ['blacksmith', 'explorers_guild'],
+      researchedTechs: ['iron_machete', 'iron_smelting', 'exploration', 'bronze_machete'],
+      workers: { explorer: 1, blacksmith: 1 },
+      resources: { iron: 100 },
+    }));
+
+    // A blacksmith with iron_machete and iron to spend holds the gate.
+    expect(engine.isExplorerGateOpen()).toBe(true);
+  });
+
+  it('a blacksmith without iron_machete does not open the gate', () => {
+    const engine = new GameEngine(createTestWorld({
+      buildings: ['blacksmith', 'explorers_guild'],
+      unlockedBuildings: ['blacksmith', 'explorers_guild'],
+      researchedTechs: ['iron_smelting', 'exploration', 'bronze_machete'],
+      workers: { explorer: 1, blacksmith: 1 },
+      resources: { iron: 100 },
+    }));
+
+    // No bronzesmith is staffed and the blacksmith lacks iron_machete, so
+    // the gate stays closed.
+    expect(engine.isExplorerGateOpen()).toBe(false);
+  });
+
+  it('a starved blacksmith does not open the gate', () => {
+    const engine = new GameEngine(createTestWorld({
+      buildings: ['blacksmith', 'explorers_guild'],
+      unlockedBuildings: ['blacksmith', 'explorers_guild'],
+      researchedTechs: ['iron_machete', 'iron_smelting', 'exploration', 'bronze_machete'],
+      workers: { explorer: 1, blacksmith: 1 },
+      resources: { iron: 0 },
+    }));
+
+    // The blacksmith cannot afford its iron, so it is cold and the gate
+    // stays closed even though iron_machete is researched.
+    expect(engine.isExplorerGateOpen()).toBe(false);
   });
 });
 

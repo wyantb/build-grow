@@ -37,3 +37,33 @@ prereqs' periods — enforced by a Vitest invariant — so each period is a
 chapter of the game. The Research panel groups its buttons under period
 headers, and the pacing model in `progression-timing.md` uses the tags
 to measure how long each chapter takes.
+
+## Tool-tech splits
+
+Each metal tier splits its "tools" into per-job technologies that the
+matching forge grants, with escalating research costs. The forge (the
+bronzesmith for bronze, the blacksmith for iron) is a pure consumer that
+boosts the jobs its researched techs list, per active worker.
+
+- **Bronze** (bronzesmith, `perWorker` 0.10): `bronze_hoe`→farmer,
+  `bronze_axe`→lumberjack, `bronze_chisel`→quarrier,
+  `bronze_pick`→copper/tin miner, `bronze_machete`→explorer.
+- **Iron** (blacksmith, `perWorker` 0.125): `iron_hoe`→farmer,
+  `iron_axe`→lumberjack, `iron_chisel`→quarrier,
+  `iron_pick`→copper/tin/**iron** miner, `iron_machete`→explorer.
+
+`iron_machete` is also what lets a blacksmith satisfy the explorer gate
+(see `## Tool Boosts` in `AGENTS.md`): an employed, affordable blacksmith
+with `iron_machete` researched opens the gate, in addition to the
+bronzesmith/`bronze_machete` path.
+
+## Cross-era boost techs
+
+Beyond re-offering the previous tier's boosts, a tool tier introduces
+boosts for jobs from two eras back. Iron adds:
+
+- `iron_kiln` → boosts the **ceramist** (a neolithic-era job).
+- `iron_press` → boosts the **paper maker** (a neolithic-era job).
+
+Both are granted by the blacksmith. When a later metal tier lands, extend
+the same split and add its own two-eras-back boost techs.

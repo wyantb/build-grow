@@ -4,6 +4,7 @@ import type { JSX } from '@solidjs/web';
 import { createDragContext, createDraggable, createDroppable } from '@solid-primitives/drag-drop';
 import { getGameState } from '../../hooks/useGameState.js';
 import { getAvailableJobIds, JOB_STATS } from '../../data/jobs.js';
+import { RESOURCES, RESOURCE_DISPLAY_ORDER } from '../../data/resources.js';
 import { SPECIES } from '../../data/species.js';
 import type { JobStats } from '../../systems/stats.js';
 import { getWeightedStatFactor, getAverageStats, PRIMARY_WEIGHT, SECONDARY_WEIGHT } from '../../systems/stats.js';
@@ -77,6 +78,13 @@ const getJobTooltip = (
   const producedResource = Object.entries(job.production)
     .find(([, rate]) => rate > 0);
 
+  // Resources this job consumes each tick, in catalog order, with their
+  // display names. Consumption is a flat per-worker cost (not stat-scaled),
+  // so the rate shown is the catalog value as-is.
+  const consumedResources = RESOURCE_DISPLAY_ORDER
+    .map((key) => ({ key, name: RESOURCES[key].name, rate: job.consumption[key] ?? 0 }))
+    .filter((entry) => entry.rate > 0);
+
   // Chief special case: shows stats and research bonus based on pop.
   if (jobId === 'chief' && hasWorkers) {
     const chiefFactor = getWeightedStatFactor(avg['wisdom'], PRIMARY_WEIGHT)
@@ -145,6 +153,19 @@ const getJobTooltip = (
           <div class="tooltip-stat">
             {`= ${(producedResource[1] * primaryFactor * secondaryFactor).toFixed(2)}/tick`}
           </div>
+        </>
+      )}
+      {consumedResources.length > 0 && (
+        <>
+          <div class="tooltip-divider" />
+          <div class="tooltip-stat">Consumes:</div>
+          <For each={consumedResources}>
+            {(entry) => (
+              <div class="tooltip-stat">
+                {`${entry.rate.toFixed(2)} ${entry.name}/tick`}
+              </div>
+            )}
+          </For>
         </>
       )}
     </div>

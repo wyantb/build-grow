@@ -140,17 +140,39 @@ Rules of the gate:
   the contributions of its workers and matching techs sum additively: two
   bronzesmiths at `perWorker` 0.10 give `1 + 2×0.10 = 1.20`. Across granters
   (e.g. bronzesmith + blacksmith), the per-granter factors **multiply**:
-  one bronzesmith (1.10) and one blacksmith (1.10) give `1.10 × 1.10 = 1.21`,
-  so iron tools compound on bronze tools rather than merely adding. This is
-  `getJobToolBoost` in `gameEngine.ts`; it returns the final multiplier
-  (base 1), not `1 + sum`.
+  one bronzesmith (1.10) and one blacksmith (1.125) give `1.10 × 1.125 =
+  1.2375`, so iron tools compound on bronze tools rather than merely adding.
+  This is `getJobToolBoost` in `gameEngine.ts`; it returns the final
+  multiplier (base 1), not `1 + sum`.
 - **A granter that cannot pay its consumption grants nothing.**
   `getActiveGranters` snapshots the jobs whose stock covers their full
   per-worker consumption this tick. A starved bronzesmith/blacksmith is
   simply absent from the map.
 - **The explorer gate is a separate, global check.** Explorers need a
-  staffed, affordable brazier tender to work at all (see
+  staffed, affordable tool forge to work at all (see
   `explorationSystem.isExplorerGateOpen`); the tool boost is on top of that.
+  Either forge qualifies: the bronzesmith (`brazier_tender`, gated by
+  `bronze_machete`) or the blacksmith (gated by `iron_machete`). The engine
+  records a tick-level `bronzeToolsMadeThisTick` / `ironToolsMadeThisTick`
+  flag as each forge passes its affordability check, so the gate reflects
+  whether tools were actually made this tick rather than a post-drain stock
+  snapshot.
+
+### Age-N tool-tech split
+
+Each metal tier splits its "tools" into per-job techs that the matching
+forge grants, with escalating research costs. Bronze set the pattern
+(`bronze_hoe`→farmer, `bronze_axe`→lumberjack, `bronze_chisel`→quarrier,
+`bronze_pick`→copper/tin miner, `bronze_machete`→explorer), granted by the
+bronzesmith. Iron mirrors it (`iron_hoe`/`iron_axe`/`iron_chisel`/
+`iron_pick`/`iron_machete`), granted by the blacksmith at `perWorker`
+0.125. `iron_pick` also covers `iron_miner` (the iron-age miner).
+
+Beyond re-offering the previous tier's boosts, each tool tier also
+introduces boosts for jobs from two eras back: iron adds `iron_kiln`
+(boosts ceramist) and `iron_press` (boosts paper_maker), both granted by
+the blacksmith. When a later metal tier lands, extend the same split and
+add its own "two eras back" boost techs.
 - **New high-value, tech-gated resources break naive market surplus checks.**
   A resource whose cap is 0 (tech not researched) satisfies `have >= cap*0.8`
   trivially (`0 >= 0`). The pacing sim's `marketStep` skips `cap <= 0`

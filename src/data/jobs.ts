@@ -210,7 +210,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   explorer: {
     id: 'explorer',
     name: 'Explorer',
-    description: 'Surveys the world beyond the village. Does not function unless at least one bronzesmith is staffed and can afford its bronze; explorers cannot work without tools.',
+    description: 'Surveys the world beyond the village. Does not function unless at least one bronzesmith (with bronze tools) or blacksmith (with iron tools) is staffed and can afford its metal; explorers cannot work without tools.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'explorers_guild',
@@ -261,7 +261,13 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     boosts: {
       perWorker: 0.125,
       byTech: {
-        iron_tools: ['farmer', 'lumberjack', 'quarrier', 'copper_miner', 'tin_miner', 'iron_miner', 'explorer'],
+        iron_hoe: ['farmer'],
+        iron_axe: ['lumberjack'],
+        iron_chisel: ['quarrier'],
+        iron_pick: ['copper_miner', 'tin_miner', 'iron_miner'],
+        iron_machete: ['explorer'],
+        iron_kiln: ['ceramist'],
+        iron_press: ['paper_maker'],
       },
     },
   },

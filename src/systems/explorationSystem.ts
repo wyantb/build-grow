@@ -49,9 +49,10 @@ const TICKS_PER_GIFT = 15 * TICKS_PER_SECOND;
  * The exploration, diplomacy, and culture system.
  *
  * It owns the rules that sit outside the normal job production loop:
- * - Explorers do not function unless a bronzesmith (the `brazier_tender`
- *   job) is staffed and can afford its bronze. This is a global gate, not
- *   per guild.
+ * - Explorers do not function unless a tool forge is staffed and can
+ *   afford its metal: a bronzesmith (`brazier_tender`, gated by
+ *   `bronze_machete`) or a blacksmith (gated by `iron_machete`). This is a
+ *   global gate, not per guild.
  * - Playwrights generate cultural influence at a rate of their per-tick
  *   plays production × `plays.baseFactor`.
  * - Geo-knowledge thresholds discover villages; cultural-influence
@@ -67,26 +68,44 @@ class ExplorationSystem {
   constructor(private state: WorldState, private random: () => number = Math.random) {}
 
   /**
-   * Whether the explorer gate is open this tick.
-   *
-   * The gate is global: one `brazier_tender` that is staffed AND can afford
-   * its bronze consumption keeps every explorer functioning. "Can afford"
-   * uses the same test the job loop applies — the stock covers the full
-   * consumption of all the tender's workers.
+   * Whether a single job's stock covers its full per-worker consumption.
+   * Used by the gate's affordability test — the same test the job loop
+   * applies — so a forge that would be skipped for lack of metal does not
+   * hold the gate open.
    */
-  isExplorerGateOpen(): boolean {
-    const tender = this.state.jobs['brazier_tender'];
-    if (!tender || tender.workers <= 0) {
+  private canAffordConsumption(jobId: string): boolean {
+    const job = this.state.jobs[jobId];
+    if (!job || job.workers <= 0) {
       return false;
     }
-
     for (const key of RESOURCE_DISPLAY_ORDER) {
-      if (tender.consumption[key] && tender.consumption[key] * tender.workers > this.state.resources[key]) {
+      if (job.consumption[key] && job.consumption[key] * job.workers > this.state.resources[key]) {
         return false;
       }
     }
 
     return true;
+  }
+
+  /**
+   * Whether the explorer gate is open this tick.
+   *
+   * The gate is global: one staffed, affordable tool forge keeps every
+   * explorer functioning. Either forge qualifies — a bronzesmith (gated by
+   * `bronze_machete`) or a blacksmith (gated by `iron_machete`). "Can
+   * afford" uses the same test the job loop applies — the stock covers the
+   * full consumption of all the forge's workers.
+   */
+  isExplorerGateOpen(): boolean {
+    const researched = new Set(this.state.researchedTechnologies);
+    if (researched.has('bronze_machete') && this.canAffordConsumption('brazier_tender')) {
+      return true;
+    }
+    if (researched.has('iron_machete') && this.canAffordConsumption('blacksmith')) {
+      return true;
+    }
+
+    return false;
   }
 
   /**
