@@ -13,7 +13,7 @@ import type { MarketResource } from '../data/market.js';
 import { DEFAULT_SPECIES_ID, NEUTRAL_STATS, SPECIES } from '../data/species.js';
 import MarketSystem from './marketSystem.js';
 import type { MarketAction, MarketFlow, MarketOrders } from './marketSystem.js';
-import ExplorationSystem from './explorationSystem.js';
+import ExplorationSystem, { CACHE_CHANCE_PER_TICK } from './explorationSystem.js';
 import type { Village } from '../types/worldState.js';
 import {
   GROWTH_INTERVAL_TICKS,
@@ -378,6 +378,12 @@ class GameEngine {
     // Per-job net production this tick, for the explorer cache roll and the
     // first-village friendly gift. Only jobs that produced are recorded.
     const perTickRatesByJob = new Map<string, Resource>();
+    // Per-explorer-job effective cache-find chance this tick. The chance is
+    // the base scaled by the explorer's stat factor and tool boost — the same
+    // multipliers that scale its geo-knowledge production — captured here in
+    // the job loop where both are already computed, then handed to the cache
+    // roll below.
+    const cacheChanceByJob = new Map<string, number>();
 
     // Reset the tick-level forge flags; each is set when its forge is
     // processed below.
@@ -421,6 +427,13 @@ class GameEngine {
           unlockedTechs,
         );
         const factor = this.getJobFactor(job);
+        // The cache-find chance scales with the same stat factor and tool
+        // boost as geo-knowledge production, so a better-equipped, better-
+        // statted explorer finds caches more often.
+        cacheChanceByJob.set(
+          job.id,
+          CACHE_CHANCE_PER_TICK * factor * explorerToolBoost,
+        );
         const jobRates: Resource = { ...EMPTY_RESOURCE_BASE };
         for (const key of RESOURCE_DISPLAY_ORDER) {
           const delta = (job.production[key] * factor * explorerToolBoost) * job.workers;
@@ -559,7 +572,7 @@ class GameEngine {
     const cacheGateOpen = (this.bronzeToolsMadeThisTick ?? false)
       || (this.ironToolsMadeThisTick ?? false)
       || this.explorationSystem.isExplorerGateOpen();
-    this.processExploration(perTickRatesByJob, cacheGateOpen);
+    this.processExploration(perTickRatesByJob, cacheChanceByJob, cacheGateOpen);
   }
 
   /**
@@ -578,6 +591,7 @@ class GameEngine {
    */
   private processExploration(
     perTickRatesByJob: ReadonlyMap<string, Resource>,
+    cacheChanceByJob: ReadonlyMap<string, number>,
     explorerGateOpen: boolean,
   ): void {
     // Cultural influence flows from this tick's plays production.
@@ -607,7 +621,12 @@ class GameEngine {
     }
 
     // Cache finds: each functioning explorer job rolls once per worker.
-    const caches = this.explorationSystem.rollCaches(['explorer'], perTickRatesByJob, explorerGateOpen);
+    const caches = this.explorationSystem.rollCaches(
+      ['explorer'],
+      perTickRatesByJob,
+      cacheChanceByJob,
+      explorerGateOpen,
+    );
     for (const cache of caches) {
       this.state.resources[cache.resource] += cache.amount;
       if (cache.amount > 0) {
@@ -1857,6 +1876,30 @@ class GameEngine {
     return this.explorationSystem.isExplorerGateOpen();
   }
 
+  /**
+   * The effective per-tick chance one worker of an explorer job has of finding
+   * a resource cache.
+   *
+   * The base `CACHE_CHANCE_PER_TICK` scaled by the explorer's stat factor and
+   * tool boost — the same multipliers that scale its geo-knowledge production,
+   * so this reads identically to the chance the cache roll actually uses. The
+   * tool boost uses the start-of-tick snapshot of granters, the same source
+   * `getTickRates` reads, so the tooltip's figure tracks the live chance as
+   * forges warm and cool.
+   */
+  getCacheChancePerTick(jobId: string): number {
+    const job = this.state.jobs[jobId];
+    if (!job || job.workers <= 0) {
+      return 0;
+    }
+    const activeGranters = this.getActiveGranters();
+    const unlockedTechs = new Set(this.state.researchedTechnologies);
+    const factor = this.getJobFactor(job);
+    const toolBoost = this.getJobToolBoost(jobId, activeGranters, unlockedTechs);
+
+    return CACHE_CHANCE_PER_TICK * factor * toolBoost;
+  }
+
   /** Total trade positions the merchants can carry per tick, in each direction. */
   getTradeCapacity(): number {
     return this.marketSystem.getTradeCapacity();
@@ -2191,14 +2234,19 @@ class GameEngine {
   }
 
   /**
-   * Debug cheat: add resources to the player.
+   * Debug cheat: fill every capped resource up to its current storage cap.
+   *
+   * Loops the derived `CAPPED_RESOURCES` list rather than a fixed set, so a
+   * newly added capped resource is filled automatically. Uncapped resources
+   * (gold, geo-knowledge, cultural influence) are left untouched.
    */
-  debugAddResources(amount: number): void {
-    this.state.resources.wood += amount;
-    this.state.resources.stone += amount;
-    this.state.resources.food += amount;
-    this.state.resources.gold += amount;
-    this.state.resources.research += amount;
+  debugAddResources(): void {
+    for (const key of CAPPED_RESOURCES) {
+      const cap = getMaxStorageState(this.state, key);
+      if (cap > 0) {
+        this.state.resources[key] = cap;
+      }
+    }
     this.notify();
   }
 

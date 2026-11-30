@@ -27,12 +27,15 @@ const CACHE_RESOURCES: ResourceEnum[] = [
 ];
 
 /**
- * The per-tick chance each explorer job has of finding a resource cache.
+ * The base per-tick chance each explorer job has of finding a resource cache.
  *
- * 0.1% per tick, per the design doc. With `Math.random` (the engine's
- * default RNG) this is not reproducible, like the birth roll.
+ * 0.1% per tick, per the design doc. The effective chance is this base scaled
+ * by the explorer's stat factor and tool boost (the same multipliers that
+ * scale geo-knowledge production), so better-equipped, better-statted
+ * explorers find caches more often. With `Math.random` (the engine's default
+ * RNG) the roll is not reproducible, like the birth roll.
  */
-const CACHE_CHANCE_PER_TICK = 0.001;
+export const CACHE_CHANCE_PER_TICK = 0.001;
 
 /**
  * One second, in ticks. The engine runs at 5 ticks per second, so 60 seconds
@@ -226,10 +229,13 @@ class ExplorationSystem {
   /**
    * Roll for a cache find on each functioning explorer job.
    *
-   * Each staffed explorer job whose gate is open has a 0.1% chance per tick
-   * of finding a cache. The cache is one minute (300 ticks) of the *current
-   * staffed rate* of the job that produces the rolled resource, clamped to
-   * storage; overflow is discarded.
+   * Each staffed explorer job whose gate is open has a per-tick chance of
+   * finding a cache. The chance is the base `CACHE_CHANCE_PER_TICK` scaled by
+   * the explorer's stat factor and tool boost — the same multipliers that
+   * scale geo-knowledge production — so the engine passes the effective chance
+   * per job in `chanceByJob` rather than re-deriving it here. The cache is one
+   * minute (300 ticks) of the *current staffed rate* of the job that produces
+   * the rolled resource, clamped to storage; overflow is discarded.
    *
    * `perTickRatesByJob` maps producing-job id → its net per-tick production,
    * so the cache value reflects stats and boosts, not the catalog base rate.
@@ -240,6 +246,7 @@ class ExplorationSystem {
   rollCaches(
     explorerJobs: ReadonlyArray<string>,
     perTickRatesByJob: ReadonlyMap<string, Resource>,
+    chanceByJob: ReadonlyMap<string, number>,
     gateOpen: boolean,
   ): { resource: ResourceEnum; amount: number }[] {
     if (!gateOpen) {
@@ -254,9 +261,14 @@ class ExplorationSystem {
         continue;
       }
 
+      // The effective per-tick chance for this explorer job, already scaled
+      // by its stat factor and tool boost by the engine. Clamp to [0, 1] so a
+      // hugely-boosted explorer cannot exceed certainty.
+      const chance = Math.min(1, Math.max(0, chanceByJob.get(jobId) ?? 0));
+
       // One roll per staffed worker, so a fuller guild finds more.
       for (let w = 0; w < job.workers; w++) {
-        if (this.random() >= CACHE_CHANCE_PER_TICK) {
+        if (this.random() >= chance) {
           continue;
         }
 

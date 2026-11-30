@@ -239,22 +239,24 @@ export const RESOURCE_DISPLAY_ORDER: ResourceEnum[] = Object.keys(RESOURCES) as 
 export const EMPTY_RESOURCE_BASE: Resource = Object.fromEntries(Object.keys(RESOURCES).map(k => [k, 0])) as Resource;
 
 /**
- * The resource shape used by the engine.
+ * Resources that have a storage cap (and a capped display in the UI).
  *
- * Every key in RESOURCES maps to a number, so this stays in sync with the
- * catalog automatically.
+ * Derived from the catalog: every key whose entry has `capped: true`. The
+ * `makeResource` helper preserves each entry's literal `capped` value, so the
+ * mapped-type filter narrows to exactly the capped keys — flipping a
+ * resource's `capped` flag in the catalog updates this union with no manual
+ * list to keep in sync.
  */
-/** Resources that have a storage cap (and a capped display in the UI). */
-export type CappedResource = 'wood' | 'stone' | 'food' | 'research' | 'clay' | 'copper' | 'tin' | 'bronze' | 'iron_ore' | 'iron' | 'paper' | 'plays';
+export type CappedResource = {
+  [K in ResourceEnum]: typeof RESOURCES[K] extends { capped: true } ? K : never;
+}[ResourceEnum];
 
 /** Runtime array of capped resource keys, derived from the RESOURCES catalog. */
-export const CAPPED_RESOURCES = (
+export const CAPPED_RESOURCES: CappedResource[] = (
   Object.entries(RESOURCES) as [ResourceEnum, ResourceEntry][]
 )
   .filter(([, r]) => r.capped)
-  .map(([key]) => key) as CappedResource[];
-
-// TODO add compile-time test if there's a capped resource mismatch
+  .map(([key]) => key as CappedResource);
 
 export type Resource = { [K in ResourceEnum]: number };
 /** A resource record where omitted fields default to 0 at runtime. */

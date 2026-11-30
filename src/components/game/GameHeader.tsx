@@ -8,8 +8,6 @@ import { GAME_VERSION } from '../../systems/gameVersion.js';
 import Tooltip from '../ui/Tooltip.js';
 import { DEBUG, nextGameSpeed } from '../../utils/debug.js';
 
-const DEBUG_RESOURCE_AMOUNT = 2000;
-
 const ThemeToggle: Component = () => {
   const { theme, toggleTheme } = useTheme();
 
@@ -73,13 +71,13 @@ const GameHeader: Component = () => {
         {DEBUG && <GameSpeedToggle />}
 
         {DEBUG && (
-          <Tooltip content="Debug: add 2k of each resource." placement="bottom">
+          <Tooltip content="Debug: fill capped resources to storage cap." placement="bottom">
             <button
               class="debug-resources"
               id="debug-resources"
               type="button"
-              onClick={() => gameState.gameEngine.debugAddResources(DEBUG_RESOURCE_AMOUNT)}
-              aria-label="Debug: add 2k of each resource"
+              onClick={() => gameState.gameEngine.debugAddResources()}
+              aria-label="Debug: fill capped resources to storage cap"
             >
               <span class="debug-icon">(R)</span>
             </button>

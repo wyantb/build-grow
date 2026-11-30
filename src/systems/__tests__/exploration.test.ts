@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 import { RESOURCES } from '../../data/resources.js';
+import { CACHE_CHANCE_PER_TICK } from '../explorationSystem.js';
 
 // A deterministic RNG that always returns 0.999, so the cache roll (0.1%
 // chance) never fires unless a test forces it with a smaller value.
@@ -313,6 +314,121 @@ describe('Explorer cache find', () => {
     // Gate closed → the explorer neither produces nor rolls a cache, so
     // geo-knowledge stays at 0 even with a worker assigned.
     expect(engine.getState().resources.geo_knowledge).toBe(0);
+  });
+});
+
+describe('Explorer cache find chance is boosted by stats and smiths', () => {
+  it('is the base chance with neutral stats and no smithing tools', () => {
+    // No bronzesmith staffed, so no tool boost; default species has neutral
+    // stats, so the stat factor is 1. The effective chance equals the base.
+    const engine = new GameEngine(
+      createTestWorld({
+        population: 4,
+        workers: { explorer: 1 },
+        researchedTechs: ['exploration'],
+      }),
+      noCacheRng,
+    );
+
+    expect(engine.getCacheChancePerTick('explorer')).toBeCloseTo(CACHE_CHANCE_PER_TICK, 10);
+  });
+
+  it('rises with the bronzesmith tool boost once bronze tools are made', () => {
+    // One bronzesmith with bronze_machete researched and bronze to spare
+    // grants the bronze_machete tool boost: 1 + 1×0.10 = 1.10. With neutral
+    // stats the factor stays 1, so the chance is base × 1.10.
+    const engine = new GameEngine(
+      createTestWorld({
+        population: 4,
+        workers: { brazier_tender: 1, explorer: 1 },
+        resources: { bronze: 100 },
+        researchedTechs: ['bronze_alloy', 'exploration', 'bronze_machete'],
+      }),
+      noCacheRng,
+    );
+
+    expect(engine.getCacheChancePerTick('explorer'))
+      .toBeCloseTo(CACHE_CHANCE_PER_TICK * 1.10, 10);
+  });
+
+  it('rises further with high-wisdom explorers', () => {
+    // The explorer's primary stat is wisdom. A species with 150 wisdom gives
+    // a primary factor of 1.5 (weight 1), so the chance is base × 1.5 with
+    // no smithing tools.
+    const engine = new GameEngine(
+      createTestWorld({
+        population: 4,
+        workers: { explorer: 1 },
+        species: { human: { wisdom: 150 } },
+        jobSpecies: { explorer: { human: 1 } },
+        researchedTechs: ['exploration'],
+      }),
+      noCacheRng,
+    );
+
+    expect(engine.getCacheChancePerTick('explorer'))
+      .toBeCloseTo(CACHE_CHANCE_PER_TICK * 1.5, 10);
+  });
+
+  it('compounds the stat factor and the tool boost', () => {
+    // 150 wisdom (×1.5) and a bronzesmith tool boost (×1.10): the chance is
+    // base × 1.5 × 1.10.
+    const engine = new GameEngine(
+      createTestWorld({
+        population: 5,
+        workers: { brazier_tender: 1, explorer: 1 },
+        resources: { bronze: 100 },
+        species: { human: { wisdom: 150 } },
+        jobSpecies: { explorer: { human: 1 } },
+        researchedTechs: ['bronze_alloy', 'exploration', 'bronze_machete'],
+      }),
+      noCacheRng,
+    );
+
+    expect(engine.getCacheChancePerTick('explorer'))
+      .toBeCloseTo(CACHE_CHANCE_PER_TICK * 1.5 * 1.10, 10);
+  });
+
+  it('finds a cache a boosted chance would roll that the base would not', () => {
+    // RNG returns 0.00105 on the chance roll: above the base 0.001 (no find
+    // unboosted) but below the boosted 0.0011 (base × 1.10). The second call
+    // picks the resource index (0 → the first cache resource). A lumberjack
+    // produces wood so the cache has a value.
+    let calls = 0;
+    const rng = () => {
+      calls++;
+
+      return calls === 1 ? 0.00105 : 0.0;
+    };
+
+    const engine = new GameEngine(
+      createTestWorld({
+        population: 4,
+        workers: { brazier_tender: 1, explorer: 1, lumberjack: 2 },
+        resources: { bronze: 1000, wood: 0 },
+        researchedTechs: ['bronze_alloy', 'exploration', 'bronze_machete'],
+      }),
+      rng,
+    );
+
+    engine.runTicks(1);
+
+    // The boosted chance (0.0011) covers 0.00105, so a wood cache lands.
+    expect(engine.getState().resources.wood).toBeGreaterThan(0);
+  });
+
+  it('returns 0 when no explorer is staffed', () => {
+    const engine = new GameEngine(
+      createTestWorld({
+        population: 4,
+        workers: { brazier_tender: 1 },
+        resources: { bronze: 100 },
+        researchedTechs: ['bronze_alloy', 'exploration', 'bronze_machete'],
+      }),
+      noCacheRng,
+    );
+
+    expect(engine.getCacheChancePerTick('explorer')).toBe(0);
   });
 });
 

@@ -10,6 +10,7 @@ import type { JobStats } from '../../systems/stats.js';
 import { getWeightedStatFactor, getAverageStats, PRIMARY_WEIGHT, SECONDARY_WEIGHT } from '../../systems/stats.js';
 import { NEUTRAL_STAT, STAT_LABELS } from '../../data/species.js';
 import type { StatName } from '../../data/species.js';
+import type GameEngine from '../../systems/gameEngine.js';
 import Tooltip from '../ui/Tooltip.js';
 import { DragHandleIcon } from '../ui/icons.js';
 
@@ -25,6 +26,7 @@ const getJobTooltip = (
   jobId: string,
   species: Record<string, number>,
   state: ReturnType<typeof getGameState>['state'],
+  engine: GameEngine,
 ): JSX.Element => {
   const job = state.jobs[jobId];
 
@@ -84,6 +86,17 @@ const getJobTooltip = (
   const consumedResources = RESOURCE_DISPLAY_ORDER
     .map((key) => ({ key, name: RESOURCES[key].name, rate: job.consumption[key] ?? 0 }))
     .filter((entry) => entry.rate > 0);
+
+  // Explorers roll a per-tick cache-find chance that scales with the same
+  // stat factor and tool boost as their geo-knowledge production. Show the
+  // effective chance (per worker, per tick) and the per-second rate below a
+  // divider, so the player can see what raises it. The gate must be open for
+  // any find to happen, so the section says so when it is closed.
+  const isExplorer = jobId === 'explorer';
+  const cacheChancePerTick = isExplorer && hasWorkers
+    ? engine.getCacheChancePerTick(jobId)
+    : 0;
+  const cacheChancePerSecond = cacheChancePerTick * 5;
 
   // Chief special case: shows stats and research bonus based on pop.
   if (jobId === 'chief' && hasWorkers) {
@@ -166,6 +179,27 @@ const getJobTooltip = (
               </div>
             )}
           </For>
+        </>
+      )}
+      {isExplorer && hasWorkers && (
+        <>
+          <div class="tooltip-divider" />
+          <div class="tooltip-stat">Resource cache finds:</div>
+          {engine.isExplorerGateOpen() ? (
+            <>
+              <div class="tooltip-stat">
+                {`${(cacheChancePerTick * 100).toFixed(3)}% / worker / tick`}
+              </div>
+              <div class="tooltip-stat">
+                {`${(cacheChancePerSecond * 100).toFixed(2)}% / worker / sec`}
+              </div>
+              <div class="tooltip-stat">
+                {'Boosted by wisdom, constitution & smith tools'}
+              </div>
+            </>
+          ) : (
+            <div class="tooltip-stat">Gate closed — needs smithed tools.</div>
+          )}
         </>
       )}
     </div>
@@ -324,7 +358,7 @@ const JobPanel: Component = () => {
                   </Tooltip>
                 </div>
                 <div class="job-row-name">
-                  <Tooltip content={getJobTooltip(job().id, job().species, gameState.state)} placement="top">
+                  <Tooltip content={getJobTooltip(job().id, job().species, gameState.state, gameState.gameEngine)} placement="top">
                     <span class="job-label">{job().name}</span>
                   </Tooltip>
                 </div>

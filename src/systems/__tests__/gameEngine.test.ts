@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
+import { CAPPED_RESOURCES, RESOURCES } from '../../data/resources.js';
 
 const TICKS_PER_SECOND = 5;
 
@@ -232,5 +233,90 @@ describe('GameEngine batch ticking', () => {
     engine.addBuilding('lumberjack');
 
     expect(engine.getState().jobs['lumberjack']?.capacity).toBe(1);
+  });
+});
+
+describe('debugAddResources', () => {
+  it('fills every capped resource up to its current storage cap', () => {
+    // No techs researched, so tech-gated resources (clay, copper, tin, bronze,
+    // iron_ore, iron, paper, plays) have a cap of 0 and are left untouched.
+    // The ungated capped resources — wood, stone, food, research — fill to
+    // their city-center base caps (750/750/500/200).
+    const engine = new GameEngine(createTestWorld({
+      population: 4,
+      workers: { unemployed: 4 },
+      resources: { wood: 0, stone: 0, food: 0, research: 0 },
+    }));
+
+    engine.debugAddResources();
+
+    const resources = engine.getState().resources;
+    for (const key of CAPPED_RESOURCES) {
+      const cap = engine.getMaxStorage(key);
+      if (cap > 0) {
+        expect(resources[key]).toBe(cap);
+      }
+    }
+
+    // Spot-check the ungated caps were actually applied.
+    expect(resources.wood).toBe(750);
+    expect(resources.stone).toBe(750);
+    expect(resources.food).toBe(500);
+    expect(resources.research).toBe(200);
+  });
+
+  it('does not overfill or reduce a resource already above its cap', () => {
+    // Food starts above its 500 cap; the fill sets it back down to the cap,
+    // since the cheat writes the cap directly rather than adding to it.
+    const engine = new GameEngine(createTestWorld({
+      population: 4,
+      workers: { unemployed: 4 },
+      resources: { food: 999, wood: 0 },
+    }));
+
+    engine.debugAddResources();
+
+    expect(engine.getState().resources.food).toBe(500);
+    expect(engine.getState().resources.wood).toBe(750);
+  });
+
+  it('leaves uncapped resources untouched', () => {
+    // Gold, geo_knowledge, and cultural_influence are uncapped, so the fill
+    // loop never touches them.
+    const engine = new GameEngine(createTestWorld({
+      population: 4,
+      workers: { unemployed: 4 },
+      resources: { gold: 42, geo_knowledge: 7, cultural_influence: 3 },
+    }));
+
+    engine.debugAddResources();
+
+    expect(engine.getState().resources.gold).toBe(42);
+    expect(engine.getState().resources.geo_knowledge).toBe(7);
+    expect(engine.getState().resources.cultural_influence).toBe(3);
+  });
+
+  it('fills tech-gated capped resources once their gate tech is researched', () => {
+    const engine = new GameEngine(createTestWorld({
+      population: 4,
+      workers: { unemployed: 4 },
+      resources: { bronze: 0, clay: 0 },
+      researchedTechs: ['bronze_alloy', 'clay_making'],
+    }));
+
+    engine.debugAddResources();
+
+    expect(engine.getState().resources.bronze).toBe(150);
+    expect(engine.getState().resources.clay).toBe(250);
+  });
+});
+
+describe('CAPPED_RESOURCES catalog consistency', () => {
+  it('lists exactly the resources whose catalog entry has capped: true', () => {
+    const expected = (Object.entries(RESOURCES) as [string, { capped: boolean }][])
+      .filter(([, r]) => r.capped)
+      .map(([key]) => key);
+
+    expect([...CAPPED_RESOURCES]).toEqual(expected);
   });
 });

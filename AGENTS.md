@@ -157,6 +157,15 @@ Rules of the gate:
   flag as each forge passes its affordability check, so the gate reflects
   whether tools were actually made this tick rather than a post-drain stock
   snapshot.
+- **The cache-find chance scales like geo-knowledge.** The base
+  `CACHE_CHANCE_PER_TICK` (exported from `explorationSystem.ts`) is
+  multiplied by the explorer's stat factor and tool boost — the same two
+  multipliers as its geo-knowledge production — and the product is what
+  `rollCaches` rolls against. The engine computes the per-job effective
+  chance in the resource-generation loop (`cacheChanceByJob`), passes it
+  through `processExploration` → `rollCaches`, and exposes it read-only via
+  `getCacheChancePerTick(jobId)` for the JobPanel tooltip (which shows it
+  below a divider, with a gate-closed note when no forge made tools).
 
 ### Age-N tool-tech split
 
