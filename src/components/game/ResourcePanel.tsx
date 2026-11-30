@@ -11,7 +11,7 @@ import type { ResourceEnum, CappedResource } from '../../data/resources.js';
 
 type ResourceRowDef = {
   key: ResourceEnum;
-  cappedKey?: CappedResource;
+  cappedKey?: CappedResource | undefined;
 };
 
 /**
@@ -44,7 +44,7 @@ const MANUFACTURED_ROWS: ResourceRowDef[] = MANUFACTURED_RESOURCES.map(
 );
 
 const METAPHYSICAL_ROWS: ResourceRowDef[] = METAPHYSICAL_RESOURCES.map(
-  (key) => ({ key, cappedKey: RESOURCES[key].capped ? key as CappedResource : undefined}),
+  (key) => ({ key, cappedKey: RESOURCES[key].capped ? key as CappedResource : undefined }),
 );
 
 const ResourceRow = (props: { row: ResourceRowDef; rates: () => { [K in ResourceEnum]: number } }) => {

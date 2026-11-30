@@ -6,6 +6,7 @@ import { TECH_PERIODS, type PeriodId, type TechnologyEntry } from '../../data/te
 import { getGameState } from '../../hooks/useGameState.js';
 import Tooltip from '../ui/Tooltip.js';
 import { timeToIncome, timeToAvailable, formatTime } from '../../utils/formatTimeToAfford.js';
+import { RESOURCES, type ResourceEnum } from '../../data/resources.js';
 
 const SHOW_COMPLETED_KEY = 'build-grow:research-show-completed';
 
@@ -105,7 +106,13 @@ const ResearchPanel: Component = () => {
                   const prereqsMet = () => canResearchTech(tech().id);
                   const affordable = () => canAffordTech(tech().id);
 
-                  const cost = (): Partial<Resource> => ({ research: tech().researchCost });
+                  const cost = (): Partial<Resource> => ({
+                    research: tech().researchCost,
+                    ...tech().materialCost,
+                  });
+
+                  const materialCosts = () => Object.entries(tech().materialCost ?? {})
+                    .filter(([, v]) => v && v > 0) as [ResourceEnum, number][];
 
                   const incomeTime = () => {
                     const rates = gameState.getResourceRates();
@@ -133,6 +140,11 @@ const ResearchPanel: Component = () => {
                             <Show when={tech().researchCost > 0}>
                               <span class="cost">{tech().researchCost} research</span>
                             </Show>
+                            <For each={materialCosts()}>
+                              {([key, amount]) => (
+                                <span class="cost">{amount} {RESOURCES[key].name}</span>
+                              )}
+                            </For>
                           </div>
                           <Show when={!isResearched() && incomeTime()}>
                             <div class="tooltip-divider" />

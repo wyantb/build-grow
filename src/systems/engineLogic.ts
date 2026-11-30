@@ -11,6 +11,7 @@
 
 import { BUILDING_TYPES, type BuildingType } from '../data/buildings.js';
 import { getTechnology } from '../data/technologies.js';
+import type { Resource } from '../types/worldState.js';
 import type { CappedResource } from '../data/resources.js';
 import { getTradeCapacity, MARKET_RESOURCES } from '../data/market.js';
 import type { MarketAction } from './marketSystem.js';
@@ -68,6 +69,12 @@ export function canResearchState(state: WorldState, techId: string): boolean {
 
 /**
  * Whether the player can afford the research cost for a technology.
+ *
+ * A tech may carry an optional `materialCost` — a bill of physical
+ * resources (bronze, iron, ...) charged on top of the research points.
+ * Reinforcement techs are the first to use it: bronze banding costs
+ * bronze ingots, iron frames cost iron. The field is general, so a
+ * later tech can add a material cost without touching the engine.
  */
 export function canAffordResearchState(
   state: WorldState,
@@ -76,7 +83,17 @@ export function canAffordResearchState(
   const tech = getTechnology(techId);
   if (!tech) {return false;}
 
-  return state.resources.research >= tech.researchCost;
+  if (state.resources.research < tech.researchCost) {return false;}
+
+  if (tech.materialCost) {
+    for (const [key, amount] of Object.entries(tech.materialCost)) {
+      if ((state.resources[key as keyof Resource] ?? 0) < (amount ?? 0)) {
+        return false;
+      }
+    }
+  }
+
+  return true;
 }
 
 /** The people the huts, the city center, and any tech-gated housing can hold. */
@@ -147,7 +164,6 @@ export function getMaxStorageState(
     bronze: 'bronze_alloy',
     iron_ore: 'iron_mining',
     iron: 'iron_smelting',
-    geo_knowledge: 'bronze_machete',
     plays: 'drama',
   };
   if (techGate[resource] && !isTechnologyResearchedState(state, techGate[resource]!)) {
@@ -186,7 +202,6 @@ export function getStorageBreakdownState(
     bronze: 'bronze_alloy',
     iron_ore: 'iron_mining',
     iron: 'iron_smelting',
-    geo_knowledge: 'bronze_machete',
     plays: 'drama',
   };
   if (techGate[resource] && !isTechnologyResearchedState(state, techGate[resource]!)) {

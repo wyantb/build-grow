@@ -10,20 +10,22 @@ import {
 } from '../../data/buildings.js';
 
 describe('shed reinforcement techs', () => {
-  it('bronze_reinforcement exists with cost ~85% of the city center bronze cap (150)', () => {
-    expect.assertions(3);
+  it('bronze_reinforcement has an age-appropriate research cost and a bronze material cost', () => {
+    expect.assertions(4);
     const tech = TECHNOLOGIES.bronze_reinforcement;
     expect(tech).toBeDefined();
     expect(tech.prereqs).toEqual(['bronze_alloy']);
-    expect(tech.researchCost).toBe(128);
+    expect(tech.researchCost).toBe(300);
+    expect(tech.materialCost).toEqual({ bronze: 135 });
   });
 
-  it('iron_reinforcement exists with cost ~85% of the city center iron cap (150)', () => {
-    expect.assertions(3);
+  it('iron_reinforcement has an age-appropriate research cost and an iron material cost', () => {
+    expect.assertions(4);
     const tech = TECHNOLOGIES.iron_reinforcement;
     expect(tech).toBeDefined();
     expect(tech.prereqs).toEqual(['iron_smelting']);
-    expect(tech.researchCost).toBe(128);
+    expect(tech.researchCost).toBe(1100);
+    expect(tech.materialCost).toEqual({ iron: 135 });
   });
 
   it('a tech\'s period is never earlier than its prereqs\' (reinforcement techs)', () => {
@@ -58,10 +60,10 @@ describe('shed storage upgrades', () => {
       researchedTechs: ['bronze_alloy', 'mining', 'bronze_reinforcement'],
     }));
 
-    // Each shed gains +100 copper, +100 tin, +50 paper, +50 bronze.
+    // Each shed gains +100 copper, +100 tin, +100 paper, +50 bronze.
     expect(engine.getMaxStorage('copper')).toBe(400 + 200);
     expect(engine.getMaxStorage('tin')).toBe(350 + 200);
-    expect(engine.getMaxStorage('paper')).toBe(200 + 100);
+    expect(engine.getMaxStorage('paper')).toBe(200 + 200);
     expect(engine.getMaxStorage('bronze')).toBe(150 + 100);
   });
 
@@ -71,16 +73,16 @@ describe('shed storage upgrades', () => {
       researchedTechs: ['clay_making', 'bronze_alloy', 'mining', 'bronze_reinforcement'],
     }));
 
-    // Each shed gains +100 wood, +100 stone, +50 clay on top of the base.
-    expect(engine.getMaxStorage('wood')).toBe(750 + 600);
-    expect(engine.getMaxStorage('stone')).toBe(750 + 600);
-    expect(engine.getMaxStorage('clay')).toBe(250 + 200);
+    // Each shed gains +150 wood, +150 stone, +100 clay on top of the base.
+    expect(engine.getMaxStorage('wood')).toBe(750 + 700);
+    expect(engine.getMaxStorage('stone')).toBe(750 + 700);
+    expect(engine.getMaxStorage('clay')).toBe(250 + 300);
   });
 
   it('existing sheds upgrade instantly when the tech is researched', () => {
     const engine = new GameEngine(createTestWorld({
       buildings: ['shed', 'shed'],
-      resources: { research: 128 },
+      resources: { research: 300, bronze: 135 },
       // bronze_reinforcement requires bronze_alloy; seed the prereq.
       researchedTechs: ['bronze_alloy'],
     }));
@@ -107,8 +109,8 @@ describe('shed storage upgrades', () => {
     // One shed: base + bronze upgrade + iron upgrade.
     expect(engine.getMaxStorage('iron_ore')).toBe(400 + 100);
     expect(engine.getMaxStorage('iron')).toBe(150 + 50);
-    // Wood: 750 base + 200 base shed + 100 bronze + 100 iron.
-    expect(engine.getMaxStorage('wood')).toBe(750 + 200 + 100 + 100);
+    // Wood: 750 base + 200 base shed + 150 bronze + 150 iron.
+    expect(engine.getMaxStorage('wood')).toBe(750 + 200 + 150 + 150);
   });
 
   it('the ceramist multiplier applies to the full reinforced bonus', () => {
@@ -119,8 +121,8 @@ describe('shed storage upgrades', () => {
     }));
 
     // 2 ceramists = +10% storage on sheds.
-    // Wood: 750 base + (200 base + 100 bronze) * 1.10 = 750 + 330.
-    expect(engine.getMaxStorage('wood')).toBeCloseTo(750 + 330, 5);
+    // Wood: 750 base + (200 base + 150 bronze) * 1.10 = 750 + 385.
+    expect(engine.getMaxStorage('wood')).toBeCloseTo(750 + 385, 5);
   });
 
   it('the storage breakdown includes the reinforced bonus', () => {
@@ -237,11 +239,84 @@ describe('effective storage bonus helper', () => {
       new Set(['bronze_reinforcement']),
     );
 
-    expect(bonus.wood).toBe(300);
-    expect(bonus.stone).toBe(300);
-    expect(bonus.clay).toBe(100);
+    expect(bonus.wood).toBe(350);
+    expect(bonus.stone).toBe(350);
+    expect(bonus.clay).toBe(150);
     expect(bonus.copper).toBe(100);
     expect(bonus.bronze).toBe(50);
     expect(bonus.iron).toBeUndefined();
+  });
+});
+
+describe('tech material cost', () => {
+  it('bronze_reinforcement is unaffordable without the bronze ingots', () => {
+    const engine = new GameEngine(createTestWorld({
+      resources: { research: 300, bronze: 134 },
+      researchedTechs: ['bronze_alloy'],
+    }));
+
+    expect(engine.canAffordResearch('bronze_reinforcement')).toBe(false);
+  });
+
+  it('bronze_reinforcement is affordable with research and bronze', () => {
+    const engine = new GameEngine(createTestWorld({
+      resources: { research: 300, bronze: 135 },
+      researchedTechs: ['bronze_alloy'],
+    }));
+
+    expect(engine.canAffordResearch('bronze_reinforcement')).toBe(true);
+  });
+
+  it('researching bronze_reinforcement deducts the bronze material cost', () => {
+    const engine = new GameEngine(createTestWorld({
+      resources: { research: 300, bronze: 200 },
+      researchedTechs: ['bronze_alloy'],
+    }));
+
+    expect(engine.researchTechnology('bronze_reinforcement')).toBe(true);
+    expect(engine.getState().resources.research).toBe(0);
+    expect(engine.getState().resources.bronze).toBe(200 - 135);
+  });
+
+  it('researching bronze_reinforcement fails (no deduction) without enough bronze', () => {
+    const engine = new GameEngine(createTestWorld({
+      resources: { research: 300, bronze: 134 },
+      researchedTechs: ['bronze_alloy'],
+    }));
+
+    expect(engine.researchTechnology('bronze_reinforcement')).toBe(false);
+    // Nothing was deducted.
+    expect(engine.getState().resources.research).toBe(300);
+    expect(engine.getState().resources.bronze).toBe(134);
+    expect(engine.isTechnologyResearched('bronze_reinforcement')).toBe(false);
+  });
+
+  it('iron_reinforcement deducts iron and research together', () => {
+    const engine = new GameEngine(createTestWorld({
+      resources: { research: 1100, iron: 200 },
+      researchedTechs: ['iron_smelting'],
+    }));
+
+    expect(engine.researchTechnology('iron_reinforcement')).toBe(true);
+    expect(engine.getState().resources.research).toBe(0);
+    expect(engine.getState().resources.iron).toBe(200 - 135);
+  });
+
+  it('iron_reinforcement is unaffordable without the iron ingots', () => {
+    const engine = new GameEngine(createTestWorld({
+      resources: { research: 1100, iron: 134 },
+      researchedTechs: ['iron_smelting'],
+    }));
+
+    expect(engine.canAffordResearch('iron_reinforcement')).toBe(false);
+  });
+
+  it('a tech with no materialCost is unaffected by the material check', () => {
+    const engine = new GameEngine(createTestWorld({
+      resources: { research: 40 },
+    }));
+
+    // clay_making has researchCost 40 and no materialCost.
+    expect(engine.canAffordResearch('clay_making')).toBe(true);
   });
 });

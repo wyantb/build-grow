@@ -2243,6 +2243,15 @@ class GameEngine {
     if (!this.canAffordResearch(techId)) {return false;}
 
     this.state.resources.research -= tech.researchCost;
+
+    // A tech may carry an optional materialCost — physical resources
+    // charged on top of the research points. See canAffordResearchState.
+    if (tech.materialCost) {
+      for (const [key, amount] of Object.entries(tech.materialCost)) {
+        this.state.resources[key as keyof typeof this.state.resources] -= amount ?? 0;
+      }
+    }
+
     this.state.researchedTechnologies.push(techId);
 
     // Unlock any building whose tech requirements are now met.

@@ -9,202 +9,229 @@
  * a higher baseFactor and baseRarity than the raw materials they come from.
  */
 
-import type { TechnologyId } from './technologies.js';
-
 /** Where a resource comes from. */
 export type ResourceCategory = 'rawMaterial' | 'manufactured' | 'metaphysical' | 'abstract';
+
+/**
+ * A single catalogued resource.
+ *
+ * `unlocksTech` is a tech id (a string), kept loose rather than typed to
+ * `TechnologyId` so this module does not import from technologies.ts —
+ * that import would close a type cycle (Technology → ResourceOptional →
+ * ResourceEnum → typeof RESOURCES → TechnologyId → Technology). The id is
+ * validated at runtime by the engine's researched-tech lookup.
+ */
+export interface ResourceEntry {
+  capped: boolean;
+  name: string;
+  description: string;
+  baseFactor: number;
+  baseRarity: number;
+  tradeable: boolean;
+  category: ResourceCategory;
+  /** The job that produces this resource, for informational display. */
+  production: string | null;
+  /** Tech that must be researched before the resource is visible. */
+  unlocksTech: string | null;
+}
+
+/**
+ * Identity helper that checks a resource entry against the `ResourceEntry`
+ * interface at definition site, so optional fields stay optional without a
+ * `typeof RESOURCES` derivation.
+ */
+const makeResource = <T extends ResourceEntry>(entry: T): T => entry;
 
 /** All resources the engine tracks. */
 export const RESOURCES = {
   /** The medium of exchange; never traded on the market. */
-  gold: {
+  gold: makeResource({
     capped: false,
     name: 'Gold',
     description: 'The medium of exchange. Spent and earned, never bought or sold.',
     baseFactor: 0,
     baseRarity: 0,
     tradeable: false,
-    category: 'metaphysical' as const,
+    category: 'metaphysical',
     production: null,
-    unlocksTech: null as TechnologyId | null,
-  },
+    unlocksTech: null,
+  }),
   /** Accumulates from per-person research; used to unlock technologies. */
-  research: {
+  research: makeResource({
     capped: true,
     name: 'Research',
     description: 'Accumulates from everyday discoveries. Used to unlock technologies.',
     baseFactor: 0,
     baseRarity: 0,
     tradeable: false,
-    category: 'metaphysical' as const,
+    category: 'metaphysical',
     production: null,
-    unlocksTech: null as TechnologyId | null,
-  },
+    unlocksTech: null,
+  }),
   /** Grown by farmers; consumed by every person. */
-  food: {
+  food: makeResource({
     capped: true,
     name: 'Food',
     description: 'Keeps your population fed. A shortage stalls growth.',
     baseFactor: 0.4,
     baseRarity: 1,
     tradeable: true,
-    category: 'rawMaterial' as const,
+    category: 'rawMaterial',
     production: 'farmer',
-    unlocksTech: null as TechnologyId | null,
-  },
+    unlocksTech: null,
+  }),
   /** The basic building material, harvested by lumberjacks. */
-  wood: {
+  wood: makeResource({
     capped: true,
     name: 'Wood',
     description: 'The basic building material. Used for construction of many buildings.',
     baseFactor: 0.45,
     baseRarity: 1,
     tradeable: true,
-    category: 'rawMaterial' as const,
+    category: 'rawMaterial',
     production: 'lumberjack',
-    unlocksTech: null as TechnologyId | null,
-  },
+    unlocksTech: null,
+  }),
   /** Mined from quarries; the other basic building material. */
-  stone: {
+  stone: makeResource({
     capped: true,
     name: 'Stone',
     description: 'Mined for sturdy buildings, clay, and other earthern projects.',
     baseFactor: 0.65,
     baseRarity: 1,
     tradeable: true,
-    category: 'rawMaterial' as const,
+    category: 'rawMaterial',
     production: 'quarrier',
-    unlocksTech: null as TechnologyId | null,
-  },
+    unlocksTech: null,
+  }),
   /** Mined by copper miners; a raw material for bronze. */
-  copper: {
+  copper: makeResource({
     capped: true,
     name: 'Copper',
     description: 'A reddish metal mined from deep deposits. Used in alloys for tools.',
     baseFactor: 2.5,
     baseRarity: 3,
     tradeable: true,
-    category: 'rawMaterial' as const,
+    category: 'rawMaterial',
     production: 'copper_miner',
-    unlocksTech: 'mining' as TechnologyId,
-  },
+    unlocksTech: 'mining',
+  }),
   /** Mined by tin miners; a rarer raw material for bronze. */
-  tin: {
+  tin: makeResource({
     capped: true,
     name: 'Tin',
     description: 'A soft, silver-white metal. Rare deposits make it prized. Used in alloys for tools.',
     baseFactor: 3.25,
     baseRarity: 4,
     tradeable: true,
-    category: 'rawMaterial' as const,
+    category: 'rawMaterial',
     production: 'tin_miner',
-    unlocksTech: 'mining' as TechnologyId,
-  },
+    unlocksTech: 'mining',
+  }),
   /** Mined from deep deposits; the raw material for iron. */
-  iron_ore: {
+  iron_ore: makeResource({
     capped: true,
     name: 'Iron',
     description: 'A heavy, dark ore dug from deep deposits. Can be cast into ingots for iron toolmaking.',
     baseFactor: 2.75,
     baseRarity: 3,
     tradeable: true,
-    category: 'rawMaterial' as const,
+    category: 'rawMaterial',
     production: 'iron_miner',
-    unlocksTech: 'iron_mining' as TechnologyId,
-  },
+    unlocksTech: 'iron_mining',
+  }),
   /** Shaped by ceramists from stone; used for pottery and other wares. */
-  clay: {
+  clay: makeResource({
     capped: true,
     name: 'Clay',
     description: 'Shaped into pottery and other useful wares.',
     baseFactor: 2.1,
     baseRarity: 2,
     tradeable: true,
-    category: 'manufactured' as const,
+    category: 'manufactured',
     production: 'ceramist',
-    unlocksTech: 'clay_making' as TechnologyId,
-  },
+    unlocksTech: 'clay_making',
+  }),
   /** Pressed from wood pulp; used for writing and record-keeping. */
-  paper: {
+  paper: makeResource({
     capped: true,
     name: 'Paper',
     description: 'Sheets pressed from processed wood pulp. The foundation of literacy and a strong organizing tool for knowledge.',
     baseFactor: 2.25,
     baseRarity: 3,
     tradeable: true,
-    category: 'manufactured' as const,
+    category: 'manufactured',
     production: 'paper_maker',
-    unlocksTech: 'paper_making' as TechnologyId,
-  },
+    unlocksTech: 'paper_making',
+  }),
   /** Cast from copper and tin; a strong alloy for tools and weapons. */
-  bronze: {
+  bronze: makeResource({
     capped: true,
     name: 'Bronze Ingot',
     description: 'A strong alloy of copper and tin. Superior to either metal alone, and used for tools.',
     baseFactor: 8.25,
     baseRarity: 5,
     tradeable: true,
-    category: 'manufactured' as const,
+    category: 'manufactured',
     production: 'bronze_caster',
-    unlocksTech: 'bronze_alloy' as TechnologyId,
-  },
+    unlocksTech: 'bronze_alloy',
+  }),
   /** Smelted from iron ore; a tough metal for stronger tools. */
-  iron: {
+  iron: makeResource({
     capped: true,
     name: 'Iron Ingot',
     description: 'A tough metal smelted from iron ore. Harder than bronze and the basis for stronger tools.',
     baseFactor: 9.5,
     baseRarity: 5,
     tradeable: true,
-    category: 'manufactured' as const,
+    category: 'manufactured',
     production: 'iron_caster',
-    unlocksTech: 'iron_smelting' as TechnologyId,
-  },
+    unlocksTech: 'iron_smelting',
+  }),
   /** Accumulated by explorers; measures how much of the world is known. */
-  geo_knowledge: {
+  geo_knowledge: makeResource({
     capped: false,
     name: 'Maps',
     description: 'Surveys of the world around us and nearby resources. Perhaps we\'ll find something interesting.',
     baseFactor: 0,
     baseRarity: 0,
     tradeable: false,
-    category: 'metaphysical' as const,
+    category: 'metaphysical',
     production: 'explorer',
-    unlocksTech: null as TechnologyId | null,
-  },
+    unlocksTech: null,
+  }),
   /** Written by playwrights; the raw material of cultural influence. */
-  plays: {
+  plays: makeResource({
     capped: true,
     name: 'Plays',
     description: 'Written works performed for the people. The foundation of cultural influence.',
     baseFactor: 6.5,
     baseRarity: 3,
     tradeable: true,
-    category: 'manufactured' as const,
+    category: 'manufactured',
     production: 'playwright',
-    unlocksTech: 'drama' as TechnologyId,
-  },
+    unlocksTech: 'drama',
+  }),
   /**
    * Cultural influence, generated from plays.
    *
    * An abstract resource: it is carried across rebirth and spent on the
    * rebirth screen. It promotes outsider villages to friendly relations.
    */
-  cultural_influence: {
+  cultural_influence: makeResource({
     capped: false,
     name: 'Cultural Influence',
     description: 'The reach of your civilization\'s culture. Carried across rebirth; promotes outsider villages to friendly.',
     baseFactor: 0,
     baseRarity: 0,
     tradeable: false,
-    category: 'abstract' as const,
+    category: 'abstract',
     production: null,
-    unlocksTech: null as TechnologyId | null,
-  },
-} as const;
+    unlocksTech: null,
+  }),
+};
 
 export type ResourceEnum = keyof typeof RESOURCES;
-export type ResourceEntry = (typeof RESOURCES)[ResourceEnum];
 
 export const RESOURCE_DISPLAY_ORDER: ResourceEnum[] = Object.keys(RESOURCES) as ResourceEnum[];
 

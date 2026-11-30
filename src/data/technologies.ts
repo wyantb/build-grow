@@ -1,3 +1,5 @@
+import type { ResourceOptional } from '../types/worldState.js';
+
 /**
  * Technologies the player can research.
  *
@@ -29,235 +31,268 @@ export const TECH_PERIODS = {
 
 export type PeriodId = keyof typeof TECH_PERIODS;
 
+/**
+ * A single researchable technology.
+ *
+ * `researchCost` is the research points charged. `materialCost`, when
+ * present, is a bill of physical resources charged on top of the
+ * research points — the first general use of a material cost on a tech.
+ * Reinforcement techs use it (bronze/iron ingots), and any later tech
+ * can add one without touching the engine.
+ *
+ * Every entry is validated against this interface by `makeTech`, so an
+ * optional field stays truly optional: most techs omit `materialCost`
+ * and never need to spell it out.
+ */
+export interface Technology {
+  id: string;
+  name: string;
+  description: string;
+  researchCost: number;
+  prereqs: string[];
+  period: PeriodId;
+  materialCost?: ResourceOptional;
+}
+
+/**
+ * Identity helper that checks a tech entry against the `Technology`
+ * interface at definition site. Keeps optional fields optional without
+ * a `typeof TECHNOLOGIES` derivation that would force every entry to
+ * spell out every optional field.
+ */
+const makeTech = <T extends Technology>(tech: T): T => tech;
+
 export const TECHNOLOGIES = {
-  clay_making: {
+  clay_making: makeTech({
     id: 'clay_making',
     name: 'Clay Making',
     description: 'We have learned to shape clay into useful objects.',
     researchCost: 40,
-    prereqs: [] as string[],
+    prereqs: [],
     period: 'neolithic',
-  },
-  grain_silo: {
+  }),
+  grain_silo: makeTech({
     id: 'grain_silo',
     name: 'Grain Silo',
     description: 'Store food for your people.',
     researchCost: 80,
     prereqs: ['clay_making'],
     period: 'neolithic',
-  },
-  hierarchy: {
+  }),
+  hierarchy: makeTech({
     id: 'hierarchy',
     name: 'Hierarchy',
     description: 'The chief helps keep us organized and harnesses ideas for the greater good.',
     researchCost: 50,
     prereqs: [],
     period: 'neolithic',
-  },
-  paper_making: {
+  }),
+  paper_making: makeTech({
     id: 'paper_making',
     name: 'Paper Making',
     description: 'Press wood pulp into sheets for writing and record-keeping.',
     researchCost: 95,
     prereqs: [],
     period: 'neolithic',
-  },
-  mining: {
+  }),
+  mining: makeTech({
     id: 'mining',
     name: 'Mining',
     description: 'Dig deeper into the earth to find valuable ores.',
     researchCost: 250,
     prereqs: [],
     period: 'bronze',
-  },
-  writing: {
+  }),
+  writing: makeTech({
     id: 'writing',
     name: 'Writing',
     description: 'Record knowledge on paper. Librarians further multiply research output.',
     researchCost: 150,
     prereqs: ['paper_making'],
     period: 'bronze',
-  },
-  farm_houses: {
+  }),
+  farm_houses: makeTech({
     id: 'farm_houses',
     name: 'Farm Houses',
     description: 'Adds housing to every farm. Learn the joys of a short commute by living at work!',
     researchCost: 350,
     prereqs: [],
     period: 'neolithic',
-  },
-  bronze_alloy: {
+  }),
+  bronze_alloy: makeTech({
     id: 'bronze_alloy',
     name: 'Bronze Alloy',
     description: 'Combine copper and tin to create a stronger metal.',
     researchCost: 280,
     prereqs: ['mining', 'clay_making'],
     period: 'bronze',
-  },
-  bronze_reinforcement: {
+  }),
+  bronze_reinforcement: makeTech({
     id: 'bronze_reinforcement',
     name: 'Bronze Reinforcement',
     description: 'Line sheds with bronze banding. Every shed — those already built and those to come — gains storage for copper, tin, paper and bronze, and holds more wood, stone and clay. New sheds cost bronze to build.',
-    researchCost: 128,
+    researchCost: 300,
+    materialCost: { bronze: 135 },
     prereqs: ['bronze_alloy'],
     period: 'bronze',
-  },
-  bronze_hoe: {
+  }),
+  bronze_hoe: makeTech({
     id: 'bronze_hoe',
     name: 'Bronze Hoe',
     description: 'Bronze-tipped hoes make farming more productive. Requires a bronzesmith.',
     researchCost: 450,
     prereqs: ['writing', 'bronze_alloy'],
     period: 'bronze',
-  },
-  bronze_axe: {
+  }),
+  bronze_axe: makeTech({
     id: 'bronze_axe',
     name: 'Bronze Axe',
     description: 'Bronze axes fell trees faster. Requires a bronzesmith.',
     researchCost: 500,
     prereqs: ['writing', 'bronze_alloy'],
     period: 'bronze',
-  },
-  bronze_chisel: {
+  }),
+  bronze_chisel: makeTech({
     id: 'bronze_chisel',
     name: 'Bronze Chisel',
     description: 'Bronze chisels carve stone with ease. Requires a bronzesmith.',
     researchCost: 550,
     prereqs: ['writing', 'bronze_alloy'],
     period: 'bronze',
-  },
-  bronze_pick: {
+  }),
+  bronze_pick: makeTech({
     id: 'bronze_pick',
     name: 'Bronze Pick',
     description: 'Bronze picks mine copper and tin more efficiently. Requires a bronzesmith.',
     researchCost: 600,
     prereqs: ['writing', 'bronze_alloy'],
     period: 'bronze',
-  },
-  exploration: {
+  }),
+  exploration: makeTech({
     id: 'exploration',
     name: 'Exploration',
     description: 'There may be peoples, or rich resourceful areas, on this planet. Surely, we can find them with some effort.',
     researchCost: 650,
     prereqs: ['hierarchy', 'mining'],
     period: 'late_bronze',
-  },
-  bronze_machete: {
+  }),
+  bronze_machete: makeTech({
     id: 'bronze_machete',
     name: 'Bronze Machete',
     description: 'Our explorers will need tools to function effectively.',
     researchCost: 750,
     prereqs: ['exploration'],
     period: 'late_bronze',
-  },
-  trading: {
+  }),
+  trading: makeTech({
     id: 'trading',
     name: 'Trading',
     description: 'Open formal trade with outsider villages. Markets and caravanserais may be built once a village is friendly.',
     researchCost: 845,
     prereqs: ['exploration'],
     period: 'late_bronze',
-  },
-  drama: {
+  }),
+  drama: makeTech({
     id: 'drama',
     name: 'Drama',
     description: 'Stage written works for the people. Playwrights produce plays, the foundation of cultural influence.',
     researchCost: 700,
     prereqs: ['writing'],
     period: 'late_bronze',
-  },
-  iron_mining: {
+  }),
+  iron_mining: makeTech({
     id: 'iron_mining',
     name: 'Iron Mining',
     description: 'Sink deeper shafts to reach iron ore, far below the copper and tin deposits.',
     researchCost: 1000,
     prereqs: ['mining', 'bronze_pick'],
     period: 'iron',
-  },
-  iron_smelting: {
+  }),
+  iron_smelting: makeTech({
     id: 'iron_smelting',
     name: 'Iron Smelting',
     description: 'Smelt iron ore in fierce heat to produce workable iron — a tougher metal than bronze.',
     researchCost: 1200,
     prereqs: ['iron_mining', 'bronze_alloy'],
     period: 'iron',
-  },
-  iron_reinforcement: {
+  }),
+  iron_reinforcement: makeTech({
     id: 'iron_reinforcement',
     name: 'Iron Reinforcement',
     description: 'Fit sheds with iron frames. Every shed gains storage for iron ore and iron, and holds still more wood and stone. New sheds cost iron to build.',
-    researchCost: 128,
+    researchCost: 1100,
+    materialCost: { iron: 135 },
     prereqs: ['iron_smelting'],
     period: 'iron',
-  },
-  iron_hoe: {
+  }),
+  iron_hoe: makeTech({
     id: 'iron_hoe',
     name: 'Iron Hoe',
     description: 'Iron-tipped hoes till the soil faster than bronze. Requires a blacksmith.',
     researchCost: 1000,
     prereqs: ['iron_smelting', 'writing'],
     period: 'iron',
-  },
-  iron_axe: {
+  }),
+  iron_axe: makeTech({
     id: 'iron_axe',
     name: 'Iron Axe',
     description: 'Iron axes fell trees faster than bronze. Requires a blacksmith.',
     researchCost: 1100,
     prereqs: ['iron_smelting', 'writing'],
     period: 'iron',
-  },
-  iron_chisel: {
+  }),
+  iron_chisel: makeTech({
     id: 'iron_chisel',
     name: 'Iron Chisel',
     description: 'Iron chisels carve stone faster than bronze. Requires a blacksmith.',
     researchCost: 1200,
     prereqs: ['iron_smelting', 'writing'],
     period: 'iron',
-  },
-  iron_pick: {
+  }),
+  iron_pick: makeTech({
     id: 'iron_pick',
     name: 'Iron Pick',
     description: 'Iron picks mine copper, tin, and iron more efficiently. Requires a blacksmith.',
     researchCost: 1300,
     prereqs: ['iron_smelting', 'writing'],
     period: 'iron',
-  },
-  iron_machete: {
+  }),
+  iron_machete: makeTech({
     id: 'iron_machete',
     name: 'Iron Machete',
     description: 'Iron machetes equip explorers as well as bronze, and a blacksmith at work can satisfy the explorer gate. Requires a blacksmith.',
     researchCost: 1450,
     prereqs: ['iron_smelting', 'exploration'],
     period: 'iron',
-  },
-  iron_kiln: {
+  }),
+  iron_kiln: makeTech({
     id: 'iron_kiln',
     name: 'Iron Kiln',
     description: 'Iron-reinforced kilns fire clay faster and hotter. Requires a blacksmith.',
     researchCost: 1100,
     prereqs: ['iron_smelting', 'clay_making'],
     period: 'iron',
-  },
-  iron_press: {
+  }),
+  iron_press: makeTech({
     id: 'iron_press',
     name: 'Iron Press',
     description: 'Iron-geared presses squeeze wood pulp into paper more efficiently. Requires a blacksmith.',
     researchCost: 1150,
     prereqs: ['iron_smelting', 'paper_making'],
     period: 'iron',
-  },
-  philosophy: {
+  }),
+  philosophy: makeTech({
     id: 'philosophy',
     name: 'Philosophy',
     description: 'Lovers of wisdom gather to debate, and in the process gain true knowledge.',
     researchCost: 1000,
     prereqs: ['writing', 'drama'],
     period: 'iron',
-  },
-} as const;
+  }),
+};
 
 export type TechnologyId = keyof typeof TECHNOLOGIES;
-export type TechnologyEntry = (typeof TECHNOLOGIES)[TechnologyId];
+export type TechnologyEntry = Technology;
 
 const technologyEntries = Object.values(TECHNOLOGIES) as TechnologyEntry[];
 const technologiesById = new Map(technologyEntries.map((t) => [t.id, t]));

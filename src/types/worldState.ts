@@ -369,6 +369,7 @@ export const createInitialState = (): WorldState => {
         iron: 150,
         paper: 200,
         plays: 100,
+        geo_knowledge: 0,
         cultural_influence: 0,
       },
     },
