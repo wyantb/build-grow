@@ -2,6 +2,7 @@ import { createSignal, For, Show } from 'solid-js';
 import { createRoot } from 'solid-js';
 import type { Component } from 'solid-js';
 import type { Resource } from '../../types/worldState.js';
+import { TECH_PERIODS, type PeriodId, type TechnologyEntry } from '../../data/technologies.js';
 import { getGameState } from '../../hooks/useGameState.js';
 import Tooltip from '../ui/Tooltip.js';
 import { timeToIncome, timeToAvailable, formatTime } from '../../utils/formatTimeToAfford.js';
@@ -58,6 +59,29 @@ const ResearchPanel: Component = () => {
     });
   };
 
+  /**
+   * The visible techs bucketed by period, in period order, skipping
+   * periods with nothing to show. A period keeps its place in the era
+   * sequence even when its earlier techs are done and hidden.
+   */
+  const techsByPeriod = () => {
+    const buckets = new Map<PeriodId, TechnologyEntry[]>();
+
+    for (const tech of visibleTechs()) {
+      const bucket = buckets.get(tech.period) ?? [];
+      bucket.push(tech);
+      buckets.set(tech.period, bucket);
+    }
+
+    return Object.entries(TECH_PERIODS)
+      .filter(([id]) => buckets.has(id as PeriodId))
+      .map(([id, period]) => ({
+        id: id as PeriodId,
+        name: period.name,
+        techs: buckets.get(id as PeriodId)!,
+      }));
+  };
+
   return (
     <div class="research-panel">
       <div class="research-toolbar">
@@ -70,63 +94,72 @@ const ResearchPanel: Component = () => {
           Show completed
         </label>
       </div>
-      <For each={visibleTechs()} keyed={(t) => t.id}>
-        {(tech) => {
-          const isResearched = () => researched(tech().id);
-          const prereqsMet = () => canResearchTech(tech().id);
-          const affordable = () => canAffordTech(tech().id);
+      <For each={techsByPeriod()} keyed={(p) => p.id}>
+        {(period) => (
+          <div class="research-period">
+            <div class="research-period-header">{period().name}</div>
+            <div class="research-period-techs">
+              <For each={period().techs} keyed={(t) => t.id}>
+                {(tech) => {
+                  const isResearched = () => researched(tech().id);
+                  const prereqsMet = () => canResearchTech(tech().id);
+                  const affordable = () => canAffordTech(tech().id);
 
-          const cost = (): Partial<Resource> => ({ research: tech().researchCost });
+                  const cost = (): Partial<Resource> => ({ research: tech().researchCost });
 
-          const incomeTime = () => {
-            const rates = gameState.getResourceRates();
-            const time = timeToIncome(cost(), rates);
+                  const incomeTime = () => {
+                    const rates = gameState.getResourceRates();
+                    const time = timeToIncome(cost(), rates);
 
-            return time !== undefined ? formatTime(time) : null;
-          };
+                    return time !== undefined ? formatTime(time) : null;
+                  };
 
-          const availableTime = () => {
-            if (affordable()) {return 'now';}
-            const rates = gameState.getResourceRates();
-            const resources = gameState.getResources();
-            const time = timeToAvailable(cost(), rates, resources);
+                  const availableTime = () => {
+                    if (affordable()) {return 'now';}
+                    const rates = gameState.getResourceRates();
+                    const resources = gameState.getResources();
+                    const time = timeToAvailable(cost(), rates, resources);
 
-            return time !== undefined ? formatTime(time) : null;
-          };
+                    return time !== undefined ? formatTime(time) : null;
+                  };
 
-          return (
-            <Tooltip
-              content={
-                <div class="tooltip-research">
-                  <div class="tooltip-description">{tech().description}</div>
-                  <div class="tooltip-divider" />
-                  <div class="tooltip-costs">
-                    <Show when={tech().researchCost > 0}>
-                      <span class="cost">{tech().researchCost} research</span>
-                    </Show>
-                  </div>
-                  <Show when={!isResearched() && incomeTime()}>
-                    <div class="tooltip-divider" />
-                    <div class="tooltip-time">To buy at current income: {incomeTime()}</div>
-                    <div class="tooltip-available">Available in: {availableTime()}</div>
-                  </Show>
-                </div>
-              }
-              placement="top"
-            >
-              <button
-                class={`research-btn ${isResearched() ? 'research-btn-done' : !affordable() ? 'research-btn-unaffordable' : ''}`}
-                disabled={isResearched() || !prereqsMet() || !affordable()}
-                onClick={() => doResearchTech(tech().id)}
-              >
-                <span class="research-name">{tech().name}</span>
-                <Show when={isResearched()}>
-                  <span class="research-status">✓</span>
-                </Show>
-              </button>
-            </Tooltip>
-          );
-        }}
+                  return (
+                    <Tooltip
+                      content={
+                        <div class="tooltip-research">
+                          <div class="tooltip-description">{tech().description}</div>
+                          <div class="tooltip-divider" />
+                          <div class="tooltip-costs">
+                            <Show when={tech().researchCost > 0}>
+                              <span class="cost">{tech().researchCost} research</span>
+                            </Show>
+                          </div>
+                          <Show when={!isResearched() && incomeTime()}>
+                            <div class="tooltip-divider" />
+                            <div class="tooltip-time">To buy at current income: {incomeTime()}</div>
+                            <div class="tooltip-available">Available in: {availableTime()}</div>
+                          </Show>
+                        </div>
+                      }
+                      placement="top"
+                    >
+                      <button
+                        class={`research-btn ${isResearched() ? 'research-btn-done' : !affordable() ? 'research-btn-unaffordable' : ''}`}
+                        disabled={isResearched() || !prereqsMet() || !affordable()}
+                        onClick={() => doResearchTech(tech().id)}
+                      >
+                        <span class="research-name">{tech().name}</span>
+                        <Show when={isResearched()}>
+                          <span class="research-status">✓</span>
+                        </Show>
+                      </button>
+                    </Tooltip>
+                  );
+                }}
+              </For>
+            </div>
+          </div>
+        )}
       </For>
       <Show when={!showCompleted() && visibleTechs().length === 0}>
         <div class="research-empty">All technologies researched</div>

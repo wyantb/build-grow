@@ -4,7 +4,30 @@
  * Each technology has a research cost and optional prerequisites.
  * Buildings declare which technologies they require via `requiresTechs`,
  * so a technology never needs to know about buildings.
+ *
+ * Every technology also carries a `period` tag naming the historical era
+ * it belongs to. The tags are time-ordered by `TECH_PERIODS` and a tech's
+ * period is never earlier than any of its prereqs', so a period is a
+ * chapter of the game: the pacing model in `game_design/progression-timing.md`
+ * measures how long each chapter takes, and the research panel groups its
+ * buttons under period headers.
  */
+
+/**
+ * The historical periods a technology can belong to, in the order the
+ * player meets them.
+ *
+ * A period with no techs yet (iron) still has its slot, so new content
+ * just fills it in — no new ordering work when the era lands.
+ */
+export const TECH_PERIODS = {
+  neolithic: { name: 'Neolithic', order: 0 },
+  bronze: { name: 'Bronze Age', order: 1 },
+  late_bronze: { name: 'Late Bronze Age', order: 2 },
+  iron: { name: 'Iron Age', order: 3 },
+} as const;
+
+export type PeriodId = keyof typeof TECH_PERIODS;
 
 export const TECHNOLOGIES = {
   clay_making: {
@@ -13,6 +36,7 @@ export const TECHNOLOGIES = {
     description: 'We have learned to shape clay into useful objects.',
     researchCost: 40,
     prereqs: [] as string[],
+    period: 'neolithic',
   },
   grain_silo: {
     id: 'grain_silo',
@@ -20,6 +44,7 @@ export const TECHNOLOGIES = {
     description: 'Store food for your people.',
     researchCost: 80,
     prereqs: ['clay_making'],
+    period: 'neolithic',
   },
   hierarchy: {
     id: 'hierarchy',
@@ -27,6 +52,7 @@ export const TECHNOLOGIES = {
     description: 'The chief helps keep us organized and harnesses ideas for the greater good.',
     researchCost: 50,
     prereqs: [],
+    period: 'neolithic',
   },
   paper_making: {
     id: 'paper_making',
@@ -34,6 +60,7 @@ export const TECHNOLOGIES = {
     description: 'Press wood pulp into sheets for writing and record-keeping.',
     researchCost: 95,
     prereqs: [],
+    period: 'neolithic',
   },
   mining: {
     id: 'mining',
@@ -41,6 +68,7 @@ export const TECHNOLOGIES = {
     description: 'Dig deeper into the earth to find valuable ores.',
     researchCost: 250,
     prereqs: [],
+    period: 'bronze',
   },
   writing: {
     id: 'writing',
@@ -48,6 +76,7 @@ export const TECHNOLOGIES = {
     description: 'Record knowledge on paper. Librarians further multiply research output.',
     researchCost: 150,
     prereqs: ['paper_making'],
+    period: 'bronze',
   },
   farm_houses: {
     id: 'farm_houses',
@@ -55,6 +84,7 @@ export const TECHNOLOGIES = {
     description: 'Adds housing to every farm. Learn the joys of a short commute by living at work!',
     researchCost: 350,
     prereqs: [],
+    period: 'neolithic',
   },
   bronze_alloy: {
     id: 'bronze_alloy',
@@ -62,6 +92,7 @@ export const TECHNOLOGIES = {
     description: 'Combine copper and tin to create a stronger metal.',
     researchCost: 280,
     prereqs: ['mining', 'clay_making'],
+    period: 'bronze',
   },
   bronze_hoe: {
     id: 'bronze_hoe',
@@ -69,6 +100,7 @@ export const TECHNOLOGIES = {
     description: 'Bronze-tipped hoes make farming more productive. Requires a brazier.',
     researchCost: 450,
     prereqs: ['writing', 'bronze_alloy'],
+    period: 'bronze',
   },
   bronze_axe: {
     id: 'bronze_axe',
@@ -76,6 +108,7 @@ export const TECHNOLOGIES = {
     description: 'Bronze axes fell trees faster. Requires a brazier.',
     researchCost: 500,
     prereqs: ['writing', 'bronze_alloy'],
+    period: 'bronze',
   },
   bronze_chisel: {
     id: 'bronze_chisel',
@@ -83,6 +116,7 @@ export const TECHNOLOGIES = {
     description: 'Bronze chisels carve stone with ease. Requires a brazier.',
     researchCost: 550,
     prereqs: ['writing', 'bronze_alloy'],
+    period: 'bronze',
   },
   bronze_pick: {
     id: 'bronze_pick',
@@ -90,6 +124,7 @@ export const TECHNOLOGIES = {
     description: 'Bronze picks mine copper and tin more efficiently. Requires a brazier.',
     researchCost: 600,
     prereqs: ['writing', 'bronze_alloy'],
+    period: 'bronze',
   },
   exploration: {
     id: 'exploration',
@@ -97,6 +132,7 @@ export const TECHNOLOGIES = {
     description: 'There may be peoples, or rich resourceful areas, on this planet. Surely, we can find them with some effort.',
     researchCost: 650,
     prereqs: ['hierarchy', 'mining'],
+    period: 'late_bronze',
   },
   bronze_machete: {
     id: 'bronze_machete',
@@ -104,6 +140,7 @@ export const TECHNOLOGIES = {
     description: 'Our explorers will need tools to function effectively.',
     researchCost: 750,
     prereqs: ['exploration'],
+    period: 'late_bronze',
   },
   trading: {
     id: 'trading',
@@ -111,6 +148,7 @@ export const TECHNOLOGIES = {
     description: 'Open formal trade with outsider villages. Markets and caravanserais may be built once a village is friendly.',
     researchCost: 845,
     prereqs: ['exploration'],
+    period: 'late_bronze',
   },
   drama: {
     id: 'drama',
@@ -118,6 +156,7 @@ export const TECHNOLOGIES = {
     description: 'Stage written works for the people. Playwrights produce plays, the foundation of cultural influence.',
     researchCost: 700,
     prereqs: ['writing'],
+    period: 'late_bronze',
   },
 } as const;
 

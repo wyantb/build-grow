@@ -27,3 +27,13 @@ this cap.
 
 Research, like other capped resources, is clamped to its storage limit at
 the end of every tick.
+
+## Period tags
+
+Every technology in the catalog carries a `period` naming its historical
+era (`neolithic`, `bronze`, `late_bronze`, `iron`), ordered by
+`TECH_PERIODS`. A tech's period is never earlier than any of its
+prereqs' periods — enforced by a Vitest invariant — so each period is a
+chapter of the game. The Research panel groups its buttons under period
+headers, and the pacing model in `progression-timing.md` uses the tags
+to measure how long each chapter takes.

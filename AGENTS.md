@@ -15,6 +15,7 @@ before modifying the systems it describes:
 | Rebirth | `game_design/rebirth.md` | The gold cost, the rebirth view, the gene roll |
 | Resources | `game_design/resources.md` | Capped resources, job-based production, species consumption |
 | Technology | `game_design/technology.md` | Per-person research generation, research storage |
+| Pacing model | `game_design/progression-timing.md` | Era-length estimation methodology, canonical player policy, simulator plan |
 
 When implementing or refactoring features that touch buildings, jobs, markets etc read
 the matching doc first and keep the implementation consistent with it. If the

@@ -1819,6 +1819,33 @@ body.light-mode .race-btn:hover:not(:disabled) {
   padding: 10px 0;
 }
 
+/* --- Research period groups --- */
+.research-period {
+  width: 100%;
+}
+
+.research-period-header {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #888;
+  border-bottom: 1px solid #333;
+  padding-bottom: 3px;
+  margin: 10px 0 6px;
+}
+
+body.light-mode .research-period-header {
+  color: #777;
+  border-bottom-color: #ddd;
+}
+
+.research-period-techs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 /* --- Research toolbar --- */
 .research-toolbar {
   display: flex;
