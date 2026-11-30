@@ -52,11 +52,14 @@ export interface BreakdownEntry {
 }
 
 /**
- * How long a resource must be stalled before the UI flags it with a warning.
+ * The recency window for the stall warning, in seconds.
  *
- * A stall is either a producer that could not afford its inputs (so it made
- * none of its output) or an input that a staffed consumer could not afford
- * (so it ran short). Both surface the same warning icon after this long.
+ * A resource is flagged the instant a tick cannot supply it (a producer
+ * could not afford its inputs, or a consumer could not afford it as an
+ * input). The flag stays up while at least one such tick has occurred
+ * within this many seconds, and clears once a full window passes with no
+ * shortage. So a single bad tick flashes the warning immediately, and a
+ * chronic shortage keeps it lit.
  */
 export const STALL_WARNING_SECONDS = 5;
 
@@ -70,7 +73,7 @@ export type StallKind =
 /** A resource flagged as stalled. */
 export interface ProductionStall {
   resource: ResourceEnum;
-  /** How long the stall has lasted, in seconds. */
+  /** How long the current stall episode has lasted, in seconds. */
   seconds: number;
   /** Display names of the jobs waiting on inputs. */
   jobs: string[];
@@ -114,20 +117,19 @@ class GameEngine {
   private random: () => number;
 
   /**
-   * The tick a resource's stall started, for output stalls and input stalls
-   * alike.
+   * Stall tracking, kept as a recency window per resource.
    *
-   * An output stall: a staffed producer could not afford its inputs, so a
-   * tick made none of its output while some producer was waiting.
-   * An input stall: a staffed consumer could not afford this resource, so
-   * the resource ran short for it.
-   *
-   * The entry holds the tick the stall started, so the elapsed time is
-   * derived from the current tick; an absent key means the resource is
-   * neither starved as an output nor short as an input. Deleted the moment
-   * a tick clears the stall, and cleared whenever the world is replaced.
+   * The warning is immediate: the first tick a resource is short flags it.
+   * It stays up while at least one short tick has occurred within the last
+   * STALL_WARNING_SECONDS, and clears once a full window passes with no
+   * shortage. Each tracked resource holds the tick its current episode
+   * began (so the elapsed time reads as the episode length, not the window),
+   * the last tick the shortage recurred (the recency anchor), the kind of
+   * shortage, and the jobs currently waiting. Cleared whenever the world is
+   * replaced.
    */
   private stallSinceTick: Partial<Record<ResourceEnum, number>> = {};
+  private stallLastTick: Partial<Record<ResourceEnum, number>> = {};
   private stallKind: Partial<Record<ResourceEnum, StallKind>> = {};
   private stalledJobNames: Partial<Record<ResourceEnum, string[]>> = {};
 
@@ -214,6 +216,7 @@ class GameEngine {
 
     // The new world's stalls have not started yet.
     this.stallSinceTick = {};
+    this.stallLastTick = {};
     this.stallKind = {};
     this.stalledJobNames = {};
 
@@ -526,48 +529,54 @@ class GameEngine {
    * apply in the same tick, the input stall wins — the player wants to see
    * that the resource is short, not that some other job is idle.
    *
-   * The stall's start tick is kept, so the elapsed time survives across
-   * ticks, and the waiting job names are refreshed each tick so they stay
-   * current.
+   * The warning is immediate and lingers: the first short tick in an episode
+   * flags the resource, and the flag stays up while at least one short tick
+   * has occurred within the last STALL_WARNING_SECONDS. A new episode (after
+   * the window has fully cleared) resets the start tick; an ongoing episode
+   * that switches kind restarts the start tick at that kind, so the elapsed
+   * time reflects the current shortage rather than a cleared one.
    */
   private updateStalls(
     waitingProducers: Map<ResourceEnum, string[]>,
     waitingConsumers: Map<ResourceEnum, string[]>,
     producedAny: Set<ResourceEnum>,
   ): void {
+    const windowTicks = STALL_WARNING_SECONDS * TICKS_PER_SECOND;
+
     for (const key of RESOURCE_DISPLAY_ORDER) {
       const consumers = waitingConsumers.get(key);
       const inputShort = consumers && consumers.length > 0;
-
-      // An input shortage takes priority: the resource is short for a
-      // consumer, even if a producer is still making some of it.
-      if (inputShort) {
-        if (this.stallKind[key] !== 'input') {
-          // Switching kind (or newly stalled): anchor to the tick before
-          // this one, so N stalled ticks read as N / TICKS_PER_SECOND.
-          this.stallSinceTick[key] = this.state.tick - 1;
-          this.stallKind[key] = 'input';
-        }
-
-        this.stalledJobNames[key] = consumers!;
-        continue;
-      }
-
       const producers = waitingProducers.get(key);
       const outputShort = producers && producers.length > 0 && !producedAny.has(key);
 
-      if (outputShort) {
-        if (this.stallKind[key] !== 'output') {
-          this.stallSinceTick[key] = this.state.tick - 1;
-          this.stallKind[key] = 'output';
-        }
+      // The kind this tick would flag, if any. An input shortage takes
+      // priority: the resource is short for a consumer, even if a producer
+      // is still making some of it.
+      const kind: StallKind | undefined = inputShort ? 'input' : outputShort ? 'output' : undefined;
+      const jobs = inputShort ? consumers! : outputShort ? producers! : undefined;
 
-        this.stalledJobNames[key] = producers!;
+      if (kind) {
+        // A short tick: refresh the recency anchor. If no episode is live,
+        // or the kind changed, start a fresh episode anchored to the tick
+        // before this one, so N stalled ticks read as N / TICKS_PER_SECOND.
+        if (this.stallKind[key] !== kind) {
+          this.stallSinceTick[key] = this.state.tick - 1;
+          this.stallKind[key] = kind;
+        }
+        this.stallLastTick[key] = this.state.tick;
+        this.stalledJobNames[key] = jobs!;
         continue;
       }
 
-      // Neither signal fires this tick: the resource is not stalled.
+      // No shortage this tick. Keep a live episode up while the last short
+      // tick is still within the window; drop it once the window expires.
+      const last = this.stallLastTick[key];
+      if (last !== undefined && this.state.tick - last < windowTicks) {
+        continue;
+      }
+
       delete this.stallSinceTick[key];
+      delete this.stallLastTick[key];
       delete this.stallKind[key];
       delete this.stalledJobNames[key];
     }
@@ -575,7 +584,7 @@ class GameEngine {
 
   /**
    * The resources that are stalled — as a producer's output or a consumer's
-   * input — and for how long, in seconds.
+   * input — and how long the current episode has lasted, in seconds.
    *
    * Derived from the stall start tick, so the elapsed time advances with
    * the world's clock rather than a wall-clock timer that would keep

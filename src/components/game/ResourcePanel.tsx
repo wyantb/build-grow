@@ -6,7 +6,6 @@ import { formatExact, formatNumber } from '../../utils/formatNumber.js';
 import { timeToFull, formatTime } from '../../utils/formatTimeToAfford.js';
 import Tooltip from '../ui/Tooltip.js';
 import { StorageFullIcon, WarningIcon } from '../ui/icons.js';
-import { STALL_WARNING_SECONDS } from '../../systems/gameEngine.js';
 import { RESOURCES, RAW_MATERIAL_RESOURCES, MANUFACTURED_RESOURCES } from '../../data/resources.js';
 import type { ResourceEnum, CappedResource } from '../../data/resources.js';
 
@@ -47,10 +46,13 @@ const MANUFACTURED_ROWS: ResourceRowDef[] = MANUFACTURED_RESOURCES.map(
 const ResourceRow = (props: { row: ResourceRowDef; rates: () => { [K in ResourceEnum]: number } }) => {
   const gameState = getGameState();
 
-  // The row's own stall, if its producers are waiting on inputs.
+  // The row's own stall. The engine flags a resource the instant a tick
+  // cannot supply it and keeps it flagged while a shortage tick occurred
+  // within the last STALL_WARNING_SECONDS, so a stall entry here means the
+  // warning is live.
   const stall = () =>
     gameState.getProductionStalls().find((entry) => entry.resource === props.row.key);
-  const isStalled = () => (stall()?.seconds ?? 0) >= STALL_WARNING_SECONDS;
+  const isStalled = () => stall() !== undefined;
 
   const amountDisplay = (): JSX.Element => {
     if (!props.row.cappedKey) {
@@ -144,7 +146,7 @@ const ResourceRow = (props: { row: ResourceRowDef; rates: () => { [K in Resource
     }
 
     const currentStall = stall();
-    if (currentStall && currentStall.seconds >= STALL_WARNING_SECONDS) {
+    if (currentStall) {
       parts.push(<div class="tooltip-divider" />);
       const message = currentStall.kind === 'input'
         ? `In short supply for ${Math.floor(currentStall.seconds)}s: ${currentStall.jobs.join(', ')} cannot get enough.`
@@ -180,9 +182,9 @@ const ResourceRow = (props: { row: ResourceRowDef; rates: () => { [K in Resource
           'positive': props.rates()[props.row.key] > 0,
           'negative': props.rates()[props.row.key] < 0,
         }}>
-          {props.rates()[props.row.key] === 0 ?
-            '-' :
-            <>{props.rates()[props.row.key] >= 0 ? '+' : ''}{formatNumber(props.rates()[props.row.key])}/s</>
+          {props.rates()[props.row.key] === 0
+            ? '-'
+            : <>{props.rates()[props.row.key] >= 0 ? '+' : ''}{formatNumber(props.rates()[props.row.key])}/s</>
           }
           <Show when={isStalled()}>
             <span class="resource-stall-icon">

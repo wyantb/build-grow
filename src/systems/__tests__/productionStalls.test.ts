@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
-import { STALL_WARNING_SECONDS } from '../gameEngine.js';
+import { STALL_WARNING_SECONDS, TICKS_PER_SECOND } from '../gameEngine.js';
 
 describe('production stalls', () => {
-  it('a producer that cannot afford its inputs stalls its output resource', () => {
+  it('flags a resource the instant a tick cannot supply it', () => {
     const engine = new GameEngine(createTestWorld({
       buildings: ['pottery_studio'],
       unlockedBuildings: ['pottery_studio'],
@@ -13,24 +13,24 @@ describe('production stalls', () => {
       resources: { stone: 0 },
     }));
 
-    engine.runTicks(5);
+    // A single bad tick flags both the input (stone) and the output (clay)
+    // immediately — no sustained-stall wait.
+    engine.runTicks(1);
 
     const stalls = engine.getProductionStalls();
-    // Stone is short for the ceramist (input), clay is not made (output).
     expect(stalls.map((s) => s.resource).sort()).toEqual(['clay', 'stone']);
 
     const clay = stalls.find((s) => s.resource === 'clay')!;
     expect(clay.kind).toBe('output');
     expect(clay.jobs).toEqual(['Ceramist']);
-    // 5 ticks at 5 ticks/second = 1 second of waiting.
-    expect(clay.seconds).toBeCloseTo(1, 5);
+    expect(clay.seconds).toBeCloseTo(0.2, 5);
 
     const stone = stalls.find((s) => s.resource === 'stone')!;
     expect(stone.kind).toBe('input');
     expect(stone.jobs).toEqual(['Ceramist']);
   });
 
-  it('the stall clears once the inputs arrive', () => {
+  it('lingers after the inputs arrive, then clears once the window expires', () => {
     const engine = new GameEngine(createTestWorld({
       buildings: ['pottery_studio'],
       unlockedBuildings: ['pottery_studio'],
@@ -39,14 +39,47 @@ describe('production stalls', () => {
     }));
 
     engine.runTicks(10);
-    // Stone (input) and clay (output) are both stalled.
     expect(engine.getProductionStalls().map((s) => s.resource).sort()).toEqual(['clay', 'stone']);
 
-    // Deliver stone: the ceramist goes back to work.
+    // Deliver stone: the ceramist goes back to work, but the warning lingers
+    // for the recency window — the player still sees the recent shortage.
     engine.getState().resources.stone = 100;
     engine.runTicks(1);
+    expect(engine.getProductionStalls().map((s) => s.resource).sort()).toEqual(['clay', 'stone']);
 
+    // Still up just before the window expires.
+    const windowTicks = STALL_WARNING_SECONDS * TICKS_PER_SECOND;
+    engine.runTicks(windowTicks - 2);
+    expect(engine.getProductionStalls().map((s) => s.resource).sort()).toEqual(['clay', 'stone']);
+
+    // One tick past the window and the warning clears.
+    engine.runTicks(1);
     expect(engine.getProductionStalls()).toHaveLength(0);
+  });
+
+  it('a recovered stall that recurs within the window keeps the episode alive', () => {
+    const engine = new GameEngine(createTestWorld({
+      buildings: ['pottery_studio'],
+      unlockedBuildings: ['pottery_studio'],
+      workers: { ceramist: 1 },
+      resources: { stone: 0 },
+    }));
+
+    engine.runTicks(1);
+    expect(engine.getProductionStalls()).toHaveLength(2);
+
+    // Stone arrives for a few ticks: the warning lingers, not cleared.
+    engine.getState().resources.stone = 100;
+    engine.runTicks(3);
+    expect(engine.getProductionStalls()).toHaveLength(2);
+
+    // Stone runs out again, well within the window. The episode never
+    // expired, so it stays a single continuous stall.
+    engine.getState().resources.stone = 0;
+    engine.runTicks(1);
+    const stone = engine.getProductionStalls().find((s) => s.resource === 'stone')!;
+    expect(stone).toBeDefined();
+    expect(stone.kind).toBe('input');
   });
 
   it('the stall outlives ticks but not loads', () => {
@@ -58,7 +91,6 @@ describe('production stalls', () => {
     }));
 
     engine.runTicks(50);
-    // Both stalls track the same elapsed time.
     const stone = engine.getProductionStalls().find((s) => s.resource === 'stone')!;
     expect(stone.seconds).toBeCloseTo(10, 5);
 
@@ -142,7 +174,7 @@ describe('production stalls', () => {
     expect(stalls.find((s) => s.resource === 'research')).toBeUndefined();
   });
 
-  it('the warning threshold is five seconds', () => {
+  it('the warning window is five seconds', () => {
     expect(STALL_WARNING_SECONDS).toBe(5);
   });
 
