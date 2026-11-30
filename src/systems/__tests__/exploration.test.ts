@@ -142,7 +142,8 @@ describe('Village discovery and promotion', () => {
 
     const villages = engine.getVillages();
     expect(villages[0]!.status).toBe('discovered');
-    expect(villages[1]!.status).toBe('undiscovered');
+    // There is a single village for now, so there is no second one to check.
+    expect(villages).toHaveLength(1);
   });
 
   it('promotes the first discovered village to friendly at its influence threshold', () => {
@@ -189,28 +190,34 @@ describe('Village discovery and promotion', () => {
     expect(after).toBeGreaterThan(before + 100);
   });
 
-  it('does not grant the gift on a second village promotion', () => {
+  it('does not grant the gift again on later ticks', () => {
+    // There is a single village now, so there is no second promotion. The
+    // rule this guards is that the gift is one-time: it fires on the
+    // promotion tick and never again after.
     const engine = new GameEngine(
       createTestWorld({
         population: 4,
         workers: { lumberjack: 2, playwright: 1 },
-        resources: { paper: 1000, cultural_influence: 119.5 },
+        resources: { paper: 1000, cultural_influence: 49.5, wood: 0 },
         researchedTechs: ['writing', 'drama'],
       }),
       noCacheRng,
     );
 
-    // village-1 already friendly; village-2 discovered and about to promote.
-    engine.getVillages()[0]!.status = 'friendly';
-    engine.getVillages()[1]!.status = 'discovered';
+    engine.getVillages()[0]!.status = 'discovered';
 
+    // First tick promotes the village and grants the gift.
     const before = engine.getState().resources.wood;
     engine.runTicks(1);
 
-    const after = engine.getState().resources.wood;
-    // village-2 promoted but no gift: wood only grew by one tick's lumber.
-    expect(engine.getVillages()[1]!.status).toBe('friendly');
-    expect(after - before).toBeLessThan(10);
+    expect(engine.getVillages()[0]!.status).toBe('friendly');
+    expect(engine.getState().resources.wood).toBeGreaterThan(before + 100);
+
+    // Later ticks produce at the normal rate: no second gift.
+    const afterGift = engine.getState().resources.wood;
+    engine.runTicks(1);
+
+    expect(engine.getState().resources.wood - afterGift).toBeLessThan(10);
   });
 });
 
@@ -278,13 +285,13 @@ describe('Rebirth reset of exploration state', () => {
           gold: 1000,
         },
         researchedTechs: ['bronze_alloy', 'exploration', 'bronze_machete', 'writing', 'drama'],
-        friendlyVillages: 2,
+        friendlyVillages: 1,
       }),
       noCacheRng,
     );
 
     expect(engine.getState().resources.geo_knowledge).toBe(500);
-    expect(engine.getFriendlyVillageCount()).toBe(2);
+    expect(engine.getFriendlyVillageCount()).toBe(1);
 
     expect(engine.beginRebirth()).toBe(true);
     expect(engine.confirmRebirth()).toBe(true);
