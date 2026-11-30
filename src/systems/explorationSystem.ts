@@ -221,8 +221,9 @@ class ExplorationSystem {
   rollCaches(
     explorerJobs: ReadonlyArray<string>,
     perTickRatesByJob: ReadonlyMap<string, Resource>,
+    gateOpen: boolean,
   ): { resource: ResourceEnum; amount: number }[] {
-    if (!this.isExplorerGateOpen()) {
+    if (!gateOpen) {
       return [];
     }
 

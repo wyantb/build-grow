@@ -85,6 +85,51 @@ describe('Explorer bronzesmith gate', () => {
     // 2 explorers × 0.05 base × 1.1 bronze-machete tool boost × 10 ticks = 1.1
     expect(engine.getState().resources.geo_knowledge - before).toBeCloseTo(1.1, 5);
   });
+
+  it('produces on a tick where the bronzesmith works, even when bronze was short at tick start', () => {
+    // Reproduces an ordering bug: the explorer gate was sampled once at the
+    // start of the tick from the start-of-tick bronze stock, while the
+    // bronzesmith's own affordability is checked mid-loop against the
+    // live stock. When the bronze caster runs first (default job order is
+    // bronze_caster → brazier_tender → explorer) and replenishes just enough
+    // bronze for the bronzesmith to work, the bronzesmith consumes bronze
+    // and grants its tool boost that tick — but the explorer had already
+    // been gated out by the stale start-of-tick snapshot, so it produced
+    // nothing on a tick where tools were actually made.
+    //
+    // 1 bronze caster: +0.25 bronze/tick (consumes copper + tin).
+    // 1 bronzesmith: consumes 0.4 bronze/tick; grants the bronze_machete
+    //   tool boost (1 + 0.10) to the explorer when it can afford that 0.4.
+    // 1 explorer: produces 0.05 geo_knowledge/tick when the gate is open.
+    //
+    // Bronze starts at 0.2: below the 0.4 the bronzesmith needs at tick
+    // start, so the gate snapshot reads closed. The caster then adds 0.25,
+    // lifting bronze to 0.45 — enough for the bronzesmith to work this
+    // tick. The explorer must produce that same tick.
+    const engine = new GameEngine(
+      createTestWorld({
+        population: 5,
+        workers: { bronze_caster: 1, brazier_tender: 1, explorer: 1 },
+        resources: { bronze: 0.2, copper: 100, tin: 100 },
+        researchedTechs: ['bronze_alloy', 'exploration', 'bronze_machete', 'mining'],
+      }),
+      noCacheRng,
+    );
+
+    const bronzeBefore = engine.getState().resources.bronze;
+    const geoBefore = engine.getState().resources.geo_knowledge;
+
+    engine.runTicks(1);
+
+    // The bronzesmith worked this tick: it consumed 0.4 bronze (the caster's
+    // 0.25 minus the 0.4 consumption leaves 0.05, from a start of 0.2).
+    expect(engine.getState().resources.bronze).toBeCloseTo(0.05, 5);
+    expect(engine.getState().resources.bronze).toBeLessThan(bronzeBefore);
+
+    // Because the bronzesmith worked, the explorer must have produced
+    // geo_knowledge this tick — 0.05 × 1.1 tool boost = 0.055.
+    expect(engine.getState().resources.geo_knowledge - geoBefore).toBeCloseTo(0.055, 5);
+  });
 });
 
 describe('Cultural influence generation', () => {
