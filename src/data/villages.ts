@@ -18,11 +18,9 @@ const VILLAGE_DEFS: ReadonlyArray<{
   discoveryThreshold: number;
   friendlyThreshold: number;
 }> = [
-  { id: 'village-1', name: 'Oak Hollow', discoveryThreshold: 50, friendlyThreshold: 50 },
-  { id: 'village-2', name: 'Rivermouth', discoveryThreshold: 150, friendlyThreshold: 120 },
-  { id: 'village-3', name: 'Stone Ridge', discoveryThreshold: 350, friendlyThreshold: 250 },
-  { id: 'village-4', name: 'Pine Reach', discoveryThreshold: 700, friendlyThreshold: 450 },
-  { id: 'village-5', name: 'Far Haven', discoveryThreshold: 1200, friendlyThreshold: 750 },
+  { id: 'village-1', name: 'Riverrun', discoveryThreshold: 50, friendlyThreshold: 50 },
+  // { id: 'village-2', name: 'Rivermouth', discoveryThreshold: 350, friendlyThreshold: 450 },
+  // { id: 'village-3', name: 'Far Haven', discoveryThreshold: 1200, friendlyThreshold: 1550 },
 ];
 
 /**
