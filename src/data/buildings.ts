@@ -164,19 +164,19 @@ export const BUILDING_TYPES: BuildingType[] = [
     category: 'Rural District',
   },
   {
-    id: 'copper_kiln',
-    name: 'Copper Kiln',
-    description: 'A furnace for smelting copper and tin into bronze.',
-    cost: { wood: 80, stone: 150, clay: 60 },
-    requiresTechs: ['bronze_alloy'],
-    category: 'Factory District',
-  },
-  {
     id: 'paper_mill',
     name: 'Paper Mill',
     description: 'Processes wood pulp into sheets of paper. Provides work for paper makers.',
     cost: { wood: 60, stone: 40 },
     requiresTechs: ['paper_making'],
+    category: 'Factory District',
+  },
+  {
+    id: 'copper_kiln',
+    name: 'Bronze Kiln',
+    description: 'A furnace for smelting copper and tin into bronze.',
+    cost: { wood: 80, stone: 150, clay: 60 },
+    requiresTechs: ['bronze_alloy'],
     category: 'Factory District',
   },
   {
