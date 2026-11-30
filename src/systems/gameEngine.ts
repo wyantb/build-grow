@@ -52,18 +52,30 @@ export interface BreakdownEntry {
 }
 
 /**
- * How long every staffed producer of a resource must be stalled — unable to
- * afford its inputs — before the UI flags the resource with a warning.
+ * How long a resource must be stalled before the UI flags it with a warning.
+ *
+ * A stall is either a producer that could not afford its inputs (so it made
+ * none of its output) or an input that a staffed consumer could not afford
+ * (so it ran short). Both surface the same warning icon after this long.
  */
 export const STALL_WARNING_SECONDS = 5;
 
-/** A resource whose producers have been waiting for inputs. */
+/** Why a resource is flagged as stalled. */
+export type StallKind =
+  /** A producer could not afford its inputs, so it made none of this. */
+  | 'output'
+  /** A consumer could not afford this as an input, so it ran short. */
+  | 'input';
+
+/** A resource flagged as stalled. */
 export interface ProductionStall {
   resource: ResourceEnum;
   /** How long the stall has lasted, in seconds. */
   seconds: number;
   /** Display names of the jobs waiting on inputs. */
   jobs: string[];
+  /** Whether the stall is a producer's output or a consumer's input. */
+  kind: StallKind;
 }
 
 /** A multiplicative boost applied after a resource's producers/consumers. */
@@ -102,16 +114,21 @@ class GameEngine {
   private random: () => number;
 
   /**
-   * The tick a resource's producers last all failed the canAfford gate.
+   * The tick a resource's stall started, for output stalls and input stalls
+   * alike.
    *
-   * A resource becomes stalled when a tick produces none of it because every
-   * staffed job that makes it could not afford its inputs. The entry holds
-   * the tick the stall started, so the elapsed time is derived from the
-   * current tick; an absent key means the resource is being produced (or
-   * nothing staffed produces it). Deleted the moment a tick produces any of
-   * the resource, and cleared whenever the world is replaced.
+   * An output stall: a staffed producer could not afford its inputs, so a
+   * tick made none of its output while some producer was waiting.
+   * An input stall: a staffed consumer could not afford this resource, so
+   * the resource ran short for it.
+   *
+   * The entry holds the tick the stall started, so the elapsed time is
+   * derived from the current tick; an absent key means the resource is
+   * neither starved as an output nor short as an input. Deleted the moment
+   * a tick clears the stall, and cleared whenever the world is replaced.
    */
   private stallSinceTick: Partial<Record<ResourceEnum, number>> = {};
+  private stallKind: Partial<Record<ResourceEnum, StallKind>> = {};
   private stalledJobNames: Partial<Record<ResourceEnum, string[]>> = {};
 
   constructor(initialState?: WorldState, random: () => number = Math.random) {
@@ -195,8 +212,9 @@ class GameEngine {
     this.buildingInstanceCounter = {};
     this.recalculateJobCapacities();
 
-    // The new world's producers have not waited on anything yet.
+    // The new world's stalls have not started yet.
     this.stallSinceTick = {};
+    this.stallKind = {};
     this.stalledJobNames = {};
 
     // A load replaces the world, so anything that captured the old one is
@@ -317,8 +335,10 @@ class GameEngine {
     const explorerGateOpen = this.explorationSystem.isExplorerGateOpen();
 
     // Stall bookkeeping: which resources had no production this tick because
-    // their producers could not afford their inputs, and who is waiting.
+    // their producers could not afford their inputs, and which consumed
+    // resources a staffed consumer could not afford.
     const waitingProducers = new Map<ResourceEnum, string[]>();
+    const waitingConsumers = new Map<ResourceEnum, string[]>();
     const producedAny = new Set<ResourceEnum>();
 
     // Per-job net production this tick, for the explorer cache roll and the
@@ -348,13 +368,16 @@ class GameEngine {
       for (const key of RESOURCE_DISPLAY_ORDER) {
         if (job.consumption[key] && job.consumption[key] * job.workers > this.state.resources[key]) {
           canAfford = false;
-          break;
+          // This consumed resource ran short for the job this tick.
+          const waiting = waitingConsumers.get(key) ?? [];
+          waiting.push(job.name);
+          waitingConsumers.set(key, waiting);
         }
       }
 
       if (!canAfford) {
-        // A stalled job waits on inputs for whatever it produces; a pure
-        // consumer produces nothing, so it stalls no resource.
+        // A stalled job also waits on inputs for whatever it produces; a
+        // pure consumer produces nothing, so it stalls no output resource.
         for (const key of RESOURCE_DISPLAY_ORDER) {
           if (job.production[key] > 0) {
             const waiting = waitingProducers.get(key) ?? [];
@@ -378,7 +401,7 @@ class GameEngine {
       perTickRatesByJob.set(job.id, jobRates);
     }
 
-    this.updateStalls(waitingProducers, producedAny);
+    this.updateStalls(waitingProducers, waitingConsumers, producedAny);
 
     // Species-based consumption and research from the whole population.
     let naturalResearch = 0;
@@ -425,7 +448,7 @@ class GameEngine {
     // Granting jobs (e.g. the bronzesmith) consume their resource via the
     // normal job loop above, gated on canAfford — no separate deduction here.
 
-    this.updateStalls(waitingProducers, producedAny);
+    this.updateStalls(waitingProducers, waitingConsumers, producedAny);
 
     // Clamp resources to their storage caps.
     this.clampResources();
@@ -490,45 +513,69 @@ class GameEngine {
   /**
    * Fold this tick's job outcomes into the per-resource stall tracking.
    *
-   * A resource is stalled for a tick when some job is waiting to produce it
-   * and no staffed producer made any that tick. The stall's start tick is
-   * kept, so the elapsed time survives across ticks, and the waiting job
-   * names are refreshed each tick so they stay current.
+   * Two independent signals can flag a resource:
+   *
+   * - Output stall: some producer was waiting to make it and no staffed
+   *   producer made any this tick. A resource another producer still makes
+   *   is not output-stalled.
+   * - Input stall: some staffed consumer could not afford it this tick.
+   *
+   * The two are tracked separately because a resource can be made and still
+   * run short for a consumer (copper is mined yet starves the bronzesmith).
+   * A single stall entry per resource holds whichever kind applies; if both
+   * apply in the same tick, the input stall wins — the player wants to see
+   * that the resource is short, not that some other job is idle.
+   *
+   * The stall's start tick is kept, so the elapsed time survives across
+   * ticks, and the waiting job names are refreshed each tick so they stay
+   * current.
    */
   private updateStalls(
     waitingProducers: Map<ResourceEnum, string[]>,
+    waitingConsumers: Map<ResourceEnum, string[]>,
     producedAny: Set<ResourceEnum>,
   ): void {
     for (const key of RESOURCE_DISPLAY_ORDER) {
-      const waiting = waitingProducers.get(key);
+      const consumers = waitingConsumers.get(key);
+      const inputShort = consumers && consumers.length > 0;
 
-      if (!waiting || waiting.length === 0) {
-        delete this.stallSinceTick[key];
-        delete this.stalledJobNames[key];
+      // An input shortage takes priority: the resource is short for a
+      // consumer, even if a producer is still making some of it.
+      if (inputShort) {
+        if (this.stallKind[key] !== 'input') {
+          // Switching kind (or newly stalled): anchor to the tick before
+          // this one, so N stalled ticks read as N / TICKS_PER_SECOND.
+          this.stallSinceTick[key] = this.state.tick - 1;
+          this.stallKind[key] = 'input';
+        }
+
+        this.stalledJobNames[key] = consumers!;
         continue;
       }
 
-      // A resource some producer still makes is not stalled, even if
-      // another of its producers is waiting.
-      if (producedAny.has(key)) {
-        delete this.stallSinceTick[key];
-        delete this.stalledJobNames[key];
+      const producers = waitingProducers.get(key);
+      const outputShort = producers && producers.length > 0 && !producedAny.has(key);
+
+      if (outputShort) {
+        if (this.stallKind[key] !== 'output') {
+          this.stallSinceTick[key] = this.state.tick - 1;
+          this.stallKind[key] = 'output';
+        }
+
+        this.stalledJobNames[key] = producers!;
         continue;
       }
 
-      if (this.stallSinceTick[key] === undefined) {
-        // Anchor to the tick before the first stalled one, so N stalled
-        // ticks read as N / TICKS_PER_SECOND seconds.
-        this.stallSinceTick[key] = this.state.tick - 1;
-      }
-
-      this.stalledJobNames[key] = waiting;
+      // Neither signal fires this tick: the resource is not stalled.
+      delete this.stallSinceTick[key];
+      delete this.stallKind[key];
+      delete this.stalledJobNames[key];
     }
   }
 
   /**
-   * The resources whose producers have been waiting on inputs, and for how
-   * long, in seconds.
+   * The resources that are stalled — as a producer's output or a consumer's
+   * input — and for how long, in seconds.
    *
    * Derived from the stall start tick, so the elapsed time advances with
    * the world's clock rather than a wall-clock timer that would keep
@@ -539,6 +586,7 @@ class GameEngine {
       resource,
       seconds: (this.state.tick - this.stallSinceTick[resource]!) / TICKS_PER_SECOND,
       jobs: this.stalledJobNames[resource] ?? [],
+      kind: this.stallKind[resource] ?? 'output',
     }));
   }
 

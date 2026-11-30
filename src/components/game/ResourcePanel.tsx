@@ -146,12 +146,10 @@ const ResourceRow = (props: { row: ResourceRowDef; rates: () => { [K in Resource
     const currentStall = stall();
     if (currentStall && currentStall.seconds >= STALL_WARNING_SECONDS) {
       parts.push(<div class="tooltip-divider" />);
-      parts.push(
-        <div class="tooltip-storage-line">
-          No production for {Math.floor(currentStall.seconds)}s: {currentStall.jobs.join(', ')}{' '}
-          waiting on inputs.
-        </div>,
-      );
+      const message = currentStall.kind === 'input'
+        ? `In short supply for ${Math.floor(currentStall.seconds)}s: ${currentStall.jobs.join(', ')} cannot get enough.`
+        : `No production for ${Math.floor(currentStall.seconds)}s: ${currentStall.jobs.join(', ')} waiting on inputs.`;
+      parts.push(<div class="tooltip-storage-line">{message}</div>);
     }
 
     if (props.row.cappedKey) {
@@ -185,7 +183,7 @@ const ResourceRow = (props: { row: ResourceRowDef; rates: () => { [K in Resource
           {props.rates()[props.row.key] >= 0 ? '+' : ''}{formatNumber(props.rates()[props.row.key])}/s
           <Show when={isStalled()}>
             <span class="resource-stall-icon">
-              <WarningIcon title="Production stalled" />
+              <WarningIcon title={stall()?.kind === 'input' ? 'In short supply' : 'Production stalled'} />
             </span>
           </Show>
         </span>

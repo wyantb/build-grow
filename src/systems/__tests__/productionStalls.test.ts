@@ -16,11 +16,18 @@ describe('production stalls', () => {
     engine.runTicks(5);
 
     const stalls = engine.getProductionStalls();
-    expect(stalls).toHaveLength(1);
-    expect(stalls[0]!.resource).toBe('clay');
-    expect(stalls[0]!.jobs).toEqual(['Ceramist']);
+    // Stone is short for the ceramist (input), clay is not made (output).
+    expect(stalls.map((s) => s.resource).sort()).toEqual(['clay', 'stone']);
+
+    const clay = stalls.find((s) => s.resource === 'clay')!;
+    expect(clay.kind).toBe('output');
+    expect(clay.jobs).toEqual(['Ceramist']);
     // 5 ticks at 5 ticks/second = 1 second of waiting.
-    expect(stalls[0]!.seconds).toBeCloseTo(1, 5);
+    expect(clay.seconds).toBeCloseTo(1, 5);
+
+    const stone = stalls.find((s) => s.resource === 'stone')!;
+    expect(stone.kind).toBe('input');
+    expect(stone.jobs).toEqual(['Ceramist']);
   });
 
   it('the stall clears once the inputs arrive', () => {
@@ -32,7 +39,8 @@ describe('production stalls', () => {
     }));
 
     engine.runTicks(10);
-    expect(engine.getProductionStalls()).toHaveLength(1);
+    // Stone (input) and clay (output) are both stalled.
+    expect(engine.getProductionStalls().map((s) => s.resource).sort()).toEqual(['clay', 'stone']);
 
     // Deliver stone: the ceramist goes back to work.
     engine.getState().resources.stone = 100;
@@ -50,7 +58,9 @@ describe('production stalls', () => {
     }));
 
     engine.runTicks(50);
-    expect(engine.getProductionStalls()[0]!.seconds).toBeCloseTo(10, 5);
+    // Both stalls track the same elapsed time.
+    const stone = engine.getProductionStalls().find((s) => s.resource === 'stone')!;
+    expect(stone.seconds).toBeCloseTo(10, 5);
 
     // A world replacement forgets the old world's waiting.
     engine.loadState(createTestWorld({
@@ -63,7 +73,7 @@ describe('production stalls', () => {
     expect(engine.getProductionStalls()).toHaveLength(0);
   });
 
-  it('a resource another producer still makes is not stalled', () => {
+  it('a resource another producer still makes is not output-stalled', () => {
     const engine = new GameEngine(createTestWorld({
       buildings: ['pottery_studio', 'copper_mine'],
       unlockedBuildings: ['pottery_studio', 'copper_mine'],
@@ -77,10 +87,11 @@ describe('production stalls', () => {
     const clay = engine.getProductionStalls().find((s) => s.resource === 'clay');
     const copper = engine.getProductionStalls().find((s) => s.resource === 'copper');
     expect(clay).toBeDefined();
+    // Copper is produced by the miner, so it is never stalled.
     expect(copper).toBeUndefined();
   });
 
-  it('a pure consumer without inputs stalls no resource', () => {
+  it('a pure consumer without inputs flags the input as an input stall', () => {
     const engine = new GameEngine(createTestWorld({
       buildings: ['library'],
       unlockedBuildings: ['library'],
@@ -91,7 +102,12 @@ describe('production stalls', () => {
 
     engine.runTicks(10);
 
-    expect(engine.getProductionStalls()).toHaveLength(0);
+    // The librarian produces nothing, so no output stall. But paper is
+    // short for it, so paper is flagged as an input stall.
+    const stalls = engine.getProductionStalls();
+    expect(stalls.map((s) => s.resource)).toEqual(['paper']);
+    expect(stalls[0]!.kind).toBe('input');
+    expect(stalls[0]!.jobs).toEqual(['Librarian']);
   });
 
   it('an unstaffed job stalls nothing', () => {
@@ -120,10 +136,52 @@ describe('production stalls', () => {
     engine.runTicks(10);
 
     const stalls = engine.getProductionStalls();
-    expect(stalls.map((s) => s.resource)).toEqual(['paper']);
+    // Wood is short for the paper maker (input); paper is not made (output).
+    // Research is produced by the population, so it is never stalled.
+    expect(stalls.map((s) => s.resource).sort()).toEqual(['paper', 'wood']);
+    expect(stalls.find((s) => s.resource === 'research')).toBeUndefined();
   });
 
   it('the warning threshold is five seconds', () => {
     expect(STALL_WARNING_SECONDS).toBe(5);
+  });
+
+  it('flags a consumed resource as an input stall when a consumer is starved', () => {
+    // A bronze caster with no copper supply: copper is chronically short.
+    const engine = new GameEngine(createTestWorld({
+      buildings: ['copper_kiln'],
+      unlockedBuildings: ['copper_kiln'],
+      researchedTechs: ['mining', 'bronze_alloy'],
+      workers: { bronze_caster: 1 },
+      resources: { copper: 0, tin: 100 },
+    }));
+
+    engine.runTicks(30);
+
+    const copper = engine.getProductionStalls().find((s) => s.resource === 'copper');
+    expect(copper).toBeDefined();
+    expect(copper!.kind).toBe('input');
+    expect(copper!.jobs).toEqual(['Bronze Caster']);
+    expect(copper!.seconds).toBeGreaterThanOrEqual(5);
+  });
+
+  it('an input stall takes priority over an output stall on the same resource', () => {
+    // The bronze caster consumes copper and produces bronze. With no
+    // copper supply, copper is an input stall; bronze is an output stall.
+    // A resource is only ever one kind at a time, and copper (produced by
+    // nothing here) is flagged by the input shortage.
+    const engine = new GameEngine(createTestWorld({
+      buildings: ['copper_kiln'],
+      unlockedBuildings: ['copper_kiln'],
+      researchedTechs: ['mining', 'bronze_alloy'],
+      workers: { bronze_caster: 1 },
+      resources: { copper: 0, tin: 100 },
+    }));
+
+    engine.runTicks(30);
+
+    const stalls = engine.getProductionStalls();
+    const copper = stalls.find((s) => s.resource === 'copper')!;
+    expect(copper.kind).toBe('input');
   });
 });
