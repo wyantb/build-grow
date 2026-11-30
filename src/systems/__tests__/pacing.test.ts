@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { simulate, BANDS } from './pacingSim.js';
+import { simulate, BANDS, IRON_AGE_TECHS } from './pacingSim.js';
 import { TICKS_PER_SECOND } from '../ticks.js';
 import { REBIRTH_GOLD_COST } from '../engineLogic.js';
 
@@ -54,5 +54,17 @@ describe('pacing simulator', () => {
     expect(result, 'gold banked').not.toBeNull();
     expect(result!.minutes).toBeGreaterThanOrEqual(BANDS.firstRebirth.min);
     expect(result!.minutes).toBeLessThanOrEqual(BANDS.firstRebirth.max);
+  });
+
+  it('researches the full iron suite (philosophy + every iron tool) within the band', () => {
+    const result = simulate(
+      (engine) => IRON_AGE_TECHS.every((id) => engine.isTechnologyResearched(id)),
+      BANDS.ironAgeComplete.max * TICKS_PER_MINUTE,
+      'ironAge',
+    );
+
+    expect(result, 'iron suite researched').not.toBeNull();
+    expect(result!.minutes).toBeGreaterThanOrEqual(BANDS.ironAgeComplete.min);
+    expect(result!.minutes).toBeLessThanOrEqual(BANDS.ironAgeComplete.max);
   });
 });

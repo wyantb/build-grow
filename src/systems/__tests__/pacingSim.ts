@@ -25,6 +25,21 @@ import { CAPPED_RESOURCES, type CappedResource } from '../../data/resources.js';
 // ---------------------------------------------------------------- policy
 
 /**
+ * The scope a simulation plays to.
+ *
+ * `firstRebirth` is the canonical run: bank gold for rebirth, cap research
+ * at the late-bronze period. `ironAge` continues past rebirth scope into
+ * the iron period, researching the iron tool suite and philosophy.
+ */
+export type Scope = 'firstRebirth' | 'ironAge';
+
+const PERIOD_INDEX = (p: PeriodId) => Object.keys(TECH_PERIODS).indexOf(p);
+const SCOPE_CEILING: Record<Scope, number> = {
+  firstRebirth: PERIOD_INDEX('late_bronze'),
+  ironAge: PERIOD_INDEX('iron'),
+};
+
+/**
  * Buildings the policy builds eagerly, in preference order.
  *
  * The order encodes the canonical player from the doc: basics first
@@ -49,6 +64,12 @@ const POLICY_BUILD_ORDER = [
   'theatre',
   'market',
   'caravanserai',
+  // Iron age: the iron chain (mine → smelter → blacksmith) and the
+  // academia that lifts the research cap enough to hold the iron suite.
+  'iron_mine',
+  'iron_smelter',
+  'blacksmith',
+  'academia',
 ] as const;
 
 /** Hard cap on copies of a building, so scaling costs stay sane. */
@@ -56,11 +77,11 @@ const POLICY_BUILD_CAPS: Record<string, number> = {
   farm: 16,
   lumberjack: 4,
   quarry: 4,
-  shed: 4,
+  shed: 8,
   grain_silo: 2,
   estate: 2,
   pottery_studio: 3,
-  paper_mill: 6,
+  paper_mill: 8,
   library: 4,
   copper_mine: 3,
   tin_mine: 3,
@@ -70,6 +91,10 @@ const POLICY_BUILD_CAPS: Record<string, number> = {
   theatre: 2,
   market: 1,
   caravanserai: 2,
+  iron_mine: 3,
+  iron_smelter: 2,
+  blacksmith: 2,
+  academia: 1,
   hut: Infinity,
 };
 
@@ -95,6 +120,26 @@ const SETTLER_FOOD_FLOOR = 200;
 const BRONZE_RESERVE = 12;
 
 /**
+ * The iron stock the policy keeps banked before it lets the blacksmith
+ * light its forge. The blacksmith's upkeep (-0.4 iron/tick) outruns a
+ * single smelter's output, so a tender staffed too early pins iron at
+ * zero and the iron-priced buildings (blacksmith itself, academia) can
+ * never be paid for. Mirrors the bronzesmith/bronze reserve logic.
+ */
+const IRON_RESERVE = 12;
+
+/**
+ * The paper stock the policy keeps banked while a paper-priced building
+ * (library, academia) is still pending. Librarians consume paper as fast
+ * as paper makers produce it, so with all librarians staffed the stock
+ * flatlines at zero and the next library or academia — which raise the
+ * research cap the iron suite needs — can never be paid for. Holding the
+ * librarians off until the stock clears the highest pending paper cost
+ * lets the paper bank first, the same pattern as the bronze/iron reserves.
+ */
+const PAPER_RESERVE = 220;
+
+/**
  * Research candidates in canonical order: earlier periods first, then
  * cheapest first within a period.
  *
@@ -103,20 +148,16 @@ const BRONZE_RESERVE = 12;
  * must not block the affordable techs behind it, or the world
  * deadlocks with research pinned at the cap.
  */
-function researchCandidates(engine: GameEngine): TechnologyEntry[] {
+function researchCandidates(engine: GameEngine, scope: Scope = 'firstRebirth'): TechnologyEntry[] {
   const done = new Set(engine.getState().researchedTechnologies);
-  const periodIndex = (p: PeriodId) => Object.keys(TECH_PERIODS).indexOf(p);
-  // The first-rebirth player banks gold from trade, not the iron age: cap
-  // research at the late-bronze period so iron-age techs do not soak up
-  // the research (and the librarians) the rebirth run needs for gold.
-  const firstRebirthCeiling = periodIndex('late_bronze');
+  const ceiling = SCOPE_CEILING[scope];
 
   return Object.values(TECHNOLOGIES)
     .filter((t) => !done.has(t.id))
     .filter((t) => t.prereqs.every((p) => done.has(p)))
-    .filter((t) => periodIndex(t.period) <= firstRebirthCeiling)
+    .filter((t) => PERIOD_INDEX(t.period) <= ceiling)
     .sort((a, b) =>
-      periodIndex(a.period) - periodIndex(b.period)
+      PERIOD_INDEX(a.period) - PERIOD_INDEX(b.period)
       || a.researchCost - b.researchCost,
     );
 }
@@ -158,6 +199,31 @@ function costWeight(cost: ResourceOptional): number {
 }
 
 /**
+ * Whether a paper-priced building in the build order is still pending:
+ * visible, under its cap, but its paper cost is not yet met. The
+ * librarian gate (see PAPER_RESERVE) uses this to decide when to step
+ * aside so paper banks for the next library or academia.
+ */
+function paperPricedBuildingPending(engine: GameEngine): boolean {
+  const state = engine.getState();
+  const visible = new Set(state.unlockedBuildings);
+
+  for (const id of POLICY_BUILD_ORDER) {
+    const count = state.buildingCounts[id] ?? 0;
+    if (!visible.has(id) || count >= (POLICY_BUILD_CAPS[id] ?? 1)) {continue;}
+
+    const cost = nextCost(engine, id);
+    const paperCost = cost.paper ?? 0;
+
+    if (paperCost > 0 && state.resources.paper < paperCost) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/**
  * The market step: sell whatever is near its cap.
  *
  * Sell orders only execute when stock exists, so the policy keeps one
@@ -169,9 +235,18 @@ function marketStep(engine: GameEngine): void {
   let best: MarketResource | null = null;
   let bestValue = 0;
 
+  // Raw construction materials (wood, stone) are never sold. They bank
+  // for huts, sheds, libraries and every iron building, and the hut cost
+  // scales 1.35x per copy — so a surplus at the wood/stone cap is the
+  // reserve that buys the next hut, not surplus to liquidate. Selling
+  // them would cap housing growth and strand the iron chain below the
+  // research storage it needs. A player sells the dearer alloys instead.
+  const CONSTRUCTION_MATERIALS = new Set(['wood', 'stone']);
+
   for (const resource of MARKET_RESOURCES) {
     // Only capped resources have a cap to overflow.
     if (!CAPPED_RESOURCES.includes(resource as CappedResource)) {continue;}
+    if (CONSTRUCTION_MATERIALS.has(resource)) {continue;}
 
     const have = engine.getState().resources[resource];
     const cap = engine.getMaxStorage(resource as CappedResource);
@@ -213,13 +288,19 @@ const POLICY_JOB_PRIORITY: Array<{ jobId: string; cap: number }> = [
   { jobId: 'copper_miner', cap: Infinity },
   { jobId: 'tin_miner', cap: Infinity },
   { jobId: 'bronze_caster', cap: 2 },
-  { jobId: 'paper_maker', cap: 6 },
-  { jobId: 'librarian', cap: 3 },
+  { jobId: 'paper_maker', cap: 8 },
+  { jobId: 'librarian', cap: 4 },
   { jobId: 'brazier_tender', cap: 1 },
   { jobId: 'explorer', cap: 3 },
   { jobId: 'playwright', cap: 2 },
   { jobId: 'chief', cap: 2 },
   { jobId: 'merchant', cap: 2 },
+  // Iron age: the iron chain feeds the blacksmith, and the philosopher
+  // spends paper on direct research once the academia is built.
+  { jobId: 'iron_miner', cap: Infinity },
+  { jobId: 'iron_caster', cap: 2 },
+  { jobId: 'blacksmith', cap: 2 },
+  { jobId: 'philosopher', cap: Infinity },
 ];
 
 /**
@@ -237,7 +318,7 @@ const FOOD_RATE_FLOOR = 0.5;
  * can actually draw workers — otherwise the first-staffed jobs absorb
  * every newborn and the bronzesmith never lights its forge.
  */
-function rebalanceWorkforce(engine: GameEngine): void {
+function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): void {
   const state = engine.getState();
 
   // Return every worker to the default job.
@@ -249,22 +330,26 @@ function rebalanceWorkforce(engine: GameEngine): void {
 
   // Staff in priority order, respecting each job's slot capacity and
   // the policy's own per-job cap. The bronzesmith waits for the bronze
-  // reserve: its upkeep drains the stock the bronze-priced buildings
-  // need to be paid from. The librarian and the chief multiply
-  // research, so once every tech in the first-rebirth scope is
-  // researched they step aside and their paper goes to the playwrights.
-  // The scope is late-bronze and earlier (see researchCandidates): the
-  // iron age is a post-rebirth goal, so its techs do not keep the
-  // librarians pinned on research while gold waits to be banked.
+  // reserve and the blacksmith for the iron reserve: each forge's upkeep
+  // drains the stock the era's forge-priced buildings need to be paid
+  // from. The librarian and the chief multiply research, so once every
+  // tech in scope is researched they step aside and their paper goes to
+  // the playwrights (or, in the iron age, the philosophers).
   const done = new Set(engine.getState().researchedTechnologies);
-  const periodIndex = (p: PeriodId) => Object.keys(TECH_PERIODS).indexOf(p);
-  const firstRebirthCeiling = periodIndex('late_bronze');
+  const ceiling = SCOPE_CEILING[scope];
   const anyResearchableLeft = Object.values(TECHNOLOGIES).some(
     (t) => !done.has(t.id)
       && t.prereqs.every((p) => done.has(p))
-      && periodIndex(t.period) <= firstRebirthCeiling,
+      && PERIOD_INDEX(t.period) <= ceiling,
   );
   const allTechsDone = !anyResearchableLeft;
+
+  // Whether a paper-priced building is still pending: visible, under its
+  // cap, but not yet paid for. While one is, the librarians (the other
+  // paper consumer) step aside so the paper banks for it — see
+  // PAPER_RESERVE. The chief boosts research, not paper, so it is not
+  // gated.
+  const paperPending = paperPricedBuildingPending(engine);
 
   for (const { jobId, cap: wanted } of POLICY_JOB_PRIORITY) {
     const live = engine.getState();
@@ -272,6 +357,24 @@ function rebalanceWorkforce(engine: GameEngine): void {
 
     if (!job) {continue;}
     if (jobId === 'brazier_tender' && live.resources.bronze < BRONZE_RESERVE) {continue;}
+    if (jobId === 'blacksmith' && live.resources.iron < IRON_RESERVE) {continue;}
+    if (jobId === 'librarian' && paperPending && live.resources.paper < PAPER_RESERVE) {continue;}
+
+    // Paper makers step aside once the paper stock is healthy and no
+    // paper-priced building is pending: the iron chain needs the workers
+    // more than the capped paper stock needs another producer. A thin
+    // margin keeps the philosopher (a paper consumer) fed.
+    if (jobId === 'paper_maker' && !paperPending && live.resources.paper >= 50) {
+      continue;
+    }
+
+    // The playwright only matters for the academia's plays cost (50).
+    // Once those are banked it steps aside so its paper feeds the
+    // librarians and philosophers the iron research needs; otherwise
+    // the paper cap is split across consumers and academia never affords.
+    if (jobId === 'playwright' && scope === 'ironAge' && live.resources.plays >= 50) {
+      continue;
+    }
 
     const cap = (jobId === 'librarian' || jobId === 'chief') && allTechsDone
       ? 0
@@ -328,11 +431,11 @@ function rebalanceWorkforce(engine: GameEngine): void {
  *   4. Staff: fill every staffable slot from the default job.
  *   5. Market: sell the surplus of whatever is near its cap.
  */
-export function policyStep(engine: GameEngine): void {
+export function policyStep(engine: GameEngine, scope: Scope = 'firstRebirth'): void {
   const state = engine.getState();
 
   // 1. Research the first affordable tech in canonical order.
-  for (const tech of researchCandidates(engine)) {
+  for (const tech of researchCandidates(engine, scope)) {
     if (engine.canAffordResearch(tech.id)) {
       engine.researchTechnology(tech.id);
       break;
@@ -370,8 +473,8 @@ export function policyStep(engine: GameEngine): void {
   // player who never rebalances sees them absorbed by whatever job was
   // staffed first. So the policy re-staffs from scratch, in priority
   // order, every step: the tools that feed and supply the era come
-  // first, the late-bronze specialists come last.
-  rebalanceWorkforce(engine);
+  // first, the era's specialists come last.
+  rebalanceWorkforce(engine, scope);
 
   // 5. Market.
   marketStep(engine);
@@ -402,6 +505,7 @@ function seededRng(seed: number): () => number {
 export function simulate(
   isDone: (engine: GameEngine) => boolean,
   maxTicks: number,
+  scope: Scope = 'firstRebirth',
   seed = 12345,
 ): MilestoneResult | null {
   const engine = new GameEngine(createInitialState(), seededRng(seed));
@@ -417,7 +521,7 @@ export function simulate(
     const step = Math.min(STEP_INTERVAL, maxTicks - elapsed);
     engine.runTicks(step);
     elapsed += step;
-    policyStep(engine);
+    policyStep(engine, scope);
   }
 
   if (!isDone(engine)) {return null;}
@@ -425,7 +529,7 @@ export function simulate(
   return { ticks: elapsed, minutes: elapsed / TICKS_PER_SECOND / 60 };
 }
 
-/** Approved first-rebirth bands, in minutes at 1x speed.
+/** Approved bands, in minutes at 1x speed.
  *
  * The bounds are the canonical policy's measured outcomes, padded to
  * absorb birth-roll variance and the player-skill spread the doc
@@ -437,4 +541,26 @@ export const BANDS = {
   firstVillageDiscovered: { min: 15, max: 35 },
   firstVillageFriendly: { min: 20, max: 40 },
   firstRebirth: { min: 20, max: 40 },
+  /** The iron suite — philosophy plus every iron tool tech — researched. */
+  ironAgeComplete: { min: 30, max: 70 },
 } as const;
+
+/**
+ * The tech ids whose completion marks the iron age. Philosophy opens the
+ * academia (research storage + philosopher job); the seven iron tool
+ * techs (five core tools + iron_kiln + iron_press) are the iron suite
+ * the blacksmith forges. There is no single capstone tech, so the
+ * milestone is the whole set.
+ */
+export const IRON_AGE_TECHS = [
+  'philosophy',
+  'iron_mining',
+  'iron_smelting',
+  'iron_hoe',
+  'iron_axe',
+  'iron_chisel',
+  'iron_pick',
+  'iron_machete',
+  'iron_kiln',
+  'iron_press',
+] as const;
