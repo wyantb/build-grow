@@ -100,6 +100,18 @@ export const RESOURCES = {
     production: 'tin_miner',
     unlocksTech: 'mining' as TechnologyId,
   },
+  /** Mined from deep deposits; the raw material for iron. */
+  iron_ore: {
+    capped: true,
+    name: 'Iron',
+    description: 'A heavy, dark ore dug from deep deposits. Can be cast into ingots for iron toolmaking.',
+    baseFactor: 2.75,
+    baseRarity: 3,
+    tradeable: true,
+    category: 'rawMaterial' as const,
+    production: 'iron_miner',
+    unlocksTech: 'iron_mining' as TechnologyId,
+  },
   /** Shaped by ceramists from stone; used for pottery and other wares. */
   clay: {
     capped: true,
@@ -127,7 +139,7 @@ export const RESOURCES = {
   /** Cast from copper and tin; a strong alloy for tools and weapons. */
   bronze: {
     capped: true,
-    name: 'Bronze',
+    name: 'Bronze Ingot',
     description: 'A strong alloy of copper and tin. Superior to either metal alone, and used for tools.',
     baseFactor: 8.25,
     baseRarity: 5,
@@ -136,22 +148,10 @@ export const RESOURCES = {
     production: 'bronze_caster',
     unlocksTech: 'bronze_alloy' as TechnologyId,
   },
-  /** Mined from deep deposits; the raw material for iron. */
-  iron_ore: {
-    capped: true,
-    name: 'Iron Ore',
-    description: 'A heavy, dark ore dug from deep deposits. Smelted into iron.',
-    baseFactor: 2.75,
-    baseRarity: 3,
-    tradeable: true,
-    category: 'rawMaterial' as const,
-    production: 'iron_miner',
-    unlocksTech: 'iron_mining' as TechnologyId,
-  },
   /** Smelted from iron ore; a tough metal for stronger tools. */
   iron: {
     capped: true,
-    name: 'Iron',
+    name: 'Iron Ingot',
     description: 'A tough metal smelted from iron ore. Harder than bronze and the basis for stronger tools.',
     baseFactor: 9.5,
     baseRarity: 5,
