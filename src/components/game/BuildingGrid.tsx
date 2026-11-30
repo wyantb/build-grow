@@ -59,6 +59,13 @@ const BuildingGrid: Component = () => {
                       const count = () => gameState.getBuildingCounts()[type().id] ?? 0;
                       const scaledCost = () => getScaledCost(type().cost, count());
                       const affordable = () => canAfford(scaledCost());
+                      // Market and Caravanserai require friendly outsider
+                      // villages: each friendly village allows one more.
+                      const villageGated = () => gameState.isVillageGatedBuilding(type().id);
+                      const buildRemaining = () => gameState.getVillageGatedBuildRemaining(type().id);
+                      const villageBlocked = () => villageGated() && buildRemaining() <= 0;
+                      const friendlyCount = () => gameState.getFriendlyVillageCount();
+                      const canBuild = () => affordable() && !villageBlocked();
 
                       return (
                         <Tooltip
@@ -103,17 +110,25 @@ const BuildingGrid: Component = () => {
                                   );
                                 }}
                               </Show>
+                              <Show when={villageGated()}>
+                                <div class="tooltip-divider" />
+                                <div class="tooltip-requirement">
+                                  {villageBlocked()
+                                    ? `Requires a friendly outsider village to build (${friendlyCount()} friendly).`
+                                    : `Friendly villages: ${friendlyCount()} — ${buildRemaining()} more can be built.`}
+                                </div>
+                              </Show>
                               <div class="tooltip-divider" />
                               <div class="tooltip-time">To buy at current income: {formatTime(timeToIncome(scaledCost(), rates()) ?? 0)}</div>
-                              <div class="tooltip-available">Available in: {affordable() ? 'now' : (formatTime(timeToAvailable(scaledCost(), rates(), resources()) ?? 0))}</div>
+                              <div class="tooltip-available">Available in: {canBuild() ? 'now' : (villageBlocked() ? 'needs a friendly village' : (formatTime(timeToAvailable(scaledCost(), rates(), resources()) ?? 0)))}</div>
                             </div>
                           }
                           placement="top"
                         >
 
                           <button
-                            class={`building-btn ${!affordable() ? 'building-btn-unaffordable' : ''}`}
-                            disabled={!affordable()}
+                            class={`building-btn ${!canBuild() ? 'building-btn-unaffordable' : ''}`}
+                            disabled={!canBuild()}
                             onClick={() => buildBuilding(type().id)}
                           >
                             <span class="building-name">{type().name}</span>

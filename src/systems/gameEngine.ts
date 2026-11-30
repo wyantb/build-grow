@@ -68,7 +68,9 @@ export type StallKind =
   /** A producer could not afford its inputs, so it made none of this. */
   | 'output'
   /** A consumer could not afford this as an input, so it ran short. */
-  | 'input';
+  | 'input'
+  /** A producer is blocked by a global gate, not by its own inputs. */
+  | 'gate';
 
 /** A resource flagged as stalled. */
 export interface ProductionStall {
@@ -77,7 +79,7 @@ export interface ProductionStall {
   seconds: number;
   /** Display names of the jobs waiting on inputs. */
   jobs: string[];
-  /** Whether the stall is a producer's output or a consumer's input. */
+  /** Whether the stall is a producer's output, a consumer's input, or a gated job. */
   kind: StallKind;
 }
 
@@ -342,6 +344,9 @@ class GameEngine {
     // resources a staffed consumer could not afford.
     const waitingProducers = new Map<ResourceEnum, string[]>();
     const waitingConsumers = new Map<ResourceEnum, string[]>();
+    // Producers blocked by a global gate (the explorer gate), not by their
+    // own inputs. Routed to its own stall kind so the warning can say why.
+    const gatedProducers = new Map<ResourceEnum, string[]>();
     const producedAny = new Set<ResourceEnum>();
 
     // Per-job net production this tick, for the explorer cache roll and the
@@ -353,12 +358,13 @@ class GameEngine {
       if (job.workers <= 0) {continue;}
 
       // Explorers do not function unless the bronzesmith gate is open. They
-      // wait on the gate the same way a consuming job waits on its inputs.
+      // are blocked by the gate, not by their own inputs (explorers consume
+      // nothing), so they are routed to the gate stall kind.
       const isExplorer = job.id === 'explorer';
       if (isExplorer && !explorerGateOpen) {
-        const waiting = waitingProducers.get('geo_knowledge') ?? [];
-        waiting.push(job.name);
-        waitingProducers.set('geo_knowledge', waiting);
+        const blocked = gatedProducers.get('geo_knowledge') ?? [];
+        blocked.push(job.name);
+        gatedProducers.set('geo_knowledge', blocked);
         continue;
       }
 
@@ -404,7 +410,7 @@ class GameEngine {
       perTickRatesByJob.set(job.id, jobRates);
     }
 
-    this.updateStalls(waitingProducers, waitingConsumers, producedAny);
+    this.updateStalls(waitingProducers, waitingConsumers, gatedProducers, producedAny);
 
     // Species-based consumption and research from the whole population.
     let naturalResearch = 0;
@@ -451,7 +457,7 @@ class GameEngine {
     // Granting jobs (e.g. the bronzesmith) consume their resource via the
     // normal job loop above, gated on canAfford — no separate deduction here.
 
-    this.updateStalls(waitingProducers, waitingConsumers, producedAny);
+    this.updateStalls(waitingProducers, waitingConsumers, gatedProducers, producedAny);
 
     // Clamp resources to their storage caps.
     this.clampResources();
@@ -516,18 +522,21 @@ class GameEngine {
   /**
    * Fold this tick's job outcomes into the per-resource stall tracking.
    *
-   * Two independent signals can flag a resource:
+   * Three independent signals can flag a resource:
    *
    * - Output stall: some producer was waiting to make it and no staffed
    *   producer made any this tick. A resource another producer still makes
    *   is not output-stalled.
    * - Input stall: some staffed consumer could not afford it this tick.
+   * - Gate stall: a producer was blocked by a global gate (the explorer
+   *   gate), not by its own inputs.
    *
-   * The two are tracked separately because a resource can be made and still
+   * They are tracked separately because a resource can be made and still
    * run short for a consumer (copper is mined yet starves the bronzesmith).
-   * A single stall entry per resource holds whichever kind applies; if both
-   * apply in the same tick, the input stall wins — the player wants to see
-   * that the resource is short, not that some other job is idle.
+   * A single stall entry per resource holds whichever kind applies; if more
+   * than one applies in the same tick, the most actionable wins — gate
+   * (a fixable global cause) over input (a shortage) over output (an idle
+   * producer).
    *
    * The warning is immediate and lingers: the first short tick in an episode
    * flags the resource, and the flag stays up while at least one short tick
@@ -539,21 +548,37 @@ class GameEngine {
   private updateStalls(
     waitingProducers: Map<ResourceEnum, string[]>,
     waitingConsumers: Map<ResourceEnum, string[]>,
+    gatedProducers: Map<ResourceEnum, string[]>,
     producedAny: Set<ResourceEnum>,
   ): void {
     const windowTicks = STALL_WARNING_SECONDS * TICKS_PER_SECOND;
 
     for (const key of RESOURCE_DISPLAY_ORDER) {
+      const gated = gatedProducers.get(key);
+      const gateShort = gated && gated.length > 0;
       const consumers = waitingConsumers.get(key);
       const inputShort = consumers && consumers.length > 0;
       const producers = waitingProducers.get(key);
       const outputShort = producers && producers.length > 0 && !producedAny.has(key);
 
-      // The kind this tick would flag, if any. An input shortage takes
-      // priority: the resource is short for a consumer, even if a producer
-      // is still making some of it.
-      const kind: StallKind | undefined = inputShort ? 'input' : outputShort ? 'output' : undefined;
-      const jobs = inputShort ? consumers! : outputShort ? producers! : undefined;
+      // The kind this tick would flag, if any. Priority is gate > input >
+      // output: a global, fixable cause (no bronzesmith tools) is more
+      // actionable than a shortage, which is more actionable than an idle
+      // producer.
+      const kind: StallKind | undefined = gateShort
+        ? 'gate'
+        : inputShort
+          ? 'input'
+          : outputShort
+            ? 'output'
+            : undefined;
+      const jobs = gateShort
+        ? gated!
+        : inputShort
+          ? consumers!
+          : outputShort
+            ? producers!
+            : undefined;
 
       if (kind) {
         // A short tick: refresh the recency anchor. If no episode is live,

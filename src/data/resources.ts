@@ -139,8 +139,8 @@ export const RESOURCES = {
   /** Accumulated by explorers; measures how much of the world is known. */
   geo_knowledge: {
     capped: true,
-    name: 'Geo-knowledge',
-    description: 'We\'re learning more about the world around us and nearby resources. Perhaps we\'ll find something interesting.',
+    name: 'Maps',
+    description: 'Surveys of the world around us and nearby resources. Perhaps we\'ll find something interesting.',
     baseFactor: 0,
     baseRarity: 0,
     tradeable: false,

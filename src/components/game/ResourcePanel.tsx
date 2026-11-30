@@ -154,7 +154,9 @@ const ResourceRow = (props: { row: ResourceRowDef; rates: () => { [K in Resource
       parts.push(<div class="tooltip-divider" />);
       const message = currentStall.kind === 'input'
         ? `In short supply for ${Math.floor(currentStall.seconds)}s: ${currentStall.jobs.join(', ')} cannot get enough.`
-        : `No production for ${Math.floor(currentStall.seconds)}s: ${currentStall.jobs.join(', ')} waiting on inputs.`;
+        : currentStall.kind === 'gate'
+          ? `Idle for ${Math.floor(currentStall.seconds)}s: ${currentStall.jobs.join(', ')} need a bronzesmith producing tools.`
+          : `No production for ${Math.floor(currentStall.seconds)}s: ${currentStall.jobs.join(', ')} waiting on inputs.`;
       parts.push(<div class="tooltip-storage-line">{message}</div>);
     }
 
@@ -192,7 +194,11 @@ const ResourceRow = (props: { row: ResourceRowDef; rates: () => { [K in Resource
           }
           <Show when={isStalled()}>
             <span class="resource-stall-icon">
-              <WarningIcon title={stall()?.kind === 'input' ? 'In short supply' : 'Production stalled'} />
+              <WarningIcon title={
+                stall()?.kind === 'input' ? 'In short supply'
+                  : stall()?.kind === 'gate' ? 'Needs a bronzesmith'
+                    : 'Production stalled'
+              } />
             </span>
           </Show>
         </span>

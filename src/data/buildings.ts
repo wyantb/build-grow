@@ -199,7 +199,7 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'explorers_guild',
     name: 'Explorer\'s Guild',
-    description: 'A base for explorers, who gather geo-knowledge and uncover the world beyond the village.',
+    description: 'A base for explorers, who draw maps and uncover the world beyond the village.',
     cost: { wood: 120, stone: 100, bronze: 5 },
     requiresTechs: ['bronze_machete'],
     category: 'Rural District',

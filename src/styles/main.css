@@ -460,6 +460,16 @@ body.light-mode .tooltip-storage {
   color: #3b82f6;
 }
 
+.tooltip-requirement {
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: #e0b341;
+}
+
+body.light-mode .tooltip-requirement {
+  color: #b8860b;
+}
+
 /* --- Tooltip for jobs --- */
 .tooltip-job {
   display: flex;

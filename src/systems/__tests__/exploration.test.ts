@@ -82,8 +82,8 @@ describe('Explorer bronzesmith gate', () => {
 
     engine.runTicks(10);
 
-    // 2 explorers × 0.02 base × 1.1 bronze-machete tool boost × 10 ticks = 0.44
-    expect(engine.getState().resources.geo_knowledge - before).toBeCloseTo(0.44, 5);
+    // 2 explorers × 0.05 base × 1.1 bronze-machete tool boost × 10 ticks = 1.1
+    expect(engine.getState().resources.geo_knowledge - before).toBeCloseTo(1.1, 5);
   });
 });
 

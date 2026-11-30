@@ -572,6 +572,23 @@ export const useGameState = () => {
   const getCaravanseraiCount = (): number => getCaravanseraiCountState(state);
 
   /**
+   * Whether a building type is gated by the friendly-village count, so the
+   * UI can disable its build button until a village turns friendly.
+   */
+  const isVillageGatedBuilding = (buildingId: string): boolean =>
+    gameEngine.isVillageGatedBuilding(buildingId);
+
+  /**
+   * How many more of a village-gated building the player may build. Zero
+   * means the button stays disabled; a non-gated building returns Infinity.
+   */
+  const getVillageGatedBuildRemaining = (buildingId: string): number =>
+    gameEngine.getVillageGatedBuildRemaining(buildingId);
+
+  /** The friendly-village count, used to gate market/caravanserai builds. */
+  const getFriendlyVillageCount = (): number => gameEngine.getFriendlyVillageCount();
+
+  /**
    * Total trade positions the merchants can carry per tick.
    *
    * Each caravanserai gives every merchant one more position.
@@ -721,6 +738,9 @@ export const useGameState = () => {
     clearMarketAllocation,
     getMerchantCount,
     getCaravanseraiCount,
+    isVillageGatedBuilding,
+    getVillageGatedBuildRemaining,
+    getFriendlyVillageCount,
     getMarketTradeCapacity,
     getFreeMarketTrades,
     getMarketTickRates,

@@ -216,4 +216,45 @@ describe('production stalls', () => {
     const copper = stalls.find((s) => s.resource === 'copper')!;
     expect(copper.kind).toBe('input');
   });
+
+  it('flags the explorer as a gate stall when no bronzesmith is producing tools', () => {
+    // Explorers are staffed but the bronzesmith gate is closed: no
+    // bronzesmith is staffed, so no tools are produced. The explorer is
+    // blocked by the gate, not by its own inputs (it consumes nothing).
+    const engine = new GameEngine(createTestWorld({
+      population: 4,
+      workers: { explorer: 2 },
+      resources: { bronze: 0 },
+      researchedTechs: ['bronze_alloy', 'exploration', 'bronze_machete'],
+    }));
+
+    engine.runTicks(1);
+
+    const stall = engine.getProductionStalls().find((s) => s.resource === 'geo_knowledge');
+    expect(stall).toBeDefined();
+    expect(stall!.kind).toBe('gate');
+    expect(stall!.jobs).toEqual(['Explorer']);
+  });
+
+  it('the explorer gate stall clears once a bronzesmith starts producing tools', () => {
+    const engine = new GameEngine(createTestWorld({
+      population: 4,
+      workers: { explorer: 2 },
+      resources: { bronze: 0 },
+      researchedTechs: ['bronze_alloy', 'exploration', 'bronze_machete'],
+    }));
+
+    engine.runTicks(1);
+    expect(engine.getProductionStalls().find((s) => s.resource === 'geo_knowledge')!.kind).toBe('gate');
+
+    // Staff a bronzesmith that can afford its bronze: the gate opens and
+    // the explorer produces. The gate stall lingers for the recency window,
+    // then clears.
+    engine.getState().jobs['brazier_tender']!.workers = 1;
+    engine.getState().resources.bronze = 100;
+    const windowTicks = STALL_WARNING_SECONDS * TICKS_PER_SECOND;
+    engine.runTicks(windowTicks + 1);
+
+    expect(engine.getProductionStalls().find((s) => s.resource === 'geo_knowledge')).toBeUndefined();
+  });
 });
