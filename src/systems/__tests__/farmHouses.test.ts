@@ -11,6 +11,41 @@ describe('farm_houses technology', () => {
     expect(tech.prereqs).toEqual([]);
   });
 
+  it('gives each farm a second farmer slot once researched', () => {
+    const engine = new GameEngine(createTestWorld({
+      buildings: ['farm', 'farm'],
+      resources: { research: 350 },
+    }));
+
+    // Before the tech: one slot per farm.
+    expect(engine.getState().jobs['farmer']!.capacity).toBe(2);
+
+    engine.researchTechnology('farm_houses');
+
+    // After the tech: two slots per farm.
+    expect(engine.getState().jobs['farmer']!.capacity).toBe(4);
+  });
+
+  it('does not grant the extra farmer slot before the tech is researched', () => {
+    const engine = new GameEngine(createTestWorld({
+      buildings: ['farm', 'farm', 'farm'],
+    }));
+
+    expect(engine.getState().jobs['farmer']!.capacity).toBe(3);
+  });
+
+  it('newly built farms get the extra farmer slot immediately when the tech is already researched', () => {
+    const engine = new GameEngine(createTestWorld({
+      researchedTechs: ['farm_houses'],
+    }));
+
+    expect(engine.getState().jobs['farmer']!.capacity).toBe(0);
+
+    engine.addBuilding('farm');
+
+    expect(engine.getState().jobs['farmer']!.capacity).toBe(2);
+  });
+
   it('adds housing for each farm once researched', () => {
     const engine = new GameEngine(createTestWorld({
       buildings: ['farm', 'farm'],
