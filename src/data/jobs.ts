@@ -220,7 +220,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   playwright: {
     id: 'playwright',
     name: 'Playwright',
-    description: 'Writes plays from paper, producing cultural influence. Each playwright consumes paper like a librarian.',
+    description: 'Writes plays for the people to enjoy, promoting culture. Consumes paper to work on their ideas.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'theatre',

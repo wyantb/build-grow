@@ -56,7 +56,7 @@ export const RESOURCES = {
   wood: {
     capped: true,
     name: 'Wood',
-    description: 'The basic building material. Used for construction and upkeep.',
+    description: 'The basic building material. Used for construction of many buildings.',
     baseFactor: 0.45,
     baseRarity: 1,
     tradeable: true,
@@ -68,7 +68,7 @@ export const RESOURCES = {
   stone: {
     capped: true,
     name: 'Stone',
-    description: 'Mined for sturdy buildings and fortifications.',
+    description: 'Mined for sturdy buildings, clay, and other earthern projects.',
     baseFactor: 0.65,
     baseRarity: 1,
     tradeable: true,
@@ -80,7 +80,7 @@ export const RESOURCES = {
   copper: {
     capped: true,
     name: 'Copper',
-    description: 'A reddish metal mined from deep deposits. Used in alloys and tools.',
+    description: 'A reddish metal mined from deep deposits. Used in alloys for tools.',
     baseFactor: 2.5,
     baseRarity: 3,
     tradeable: true,
@@ -92,7 +92,7 @@ export const RESOURCES = {
   tin: {
     capped: true,
     name: 'Tin',
-    description: 'A soft, silver-white metal. Rare deposits make it prized.',
+    description: 'A soft, silver-white metal. Rare deposits make it prized. Used in alloys for tools.',
     baseFactor: 3.25,
     baseRarity: 4,
     tradeable: true,
@@ -116,7 +116,7 @@ export const RESOURCES = {
   paper: {
     capped: true,
     name: 'Paper',
-    description: 'Sheets pressed from processed wood pulp. The foundation of literacy.',
+    description: 'Sheets pressed from processed wood pulp. The foundation of literacy and a strong organizing tool for knowledge.',
     baseFactor: 2.25,
     baseRarity: 3,
     tradeable: true,
@@ -128,7 +128,7 @@ export const RESOURCES = {
   bronze: {
     capped: true,
     name: 'Bronze',
-    description: 'A strong alloy of copper and tin. Superior to either metal alone.',
+    description: 'A strong alloy of copper and tin. Superior to either metal alone, and used for tools.',
     baseFactor: 8.25,
     baseRarity: 5,
     tradeable: true,
@@ -140,7 +140,7 @@ export const RESOURCES = {
   geo_knowledge: {
     capped: true,
     name: 'Geo-knowledge',
-    description: 'Knowledge of the surrounding world, gathered by explorers. Discover outsider villages at thresholds.',
+    description: 'We\'re learning more about the world around us and nearby resources. Perhaps we\'ll find something interesting.',
     baseFactor: 0,
     baseRarity: 0,
     tradeable: false,
