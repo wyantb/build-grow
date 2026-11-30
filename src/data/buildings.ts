@@ -1,6 +1,7 @@
 import type { Resource, ResourceOptional } from '../types/worldState.js';
 import type { TechnologyId } from './technologies.js';
 import { fillResource } from './resources.js';
+import { getTechnology } from './technologies.js';
 
 export type BuildingCategory = 'Residential Block' | 'Commercial District' | 'Rural District' | 'Factory District' | 'Research District' | 'Storage';
 
@@ -34,6 +35,25 @@ export interface BuildingType {
    * tooltips and the city-center panel stay in sync.
    */
   storageBonus?: ResourceOptional;
+  /**
+   * Tech-gated storage upgrades, applied on top of `storageBonus`.
+   *
+   * Each entry adds its `bonus` to every copy of the building once
+   * `requiresTech` is researched. The engine sums `storageBonus` plus
+   * every upgrade whose tech is researched, so existing buildings
+   * upgrade instantly when the tech lands — no per-building migration.
+   * Used by the shed reinforcement line: bronze reinforcement adds
+   * alloy storage, iron reinforcement adds iron storage.
+   */
+  storageBonusUpgrades?: Array<{ bonus: ResourceOptional; requiresTech: TechnologyId }>;
+  /**
+   * Tech-gated cost additions, merged into the base `cost` when the
+   * matching tech is researched. Each entry's `cost` is added to (not
+   * multiplied with) the base cost before the 1.35× per-copy scaling
+   * is applied. Used by the shed reinforcement line: once bronze
+   * reinforcement is researched, every new shed costs bronze too.
+   */
+  costUpgrades?: Array<{ cost: ResourceOptional; requiresTech: TechnologyId }>;
   /**
    * How much population housing this building provides per copy.
    *
@@ -117,9 +137,23 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'shed',
     name: 'Shed',
-    description: 'Stores a small amount of productive resources.',
+    description: 'Stores a small amount of productive resources. Bronze and iron reinforcement techs expand what a shed can hold and add to its build cost.',
     cost: { wood: 30, stone: 10 },
     storageBonus: { wood: 200, stone: 200, clay: 50 },
+    storageBonusUpgrades: [
+      {
+        requiresTech: 'bronze_reinforcement',
+        bonus: { wood: 100, stone: 100, clay: 50, copper: 100, tin: 100, paper: 50, bronze: 50 },
+      },
+      {
+        requiresTech: 'iron_reinforcement',
+        bonus: { wood: 100, stone: 100, iron_ore: 100, iron: 50 },
+      },
+    ],
+    costUpgrades: [
+      { requiresTech: 'bronze_reinforcement', cost: { bronze: 5 } },
+      { requiresTech: 'iron_reinforcement', cost: { iron: 5 } },
+    ],
     category: 'Storage',
   },
   {
@@ -285,4 +319,102 @@ export function getScaledCost(cost: ResourceOptional, count: number): Resource {
   }
 
   return fillResource(scaled);
+}
+
+/**
+ * The effective base cost of a building, merging its catalog `cost` with
+ * any `costUpgrades` whose tech is researched. The merge happens *before*
+ * scaling, so a tech-gated cost addition (e.g. bronze on sheds after
+ * bronze reinforcement) scales with the building count like any other
+ * cost line.
+ *
+ * `researchedTechs` is the set of tech ids the player has researched.
+ */
+export function getBuildingBaseCost(
+  type: BuildingType,
+  researchedTechs: Set<string>,
+): ResourceOptional {
+  const merged: ResourceOptional = { ...type.cost };
+
+  if (type.costUpgrades) {
+    for (const upgrade of type.costUpgrades) {
+      if (researchedTechs.has(upgrade.requiresTech)) {
+        for (const [key, value] of Object.entries(upgrade.cost)) {
+          if (value && value > 0) {
+            const existing = (merged[key as keyof Resource] as number | undefined) ?? 0;
+            merged[key as keyof Resource] = existing + value;
+          }
+        }
+      }
+    }
+  }
+
+  return merged;
+}
+
+/**
+ * The scaled cost of the next copy of a building, including tech-gated
+ * cost additions. Convenience wrapper: merge upgrades, then scale.
+ */
+export function getBuildingScaledCost(
+  type: BuildingType,
+  count: number,
+  researchedTechs: Set<string>,
+): Resource {
+  return getScaledCost(getBuildingBaseCost(type, researchedTechs), count);
+}
+
+/**
+ * The effective per-copy storage bonus of a building, merging its catalog
+ * `storageBonus` with any `storageBonusUpgrades` whose tech is researched.
+ * The engine uses this to derive caps; the UI uses it for tooltips so a
+ * reinforced shed shows its expanded storage.
+ */
+export function getEffectiveStorageBonus(
+  type: BuildingType,
+  researchedTechs: Set<string>,
+): ResourceOptional {
+  const merged: ResourceOptional = { ...type.storageBonus };
+
+  if (type.storageBonusUpgrades) {
+    for (const upgrade of type.storageBonusUpgrades) {
+      if (!researchedTechs.has(upgrade.requiresTech)) {continue;}
+      for (const [key, value] of Object.entries(upgrade.bonus)) {
+        if (value && value > 0) {
+          const existing = (merged[key as keyof Resource] as number | undefined) ?? 0;
+          merged[key as keyof Resource] = existing + value;
+        }
+      }
+    }
+  }
+
+  return merged;
+}
+
+/**
+ * The display name of a building, reflecting the highest reinforcement
+ * tier whose tech is researched. A shed becomes a Bronze Shed once
+ * bronze reinforcement is researched, and an Iron Shed once iron
+ * reinforcement lands on top. Buildings without `storageBonusUpgrades`
+ * return their catalog name unchanged.
+ */
+export function getBuildingDisplayName(
+  type: BuildingType,
+  researchedTechs: Set<string>,
+): string {
+  if (!type.storageBonusUpgrades || type.storageBonusUpgrades.length === 0) {
+    return type.name;
+  }
+
+  let name = type.name;
+  for (const upgrade of type.storageBonusUpgrades) {
+    if (!researchedTechs.has(upgrade.requiresTech)) {continue;}
+    const tech = getTechnology(upgrade.requiresTech);
+    if (!tech) {continue;}
+    // "Bronze Reinforcement" → "Bronze", prefixing the base name.
+    const tier = tech.name.split(' ')[0];
+    name = `${tier} ${type.name}`;
+  }
+
+  return name;
 }

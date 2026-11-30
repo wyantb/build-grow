@@ -94,6 +94,14 @@ export const TECHNOLOGIES = {
     prereqs: ['mining', 'clay_making'],
     period: 'bronze',
   },
+  bronze_reinforcement: {
+    id: 'bronze_reinforcement',
+    name: 'Bronze Reinforcement',
+    description: 'Line sheds with bronze banding. Every shed — those already built and those to come — gains storage for copper, tin, paper and bronze, and holds more wood, stone and clay. New sheds cost bronze to build.',
+    researchCost: 128,
+    prereqs: ['bronze_alloy'],
+    period: 'bronze',
+  },
   bronze_hoe: {
     id: 'bronze_hoe',
     name: 'Bronze Hoe',
@@ -172,6 +180,14 @@ export const TECHNOLOGIES = {
     description: 'Smelt iron ore in fierce heat to produce workable iron — a tougher metal than bronze.',
     researchCost: 1200,
     prereqs: ['iron_mining', 'bronze_alloy'],
+    period: 'iron',
+  },
+  iron_reinforcement: {
+    id: 'iron_reinforcement',
+    name: 'Iron Reinforcement',
+    description: 'Fit sheds with iron frames. Every shed gains storage for iron ore and iron, and holds still more wood and stone. New sheds cost iron to build.',
+    researchCost: 128,
+    prereqs: ['iron_smelting'],
     period: 'iron',
   },
   iron_hoe: {

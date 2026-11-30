@@ -3,7 +3,7 @@ import { createInitialState } from '../../types/worldState.js';
 import type { Resource, ResourceOptional } from '../../types/worldState.js';
 import { TICKS_PER_SECOND } from '../ticks.js';
 import { TECHNOLOGIES, TECH_PERIODS, type PeriodId, type TechnologyEntry } from '../../data/technologies.js';
-import { BUILDING_TYPES, getScaledCost } from '../../data/buildings.js';
+import { BUILDING_TYPES, getBuildingScaledCost } from '../../data/buildings.js';
 import { MARKET_RESOURCES, getSellPrice, type MarketResource } from '../../data/market.js';
 import { CAPPED_RESOURCES, type CappedResource } from '../../data/resources.js';
 
@@ -182,9 +182,10 @@ function canPayWithReserve(
 /** Cost of the next copy of `buildingId`, scaled by copies already built. */
 function nextCost(engine: GameEngine, buildingId: string): ResourceOptional {
   const type = BUILDING_TYPES.find((b) => b.id === buildingId)!;
-  const count = engine.getState().buildingCounts[buildingId] ?? 0;
+  const state = engine.getState();
+  const count = state.buildingCounts[buildingId] ?? 0;
 
-  return getScaledCost(type.cost, count);
+  return getBuildingScaledCost(type, count, new Set(state.researchedTechnologies));
 }
 
 /** Rough magnitude of a cost, for ordering candidates. */

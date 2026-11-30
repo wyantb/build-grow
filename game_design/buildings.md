@@ -35,3 +35,33 @@ See src/data/buildings.ts
 | Research District | Estate, Library, Theatre, Academia |
 | Commercial District | Market, Caravanserai |
 | Storage | Shed, Grain Silo |
+
+## Tech-Gated Upgrades
+
+Some buildings evolve through the tech tree rather than being replaced by
+new building types. A building declares `storageBonusUpgrades` and
+`costUpgrades`, each entry gated by a technology. When the tech is
+researched, every existing copy of the building gains the upgrade's
+storage bonus instantly, and every subsequent copy costs the upgrade's
+added resources on top of the base cost. The building's display name
+changes to reflect the highest tier reached.
+
+### The Shed Reinforcement Line
+
+The Shed is the only building that uses this mechanic today. It starts
+storing wood, stone and clay. Two reinforcement techs expand it:
+
+| Tech | Period | Prereq | Research Cost | New Storage per Shed | New Build Cost |
+|------|--------|--------|---------------|----------------------|----------------|
+| Bronze Reinforcement | Bronze | Bronze Alloy | 128 | +100 wood, +100 stone, +50 clay, +100 copper, +100 tin, +50 paper, +50 bronze | +5 bronze |
+| Iron Reinforcement | Iron | Iron Smelting | 128 | +100 wood, +100 stone, +100 iron ore, +50 iron | +5 iron |
+
+The research cost is set to ~85% of the city center's storage cap for
+the tier's metal (150 for both bronze and iron), so the upgrade is
+affordable once the player is producing that metal but still a
+deliberate spend.
+
+The display name progresses: **Shed** → **Bronze Shed** → **Iron Shed**.
+
+The ceramist's +5% spacing multiplier applies to the full reinforced
+bonus, not just the base.

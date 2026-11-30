@@ -122,6 +122,18 @@ export function getMaxStorageState(
       buildingBonus += count * b;
     }
 
+    // Tech-gated storage upgrades (e.g. shed reinforcement) add their
+    // per-copy bonus on top of the base once the tech is researched.
+    if (type.storageBonusUpgrades) {
+      for (const upgrade of type.storageBonusUpgrades) {
+        if (!isTechnologyResearchedState(state, upgrade.requiresTech)) {continue;}
+        const ub = upgrade.bonus[resource];
+        if (ub && ub > 0) {
+          buildingBonus += count * ub;
+        }
+      }
+    }
+
     if (type.id === 'shed') {
       ceramistMultiplier = 1 + 0.05 * (state.jobs['ceramist']?.workers ?? 0);
     }
@@ -186,7 +198,6 @@ export function getStorageBreakdownState(
 
   for (const type of BUILDING_TYPES) {
     const bonus = type.storageBonus?.[resource];
-    if (!bonus) {continue;}
     const count = state.buildingCounts[type.id] ?? 0;
     if (count === 0) {continue;}
 
@@ -194,7 +205,21 @@ export function getStorageBreakdownState(
       ? 1 + 0.05 * (state.jobs['ceramist']?.workers ?? 0)
       : 1;
 
-    entries.push({ label: type.name, value: count * bonus * ceramistMultiplier });
+    let perCopy = 0;
+    if (bonus && bonus > 0) {perCopy += bonus;}
+
+    // Tech-gated storage upgrades stack on top of the base per-copy bonus.
+    if (type.storageBonusUpgrades) {
+      for (const upgrade of type.storageBonusUpgrades) {
+        if (!isTechnologyResearchedState(state, upgrade.requiresTech)) {continue;}
+        const ub = upgrade.bonus[resource];
+        if (ub && ub > 0) {perCopy += ub;}
+      }
+    }
+
+    if (perCopy > 0) {
+      entries.push({ label: type.name, value: count * perCopy * ceramistMultiplier });
+    }
   }
 
   // Librarians and philosophers each add per-worker research storage.

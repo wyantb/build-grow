@@ -4,7 +4,9 @@ import { getGameState } from '../../hooks/useGameState.js';
 import Tooltip from '../ui/Tooltip.js';
 import {
   BUILDING_CATEGORY_ORDER,
-  getScaledCost,
+  getBuildingScaledCost,
+  getBuildingDisplayName,
+  getEffectiveStorageBonus,
 } from '../../data/buildings.js';
 import type { BuildingType, BuildingCategory } from '../../data/buildings.js';
 import type { Resource } from '../../types/worldState.js';
@@ -57,7 +59,11 @@ const BuildingGrid: Component = () => {
                   <For each={group()} keyed={(type) => type.id}>
                     {(type) => {
                       const count = () => gameState.getBuildingCounts()[type().id] ?? 0;
-                      const scaledCost = () => getScaledCost(type().cost, count());
+                      const scaledCost = () => getBuildingScaledCost(
+                        type(),
+                        count(),
+                        new Set(gameState.state.researchedTechnologies),
+                      );
                       const affordable = () => canAfford(scaledCost());
                       // Market and Caravanserai require friendly outsider
                       // villages: each friendly village allows one more.
@@ -90,7 +96,7 @@ const BuildingGrid: Component = () => {
                                   }}
                                 </For>
                               </div>
-                              <Show when={type().storageBonus}>
+                              <Show when={getEffectiveStorageBonus(type(), new Set(gameState.state.researchedTechnologies))}>
                                 {(bonus) => {
                                   const entries = Object.entries(bonus())
                                     .filter(([, v]) => v && (v as number) > 0) as [ResourceEnum, number][];
@@ -131,7 +137,7 @@ const BuildingGrid: Component = () => {
                             disabled={!canBuild()}
                             onClick={() => buildBuilding(type().id)}
                           >
-                            <span class="building-name">{type().name}</span>
+                            <span class="building-name">{getBuildingDisplayName(type(), new Set(gameState.state.researchedTechnologies))}</span>
                             <Show when={count() > 0}>
                               <span class="building-count">{count()}</span>
                             </Show>

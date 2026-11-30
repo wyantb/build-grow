@@ -1,6 +1,6 @@
 import { createInitialState } from '../types/worldState.js';
 import type { WorldState, Resource, Stats, Job, PendingRebirth } from '../types/worldState.js';
-import { getBuildingType, getScaledCost, BUILDING_TYPES } from '../data/buildings.js';
+import { getBuildingType, getBuildingScaledCost, BUILDING_TYPES } from '../data/buildings.js';
 import {
   BUILDING_JOB_MAP,
   getAvailableJobIds,
@@ -1035,8 +1035,13 @@ class GameEngine {
       }
     }
 
-    // Use provided cost or calculate scaled cost
-    const buildingCost = cost ?? getScaledCost(buildingType.cost, count);
+    // Use provided cost or calculate scaled cost, including tech-gated
+    // cost additions (e.g. sheds cost bronze after bronze reinforcement).
+    const buildingCost = cost ?? getBuildingScaledCost(
+      buildingType,
+      count,
+      new Set(this.state.researchedTechnologies),
+    );
 
     // Check if player has enough resources
     for (const [key, amount] of Object.entries(buildingCost)) {

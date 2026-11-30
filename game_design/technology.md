@@ -67,3 +67,21 @@ boosts for jobs from two eras back. Iron adds:
 
 Both are granted by the blacksmith. When a later metal tier lands, extend
 the same split and add its own two-eras-back boost techs.
+
+## Building reinforcement techs
+
+Some buildings upgrade in place rather than being replaced. A
+reinforcement tech, once researched, instantly expands the storage of
+every existing copy of the building and adds to the build cost of
+future copies. See `game_design/buildings.md` for the full mechanic.
+
+- `bronze_reinforcement` (Bronze, prereq `bronze_alloy`): lines sheds
+  with bronze banding, adding storage for copper, tin, paper and bronze
+  plus expanded wood, stone and clay. New sheds cost bronze.
+- `iron_reinforcement` (Iron, prereq `iron_smelting`): fits sheds with
+  iron frames, adding storage for iron ore and iron plus expanded wood
+  and stone. New sheds cost iron.
+
+The research cost for each is ~85% of the city center's storage cap for
+the tier's metal — a lump sum, not a per-building retrofit, so the
+upgrade never locks out a player who built many sheds in advance.
