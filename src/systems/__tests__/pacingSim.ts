@@ -535,13 +535,48 @@ export function simulate(
  * absorb birth-roll variance and the player-skill spread the doc
  * calls out. A milestone landing outside its band is a regression the
  * band is asking a human to look at.
+ *
+ * The "~p75" note on each band is a vibe-level read of where the
+ * canonical policy tends to land across a handful of seeds, not a
+ * formal percentile from a large sample. It is here so a reader can
+ * tell at a glance whether a band is tight around the typical outcome
+ * or padded wide for safety.
  */
 export const BANDS = {
+  /** ~p75: 4-6 min. Tight band; early techs are cheap and fast. */
   bronzeAgeEntry: { min: 2, max: 10 },
+  /** ~p75: 20-28 min. */
   firstVillageDiscovered: { min: 15, max: 35 },
+  /** ~p75: 25-32 min. */
   firstVillageFriendly: { min: 20, max: 40 },
+  /** ~p75: 25-33 min. */
   firstRebirth: { min: 20, max: 40 },
-  /** The iron suite — philosophy plus every iron tool tech — researched. */
+  /** The iron suite — philosophy plus every iron tool tech — researched.
+   *
+   * ~p75: 36-43 min across five seeds (36, 38, 40, 43, 43). The band is
+   * padded wide (30-70) because the iron chain is the most policy-
+   * sensitive milestone: it threads population growth, research storage,
+   * paper throughput and the iron forge reserve all at once, and a small
+   * change to any of them shifts the outcome by several minutes.
+   *
+   * Known fragility — the iron age is the only milestone with active
+   * concerns:
+   *  - Housing is the long pole. Population must reach ~65 to staff the
+   *    iron chain plus 4 librarians, and hut cost scales 1.35^count. The
+   *    sim only clears this because it banks wood/stone (never sells
+   *    them) and raises the shed cap to 8 so storage outpaces hut costs.
+   *    A balance change to hut scaling or shed storage can re-break this
+   *    silently — the symptom is population stalling below 65 and
+   *    research capping short of iron_smelting (1200).
+   *  - Academia is capped at 1. The 2nd copy's scaled paper cost (270)
+   *    exceeds the paper cap (200), which would deadlock the paper
+   *    reserve gate forever. If paper storage or the academia cost
+   *    changes, revisit the cap.
+   *  - The philosopher is single-threaded. One academia = one philosopher
+   *    slot, so direct research production is thin; the milestone leans
+   *    on librarian-multiplied storage to clear the iron research costs.
+   *    A second academia (if the paper deadlock above is fixed) would
+   *    shorten the run noticeably. */
   ironAgeComplete: { min: 30, max: 70 },
 } as const;
 
