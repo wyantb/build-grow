@@ -133,21 +133,35 @@ the shape of the model and where its gates bind.
 
 ## Verification: the pacing simulator
 
-Because the engine is headless, the estimate does not stay a guess.
-Write a Vitest file (`src/systems/__tests__/pacing.test.ts`) that:
+Because the engine is headless, the estimate does not stay a guess — it
+is a running test. `src/systems/__tests__/pacingSim.ts` implements the
+canonical policy and `src/systems/__tests__/pacing.test.ts` asserts
+four milestones land inside approved bands. The policy controller:
 
-1. Builds a fresh world via `createTestWorld({})`.
-2. Implements the canonical policy as a controller loop:
-   - every tick (or every growth interval), check the policy's rules;
-   - research the cheapest eligible period-appropriate tech when
-     affordable;
-   - build the canonical building when affordable;
-   - staff new slots as they appear;
-   - add huts when population approaches capacity.
-3. Runs `engine.runTicks(n)` in a loop until the milestone condition is
-   true (village-1 discovered, or gold ≥ 1000).
-4. Asserts the total ticks fall inside an approved band (e.g.
-   "first village discovered between 20 and 45 minutes at 1×").
+1. Builds a fresh world via `createInitialState()` (a real new game, not
+   a `createTestWorld` stub, so the starting job assignments and stock
+   are what a player sees).
+2. Takes one policy step every growth interval (25 ticks):
+   - research the first affordable tech in canonical order (earlier
+     period first, cheapest within a period); the order is a
+     *preference*, not a fence, so an unaffordable tech does not pin
+     research at the storage cap and block everything behind it;
+   - add a hut when the next birth would hit capacity;
+   - build the next building in a preference order, gated on a food
+     reserve so a starved city builds nothing;
+   - rebalance the whole workforce in priority order (everyone returns
+     to the default job first, so a job built later can actually draw
+     workers); farmers are staffed to a food-rate floor, not to
+     capacity, so they do not absorb every citizen; the bronzesmith
+     waits on a bronze reserve, or its upkeep drains the stock the
+     bronze-priced buildings need; librarians and chiefs step aside
+     once every tech is researched, freeing their paper to the
+     playwrights;
+   - sell the dearest surplus at the market once one is built.
+3. Runs `engine.runTicks(n)` in batches of 25 until the milestone
+   condition is true (bronze_alloy researched, village discovered,
+   village friendly, or gold ≥ 1000).
+4. Asserts the total minutes fall inside the band declared in `BANDS`.
 
 If the simulated time drifts outside the band after a balance change,
 that is a *pacing regression* — the test pins it. The band, not the
@@ -155,9 +169,9 @@ point estimate, is the deliverable: RNG (births) and policy variance
 mean a point value would be flaky.
 
 Determinism note: `GameEngine(initialState, random)` accepts a seedable
-RNG. Seed it in the test for reproducibility across runs; if the band
-is generous enough, an unseeded run is fine too, but seeded runs make
-CI failures debuggable.
+RNG. It is seeded in the simulator for reproducibility across runs; if
+the band is generous enough, an unseeded run is fine too, but seeded
+runs make CI failures debuggable.
 
 ## The `period` tag as the grouping key
 

@@ -1,0 +1,58 @@
+import { describe, it, expect } from 'vitest';
+import { simulate, BANDS } from './pacingSim.js';
+import { TICKS_PER_SECOND } from '../ticks.js';
+import { REBIRTH_GOLD_COST } from '../engineLogic.js';
+
+/**
+ * Pacing bands, executed. The policy and simulator live in pacingSim.ts;
+ * see game_design/progression-timing.md for the methodology. A balance
+ * change that pushes a milestone out of its band fails here.
+ */
+
+const TICKS_PER_MINUTE = TICKS_PER_SECOND * 60;
+
+describe('pacing simulator', () => {
+  it('reaches the Bronze Age entry techs within the band', () => {
+    const result = simulate(
+      (engine) => engine.isTechnologyResearched('bronze_alloy'),
+      BANDS.bronzeAgeEntry.max * TICKS_PER_MINUTE,
+    );
+
+    expect(result, 'bronze_alloy researched').not.toBeNull();
+    expect(result!.minutes).toBeGreaterThanOrEqual(BANDS.bronzeAgeEntry.min);
+    expect(result!.minutes).toBeLessThanOrEqual(BANDS.bronzeAgeEntry.max);
+  });
+
+  it('discovers the first village within the band', () => {
+    const result = simulate(
+      (engine) => engine.getVillages().some((v) => v.status !== 'undiscovered'),
+      BANDS.firstVillageDiscovered.max * TICKS_PER_MINUTE,
+    );
+
+    expect(result, 'village discovered').not.toBeNull();
+    expect(result!.minutes).toBeGreaterThanOrEqual(BANDS.firstVillageDiscovered.min);
+    expect(result!.minutes).toBeLessThanOrEqual(BANDS.firstVillageDiscovered.max);
+  });
+
+  it('promotes the first village to friendly within the band', () => {
+    const result = simulate(
+      (engine) => engine.getVillages().some((v) => v.status === 'friendly'),
+      BANDS.firstVillageFriendly.max * TICKS_PER_MINUTE,
+    );
+
+    expect(result, 'village friendly').not.toBeNull();
+    expect(result!.minutes).toBeGreaterThanOrEqual(BANDS.firstVillageFriendly.min);
+    expect(result!.minutes).toBeLessThanOrEqual(BANDS.firstVillageFriendly.max);
+  });
+
+  it('banks 1000 gold for the first rebirth within the band', () => {
+    const result = simulate(
+      (engine) => engine.getState().resources.gold >= REBIRTH_GOLD_COST,
+      BANDS.firstRebirth.max * TICKS_PER_MINUTE,
+    );
+
+    expect(result, 'gold banked').not.toBeNull();
+    expect(result!.minutes).toBeGreaterThanOrEqual(BANDS.firstRebirth.min);
+    expect(result!.minutes).toBeLessThanOrEqual(BANDS.firstRebirth.max);
+  });
+});
