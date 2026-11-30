@@ -133,6 +133,8 @@ export function getMaxStorageState(
     copper: 'mining',
     tin: 'mining',
     bronze: 'bronze_alloy',
+    iron_ore: 'iron_mining',
+    iron: 'iron_smelting',
     geo_knowledge: 'bronze_machete',
     plays: 'drama',
   };
@@ -141,11 +143,16 @@ export function getMaxStorageState(
   }
 
   const base = state.cityCenter.storage[resource];
-  const librarianBonus = resource === 'research'
-    ? (state.jobs['librarian']?.workers ?? 0) * 100
-    : 0;
+  // The librarian and philosopher each add research storage per active
+  // worker. The librarian's is +100 (from the Library chain); the
+  // philosopher's is +250 (from the Academia chain).
+  let perJobResearchBonus = 0;
+  if (resource === 'research') {
+    perJobResearchBonus += (state.jobs['librarian']?.workers ?? 0) * 100;
+    perJobResearchBonus += (state.jobs['philosopher']?.workers ?? 0) * 250;
+  }
 
-  return (base + buildingBonus * ceramistMultiplier) + librarianBonus;
+  return (base + buildingBonus * ceramistMultiplier) + perJobResearchBonus;
 }
 
 /**
@@ -165,6 +172,8 @@ export function getStorageBreakdownState(
     copper: 'mining',
     tin: 'mining',
     bronze: 'bronze_alloy',
+    iron_ore: 'iron_mining',
+    iron: 'iron_smelting',
     geo_knowledge: 'bronze_machete',
     plays: 'drama',
   };
@@ -188,11 +197,15 @@ export function getStorageBreakdownState(
     entries.push({ label: type.name, value: count * bonus * ceramistMultiplier });
   }
 
-  // Librarians add per-worker research storage.
+  // Librarians and philosophers each add per-worker research storage.
   if (resource === 'research') {
     const librarianWorkers = state.jobs['librarian']?.workers ?? 0;
     if (librarianWorkers > 0) {
       entries.push({ label: 'Librarians', value: librarianWorkers * 100 });
+    }
+    const philosopherWorkers = state.jobs['philosopher']?.workers ?? 0;
+    if (philosopherWorkers > 0) {
+      entries.push({ label: 'Philosophers', value: philosopherWorkers * 250 });
     }
   }
 

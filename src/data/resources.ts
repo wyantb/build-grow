@@ -136,6 +136,30 @@ export const RESOURCES = {
     production: 'bronze_caster',
     unlocksTech: 'bronze_alloy' as TechnologyId,
   },
+  /** Mined from deep deposits; the raw material for iron. */
+  iron_ore: {
+    capped: true,
+    name: 'Iron Ore',
+    description: 'A heavy, dark ore dug from deep deposits. Smelted into iron.',
+    baseFactor: 2.75,
+    baseRarity: 3,
+    tradeable: true,
+    category: 'rawMaterial' as const,
+    production: 'iron_miner',
+    unlocksTech: 'iron_mining' as TechnologyId,
+  },
+  /** Smelted from iron ore; a tough metal for stronger tools. */
+  iron: {
+    capped: true,
+    name: 'Iron',
+    description: 'A tough metal smelted from iron ore. Harder than bronze and the basis for stronger tools.',
+    baseFactor: 9.5,
+    baseRarity: 5,
+    tradeable: true,
+    category: 'manufactured' as const,
+    production: 'iron_caster',
+    unlocksTech: 'iron_smelting' as TechnologyId,
+  },
   /** Accumulated by explorers; measures how much of the world is known. */
   geo_knowledge: {
     capped: true,
@@ -194,7 +218,7 @@ export const EMPTY_RESOURCE_BASE: Resource = Object.fromEntries(Object.keys(RESO
  * catalog automatically.
  */
 /** Resources that have a storage cap (and a capped display in the UI). */
-export type CappedResource = 'wood' | 'stone' | 'food' | 'research' | 'clay' | 'copper' | 'tin' | 'bronze' | 'paper' | 'geo_knowledge' | 'plays';
+export type CappedResource = 'wood' | 'stone' | 'food' | 'research' | 'clay' | 'copper' | 'tin' | 'bronze' | 'iron_ore' | 'iron' | 'paper' | 'geo_knowledge' | 'plays';
 
 /** Runtime array of capped resource keys, derived from the RESOURCES catalog. */
 export const CAPPED_RESOURCES = (

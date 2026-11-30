@@ -134,6 +134,30 @@ Rules of the gate:
   and `getResourceRates()` are authoritative. The store mirrors them; it never
   recomputes them from mirrored state.
 
+## Tool Boosts
+
+- **Boosts stack in two layers.** Within one granter (e.g. the bronzesmith),
+  the contributions of its workers and matching techs sum additively: two
+  bronzesmiths at `perWorker` 0.10 give `1 + 2×0.10 = 1.20`. Across granters
+  (e.g. bronzesmith + blacksmith), the per-granter factors **multiply**:
+  one bronzesmith (1.10) and one blacksmith (1.10) give `1.10 × 1.10 = 1.21`,
+  so iron tools compound on bronze tools rather than merely adding. This is
+  `getJobToolBoost` in `gameEngine.ts`; it returns the final multiplier
+  (base 1), not `1 + sum`.
+- **A granter that cannot pay its consumption grants nothing.**
+  `getActiveGranters` snapshots the jobs whose stock covers their full
+  per-worker consumption this tick. A starved bronzesmith/blacksmith is
+  simply absent from the map.
+- **The explorer gate is a separate, global check.** Explorers need a
+  staffed, affordable brazier tender to work at all (see
+  `explorationSystem.isExplorerGateOpen`); the tool boost is on top of that.
+- **New high-value, tech-gated resources break naive market surplus checks.**
+  A resource whose cap is 0 (tech not researched) satisfies `have >= cap*0.8`
+  trivially (`0 >= 0`). The pacing sim's `marketStep` skips `cap <= 0`
+  resources, or it pins the sell allocation on an unsellable resource and
+  banks no gold. Any new market-derivable resource with a high sell price
+  and a tech gate hits this.
+
 ## Persistence / Saves
 
 The game autosaves to local storage every 60 seconds, and also when the tab is

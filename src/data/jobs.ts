@@ -227,6 +227,55 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     production: { plays: 0.15 },
     consumption: { paper: 0.2 },
   },
+  iron_miner: {
+    id: 'iron_miner',
+    name: 'Iron Miner',
+    description: 'Sinks deep shafts to dig iron ore. Iron is abundant but lies far below the surface.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'iron_mine',
+    // 0.20 iron_ore/tick → 1.0/s (slower than copper; deeper, harder rock)
+    production: { iron_ore: 0.20 },
+    consumption: ZERO,
+  },
+  iron_caster: {
+    id: 'iron_caster',
+    name: 'Iron Smelter',
+    description: 'Smelts iron ore in fierce heat to produce workable iron. Consumes 0.3 iron_ore, produces 0.25 iron per tick.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'iron_smelter',
+    // 0.25 iron/tick → 1.25/s
+    production: { iron: 0.25 },
+    consumption: { iron_ore: 0.3 },
+  },
+  blacksmith: {
+    id: 'blacksmith',
+    name: 'Blacksmith',
+    description: 'Forges iron into tools stronger than bronze, for workers working with raw resources and exploration. This is an ongoing effort as tools are continually broken and replaced.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'blacksmith',
+    production: {},
+    consumption: { iron: 0.4 },
+    boosts: {
+      perWorker: 0.10,
+      byTech: {
+        iron_tools: ['farmer', 'lumberjack', 'quarrier', 'copper_miner', 'tin_miner', 'iron_miner', 'explorer'],
+      },
+    },
+  },
+  philosopher: {
+    id: 'philosopher',
+    name: 'Philosopher',
+    description: 'A lover of wisdom, always seeking knowledge. Produces research directly and broadens the research capacity.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'academia',
+    // Direct research production (the librarian boosts the rate instead).
+    production: { research: 0.6 },
+    consumption: { paper: 0.08, clay: 0.15 },
+  },
 };
 
 type JobsDetails = typeof JOBS;
@@ -260,6 +309,10 @@ export const JOB_STATS: JobStatsCompleteMap = {
   brazier_tender: { primary: 'constitution', secondary: 'wisdom' },
   explorer: { primary: 'wisdom', secondary: 'constitution' },
   playwright: { primary: 'charisma', secondary: 'intelligence' },
+  iron_miner: { primary: 'strength', secondary: 'constitution' },
+  iron_caster: { primary: 'constitution', secondary: 'strength' },
+  blacksmith: { primary: 'strength', secondary: 'wisdom' },
+  philosopher: { primary: 'wisdom', secondary: 'charisma' },
 };
 
 /**

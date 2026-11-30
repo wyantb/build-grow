@@ -730,11 +730,17 @@ class GameEngine {
    * The productivity boost applied to a job this tick.
    *
    * Every job whose catalog entry has a `boosts` field is a "granter": while
-   * it has active workers (workers that can afford their consumption), it
-   * adds `perWorker` to the multiplier of each job its `byTech` lists, for
-   * each of those techs the player has researched. Multiple granting jobs
-   * stack, multiple matching techs on one granter stack, and multiple
-   * granters stack — all additively on top of the base rate of 1.
+   * it has active workers (workers that can afford its consumption), it
+   * boosts each job its `byTech` lists, for each of those techs the player
+   * has researched.
+   *
+   * Boosts stack in two layers:
+   *  - Within one granter, the contributions of its workers and matching
+   *    techs sum additively: two bronzesmiths each at perWorker 0.10 give
+   *    `1 + 2×0.10 = 1.20`.
+   *  - Across granters, the per-granter factors multiply: one bronzesmith
+   *    (1.10) and one blacksmith (1.10) give `1.10 × 1.10 = 1.21`, so iron
+   *    tools compound on bronze tools rather than merely adding to them.
    *
    * A granter whose workers cannot pay for their consumption this tick
    * contributes nothing: its workers are inactive, so no boost is granted
@@ -746,7 +752,7 @@ class GameEngine {
     activeGranters: ReadonlyMap<string, number>,
     unlockedTechs: ReadonlySet<string>,
   ): number {
-    let boost = 0;
+    let multiplier = 1;
 
     for (const [granterId, activeWorkers] of activeGranters) {
       if (activeWorkers <= 0) {continue;}
@@ -755,15 +761,22 @@ class GameEngine {
       if (!byTech) {continue;}
 
       const perWorker = JOBS[granterId]?.boosts?.perWorker ?? 0;
+      // Sum this granter's matching-tech contributions (additive within the
+      // granter), then fold the total into the running product.
+      let granterBoost = 0;
       for (const [tech, targets] of Object.entries(byTech)) {
         if (!unlockedTechs.has(tech)) {continue;}
         if (!targets.includes(jobId)) {continue;}
 
-        boost += activeWorkers * perWorker;
+        granterBoost += activeWorkers * perWorker;
+      }
+
+      if (granterBoost > 0) {
+        multiplier *= 1 + granterBoost;
       }
     }
 
-    return 1 + boost;
+    return multiplier;
   }
 
   /**

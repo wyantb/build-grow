@@ -158,6 +158,38 @@ export const TECHNOLOGIES = {
     prereqs: ['writing'],
     period: 'late_bronze',
   },
+  iron_mining: {
+    id: 'iron_mining',
+    name: 'Iron Mining',
+    description: 'Sink deeper shafts to reach iron ore, far below the copper and tin deposits.',
+    researchCost: 1000,
+    prereqs: ['mining', 'bronze_pick'],
+    period: 'iron',
+  },
+  iron_smelting: {
+    id: 'iron_smelting',
+    name: 'Iron Smelting',
+    description: 'Smelt iron ore in fierce heat to produce workable iron — a tougher metal than bronze.',
+    researchCost: 1200,
+    prereqs: ['iron_mining', 'bronze_alloy'],
+    period: 'iron',
+  },
+  iron_tools: {
+    id: 'iron_tools',
+    name: 'Iron Tools',
+    description: 'Forge iron into stronger tools than bronze can make. Requires a blacksmith.',
+    researchCost: 1500,
+    prereqs: ['iron_smelting', 'writing'],
+    period: 'iron',
+  },
+  philosophy: {
+    id: 'philosophy',
+    name: 'Philosophy',
+    description: 'Lovers of wisdom gather to debate, and in the process gain true knowledge.',
+    researchCost: 1000,
+    prereqs: ['writing', 'drama'],
+    period: 'iron',
+  },
 } as const;
 
 export type TechnologyId = keyof typeof TECHNOLOGIES;

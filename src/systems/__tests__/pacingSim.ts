@@ -106,16 +106,20 @@ const BRONZE_RESERVE = 12;
 function researchCandidates(engine: GameEngine): TechnologyEntry[] {
   const done = new Set(engine.getState().researchedTechnologies);
   const periodIndex = (p: PeriodId) => Object.keys(TECH_PERIODS).indexOf(p);
+  // The first-rebirth player banks gold from trade, not the iron age: cap
+  // research at the late-bronze period so iron-age techs do not soak up
+  // the research (and the librarians) the rebirth run needs for gold.
+  const firstRebirthCeiling = periodIndex('late_bronze');
 
   return Object.values(TECHNOLOGIES)
     .filter((t) => !done.has(t.id))
     .filter((t) => t.prereqs.every((p) => done.has(p)))
+    .filter((t) => periodIndex(t.period) <= firstRebirthCeiling)
     .sort((a, b) =>
       periodIndex(a.period) - periodIndex(b.period)
       || a.researchCost - b.researchCost,
     );
 }
-
 /** Whether the engine can pay `cost` while keeping the food reserve. */
 function canPayWithReserve(
   resources: Resource,
@@ -171,6 +175,13 @@ function marketStep(engine: GameEngine): void {
 
     const have = engine.getState().resources[resource];
     const cap = engine.getMaxStorage(resource as CappedResource);
+
+    // A cap of 0 means the resource is tech-gated and not yet unlocked
+    // (iron before iron_mining, etc.): there is no stock to sell and no
+    // storage to overflow, so skip it — otherwise its high sell price
+    // would win the `have >= cap * 0.8` test trivially (0 >= 0) and pin
+    // the sell allocation on a resource the player cannot supply.
+    if (cap <= 0) {continue;}
 
     // Near the cap is surplus. Among the surpluses, sell the dearest:
     // a trade position is scarce, so a real player sells what pays.
@@ -240,11 +251,20 @@ function rebalanceWorkforce(engine: GameEngine): void {
   // the policy's own per-job cap. The bronzesmith waits for the bronze
   // reserve: its upkeep drains the stock the bronze-priced buildings
   // need to be paid from. The librarian and the chief multiply
-  // research, so once every tech is researched they step aside and
-  // their paper goes to the playwrights.
-  const allTechsDone = Object.values(TECHNOLOGIES).every((t) =>
-    engine.getState().researchedTechnologies.includes(t.id),
+  // research, so once every tech in the first-rebirth scope is
+  // researched they step aside and their paper goes to the playwrights.
+  // The scope is late-bronze and earlier (see researchCandidates): the
+  // iron age is a post-rebirth goal, so its techs do not keep the
+  // librarians pinned on research while gold waits to be banked.
+  const done = new Set(engine.getState().researchedTechnologies);
+  const periodIndex = (p: PeriodId) => Object.keys(TECH_PERIODS).indexOf(p);
+  const firstRebirthCeiling = periodIndex('late_bronze');
+  const anyResearchableLeft = Object.values(TECHNOLOGIES).some(
+    (t) => !done.has(t.id)
+      && t.prereqs.every((p) => done.has(p))
+      && periodIndex(t.period) <= firstRebirthCeiling,
   );
+  const allTechsDone = !anyResearchableLeft;
 
   for (const { jobId, cap: wanted } of POLICY_JOB_PRIORITY) {
     const live = engine.getState();

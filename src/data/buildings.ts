@@ -212,6 +212,39 @@ export const BUILDING_TYPES: BuildingType[] = [
     requiresTechs: ['drama'],
     category: 'Research District',
   },
+  {
+    id: 'iron_mine',
+    name: 'Iron Mine',
+    description: 'Sinks deep shafts for iron ore. Provides work for iron miners.',
+    cost: { wood: 160, stone: 130, bronze: 5 },
+    requiresTechs: ['iron_mining'],
+    category: 'Rural District',
+  },
+  {
+    id: 'iron_smelter',
+    name: 'Iron Smelter',
+    description: 'A fierce furnace for smelting iron ore into workable iron.',
+    cost: { wood: 100, stone: 200, clay: 80, bronze: 10 },
+    requiresTechs: ['iron_smelting'],
+    category: 'Factory District',
+  },
+  {
+    id: 'blacksmith',
+    name: 'Blacksmith',
+    description: 'A forge tended by a Blacksmith, who forms iron into stronger tools. Each active smith boosts matching tool-tech jobs.',
+    cost: { wood: 80, stone: 120, iron: 10, bronze: 10, copper: 40, tin: 30 },
+    requiresTechs: ['iron_tools'],
+    category: 'Factory District',
+  },
+  {
+    id: 'academia',
+    name: 'Academia',
+    description: 'The greatest minds of the age debate, and form their own schools for educating the next generation. +250 research storage.',
+    cost: { wood: 200, stone: 600, clay: 400, paper: 200, plays: 50 },
+    requiresTechs: ['philosophy'],
+    storageBonus: { research: 250 },
+    category: 'Research District',
+  },
 ];
 
 /** The id of any building in the catalog. */
@@ -242,16 +275,14 @@ export function getScaledCost(cost: ResourceOptional, count: number): Resource {
 
   const factor = Math.pow(COST_SCALE_FACTOR, count);
 
-  return fillResource({
-    wood: cost.wood ? Math.ceil(cost.wood * factor) : 0,
-    stone: cost.stone ? Math.ceil(cost.stone * factor) : 0,
-    food: cost.food ? Math.ceil(cost.food * factor) : 0,
-    gold: cost.gold ? Math.ceil(cost.gold * factor) : 0,
-    research: cost.research ? Math.ceil(cost.research * factor) : 0,
-    clay: cost.clay ? Math.ceil(cost.clay * factor) : 0,
-    copper: cost.copper ? Math.ceil(cost.copper * factor) : 0,
-    tin: cost.tin ? Math.ceil(cost.tin * factor) : 0,
-    bronze: cost.bronze ? Math.ceil(cost.bronze * factor) : 0,
-    paper: cost.paper ? Math.ceil(cost.paper * factor) : 0,
-  });
+  // Scale every resource the building's base cost names, so a new resource
+  // (iron, plays, etc.) needs no edit here.
+  const scaled: ResourceOptional = {};
+  for (const [key, value] of Object.entries(cost)) {
+    if (value && value > 0) {
+      scaled[key as keyof Resource] = Math.ceil(value * factor);
+    }
+  }
+
+  return fillResource(scaled);
 }
