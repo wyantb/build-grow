@@ -162,7 +162,7 @@ export const RESOURCES = {
   },
   /** Accumulated by explorers; measures how much of the world is known. */
   geo_knowledge: {
-    capped: true,
+    capped: false,
     name: 'Maps',
     description: 'Surveys of the world around us and nearby resources. Perhaps we\'ll find something interesting.',
     baseFactor: 0,
@@ -218,7 +218,7 @@ export const EMPTY_RESOURCE_BASE: Resource = Object.fromEntries(Object.keys(RESO
  * catalog automatically.
  */
 /** Resources that have a storage cap (and a capped display in the UI). */
-export type CappedResource = 'wood' | 'stone' | 'food' | 'research' | 'clay' | 'copper' | 'tin' | 'bronze' | 'iron_ore' | 'iron' | 'paper' | 'geo_knowledge' | 'plays';
+export type CappedResource = 'wood' | 'stone' | 'food' | 'research' | 'clay' | 'copper' | 'tin' | 'bronze' | 'iron_ore' | 'iron' | 'paper' | 'plays';
 
 /** Runtime array of capped resource keys, derived from the RESOURCES catalog. */
 export const CAPPED_RESOURCES = (

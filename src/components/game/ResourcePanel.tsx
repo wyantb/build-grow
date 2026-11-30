@@ -44,7 +44,7 @@ const MANUFACTURED_ROWS: ResourceRowDef[] = MANUFACTURED_RESOURCES.map(
 );
 
 const METAPHYSICAL_ROWS: ResourceRowDef[] = METAPHYSICAL_RESOURCES.map(
-  (key) => ({ key, cappedKey: key as CappedResource }),
+  (key) => ({ key, cappedKey: RESOURCES[key].capped ? key as CappedResource : undefined}),
 );
 
 const ResourceRow = (props: { row: ResourceRowDef; rates: () => { [K in ResourceEnum]: number } }) => {
