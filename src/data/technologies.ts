@@ -97,7 +97,7 @@ export const TECHNOLOGIES = {
   bronze_hoe: {
     id: 'bronze_hoe',
     name: 'Bronze Hoe',
-    description: 'Bronze-tipped hoes make farming more productive. Requires a brazier.',
+    description: 'Bronze-tipped hoes make farming more productive. Requires a bronzesmith.',
     researchCost: 450,
     prereqs: ['writing', 'bronze_alloy'],
     period: 'bronze',
@@ -105,7 +105,7 @@ export const TECHNOLOGIES = {
   bronze_axe: {
     id: 'bronze_axe',
     name: 'Bronze Axe',
-    description: 'Bronze axes fell trees faster. Requires a brazier.',
+    description: 'Bronze axes fell trees faster. Requires a bronzesmith.',
     researchCost: 500,
     prereqs: ['writing', 'bronze_alloy'],
     period: 'bronze',
@@ -113,7 +113,7 @@ export const TECHNOLOGIES = {
   bronze_chisel: {
     id: 'bronze_chisel',
     name: 'Bronze Chisel',
-    description: 'Bronze chisels carve stone with ease. Requires a brazier.',
+    description: 'Bronze chisels carve stone with ease. Requires a bronzesmith.',
     researchCost: 550,
     prereqs: ['writing', 'bronze_alloy'],
     period: 'bronze',
@@ -121,7 +121,7 @@ export const TECHNOLOGIES = {
   bronze_pick: {
     id: 'bronze_pick',
     name: 'Bronze Pick',
-    description: 'Bronze picks mine copper and tin more efficiently. Requires a brazier.',
+    description: 'Bronze picks mine copper and tin more efficiently. Requires a bronzesmith.',
     researchCost: 600,
     prereqs: ['writing', 'bronze_alloy'],
     period: 'bronze',

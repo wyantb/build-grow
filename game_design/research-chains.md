@@ -14,9 +14,6 @@ only the chief and settler use them).
 | Layer | Thing | Notes |
 |-------|-------|-------|
 | Input | paper | Already produced by paper makers |
-| Manufactured | **plays** | Capped resource. Written by a Playwright job from paper |
-| Building | **Theatre** | Grants Playwright slots; +plays storage |
-| Job | **Playwright** | Consumes paper, produces plays. Stats: charisma / intelligence |
 | Tech | **Drama** (~800 research) | Prereq: writing. Unlocks Theatre |
 | Consumed | **culture** | Performers eat plays to make culture |
 | Building | **Amphitheatre** | Grants Performer slots; +culture storage |

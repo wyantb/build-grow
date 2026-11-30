@@ -177,10 +177,13 @@ const ResourceRow = (props: { row: ResourceRowDef; rates: () => { [K in Resource
       <Tooltip content={rateTooltip()} placement="right">
         <span class={{
           'resource-rate': true,
-          'positive': props.rates()[props.row.key] >= 0,
+          'positive': props.rates()[props.row.key] > 0,
           'negative': props.rates()[props.row.key] < 0,
         }}>
-          {props.rates()[props.row.key] >= 0 ? '+' : ''}{formatNumber(props.rates()[props.row.key])}/s
+          {props.rates()[props.row.key] === 0 ?
+            '-' :
+            <>{props.rates()[props.row.key] >= 0 ? '+' : ''}{formatNumber(props.rates()[props.row.key])}/s</>
+          }
           <Show when={isStalled()}>
             <span class="resource-stall-icon">
               <WarningIcon title={stall()?.kind === 'input' ? 'In short supply' : 'Production stalled'} />
