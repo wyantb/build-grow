@@ -296,12 +296,14 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   philosopher: {
     id: 'philosopher',
     name: 'Philosopher',
-    description: 'A lover of wisdom, always seeking knowledge. Produces research directly and broadens the research capacity.',
+    description: 'A lover of wisdom, always seeking knowledge. Produces research directly, broadens the research capacity, and records discourse for the Scriptorium.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'academia',
     // Direct research production (the librarian boosts the rate instead).
-    production: { research: 0.6 },
+    // Discourse is the second output: the recorded debates the Scriptorium
+    // will bind into manuscripts.
+    production: { research: 0.6, discourse: 0.2 },
     consumption: { paper: 0.08, clay: 0.15 },
   },
 };
