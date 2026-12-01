@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import GameEngine from '../gameEngine.js';
+import { createTestWorld } from './testWorld.js';
+import { TECHNOLOGIES } from '../../data/technologies.js';
+import { getBuildingType } from '../../data/buildings.js';
+
+/**
+ * Urbanism unlocks the Insula, a dense residential block housing four
+ * people. It costs concrete (from the Masonry chain) and a stage of plays,
+ * so it lands firmly in the Classical era. See game_design/buildings.md.
+ */
+describe('urbanism and the insula', () => {
+  it('urbanism sits in the classical period behind farm_houses, iron_chisel and philosophy', () => {
+    expect.assertions(3);
+    const tech = TECHNOLOGIES.urbanism;
+    expect(tech).toBeDefined();
+    expect(tech.period).toBe('classical');
+    expect(tech.prereqs).toEqual(['farm_houses', 'iron_chisel', 'philosophy']);
+  });
+
+  it('the insula costs concrete, plays, stone, clay and wood', () => {
+    const insula = getBuildingType('insula')!;
+    expect(insula.cost).toEqual({ wood: 30, stone: 120, clay: 60, plays: 10, concrete: 10 });
+    expect(insula.housingBonus).toBe(4);
+    expect(insula.requiresTechs).toEqual(['urbanism']);
+  });
+
+  it('an insula adds four housing once built', () => {
+    const engine = new GameEngine(createTestWorld({
+      buildings: ['insula'],
+      unlockedBuildings: ['insula'],
+      researchedTechs: ['urbanism', 'masonry'],
+      resources: { stone: 200, clay: 100, wood: 50, plays: 20, concrete: 20 },
+    }));
+
+    // City center base (5) + one insula (4) = 9.
+    expect(engine.getPopulationCapacity()).toBe(9);
+  });
+
+  it('the insula is unlocked by researching urbanism, not before', () => {
+    // urbanism's prereqs: farm_houses, iron_chisel, philosophy (which needs
+    // writing + drama). masonry is its own line; give both so the insula's
+    // concrete cost is also reachable.
+    const prereqs = ['farm_houses', 'iron_chisel', 'writing', 'drama', 'philosophy', 'masonry'];
+    const before = new GameEngine(createTestWorld({
+      researchedTechs: prereqs,
+      resources: { research: 1200 },
+    }));
+    expect(before.getState().unlockedBuildings).not.toContain('insula');
+
+    before.researchTechnology('urbanism');
+    expect(before.getState().unlockedBuildings).toContain('insula');
+  });
+});

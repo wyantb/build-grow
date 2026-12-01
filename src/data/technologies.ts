@@ -298,6 +298,14 @@ export const TECHNOLOGIES = {
     prereqs: ['iron_chisel'],
     period: 'classical',
   }),
+  urbanism: makeTech({
+    id: 'urbanism',
+    name: 'Urbanism',
+    description: 'Stack homes four stories high with concrete and clay. Unlocks the Insula, a dense residential block that houses four people.',
+    researchCost: 1200,
+    prereqs: ['farm_houses', 'iron_chisel', 'philosophy'],
+    period: 'classical',
+  }),
 };
 
 export type TechnologyId = keyof typeof TECHNOLOGIES;

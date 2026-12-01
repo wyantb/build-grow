@@ -115,6 +115,15 @@ export const BUILDING_TYPES: BuildingType[] = [
     category: 'Residential Block',
   },
   {
+    id: 'insula',
+    name: 'Insula',
+    description: 'A four-story concrete-and-clay apartment block. Houses four people, twice a hut. Requires concrete and a stage of plays to raise.',
+    cost: { wood: 30, stone: 120, clay: 60, plays: 10, concrete: 10 },
+    requiresTechs: ['urbanism'],
+    housingBonus: 4,
+    category: 'Residential Block',
+  },
+  {
     id: 'market',
     name: 'Market',
     description: 'Provides 1 merchant job; enabling resource trading. Requires a friendly outsider village to build.',
