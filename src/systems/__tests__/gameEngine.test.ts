@@ -280,9 +280,10 @@ describe('debugAddResources', () => {
     expect(engine.getState().resources.wood).toBe(750);
   });
 
-  it('leaves uncapped resources untouched', () => {
-    // Gold, geo_knowledge, and cultural_influence are uncapped, so the fill
-    // loop never touches them.
+  it('leaves uncapped resources untouched (except the debug gold grant)', () => {
+    // geo_knowledge and cultural_influence are uncapped, so the fill
+    // loop never touches them. Gold is uncapped too, but the debug
+    // shortcut also grants 2000 gold so the player can spend.
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { unemployed: 4 },
@@ -291,7 +292,7 @@ describe('debugAddResources', () => {
 
     engine.debugAddResources();
 
-    expect(engine.getState().resources.gold).toBe(42);
+    expect(engine.getState().resources.gold).toBe(2042);
     expect(engine.getState().resources.geo_knowledge).toBe(7);
     expect(engine.getState().resources.cultural_influence).toBe(3);
   });
