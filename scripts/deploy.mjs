@@ -103,6 +103,15 @@ console.info('\n3) Preparing the gh-pages worktree...');
 rmSync(ghPages, { recursive: true, force: true });
 
 // Fetch the latest remote refs so the remote/gh-pages check is accurate.
+// A shallow clone (the default for CI/agent environments) may not carry the
+// gh-pages tree objects, in which case the worktree checkout below would
+// materialise nothing and every prior release would be dropped from the new
+// commit. Fetch the branch at full depth to be sure the trees are present.
+try {
+  execSync('git fetch origin +gh-pages:refs/remotes/origin/gh-pages', { cwd: ROOT, stdio: 'ignore' });
+} catch {
+  // No gh-pages yet, or offline; proceed against local state.
+}
 try {
   execSync('git fetch origin', { cwd: ROOT, stdio: 'ignore' });
 } catch {
@@ -120,11 +129,14 @@ if (branchExists) {
   // local one is missing, so a fresh clone can deploy.
   const ref = allBranches.includes('gh-pages') ? 'gh-pages' : 'origin/gh-pages';
   sh(`git worktree add --no-checkout ${ghPages} ${ref}`);
-  // Materialise the tracked files. An empty orphan branch has none, so
-  // guard the checkout.
-  const tracked = shCapture(`git -C ${ghPages} ls-files`);
-  if (tracked) {
-    execSync('git checkout -- .', { cwd: ghPages, stdio: 'inherit' });
+  // Materialise every tracked file from HEAD. `--no-checkout` leaves the
+  // worktree empty and its index unpopulated, so `ls-files` would be empty
+  // and a guard would skip this step — which silently drops every prior
+  // release from the next commit. An orphan branch has no tree, so guard on
+  // that instead.
+  const headTree = shCapture(`git -C ${ghPages} rev-parse --verify -q HEAD^{tree} || true`);
+  if (headTree) {
+    execSync('git checkout HEAD -- .', { cwd: ghPages, stdio: 'inherit' });
   }
 } else {
   // First deploy: create an orphan gh-pages branch straight in the worktree.
