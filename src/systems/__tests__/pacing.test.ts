@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { simulate, BANDS, BRONZE_AGE_TECHS, IRON_AGE_TECHS } from './pacingSim.js';
+import GameEngine from '../gameEngine.js';
+import { createInitialState } from '../../types/worldState.js';
+import { simulate, BANDS, BRONZE_AGE_TECHS, IRON_AGE_TECHS, policyStep } from './pacingSim.js';
 import { TICKS_PER_SECOND } from '../ticks.js';
 import { REBIRTH_GOLD_COST } from '../engineLogic.js';
 
@@ -10,6 +12,17 @@ import { REBIRTH_GOLD_COST } from '../engineLogic.js';
  */
 
 const TICKS_PER_MINUTE = TICKS_PER_SECOND * 60;
+
+/** Seeded LCG, matching the one pacingSim.ts uses internally. */
+function seededRng(seed: number): () => number {
+  let s = seed;
+
+  return () => {
+    s = (s * 1664525 + 1013904223) & 0xffffffff;
+
+    return s / 0xffffffff;
+  };
+}
 
 describe('pacing simulator', () => {
   it('reaches the Bronze Age entry techs within the band', () => {
@@ -81,5 +94,31 @@ describe('pacing simulator', () => {
     expect(result, 'iron suite researched').not.toBeNull();
     expect(result!.minutes).toBeGreaterThanOrEqual(BANDS.ironAgeComplete.min);
     expect(result!.minutes).toBeLessThanOrEqual(BANDS.ironAgeComplete.max);
+  });
+
+  it('purchases both shed reinforcements during the iron-age run', () => {
+    // The reinforcements are the most valuable storage upgrades in their
+    // era; a policy that skips them stalls on storage ceilings (the
+    // academia paper deadlock, in particular). The canonical policy
+    // therefore banks their material cost and researches them. This test
+    // pins that behavior so a future policy change cannot silently drop
+    // them. See REINFORCEMENT_TECHS in pacingSim.ts.
+    const engine = new GameEngine(createInitialState(), seededRng(1));
+    const STEP_INTERVAL = 25;
+    const maxTicks = BANDS.ironAgeComplete.max * TICKS_PER_MINUTE;
+    let elapsed = 0;
+
+    while (elapsed < maxTicks) {
+      if (IRON_AGE_TECHS.every((id) => engine.isTechnologyResearched(id))) {break;}
+      const step = Math.min(STEP_INTERVAL, maxTicks - elapsed);
+      engine.runTicks(step);
+      elapsed += step;
+      policyStep(engine, 'ironAge');
+    }
+
+    const done = engine.getState().researchedTechnologies;
+    expect(done, 'iron suite reached').toContain('iron_smelting');
+    expect(done, 'bronze_reinforcement researched').toContain('bronze_reinforcement');
+    expect(done, 'iron_reinforcement researched').toContain('iron_reinforcement');
   });
 });

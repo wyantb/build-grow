@@ -2,7 +2,7 @@ import GameEngine from '../gameEngine.js';
 import { createInitialState } from '../../types/worldState.js';
 import type { Resource, ResourceOptional } from '../../types/worldState.js';
 import { TICKS_PER_SECOND } from '../ticks.js';
-import { TECHNOLOGIES, TECH_PERIODS, type PeriodId, type TechnologyEntry } from '../../data/technologies.js';
+import { TECHNOLOGIES, TECH_PERIODS, type PeriodId, type TechnologyEntry, type TechnologyId } from '../../data/technologies.js';
 import { BUILDING_TYPES, getBuildingScaledCost } from '../../data/buildings.js';
 import { MARKET_RESOURCES, getSellPrice, type MarketResource } from '../../data/market.js';
 import { CAPPED_RESOURCES, type CappedResource } from '../../data/resources.js';
@@ -142,6 +142,56 @@ const IRON_RESERVE = 12;
 const PAPER_RESERVE = 220;
 
 /**
+ * The reinforcement techs and the material they band sheds with.
+ *
+ * `bronze_reinforcement` (135 bronze) and `iron_reinforcement` (135 iron)
+ * are the most valuable storage upgrades in their era: each adds +100
+ * paper, copper, tin and bronze/iron storage per shed, plus more wood,
+ * stone and clay. A player who skips them hits storage ceilings that
+ * stall the research chain (the iron age's paper cap, in particular).
+ * The canonical policy therefore treats them as priorities, not
+ * extras: while one is unresearched, the matching forge is held off
+ * until enough material banks to pay its cost, the same reserve
+ * pattern that keeps the forge from draining the era's building stock.
+ */
+const REINFORCEMENT_TECHS: Array<{ id: TechnologyId; material: 'bronze' | 'iron'; cost: number }> = [
+  { id: 'bronze_reinforcement', material: 'bronze', cost: 135 },
+  { id: 'iron_reinforcement', material: 'iron', cost: 135 },
+];
+
+/**
+ * The material cost the policy banks before lighting a forge: the era's
+ * flat reserve, plus the material cost of any reinforcement tech that is
+ * unresearched and within scope. Returns 0 for a material whose
+ * reinforcement is already done or out of scope.
+ */
+function forgeMaterialReserve(
+  engine: GameEngine,
+  material: 'bronze' | 'iron',
+  scope: Scope,
+): number {
+  const done = new Set(engine.getState().researchedTechnologies);
+  const ceiling = SCOPE_CEILING[scope];
+
+  for (const r of REINFORCEMENT_TECHS) {
+    if (r.material !== material) {continue;}
+    if (done.has(r.id)) {continue;}
+    const tech = TECHNOLOGIES[r.id];
+    if (!tech) {continue;}
+    // Only bank for a reinforcement whose prereqs are met and whose
+    // period is in scope. A reinforcement whose prereqs are not yet
+    // researched is not reachable this run, so banking for it would
+    // hold the forge off forever.
+    if (PERIOD_INDEX(tech.period) > ceiling) {continue;}
+    if (!tech.prereqs.every((p) => done.has(p))) {continue;}
+
+    return r.cost;
+  }
+
+  return 0;
+}
+
+/**
  * Research candidates in canonical order: earlier periods first, then
  * cheapest first within a period.
  *
@@ -232,7 +282,7 @@ function paperPricedBuildingPending(engine: GameEngine): boolean {
  * Sell orders only execute when stock exists, so the policy keeps one
  * sell allocation on the most-capped resource and lets it run.
  */
-function marketStep(engine: GameEngine): void {
+function marketStep(engine: GameEngine, scope: Scope = 'firstRebirth'): void {
   if (!engine.isMarketBuilt()) {return;}
 
   let best: MarketResource | null = null;
@@ -246,10 +296,19 @@ function marketStep(engine: GameEngine): void {
   // research storage it needs. A player sells the dearer alloys instead.
   const CONSTRUCTION_MATERIALS = new Set(['wood', 'stone']);
 
+  // A material whose reinforcement is still pending is also held back:
+  // the market would otherwise sell the stock as surplus (it crosses the
+  // 80%-of-cap threshold before it reaches the 135-unit material cost),
+  // and the reinforcement never affords. See forgeMaterialReserve.
+  const heldForReinforcement = new Set<'bronze' | 'iron'>();
+  if (forgeMaterialReserve(engine, 'bronze', scope) > 0) {heldForReinforcement.add('bronze');}
+  if (forgeMaterialReserve(engine, 'iron', scope) > 0) {heldForReinforcement.add('iron');}
+
   for (const resource of MARKET_RESOURCES) {
     // Only capped resources have a cap to overflow.
     if (!CAPPED_RESOURCES.includes(resource as CappedResource)) {continue;}
     if (CONSTRUCTION_MATERIALS.has(resource)) {continue;}
+    if (heldForReinforcement.has(resource as 'bronze' | 'iron')) {continue;}
 
     const have = engine.getState().resources[resource];
     const cap = engine.getMaxStorage(resource as CappedResource);
@@ -354,13 +413,20 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
   // gated.
   const paperPending = paperPricedBuildingPending(engine);
 
+  // The forge reserve rises while a reinforcement tech is unresearched
+  // and reachable: the forge's upkeep would otherwise drain the material
+  // the reinforcement costs, the same way it drains the era's building
+  // stock. See forgeMaterialReserve.
+  const bronzeReserve = Math.max(BRONZE_RESERVE, forgeMaterialReserve(engine, 'bronze', scope));
+  const ironReserve = Math.max(IRON_RESERVE, forgeMaterialReserve(engine, 'iron', scope));
+
   for (const { jobId, cap: wanted } of POLICY_JOB_PRIORITY) {
     const live = engine.getState();
     const job = live.jobs[jobId];
 
     if (!job) {continue;}
-    if (jobId === 'brazier_tender' && live.resources.bronze < BRONZE_RESERVE) {continue;}
-    if (jobId === 'blacksmith' && live.resources.iron < IRON_RESERVE) {continue;}
+    if (jobId === 'brazier_tender' && live.resources.bronze < bronzeReserve) {continue;}
+    if (jobId === 'blacksmith' && live.resources.iron < ironReserve) {continue;}
     if (jobId === 'librarian' && paperPending && live.resources.paper < PAPER_RESERVE) {continue;}
 
     // Paper makers step aside once the paper stock is healthy and no
@@ -480,7 +546,7 @@ export function policyStep(engine: GameEngine, scope: Scope = 'firstRebirth'): v
   rebalanceWorkforce(engine, scope);
 
   // 5. Market.
-  marketStep(engine);
+  marketStep(engine, scope);
 }
 
 // ------------------------------------------------------------- simulator
@@ -584,7 +650,7 @@ export const BANDS = {
   firstRebirth: { min: 22, max: 40 },
   /** The iron suite — philosophy plus every iron tool tech — researched.
    *
-   * ~p75: 35-40 min across ten seeds (range 34.1-43.6). The band is padded
+   * ~p75: 35-41 min across ten seeds (range 34.8-44.7). The band is padded
    * wide (30-50) because the iron chain is the most policy-sensitive
    * milestone: it threads population growth, research storage, paper
    * throughput and the iron forge reserve all at once, and a small change
@@ -592,10 +658,15 @@ export const BANDS = {
    *
    * Measured against the post-smith-boost balance (bronze perWorker 0.25,
    * iron perWorker 0.35, compounding 1.25 × 1.35 ≈ 1.69 with one of each
-   * smith). The raised smith boosts shortened the iron run versus the old
-   * thin-boost balance: the iron miner and iron tools now clear faster
-   * once the blacksmith lights its forge, and the iron forge reserve (12)
-   * banks sooner.
+   * smith) with the canonical policy now purchasing both shed
+   * reinforcements (see REINFORCEMENT_TECHS). The reinforcement purchase
+   * lifts the paper cap from 200 to ~2040 (bronze + iron reinforcement
+   * each add +100 paper per shed, 8 sheds), which dissolved the old
+   * academia paper deadlock: the 2nd academia's 270 paper cost is now
+   * trivially affordable. The iron run costs ~1 min versus the
+   * skip-reinforcement policy because the forge is held off while the
+   * 135-unit material cost banks, but the reinforcement lands ~5 min
+   * before the iron tool milestone, so the gate releases in time.
    *
    * Known fragility — the iron age is the only milestone with active
    * concerns:
@@ -606,20 +677,13 @@ export const BANDS = {
    *    A balance change to hut scaling or shed storage can re-break this
    *    silently — the symptom is population stalling below ~70 and
    *    research capping short of iron_smelting (1200).
-   *  - Academia is capped at 1, but the reason is policy, not a hard
-   *    deadlock. The 2nd academia's scaled paper cost is 270. On runs
-   *    that skip bronze_reinforcement the paper cap stays at the city
-   *    center's 200, so 270 is genuinely unreachable and the paper
-   *    reserve gate never clears. But bronze_reinforcement adds +100
-   *    paper storage per shed (8 sheds = +800), which lifts the cap to
-   *    ~1120 and makes the 2nd academia trivially affordable. The
-   *    canonical policy does not reliably buy the reinforcement (its
-   *    135-bronze material cost exceeds the bronze reserve of 12), so it
-   *    hits the paper deadlock on most seeds. A player who buys the
-   *    reinforcement dissolves the deadlock; the policy just doesn't.
-   *    If the policy is updated to bank for the reinforcement, revisit
-   *    the academia cap — a 2nd academia (+250 research storage, +1
-   *    philosopher) would shorten the run noticeably.
+   *  - Academia is capped at 1 by POLICY_BUILD_CAPS, not by any deadlock.
+   *    The paper cap is ~2040 once the reinforcements are purchased, so
+   *    the 2nd academia's 270 paper cost is easily met. The cap is a
+   *    policy choice: a 2nd academia (+250 research storage, +1
+   *    philosopher) would shorten the run, but the canonical player
+   *    stops at one. Raise the cap deliberately if a faster iron age is
+   *    wanted.
    *  - The philosopher is single-threaded. One academia = one philosopher
    *    slot, so direct research production is thin; the milestone leans
    *    on librarian-multiplied storage to clear the iron research costs.
