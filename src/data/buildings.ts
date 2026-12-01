@@ -68,19 +68,15 @@ export interface BuildingType {
   housingRequiresTech?: TechnologyId;
   /**
    * Extra job capacity each copy of this building grants on top of the +1
-   * it already provides its mapped job, once `jobBonusRequiresTech` is
-   * researched (or when absent).
+   * it already provides its mapped job.
    *
-   * Mirrors `housingBonus`/`housingRequiresTech`: the engine sums these
-   * across every copy at runtime, and researching the tech recalcuates
-   * capacities immediately.
+   * Each entry adds `jobBonus` per copy once `requiresTech` is researched.
+   * Mirrors `storageBonusUpgrades`: the engine sums these across every
+   * copy at runtime, and researching a tech recalculates capacities
+   * immediately. Use this rather than `housingBonus`/`housingRequiresTech`
+   * when more than one tech can raise the same building's job slots.
    */
-  jobBonus?: number;
-  /**
-   * Technology that must be researched before this building's jobBonus
-   * takes effect. Absent means the bonus is active from the start.
-   */
-  jobBonusRequiresTech?: TechnologyId;
+  jobBonusUpgrades?: Array<{ jobBonus: number; requiresTech: TechnologyId }>;
   /**
    * Cost multiplier per existing copy of this building.
    *
@@ -158,8 +154,9 @@ export const BUILDING_TYPES: BuildingType[] = [
     housingRequiresTech: 'farm_houses',
     // Farm houses (the same tech that adds farm housing) let a farm support
     // a second farmer.
-    jobBonus: 1,
-    jobBonusRequiresTech: 'farm_houses',
+    jobBonusUpgrades: [
+      { jobBonus: 1, requiresTech: 'farm_houses' },
+    ],
   },
   {
     id: 'shed',
@@ -468,6 +465,26 @@ export function getBuildingCap(
   }
 
   return cap;
+}
+
+/**
+ * The per-copy extra job capacity a building grants, summed across every
+ * `jobBonusUpgrades` entry whose tech is researched. The engine uses this
+ * to derive job capacities; researching a tech recalculates immediately.
+ */
+export function getEffectiveJobBonus(
+  type: BuildingType,
+  researchedTechs: Set<string>,
+): number {
+  let bonus = 0;
+  if (type.jobBonusUpgrades) {
+    for (const upgrade of type.jobBonusUpgrades) {
+      if (!researchedTechs.has(upgrade.requiresTech)) {continue;}
+      bonus += upgrade.jobBonus;
+    }
+  }
+
+  return bonus;
 }
 
 /**

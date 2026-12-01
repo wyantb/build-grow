@@ -1,6 +1,6 @@
 import { createInitialState } from '../types/worldState.js';
 import type { WorldState, Resource, Stats, Job, PendingRebirth, StoryLogEntry, StorySettings } from '../types/worldState.js';
-import { getBuildingType, getBuildingScaledCost, getBuildingCap, BUILDING_TYPES } from '../data/buildings.js';
+import { getBuildingType, getBuildingScaledCost, getBuildingCap, getEffectiveJobBonus, BUILDING_TYPES } from '../data/buildings.js';
 import {
   BUILDING_JOB_MAP,
   getAvailableJobIds,
@@ -190,13 +190,11 @@ class GameEngine {
       const jobId = BUILDING_JOB_MAP[buildingTypeId];
       if (jobId && this.state.jobs[jobId]) {
         const type = getBuildingType(buildingTypeId);
-        // Each building grants +1 to its mapped job, plus a tech-gated
-        // jobBonus (e.g. a farm supports a second farmer once bronze_hoe
-        // is researched).
-        const bonus = type && type.jobBonus
-          && (!type.jobBonusRequiresTech
-              || isTechnologyResearchedFn(this.state, type.jobBonusRequiresTech))
-          ? type.jobBonus
+        // Each building grants +1 to its mapped job, plus any tech-gated
+        // jobBonusUpgrades (e.g. a farm supports a second farmer once
+        // farm_houses is researched).
+        const bonus = type
+          ? getEffectiveJobBonus(type, new Set(this.state.researchedTechnologies))
           : 0;
         this.state.jobs[jobId].capacity = count * (1 + bonus);
       }
@@ -901,15 +899,13 @@ class GameEngine {
   private applyBuildingEffects(buildingId: string): void {
     console.info(`Building ${buildingId} built!`);
 
-    // Each building adds its job capacity (1 plus any tech-gated jobBonus)
-    // to its associated job.
+    // Each building adds its job capacity (1 plus any tech-gated
+    // jobBonusUpgrades) to its associated job.
     const jobId = BUILDING_JOB_MAP[buildingId];
     if (jobId && this.state.jobs[jobId]) {
       const type = getBuildingType(buildingId);
-      const bonus = type && type.jobBonus
-        && (!type.jobBonusRequiresTech
-            || isTechnologyResearchedFn(this.state, type.jobBonusRequiresTech))
-        ? type.jobBonus
+      const bonus = type
+        ? getEffectiveJobBonus(type, new Set(this.state.researchedTechnologies))
         : 0;
       this.state.jobs[jobId].capacity += 1 + bonus;
       this.balanceWorkers();
@@ -2619,8 +2615,8 @@ class GameEngine {
       }
     }
 
-    // A tech may unlock a building's jobBonus (e.g. bronze_hoe gives each
-    // farm a second farmer), so capacities are recomputed from scratch.
+    // A tech may unlock a building's jobBonusUpgrades (e.g. farm_houses
+    // gives each farm a second farmer), so capacities are recomputed.
     this.recalculateJobCapacities();
 
     this.notify();

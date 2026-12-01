@@ -87,3 +87,27 @@ describe('farm_houses technology', () => {
     expect(after).toBe(before + 2);
   });
 });
+
+describe('jobBonusUpgrades (array form)', () => {
+  it('getEffectiveJobBonus sums every researched upgrade and ignores unresearched ones', async () => {
+    const { getEffectiveJobBonus, getBuildingType } = await import('../../data/buildings.js');
+
+    const farm = getBuildingType('farm')!;
+
+    // No techs researched: the farm_houses upgrade contributes nothing.
+    expect(getEffectiveJobBonus(farm, new Set())).toBe(0);
+
+    // farm_houses researched: +1 per copy.
+    expect(getEffectiveJobBonus(farm, new Set(['farm_houses']))).toBe(1);
+  });
+
+  it('the farm still grants one extra farmer slot per copy after the migration', () => {
+    const engine = new GameEngine(createTestWorld({
+      buildings: ['farm', 'farm'],
+      researchedTechs: ['farm_houses'],
+    }));
+
+    // Two farms × (1 base + 1 jobBonusUpgrades) = 4 farmer slots.
+    expect(engine.getState().jobs['farmer']!.capacity).toBe(4);
+  });
+});
