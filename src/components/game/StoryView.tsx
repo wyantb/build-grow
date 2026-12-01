@@ -37,12 +37,25 @@ const StoryView: Component<StoryViewProps> = (props) => {
 
     const s = entry.stats;
 
-    return [
+    const rows: { label: string; value: string | number }[] = [
       { label: 'Final population', value: s.finalPopulation },
       { label: 'Peak population', value: s.peakPopulation },
       { label: 'Game-days this run', value: s.gameDays },
       { label: 'Cumulative game-days', value: s.cumulativeGameDays },
     ];
+
+    if (s.weightedAvgStatTotal !== undefined) {
+      rows.push({
+        label: 'Weighted avg stat total',
+        value: Math.round(s.weightedAvgStatTotal * 10) / 10,
+      });
+    }
+
+    if (s.speciesInVillage && s.speciesInVillage.length > 0) {
+      rows.push({ label: 'Species in village', value: s.speciesInVillage.join(', ') });
+    }
+
+    return rows;
   });
 
   /** The entry list, rendered the same way in both modes. */

@@ -240,27 +240,6 @@ describe('confirming a rebirth', () => {
   });
 });
 
-describe('cancelling a rebirth', () => {
-  it('leaves the world exactly as it was', () => {
-    const engine = worldWithGold(REBIRTH_GOLD_COST);
-
-    engine.beginRebirth();
-    engine.cancelRebirth();
-
-    const state = engine.getState();
-
-    expect(engine.getPendingRebirth()).toBeNull();
-    expect(engine.getPopulation()).toBe(5);
-    expect(state.resources.gold).toBe(REBIRTH_GOLD_COST);
-  });
-
-  it('does nothing when no rebirth is pending', () => {
-    const engine = worldWithGold(REBIRTH_GOLD_COST);
-
-    expect(engine.cancelRebirth()).toBe(false);
-  });
-});
-
 describe('saving a pending rebirth', () => {
   it('keeps the stats the player was shown', () => {
     const engine = worldWithGold(REBIRTH_GOLD_COST);

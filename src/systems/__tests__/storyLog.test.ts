@@ -113,27 +113,19 @@ describe('rebirth entry recording', () => {
     expect(rebirthEntries[0]!.stats).toBeDefined();
   });
 
-  it('cancelling the rebirth removes the entry and returns the game-days', () => {
+  it('the begin entry is permanent (no cancel path)', () => {
     const world = createTestWorld({ population: 5, maxPopulation: 50 });
     world.gameTime = 120;
     world.resources.gold = REBIRTH_GOLD_COST;
     const engine = engineFromWorld(world);
 
-    const beforeLog = engine.getStoryLog();
-    const beforeCumulative = engine.getState().cumulativeGameDays;
-
     engine.beginRebirth();
 
-    // The entry is there while the rebirth is pending.
+    // The entry and the advanced cumulative counter stay — a rebirth is
+    // irreversible, so there is nothing to roll back.
     expect(engine.getStoryLog().filter((e) => e.type === 'rebirth')).toHaveLength(1);
-    expect(engine.getState().cumulativeGameDays).toBe(beforeCumulative + 2);
-
-    engine.cancelRebirth();
-
-    // Cancel rolls it back: the log and the cumulative counter are restored.
-    expect(engine.getStoryLog()).toEqual(beforeLog);
-    expect(engine.getState().cumulativeGameDays).toBe(beforeCumulative);
-    expect(engine.getPendingRebirth()).toBeNull();
+    expect(engine.getState().cumulativeGameDays).toBe(2);
+    expect(engine.getPendingRebirth()).not.toBeNull();
   });
 
   it('confirming keeps the entry recorded at begin', () => {
@@ -172,6 +164,58 @@ describe('rebirth entry recording', () => {
     const rebirth = engine.getStoryLog()[0];
     expect(rebirth!.stats?.finalPopulation).toBe(12);
     expect(rebirth!.stats?.peakPopulation).toBe(20);
+  });
+
+  it('records the species life-weighted average of summed stats', () => {
+    // Two humans (each stat 100, total 700) and one elf (each stat 100 too
+    // in a test world): (700*2 + 700*1) / 3 = 700.
+    const world = createTestWorld({ population: 3, maxPopulation: 50 });
+    world.species['human']!.count = 2;
+    world.species['elf']!.count = 1;
+    world.population = 3;
+    world.resources.gold = REBIRTH_GOLD_COST;
+    const engine = engineFromWorld(world);
+
+    engine.beginRebirth();
+
+    const rebirth = engine.getStoryLog()[0];
+    expect(rebirth!.stats?.weightedAvgStatTotal).toBe(700);
+
+    // A mixed stat pool: humans stay at 100 each, elves get strength 200
+    // (rest 100). Elf stat total = 200 + 100*6 = 800.
+    // Weighted: (700*2 + 800*1) / 3 = 733.33...
+    const mixed = createTestWorld({
+      population: 3,
+      maxPopulation: 50,
+      species: { elf: { strength: 200 } },
+    });
+    mixed.species['human']!.count = 2;
+    mixed.species['elf']!.count = 1;
+    mixed.population = 3;
+    mixed.resources.gold = REBIRTH_GOLD_COST;
+    const mixedEngine = engineFromWorld(mixed);
+
+    mixedEngine.beginRebirth();
+
+    expect(mixedEngine.getStoryLog()[0]!.stats?.weightedAvgStatTotal)
+      .toBeCloseTo((700 * 2 + 800) / 3, 5);
+  });
+
+  it('lists the species in the village and in the entry text', () => {
+    const world = createTestWorld({ population: 5, maxPopulation: 50 });
+    world.species['human']!.count = 3;
+    world.species['elf']!.count = 2;
+    world.population = 5;
+    world.resources.gold = REBIRTH_GOLD_COST;
+    const engine = engineFromWorld(world);
+
+    engine.beginRebirth();
+
+    const rebirth = engine.getStoryLog()[0];
+    expect(rebirth!.stats?.speciesInVillage).toEqual(
+      expect.arrayContaining(['Human', 'Elf']),
+    );
+    expect(rebirth!.text).toMatch(/Species in village: Human, Elf/);
   });
 
   it('accumulates cumulative game-days across runs', () => {

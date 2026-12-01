@@ -15,8 +15,9 @@ over with better genes.
   reveals a second button, "Really Rebirth?". The second click starts the
   rebirth. A rebirth is never a single stray click.
 - **The rebirth view is not the village.** It has no buildings, no jobs and
-  no resources. The player is out of the world until they confirm or go
-  back.
+  no resources. The player is out of the world until they confirm. A rebirth
+  is irreversible: once the second click starts it, there is no way back to
+  the village that was left behind.
 - **Confirming starts a new world.** The new world is a fresh game: the same
   starting population of 5 and the same single hut. The species carry the
   stats the rebirth gave them. The world may end up exactly as it started:

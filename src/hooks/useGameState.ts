@@ -127,9 +127,6 @@ const syncPendingRebirth = (
       delete state.pendingRebirth.composition[key];
     }
   }
-
-  // Mirror the story-entry id recorded at begin (used to roll back on cancel).
-  state.pendingRebirth.storyEntryId = pending.storyEntryId;
 };
 
 /**
@@ -491,21 +488,6 @@ export const useGameState = () => {
   };
 
   /**
-   * Abandon the pending rebirth and go back to the village.
-   */
-  const cancelRebirth = (): boolean => {
-    const cancelled = gameEngine.cancelRebirth();
-
-    if (!cancelled) {
-      return false;
-    }
-
-    mirrorEngineState();
-
-    return true;
-  };
-
-  /**
    * The pool of races available for the next village.
    */
   const getRebirthPool = (): WorldState['rebirthPool'] =>
@@ -842,7 +824,6 @@ export const useGameState = () => {
     getPendingRebirth,
     beginRebirth,
     confirmRebirth,
-    cancelRebirth,
     getRebirthPool,
     setComposition,
     getStoryLog,

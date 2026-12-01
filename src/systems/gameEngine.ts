@@ -10,7 +10,7 @@ import {
 } from '../data/jobs.js';
 import { MARKET_RESOURCES } from '../data/market.js';
 import type { MarketResource } from '../data/market.js';
-import { DEFAULT_SPECIES_ID, NEUTRAL_STATS, SPECIES } from '../data/species.js';
+import { DEFAULT_SPECIES_ID, NEUTRAL_STATS, SPECIES, STAT_NAMES } from '../data/species.js';
 import MarketSystem from './marketSystem.js';
 import type { MarketAction, MarketFlow, MarketOrders } from './marketSystem.js';
 import ExplorationSystem, { CACHE_CHANCE_PER_TICK } from './explorationSystem.js';
@@ -1643,8 +1643,9 @@ class GameEngine {
     // A rebirth is functionally done the moment the player enters the
     // rebirth view: the world they are leaving is set aside. Record its
     // story entry now, so the history already reflects the rebirth while
-    // the player is choosing their next village. Cancelling rolls it back.
-    this.recordRebirthBegin(this.state.pendingRebirth);
+    // the player is choosing their next village. A rebirth is
+    // irreversible, so the entry is never rolled back.
+    this.recordRebirthBegin();
 
     this.notify();
 
@@ -1911,31 +1912,6 @@ class GameEngine {
     return true;
   }
 
-  /**
-   * Abandon the pending rebirth and go back to the village.
-   *
-   * The world is left exactly as it was, so the player can think about it
-   * and come back.
-   */
-  cancelRebirth(): boolean {
-    const pending = this.state.pendingRebirth;
-
-    if (!pending) {
-      return false;
-    }
-
-    // The rebirth was recorded at begin, so cancelling must undo it: the
-    // story entry is removed and the cumulative game-days it added are
-    // returned, since the run never actually ended.
-    this.rollbackRebirthBegin(pending);
-
-    delete this.state.pendingRebirth;
-
-    this.notify();
-
-    return true;
-  }
-
   // ---------------------------------------------------------------------------
   // Story history
   // ---------------------------------------------------------------------------
@@ -2040,18 +2016,43 @@ class GameEngine {
    *
    * The rebirth is functionally done the moment the player enters the
    * rebirth view, so the entry is written against the run that is ending
-   * (its population, peak, game-days) and prepended to the live log. The
-   * entry's id is stashed on the pending rebirth so a cancel can roll it
-   * back. Cumulative game-days advance now, since the run has ended.
+   * (its population, peak, game-days) and prepended to the live log.
+   * Cumulative game-days advance now, since the run has ended. A rebirth
+   * is irreversible, so the entry is never rolled back.
    */
-  private recordRebirthBegin(pending: PendingRebirth): void {
+  private recordRebirthBegin(): void {
     const finalPopulation = this.state.population;
     const peakPopulation = this.state.peakPopulation;
     const gameDays = Math.floor(this.state.gameTime / SECONDS_PER_DAY);
     const cumulativeGameDays = this.state.cumulativeGameDays + gameDays;
 
+    // The species life-weighted average of the total of all stats: each
+    // species contributes its summed stats weighted by how many lives of
+    // it the village held. A village of one species reads its own total.
+    let weightedSum = 0;
+    const speciesInVillage: string[] = [];
+
+    for (const entry of Object.values(this.state.species)) {
+      if (entry.count <= 0) {
+        continue;
+      }
+
+      const statTotal = STAT_NAMES.reduce(
+        (sum, stat) => sum + entry.stats[stat],
+        0,
+      );
+
+      weightedSum += statTotal * entry.count;
+      speciesInVillage.push(entry.name);
+    }
+
+    const weightedAvgStatTotal = finalPopulation > 0
+      ? weightedSum / finalPopulation
+      : 0;
+
     const date = getCalendarDate(this.state.gameTime);
-    const text = `You performed a gold rebirth on Year ${date.year}, ${date.seasonName}, Day ${date.day}`;
+    const text = `You performed a gold rebirth on Year ${date.year}, ${date.seasonName}, Day ${date.day}.`
+      + ` Species in village: ${speciesInVillage.join(', ')}`;
 
     const entry: StoryLogEntry = {
       id: generateStoryId(),
@@ -2064,37 +2065,15 @@ class GameEngine {
         peakPopulation,
         gameDays,
         cumulativeGameDays,
+        weightedAvgStatTotal,
+        speciesInVillage,
       },
     };
 
     this.state.storyLog = [entry, ...this.state.storyLog];
     this.state.cumulativeGameDays = cumulativeGameDays;
-    pending.storyEntryId = entry.id;
 
     this.trimRebirthLog(this.state.storySettings.maxRebirthEntries);
-  }
-
-  /**
-   * Roll back the rebirth entry recorded at begin, when the player cancels.
-   *
-   * The entry is removed by id, and the cumulative game-days it added are
-   * taken back, since the run did not actually end. Story entries are left
-   * untouched.
-   */
-  private rollbackRebirthBegin(pending: PendingRebirth): void {
-    if (!pending.storyEntryId) {
-      return;
-    }
-
-    const entry = this.state.storyLog.find((e) => e.id === pending.storyEntryId);
-
-    if (entry?.stats) {
-      this.state.cumulativeGameDays -= entry.stats.gameDays;
-    }
-
-    this.state.storyLog = this.state.storyLog.filter(
-      (e) => e.id !== pending.storyEntryId,
-    );
   }
 
   // Set the default job (where new workers go)

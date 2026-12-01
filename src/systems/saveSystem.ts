@@ -163,7 +163,6 @@ export const serializeState = (state: WorldState): SavePayload => {
         before: { ...state.pendingRebirth.before },
         after: { ...state.pendingRebirth.after },
         composition: { ...state.pendingRebirth.composition },
-        storyEntryId: state.pendingRebirth.storyEntryId,
       }
       : undefined,
     // The rebirth pool survives a save so the player can reload mid-game
@@ -244,12 +243,7 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
       }
     }
 
-    state.pendingRebirth = {
-      before,
-      after,
-      composition,
-      storyEntryId: payload.pendingRebirth.storyEntryId,
-    };
+    state.pendingRebirth = { before, after, composition };
   }
 
   // The rebirth pool survives a reload. A save written before the pool

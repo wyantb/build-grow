@@ -122,14 +122,6 @@ export const PendingRebirthSchema = z.object({
    * The player picks this from the rebirth pool before confirming.
    */
   composition: z.record(z.string(), z.number()),
-  /**
-   * The id of the story-log entry recorded when the rebirth began.
-   *
-   * A rebirth is functionally done the moment the player enters the
-   * rebirth view, so its story entry is written at begin, not confirm.
-   * Cancelling the rebirth rolls the entry back, and this id names it.
-   */
-  storyEntryId: z.string().optional(),
 });
 
 export type PendingRebirth = z.infer<typeof PendingRebirthSchema>;
@@ -247,6 +239,19 @@ export const StoryRebirthStatsSchema = z.object({
   gameDays: z.number(),
   /** Total game-days across every run, including this one. */
   cumulativeGameDays: z.number(),
+  /**
+   * The species life-weighted average of the total of all stats.
+   *
+   * For each species, sum its seven stats; weight that sum by how many
+   * lives of the species the village held; divide by the total
+   * population. A village of one species reads its own stat total.
+   *
+   * Optional: rebirth entries written before this field existed do not
+   * carry it, so the UI hides it when absent.
+   */
+  weightedAvgStatTotal: z.number().optional(),
+  /** The species present in the village, by display name. Optional. */
+  speciesInVillage: z.array(z.string()).optional(),
 });
 
 export type StoryRebirthStats = z.infer<typeof StoryRebirthStatsSchema>;
