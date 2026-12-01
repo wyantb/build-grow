@@ -13,7 +13,11 @@ new capabilities.
   else — the Caravanserai boosts trade capacity rather than adding a worker
   — has no entry in the building → job mapping. See `game_design/jobs.md`.
 - **Buildings have escalating costs.** Each additional building of the same
-  type costs 1.35× more.
+  type costs 1.35× more by default. A building may override the rate with
+  `scaleFactor`: the smith forges (Bronzesmith, Blacksmith) declare
+  `scaleFactor: 3.5` because their boost sits on a single worker, so a
+  second copy adds nothing but upkeep and should be a deliberate, expensive
+  choice rather than the default.
 - **Buildings are built instantly.** If the player can pay the cost, the
   building exists the moment they click it. There is no construction time and
   no construction state.

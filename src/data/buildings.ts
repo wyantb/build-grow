@@ -81,6 +81,16 @@ export interface BuildingType {
    * takes effect. Absent means the bonus is active from the start.
    */
   jobBonusRequiresTech?: TechnologyId;
+  /**
+   * Cost multiplier per existing copy of this building.
+   *
+   * Absent means the global `COST_SCALE_FACTOR` (1.35) — the rate every
+   * building escalates at by default. Override it when a building should
+   * escalate faster, e.g. the smith forges whose benefit is front-loaded
+   * onto a single worker: a second copy adds nothing but should still be
+   * possible, so its cost climbs steeply to discourage building one.
+   */
+  scaleFactor?: number;
 }
 
 export const BUILDING_TYPES: BuildingType[] = [
@@ -229,6 +239,10 @@ export const BUILDING_TYPES: BuildingType[] = [
     cost: { wood: 50, stone: 80, bronze: 5, copper: 25, tin: 20 },
     requiresTechs: { or: ['bronze_hoe', 'bronze_axe', 'bronze_chisel', 'bronze_pick'] },
     category: 'Factory District',
+    // The boost is front-loaded onto a single tender, so a second copy adds
+    // nothing but the forge's upkeep. Escalate its cost steeply to keep a
+    // second smith a deliberate, expensive choice rather than the default.
+    scaleFactor: 3.5,
   },
   {
     id: 'explorers_guild',
@@ -269,6 +283,9 @@ export const BUILDING_TYPES: BuildingType[] = [
     cost: { wood: 80, stone: 120, iron: 10, bronze: 10, copper: 40, tin: 30 },
     requiresTechs: { or: ['iron_hoe', 'iron_axe', 'iron_chisel', 'iron_pick', 'iron_machete', 'iron_kiln', 'iron_press'] },
     category: 'Factory District',
+    // Same front-loaded-boost rationale as the bronzesmith: a second
+    // blacksmith buys nothing but upkeep, so its cost escalates steeply.
+    scaleFactor: 3.5,
   },
   {
     id: 'academia',
@@ -301,20 +318,29 @@ export const BUILDING_CATEGORY_ORDER: BuildingCategory[] = [
 /** Cost multiplier per existing building of the same type. */
 export const COST_SCALE_FACTOR = 1.35;
 
-/** Return the base cost multiplied by 1.35^n where n = count. */
-export function getScaledCost(cost: ResourceOptional, count: number): Resource {
+/**
+ * Return the base cost scaled by `factor^count`, where `factor` defaults to
+ * `COST_SCALE_FACTOR`. A building may override the factor (see
+ * `BuildingType.scaleFactor`) when its copies should escalate at a different
+ * rate — e.g. the smith forges, whose benefit sits on a single worker.
+ */
+export function getScaledCost(
+  cost: ResourceOptional,
+  count: number,
+  factor: number = COST_SCALE_FACTOR,
+): Resource {
   if (count === 0) {
     return fillResource(cost);
   }
 
-  const factor = Math.pow(COST_SCALE_FACTOR, count);
+  const scale = Math.pow(factor, count);
 
   // Scale every resource the building's base cost names, so a new resource
   // (iron, plays, etc.) needs no edit here.
   const scaled: ResourceOptional = {};
   for (const [key, value] of Object.entries(cost)) {
     if (value && value > 0) {
-      scaled[key as keyof Resource] = Math.ceil(value * factor);
+      scaled[key as keyof Resource] = Math.ceil(value * scale);
     }
   }
 
@@ -361,7 +387,7 @@ export function getBuildingScaledCost(
   count: number,
   researchedTechs: Set<string>,
 ): Resource {
-  return getScaledCost(getBuildingBaseCost(type, researchedTechs), count);
+  return getScaledCost(getBuildingBaseCost(type, researchedTechs), count, type.scaleFactor);
 }
 
 /**

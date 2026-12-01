@@ -7,7 +7,7 @@
  * the game changes in a way that could affect a saved world, such as a
  * balance change to a job or a building.
  */
-export const GAME_VERSION = '0.1.3';
+export const GAME_VERSION = '0.1.4';
 
 export interface ParsedVersion {
   major: number;

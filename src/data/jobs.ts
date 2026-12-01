@@ -197,7 +197,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     production: {},
     consumption: { bronze: 0.4 },
     boosts: {
-      perWorker: 0.10,
+      perWorker: 0.25,
       byTech: {
         bronze_hoe: ['farmer'],
         bronze_axe: ['lumberjack'],
@@ -259,7 +259,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     production: {},
     consumption: { iron: 0.4 },
     boosts: {
-      perWorker: 0.125,
+      perWorker: 0.35,
       byTech: {
         iron_hoe: ['farmer'],
         iron_axe: ['lumberjack'],

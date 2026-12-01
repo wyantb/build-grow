@@ -83,8 +83,8 @@ describe('Explorer bronzesmith gate', () => {
 
     engine.runTicks(10);
 
-    // 2 explorers × 0.05 base × 1.1 bronze-machete tool boost × 10 ticks = 1.1
-    expect(engine.getState().resources.geo_knowledge - before).toBeCloseTo(1.1, 5);
+    // 2 explorers × 0.05 base × 1.25 bronze-machete tool boost × 10 ticks = 1.25
+    expect(engine.getState().resources.geo_knowledge - before).toBeCloseTo(1.25, 5);
   });
 
   it('produces on a tick where the bronzesmith works, even when bronze was short at tick start', () => {
@@ -100,7 +100,7 @@ describe('Explorer bronzesmith gate', () => {
     //
     // 1 bronze caster: +0.25 bronze/tick (consumes copper + tin).
     // 1 bronzesmith: consumes 0.4 bronze/tick; grants the bronze_machete
-    //   tool boost (1 + 0.10) to the explorer when it can afford that 0.4.
+    //   tool boost (1 + 0.25) to the explorer when it can afford that 0.4.
     // 1 explorer: produces 0.05 geo_knowledge/tick when the gate is open.
     //
     // Bronze starts at 0.2: below the 0.4 the bronzesmith needs at tick
@@ -128,8 +128,8 @@ describe('Explorer bronzesmith gate', () => {
     expect(engine.getState().resources.bronze).toBeLessThan(bronzeBefore);
 
     // Because the bronzesmith worked, the explorer must have produced
-    // geo_knowledge this tick — 0.05 × 1.1 tool boost = 0.055.
-    expect(engine.getState().resources.geo_knowledge - geoBefore).toBeCloseTo(0.055, 5);
+    // geo_knowledge this tick — 0.05 × 1.25 tool boost = 0.0625.
+    expect(engine.getState().resources.geo_knowledge - geoBefore).toBeCloseTo(0.0625, 5);
   });
 });
 
@@ -335,8 +335,8 @@ describe('Explorer cache find chance is boosted by stats and smiths', () => {
 
   it('rises with the bronzesmith tool boost once bronze tools are made', () => {
     // One bronzesmith with bronze_machete researched and bronze to spare
-    // grants the bronze_machete tool boost: 1 + 1×0.10 = 1.10. With neutral
-    // stats the factor stays 1, so the chance is base × 1.10.
+    // grants the bronze_machete tool boost: 1 + 1×0.25 = 1.25. With neutral
+    // stats the factor stays 1, so the chance is base × 1.25.
     const engine = new GameEngine(
       createTestWorld({
         population: 4,
@@ -348,7 +348,7 @@ describe('Explorer cache find chance is boosted by stats and smiths', () => {
     );
 
     expect(engine.getCacheChancePerTick('explorer'))
-      .toBeCloseTo(CACHE_CHANCE_PER_TICK * 1.10, 10);
+      .toBeCloseTo(CACHE_CHANCE_PER_TICK * 1.25, 10);
   });
 
   it('rises further with high-wisdom explorers', () => {
@@ -371,8 +371,8 @@ describe('Explorer cache find chance is boosted by stats and smiths', () => {
   });
 
   it('compounds the stat factor and the tool boost', () => {
-    // 150 wisdom (×1.5) and a bronzesmith tool boost (×1.10): the chance is
-    // base × 1.5 × 1.10.
+    // 150 wisdom (×1.5) and a bronzesmith tool boost (×1.25): the chance is
+    // base × 1.5 × 1.25.
     const engine = new GameEngine(
       createTestWorld({
         population: 5,
@@ -386,12 +386,12 @@ describe('Explorer cache find chance is boosted by stats and smiths', () => {
     );
 
     expect(engine.getCacheChancePerTick('explorer'))
-      .toBeCloseTo(CACHE_CHANCE_PER_TICK * 1.5 * 1.10, 10);
+      .toBeCloseTo(CACHE_CHANCE_PER_TICK * 1.5 * 1.25, 10);
   });
 
   it('finds a cache a boosted chance would roll that the base would not', () => {
     // RNG returns 0.00105 on the chance roll: above the base 0.001 (no find
-    // unboosted) but below the boosted 0.0011 (base × 1.10). The second call
+    // unboosted) but below the boosted 0.00125 (base × 1.25). The second call
     // picks the resource index (0 → the first cache resource). A lumberjack
     // produces wood so the cache has a value.
     let calls = 0;
@@ -413,7 +413,7 @@ describe('Explorer cache find chance is boosted by stats and smiths', () => {
 
     engine.runTicks(1);
 
-    // The boosted chance (0.0011) covers 0.00105, so a wood cache lands.
+    // The boosted chance (0.00125) covers 0.00105, so a wood cache lands.
     expect(engine.getState().resources.wood).toBeGreaterThan(0);
   });
 

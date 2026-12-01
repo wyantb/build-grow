@@ -138,16 +138,23 @@ Rules of the gate:
 
 - **Boosts stack in two layers.** Within one granter (e.g. the bronzesmith),
   the contributions of its workers and matching techs sum additively: two
-  bronzesmiths at `perWorker` 0.10 give `1 + 2×0.10 = 1.20`. Across granters
+  bronzesmiths at `perWorker` 0.25 give `1 + 2×0.25 = 1.50`. Across granters
   (e.g. bronzesmith + blacksmith), the per-granter factors **multiply**:
-  one bronzesmith (1.10) and one blacksmith (1.125) give `1.10 × 1.125 =
-  1.2375`, so iron tools compound on bronze tools rather than merely adding.
+  one bronzesmith (1.25) and one blacksmith (1.35) give `1.25 × 1.35 =
+  1.6875`, so iron tools compound on bronze tools rather than merely adding.
   This is `getJobToolBoost` in `gameEngine.ts`; it returns the final
   multiplier (base 1), not `1 + sum`.
 - **A granter that cannot pay its consumption grants nothing.**
   `getActiveGranters` snapshots the jobs whose stock covers their full
   per-worker consumption this tick. A starved bronzesmith/blacksmith is
   simply absent from the map.
+- **The smiths front-load their boost onto a single worker, and their cost
+  reflects it.** A second bronzesmith/blacksmith adds nothing but upkeep, so
+  both forges declare `scaleFactor: 3.5` — a second copy costs 3.5× the base
+  (vs the 1.35× every other building uses), making a second forge a
+  deliberate, expensive choice. `BuildingType.scaleFactor` is the per-building
+  override; `getScaledCost(cost, count, factor)` defaults to
+  `COST_SCALE_FACTOR` (1.35) when it is absent.
 - **The explorer gate is a separate, global check.** Explorers need a
   staffed, affordable tool forge to work at all (see
   `explorationSystem.isExplorerGateOpen`); the tool boost is on top of that.
@@ -175,7 +182,7 @@ forge grants, with escalating research costs. Bronze set the pattern
 `bronze_pick`→copper/tin miner, `bronze_machete`→explorer), granted by the
 bronzesmith. Iron mirrors it (`iron_hoe`/`iron_axe`/`iron_chisel`/
 `iron_pick`/`iron_machete`), granted by the blacksmith at `perWorker`
-0.125. `iron_pick` also covers `iron_miner` (the iron-age miner).
+0.35. `iron_pick` also covers `iron_miner` (the iron-age miner).
 
 Beyond re-offering the previous tier's boosts, each tool tier also
 introduces boosts for jobs from two eras back: iron adds `iron_kiln`

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
+import { getBuildingType, getBuildingScaledCost, COST_SCALE_FACTOR } from '../../data/buildings.js';
 
 describe('the brazier productivity chain', () => {
   it('a staffed tender boosts a job with bronze tools', () => {
@@ -13,8 +14,8 @@ describe('the brazier productivity chain', () => {
     }));
 
     const rates = engine.getTickRates();
-    // Without a tender: 0.25 copper/tick. With 1 active tender: 10% boost → 0.25 * 1.10 = 0.275
-    expect(rates.copper).toBeCloseTo(0.275, 5);
+    // Without a tender: 0.25 copper/tick. With 1 active tender: 25% boost → 0.25 * 1.25 = 0.3125
+    expect(rates.copper).toBeCloseTo(0.3125, 5);
   });
 
   it('two active tenders give a larger boost', () => {
@@ -27,8 +28,8 @@ describe('the brazier productivity chain', () => {
     }));
 
     const rates = engine.getTickRates();
-    // With 2 active tenders: 20% boost → 0.25 * 1.20 = 0.3
-    expect(rates.copper).toBeCloseTo(0.3, 5);
+    // With 2 active tenders: 50% boost → 0.25 * 1.50 = 0.375
+    expect(rates.copper).toBeCloseTo(0.375, 5);
   });
 
   it('a brazier with no tender grants no boost', () => {
@@ -103,8 +104,8 @@ describe('the brazier productivity chain', () => {
     }));
 
     const rates = engine.getTickRates();
-    // 0.25 base * 1.3 strength * 1.1 tender boost = 0.3575
-    expect(rates.copper).toBeCloseTo(0.3575, 5);
+    // 0.25 base * 1.3 strength * 1.25 tender boost = 0.40625
+    expect(rates.copper).toBeCloseTo(0.40625, 5);
   });
 
   it('the boost holds across a batch of ticks while bronze lasts', () => {
@@ -123,10 +124,10 @@ describe('the brazier productivity chain', () => {
     engine.runTicks(100);
     const after = engine.getState().resources.copper;
 
-    // Over 100 ticks: 0.25 base * 1.10 boost * 100 = 27.5 copper produced.
+    // Over 100 ticks: 0.25 base * 1.25 boost * 100 = 31.25 copper produced.
     // (copper_miner consumes nothing, so the boost stays on for the full
     // batch as long as the tender's bronze holds.)
-    expect(after - before).toBeCloseTo(27.5, 5);
+    expect(after - before).toBeCloseTo(31.25, 5);
     // Bronze was burned down to near zero over the batch.
     expect(engine.getState().resources.bronze).toBeCloseTo(0, 5);
   });
@@ -145,9 +146,9 @@ describe('the brazier productivity chain', () => {
     engine.runTicks(20);
     const copperAfter = engine.getState().resources.copper;
 
-    // First 10 ticks at boosted rate (0.25 * 1.10 = 0.275/tick → 2.75),
-    // last 10 ticks at base rate (0.25/tick → 2.5). Total 5.25.
-    expect(copperAfter - copperBefore).toBeCloseTo(5.25, 5);
+    // First 10 ticks at boosted rate (0.25 * 1.25 = 0.3125/tick → 3.125),
+    // last 10 ticks at base rate (0.25/tick → 2.5). Total 5.625.
+    expect(copperAfter - copperBefore).toBeCloseTo(5.625, 5);
     // Bronze is exhausted.
     expect(engine.getState().resources.bronze).toBeCloseTo(0, 5);
   });
@@ -186,5 +187,56 @@ describe('the brazier building unlock', () => {
     expect(engine.researchTechnology('hierarchy')).toBe(true);
 
     expect(engine.getState().unlockedBuildings).not.toContain('brazier');
+  });
+});
+
+describe('smith building cost scaling', () => {
+  // The smiths front-load their boost onto a single worker, so a second copy
+  // buys nothing but upkeep. Their per-copy cost escalates at 3.5× (vs the
+  // 1.35× every other building uses) to make a second forge a deliberate,
+  // expensive choice rather than the default.
+  it('the bronzesmith escalates at 3.5× per copy, not the default 1.35×', () => {
+    const type = getBuildingType('brazier');
+    if (!type) {
+      throw new Error('The bronzesmith is missing from the catalog.');
+    }
+    expect(type.scaleFactor).toBe(3.5);
+
+    const researched = new Set<string>();
+    // First copy is base cost; second scales by the override, not the default.
+    expect(getBuildingScaledCost(type, 1, researched).bronze)
+      .toBe(Math.ceil(5 * 3.5));
+    expect(getBuildingScaledCost(type, 2, researched).bronze)
+      .toBe(Math.ceil(5 * 3.5 ** 2));
+    // A 1.35× factor would give a smaller second copy; assert they differ so
+    // a future change that drops the override is caught.
+    expect(getBuildingScaledCost(type, 2, researched).bronze)
+      .toBeGreaterThan(Math.ceil(5 * COST_SCALE_FACTOR ** 2));
+  });
+
+  it('the blacksmith escalates at 3.5× per copy', () => {
+    const type = getBuildingType('blacksmith');
+    if (!type) {
+      throw new Error('The blacksmith is missing from the catalog.');
+    }
+    expect(type.scaleFactor).toBe(3.5);
+
+    const researched = new Set<string>();
+    expect(getBuildingScaledCost(type, 1, researched).iron)
+      .toBe(Math.ceil(10 * 3.5));
+    expect(getBuildingScaledCost(type, 2, researched).iron)
+      .toBe(Math.ceil(10 * 3.5 ** 2));
+  });
+
+  it('buildings without a scaleFactor override still use the default 1.35×', () => {
+    const hut = getBuildingType('hut');
+    if (!hut) {
+      throw new Error('The hut is missing from the catalog.');
+    }
+    expect(hut.scaleFactor).toBeUndefined();
+
+    const researched = new Set<string>();
+    expect(getBuildingScaledCost(hut, 2, researched).wood)
+      .toBe(Math.ceil(20 * COST_SCALE_FACTOR ** 2));
   });
 });

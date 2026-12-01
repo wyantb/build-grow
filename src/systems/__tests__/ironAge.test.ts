@@ -76,7 +76,7 @@ describe('the iron mining chain', () => {
 });
 
 describe('the blacksmith tool boost', () => {
-  it('a staffed blacksmith boosts a tool job by 12.5% per worker', () => {
+  it('a staffed blacksmith boosts a tool job by 35% per worker', () => {
     const engine = new GameEngine(createTestWorld({
       buildings: ['blacksmith', 'copper_mine'],
       unlockedBuildings: ['blacksmith', 'copper_mine'],
@@ -86,10 +86,10 @@ describe('the blacksmith tool boost', () => {
     }));
 
     const rates = engine.getTickRates();
-    // Base 0.25 copper, +12.5% from one blacksmith → 0.28125. The blacksmith
+    // Base 0.25 copper, +35% from one blacksmith → 0.3375. The blacksmith
     // is the only granter here (no bronzesmith), so this matches the
     // single-granter case the bronze tests assert.
-    expect(rates.copper).toBeCloseTo(0.25 * 1.125, 5);
+    expect(rates.copper).toBeCloseTo(0.25 * 1.35, 5);
   });
 
   it('a blacksmith with no iron grants no boost', () => {
@@ -119,9 +119,9 @@ describe('the blacksmith tool boost', () => {
   });
 
   it('iron tools compound multiplicatively with bronze tools', () => {
-    // The core invariant of the iron tier: one bronzesmith (10%) and one
-    // blacksmith (12.5%) multiply, not add. A copper miner at base 0.25
-    // therefore yields 0.25 × 1.10 × 1.125 = 0.309375.
+    // The core invariant of the iron tier: one bronzesmith (25%) and one
+    // blacksmith (35%) multiply, not add. A copper miner at base 0.25
+    // therefore yields 0.25 × 1.25 × 1.35 = 0.421875.
     const engine = new GameEngine(createTestWorld({
       buildings: ['brazier', 'blacksmith', 'copper_mine'],
       unlockedBuildings: ['brazier', 'blacksmith', 'copper_mine'],
@@ -131,12 +131,12 @@ describe('the blacksmith tool boost', () => {
     }));
 
     const rates = engine.getTickRates();
-    expect(rates.copper).toBeCloseTo(0.25 * 1.10 * 1.125, 5);
+    expect(rates.copper).toBeCloseTo(0.25 * 1.25 * 1.35, 5);
   });
 
   it('two blacksmiths stack additively within the granter', () => {
-    // Within one granter type, workers add: two blacksmiths → 1.25×.
-    // Combined with one bronzesmith (1.10×) → 1.10 × 1.25 = 1.375×.
+    // Within one granter type, workers add: two blacksmiths → 1.70×.
+    // Combined with one bronzesmith (1.25×) → 1.25 × 1.70 = 2.125×.
     const engine = new GameEngine(createTestWorld({
       buildings: ['brazier', 'blacksmith', 'blacksmith', 'copper_mine'],
       unlockedBuildings: ['brazier', 'blacksmith', 'copper_mine'],
@@ -146,7 +146,7 @@ describe('the blacksmith tool boost', () => {
     }));
 
     const rates = engine.getTickRates();
-    expect(rates.copper).toBeCloseTo(0.25 * 1.10 * 1.25, 5);
+    expect(rates.copper).toBeCloseTo(0.25 * 1.25 * 1.70, 5);
   });
 
   it('a blacksmith with iron_pick boosts the iron miner', () => {
@@ -159,8 +159,8 @@ describe('the blacksmith tool boost', () => {
     }));
 
     const rates = engine.getTickRates();
-    // 0.20 base × 1.125 = 0.225
-    expect(rates.iron_ore).toBeCloseTo(0.20 * 1.125, 5);
+    // 0.20 base × 1.35 = 0.27
+    expect(rates.iron_ore).toBeCloseTo(0.20 * 1.35, 5);
   });
 
   it('iron_pick does not boost the bronzesmith-only jobs (farmer)', () => {
@@ -198,7 +198,7 @@ describe('the blacksmith tool boost', () => {
       researchedTechs: ['clay_making'],
       workers: { ceramist: 1 },
     }));
-    const boost = 1.125;
+    const boost = 1.35;
     expect(engine.getTickRates().clay).toBeCloseTo(base.getTickRates().clay * boost, 5);
   });
 
@@ -217,7 +217,7 @@ describe('the blacksmith tool boost', () => {
       researchedTechs: ['paper_making'],
       workers: { paper_maker: 1 },
     }));
-    const boost = 1.125;
+    const boost = 1.35;
     expect(engine.getTickRates().paper).toBeCloseTo(base.getTickRates().paper * boost, 5);
   });
 });

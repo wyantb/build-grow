@@ -45,10 +45,10 @@ matching forge grants, with escalating research costs. The forge (the
 bronzesmith for bronze, the blacksmith for iron) is a pure consumer that
 boosts the jobs its researched techs list, per active worker.
 
-- **Bronze** (bronzesmith, `perWorker` 0.10): `bronze_hoe`→farmer,
+- **Bronze** (bronzesmith, `perWorker` 0.25): `bronze_hoe`→farmer,
   `bronze_axe`→lumberjack, `bronze_chisel`→quarrier,
   `bronze_pick`→copper/tin miner, `bronze_machete`→explorer.
-- **Iron** (blacksmith, `perWorker` 0.125): `iron_hoe`→farmer,
+- **Iron** (blacksmith, `perWorker` 0.35): `iron_hoe`→farmer,
   `iron_axe`→lumberjack, `iron_chisel`→quarrier,
   `iron_pick`→copper/tin/**iron** miner, `iron_machete`→explorer.
 
