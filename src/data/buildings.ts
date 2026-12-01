@@ -242,6 +242,9 @@ export const BUILDING_TYPES: BuildingType[] = [
     cost: { wood: 60, stone: 40 },
     requiresTechs: ['paper_making'],
     category: 'Factory District',
+    jobBonusUpgrades: [
+      { jobBonus: 1, requiresTech: 'patronize_paper_makers' },
+    ],
   },
   {
     id: 'copper_kiln',
@@ -258,6 +261,9 @@ export const BUILDING_TYPES: BuildingType[] = [
     cost: { wood: 100, stone: 100, clay: 20, paper: 20 },
     requiresTechs: ['writing'],
     storageBonus: { research: 125 },
+    storageBonusUpgrades: [
+      { requiresTech: 'patronize_library', bonus: { research: 100 } },
+    ],
     category: 'Research District',
   },
   {
@@ -338,6 +344,9 @@ export const BUILDING_TYPES: BuildingType[] = [
     cost: { wood: 200, stone: 600, clay: 400, paper: 200, plays: 50 },
     requiresTechs: ['philosophy'],
     storageBonus: { research: 250 },
+    storageBonusUpgrades: [
+      { requiresTech: 'patronize_academia', bonus: { research: 250 } },
+    ],
     category: 'Research District',
   },
 ];

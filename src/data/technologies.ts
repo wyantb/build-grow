@@ -306,6 +306,38 @@ export const TECHNOLOGIES = {
     prereqs: ['farm_houses', 'iron_chisel', 'philosophy'],
     period: 'classical',
   }),
+  patronage_system: makeTech({
+    id: 'patronage_system',
+    name: 'Patronage System',
+    description: 'Wealthy patrons fund the workshops and academies, doubling their capacity. Unlocks the Patronize line of follow-on research.',
+    researchCost: 1400,
+    prereqs: ['urbanism'],
+    period: 'classical',
+  }),
+  patronize_paper_makers: makeTech({
+    id: 'patronize_paper_makers',
+    name: 'Patronize Paper Makers',
+    description: 'A patron funds a second paper maker at every paper mill.',
+    researchCost: 1500,
+    prereqs: ['patronage_system'],
+    period: 'classical',
+  }),
+  patronize_library: makeTech({
+    id: 'patronize_library',
+    name: 'Patronize Library',
+    description: 'A patron endows every library, adding 100 to its research storage.',
+    researchCost: 1600,
+    prereqs: ['patronage_system'],
+    period: 'classical',
+  }),
+  patronize_academia: makeTech({
+    id: 'patronize_academia',
+    name: 'Patronize Academia',
+    description: 'A patron endows every academia, adding 250 to its research storage.',
+    researchCost: 2000,
+    prereqs: ['patronage_system'],
+    period: 'classical',
+  }),
 };
 
 export type TechnologyId = keyof typeof TECHNOLOGIES;
