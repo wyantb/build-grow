@@ -599,27 +599,41 @@ export const BANDS = {
    *
    * Known fragility — the iron age is the only milestone with active
    * concerns:
-   *  - Housing is the long pole. Population must reach ~65 to staff the
+   *  - Housing is the long pole. Population must reach ~70 to staff the
    *    iron chain plus 4 librarians, and hut cost scales 1.35^count. The
    *    sim only clears this because it banks wood/stone (never sells
    *    them) and raises the shed cap to 8 so storage outpaces hut costs.
    *    A balance change to hut scaling or shed storage can re-break this
-   *    silently — the symptom is population stalling below 65 and
+   *    silently — the symptom is population stalling below ~70 and
    *    research capping short of iron_smelting (1200).
-   *  - Academia is capped at 1. The 2nd copy's scaled paper cost (270)
-   *    exceeds the paper cap (200), which would deadlock the paper
-   *    reserve gate forever. If paper storage or the academia cost
-   *    changes, revisit the cap.
+   *  - Academia is capped at 1, but the reason is policy, not a hard
+   *    deadlock. The 2nd academia's scaled paper cost is 270. On runs
+   *    that skip bronze_reinforcement the paper cap stays at the city
+   *    center's 200, so 270 is genuinely unreachable and the paper
+   *    reserve gate never clears. But bronze_reinforcement adds +100
+   *    paper storage per shed (8 sheds = +800), which lifts the cap to
+   *    ~1120 and makes the 2nd academia trivially affordable. The
+   *    canonical policy does not reliably buy the reinforcement (its
+   *    135-bronze material cost exceeds the bronze reserve of 12), so it
+   *    hits the paper deadlock on most seeds. A player who buys the
+   *    reinforcement dissolves the deadlock; the policy just doesn't.
+   *    If the policy is updated to bank for the reinforcement, revisit
+   *    the academia cap — a 2nd academia (+250 research storage, +1
+   *    philosopher) would shorten the run noticeably.
    *  - The philosopher is single-threaded. One academia = one philosopher
    *    slot, so direct research production is thin; the milestone leans
    *    on librarian-multiplied storage to clear the iron research costs.
-   *    A second academia (if the paper deadlock above is fixed) would
-   *    shorten the run noticeably.
-   *  - The 3.5x smith cost scaling means a second blacksmith is never
-   *    built (the second copy costs 10 × 3.5² = 122.5 iron). The run
-   *    leans on a single blacksmith's 1.35x boost; a second would speed
-   *    the iron tool techs but the cost gate is intentional — see
-   *    BuildingType.scaleFactor. */
+   *    See the academia note above for how a 2nd academia would change
+   *    this.
+   *  - The 3.5x smith cost scaling keeps the policy at one blacksmith,
+   *    but not for the reason it might seem. The 2nd blacksmith costs
+   *    only 35 iron (10 × 3.5¹) and the policy cap allows 2, but the iron
+   *    chain completes before a 2nd copy pays off, so the policy never
+   *    builds one. The steep scaling matters for the 3rd copy onward
+   *    (10 × 3.5² = 122.5 iron), which is well out of reach and
+   *    intentional — a second smith's boost is front-loaded onto one
+   *    worker, so stacking copies is meant to be a deliberate, expensive
+   *    choice, not the default (see BuildingType.scaleFactor). */
   ironAgeComplete: { min: 30, max: 50 },
 } as const;
 
