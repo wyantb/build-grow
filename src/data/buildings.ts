@@ -296,6 +296,22 @@ export const BUILDING_TYPES: BuildingType[] = [
     category: 'Factory District',
   },
   {
+    id: 'limestone_quarry',
+    name: 'Limestone Quarry',
+    description: 'Sinks shafts into limestone beds. Provides work for lime miners, who cut and burn the stone to quicklime.',
+    cost: { wood: 120, stone: 100 },
+    requiresTechs: ['masonry'],
+    category: 'Rural District',
+  },
+  {
+    id: 'concrete_mixer',
+    name: 'Concrete Mixer',
+    description: 'Combines burned lime with crushed stone and water to set concrete. Provides work for concrete mixers.',
+    cost: { wood: 100, stone: 120, clay: 40 },
+    requiresTechs: ['masonry'],
+    category: 'Factory District',
+  },
+  {
     id: 'blacksmith',
     name: 'Blacksmith',
     description: 'A forge tended by a Blacksmith, who forms iron into stronger tools. Each active smith boosts matching tool-tech jobs.',

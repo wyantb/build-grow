@@ -188,6 +188,30 @@ export const RESOURCES = {
     production: 'iron_caster',
     unlocksTech: 'iron_smelting',
   }),
+  /** Mined from limestone quarries; the raw material for concrete. */
+  lime: makeResource({
+    capped: true,
+    name: 'Lime',
+    description: 'Limestone cut from deep quarries and burned to quicklime. The raw material for concrete.',
+    baseFactor: 2.75,
+    baseRarity: 3,
+    tradeable: true,
+    category: 'rawMaterial',
+    production: 'lime_miner',
+    unlocksTech: 'masonry',
+  }),
+  /** Mixed from lime and stone; a building material that sets like rock. */
+  concrete: makeResource({
+    capped: true,
+    name: 'Concrete',
+    description: 'A pourable mix of lime, stone and water that hardens into rock. The foundation of monumental building.',
+    baseFactor: 8.5,
+    baseRarity: 5,
+    tradeable: true,
+    category: 'manufactured',
+    production: 'concrete_mixer',
+    unlocksTech: 'masonry',
+  }),
   /** Accumulated by explorers; measures how much of the world is known. */
   geo_knowledge: makeResource({
     capped: false,

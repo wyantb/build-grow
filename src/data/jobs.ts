@@ -249,6 +249,28 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     production: { iron: 0.25 },
     consumption: { iron_ore: 0.3 },
   },
+  lime_miner: {
+    id: 'lime_miner',
+    name: 'Lime Miner',
+    description: 'Cuts limestone from deep beds and burns it to quicklime. Iron picks, when a blacksmith is staffed, speed the work.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'limestone_quarry',
+    // 0.22 lime/tick → 1.1/s (slightly slower than iron mining; hard rock)
+    production: { lime: 0.22 },
+    consumption: ZERO,
+  },
+  concrete_mixer_job: {
+    id: 'concrete_mixer_job',
+    name: 'Concrete Mixer',
+    description: 'Combines burned lime with crushed stone to set concrete. Not improved by metal tools.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'concrete_mixer',
+    // 0.25 concrete/tick → 1.25/s
+    production: { concrete: 0.25 },
+    consumption: { lime: 0.3, stone: 0.4 },
+  },
   blacksmith: {
     id: 'blacksmith',
     name: 'Blacksmith',
@@ -264,7 +286,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
         iron_hoe: ['farmer'],
         iron_axe: ['lumberjack'],
         iron_chisel: ['quarrier'],
-        iron_pick: ['copper_miner', 'tin_miner', 'iron_miner'],
+        iron_pick: ['copper_miner', 'tin_miner', 'iron_miner', 'lime_miner'],
         iron_machete: ['explorer'],
         iron_kiln: ['ceramist'],
         iron_press: ['paper_maker'],
@@ -317,6 +339,8 @@ export const JOB_STATS: JobStatsCompleteMap = {
   playwright: { primary: 'charisma', secondary: 'intelligence' },
   iron_miner: { primary: 'strength', secondary: 'constitution' },
   iron_caster: { primary: 'constitution', secondary: 'strength' },
+  lime_miner: { primary: 'strength', secondary: 'constitution' },
+  concrete_mixer_job: { primary: 'constitution', secondary: 'strength' },
   blacksmith: { primary: 'strength', secondary: 'wisdom' },
   philosopher: { primary: 'wisdom', secondary: 'charisma' },
 };

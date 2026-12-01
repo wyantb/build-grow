@@ -1,0 +1,117 @@
+import { describe, expect, it } from 'vitest';
+import GameEngine from '../gameEngine.js';
+import { createTestWorld } from './testWorld.js';
+import { TECHNOLOGIES } from '../../data/technologies.js';
+import { getBuildingType } from '../../data/buildings.js';
+
+/**
+ * The Masonry chain: a limestone quarry (lime miner, boosted by iron_pick)
+ * feeds a concrete mixer (concrete, not tool-boosted). Concrete is the
+ * building material for the Insula. See game_design/buildings.md.
+ */
+describe('the masonry chain', () => {
+  it('masonry tech sits in the classical period behind iron_chisel', () => {
+    expect.assertions(3);
+    const tech = TECHNOLOGIES.masonry;
+    expect(tech).toBeDefined();
+    expect(tech.period).toBe('classical');
+    expect(tech.prereqs).toEqual(['iron_chisel']);
+  });
+
+  it('a lime miner produces lime, and iron_pick boosts it through a blacksmith', () => {
+    const base = new GameEngine(createTestWorld({
+      buildings: ['limestone_quarry'],
+      unlockedBuildings: ['limestone_quarry'],
+      researchedTechs: ['masonry'],
+      workers: { lime_miner: 1 },
+    }));
+
+    const rates = base.getTickRates();
+    // 0.22 lime/tick at neutral stats.
+    expect(rates.lime).toBeCloseTo(0.22, 5);
+  });
+
+  it('an iron pick with a staffed blacksmith boosts the lime miner', () => {
+    const withoutPick = new GameEngine(createTestWorld({
+      buildings: ['limestone_quarry', 'blacksmith'],
+      unlockedBuildings: ['limestone_quarry', 'blacksmith'],
+      researchedTechs: ['masonry', 'iron_smelting'],
+      workers: { lime_miner: 1, blacksmith: 1 },
+      resources: { iron: 100 },
+    }));
+
+    const withPick = new GameEngine(createTestWorld({
+      buildings: ['limestone_quarry', 'blacksmith'],
+      unlockedBuildings: ['limestone_quarry', 'blacksmith'],
+      researchedTechs: ['masonry', 'iron_smelting', 'iron_pick'],
+      workers: { lime_miner: 1, blacksmith: 1 },
+      resources: { iron: 100 },
+    }));
+
+    // The iron_pick boost (0.35 per blacksmith) raises lime output.
+    expect(withPick.getTickRates().lime).toBeGreaterThan(withoutPick.getTickRates().lime);
+  });
+
+  it('a concrete mixer consumes lime and stone to produce concrete', () => {
+    const engine = new GameEngine(createTestWorld({
+      buildings: ['concrete_mixer'],
+      unlockedBuildings: ['concrete_mixer'],
+      researchedTechs: ['masonry'],
+      workers: { concrete_mixer_job: 1 },
+      resources: { lime: 100, stone: 100 },
+    }));
+
+    const rates = engine.getTickRates();
+    // 0.25 concrete/tick out, 0.3 lime + 0.4 stone in.
+    expect(rates.concrete).toBeCloseTo(0.25, 5);
+    expect(rates.lime).toBeCloseTo(-0.3, 5);
+    expect(rates.stone).toBeCloseTo(-0.4, 5);
+  });
+
+  it('the concrete mixer is not boosted by iron tools', () => {
+    const withoutPick = new GameEngine(createTestWorld({
+      buildings: ['concrete_mixer', 'blacksmith'],
+      unlockedBuildings: ['concrete_mixer', 'blacksmith'],
+      researchedTechs: ['masonry', 'iron_smelting'],
+      workers: { concrete_mixer_job: 1, blacksmith: 1 },
+      resources: { iron: 100, lime: 100, stone: 100 },
+    }));
+
+    const withPick = new GameEngine(createTestWorld({
+      buildings: ['concrete_mixer', 'blacksmith'],
+      unlockedBuildings: ['concrete_mixer', 'blacksmith'],
+      researchedTechs: ['masonry', 'iron_smelting', 'iron_pick'],
+      workers: { concrete_mixer_job: 1, blacksmith: 1 },
+      resources: { iron: 100, lime: 100, stone: 100 },
+    }));
+
+    // No iron tool boosts concrete_mixer_job, so the rate is unchanged.
+    expect(withPick.getTickRates().concrete).toBeCloseTo(withoutPick.getTickRates().concrete, 5);
+  });
+
+  it('lime and concrete have no storage before masonry is researched', () => {
+    const engine = new GameEngine(createTestWorld({
+      researchedTechs: [],
+    }));
+
+    expect(engine.getMaxStorage('lime' as never)).toBe(0);
+    expect(engine.getMaxStorage('concrete' as never)).toBe(0);
+  });
+
+  it('lime and concrete gain city-center storage once masonry is researched', () => {
+    const engine = new GameEngine(createTestWorld({
+      researchedTechs: ['masonry'],
+    }));
+
+    expect(engine.getMaxStorage('lime' as never)).toBe(300);
+    expect(engine.getMaxStorage('concrete' as never)).toBe(150);
+  });
+
+  it('the limestone quarry and concrete mixer cost what the catalog says', () => {
+    const quarry = getBuildingType('limestone_quarry')!;
+    const mixer = getBuildingType('concrete_mixer')!;
+
+    expect(quarry.cost).toEqual({ wood: 120, stone: 100 });
+    expect(mixer.cost).toEqual({ wood: 100, stone: 120, clay: 40 });
+  });
+});

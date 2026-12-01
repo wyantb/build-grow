@@ -27,6 +27,7 @@ export const TECH_PERIODS = {
   bronze: { name: 'Bronze Age', order: 1 },
   late_bronze: { name: 'Late Bronze Age', order: 2 },
   iron: { name: 'Iron Age', order: 3 },
+  classical: { name: 'Classical Age', order: 4 },
 } as const;
 
 export type PeriodId = keyof typeof TECH_PERIODS;
@@ -288,6 +289,14 @@ export const TECHNOLOGIES = {
     researchCost: 1000,
     prereqs: ['writing', 'drama'],
     period: 'iron',
+  }),
+  masonry: makeTech({
+    id: 'masonry',
+    name: 'Masonry',
+    description: 'Cut limestone and burn it into lime, then mix it with stone and water to set concrete that hardens like rock. Unlocks the limestone quarry and the concrete mixer.',
+    researchCost: 1300,
+    prereqs: ['iron_chisel'],
+    period: 'classical',
   }),
 };
 

@@ -164,6 +164,8 @@ export function getMaxStorageState(
     bronze: 'bronze_alloy',
     iron_ore: 'iron_mining',
     iron: 'iron_smelting',
+    lime: 'masonry',
+    concrete: 'masonry',
     plays: 'drama',
   };
   if (techGate[resource] && !isTechnologyResearchedState(state, techGate[resource]!)) {
@@ -202,6 +204,8 @@ export function getStorageBreakdownState(
     bronze: 'bronze_alloy',
     iron_ore: 'iron_mining',
     iron: 'iron_smelting',
+    lime: 'masonry',
+    concrete: 'masonry',
     plays: 'drama',
   };
   if (techGate[resource] && !isTechnologyResearchedState(state, techGate[resource]!)) {
