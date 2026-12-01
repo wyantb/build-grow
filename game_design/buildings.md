@@ -67,5 +67,11 @@ deliberate spend.
 
 The display name progresses: **Shed** → **Bronze Shed** → **Iron Shed**.
 
+The Shed is the only building with a copy cap. Only 10 may stand before
+any reinforcement tech; Bronze Reinforcement raises the cap to 15 and
+Iron Reinforcement to 20. The cap is a hard limit, not a cost gate: the
+build button is disabled at the limit and re-enables the instant a
+reinforcement tech lands.
+
 The ceramist's +5% spacing multiplier applies to the full reinforced
 bonus, not just the base.

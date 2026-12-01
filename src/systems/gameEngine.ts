@@ -1,6 +1,6 @@
 import { createInitialState } from '../types/worldState.js';
 import type { WorldState, Resource, Stats, Job, PendingRebirth, StoryLogEntry, StorySettings } from '../types/worldState.js';
-import { getBuildingType, getBuildingScaledCost, BUILDING_TYPES } from '../data/buildings.js';
+import { getBuildingType, getBuildingScaledCost, getBuildingCap, BUILDING_TYPES } from '../data/buildings.js';
 import {
   BUILDING_JOB_MAP,
   getAvailableJobIds,
@@ -1087,6 +1087,12 @@ class GameEngine {
       }
     }
 
+    // Some buildings have a hard cap on copies, raised by tech (the shed:
+    // 10 before bronze reinforcement, 15 after, 20 after iron).
+    if (count >= this.getBuildingCap(buildingId)) {
+      return false;
+    }
+
     // Use provided cost or calculate scaled cost, including tech-gated
     // cost additions (e.g. sheds cost bronze after bronze reinforcement).
     const buildingCost = cost ?? getBuildingScaledCost(
@@ -1145,6 +1151,9 @@ class GameEngine {
 
       const existing = this.state.buildingCounts[type.id] ?? 0;
       if (this.isVillageGatedBuilding(type.id) && existing >= this.getFriendlyVillageCount()) {
+        continue;
+      }
+      if (existing >= this.getBuildingCap(type.id)) {
         continue;
       }
 
@@ -2132,6 +2141,36 @@ class GameEngine {
   /** The friendly-village count, used to gate market/caravanserai builds. */
   getFriendlyVillageCount(): number {
     return this.explorationSystem.getFriendlyVillageCount();
+  }
+
+  /**
+   * The maximum number of copies of a building that may exist, given the
+   * techs researched. Returns `Infinity` for buildings with no cap. Used
+   * to gate `addBuilding` and to surface the limit in the UI.
+   */
+  getBuildingCap(buildingId: string): number {
+    const type = getBuildingType(buildingId);
+    if (!type) {
+      return Number.POSITIVE_INFINITY;
+    }
+
+    return getBuildingCap(type, new Set(this.state.researchedTechnologies));
+  }
+
+  /**
+   * How many more of a capped building the player may build.
+   *
+   * Returns `Infinity` for buildings with no cap, so the UI can treat it
+   * as "no limit". Negative-safe.
+   */
+  getBuildingBuildRemaining(buildingId: string): number {
+    const cap = this.getBuildingCap(buildingId);
+    if (cap === Number.POSITIVE_INFINITY) {
+      return Number.POSITIVE_INFINITY;
+    }
+    const existing = this.state.buildingCounts[buildingId] ?? 0;
+
+    return Math.max(0, cap - existing);
   }
 
   /** Every village on the map, in discovery order. */

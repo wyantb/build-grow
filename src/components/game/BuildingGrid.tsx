@@ -71,7 +71,11 @@ const BuildingGrid: Component = () => {
                       const buildRemaining = () => gameState.getVillageGatedBuildRemaining(type().id);
                       const villageBlocked = () => villageGated() && buildRemaining() <= 0;
                       const friendlyCount = () => gameState.getFriendlyVillageCount();
-                      const canBuild = () => affordable() && !villageBlocked();
+                      // Some buildings have a hard cap on copies, raised by
+                      // tech (the shed: 10/15/20 by reinforcement tier).
+                      const capRemaining = () => gameState.getBuildingBuildRemaining(type().id);
+                      const capBlocked = () => capRemaining() <= 0;
+                      const canBuild = () => affordable() && !villageBlocked() && !capBlocked();
 
                       return (
                         <Tooltip
@@ -124,9 +128,17 @@ const BuildingGrid: Component = () => {
                                     : `Friendly villages: ${friendlyCount()} — ${buildRemaining()} more can be built.`}
                                 </div>
                               </Show>
+                              <Show when={capRemaining() !== Number.POSITIVE_INFINITY}>
+                                <div class="tooltip-divider" />
+                                <div class="tooltip-requirement">
+                                  {capBlocked()
+                                    ? `Building limit reached. Research a reinforcement tech to raise it.`
+                                    : `Building limit: ${count()} / ${gameState.getBuildingCap(type().id)} (${capRemaining()} more can be built).`}
+                                </div>
+                              </Show>
                               <div class="tooltip-divider" />
                               <div class="tooltip-time">To buy at current income: {formatTime(timeToIncome(scaledCost(), rates()) ?? 0)}</div>
-                              <div class="tooltip-available">Available in: {canBuild() ? 'now' : (villageBlocked() ? 'needs a friendly village' : (formatTime(timeToAvailable(scaledCost(), rates(), resources()) ?? 0)))}</div>
+                              <div class="tooltip-available">Available in: {canBuild() ? 'now' : (villageBlocked() ? 'needs a friendly village' : (capBlocked() ? 'at the building limit' : (formatTime(timeToAvailable(scaledCost(), rates(), resources()) ?? 0))))}</div>
                             </div>
                           }
                           placement="top"

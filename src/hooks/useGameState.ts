@@ -640,6 +640,21 @@ export const useGameState = () => {
   const getFriendlyVillageCount = (): number => gameEngine.getFriendlyVillageCount();
 
   /**
+   * The maximum number of copies of a building that may exist, given the
+   * techs researched. Infinity means no cap. Used to gate builds and to
+   * surface the limit in the building tooltip.
+   */
+  const getBuildingCap = (buildingId: string): number =>
+    gameEngine.getBuildingCap(buildingId);
+
+  /**
+   * How many more of a capped building the player may build. Zero means
+   * the button stays disabled; a non-capped building returns Infinity.
+   */
+  const getBuildingBuildRemaining = (buildingId: string): number =>
+    gameEngine.getBuildingBuildRemaining(buildingId);
+
+  /**
    * Total trade positions the merchants can carry per tick.
    *
    * Each caravanserai gives every merchant one more position.
@@ -843,6 +858,8 @@ export const useGameState = () => {
     isVillageGatedBuilding,
     getVillageGatedBuildRemaining,
     getFriendlyVillageCount,
+    getBuildingCap,
+    getBuildingBuildRemaining,
     getMarketTradeCapacity,
     getFreeMarketTrades,
     getMarketTickRates,

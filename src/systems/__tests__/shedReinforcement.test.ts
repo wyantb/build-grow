@@ -320,3 +320,73 @@ describe('tech material cost', () => {
     expect(engine.canAffordResearch('clay_making')).toBe(true);
   });
 });
+
+describe('shed building cap', () => {
+  // Plenty of wood and stone so cost is never the blocker; only the cap is.
+  const fund = (): GameEngine => new GameEngine(createTestWorld({
+    resources: { wood: 100000, stone: 100000, bronze: 100000, iron: 100000 },
+  }));
+
+  it('caps at 10 before any reinforcement tech', () => {
+    const engine = fund();
+
+    expect(engine.getBuildingCap('shed')).toBe(10);
+    expect(engine.getBuildingBuildRemaining('shed')).toBe(10);
+
+    for (let i = 0; i < 10; i++) {
+      expect(engine.addBuilding('shed')).toBe(true);
+    }
+
+    // The 11th is refused at the cap.
+    expect(engine.addBuilding('shed')).toBe(false);
+    expect(engine.getBuildingBuildRemaining('shed')).toBe(0);
+  });
+
+  it('bronze_reinforcement raises the cap to 15', () => {
+    const engine = fund();
+    // Fill the base cap first.
+    for (let i = 0; i < 10; i++) {
+      engine.addBuilding('shed');
+    }
+    expect(engine.addBuilding('shed')).toBe(false);
+
+    // Researching bronze reinforcement lifts the cap, so 5 more fit.
+    engine.getState().researchedTechnologies.push('bronze_reinforcement');
+
+    expect(engine.getBuildingCap('shed')).toBe(15);
+    expect(engine.getBuildingBuildRemaining('shed')).toBe(5);
+
+    for (let i = 0; i < 5; i++) {
+      expect(engine.addBuilding('shed')).toBe(true);
+    }
+    expect(engine.addBuilding('shed')).toBe(false);
+  });
+
+  it('iron_reinforcement raises the cap to 20', () => {
+    const engine = fund();
+    for (let i = 0; i < 10; i++) {
+      engine.addBuilding('shed');
+    }
+    engine.getState().researchedTechnologies.push('bronze_reinforcement');
+    for (let i = 0; i < 5; i++) {
+      engine.addBuilding('shed');
+    }
+
+    engine.getState().researchedTechnologies.push('iron_reinforcement');
+
+    expect(engine.getBuildingCap('shed')).toBe(20);
+    expect(engine.getBuildingBuildRemaining('shed')).toBe(5);
+
+    for (let i = 0; i < 5; i++) {
+      expect(engine.addBuilding('shed')).toBe(true);
+    }
+    expect(engine.addBuilding('shed')).toBe(false);
+  });
+
+  it('a building with no cap returns Infinity and is never blocked', () => {
+    const engine = fund();
+
+    expect(engine.getBuildingCap('hut')).toBe(Number.POSITIVE_INFINITY);
+    expect(engine.getBuildingBuildRemaining('hut')).toBe(Number.POSITIVE_INFINITY);
+  });
+});

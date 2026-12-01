@@ -91,6 +91,23 @@ export interface BuildingType {
    * possible, so its cost climbs steeply to discourage building one.
    */
   scaleFactor?: number;
+  /**
+   * The hard cap on how many copies of this building may exist, before any
+   * tech-gated upgrades are applied. Absent means no cap.
+   *
+   * Used by the shed: only so many can stand before the player must
+   * research a reinforcement tech to raise the limit.
+   */
+  maxBuildings?: number;
+  /**
+   * Tech-gated raises to `maxBuildings`, applied on top of the base cap.
+   *
+   * Each entry replaces the cap with its `max` once `requiresTech` is
+   * researched, so the engine takes the highest applicable cap. Used by
+   * the shed reinforcement line: bronze reinforcement raises the cap to
+   * 15, iron reinforcement to 20.
+   */
+  maxBuildingUpgrades?: Array<{ max: number; requiresTech: TechnologyId }>;
 }
 
 export const BUILDING_TYPES: BuildingType[] = [
@@ -163,6 +180,11 @@ export const BUILDING_TYPES: BuildingType[] = [
     costUpgrades: [
       { requiresTech: 'bronze_reinforcement', cost: { bronze: 15 } },
       { requiresTech: 'iron_reinforcement', cost: { iron: 15 } },
+    ],
+    maxBuildings: 10,
+    maxBuildingUpgrades: [
+      { requiresTech: 'bronze_reinforcement', max: 15 },
+      { requiresTech: 'iron_reinforcement', max: 20 },
     ],
     category: 'Storage',
   },
@@ -415,6 +437,37 @@ export function getEffectiveStorageBonus(
   }
 
   return merged;
+}
+
+/**
+ * The maximum number of copies of a building that may exist, given the
+ * techs researched. The base `maxBuildings` cap is raised by any
+ * `maxBuildingUpgrades` whose tech is researched, taking the highest
+ * applicable cap. Returns `Infinity` when the building has no cap.
+ *
+ * The engine refuses a build past this cap; the UI shows it in the
+ * tooltip and disables the button at the limit.
+ */
+export function getBuildingCap(
+  type: BuildingType,
+  researchedTechs: Set<string>,
+): number {
+  if (type.maxBuildings === undefined) {
+    return Number.POSITIVE_INFINITY;
+  }
+
+  let cap = type.maxBuildings;
+
+  if (type.maxBuildingUpgrades) {
+    for (const upgrade of type.maxBuildingUpgrades) {
+      if (!researchedTechs.has(upgrade.requiresTech)) {continue;}
+      if (upgrade.max > cap) {
+        cap = upgrade.max;
+      }
+    }
+  }
+
+  return cap;
 }
 
 /**
