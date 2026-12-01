@@ -1,5 +1,6 @@
 import { createSignal, onSettled } from 'solid-js';
 import { getGameState } from './useGameState.js';
+import { useSettings } from './useSettings.js';
 import {
   clearLocalSave,
   createEnvelope,
@@ -270,8 +271,14 @@ export const useSaveSystem = () => {
   onSettled(() => {
     void restoreOnBoot();
 
+    const { isPaused } = useSettings();
+
     const autosaveId = window.setInterval(() => {
       if (autosaveSuspended()) {
+        return;
+      }
+
+      if (isPaused()) {
         return;
       }
 
@@ -284,6 +291,10 @@ export const useSaveSystem = () => {
 
     const flushSave = () => {
       if (autosaveSuspended()) {
+        return;
+      }
+
+      if (isPaused()) {
         return;
       }
 
