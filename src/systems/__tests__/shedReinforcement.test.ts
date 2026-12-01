@@ -144,8 +144,8 @@ describe('shed build cost upgrades', () => {
     const type = getBuildingType('shed')!;
     const cost = getBuildingScaledCost(type, 0, new Set());
 
-    expect(cost.wood).toBe(30);
-    expect(cost.stone).toBe(10);
+    expect(cost.wood).toBe(50);
+    expect(cost.stone).toBe(35);
     expect(cost.bronze).toBe(0);
     expect(cost.iron).toBe(0);
   });
@@ -154,9 +154,9 @@ describe('shed build cost upgrades', () => {
     const type = getBuildingType('shed')!;
     const cost = getBuildingScaledCost(type, 0, new Set(['bronze_reinforcement']));
 
-    expect(cost.wood).toBe(30);
-    expect(cost.stone).toBe(10);
-    expect(cost.bronze).toBe(5);
+    expect(cost.wood).toBe(50);
+    expect(cost.stone).toBe(35);
+    expect(cost.bronze).toBe(15);
   });
 
   it('after iron_reinforcement, a new shed costs iron too (on top of bronze)', () => {
@@ -167,28 +167,28 @@ describe('shed build cost upgrades', () => {
       new Set(['bronze_reinforcement', 'iron_reinforcement']),
     );
 
-    expect(cost.bronze).toBe(5);
-    expect(cost.iron).toBe(5);
+    expect(cost.bronze).toBe(15);
+    expect(cost.iron).toBe(15);
   });
 
   it('the tech-gated bronze cost scales with building count', () => {
     const type = getBuildingType('shed')!;
     const cost = getBuildingScaledCost(type, 2, new Set(['bronze_reinforcement']));
 
-    // 5 bronze * 1.35^2 = 5 * 1.8225 = 9.1125 → ceil = 10.
-    expect(cost.bronze).toBe(Math.ceil(5 * 1.35 ** 2));
+    // 15 bronze * 1.35^2 = 15 * 1.8225 = 27.3375 → ceil = 28.
+    expect(cost.bronze).toBe(Math.ceil(15 * 1.35 ** 2));
   });
 
   it('the engine charges the tech-gated cost when building a shed', () => {
     const engine = new GameEngine(createTestWorld({
       researchedTechs: ['bronze_reinforcement'],
       // Enough wood/stone but not enough bronze for the bronze-gated cost.
-      resources: { wood: 1000, stone: 1000, bronze: 4 },
+      resources: { wood: 1000, stone: 1000, bronze: 14 },
     }));
 
     expect(engine.addBuilding('shed')).toBe(false);
 
-    engine.getState().resources.bronze = 5;
+    engine.getState().resources.bronze = 15;
     expect(engine.addBuilding('shed')).toBe(true);
     expect(engine.getState().resources.bronze).toBe(0);
   });

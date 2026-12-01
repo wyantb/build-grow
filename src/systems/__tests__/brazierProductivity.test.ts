@@ -192,40 +192,40 @@ describe('the brazier building unlock', () => {
 
 describe('smith building cost scaling', () => {
   // The smiths front-load their boost onto a single worker, so a second copy
-  // buys nothing but upkeep. Their per-copy cost escalates at 3.5× (vs the
+  // buys nothing but upkeep. Their per-copy cost escalates at 3.75× (vs the
   // 1.35× every other building uses) to make a second forge a deliberate,
   // expensive choice rather than the default.
-  it('the bronzesmith escalates at 3.5× per copy, not the default 1.35×', () => {
+  it('the bronzesmith escalates at 3.75× per copy, not the default 1.35×', () => {
     const type = getBuildingType('brazier');
     if (!type) {
       throw new Error('The bronzesmith is missing from the catalog.');
     }
-    expect(type.scaleFactor).toBe(3.5);
+    expect(type.scaleFactor).toBe(3.75);
 
     const researched = new Set<string>();
     // First copy is base cost; second scales by the override, not the default.
     expect(getBuildingScaledCost(type, 1, researched).bronze)
-      .toBe(Math.ceil(5 * 3.5));
+      .toBe(Math.ceil(15 * 3.75));
     expect(getBuildingScaledCost(type, 2, researched).bronze)
-      .toBe(Math.ceil(5 * 3.5 ** 2));
+      .toBe(Math.ceil(15 * 3.75 ** 2));
     // A 1.35× factor would give a smaller second copy; assert they differ so
     // a future change that drops the override is caught.
     expect(getBuildingScaledCost(type, 2, researched).bronze)
-      .toBeGreaterThan(Math.ceil(5 * COST_SCALE_FACTOR ** 2));
+      .toBeGreaterThan(Math.ceil(15 * COST_SCALE_FACTOR ** 2));
   });
 
-  it('the blacksmith escalates at 3.5× per copy', () => {
+  it('the blacksmith escalates at 3.75× per copy', () => {
     const type = getBuildingType('blacksmith');
     if (!type) {
       throw new Error('The blacksmith is missing from the catalog.');
     }
-    expect(type.scaleFactor).toBe(3.5);
+    expect(type.scaleFactor).toBe(3.75);
 
     const researched = new Set<string>();
     expect(getBuildingScaledCost(type, 1, researched).iron)
-      .toBe(Math.ceil(10 * 3.5));
+      .toBe(Math.ceil(20 * 3.75));
     expect(getBuildingScaledCost(type, 2, researched).iron)
-      .toBe(Math.ceil(10 * 3.5 ** 2));
+      .toBe(Math.ceil(20 * 3.75 ** 2));
   });
 
   it('buildings without a scaleFactor override still use the default 1.35×', () => {

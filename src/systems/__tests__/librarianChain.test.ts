@@ -58,8 +58,8 @@ describe('the librarian research chain', () => {
       workers: { librarian: 3 },
     }));
 
-    // 200 base + 300 from 3 library buildings + 300 from 3 librarians = 800
-    expect(engine.getMaxStorage('research')).toBe(800);
+    // 200 base + 375 from 3 library buildings (+125 each) + 300 from 3 librarians = 875
+    expect(engine.getMaxStorage('research')).toBe(875);
   });
 
   it('librarian storage bonus persists across ticks', () => {
@@ -74,9 +74,9 @@ describe('the librarian research chain', () => {
     }));
 
     // 2 humans = 0.04/tick, librarianBoost = 2 * 0.05 = 0.10x → 0.044/tick
-    // 200 base + 200 from 2 library buildings + 200 from 2 librarians = 600 cap
+    // 200 base + 250 from 2 library buildings (+125 each) + 200 from 2 librarians = 650 cap
     // maxPopulation = 2 means no births during the test.
-    expect(engine.getMaxStorage('research')).toBe(600);
+    expect(engine.getMaxStorage('research')).toBe(650);
 
     engine.runTicks(100);
 
@@ -150,14 +150,14 @@ describe('the librarian research chain', () => {
       resources: { wood: 1000, paper: 100, research: 490 },
     }));
 
-    // 200 base + 200 from 2 libraries + 100 from 1 librarian = 500 cap
-    expect(engine.getMaxStorage('research')).toBe(500);
+    // 200 base + 250 from 2 libraries (+125 each) + 100 from 1 librarian = 550 cap
+    expect(engine.getMaxStorage('research')).toBe(550);
 
     engine.runTicks(300);
 
     // 5 humans × 0.02 = 0.1/tick base research
     // librarianBoost = 1 × 0.05 = 0.05 → 0.1 × 1.05 = 0.105/tick
-    // 300 ticks would produce ~31.5, but the cap is 500 and we start at 490.
-    expect(engine.getState().resources.research).toBeLessThanOrEqual(500);
+    // 300 ticks would produce ~31.5, but the cap is 550 and we start at 490.
+    expect(engine.getState().resources.research).toBeLessThanOrEqual(550);
   });
 });

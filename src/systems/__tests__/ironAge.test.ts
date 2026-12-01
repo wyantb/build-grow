@@ -345,8 +345,8 @@ describe('the academia and philosopher chain', () => {
       resources: { paper: 100, clay: 100 },
     }));
 
-    // 200 base + 100 library building + 100 librarian worker
-    // + 250 academia + 250 philosopher = 900.
-    expect(engine.getMaxStorage('research')).toBe(900);
+    // 200 base + 125 library building + 100 librarian worker
+    // + 250 academia + 250 philosopher = 925.
+    expect(engine.getMaxStorage('research')).toBe(925);
   });
 });
