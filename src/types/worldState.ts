@@ -485,7 +485,7 @@ export const createInitialState = (): WorldState => {
       {
         id: 'story-intro',
         type: 'story',
-        text: 'Your and your team have jumped to a new multiverse. What adventures await...',
+        text: 'Earth was in peril. A leviathon, some seemingly "psionic" (as if!) creature of nightmares, appeared above the planet with an ultimatum. In response, sponsored by every black ops budget you could get your hands on, you and your research team invented the most impressive technology in all human history - a time machine. After limited small-scale test runs, you were ready to scale it up. But it appeared your sponsor had second thoughts. Or got compromised. You had to make a quick decision, and so you did - you pumped up the machine far higher than it\'s ever gone. You saw some anomalous sensor readings while powering up, but it didn\'t matter. You had one shot. Now, you all find yourself stranded, with no maps to the surrounding land. How did that happen...and more importantly, where are you?',
         gameTime: 0,
       },
     ],

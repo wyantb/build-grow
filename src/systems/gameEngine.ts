@@ -2554,6 +2554,7 @@ class GameEngine {
         this.state.resources[key] = cap;
       }
     }
+    this.state.resources.gold += 2000;
     this.notify();
   }
 
