@@ -5,6 +5,20 @@
   padding: 0;
 }
 
+/* Buttons and tabs are interactive: a long press should reveal a tooltip
+   (where one is attached) rather than the browser's text-selection callout
+   or the grey tap highlight. `user-select: none` keeps the label from being
+   selected, and `touch-action: manipulation` lets taps fire without the
+   300ms delay while still allowing the long-press to be detected. */
+button,
+.tab {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
 body {
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   background-color: #1a1a1a;
@@ -1084,6 +1098,10 @@ body.light-mode .market-note {
    DOM tree, which is what lets it still receive mouse and focus events. */
 .tooltip-trigger {
   display: contents;
+  /* A long press on a tooltip's trigger should reveal the tooltip, not the
+     browser's text-selection callout or the grey tap highlight. */
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .tooltip {
