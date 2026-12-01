@@ -307,10 +307,15 @@ hidden or closed. Settings → Data holds the manual controls.
   `deserializePayload` merges the saved `unlockedBuildings` with the ones a
   new game starts with. A building that has to be unlocked during play is not
   in the starting set, so the merge never hands one out early.
-- **`GAME_VERSION` gates compatibility.** Bump it in `src/systems/gameVersion.ts`
-  when a change could affect a saved world, such as a balance change to a job
-  or a building. A different major version refuses the save; a different minor
-  version loads it with a warning.
+- **`GAME_VERSION` gates compatibility, but it is a release coordinate, not
+  a per-change bump.** It moves only when a version is published; do not
+  bump it for an in-development change, even one that affects a saved world
+  (a balance change to a job or a building, a new mechanic, a schema change).
+  When you are about to publish, **ask the user for the desired version** and
+  set it then. A different major version refuses the save; a different minor
+  version loads it with a warning. Compatibility for an unpublished change is
+  handled in code (optional schema fields, migration steps) rather than by a
+  version bump.
 
 
 See `tech_debt.md` for the known limits: compression needs a browser with the
