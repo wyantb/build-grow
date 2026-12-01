@@ -148,7 +148,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     id: 'shed',
     name: 'Shed',
     description: 'Stores a small amount of productive resources. Bronze and iron reinforcement techs expand what a shed can hold and add to its build cost.',
-    cost: { wood: 30, stone: 10 },
+    cost: { wood: 50, stone: 35 },
     storageBonus: { wood: 200, stone: 200, clay: 50 },
     storageBonusUpgrades: [
       {
@@ -161,8 +161,8 @@ export const BUILDING_TYPES: BuildingType[] = [
       },
     ],
     costUpgrades: [
-      { requiresTech: 'bronze_reinforcement', cost: { bronze: 5 } },
-      { requiresTech: 'iron_reinforcement', cost: { iron: 5 } },
+      { requiresTech: 'bronze_reinforcement', cost: { bronze: 15 } },
+      { requiresTech: 'iron_reinforcement', cost: { iron: 15 } },
     ],
     category: 'Storage',
   },
@@ -219,7 +219,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     id: 'copper_kiln',
     name: 'Bronze Kiln',
     description: 'A furnace for smelting copper and tin into bronze.',
-    cost: { wood: 80, stone: 150, clay: 60 },
+    cost: { wood: 80, stone: 150, clay: 45 },
     requiresTechs: ['bronze_alloy'],
     category: 'Factory District',
   },
@@ -229,20 +229,20 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'A repository of written research. Provides a librarian job and +100 research storage.',
     cost: { wood: 100, stone: 100, clay: 20, paper: 20 },
     requiresTechs: ['writing'],
-    storageBonus: { research: 100 },
+    storageBonus: { research: 125 },
     category: 'Research District',
   },
   {
     id: 'brazier',
     name: 'Bronzesmith',
     description: 'A forge tended by a Bronzesmith, who forms bronze into useful tools. Each active tender boosts matching tool-tech jobs.',
-    cost: { wood: 50, stone: 80, bronze: 5, copper: 25, tin: 20 },
+    cost: { wood: 150, stone: 180, bronze: 15, copper: 35, tin: 30 },
     requiresTechs: { or: ['bronze_hoe', 'bronze_axe', 'bronze_chisel', 'bronze_pick'] },
     category: 'Factory District',
     // The boost is front-loaded onto a single tender, so a second copy adds
     // nothing but the forge's upkeep. Escalate its cost steeply to keep a
     // second smith a deliberate, expensive choice rather than the default.
-    scaleFactor: 3.5,
+    scaleFactor: 3.75,
   },
   {
     id: 'explorers_guild',
@@ -280,12 +280,12 @@ export const BUILDING_TYPES: BuildingType[] = [
     id: 'blacksmith',
     name: 'Blacksmith',
     description: 'A forge tended by a Blacksmith, who forms iron into stronger tools. Each active smith boosts matching tool-tech jobs.',
-    cost: { wood: 80, stone: 120, iron: 10, bronze: 10, copper: 40, tin: 30 },
+    cost: { wood: 180, stone: 220, iron: 20, bronze: 20, copper: 60, tin: 50 },
     requiresTechs: { or: ['iron_hoe', 'iron_axe', 'iron_chisel', 'iron_pick', 'iron_machete', 'iron_kiln', 'iron_press'] },
     category: 'Factory District',
     // Same front-loaded-boost rationale as the bronzesmith: a second
     // blacksmith buys nothing but upkeep, so its cost escalates steeply.
-    scaleFactor: 3.5,
+    scaleFactor: 3.75,
   },
   {
     id: 'academia',
