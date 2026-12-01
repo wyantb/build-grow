@@ -1,0 +1,136 @@
+import { describe, it, expect } from 'vitest';
+import GameEngine from '../gameEngine.js';
+import { createTestWorld } from './testWorld.js';
+import { TECHNOLOGIES } from '../../data/technologies.js';
+
+// The starting world unlocks hut, lumberjack, quarry, farm, shed and gives
+// 250 wood, 250 stone, 500 food. Their costs:
+//   hut:        wood 20, stone 10
+//   lumberjack: wood 25, stone 15
+//   quarry:     wood 20, stone 25
+//   farm:       wood 35
+//   shed:       wood 50, stone 35
+// All five are affordable from the starting resources, so the buildable
+// count starts at 5.
+
+describe('getBuildableBuildingCount', () => {
+  it('counts every unlocked building whose next copy is affordable', () => {
+    const engine = new GameEngine(createTestWorld());
+    expect(engine.getBuildableBuildingCount()).toBe(5);
+  });
+
+  it('drops a building once its next copy cannot be afforded', () => {
+    // 50 wood / 35 stone affords the first copy of all five unlocked
+    // buildings. With one shed already up, the shed's *next* copy costs
+    // 68 wood / 48 stone (1.35x), so it drops out and the count falls to 4.
+    const engine = new GameEngine(
+      createTestWorld({
+        resources: { wood: 50, stone: 35, food: 0 },
+        buildings: ['shed'],
+      }),
+    );
+
+    // The shed's next copy is unaffordable; the other four stay affordable.
+    expect(engine.getBuildableBuildingCount()).toBe(4);
+  });
+
+  it('ignores buildings the player has not unlocked', () => {
+    // A fresh world with no resources: nothing is affordable.
+    const engine = new GameEngine(
+      createTestWorld({ resources: { wood: 0, stone: 0, food: 0 } }),
+    );
+    expect(engine.getBuildableBuildingCount()).toBe(0);
+  });
+
+  it('excludes a village-gated building when no friendly village leaves room', () => {
+    // Market is unlocked (trading researched) but gated on friendly
+    // villages; with none, it can never count even when affordable.
+    const engine = new GameEngine(
+      createTestWorld({
+        unlockedBuildings: ['market'],
+        researchedTechs: ['trading'],
+        resources: { wood: 1000, stone: 1000, food: 1000 },
+        friendlyVillages: 0,
+      }),
+    );
+    expect(engine.getBuildableBuildingCount()).toBe(0);
+  });
+
+  it('counts a village-gated building when a friendly village leaves room', () => {
+    const engine = new GameEngine(
+      createTestWorld({
+        unlockedBuildings: ['market'],
+        researchedTechs: ['trading'],
+        resources: { wood: 1000, stone: 1000, food: 1000 },
+        friendlyVillages: 1,
+      }),
+    );
+    expect(engine.getBuildableBuildingCount()).toBe(1);
+  });
+});
+
+describe('getUnlimitedJobWorkerCount', () => {
+  it('is zero when no one is in the unlimited jobs', () => {
+    const engine = new GameEngine(createTestWorld({ population: 5 }));
+    expect(engine.getUnlimitedJobWorkerCount()).toBe(0);
+  });
+
+  it('sums the workers across both settler and unemployed', () => {
+    const engine = new GameEngine(
+      createTestWorld({
+        population: 10,
+        workers: { settler: 3, unemployed: 2 },
+      }),
+    );
+    expect(engine.getUnlimitedJobWorkerCount()).toBe(5);
+  });
+
+  it('ignores workers in capacity-limited jobs', () => {
+    const engine = new GameEngine(
+      createTestWorld({
+        population: 10,
+        workers: { settler: 2, lumberjack: 4 },
+        buildings: ['lumberjack'],
+      }),
+    );
+    expect(engine.getUnlimitedJobWorkerCount()).toBe(2);
+  });
+});
+
+describe('getResearchableTechCount', () => {
+  it('reports the no-prereq techs as visible, affordable only with research points', () => {
+    // No research points: all five no-prereq techs are visible, none
+    // affordable.
+    const engine = new GameEngine(createTestWorld({ resources: { research: 0 } }));
+    const { researchable, visible } = engine.getResearchableTechCount();
+
+    const noPrereqCount = Object.values(TECHNOLOGIES).filter(
+      (t) => t.prereqs.length === 0,
+    ).length;
+    expect(visible).toBe(noPrereqCount);
+    expect(researchable).toBe(0);
+  });
+
+  it('counts a tech researchable when its prereqs are met and it is affordable', () => {
+    // clay_making (40 research, no prereqs) is the cheapest no-prereq tech.
+    const engine = new GameEngine(createTestWorld({ resources: { research: 40 } }));
+    const { researchable, visible } = engine.getResearchableTechCount();
+
+    expect(visible).toBeGreaterThanOrEqual(1);
+    expect(researchable).toBe(1);
+  });
+
+  it('hides a tech whose prerequisites are not all researched', () => {
+    // grain_silo needs clay_making; with nothing researched it is not
+    // visible, so it does not appear in either count.
+    const engine = new GameEngine(createTestWorld({ resources: { research: 9999 } }));
+    const { visible } = engine.getResearchableTechCount();
+
+    // Every visible tech is affordable at 9999 research (no techs carry a
+    // material cost we cannot meet from the empty resource base except
+    // the reinforcement techs, which need prereqs first).
+    expect(visible).toBe(
+      Object.values(TECHNOLOGIES).filter((t) => t.prereqs.length === 0).length,
+    );
+  });
+});

@@ -696,6 +696,49 @@ export const useGameState = () => {
     return researched;
   };
 
+  // Tab-badge counts. Each is a memo over the reactive store mirror, so a
+  // badge recomputes when the inputs it summarizes change. The engine
+  // method does the actual computation (the single source for the rule);
+  // the reads of `state` here only establish Solid tracking, since the
+  // engine's own state is a plain object the store cannot observe. Solid
+  // stores track at the leaf, so each input field is read by name.
+  const getBuildableBuildingCount = createMemo((): number => {
+    // Resources, building counts, the unlocked set, and researched techs
+    // are the inputs to the affordability + gate check.
+    for (const key of Object.keys(state.resources)) {
+      void state.resources[key as keyof Resource];
+    }
+    for (const id of Object.keys(state.buildingCounts)) {
+      void state.buildingCounts[id];
+    }
+    void state.unlockedBuildings.length;
+    void state.researchedTechnologies.length;
+
+    return gameEngine.getBuildableBuildingCount();
+  });
+
+  const getUnlimitedJobWorkerCount = createMemo((): number => {
+    for (const jobId of Object.keys(state.jobs)) {
+      void state.jobs[jobId]?.workers;
+    }
+
+    return gameEngine.getUnlimitedJobWorkerCount();
+  });
+
+  const getResearchableTechCount = createMemo(
+    (): { researchable: number; visible: number } => {
+      // Research points, the researched set, and any material-cost
+      // resources drive the affordability check.
+      void state.resources.research;
+      for (const key of Object.keys(state.resources)) {
+        void state.resources[key as keyof Resource];
+      }
+      void state.researchedTechnologies.length;
+
+      return gameEngine.getResearchableTechCount();
+    },
+  );
+
   return {
     state,
     setState,
@@ -719,6 +762,9 @@ export const useGameState = () => {
     canResearch,
     canAffordResearch,
     doResearch,
+    getBuildableBuildingCount,
+    getUnlimitedJobWorkerCount,
+    getResearchableTechCount,
     buildBuilding,
     assignWorkers,
     moveJob,

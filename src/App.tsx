@@ -1,5 +1,6 @@
 import { createSignal, createMemo, createEffect, Show } from 'solid-js';
 import type { Component } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { useGameLoop } from './hooks/useGameLoop.js';
 import { getGameState } from './hooks/useGameState.js';
 import { useSaveSystem } from './hooks/useSaveSystem.js';
@@ -14,6 +15,7 @@ import MarketPanel from './components/game/MarketPanel.js';
 import RebirthPanel from './components/game/RebirthPanel.js';
 import RebirthView from './components/game/RebirthView.js';
 import SettingsPanel from './components/game/SettingsPanel.js';
+import Tooltip from './components/ui/Tooltip.js';
 import type GameEngine from './systems/gameEngine.js';
 import type { GameStateReturnType } from './hooks/useGameState.js';
 
@@ -84,6 +86,21 @@ const App: Component = () => {
 };
 
 /**
+ * A small circular badge shown on a tab, with a tooltip explaining the number.
+ *
+ * Hidden when its value is zero (or, for the research split badge, when there
+ * is nothing visible). The trigger wrapper is `display: contents`, so the
+ * badge sits inline with the tab label without disturbing the layout.
+ */
+const TabBadge: Component<{ value: JSX.Element; tooltip: string }> = (props) => {
+  return (
+    <Tooltip content={props.tooltip} placement="bottom">
+      <span class="tab-badge">{props.value}</span>
+    </Tooltip>
+  );
+};
+
+/**
  * The village: the resources on the left and the tabs on the right.
  *
  * It is a separate component so the rebirth view can take the player's
@@ -104,6 +121,12 @@ const VillageView: Component<{
   // The rebirth tab only appears once the player has the gold for a rebirth.
   const rebirthReady = createMemo(() => gameState.canRebirth());
 
+  // Tab-badge counts. Each reads the engine-derived mirror so the badge
+  // updates reactively as resources, workers, or research change.
+  const buildableCount = createMemo(() => gameState.getBuildableBuildingCount());
+  const idleCount = createMemo(() => gameState.getUnlimitedJobWorkerCount());
+  const researchCounts = createMemo(() => gameState.getResearchableTechCount());
+
   return (
     <div class="game-content">
       <div class="panel resources-panel">
@@ -120,18 +143,36 @@ const VillageView: Component<{
             onClick={() => props.setActiveTab('buildings')}
           >
             Buildings
+            <Show when={buildableCount() > 0}>
+              <TabBadge
+                value={buildableCount()}
+                tooltip={`${buildableCount()} building${buildableCount() === 1 ? '' : 's'} you can afford to build right now`}
+              />
+            </Show>
           </button>
           <button
             class={`tab ${props.activeTab() === 'jobs' ? 'active' : ''}`}
             onClick={() => props.setActiveTab('jobs')}
           >
             Jobs
+            <Show when={idleCount() > 0}>
+              <TabBadge
+                value={idleCount()}
+                tooltip={`${idleCount()} ${idleCount() === 1 ? 'life is' : 'lives are'} assigned to the unlimited settler / unemployed jobs`}
+              />
+            </Show>
           </button>
           <button
             class={`tab ${props.activeTab() === 'research' ? 'active' : ''}`}
             onClick={() => props.setActiveTab('research')}
           >
             Research
+            <Show when={researchCounts().visible > 0}>
+              <TabBadge
+                value={`${researchCounts().researchable} / ${researchCounts().visible}`}
+                tooltip={`${researchCounts().researchable} of ${researchCounts().visible} visible tech${researchCounts().visible === 1 ? '' : 's'} can be researched right now`}
+              />
+            </Show>
           </button>
           <button
             class={`tab ${props.activeTab() === 'citycenter' ? 'active' : ''}`}

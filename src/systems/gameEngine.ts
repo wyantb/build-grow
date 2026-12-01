@@ -1096,6 +1096,79 @@ class GameEngine {
   }
 
   /**
+   * How many distinct unlocked building types can have at least one more
+   * built right now: the cost is affordable and any village gate is open.
+   *
+   * A building with copies already up still counts while another copy is
+   * affordable. Village-gated buildings (market, caravanserai) count only
+   * while a friendly village leaves room for one more.
+   */
+  getBuildableBuildingCount(): number {
+    const researched = new Set(this.state.researchedTechnologies);
+    let count = 0;
+
+    for (const type of BUILDING_TYPES) {
+      if (!this.state.unlockedBuildings.includes(type.id)) {continue;}
+
+      const existing = this.state.buildingCounts[type.id] ?? 0;
+      if (this.isVillageGatedBuilding(type.id) && existing >= this.getFriendlyVillageCount()) {
+        continue;
+      }
+
+      const cost = getBuildingScaledCost(type, existing, researched);
+      const affordable = Object.entries(cost).every(
+        ([key, amount]) => (this.state.resources[key as keyof Resource] ?? 0) >= (amount ?? 0),
+      );
+      if (affordable) {count++;}
+    }
+
+    return count;
+  }
+
+  /**
+   * How many lives are sitting in the unlimited, building-less jobs
+   * (settler and unemployed), regardless of which is the current default.
+   */
+  getUnlimitedJobWorkerCount(): number {
+    let count = 0;
+
+    for (const job of Object.values(this.state.jobs)) {
+      if (JOBS[job.id]?.canDefault) {
+        count += job.workers;
+      }
+    }
+
+    return count;
+  }
+
+  /**
+   * The research tab's `XX / YY` badge: how many visible, unresearched
+   * technologies are researchable right now (prereqs met and affordable),
+   * over how many are visible and unresearched.
+   *
+   * "Visible" matches the Research panel: a tech is visible once all of its
+   * prerequisites are researched, so a tech behind an unresearched prereq
+   * is not yet on the player's radar.
+   */
+  getResearchableTechCount(): { researchable: number; visible: number } {
+    let researchable = 0;
+    let visible = 0;
+
+    for (const tech of Object.values(TECHNOLOGIES)) {
+      if (this.isTechnologyResearched(tech.id)) {continue;}
+      // Visible = every prerequisite is already researched.
+      if (!tech.prereqs.every((prereq) => this.isTechnologyResearched(prereq))) {continue;}
+
+      visible++;
+      if (this.canResearch(tech.id) && this.canAffordResearch(tech.id)) {
+        researchable++;
+      }
+    }
+
+    return { researchable, visible };
+  }
+
+  /**
    * Assign workers to a job.
    *
    * The species of the people working the job is tracked alongside the
