@@ -56,3 +56,37 @@ export const formatCalendarDate = (gameTime: number): string => {
 
   return `${date.seasonName} -- Day ${date.day}`;
 };
+
+/**
+ * The date with its year, such as "Year 2 -- Summer -- Day 8".
+ */
+export const formatCalendarDateLong = (gameTime: number): string => {
+  const date = getCalendarDate(gameTime);
+
+  return `Year ${date.year} -- ${date.seasonName} -- Day ${date.day}`;
+};
+
+/**
+ * Elapsed game time as a clock label, e.g. "45m 30s" or "1h 12m 30s".
+ *
+ * `gameTime` is game-seconds, and the engine advances it one game-second
+ * per real second at 1x speed, so this is also how long the player has
+ * been in the world (unpaused, at normal speed). The hours/minutes that
+ * fit are shown; leading zero units are dropped.
+ */
+export const formatPlaytime = (gameTime: number): string => {
+  const totalSeconds = Math.floor(gameTime);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  if (hours > 0) {
+    return `${hours}h ${minutes}m ${seconds}s`;
+  }
+
+  if (minutes > 0) {
+    return `${minutes}m ${seconds}s`;
+  }
+
+  return `${seconds}s`;
+};

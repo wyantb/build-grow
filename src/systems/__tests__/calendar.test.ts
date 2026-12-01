@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import {
   DAYS_PER_SEASON,
   formatCalendarDate,
+  formatCalendarDateLong,
+  formatPlaytime,
   getCalendarDate,
   SECONDS_PER_DAY,
   SEASONS_PER_YEAR,
@@ -51,5 +53,42 @@ describe('the calendar', () => {
 
   it('counts a partial day as part of the day it is in', () => {
     expect(formatCalendarDate(SECONDS_PER_DAY * 2 + 30)).toBe('Spring -- Day 3');
+  });
+});
+
+describe('the long date', () => {
+  it('starts at Year 1', () => {
+    expect(formatCalendarDateLong(0)).toBe('Year 1 -- Spring -- Day 1');
+  });
+
+  it('rolls the year', () => {
+    const oneYear = SECONDS_PER_DAY * DAYS_PER_SEASON * SEASONS_PER_YEAR;
+    expect(formatCalendarDateLong(oneYear)).toBe('Year 2 -- Spring -- Day 1');
+  });
+
+  it('shows the season and day of summer', () => {
+    const summerDay8 = SECONDS_PER_DAY * DAYS_PER_SEASON + SECONDS_PER_DAY * 7;
+    expect(formatCalendarDateLong(summerDay8)).toBe('Year 1 -- Summer -- Day 8');
+  });
+});
+
+describe('the playtime label', () => {
+  it('shows seconds under a minute', () => {
+    expect(formatPlaytime(0)).toBe('0s');
+    expect(formatPlaytime(45)).toBe('45s');
+  });
+
+  it('shows minutes and seconds under an hour', () => {
+    expect(formatPlaytime(60)).toBe('1m 0s');
+    expect(formatPlaytime(45 * 60 + 30)).toBe('45m 30s');
+  });
+
+  it('shows hours, minutes and seconds over an hour', () => {
+    expect(formatPlaytime(3600)).toBe('1h 0m 0s');
+    expect(formatPlaytime(3600 + 12 * 60 + 30)).toBe('1h 12m 30s');
+  });
+
+  it('floors a fractional second', () => {
+    expect(formatPlaytime(45.9)).toBe('45s');
   });
 });

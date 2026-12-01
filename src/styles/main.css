@@ -266,32 +266,65 @@ body.light-mode header {
 
 .main-panel {
   flex: 1;
+  /* Allow the panel to shrink below its content's intrinsic width so the
+     `.tabs` row can scroll on its own instead of stretching the page. */
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
 
 .tabs {
   display: flex;
+  /* On narrow screens the tabs scroll on their own row instead of pushing
+     the rest of the page horizontally. */
+  overflow-x: auto;
   margin-bottom: 10px;
   border-bottom: 1px solid #555;
+  -webkit-overflow-scrolling: touch;
 }
 
 .tab {
+  /* Flat tabs: no fill, no rounded corners. The active tab is marked by a
+     gold underline, matching the gold accents the buildings already use, so
+     the tabs share one visual language instead of introducing a blue one. */
+  flex-shrink: 0;
+  white-space: nowrap;
   padding: 8px 16px;
   cursor: pointer;
-  background-color: #444;
+  background-color: transparent;
   border: none;
+  border-bottom: 2px solid transparent;
   color: #ccc;
-  border-radius: 5px 5px 0 0;
+  border-radius: 0;
   margin-right: 5px;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.tab:hover {
+  color: #fff;
+}
+
+body.light-mode .tab {
+  color: #666;
+}
+
+body.light-mode .tab:hover {
+  color: #333;
 }
 
 .tab.active {
-  background-color: #007acc;
-  color: white;
+  background-color: transparent;
+  color: #ffd700;
+  border-bottom-color: #ffd700;
 }
 
-/* A small circular count shown inline on a tab. */
+body.light-mode .tab.active {
+  color: #b8860b;
+  border-bottom-color: #b8860b;
+}
+
+/* A small count shown inline on a tab. Gold-bordered to match the
+   building-count badge, so a number means the same thing everywhere. */
 .tab-badge {
   display: inline-flex;
   align-items: center;
@@ -303,9 +336,15 @@ body.light-mode header {
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1;
-  color: #1a1a1a;
-  background-color: #4d9de0;
+  color: #ffd700;
+  background-color: transparent;
+  border: 1px solid #ffd700;
   border-radius: 9999px;
+}
+
+body.light-mode .tab-badge {
+  color: #b8860b;
+  border-color: #b8860b;
 }
 
 .tab-content {
@@ -717,26 +756,9 @@ body.light-mode .resource-rate.negative {
   .game-content {
     flex-direction: column;
   }
-  
+
   .resources-panel {
     flex: 0 0 auto;
-  }
-  
-  .mobile-tabs {
-    display: flex;
-    margin-bottom: 10px;
-  }
-  
-  .mobile-tab {
-    flex: 1;
-    text-align: center;
-    padding: 10px;
-    background-color: #444;
-    cursor: pointer;
-  }
-  
-  .mobile-tab.active {
-    background-color: #007acc;
   }
 }
 

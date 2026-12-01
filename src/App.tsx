@@ -86,16 +86,40 @@ const App: Component = () => {
 };
 
 /**
- * A small circular badge shown on a tab, with a tooltip explaining the number.
- *
- * Hidden when its value is zero (or, for the research split badge, when there
- * is nothing visible). The trigger wrapper is `display: contents`, so the
- * badge sits inline with the tab label without disturbing the layout.
+ * A small circular count shown inline on a tab. It is purely visual: the
+ * tooltip that explains the number lives on the tab button itself, so the
+ * whole button is the long-press target on mobile rather than just this
+ * small pill.
  */
-const TabBadge: Component<{ value: JSX.Element; tooltip: string }> = (props) => {
+const TabBadge: Component<{ value: JSX.Element }> = (props) => {
+  return <span class="tab-badge">{props.value}</span>;
+};
+
+/**
+ * A tab button wrapped in a tooltip. The whole button is the long-press
+ * target on mobile, so the tooltip (and its badge explanation) is reachable
+ * without having to hit a tiny pill. The tooltip trigger is `display:
+ * contents`, so it does not disturb the `.tabs` flex row.
+ */
+const TabButton: Component<{
+  label: string;
+  active: boolean;
+  onClick: () => void;
+  tooltip: string;
+  badge?: JSX.Element;
+  hidden?: boolean;
+}> = (props) => {
   return (
     <Tooltip content={props.tooltip} placement="bottom">
-      <span class="tab-badge">{props.value}</span>
+      <button
+        class={`tab ${props.active ? 'active' : ''}`}
+        onClick={() => props.onClick()}
+        hidden={props.hidden}
+        type="button"
+      >
+        {props.label}
+        {props.badge}
+      </button>
     </Tooltip>
   );
 };
@@ -138,68 +162,61 @@ const VillageView: Component<{
 
       <div class="panel main-panel">
         <div class="tabs">
-          <button
-            class={`tab ${props.activeTab() === 'buildings' ? 'active' : ''}`}
+          <TabButton
+            label="Buildings"
+            active={props.activeTab() === 'buildings'}
             onClick={() => props.setActiveTab('buildings')}
-          >
-            Buildings
-            <Show when={buildableCount() > 0}>
-              <TabBadge
-                value={buildableCount()}
-                tooltip={`${buildableCount()} building${buildableCount() === 1 ? '' : 's'} you can afford to build right now`}
-              />
-            </Show>
-          </button>
-          <button
-            class={`tab ${props.activeTab() === 'jobs' ? 'active' : ''}`}
+            tooltip={buildableCount() > 0
+              ? `${buildableCount()} building${buildableCount() === 1 ? '' : 's'} you can afford to build right now`
+              : 'Build and place new structures.'}
+            badge={buildableCount() > 0 ? <TabBadge value={buildableCount()} /> : undefined}
+          />
+          <TabButton
+            label="Jobs"
+            active={props.activeTab() === 'jobs'}
             onClick={() => props.setActiveTab('jobs')}
-          >
-            Jobs
-            <Show when={idleCount() > 0}>
-              <TabBadge
-                value={idleCount()}
-                tooltip={`${idleCount()} ${idleCount() === 1 ? 'life is' : 'lives are'} assigned to the unlimited settler / unemployed jobs`}
-              />
-            </Show>
-          </button>
-          <button
-            class={`tab ${props.activeTab() === 'research' ? 'active' : ''}`}
+            tooltip={idleCount() > 0
+              ? `${idleCount()} ${idleCount() === 1 ? 'life is' : 'lives are'} assigned to the unlimited settler / unemployed jobs`
+              : 'Assign your people to work.'}
+            badge={idleCount() > 0 ? <TabBadge value={idleCount()} /> : undefined}
+          />
+          <TabButton
+            label="Research"
+            active={props.activeTab() === 'research'}
             onClick={() => props.setActiveTab('research')}
-          >
-            Research
-            <Show when={researchCounts().visible > 0}>
-              <TabBadge
-                value={`${researchCounts().researchable} / ${researchCounts().visible}`}
-                tooltip={`${researchCounts().researchable} of ${researchCounts().visible} visible tech${researchCounts().visible === 1 ? '' : 's'} can be researched right now`}
-              />
-            </Show>
-          </button>
-          <button
-            class={`tab ${props.activeTab() === 'citycenter' ? 'active' : ''}`}
+            tooltip={researchCounts().visible > 0
+              ? `${researchCounts().researchable} of ${researchCounts().visible} visible tech${researchCounts().visible === 1 ? '' : 's'} can be researched right now`
+              : 'Spend research to unlock new technologies.'}
+            badge={researchCounts().visible > 0
+              ? <TabBadge value={`${researchCounts().researchable} / ${researchCounts().visible}`} />
+              : undefined}
+          />
+          <TabButton
+            label="City Center"
+            active={props.activeTab() === 'citycenter'}
             onClick={() => props.setActiveTab('citycenter')}
-          >
-            City Center
-          </button>
-          <button
-            class={`tab ${props.activeTab() === 'market' ? 'active' : ''}`}
+            tooltip="Housing, storage and library at the heart of the village."
+          />
+          <TabButton
+            label="Market"
+            active={props.activeTab() === 'market'}
             onClick={() => props.setActiveTab('market')}
             hidden={!marketBuilt()}
-          >
-            Market
-          </button>
-          <button
-            class={`tab ${props.activeTab() === 'rebirth' ? 'active' : ''}`}
+            tooltip="Buy and sell resources through merchants."
+          />
+          <TabButton
+            label="Rebirth"
+            active={props.activeTab() === 'rebirth'}
             onClick={() => props.setActiveTab('rebirth')}
             hidden={!rebirthReady()}
-          >
-            Rebirth
-          </button>
-          <button
-            class={`tab ${props.activeTab() === 'settings' ? 'active' : ''}`}
+            tooltip="Start a new village with better genes."
+          />
+          <TabButton
+            label="Settings"
+            active={props.activeTab() === 'settings'}
             onClick={() => props.setActiveTab('settings')}
-          >
-            Settings
-          </button>
+            tooltip="Tooltip delay, save data and resets."
+          />
         </div>
 
         <div class="tab-content">

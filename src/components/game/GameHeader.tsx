@@ -3,7 +3,7 @@ import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
 import { useSettings } from '../../hooks/useSettings.js';
 import { useTheme } from '../../hooks/useTheme.js';
-import { formatCalendarDate } from '../../systems/calendar.js';
+import { formatCalendarDate, formatCalendarDateLong, formatPlaytime } from '../../systems/calendar.js';
 import { GAME_VERSION } from '../../systems/gameVersion.js';
 import Tooltip from '../ui/Tooltip.js';
 import { DEBUG, nextGameSpeed } from '../../utils/debug.js';
@@ -100,7 +100,12 @@ const GameHeader: Component = () => {
       </div>
 
       <div class="header-center">
-        <span class="header-date">{date()}</span>
+        <Tooltip
+          content={`${formatCalendarDateLong(gameState.getGameTime())}\n---\nPlayed: ${formatPlaytime(gameState.getGameTime())}`}
+          placement="bottom"
+        >
+          <span class="header-date">{date()}</span>
+        </Tooltip>
 
         <Tooltip content={isPaused() ? 'Resume the game.' : 'Pause the game.'} placement="bottom">
           <button
