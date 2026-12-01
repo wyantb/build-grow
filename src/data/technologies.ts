@@ -314,6 +314,14 @@ export const TECHNOLOGIES = {
     prereqs: ['urbanism'],
     period: 'classical',
   }),
+  manuscript_binding: makeTech({
+    id: 'manuscript_binding',
+    name: 'Manuscript Binding',
+    description: 'Bind the recorded debates of philosophers into durable codices. Unlocks the Scriptorium and the scribe.',
+    researchCost: 1500,
+    prereqs: ['patronage_system'],
+    period: 'classical',
+  }),
   patronize_paper_makers: makeTech({
     id: 'patronize_paper_makers',
     name: 'Patronize Paper Makers',

@@ -306,6 +306,16 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     production: { research: 0.6, discourse: 0.2 },
     consumption: { paper: 0.08, clay: 0.15 },
   },
+  scribe: {
+    id: 'scribe',
+    name: 'Scribe',
+    description: 'Binds recorded discourse and paper into durable manuscripts in the Scriptorium.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'scriptorium',
+    production: { manuscript: 0.18 },
+    consumption: { discourse: 0.3, paper: 0.12 },
+  },
 };
 
 type JobsDetails = typeof JOBS;
@@ -345,6 +355,7 @@ export const JOB_STATS: JobStatsCompleteMap = {
   concrete_mixer_job: { primary: 'constitution', secondary: 'strength' },
   blacksmith: { primary: 'strength', secondary: 'wisdom' },
   philosopher: { primary: 'wisdom', secondary: 'charisma' },
+  scribe: { primary: 'dexterity', secondary: 'intelligence' },
 };
 
 /**

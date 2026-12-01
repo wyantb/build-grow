@@ -168,6 +168,7 @@ export function getMaxStorageState(
     concrete: 'masonry',
     plays: 'drama',
     discourse: 'philosophy',
+    manuscript: 'manuscript_binding',
   };
   if (techGate[resource] && !isTechnologyResearchedState(state, techGate[resource]!)) {
     return 0;
@@ -209,6 +210,7 @@ export function getStorageBreakdownState(
     concrete: 'masonry',
     plays: 'drama',
     discourse: 'philosophy',
+    manuscript: 'manuscript_binding',
   };
   if (techGate[resource] && !isTechnologyResearchedState(state, techGate[resource]!)) {
     return [];

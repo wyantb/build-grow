@@ -349,6 +349,14 @@ export const BUILDING_TYPES: BuildingType[] = [
     ],
     category: 'Research District',
   },
+  {
+    id: 'scriptorium',
+    name: 'Scriptorium',
+    description: 'Scribes bind recorded discourse and paper into durable manuscripts. Provides work for scribes.',
+    cost: { wood: 120, stone: 180, clay: 60, paper: 80 },
+    requiresTechs: ['manuscript_binding'],
+    category: 'Research District',
+  },
 ];
 
 /** The id of any building in the catalog. */

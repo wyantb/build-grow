@@ -256,6 +256,23 @@ export const RESOURCES = {
     unlocksTech: 'philosophy',
   }),
   /**
+   * Manuscripts, bound by scribes from discourse and paper.
+   *
+   * The Scriptorium's output: a bound codex of recorded debates. Capped
+   * and tech-gated behind manuscript_binding, with a small base storage.
+   */
+  manuscript: makeResource({
+    capped: true,
+    name: 'Manuscript',
+    description: 'A bound codex of recorded debates. The durable form of discourse, kept in libraries and academies.',
+    baseFactor: 14,
+    baseRarity: 7,
+    tradeable: true,
+    category: 'manufactured',
+    production: 'scribe',
+    unlocksTech: 'manuscript_binding',
+  }),
+  /**
    * Cultural influence, generated from plays.
    *
    * An abstract resource: it is carried across rebirth and spent on the
