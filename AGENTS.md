@@ -15,7 +15,6 @@ before modifying the systems it describes:
 | Rebirth | `game_design/rebirth.md` | The gold cost, the rebirth view, the gene roll |
 | Resources | `game_design/resources.md` | Capped resources, job-based production, species consumption |
 | Technology | `game_design/technology.md` | Per-person research generation, research storage |
-| Pacing model | `game_design/progression-timing.md` | Era-length estimation methodology, canonical player policy, simulator plan |
 
 When implementing or refactoring features that touch buildings, jobs, markets etc read
 the matching doc first and keep the implementation consistent with it. If the
@@ -98,6 +97,76 @@ Rules of the gate:
 4. **Offer followup ideas**, after pushing, of ideas that violated 80/20 rules
    from earlier, only as final output/text offered to the human reviewer. Ask
    if manual testing of the UI should be performed at all.
+
+### Pacing sim model
+
+The pacing simulator is a development tool, not a game system. It plays a
+canonical, slightly-suboptimal player policy on a real `GameEngine` and
+asserts that milestones land inside approved time **bands**. The point is to
+catch a balance change that breaks the game's pace in CI, before a human ever
+playtests it. This section is how to use it; it deliberately carries no
+captured timings, tech blocks, or game-specific numbers — those live on the
+bands themselves in `pacingSim.ts`.
+
+**Where it lives.** The policy, the simulator, the bands, and the milestone
+tech lists are all in `src/systems/__tests__/pacingSim.ts`. The tests that
+execute them are in `src/systems/__tests__/pacing.test.ts`.
+
+**Running it.** The bands are just another test suite:
+
+```
+npx vitest run src/systems/__tests__/pacing.test.ts
+```
+
+A milestone landing outside its band fails the test, which is the signal a
+balance change shifted the game's pace. The full `npm run check` gate runs
+the pacing tests too.
+
+**Why bands, not point values.** Births are Bernoulli rolls and the canonical
+policy is one point in a wide space of player skill, so a milestone does not
+land on a single number. The band is the deliverable: a min/max (in minutes at
+1x speed) that the canonical policy's measured outcomes fit inside, padded to
+absorb birth-roll variance and the player-skill spread. Each band carries a
+`~p75` note — a vibe-level read of where the policy tends to land, not a
+formal percentile — so a reader can tell at a glance whether a band is tight
+around the typical outcome or padded wide for safety.
+
+**Re-measuring the bands.** After a balance change that could shift pacing,
+re-measure before re-tuning. The procedure:
+
+1. Write a throwaway test (a `*.test.ts` file so vitest picks it up) that
+   calls `simulate(isDone, maxTicks, scope, seed)` for each milestone across a
+   spread of seeds (ten is enough), and writes the per-seed minutes to a file
+   — vitest suppresses `console` output, so write with `fs.writeFileSync`.
+2. Read the spread. The new band's `min`/`max` should pad the measured range;
+   the `~p75` note should name the typical cluster.
+3. Delete the throwaway test once the bands are set. It is a measurement
+   scaffold, not a committed test.
+
+Use a generous `maxTicks` during measurement so a milestone that genuinely
+slipped is not masked by an artificial cap. Note the `scope`: milestones before
+the iron age use `'firstRebirth'`; the iron suite uses `'ironAge'`, which lifts
+the research ceiling and changes the policy's late-game staffing.
+
+**Adding a milestone.** Three pieces:
+
+1. A milestone predicate — a function `(engine) => boolean` that holds when
+   the milestone is reached. For a tech-set milestone, export the tech ids as
+   a `const` array (see `BRONZE_AGE_TECHS`, `IRON_AGE_TECHS`) and use
+   `.every(isTechnologyResearched)`.
+2. A `BANDS` entry: `{ min, max }` in minutes, with a comment carrying the
+   `~p75` read and any fragility notes.
+3. A test in `pacing.test.ts` that runs `simulate` with the band's `max` as the
+   tick cap and asserts the result is non-null and inside `[min, max]`.
+
+**The policy is canonical, not optimal.** `policyStep` encodes one plausible
+player — build order, job priorities, reserves, market sells. It is tuned to
+be *typical*, not to win, so the bands reflect a real first-rebirth pace. If a
+balance change makes the policy unable to reach a milestone at all, that is a
+real signal too: either the change broke a chain the policy depends on, or the
+policy needs updating to match the new balance. Tune the policy when the goal
+is to keep the milestone reachable; re-tune the band when the milestone is
+reachable but lands at a new time.
 
 ## Nonfunctional Design Principles
 

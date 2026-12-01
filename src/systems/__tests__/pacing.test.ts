@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { simulate, BANDS, IRON_AGE_TECHS } from './pacingSim.js';
+import { simulate, BANDS, BRONZE_AGE_TECHS, IRON_AGE_TECHS } from './pacingSim.js';
 import { TICKS_PER_SECOND } from '../ticks.js';
 import { REBIRTH_GOLD_COST } from '../engineLogic.js';
 
 /**
  * Pacing bands, executed. The policy and simulator live in pacingSim.ts;
- * see game_design/progression-timing.md for the methodology. A balance
- * change that pushes a milestone out of its band fails here.
+ * see the "Pacing sim model" section of AGENTS.md for the methodology. A
+ * balance change that pushes a milestone out of its band fails here.
  */
 
 const TICKS_PER_MINUTE = TICKS_PER_SECOND * 60;
@@ -21,6 +21,21 @@ describe('pacing simulator', () => {
     expect(result, 'bronze_alloy researched').not.toBeNull();
     expect(result!.minutes).toBeGreaterThanOrEqual(BANDS.bronzeAgeEntry.min);
     expect(result!.minutes).toBeLessThanOrEqual(BANDS.bronzeAgeEntry.max);
+  });
+
+  it('researches the full bronze tool suite within the band', () => {
+    // The bronze age complete: mining, writing, the alloy, the bronze shed
+    // reinforcement, and the four bronze tools (hoe/axe/chisel/pick) the
+    // bronzesmith forges — everything before the late-bronze exploration
+    // and theater chains open up.
+    const result = simulate(
+      (engine) => BRONZE_AGE_TECHS.every((id) => engine.isTechnologyResearched(id)),
+      BANDS.bronzeAgeComplete.max * TICKS_PER_MINUTE,
+    );
+
+    expect(result, 'bronze tool suite researched').not.toBeNull();
+    expect(result!.minutes).toBeGreaterThanOrEqual(BANDS.bronzeAgeComplete.min);
+    expect(result!.minutes).toBeLessThanOrEqual(BANDS.bronzeAgeComplete.max);
   });
 
   it('discovers the first village within the band', () => {

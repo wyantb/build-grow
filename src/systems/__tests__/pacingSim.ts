@@ -8,14 +8,16 @@ import { MARKET_RESOURCES, getSellPrice, type MarketResource } from '../../data/
 import { CAPPED_RESOURCES, type CappedResource } from '../../data/resources.js';
 
 /**
- * The pacing simulator: the runnable half of
- * game_design/progression-timing.md.
+ * The pacing simulator: a runnable model of the canonical player policy.
  *
  * A controller plays the canonical policy — a slightly suboptimal,
  * typical first-rebirth player — on a real engine, ticking until a
  * milestone lands. The pacing test asserts the milestone arrives inside
  * an approved time band, so a balance change that breaks pacing fails
  * in CI instead of in a playtest.
+ *
+ * See the "Pacing sim model" section of AGENTS.md for how to run the
+ * simulator, re-measure bands, and add milestones.
  *
  * Why bands and not point values: births are Bernoulli rolls and the
  * policy is one point in a wide space of player skill. The band is the
@@ -542,23 +544,58 @@ export function simulate(
  * formal percentile from a large sample. It is here so a reader can
  * tell at a glance whether a band is tight around the typical outcome
  * or padded wide for safety.
+ *
+ * Bands are re-measured by running the canonical policy across a spread
+ * of seeds (see the "Pacing sim model" section of AGENTS.md for how).
+ * The numbers below reflect the post-reinforcement, post-smith-boost
+ * balance: bronze/iron shed reinforcements and the raised smith
+ * perWorker values (0.25 bronze, 0.35 iron).
  */
 export const BANDS = {
-  /** ~p75: 4-6 min. Tight band; early techs are cheap and fast. */
-  bronzeAgeEntry: { min: 2, max: 10 },
-  /** ~p75: 20-28 min. */
-  firstVillageDiscovered: { min: 15, max: 35 },
-  /** ~p75: 25-32 min. */
-  firstVillageFriendly: { min: 20, max: 40 },
-  /** ~p75: 25-33 min. */
-  firstRebirth: { min: 20, max: 40 },
+  /** ~p75: 6-9 min across ten seeds (range 5.8-9.0). Tight band; the
+   *  entry techs are cheap and fast, so the floor is the few minutes it
+   *  takes to build a library and bank the first research. */
+  bronzeAgeEntry: { min: 3, max: 12 },
+  /** The bronze age complete: the four bronze tool techs (hoe/axe/chisel/pick)
+   *  the bronzesmith forges — the natural close of the bronze age, before the
+   *  late-bronze exploration and theater chains open up. (bronze_reinforcement,
+   *  a storage upgrade, is excluded — see BRONZE_AGE_TECHS.)
+   *
+   *  ~p75: 17-22 min across ten seeds (range 13.0-24.3). The tools share the
+   *  bronzesmith, so the spread tracks how fast bronze banks against the
+   *  forge's upkeep and the bronze-priced buildings; the 3.5x smith cost
+   *  scaling keeps the policy at one bronzesmith, so a second copy is never
+   *  the lever. */
+  bronzeAgeComplete: { min: 10, max: 28 },
+  /** ~p75: 25-31 min across ten seeds (range 23.7-33.3). Village discovery
+   *  is gated by the exploration chain (exploration + bronze_machete, both
+   *  late-bronze) and the bronzesmith staying lit, so it lands well after
+   *  the bronze tool suite. */
+  firstVillageDiscovered: { min: 20, max: 38 },
+  /** ~p75: 25-31 min across ten seeds (range 23.7-33.3). The first village
+   *  is discovered and goes friendly on the same policy step on every seed
+   *  measured, so this band mirrors firstVillageDiscovered. The two are kept
+   *  as separate milestones because the policy could diverge (a slower
+   *  diplomacy build), and the band would catch it. */
+  firstVillageFriendly: { min: 20, max: 38 },
+  /** ~p75: 28-33 min across ten seeds (range 25.8-35.4). Banking 1000 gold
+   *  tracks the village turning friendly (the friendly village's trade opens
+   *  the gold tap), so this lands ~2 min after firstVillageFriendly. */
+  firstRebirth: { min: 22, max: 40 },
   /** The iron suite — philosophy plus every iron tool tech — researched.
    *
-   * ~p75: 36-43 min across five seeds (36, 38, 40, 43, 43). The band is
-   * padded wide (30-70) because the iron chain is the most policy-
-   * sensitive milestone: it threads population growth, research storage,
-   * paper throughput and the iron forge reserve all at once, and a small
-   * change to any of them shifts the outcome by several minutes.
+   * ~p75: 35-40 min across ten seeds (range 34.1-43.6). The band is padded
+   * wide (30-50) because the iron chain is the most policy-sensitive
+   * milestone: it threads population growth, research storage, paper
+   * throughput and the iron forge reserve all at once, and a small change
+   * to any of them shifts the outcome by several minutes.
+   *
+   * Measured against the post-smith-boost balance (bronze perWorker 0.25,
+   * iron perWorker 0.35, compounding 1.25 × 1.35 ≈ 1.69 with one of each
+   * smith). The raised smith boosts shortened the iron run versus the old
+   * thin-boost balance: the iron miner and iron tools now clear faster
+   * once the blacksmith lights its forge, and the iron forge reserve (12)
+   * banks sooner.
    *
    * Known fragility — the iron age is the only milestone with active
    * concerns:
@@ -577,9 +614,33 @@ export const BANDS = {
    *    slot, so direct research production is thin; the milestone leans
    *    on librarian-multiplied storage to clear the iron research costs.
    *    A second academia (if the paper deadlock above is fixed) would
-   *    shorten the run noticeably. */
-  ironAgeComplete: { min: 30, max: 70 },
+   *    shorten the run noticeably.
+   *  - The 3.5x smith cost scaling means a second blacksmith is never
+   *    built (the second copy costs 10 × 3.5² = 122.5 iron). The run
+   *    leans on a single blacksmith's 1.35x boost; a second would speed
+   *    the iron tool techs but the cost gate is intentional — see
+   *    BuildingType.scaleFactor. */
+  ironAgeComplete: { min: 30, max: 50 },
 } as const;
+
+/**
+ * The tech ids whose completion marks the bronze age: the four bronze tool
+ * techs (hoe/axe/chisel/pick) the bronzesmith forges. These transitively
+ * require mining, writing and bronze_alloy, so researching all four means
+ * the bronze tool chain is done — the natural close of the bronze age,
+ * before the late-bronze exploration and theater chains open up.
+ *
+ * `bronze_reinforcement` is intentionally excluded: it is a storage
+ * upgrade (shed banding), not a tool, and it carries a 135-bronze
+ * material cost the canonical policy does not reliably bank. There is no
+ * single capstone tech, so the milestone is the whole set.
+ */
+export const BRONZE_AGE_TECHS = [
+  'bronze_hoe',
+  'bronze_axe',
+  'bronze_chisel',
+  'bronze_pick',
+] as const;
 
 /**
  * The tech ids whose completion marks the iron age. Philosophy opens the

@@ -10,9 +10,9 @@ import type { ResourceOptional } from '../types/worldState.js';
  * Every technology also carries a `period` tag naming the historical era
  * it belongs to. The tags are time-ordered by `TECH_PERIODS` and a tech's
  * period is never earlier than any of its prereqs', so a period is a
- * chapter of the game: the pacing model in `game_design/progression-timing.md`
- * measures how long each chapter takes, and the research panel groups its
- * buttons under period headers.
+ * chapter of the game: the pacing simulator (see the "Pacing sim model"
+ * section of AGENTS.md) measures how long each chapter takes, and the
+ * research panel groups its buttons under period headers.
  */
 
 /**

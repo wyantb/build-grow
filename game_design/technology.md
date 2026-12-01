@@ -35,8 +35,8 @@ era (`neolithic`, `bronze`, `late_bronze`, `iron`), ordered by
 `TECH_PERIODS`. A tech's period is never earlier than any of its
 prereqs' periods — enforced by a Vitest invariant — so each period is a
 chapter of the game. The Research panel groups its buttons under period
-headers, and the pacing model in `progression-timing.md` uses the tags
-to measure how long each chapter takes.
+headers, and the pacing simulator (see the "Pacing sim model" section of
+`AGENTS.md`) uses the tags to measure how long each chapter takes.
 
 ## Tool-tech splits
 
