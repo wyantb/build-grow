@@ -1,5 +1,5 @@
 import type { Job, ResourceOptional } from '../types/worldState.js';
-import type { ResourceEnum } from './resources.js';
+import { RESOURCES, type ResourceEnum } from './resources.js';
 import type { BuildingId } from './buildings.js';
 import type { JobStats } from '../systems/stats.js';
 
@@ -224,7 +224,9 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'theatre',
-    production: { plays: 0.15 },
+    // Cultural influence is a co-product of plays, at plays.baseFactor per
+    // play (the market's gold-equivalent value of a play becomes influence).
+    production: { plays: 0.15, cultural_influence: 0.15 * RESOURCES.plays.baseFactor },
     consumption: { paper: 0.2 },
   },
   iron_miner: {
@@ -316,6 +318,31 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     production: { manuscript: 0.18 },
     consumption: { discourse: 0.3, paper: 0.12 },
   },
+  dramaturge: {
+    id: 'dramaturge',
+    name: 'Dramaturge',
+    description: 'Stages manuscripts as living culture, burning plays and codices into broad cultural influence.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'drama_guild',
+    // Cultural influence is the only output. Its rate follows the
+    // baseFactor convention (see tech_debt.md): the gold-equivalent value
+    // of the consumed plays and manuscripts, marked up by the market's
+    // 50% buy spread.
+    production: {
+      cultural_influence: 1.5 * (0.1 * RESOURCES.plays.baseFactor + 0.05 * RESOURCES.manuscript.baseFactor),
+    },
+    consumption: { plays: 0.1, manuscript: 0.05 },
+    // Productivity boost, smith-style: drama_guild lifts playwrights;
+    // dramatic_culture lifts scribes and paper makers.
+    boosts: {
+      perWorker: 0.05,
+      byTech: {
+        drama_guild: ['playwright'],
+        dramatic_culture: ['scribe', 'paper_maker'],
+      },
+    },
+  },
 };
 
 type JobsDetails = typeof JOBS;
@@ -356,6 +383,7 @@ export const JOB_STATS: JobStatsCompleteMap = {
   blacksmith: { primary: 'strength', secondary: 'wisdom' },
   philosopher: { primary: 'wisdom', secondary: 'charisma' },
   scribe: { primary: 'dexterity', secondary: 'intelligence' },
+  dramaturge: { primary: 'charisma', secondary: 'intelligence' },
 };
 
 /**

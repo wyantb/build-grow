@@ -607,13 +607,6 @@ class GameEngine {
     cacheChanceByJob: ReadonlyMap<string, number>,
     explorerGateOpen: boolean,
   ): void {
-    // Cultural influence flows from this tick's plays production.
-    const playsThisTick = perTickRatesByJob.get('playwright')?.plays ?? 0;
-    if (playsThisTick > 0) {
-      const influence = this.explorationSystem.generateCulturalInfluence(playsThisTick);
-      this.state.resources.cultural_influence += influence;
-    }
-
     // Village discovery and promotion read the settled resource totals.
     const discovered = this.explorationSystem.discoverVillages();
     for (const village of discovered) {

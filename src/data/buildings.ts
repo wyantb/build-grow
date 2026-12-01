@@ -357,6 +357,14 @@ export const BUILDING_TYPES: BuildingType[] = [
     requiresTechs: ['manuscript_binding'],
     category: 'Research District',
   },
+  {
+    id: 'drama_guild',
+    name: 'Drama Guild',
+    description: 'Dramaturges stage manuscripts as living culture, producing broad cultural influence and lifting theatrical crafts.',
+    cost: { wood: 150, stone: 200, clay: 80, paper: 120, plays: 40 },
+    requiresTechs: ['drama_guild'],
+    category: 'Research District',
+  },
 ];
 
 /** The id of any building in the catalog. */

@@ -1,7 +1,6 @@
 import type { Resource, WorldState } from '../types/worldState.js';
 import type { Village } from '../types/worldState.js';
 import {
-  RESOURCES,
   RESOURCE_DISPLAY_ORDER,
   RAW_MATERIAL_RESOURCES,
   MANUFACTURED_RESOURCES,
@@ -56,10 +55,10 @@ const TICKS_PER_GIFT = 15 * TICKS_PER_SECOND;
  *   afford its metal: a bronzesmith (`brazier_tender`, gated by
  *   `bronze_machete`) or a blacksmith (gated by `iron_machete`). This is a
  *   global gate, not per guild.
- * - Playwrights generate cultural influence at a rate of their per-tick
- *   plays production × `plays.baseFactor`.
  * - Geo-knowledge thresholds discover villages; cultural-influence
- *   thresholds promote them to friendly.
+ *   thresholds promote them to friendly. Cultural influence itself is
+ *   produced in the normal job loop (playwrights and dramaturges), not
+ *   here.
  * - While explorers are functioning, each explorer job has a small chance
  *   per tick of finding a resource cache.
  *
@@ -109,24 +108,6 @@ class ExplorationSystem {
     }
 
     return false;
-  }
-
-  /**
-   * Generate cultural influence from this tick's plays production.
-   *
-   * Cultural Influence per tick = per-tick plays produced × `plays.baseFactor`.
-   * The rate is a flow→flow: it reads the plays produced this tick, not the
-   * banked plays stock. Cultural influence is uncapped (it carries to
-   * rebirth), so it is not clamped here.
-   */
-  generateCulturalInfluence(playsProducedThisTick: number): number {
-    if (playsProducedThisTick <= 0) {
-      return 0;
-    }
-
-    const baseFactor = RESOURCES.plays.baseFactor;
-
-    return playsProducedThisTick * baseFactor;
   }
 
   /**

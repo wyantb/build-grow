@@ -346,6 +346,22 @@ export const TECHNOLOGIES = {
     prereqs: ['patronage_system'],
     period: 'classical',
   }),
+  drama_guild: makeTech({
+    id: 'drama_guild',
+    name: 'Drama Guild',
+    description: 'A formal guild of dramaturges stages manuscripts as living culture. Unlocks the Drama Guild and lifts playwright productivity.',
+    researchCost: 1800,
+    prereqs: ['drama', 'manuscript_binding'],
+    period: 'classical',
+  }),
+  dramatic_culture: makeTech({
+    id: 'dramatic_culture',
+    name: 'Dramatic Culture',
+    description: 'The dramaturge\'s craft spreads through the scriptorium and paper mill, lifting scribe and paper maker productivity.',
+    researchCost: 2200,
+    prereqs: ['drama_guild'],
+    period: 'classical',
+  }),
 };
 
 export type TechnologyId = keyof typeof TECHNOLOGIES;

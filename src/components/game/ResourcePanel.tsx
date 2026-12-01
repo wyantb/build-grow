@@ -6,8 +6,9 @@ import { formatExact, formatNumber } from '../../utils/formatNumber.js';
 import { timeToFull, formatTime } from '../../utils/formatTimeToAfford.js';
 import Tooltip from '../ui/Tooltip.js';
 import { StorageFullIcon, WarningIcon } from '../ui/icons.js';
-import { RESOURCES, RAW_MATERIAL_RESOURCES, MANUFACTURED_RESOURCES, METAPHYSICAL_RESOURCES } from '../../data/resources.js';
+import { RESOURCES, RAW_MATERIAL_RESOURCES, MANUFACTURED_RESOURCES, METAPHYSICAL_RESOURCES, ABSTRACT_RESOURCES } from '../../data/resources.js';
 import type { ResourceEnum, CappedResource } from '../../data/resources.js';
+import { DEBUG } from '../../utils/debug.js';
 
 type ResourceRowDef = {
   key: ResourceEnum;
@@ -46,6 +47,14 @@ const MANUFACTURED_ROWS: ResourceRowDef[] = MANUFACTURED_RESOURCES.map(
 const METAPHYSICAL_ROWS: ResourceRowDef[] = METAPHYSICAL_RESOURCES.map(
   (key) => ({ key, cappedKey: RESOURCES[key].capped ? key as CappedResource : undefined }),
 );
+
+// Abstract resources (cultural influence, carried across rebirth) are
+// shown only in debug builds, so a developer can watch the production
+// breakdown while tuning the drama chain. They are not part of the shipped
+// resource panel.
+const ABSTRACT_ROWS: ResourceRowDef[] = DEBUG
+  ? ABSTRACT_RESOURCES.map((key) => ({ key }))
+  : [];
 
 const ResourceRow = (props: { row: ResourceRowDef; rates: () => { [K in ResourceEnum]: number } }) => {
   const gameState = getGameState();
@@ -272,6 +281,12 @@ const ResourcePanel: Component = () => {
 
             return <Show when={isVisible()}><ResourceRow row={row} rates={rates} /></Show>;
           }}
+        </For>
+      </Show>
+      <Show when={ABSTRACT_ROWS.length > 0}>
+        <div class="solid-resource-divider" />
+        <For each={ABSTRACT_ROWS}>
+          {(row) => <ResourceRow row={row} rates={rates} />}
         </For>
       </Show>
     </div>

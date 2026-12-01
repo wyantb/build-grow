@@ -57,3 +57,35 @@ later touches one place.
 
 **Related.** The same generator would serve any future mechanic that needs
 reproducible randomness.
+
+## baseFactor is not yet a unified value-of-production concept
+
+**The problem.** `baseFactor` is documented as a resource's gold-per-unit
+market price (`game_design/market.md`), but it is also the conversion rate
+between some flow resources and the abstract resources they feed. The
+playwright's cultural-influence co-product uses `plays.baseFactor`, and the
+dramaturge's cultural-influence output is hand-set to `1.5 × (consumed
+plays × plays.baseFactor + consumed manuscripts × manuscript.baseFactor)`,
+mirroring the market's 50% buy markup. These are the only two places the
+convention is applied, and both are hardcoded in the job catalog rather
+than derived from a single rule.
+
+**The fix.** Make `baseFactor` the single source for "value of production":
+every job's output of an abstract resource should be derived from the
+baseFactors of its consumed inputs (and its own co-products), and the
+market buy/sale prices should read the same field. A job that produces an
+abstract resource would then need no hand-set rate; the engine (or a
+catalog helper) would compute it from the consumption rates and the
+baseFactor table. The market's 1.5× buy / 0.75× sale spread becomes the
+one markup applied everywhere a flow becomes a stock or a stock becomes
+gold.
+
+**Why it is not done now.** Only two jobs produce an abstract resource, so
+the hand-set rates are tractable and the gain from a helper is small.
+Formalizing the rule before a third abstract producer exists risks
+designing the abstraction against too few examples. The dramaturge's rate
+is intentionally not asserted by a test until the rule is unified.
+
+**Related.** The dramaturge's `production.cultural_influence` is the
+hand-set instance of this convention; a literal invariant test for it is
+deferred until the unification lands.
