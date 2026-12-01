@@ -420,6 +420,16 @@ src/
   Passing the engine's own nested object hits Solid's identity check
   (`setProperty` returns early when `state[property] === value`) and silently skips
   the reactivity update, which freezes the UI counters.
+- **Solid stores track at the leaf, not the object.** Reading `state.resources`
+  (the proxy object) does NOT subscribe to `state.resources.wood` changes. A hook
+  memo that delegates a computation to the engine (which reads its own plain
+  `this.state`, invisible to the store) must read the reactive leaves by name —
+  `void state.resources[key]` for each resource, `void state.buildingCounts[id]`
+  for each building, `void state.jobs[jobId].workers` for each job — to establish
+  tracking. The tab-badge memos (`getBuildableBuildingCount`,
+  `getUnlimitedJobWorkerCount`, `getResearchableTechCount` in `useGameState.ts`)
+  are the worked example. Reading only the parent object makes the badge render
+  once and then freeze.
 - When we have complex UI/state changes, ask if the Solid reactivity should be tested
   **in the browser** — see `## Testing`.
 
