@@ -13,7 +13,8 @@
     "lint": "eslint . && node scripts/check-rule-severity.mjs",
     "lint:fix": "eslint . --fix && node scripts/check-rule-severity.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run --config vitest.gated.config.ts",
+    "test:pacing": "vitest run src/systems/__tests__/pacing.test.ts",
     "test:watch": "vitest",
     "check": "npm run lint && npm run typecheck && npm run test && npm run build"
   },

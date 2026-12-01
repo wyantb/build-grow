@@ -72,8 +72,9 @@ Use sed, not str_replace, on this platform. str_replace often fails due to missi
 | `npm run lint` | ESLint: style + Solid reactivity rules. The required pre-push lint gate. |
 | `npm run lint:fix` | Apply autofixable fixes (semicolons, whitespace, braces, quotes). |
 | `npm run typecheck` | `tsc --noEmit`: type errors. |
-| `npm run test` | `vitest run`: the engine test suite. |
-| `npm run test:watch` | `vitest` in watch mode. |
+| `npm run test` | `vitest run` (gated config): the engine test suite, excluding the pacing sim. |
+| `npm run test:pacing` | `vitest run` of `pacing.test.ts` only. The pacing sim is **not** part of `npm run check` (see "Pacing sim model" below). |
+| `npm run test:watch` | `vitest` in watch mode (default config, includes pacing). |
 
 Before pushing to `main`, the working tree must pass `npm run check`. Do not
 push with a failing check; fix the cause instead.
@@ -112,15 +113,18 @@ bands themselves in `pacingSim.ts`.
 tech lists are all in `src/systems/__tests__/pacingSim.ts`. The tests that
 execute them are in `src/systems/__tests__/pacing.test.ts`.
 
-**Running it.** The bands are just another test suite:
+**Running it.** The bands are a standalone suite, run on demand:
 
 ```
-npx vitest run src/systems/__tests__/pacing.test.ts
+npm run test:pacing
 ```
 
 A milestone landing outside its band fails the test, which is the signal a
-balance change shifted the game's pace. The full `npm run check` gate runs
-the pacing tests too.
+balance change shifted the game's pace. The pacing suite is **deliberately
+not part of `npm run check`**: balance is in flux, and a band that has not
+been re-measured yet must not block a correctness or feature change. Run
+`test:pacing` by hand when you touch balance, and re-measure the bands (see
+below) before expecting green.
 
 **Why bands, not point values.** Births are Bernoulli rolls and the canonical
 policy is one point in a wide space of player skill, so a milestone does not
