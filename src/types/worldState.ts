@@ -223,6 +223,69 @@ export const CityCenterSchema = z.object({
 
 export type CityCenterState = z.infer<typeof CityCenterSchema>;
 
+/**
+ * The stats snapshot recorded with a rebirth story entry.
+ *
+ * Both the rebirth-specific figures (how this run ended) and the cumulative
+ * ones (across every run) are kept, so the player can see how a village
+ * compared to the whole arc.
+ */
+export const StoryRebirthStatsSchema = z.object({
+  /** Population at the moment of the rebirth. */
+  finalPopulation: z.number(),
+  /** The highest population reached during this run. */
+  peakPopulation: z.number(),
+  /** How many game-days this run lasted. */
+  gameDays: z.number(),
+  /** Total game-days across every run, including this one. */
+  cumulativeGameDays: z.number(),
+});
+
+export type StoryRebirthStats = z.infer<typeof StoryRebirthStatsSchema>;
+
+/**
+ * One line in the story history.
+ *
+ * Text-only entries (`type: 'story'`) narrate the arc; rebirth entries
+ * (`type: 'rebirth'`) carry a stats snapshot the player can open. The `type`
+ * field is open-ended so future chapters (discoveries, milestones) can add
+ * their own without changing the shape.
+ */
+export const StoryLogEntrySchema = z.object({
+  /** Stable unique id, so a reactive list can key on it. */
+  id: z.string(),
+  /** What kind of entry this is. */
+  type: z.enum(['story', 'rebirth']),
+  /** The line shown in the history. */
+  text: z.string(),
+  /** Game time (seconds) when the entry was recorded. */
+  gameTime: z.number(),
+  /** For rebirth entries: the kind of rebirth. */
+  rebirthType: z.string().optional(),
+  /** For rebirth entries: the stats snapshot. */
+  stats: StoryRebirthStatsSchema.optional(),
+  /**
+   * When true, the UI opens the story dialog automatically when this entry
+   * is added. Used by event-triggered story chapters the player should see.
+   */
+  autoShow: z.boolean().optional(),
+});
+
+export type StoryLogEntry = z.infer<typeof StoryLogEntrySchema>;
+
+/**
+ * Player-tunable settings for the story log.
+ *
+ * The log grows with every rebirth, so the rebirth entries are capped. The
+ * player can lower the cap or trim by hand from Settings.
+ */
+export const StorySettingsSchema = z.object({
+  /** How many rebirth entries to keep at most. Default 100. */
+  maxRebirthEntries: z.number(),
+});
+
+export type StorySettings = z.infer<typeof StorySettingsSchema>;
+
 // Define the main world state schema
 export const WorldStateSchema = z.object({
   version: z.string(),
@@ -278,6 +341,31 @@ export const WorldStateSchema = z.object({
    * rebirth.
    */
   exploration: ExplorationSchema,
+  /**
+   * The story history log.
+   *
+   * Most recent entries first. Text-only entries narrate the arc; rebirth
+   * entries carry a stats snapshot. The log grows with play, so rebirth
+   * entries are capped by `storySettings.maxRebirthEntries`.
+   */
+  storyLog: z.array(StoryLogEntrySchema),
+  /**
+   * Player-tunable settings for the story log.
+   */
+  storySettings: StorySettingsSchema,
+  /**
+   * The highest population reached during this run.
+   *
+   * A running high-water mark, updated whenever population rises, so a
+   * rebirth can record how big the village got, not just how it ended.
+   */
+  peakPopulation: z.number(),
+  /**
+   * Total game-days across every run, including the current one.
+   *
+   * Persists across rebirths so the story can show the player's whole arc.
+   */
+  cumulativeGameDays: z.number(),
 });
 
 export type WorldState = z.infer<typeof WorldStateSchema>;
@@ -380,6 +468,19 @@ export const createInitialState = (): WorldState => {
     exploration: {
       villages: createInitialVillages(),
     },
+    storyLog: [
+      {
+        id: 'story-intro',
+        type: 'story',
+        text: 'Your and your team have jumped to a new multiverse. What adventures await...',
+        gameTime: 0,
+      },
+    ],
+    storySettings: {
+      maxRebirthEntries: 100,
+    },
+    peakPopulation: startingPopulation,
+    cumulativeGameDays: 0,
   };
 
   // The roster counts the whole population, which is all of one species

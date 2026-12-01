@@ -6,6 +6,7 @@ import type { Stats } from '../../data/species.js';
 import { REBIRTH_DISPLAY_STATS } from '../../systems/rebirth.js';
 import Tooltip from '../ui/Tooltip.js';
 import SettingsPanel from './SettingsPanel.js';
+import StoryView from './StoryView.js';
 
 type RebirthTab = 'avatar' | 'species' | 'confirm' | 'settings';
 
@@ -172,6 +173,7 @@ const RebirthView: Component = () => {
         <div class={`tab-pane ${activeTab() === 'avatar' ? 'active' : ''}`} id="rebirth-avatar-tab">
           <h2>Avatar</h2>
           <p class="rebirth-blob">This is You!</p>
+          <StoryView embedded />
         </div>
 
         <div class={`tab-pane ${activeTab() === 'species' ? 'active' : ''}`} id="rebirth-species-tab">

@@ -1,5 +1,5 @@
 import { createInitialState } from '../types/worldState.js';
-import type { WorldState, Resource, Stats, Job, PendingRebirth } from '../types/worldState.js';
+import type { WorldState, Resource, Stats, Job, PendingRebirth, StoryLogEntry, StorySettings } from '../types/worldState.js';
 import { getBuildingType, getBuildingScaledCost, BUILDING_TYPES } from '../data/buildings.js';
 import {
   BUILDING_JOB_MAP,
@@ -23,6 +23,7 @@ import { getAverageStats, getJobFactor } from './stats.js';
 import { getRebirthStatsPerSpecies, pickBirthSpecies } from './rebirth.js';
 import { TICKS_PER_SECOND } from './ticks.js';
 import { DEBUG } from '../utils/debug.js';
+import { getCalendarDate, SECONDS_PER_DAY } from './calendar.js';
 import { TECHNOLOGIES, getTechnology } from '../data/technologies.js';
 import type { TechnologyEntry } from '../data/technologies.js';
 import { CAPPED_RESOURCES, type CappedResource, EMPTY_RESOURCE_BASE, RESOURCE_DISPLAY_ORDER, type ResourceEnum } from '../data/resources.js';
@@ -42,6 +43,20 @@ import {
 export { _REBIRTH_GOLD_COST as REBIRTH_GOLD_COST };
 
 export { TICKS_PER_SECOND };
+
+/**
+ * Generate a unique id for a story log entry.
+ *
+ * Uses `crypto.randomUUID` when available (browsers and Node 19+), and
+ * falls back to a timestamp + random string otherwise.
+ */
+const generateStoryId = (): string => {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+
+  return `story-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+};
 
 /** One named additive contribution to a resource's per-second rate. */
 export interface BreakdownEntry {
@@ -946,6 +961,8 @@ class GameEngine {
 
       this.balanceWorkers();
 
+      this.updatePeakPopulation();
+
       console.info(`A child (${DEFAULT_SPECIES_ID}) is born. Population is now ${this.getPopulation()}.`);
 
       return;
@@ -963,6 +980,8 @@ class GameEngine {
 
     this.balanceWorkers();
 
+    this.updatePeakPopulation();
+
     console.info(`A child (${birthSpecies}) is born. Population is now ${this.getPopulation()}.`);
   }
 
@@ -979,6 +998,20 @@ class GameEngine {
     }
 
     return total;
+  }
+
+  /**
+   * Raise the peak-population high-water mark when the population grows.
+   *
+   * The only path that grows the population is a birth, so this is called
+   * right after one. A load sets the peak from the save, so this never has
+   * to lower it.
+   */
+  private updatePeakPopulation(): void {
+    const pop = this.getPopulation();
+    if (pop > this.state.peakPopulation) {
+      this.state.peakPopulation = pop;
+    }
   }
 
   /**
@@ -1692,6 +1725,11 @@ class GameEngine {
         '→ new pool:', JSON.stringify(next.rebirthPool));
     }
 
+    // Record a rebirth entry in the story log before the old world is
+    // replaced. The snapshot reads the run that is ending; the cumulative
+    // game-days carry into the new world so the arc is not lost.
+    this.recordRebirthEntry(next);
+
     this.loadState(next);
 
     console.info('The world was reborn. The people carry better genes.');
@@ -1879,6 +1917,163 @@ class GameEngine {
     this.notify();
 
     return true;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Story history
+  // ---------------------------------------------------------------------------
+
+  /**
+   * The story log, most recent entry first.
+   */
+  getStoryLog(): StoryLogEntry[] {
+    return this.state.storyLog;
+  }
+
+  /**
+   * The story log settings (the rebirth-entry cap, etc.).
+   */
+  getStorySettings(): StorySettings {
+    return this.state.storySettings;
+  }
+
+  /**
+   * The id of the most recent entry, or null when the log is empty.
+   *
+   * The UI watches this to open the dialog automatically when a new
+   * `autoShow` entry arrives.
+   */
+  getLatestStoryEntryId(): string | null {
+    return this.state.storyLog[0]?.id ?? null;
+  }
+
+  /**
+   * Add a story entry to the log.
+   *
+   * The entry is prepended, so the most recent is first. Rebirth entries
+   * are trimmed to the cap afterwards. When `autoShow` is set, the UI opens
+   * the story dialog — used by event-triggered story chapters.
+   *
+   * This is the generic entry point for everything that is not a rebirth:
+   * discovery events, milestones, narrative beats. It returns the entry so
+   * the caller can inspect the id it was given.
+   */
+  addStoryEntry(entry: Omit<StoryLogEntry, 'id'> & { id?: string }): StoryLogEntry {
+    const full: StoryLogEntry = {
+      id: entry.id ?? generateStoryId(),
+      type: entry.type,
+      text: entry.text,
+      gameTime: entry.gameTime,
+      ...(entry.rebirthType !== undefined ? { rebirthType: entry.rebirthType } : {}),
+      ...(entry.stats !== undefined ? { stats: { ...entry.stats } } : {}),
+      ...(entry.autoShow !== undefined ? { autoShow: entry.autoShow } : {}),
+    };
+
+    this.state.storyLog = [full, ...this.state.storyLog];
+    this.trimRebirthLog(this.state.storySettings.maxRebirthEntries);
+    this.notify();
+
+    return full;
+  }
+
+  /**
+   * Update the story log settings.
+   *
+   * Lowering the rebirth-entry cap trims the log right away.
+   */
+  setStorySettings(partial: Partial<StorySettings>): void {
+    this.state.storySettings = { ...this.state.storySettings, ...partial };
+
+    if (partial.maxRebirthEntries !== undefined) {
+      this.trimRebirthLog(partial.maxRebirthEntries);
+    }
+
+    this.notify();
+  }
+
+  /**
+   * Keep all non-rebirth entries and only the most recent `keepCount`
+   * rebirth entries, dropping the older ones.
+   */
+  trimRebirthLog(keepCount: number): void {
+    if (keepCount < 0) {
+      keepCount = 0;
+    }
+
+    let rebirthSeen = 0;
+    const kept: StoryLogEntry[] = [];
+
+    for (const entry of this.state.storyLog) {
+      if (entry.type !== 'rebirth') {
+        kept.push(entry);
+        continue;
+      }
+
+      if (rebirthSeen < keepCount) {
+        kept.push(entry);
+        rebirthSeen++;
+      }
+    }
+
+    this.state.storyLog = kept;
+  }
+
+  /**
+   * Record a rebirth entry in the story log and carry the arc counters
+   * into the new world.
+   *
+   * Reads the run that is ending (population, peak, game-days) and writes
+   * the entry onto the new world's log, so the history survives the
+   * rebirth. Cumulative game-days accumulate across runs.
+   */
+  private recordRebirthEntry(next: WorldState): void {
+    const oldState = this.state;
+    const finalPopulation = oldState.population;
+    const peakPopulation = oldState.peakPopulation;
+    const gameDays = Math.floor(oldState.gameTime / SECONDS_PER_DAY);
+    const cumulativeGameDays = oldState.cumulativeGameDays + gameDays;
+
+    const date = getCalendarDate(oldState.gameTime);
+    const text = `You performed a gold rebirth on Year ${date.year}, ${date.seasonName}, Day ${date.day}`;
+
+    const entry: StoryLogEntry = {
+      id: generateStoryId(),
+      type: 'rebirth',
+      rebirthType: 'gold',
+      text,
+      gameTime: oldState.gameTime,
+      stats: {
+        finalPopulation,
+        peakPopulation,
+        gameDays,
+        cumulativeGameDays,
+      },
+    };
+
+    // Carry the log and the cumulative counter into the new world. The new
+    // run's peak starts at its starting population.
+    next.storyLog = [entry, ...oldState.storyLog];
+    next.storySettings = { ...oldState.storySettings };
+    next.cumulativeGameDays = cumulativeGameDays;
+    next.peakPopulation = next.population;
+
+    // Trim the rebirth entries to the cap so the log does not grow forever.
+    let rebirthSeen = 0;
+    const kept: StoryLogEntry[] = [];
+
+    for (const e of next.storyLog) {
+      if (e.type !== 'rebirth') {
+        kept.push(e);
+        continue;
+      }
+
+      if (rebirthSeen < next.storySettings.maxRebirthEntries) {
+        kept.push(e);
+        rebirthSeen++;
+      }
+    }
+
+    next.storyLog = kept;
   }
 
   // Set the default job (where new workers go)

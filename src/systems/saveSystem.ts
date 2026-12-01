@@ -168,6 +168,10 @@ export const serializeState = (state: WorldState): SavePayload => {
     // The rebirth pool survives a save so the player can reload mid-game
     // and still see the right races.
     rebirthPool: { ...state.rebirthPool },
+    storyLog: state.storyLog.map((entry) => ({ ...entry })),
+    storySettings: { ...state.storySettings },
+    peakPopulation: state.peakPopulation,
+    cumulativeGameDays: state.cumulativeGameDays,
   };
 };
 
@@ -312,6 +316,24 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
     totalPopulation += entry.count;
   }
   state.population = totalPopulation;
+
+  // The story log survives a reload. A save written before the log existed
+  // keeps the introductory entry a new game starts with.
+  if (payload.storyLog) {
+    state.storyLog = payload.storyLog.map((entry) => ({ ...entry }));
+  }
+
+  // The story settings default when the save predates them.
+  state.storySettings = payload.storySettings
+    ? { ...payload.storySettings }
+    : { maxRebirthEntries: 100 };
+
+  // Peak population defaults to the current population when the save
+  // predates the tracker, so the high-water mark is never below the load.
+  state.peakPopulation = payload.peakPopulation ?? totalPopulation;
+
+  // Cumulative game-days default to zero when the save predates the tracker.
+  state.cumulativeGameDays = payload.cumulativeGameDays ?? 0;
 
   if (DEBUG) {
     console.info('[debug] load — pool from save:', payload.rebirthPool,

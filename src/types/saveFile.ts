@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { ResourceSchema, MarketSchema, PendingRebirthSchema } from './worldState.js';
+import {
+  ResourceSchema,
+  MarketSchema,
+  PendingRebirthSchema,
+  StoryLogEntrySchema,
+  StorySettingsSchema,
+} from './worldState.js';
 
 /**
  * The on-disk shape of a save.
@@ -119,6 +125,33 @@ export const SavePayloadSchema = z.object({
     human: z.number().optional(),
     elf: z.number(),
   }).optional(),
+  /**
+   * The story history log.
+   *
+   * A save written before the story log existed does not have one, so it
+   * defaults to the introductory entry on load.
+   */
+  storyLog: z.array(StoryLogEntrySchema).optional(),
+  /**
+   * Player-tunable settings for the story log.
+   *
+   * A save written before the settings existed does not have them, so the
+   * defaults apply on load.
+   */
+  storySettings: StorySettingsSchema.optional(),
+  /**
+   * The highest population reached during this run.
+   *
+   * A save written before this was tracked defaults to the current
+   * population on load.
+   */
+  peakPopulation: z.number().optional(),
+  /**
+   * Total game-days across every run.
+   *
+   * A save written before this was tracked defaults to zero on load.
+   */
+  cumulativeGameDays: z.number().optional(),
 });
 
 export type SavePayload = z.infer<typeof SavePayloadSchema>;

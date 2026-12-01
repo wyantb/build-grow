@@ -6,6 +6,8 @@ import { useTheme } from '../../hooks/useTheme.js';
 import { formatCalendarDate, formatCalendarDateLong, formatPlaytime } from '../../systems/calendar.js';
 import { GAME_VERSION } from '../../systems/gameVersion.js';
 import Tooltip from '../ui/Tooltip.js';
+import Dialog from '../ui/Dialog.js';
+import StoryView from './StoryView.js';
 import { DEBUG, nextGameSpeed } from '../../utils/debug.js';
 
 const ThemeToggle: Component = () => {
@@ -58,6 +60,7 @@ const GameSpeedToggle: Component = () => {
 const GameHeader: Component = () => {
   const gameState = getGameState();
   const { isPaused, togglePaused } = useSettings();
+  const [storyOpen, setStoryOpen] = createSignal(false);
 
   const date = createMemo(() => formatCalendarDate(gameState.getGameTime()));
 
@@ -119,11 +122,32 @@ const GameHeader: Component = () => {
             <span class="pause-icon">{isPaused() ? '▶' : '❚❚'}</span>
           </button>
         </Tooltip>
+
+        <Tooltip content="Story History" placement="bottom">
+          <button
+            class="pause-toggle"
+            id="story-history-toggle"
+            type="button"
+            onClick={() => setStoryOpen(true)}
+            aria-label="Story History"
+          >
+            <span class="pause-icon">📖</span>
+          </button>
+        </Tooltip>
       </div>
 
       <div class="header-right">
         <span class="header-version">v{GAME_VERSION}</span>
       </div>
+
+      <Dialog
+        open={storyOpen()}
+        onClose={() => setStoryOpen(false)}
+        title="Story History"
+        panelId="story-history-dialog"
+        >
+        <StoryView />
+      </Dialog>
     </>
   );
 };

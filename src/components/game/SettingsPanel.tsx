@@ -7,10 +7,12 @@ import {
   useSettings,
 } from '../../hooks/useSettings.js';
 import { AUTOSAVE_INTERVAL_MS, useSaveActions } from '../../hooks/useSaveSystem.js';
+import { getGameState } from '../../hooks/useGameState.js';
 import { formatDateTime } from '../../utils/formatDateTime.js';
 
 const SettingsPanel: Component = () => {
   const { settings, setTooltipDelay, resetSettings } = useSettings();
+  const gameState = getGameState();
   const {
     lastSavedAt,
     saveStatus,
@@ -34,6 +36,40 @@ const SettingsPanel: Component = () => {
   // The hard reset takes two clicks, so a stray click cannot throw the world
   // away. The first click arms it; the second one does it.
   const [resetArmed, setResetArmed] = createSignal(false);
+
+  // Trimming the story log also takes two clicks, for the same reason.
+  const [trimArmed, setTrimArmed] = createSignal(false);
+
+  // The rebirth-entry cap draft, so a partially typed value does not fight
+  // the user while they are still editing it.
+  const [capDraft, setCapDraft] = createSignal<string | undefined>(undefined);
+
+  /** The current story log, read reactively. */
+  const storyLog = () => gameState.getStoryLog();
+
+  /** How many rebirth entries are currently in the log. */
+  const rebirthEntryCount = createMemo(
+    () => storyLog().filter((e) => e.type === 'rebirth').length,
+  );
+
+  /** The configured cap, read reactively. */
+  const rebirthCap = () => gameState.getStorySettings().maxRebirthEntries;
+
+  /** Commit the cap draft to the engine when it is a valid positive integer. */
+  const commitCap = (raw: string) => {
+    setCapDraft(raw);
+    const trimmed = raw.trim();
+    const parsed = Number(trimmed);
+    if (trimmed !== '' && Number.isFinite(parsed) && parsed >= 0 && Number.isInteger(parsed)) {
+      gameState.setStorySettings({ maxRebirthEntries: parsed });
+    }
+  };
+
+  /** Trim the rebirth entries to the last 10, keeping all story entries. */
+  const doTrim = () => {
+    gameState.trimRebirthLog(10);
+    setTrimArmed(false);
+  };
 
   // Read inside JSX, which is a tracking scope. Reading it in the component
   // body would trip Solid's STRICT_READ_UNTRACKED diagnostic.
@@ -219,6 +255,78 @@ const SettingsPanel: Component = () => {
         <p class="settings-help">
           Loading a saved game replaces the world you are playing now. Exporting writes a
           compressed file you can keep or move to another browser; importing reads it back.
+        </p>
+      </div>
+
+      <div class="settings-section">
+        <h3>Story log</h3>
+
+        <p class="settings-intro">
+          The story history grows with every rebirth. Rebirth entries are capped to keep the
+          save from growing without end; story entries are always kept.
+        </p>
+
+        <div class="settings-row">
+          <span class="settings-label">Rebirth entries</span>
+          <span class="settings-value">{rebirthEntryCount()} / {rebirthCap()}</span>
+        </div>
+
+        <div class="settings-row">
+          <label class="settings-label" for="story-rebirth-cap">
+            Rebirth entry cap
+          </label>
+          <div class="settings-input-group">
+            <input
+              id="story-rebirth-cap"
+              class="settings-input"
+              type="number"
+              inputmode="numeric"
+              min={0}
+              step={10}
+              value={capDraft() ?? rebirthCap()}
+              onInput={(event) => commitCap(event.currentTarget.value)}
+            />
+            <span class="settings-unit">entries</span>
+          </div>
+        </div>
+
+        <Show
+          when={trimArmed()}
+          fallback={
+            <div class="settings-actions">
+              <button
+                class="settings-button settings-button-danger"
+                type="button"
+                disabled={rebirthEntryCount() <= 10}
+                onClick={() => setTrimArmed(true)}
+              >
+                Trim to last 10 rebirth entries
+              </button>
+            </div>
+          }
+        >
+          <div class="settings-actions">
+            <button
+              class="settings-button settings-button-danger"
+              type="button"
+              onClick={doTrim}
+            >
+              Really trim?
+            </button>
+
+            <button
+              class="settings-button"
+              type="button"
+              onClick={() => setTrimArmed(false)}
+            >
+              Cancel
+            </button>
+          </div>
+        </Show>
+
+        <p class="settings-help">
+          Trimming keeps the 10 most recent rebirth entries and all story entries, discarding
+          older rebirth records. Lowering the cap takes effect immediately.
         </p>
       </div>
 

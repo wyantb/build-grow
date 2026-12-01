@@ -1,8 +1,9 @@
-import { createMemo, For, createSignal, Show, createEffect } from 'solid-js';
+import { createMemo, For, createSignal, Show } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
 import { formatNumber } from '../../utils/formatNumber.js';
 import Tooltip from '../ui/Tooltip.js';
+import Dialog from '../ui/Dialog.js';
 import { POPULATION_PER_HUT } from '../../systems/population.js';
 import { CAPPED_RESOURCES, RESOURCES } from '../../data/resources.js';
 
@@ -19,26 +20,6 @@ const CityCenterPanel: Component = () => {
 
   const openDialog = (dialog: ActiveDialog) => setActiveDialog(dialog);
   const closeDialog = () => setActiveDialog(null);
-
-  // Close any open dialog when Escape is pressed
-  createEffect(
-    () => activeDialog(),
-    (dialog) => {
-      const handler = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') {
-          closeDialog();
-        }
-      };
-
-      if (dialog) {
-        document.addEventListener('keydown', handler);
-      }
-
-      return () => {
-        document.removeEventListener('keydown', handler);
-      };
-    },
-  );
 
   return (
     <div class="city-center-panel">
@@ -116,80 +97,68 @@ const CityCenterPanel: Component = () => {
       </section>
 
       {/* Population Breakdown Dialog */}
-      <Show when={activeDialog() === 'housing'}>
-        <div class="dialog-overlay">
-          <div class="dialog-panel" onClick={(e) => e.stopPropagation()}>
-            <div class="dialog-header">
-              <h3>Maximum Population</h3>
-              <button class="dialog-close" onClick={closeDialog} aria-label="Close">✕</button>
-            </div>
-            <div class="dialog-body">
-              <div class="dialog-total">Total: {popCapacity()} population</div>
-              <div class="dialog-divider" />
-              <div class="dialog-row">
-                <span class="dialog-label">City Housing</span>
-                <span class="dialog-value">{cityHousing()}</span>
-              </div>
-              <Show when={hutCount() > 0}>
-                <div class="dialog-row">
-                  <span class="dialog-label">Huts ({hutCount()})</span>
-                  <span class="dialog-value">{hutCount() * POPULATION_PER_HUT}</span>
-                </div>
-              </Show>
-            </div>
-          </div>
+      <Dialog
+        open={activeDialog() === 'housing'}
+        onClose={closeDialog}
+        title="Maximum Population"
+      >
+        <div class="dialog-total">Total: {popCapacity()} population</div>
+        <div class="dialog-divider" />
+        <div class="dialog-row">
+          <span class="dialog-label">City Housing</span>
+          <span class="dialog-value">{cityHousing()}</span>
         </div>
-      </Show>
+        <Show when={hutCount() > 0}>
+          <div class="dialog-row">
+            <span class="dialog-label">Huts ({hutCount()})</span>
+            <span class="dialog-value">{hutCount() * POPULATION_PER_HUT}</span>
+          </div>
+        </Show>
+      </Dialog>
 
       {/* Storage Breakdown Dialog — all capped resources */}
-      <Show when={(activeDialog() === 'storage' || activeDialog() === 'research')}>
-        <div class="dialog-overlay">
-          <div class="dialog-panel" onClick={(e) => e.stopPropagation()}>
-            <div class="dialog-header">
-              <h3>Storage Capacity</h3>
-              <button class="dialog-close" onClick={closeDialog} aria-label="Close">✕</button>
-            </div>
-            <div class="dialog-body">
-              <For each={CAPPED_RESOURCES}>
-                {(resource) => {
-                  if (resource === 'research' && activeDialog() !== 'research') {
-                    return;
-                  }
-                  if (resource !== 'research' && activeDialog() === 'research') {
-                    return;
-                  }
+      <Dialog
+        open={activeDialog() === 'storage' || activeDialog() === 'research'}
+        onClose={closeDialog}
+        title="Storage Capacity"
+      >
+        <For each={CAPPED_RESOURCES}>
+          {(resource) => {
+            if (resource === 'research' && activeDialog() !== 'research') {
+              return;
+            }
+            if (resource !== 'research' && activeDialog() === 'research') {
+              return;
+            }
 
-                  const breakdown = () => gameState.getStorageBreakdown(resource);
-                  const maxStorage = () => gameState.getMaxStorage(resource);
-                  const entries = () => breakdown();
-                  const hasEntries = () => entries().length > 0;
+            const breakdown = () => gameState.getStorageBreakdown(resource);
+            const maxStorage = () => gameState.getMaxStorage(resource);
+            const entries = () => breakdown();
+            const hasEntries = () => entries().length > 0;
 
-                  return (
-                    <Show when={hasEntries()}>
-                      <>
-                        <div class="dialog-resource-header">{RESOURCES[resource].name}</div>
-                        <For each={entries()}>
-                          {(entry) => (
-                            <div class="dialog-row">
-                              <span class="dialog-label">{entry.label}</span>
-                              <span class="dialog-value">{formatNumber(entry.value)}</span>
-                            </div>
-                          )}
-                        </For>
-                        <div class="dialog-row dialog-total-row">
-                          <span class="dialog-label">Total {RESOURCES[resource].name}</span>
-                          <span class="dialog-value">{formatNumber(maxStorage())}</span>
-                        </div>
-                        <div class="dialog-divider" />
-                      </>
-                    </Show>
-                  );
-                }}
-              </For>
-            </div>
-          </div>
-        </div>
-      </Show>
+            return (
+              <Show when={hasEntries()}>
+                <>
+                  <div class="dialog-resource-header">{RESOURCES[resource].name}</div>
+                  <For each={entries()}>
+                    {(entry) => (
+                      <div class="dialog-row">
+                        <span class="dialog-label">{entry.label}</span>
+                        <span class="dialog-value">{formatNumber(entry.value)}</span>
+                      </div>
+                    )}
+                  </For>
+                  <div class="dialog-row dialog-total-row">
+                    <span class="dialog-label">Total {RESOURCES[resource].name}</span>
+                    <span class="dialog-value">{formatNumber(maxStorage())}</span>
+                  </div>
+                  <div class="dialog-divider" />
+                </>
+              </Show>
+            );
+          }}
+        </For>
+      </Dialog>
     </div>
   );
 };

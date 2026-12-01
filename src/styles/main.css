@@ -1419,6 +1419,101 @@ body.light-mode .dialog-resource-header {
   color: #b8860b;
 }
 
+/* Story history */
+.story-scroll {
+  max-height: 65vh;
+  overflow-y: auto;
+}
+
+.story-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.story-empty {
+  color: #aaa;
+  font-style: italic;
+  text-align: center;
+  padding: 16px 0;
+}
+
+body.light-mode .story-empty {
+  color: #666;
+}
+
+.story-entry {
+  padding: 8px 10px;
+  border-radius: 6px;
+  border-left: 3px solid #444;
+  background-color: #222;
+}
+
+body.light-mode .story-entry {
+  border-left-color: #ccc;
+  background-color: #f5f5f5;
+}
+
+.story-entry-story {
+  border-left-color: #4d9de0;
+}
+
+body.light-mode .story-entry-story {
+  border-left-color: #3b82f6;
+}
+
+.story-entry-rebirth {
+  border-left-color: #ffd700;
+}
+
+body.light-mode .story-entry-rebirth {
+  border-left-color: #b8860b;
+}
+
+.story-entry-clickable {
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.story-entry-clickable:hover {
+  background-color: #2a2a2a;
+}
+
+body.light-mode .story-entry-clickable:hover {
+  background-color: #ececec;
+}
+
+.story-entry-text {
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+.story-entry-date {
+  font-size: 0.75rem;
+  color: #888;
+  margin-top: 4px;
+}
+
+body.light-mode .story-entry-date {
+  color: #666;
+}
+
+.story-entry-hint {
+  display: inline-block;
+  font-size: 0.7rem;
+  color: #8ab4f8;
+  margin-top: 4px;
+}
+
+body.light-mode .story-entry-hint {
+  color: #3b82f6;
+}
+
+.story-stats-text {
+  font-size: 0.9rem;
+  margin-bottom: 4px;
+}
+
 /* Settings */
 .settings-panel {
   max-width: 520px;

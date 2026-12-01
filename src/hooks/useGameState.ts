@@ -129,6 +129,21 @@ const syncPendingRebirth = (
   }
 };
 
+/**
+ * Bring the store's story log in line with the engine's, in place.
+ *
+ * The log changes rarely, so it is only rewritten when its head id (the
+ * most recent entry) changes. This keeps a `<For>` over the log from
+ * rebuilding on every tick.
+ */
+const syncStoryLog = (state: WorldState, source: WorldState['storyLog']): void => {
+  if (state.storyLog[0]?.id === source[0]?.id && state.storyLog.length === source.length) {
+    return;
+  }
+
+  state.storyLog = source.map((e) => ({ ...e }));
+};
+
 // Create a game state store with proper typing
 export const useGameState = () => {
   // The engine owns the authoritative game state; the store mirrors it
@@ -230,6 +245,14 @@ export const useGameState = () => {
       syncArray(state.researchedTechnologies, engineState.researchedTechnologies);
 
       syncPendingRebirth(state, engineState.pendingRebirth);
+
+      // The story log changes rarely (rebirths, event chapters), so it is
+      // mirrored by replacing the array when its head id changes. This
+      // avoids rebuilding the list on every tick.
+      syncStoryLog(state, engineState.storyLog);
+      state.storySettings.maxRebirthEntries = engineState.storySettings.maxRebirthEntries;
+      state.peakPopulation = engineState.peakPopulation;
+      state.cumulativeGameDays = engineState.cumulativeGameDays;
     });
 
     // The market rates come from the engine's plan for the next tick, so
@@ -300,6 +323,12 @@ export const useGameState = () => {
       state.rebirthPool.elf = engineState.rebirthPool.elf;
 
       syncPendingRebirth(state, engineState.pendingRebirth);
+
+      // A load replaces the whole world, so the story log is replaced too.
+      state.storyLog = engineState.storyLog.map((e) => ({ ...e }));
+      state.storySettings = { ...engineState.storySettings };
+      state.peakPopulation = engineState.peakPopulation;
+      state.cumulativeGameDays = engineState.cumulativeGameDays;
     });
 
     setMarketTickRates(gameEngine.getMarketTickRates());
@@ -492,6 +521,43 @@ export const useGameState = () => {
     mirrorEngineState();
 
     return true;
+  };
+
+  // ---------------------------------------------------------------------------
+  // Story history
+  // ---------------------------------------------------------------------------
+
+  /** The story log, most recent entry first. Reads the reactive store. */
+  const getStoryLog = () => state.storyLog;
+
+  /** The story log settings. */
+  const getStorySettings = () => state.storySettings;
+
+  /** The id of the most recent story entry, or null when empty. */
+  const getLatestStoryEntryId = (): string | null =>
+    gameEngine.getLatestStoryEntryId();
+
+  /**
+   * Add a story entry. Delegates to the engine (the single writer) and
+   * mirrors the result. Returns the entry the engine recorded.
+   */
+  const addStoryEntry = (entry: Parameters<typeof gameEngine.addStoryEntry>[0]) => {
+    const recorded = gameEngine.addStoryEntry(entry);
+    mirrorEngineState();
+
+    return recorded;
+  };
+
+  /** Update the story log settings (e.g. the rebirth-entry cap). */
+  const setStorySettings = (partial: Parameters<typeof gameEngine.setStorySettings>[0]) => {
+    gameEngine.setStorySettings(partial);
+    mirrorEngineState();
+  };
+
+  /** Trim the rebirth entries to the last `keepCount`, keeping all others. */
+  const trimRebirthLog = (keepCount: number) => {
+    gameEngine.trimRebirthLog(keepCount);
+    mirrorEngineState();
   };
 
   const setDefaultJob = (jobId: string): boolean => {
@@ -776,6 +842,12 @@ export const useGameState = () => {
     cancelRebirth,
     getRebirthPool,
     setComposition,
+    getStoryLog,
+    getStorySettings,
+    getLatestStoryEntryId,
+    addStoryEntry,
+    setStorySettings,
+    trimRebirthLog,
     setDefaultJob,
     getAvailableWorkers,
     getMarketOrders,
