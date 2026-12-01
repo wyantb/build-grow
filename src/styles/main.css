@@ -293,10 +293,12 @@ body.light-mode header {
   cursor: pointer;
   background-color: transparent;
   border: none;
-  border-bottom: 2px solid transparent;
-  color: #ccc;
+  border-bottom: 3px solid transparent;
+  color: #ddd;
   border-radius: 0;
   margin-right: 5px;
+  font-size: 1rem;
+  font-weight: 600;
   transition: color 0.15s, border-color 0.15s;
 }
 
@@ -305,11 +307,11 @@ body.light-mode header {
 }
 
 body.light-mode .tab {
-  color: #666;
+  color: #333;
 }
 
 body.light-mode .tab:hover {
-  color: #333;
+  color: #111;
 }
 
 .tab.active {
