@@ -667,37 +667,7 @@ export const BANDS = {
    * skip-reinforcement policy because the forge is held off while the
    * 135-unit material cost banks, but the reinforcement lands ~5 min
    * before the iron tool milestone, so the gate releases in time.
-   *
-   * Known fragility — the iron age is the only milestone with active
-   * concerns:
-   *  - Housing is the long pole. Population must reach ~70 to staff the
-   *    iron chain plus 4 librarians, and hut cost scales 1.35^count. The
-   *    sim only clears this because it banks wood/stone (never sells
-   *    them) and raises the shed cap to 8 so storage outpaces hut costs.
-   *    A balance change to hut scaling or shed storage can re-break this
-   *    silently — the symptom is population stalling below ~70 and
-   *    research capping short of iron_smelting (1200).
-   *  - Academia is capped at 1 by POLICY_BUILD_CAPS, not by any deadlock.
-   *    The paper cap is ~2040 once the reinforcements are purchased, so
-   *    the 2nd academia's 270 paper cost is easily met. The cap is a
-   *    policy choice: a 2nd academia (+250 research storage, +1
-   *    philosopher) would shorten the run, but the canonical player
-   *    stops at one. Raise the cap deliberately if a faster iron age is
-   *    wanted.
-   *  - The philosopher is single-threaded. One academia = one philosopher
-   *    slot, so direct research production is thin; the milestone leans
-   *    on librarian-multiplied storage to clear the iron research costs.
-   *    See the academia note above for how a 2nd academia would change
-   *    this.
-   *  - The 3.5x smith cost scaling keeps the policy at one blacksmith,
-   *    but not for the reason it might seem. The 2nd blacksmith costs
-   *    only 35 iron (10 × 3.5¹) and the policy cap allows 2, but the iron
-   *    chain completes before a 2nd copy pays off, so the policy never
-   *    builds one. The steep scaling matters for the 3rd copy onward
-   *    (10 × 3.5² = 122.5 iron), which is well out of reach and
-   *    intentional — a second smith's boost is front-loaded onto one
-   *    worker, so stacking copies is meant to be a deliberate, expensive
-   *    choice, not the default (see BuildingType.scaleFactor). */
+   */
   ironAgeComplete: { min: 30, max: 50 },
 } as const;
 
