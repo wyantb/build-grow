@@ -122,6 +122,14 @@ export const PendingRebirthSchema = z.object({
    * The player picks this from the rebirth pool before confirming.
    */
   composition: z.record(z.string(), z.number()),
+  /**
+   * The id of the story-log entry recorded when the rebirth began.
+   *
+   * A rebirth is functionally done the moment the player enters the
+   * rebirth view, so its story entry is written at begin, not confirm.
+   * Cancelling the rebirth rolls the entry back, and this id names it.
+   */
+  storyEntryId: z.string().optional(),
 });
 
 export type PendingRebirth = z.infer<typeof PendingRebirthSchema>;

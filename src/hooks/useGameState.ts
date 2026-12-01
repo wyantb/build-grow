@@ -127,6 +127,9 @@ const syncPendingRebirth = (
       delete state.pendingRebirth.composition[key];
     }
   }
+
+  // Mirror the story-entry id recorded at begin (used to roll back on cancel).
+  state.pendingRebirth.storyEntryId = pending.storyEntryId;
 };
 
 /**

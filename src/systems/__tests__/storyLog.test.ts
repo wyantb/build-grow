@@ -99,11 +99,10 @@ describe('addStoryEntry', () => {
 });
 
 describe('rebirth entry recording', () => {
-  it('records a rebirth entry on confirmRebirth', () => {
+  it('records a rebirth entry on beginRebirth, before confirm', () => {
     const engine = worldWithGold(REBIRTH_GOLD_COST);
 
     engine.beginRebirth();
-    engine.confirmRebirth();
 
     const log = engine.getStoryLog();
     const rebirthEntries = log.filter((e) => e.type === 'rebirth');
@@ -114,11 +113,45 @@ describe('rebirth entry recording', () => {
     expect(rebirthEntries[0]!.stats).toBeDefined();
   });
 
+  it('cancelling the rebirth removes the entry and returns the game-days', () => {
+    const world = createTestWorld({ population: 5, maxPopulation: 50 });
+    world.gameTime = 120;
+    world.resources.gold = REBIRTH_GOLD_COST;
+    const engine = engineFromWorld(world);
+
+    const beforeLog = engine.getStoryLog();
+    const beforeCumulative = engine.getState().cumulativeGameDays;
+
+    engine.beginRebirth();
+
+    // The entry is there while the rebirth is pending.
+    expect(engine.getStoryLog().filter((e) => e.type === 'rebirth')).toHaveLength(1);
+    expect(engine.getState().cumulativeGameDays).toBe(beforeCumulative + 2);
+
+    engine.cancelRebirth();
+
+    // Cancel rolls it back: the log and the cumulative counter are restored.
+    expect(engine.getStoryLog()).toEqual(beforeLog);
+    expect(engine.getState().cumulativeGameDays).toBe(beforeCumulative);
+    expect(engine.getPendingRebirth()).toBeNull();
+  });
+
+  it('confirming keeps the entry recorded at begin', () => {
+    const engine = worldWithGold(REBIRTH_GOLD_COST);
+
+    engine.beginRebirth();
+    const beginEntry = engine.getStoryLog()[0];
+
+    engine.confirmRebirth();
+
+    // The same entry survives the rebirth onto the new world.
+    expect(engine.getStoryLog()[0]!.id).toBe(beginEntry!.id);
+  });
+
   it('keeps the rebirth entry above the intro', () => {
     const engine = worldWithGold(REBIRTH_GOLD_COST);
 
     engine.beginRebirth();
-    engine.confirmRebirth();
 
     const log = engine.getStoryLog();
 
@@ -135,7 +168,6 @@ describe('rebirth entry recording', () => {
     const engine = engineFromWorld(world);
 
     engine.beginRebirth();
-    engine.confirmRebirth();
 
     const rebirth = engine.getStoryLog()[0];
     expect(rebirth!.stats?.finalPopulation).toBe(12);

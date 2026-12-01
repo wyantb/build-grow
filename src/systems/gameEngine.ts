@@ -1640,6 +1640,12 @@ class GameEngine {
 
     this.state.pendingRebirth = { before, after, composition };
 
+    // A rebirth is functionally done the moment the player enters the
+    // rebirth view: the world they are leaving is set aside. Record its
+    // story entry now, so the history already reflects the rebirth while
+    // the player is choosing their next village. Cancelling rolls it back.
+    this.recordRebirthBegin(this.state.pendingRebirth);
+
     this.notify();
 
     return true;
@@ -1725,10 +1731,14 @@ class GameEngine {
         '→ new pool:', JSON.stringify(next.rebirthPool));
     }
 
-    // Record a rebirth entry in the story log before the old world is
-    // replaced. The snapshot reads the run that is ending; the cumulative
-    // game-days carry into the new world so the arc is not lost.
-    this.recordRebirthEntry(next);
+    // The rebirth entry was recorded when the rebirth began, so the story
+    // log already holds it. Carry the log, the settings, and the
+    // cumulative counter onto the new world. The new run's peak starts at
+    // its starting population.
+    next.storyLog = [...this.state.storyLog];
+    next.storySettings = { ...this.state.storySettings };
+    next.cumulativeGameDays = this.state.cumulativeGameDays;
+    next.peakPopulation = next.population;
 
     this.loadState(next);
 
@@ -1908,9 +1918,16 @@ class GameEngine {
    * and come back.
    */
   cancelRebirth(): boolean {
-    if (!this.state.pendingRebirth) {
+    const pending = this.state.pendingRebirth;
+
+    if (!pending) {
       return false;
     }
+
+    // The rebirth was recorded at begin, so cancelling must undo it: the
+    // story entry is removed and the cumulative game-days it added are
+    // returned, since the run never actually ended.
+    this.rollbackRebirthBegin(pending);
 
     delete this.state.pendingRebirth;
 
@@ -2019,21 +2036,21 @@ class GameEngine {
   }
 
   /**
-   * Record a rebirth entry in the story log and carry the arc counters
-   * into the new world.
+   * Record a rebirth entry in the story log when the rebirth begins.
    *
-   * Reads the run that is ending (population, peak, game-days) and writes
-   * the entry onto the new world's log, so the history survives the
-   * rebirth. Cumulative game-days accumulate across runs.
+   * The rebirth is functionally done the moment the player enters the
+   * rebirth view, so the entry is written against the run that is ending
+   * (its population, peak, game-days) and prepended to the live log. The
+   * entry's id is stashed on the pending rebirth so a cancel can roll it
+   * back. Cumulative game-days advance now, since the run has ended.
    */
-  private recordRebirthEntry(next: WorldState): void {
-    const oldState = this.state;
-    const finalPopulation = oldState.population;
-    const peakPopulation = oldState.peakPopulation;
-    const gameDays = Math.floor(oldState.gameTime / SECONDS_PER_DAY);
-    const cumulativeGameDays = oldState.cumulativeGameDays + gameDays;
+  private recordRebirthBegin(pending: PendingRebirth): void {
+    const finalPopulation = this.state.population;
+    const peakPopulation = this.state.peakPopulation;
+    const gameDays = Math.floor(this.state.gameTime / SECONDS_PER_DAY);
+    const cumulativeGameDays = this.state.cumulativeGameDays + gameDays;
 
-    const date = getCalendarDate(oldState.gameTime);
+    const date = getCalendarDate(this.state.gameTime);
     const text = `You performed a gold rebirth on Year ${date.year}, ${date.seasonName}, Day ${date.day}`;
 
     const entry: StoryLogEntry = {
@@ -2041,7 +2058,7 @@ class GameEngine {
       type: 'rebirth',
       rebirthType: 'gold',
       text,
-      gameTime: oldState.gameTime,
+      gameTime: this.state.gameTime,
       stats: {
         finalPopulation,
         peakPopulation,
@@ -2050,30 +2067,34 @@ class GameEngine {
       },
     };
 
-    // Carry the log and the cumulative counter into the new world. The new
-    // run's peak starts at its starting population.
-    next.storyLog = [entry, ...oldState.storyLog];
-    next.storySettings = { ...oldState.storySettings };
-    next.cumulativeGameDays = cumulativeGameDays;
-    next.peakPopulation = next.population;
+    this.state.storyLog = [entry, ...this.state.storyLog];
+    this.state.cumulativeGameDays = cumulativeGameDays;
+    pending.storyEntryId = entry.id;
 
-    // Trim the rebirth entries to the cap so the log does not grow forever.
-    let rebirthSeen = 0;
-    const kept: StoryLogEntry[] = [];
+    this.trimRebirthLog(this.state.storySettings.maxRebirthEntries);
+  }
 
-    for (const e of next.storyLog) {
-      if (e.type !== 'rebirth') {
-        kept.push(e);
-        continue;
-      }
-
-      if (rebirthSeen < next.storySettings.maxRebirthEntries) {
-        kept.push(e);
-        rebirthSeen++;
-      }
+  /**
+   * Roll back the rebirth entry recorded at begin, when the player cancels.
+   *
+   * The entry is removed by id, and the cumulative game-days it added are
+   * taken back, since the run did not actually end. Story entries are left
+   * untouched.
+   */
+  private rollbackRebirthBegin(pending: PendingRebirth): void {
+    if (!pending.storyEntryId) {
+      return;
     }
 
-    next.storyLog = kept;
+    const entry = this.state.storyLog.find((e) => e.id === pending.storyEntryId);
+
+    if (entry?.stats) {
+      this.state.cumulativeGameDays -= entry.stats.gameDays;
+    }
+
+    this.state.storyLog = this.state.storyLog.filter(
+      (e) => e.id !== pending.storyEntryId,
+    );
   }
 
   // Set the default job (where new workers go)
