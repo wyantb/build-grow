@@ -54,7 +54,7 @@ export const getCalendarDate = (gameTime: number): CalendarDate => {
 export const formatCalendarDate = (gameTime: number): string => {
   const date = getCalendarDate(gameTime);
 
-  return `${date.seasonName} -- Day ${date.day}`;
+  return `${date.seasonName}, Day ${date.day}`;
 };
 
 /**

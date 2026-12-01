@@ -47,12 +47,12 @@ describe('the calendar', () => {
   });
 
   it('formats the date for the header', () => {
-    expect(formatCalendarDate(0)).toBe('Spring -- Day 1');
-    expect(formatCalendarDate(SECONDS_PER_DAY * 4)).toBe('Spring -- Day 5');
+    expect(formatCalendarDate(0)).toBe('Spring, Day 1');
+    expect(formatCalendarDate(SECONDS_PER_DAY * 4)).toBe('Spring, Day 5');
   });
 
   it('counts a partial day as part of the day it is in', () => {
-    expect(formatCalendarDate(SECONDS_PER_DAY * 2 + 30)).toBe('Spring -- Day 3');
+    expect(formatCalendarDate(SECONDS_PER_DAY * 2 + 30)).toBe('Spring, Day 3');
   });
 });
 
