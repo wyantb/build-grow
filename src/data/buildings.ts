@@ -366,6 +366,31 @@ export const BUILDING_TYPES: BuildingType[] = [
     scaleFactor: 3.75,
     category: 'Research District',
   },
+  {
+    id: 'sand_quarry',
+    name: 'Sand Quarry',
+    description: 'Digs silica-rich sand from open pits. Provides work for sand miners.',
+    cost: { wood: 120, stone: 100 },
+    requiresTechs: ['glassblowing'],
+    category: 'Rural District',
+  },
+  {
+    id: 'glassworks',
+    name: 'Glassworks',
+    description: 'A hot furnace where glassblowers melt sand and blow it into glass. Provides work for glassblowers.',
+    cost: { wood: 40, stone: 150, concrete: 10, iron: 30 },
+    requiresTechs: ['glassblowing'],
+    category: 'Factory District',
+  },
+  {
+    id: 'observatory',
+    name: 'Observatory',
+    description: 'The classical capstone. Astronomers chart the sky from here, generating research and map knowledge, and its construction opens the path to rebirth. +500 research storage.',
+    cost: { iron: 40, concrete: 30, glass: 20, discourse: 5 },
+    requiresTechs: ['astronomy'],
+    storageBonus: { research: 500 },
+    category: 'Research District',
+  },
 ];
 
 /** The id of any building in the catalog. */

@@ -213,6 +213,18 @@ export const RESOURCES = {
     production: 'lime_miner',
     unlocksTech: 'masonry',
   }),
+  /** Mined from sand quarries; the raw material for glass. */
+  sand: makeResource({
+    capped: true,
+    name: 'Sand',
+    description: 'Silica-rich sand dug from pits. The raw material for glass.',
+    baseFactor: 1.75,
+    baseRarity: 2,
+    tradeable: true,
+    category: 'rawMaterial',
+    production: 'sand_miner',
+    unlocksTech: 'glassblowing',
+  }),
   /** Mixed from lime and stone; a building material that sets like rock. */
   concrete: makeResource({
     capped: true,
@@ -224,6 +236,18 @@ export const RESOURCES = {
     category: 'manufactured',
     production: 'concrete_mixer',
     unlocksTech: 'masonry',
+  }),
+  /** Blown by glassblowers from sand; a precious manufactured material. */
+  glass: makeResource({
+    capped: true,
+    name: 'Glass',
+    description: 'Silica melted and blown into lenses, vessels, and windows. A precious classical material.',
+    baseFactor: 10.5,
+    baseRarity: 5,
+    tradeable: true,
+    category: 'manufactured',
+    production: 'glassblower',
+    unlocksTech: 'glassblowing',
   }),
   /** Written by playwrights; the raw material of cultural influence. */
   plays: makeResource({
@@ -289,13 +313,14 @@ export const RESOURCES = {
   /**
    * Cultural influence, generated from plays.
    *
-   * An abstract resource: it is carried across rebirth and spent on the
-   * rebirth screen. It promotes outsider villages to friendly relations.
+   * An influence-type resource: it resets each rebirth. It promotes
+   * outsider villages to friendly relations and contributes to World
+   * Influence.
    */
   cultural_influence: makeResource({
     capped: false,
     name: 'Cultural Influence',
-    description: 'The reach of your civilization\'s culture. Carried across rebirth; promotes outsider villages to friendly.',
+    description: 'The reach of your civilization\'s culture. Promotes outsider villages to friendly; contributes to World Influence.',
     baseFactor: 0,
     baseRarity: 0,
     tradeable: false,

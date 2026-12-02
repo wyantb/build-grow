@@ -1182,6 +1182,13 @@ class GameEngine {
     };
 
     this.state.buildingCounts[buildingId] = count + 1;
+
+    // The Observatory is the classical capstone and the gate to the first
+    // rebirth: its first construction is a one-time story event.
+    if (buildingId === 'observatory' && count === 0) {
+      this.recordObservatoryBuilt();
+    }
+
     this.applyBuildingEffects(buildingId);
 
     this.notify();
@@ -2094,6 +2101,23 @@ class GameEngine {
    * Cumulative game-days advance now, since the run has ended. A rebirth
    * is irreversible, so the entry is never rolled back.
    */
+  /**
+   * Record the one-time story event for the first Observatory construction.
+   *
+   * The Observatory is the classical capstone and the gate to the first
+   * rebirth; its construction is a milestone the player should see.
+   */
+  private recordObservatoryBuilt(): void {
+    const entry: StoryLogEntry = {
+      id: generateStoryId(),
+      type: 'story',
+      text: 'The Observatory stands. Through its lenses the sky opens up — and with it, the path to rebirth. You can see cool stuff. Cool. Let\'s rebirth.',
+      gameTime: this.state.gameTime,
+      autoShow: true,
+    };
+    this.state.storyLog = [entry, ...this.state.storyLog];
+  }
+
   private recordRebirthBegin(): void {
     const finalPopulation = this.state.population;
     const peakPopulation = this.state.peakPopulation;

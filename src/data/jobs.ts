@@ -279,6 +279,39 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     production: { concrete: 0.25 },
     consumption: { lime: 0.3, stone: 0.4 },
   },
+  sand_miner: {
+    id: 'sand_miner',
+    name: 'Sand Miner',
+    description: 'Digs silica-rich sand from open pits. Iron picks, when a blacksmith is staffed, speed the work.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'sand_quarry',
+    // 0.9 sand/tick → 4.5/s (between quarrier stone and lime miner)
+    production: { sand: 0.9 },
+    consumption: ZERO,
+  },
+  glassblower: {
+    id: 'glassblower',
+    name: 'Glassblower',
+    description: 'Melts sand and blows it into glass. Fine handwork; not improved by metal tools.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'glassworks',
+    // 0.3 glass/tick → 1.5/s; 0.8 sand/tick → ~2.7 sand per glass
+    production: { glass: 0.3 },
+    consumption: { sand: 0.8 },
+  },
+  astronomer: {
+    id: 'astronomer',
+    name: 'Astronomer',
+    description: 'Charts the sky from the Observatory, generating research and a large amount of map knowledge.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'observatory',
+    // 0.15 research/tick → 0.75/s; 2.0 geo_knowledge/tick → 10/s
+    production: { research: 0.15, geo_knowledge: 2.0 },
+    consumption: ZERO,
+  },
   blacksmith: {
     id: 'blacksmith',
     name: 'Blacksmith',
@@ -294,7 +327,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
         iron_hoe: ['farmer'],
         iron_axe: ['lumberjack'],
         iron_chisel: ['quarrier'],
-        iron_pick: ['copper_miner', 'tin_miner', 'iron_miner', 'lime_miner'],
+        iron_pick: ['copper_miner', 'tin_miner', 'iron_miner', 'lime_miner', 'sand_miner'],
         iron_machete: ['explorer'],
         iron_kiln: ['ceramist'],
         iron_press: ['paper_maker'],
@@ -387,6 +420,9 @@ export const JOB_STATS: JobStatsCompleteMap = {
   iron_caster: { primary: 'constitution', secondary: 'strength' },
   lime_miner: { primary: 'strength', secondary: 'constitution' },
   concrete_mixer_job: { primary: 'constitution', secondary: 'strength' },
+  sand_miner: { primary: 'strength', secondary: 'constitution' },
+  glassblower: { primary: 'dexterity', secondary: 'intelligence' },
+  astronomer: { primary: 'intelligence', secondary: 'wisdom' },
   blacksmith: { primary: 'strength', secondary: 'wisdom' },
   philosopher: { primary: 'wisdom', secondary: 'charisma' },
   scribe: { primary: 'dexterity', secondary: 'intelligence' },

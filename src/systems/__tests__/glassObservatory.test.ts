@@ -1,0 +1,148 @@
+import { describe, expect, it } from 'vitest';
+import GameEngine from '../gameEngine.js';
+import { createTestWorld } from './testWorld.js';
+import { RESOURCES } from '../../data/resources.js';
+import { JOBS } from '../../data/jobs.js';
+import { getBuildingType } from '../../data/buildings.js';
+import { TECHNOLOGIES } from '../../data/technologies.js';
+
+describe('the glass production chain', () => {
+  it('catalogs sand and glass with the spec values', () => {
+    expect(RESOURCES.sand.baseFactor).toBe(1.75);
+    expect(RESOURCES.sand.baseRarity).toBe(2);
+    expect(RESOURCES.sand.category).toBe('rawMaterial');
+    expect(RESOURCES.sand.unlocksTech).toBe('glassblowing');
+
+    expect(RESOURCES.glass.baseFactor).toBe(10.5);
+    expect(RESOURCES.glass.baseRarity).toBe(5);
+    expect(RESOURCES.glass.category).toBe('manufactured');
+    expect(RESOURCES.glass.unlocksTech).toBe('glassblowing');
+  });
+
+  it('gates sand and glass storage behind glassblowing', () => {
+    // Without glassblowing researched, the cap is 0.
+    const engine = new GameEngine(createTestWorld({
+      researchedTechs: [],
+      resources: { sand: 0, glass: 0 },
+    }));
+    expect(engine.getMaxStorage('sand')).toBe(0);
+    expect(engine.getMaxStorage('glass')).toBe(0);
+
+    // With glassblowing, the city-center base storage applies.
+    const engineWithTech = new GameEngine(createTestWorld({
+      researchedTechs: ['glassblowing'],
+      resources: { sand: 0, glass: 0 },
+    }));
+    expect(engineWithTech.getMaxStorage('sand')).toBe(400);
+    expect(engineWithTech.getMaxStorage('glass')).toBe(120);
+  });
+
+  it('produces sand from a sand miner and glass from a glassblower', () => {
+    const engine = new GameEngine(createTestWorld({
+      researchedTechs: ['glassblowing'],
+      buildings: ['sand_quarry', 'glassworks'],
+      workers: { sand_miner: 1, glassblower: 1 },
+      resources: { sand: 0, glass: 0 },
+    }));
+
+    engine.runTicks(1);
+
+    // sand_miner: +0.9 sand; glassblower: -0.8 sand, +0.3 glass
+    expect(engine.getState().resources.sand).toBeCloseTo(0.1, 5);
+    expect(engine.getState().resources.glass).toBeCloseTo(0.3, 5);
+  });
+});
+
+describe('the observatory', () => {
+  it('catalogs the astronomy tech as the classical capstone', () => {
+    expect(TECHNOLOGIES.astronomy.period).toBe('classical');
+    expect(TECHNOLOGIES.astronomy.researchCost).toBe(2400);
+    expect(TECHNOLOGIES.astronomy.prereqs).toEqual(['masonry', 'manuscript_binding']);
+  });
+
+  it('catalogs the glassblowing tech', () => {
+    expect(TECHNOLOGIES.glassblowing.period).toBe('classical');
+    expect(TECHNOLOGIES.glassblowing.researchCost).toBe(1500);
+    expect(TECHNOLOGIES.glassblowing.prereqs).toEqual(['masonry']);
+  });
+
+  it('costs iron, concrete, glass, and discourse, and grants research storage', () => {
+    const type = getBuildingType('observatory')!;
+    expect(type.cost).toEqual({ iron: 40, concrete: 30, glass: 20, discourse: 5 });
+    expect(type.storageBonus).toEqual({ research: 500 });
+    expect(type.requiresTechs).toEqual(['astronomy']);
+  });
+
+  it('adds +500 research storage when built', () => {
+    const engine = new GameEngine(createTestWorld({
+      researchedTechs: ['astronomy'],
+      resources: { iron: 40, concrete: 30, glass: 20, discourse: 5, research: 0 },
+    }));
+    const before = engine.getMaxStorage('research');
+    expect(engine.addBuilding('observatory')).toBe(true);
+    expect(engine.getMaxStorage('research')).toBe(before + 500);
+  });
+
+  it('records a story event on its first construction', () => {
+    const engine = new GameEngine(createTestWorld({
+      researchedTechs: ['astronomy'],
+      resources: { iron: 40, concrete: 30, glass: 20, discourse: 5 },
+    }));
+    const storiesBefore = engine.getState().storyLog.filter((e) => e.type === 'story').length;
+
+    expect(engine.addBuilding('observatory')).toBe(true);
+
+    const storiesAfter = engine.getState().storyLog.filter((e) => e.type === 'story').length;
+    expect(storiesAfter).toBe(storiesBefore + 1);
+    expect(engine.getState().storyLog[0]!.autoShow).toBe(true);
+
+    // A second observatory does not record another story event.
+    engine.getState().resources.iron = 100;
+    engine.getState().resources.concrete = 100;
+    engine.getState().resources.glass = 100;
+    engine.getState().resources.discourse = 100;
+    expect(engine.addBuilding('observatory')).toBe(true);
+    expect(
+      engine.getState().storyLog.filter((e) => e.type === 'story').length,
+    ).toBe(storiesAfter);
+  });
+
+  it('produces research and geo_knowledge from an astronomer', () => {
+    // The astronomer adds +0.15 research and +2.0 geo_knowledge per tick on
+    // top of whatever the population already generates, so compare against
+    // an identical world with no astronomer rather than asserting an
+    // absolute amount (the population's base research varies by species).
+    const base = new GameEngine(createTestWorld({
+      researchedTechs: ['astronomy'],
+      buildings: ['observatory'],
+      workers: {},
+      resources: { research: 0, geo_knowledge: 0 },
+    }));
+    const withAstronomer = new GameEngine(createTestWorld({
+      researchedTechs: ['astronomy'],
+      buildings: ['observatory'],
+      workers: { astronomer: 1 },
+      resources: { research: 0, geo_knowledge: 0 },
+    }));
+
+    const baseRates = base.getTickRates();
+    const astroRates = withAstronomer.getTickRates();
+
+    expect(astroRates.research - baseRates.research).toBeCloseTo(0.15, 5);
+    expect(astroRates.geo_knowledge - baseRates.geo_knowledge).toBeCloseTo(2.0, 5);
+  });
+});
+
+describe('glass and observatory job stats', () => {
+  it('assigns the sand miner to the sand quarry', () => {
+    expect(JOBS['sand_miner']!.buildingId).toBe('sand_quarry');
+  });
+
+  it('assigns the glassblower to the glassworks', () => {
+    expect(JOBS['glassblower']!.buildingId).toBe('glassworks');
+  });
+
+  it('assigns the astronomer to the observatory', () => {
+    expect(JOBS['astronomer']!.buildingId).toBe('observatory');
+  });
+});

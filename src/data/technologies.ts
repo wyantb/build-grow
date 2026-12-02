@@ -362,6 +362,22 @@ export const TECHNOLOGIES = {
     prereqs: ['drama_guild'],
     period: 'classical',
   }),
+  glassblowing: makeTech({
+    id: 'glassblowing',
+    name: 'Glassblowing',
+    description: 'Melt silica sand and blow it into glass — lenses, vessels, and windows. Unlocks the sand quarry, the glassworks, and the glassblower.',
+    researchCost: 1500,
+    prereqs: ['masonry'],
+    period: 'classical',
+  }),
+  astronomy: makeTech({
+    id: 'astronomy',
+    name: 'Astronomy',
+    description: 'Chart the sky from an observatory. The classical capstone: it gates the first rebirth and the discovery of the second village. Unlocks the Observatory and the astronomer.',
+    researchCost: 2400,
+    prereqs: ['masonry', 'manuscript_binding'],
+    period: 'classical',
+  }),
 };
 
 export type TechnologyId = keyof typeof TECHNOLOGIES;
