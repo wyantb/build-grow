@@ -191,14 +191,17 @@ does this come from?" answer.
 - **Jobs tab** — a row highlights when its job *produces* the focused
   resource (`job.production[key] > 0`). The static map
   `JOBS_BY_RESOURCE` (in `data/jobs.ts`) keys resource → producer job ids
-  and is built once at module load.
+  and is built once at module load. The chief is special-cased in: its
+  research is engine-computed (from population), not a per-tick rate, but
+  it is a producer of research by role.
 - **Buildings tab** — a button highlights when the building is relevant by
   *either* clause:
   1. it *stores* the resource (`getEffectiveStorageBonus`, tech-aware — a
      shed only stores bronze/iron once its reinforcement tech is landed);
      or
   2. its mapped job *produces* the resource (`PRODUCER_BUILDINGS_BY_RESOURCE`,
-     a static map).
+     a static map derived from `JOBS_BY_RESOURCE`, so it inherits the chief
+     special-case — the estate highlights under research).
 
   A building with no mapped job (hut, shed, market, caravanserai) can still
   highlight via the storage clause. The combined check is

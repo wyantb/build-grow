@@ -2,7 +2,7 @@ import type { Resource, ResourceOptional } from '../types/worldState.js';
 import type { TechnologyId } from './technologies.js';
 import { fillResource } from './resources.js';
 import { getTechnology } from './technologies.js';
-import { BUILDING_JOB_MAP, JOBS } from './jobs.js';
+import { BUILDING_FOR_JOB, JOBS_BY_RESOURCE } from './jobs.js';
 
 export type BuildingCategory = 'Residential Block' | 'Commercial District' | 'Rural District' | 'Factory District' | 'Research District' | 'Storage';
 
@@ -596,29 +596,32 @@ export function getBuildingDisplayName(
  * The buildings whose mapped job *produces* a given resource, keyed by
  * resource id.
  *
- * A static catalog derivation: it walks `BUILDING_JOB_MAP` (building → job)
- * and includes a building under every resource its job's `production` map
- * carries a positive rate for. Buildings with no mapped job (housing,
- * storage, the market, the caravanserai) appear in no set here — their
- * relevance to a resource comes from storage, handled separately by
- * `buildingStoresResource`. Consumption-only jobs do not contribute, per
- * the producers-only focus design.
+ * Derived from `JOBS_BY_RESOURCE` (the job → resource producer map in
+ * `jobs.ts`), so it inherits that map's special cases — most notably the
+ * chief, whose research is engine-computed rather than a per-tick
+ * production rate. A building is listed under a resource when its mapped
+ * job is in `JOBS_BY_RESOURCE` for that resource.
+ *
+ * Buildings with no mapped job (housing, storage, the market, the
+ * caravanserai) appear in no set here — their relevance to a resource
+ * comes from storage, handled separately by `buildingStoresResource`.
+ * Consumption-only jobs do not contribute, per the producers-only focus
+ * design.
  *
  * Built once at module load; job production rates are catalog constants.
  */
 export const PRODUCER_BUILDINGS_BY_RESOURCE: ReadonlyMap<string, ReadonlySet<BuildingId>> = (() => {
   const map = new Map<string, Set<BuildingId>>();
-  for (const [buildingId, jobId] of Object.entries(BUILDING_JOB_MAP)) {
-    const job = JOBS[jobId];
-    if (!job) { continue; }
-    for (const [key, rate] of Object.entries(job.production)) {
-      if (!rate || rate <= 0) { continue; }
-      let set = map.get(key);
-      if (!set) {
-        set = new Set<BuildingId>();
-        map.set(key, set);
+  for (const [resKey, jobIds] of JOBS_BY_RESOURCE) {
+    const buildingIds = new Set<BuildingId>();
+    for (const jobId of jobIds) {
+      const buildingId = BUILDING_FOR_JOB[jobId];
+      if (buildingId) {
+        buildingIds.add(buildingId);
       }
-      set.add(buildingId as BuildingId);
+    }
+    if (buildingIds.size > 0) {
+      map.set(resKey, buildingIds);
     }
   }
 

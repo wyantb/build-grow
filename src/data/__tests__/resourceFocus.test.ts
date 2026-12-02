@@ -25,6 +25,13 @@ describe('JOBS_BY_RESOURCE (producer map)', () => {
     expect(JOBS_BY_RESOURCE.get('discourse')?.has('philosopher')).toBe(true);
   });
 
+  it('lists the chief under research (computed in the engine, special-cased)', () => {
+    // The chief's research is derived from population in the engine, not a
+    // per-tick production rate, so it is special-cased into the map.
+    expect(JOBS_BY_RESOURCE.get('research')?.has('chief')).toBe(true);
+    expect(jobProducesResource('chief', 'research')).toBe(true);
+  });
+
   it('does not list consumption-only jobs under their consumed resource', () => {
     // The bronzesmith consumes bronze but produces nothing, so it is not a
     // producer of bronze (or anything).
@@ -40,8 +47,12 @@ describe('JOBS_BY_RESOURCE (producer map)', () => {
   });
 
   it('every entry points at a job with a positive production rate for that resource', () => {
+    // The chief is the one exception: its research is engine-computed
+    // (from population), not a per-tick production rate, so it is
+    // special-cased into the map rather than discovered by the rate scan.
     for (const [resKey, jobIds] of JOBS_BY_RESOURCE) {
       for (const jobId of jobIds) {
+        if (jobId === 'chief') { continue; }
         const job = JOBS[jobId];
         if (!job) {
           expect.fail(`${jobId} should exist in JOBS`);
@@ -62,6 +73,12 @@ describe('PRODUCER_BUILDINGS_BY_RESOURCE', () => {
 
   it('lists the farm under food', () => {
     expect(PRODUCER_BUILDINGS_BY_RESOURCE.get('food')?.has('farm')).toBe(true);
+  });
+
+  it('lists the estate under research (via the chief, special-cased)', () => {
+    // The chief produces research (engine-computed), so the estate — its
+    // building — is a producer building for research.
+    expect(PRODUCER_BUILDINGS_BY_RESOURCE.get('research')?.has('estate')).toBe(true);
   });
 
   it('does not list storage-only or jobless buildings', () => {

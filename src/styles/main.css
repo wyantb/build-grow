@@ -519,6 +519,10 @@ body.light-mode .category-heading {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  /* The resource-focus ring is an outset box-shadow that extends ~2px
+   * beyond the button box. Left/right padding gives it room so the
+   * leftmost/topmost buttons' rings are not clipped by the container. */
+  padding: 2px 4px;
 }
 
 .building-btn {

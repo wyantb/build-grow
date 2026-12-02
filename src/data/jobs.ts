@@ -674,6 +674,13 @@ export const JOBS_BY_RESOURCE: ReadonlyMap<ResourceEnum, ReadonlySet<string>> = 
     }
   }
 
+  // The chief's research is computed from population in the engine (not a
+  // per-tick production rate), so the loop above misses it. It is a producer
+  // of research by role — special-case it in, mirroring getJobCategoryPills.
+  const researchSet = map.get('research') ?? new Set<string>();
+  researchSet.add('chief');
+  if (!map.has('research')) { map.set('research', researchSet); }
+
   return map;
 })();
 
