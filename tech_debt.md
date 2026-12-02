@@ -1,7 +1,7 @@
 # Tech Debt
 
 
-stat rolls include the original population of 5, not just net change in lives over RB
+rb stat rolls include the original population of 5, not just net change in lives over RB
 
 
 Known issues and planned work that is deliberately not done yet.
