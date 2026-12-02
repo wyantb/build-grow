@@ -2,13 +2,23 @@ import type { WorldState } from '../types/worldState.js';
 import { createInitialState } from '../types/worldState.js';
 import { TECHNOLOGIES } from '../data/technologies.js';
 import { BUILDING_TYPES } from '../data/buildings.js';
-import { EMPTY_RESOURCE_BASE } from '../data/resources.js';
+import { EMPTY_RESOURCE_BASE, fillResource } from '../data/resources.js';
 import { meetsTechReqs } from '../systems/engineLogic.js';
+import { deserializePayload } from '../systems/saveSystem.js';
+import type { SavePayload } from '../types/saveFile.js';
+import brianIronPayload from './debugStates/brianIron.json';
 
 /**
  * Named debug presets selectable via `?debugState=<name>`.
+ *
+ * `grantAll` builds a late-game start programmatically. The rest are named
+ * after a debug-state JSON in `src/utils/debugStates/` — a save payload
+ * extracted from a real period save (see
+ * `scripts/extract-debug-state.mjs`), loaded through the real deserialize
+ * path so the catalog merge, species rebuild, and story-log defaults all
+ * apply.
  */
-export const DEBUG_PRESETS = ['grantAll'] as const;
+export const DEBUG_PRESETS = ['grantAll', 'brianIron'] as const;
 export type DebugPreset = (typeof DEBUG_PRESETS)[number];
 
 /**
@@ -35,15 +45,45 @@ export function getDebugPreset(): DebugPreset | null {
  * Build a WorldState for a debug preset. ?debugState=XYZ
  *
  * Options:
- * * grantAll
+ * * grantAll — a late-game start built programmatically.
+ * * brianIron — an Iron-Age period save loaded from debugStates/brianIron.json.
  */
 export function buildDebugState(preset: DebugPreset): WorldState {
-  const state = createInitialState();
-
   switch (preset) {
     case 'grantAll':
-      return applyCivilizedBronzeLevel(state);
+      return applyCivilizedBronzeLevel(createInitialState());
+    case 'brianIron':
+      return loadDebugStatePayload(brianIronPayload as unknown as SavePayload);
   }
+}
+
+/**
+ * Load a debug-state save payload through the real deserialize path.
+ *
+ * The payload is a faithful extract of a period save, so it may predate the
+ * current game version and omit fields the catalog now requires. The
+ * deserialize path already backfills most of those (story log, rebirth pool,
+ * species roster) from `createInitialState`; resources are the one gap,
+ * because `deserializePayload` replaces the whole resource record with the
+ * saved one. Missing resource keys (e.g. discourse, manuscript from a save
+ * written before they existed) are filled to zero here, which is the
+ * straightforward polyfill — the village simply had none of a resource that
+ * did not exist yet.
+ *
+ * Exposed for the vitest that asserts every debug state loads to a
+ * WorldState the schema accepts.
+ */
+export function loadDebugStatePayload(payload: SavePayload): WorldState {
+  const filled: SavePayload = {
+    ...payload,
+    resources: fillResource(payload.resources),
+  };
+
+  const state = deserializePayload(filled);
+
+  // deserializePayload rebuilds population from the species roster, which is
+  // the authoritative count; the filled resources are already complete.
+  return state;
 }
 
 /**

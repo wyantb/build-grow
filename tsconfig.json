@@ -15,6 +15,7 @@
     "moduleResolution": "node16",
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
 
     // Other Outputs
     "sourceMap": true,
