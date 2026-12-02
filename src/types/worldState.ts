@@ -347,9 +347,10 @@ export type StorySettings = z.infer<typeof StorySettingsSchema>;
  * `rebirthPool` is. It never participates in the tick; it is a ledger.
  *
  * Resources split by lifetime (see `game_design/rebirth.md`):
- * influence-type resources (cultural_influence, worldInfluence,
- * geo_knowledge, gold) reset each rebirth; rebirth-type resources
- * (faithPower) never reset and live here, not on `resources`.
+ * influence-type resources (cultural_influence, production_influence,
+ * scientific_influence, and the derived world_influence, plus geo_knowledge
+ * and gold) reset each rebirth; rebirth-type resources (faithPower) never
+ * reset and live here, not on `resources`.
  */
 export const PrestigeSchema = z.object({
   /** Banked, unspent Faith Power. A rebirth-type resource: never resets. */

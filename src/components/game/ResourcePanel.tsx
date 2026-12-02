@@ -8,7 +8,6 @@ import Tooltip from '../ui/Tooltip.js';
 import { StorageFullIcon, WarningIcon } from '../ui/icons.js';
 import { RESOURCES, RAW_MATERIAL_RESOURCES, MANUFACTURED_RESOURCES, METAPHYSICAL_RESOURCES, ABSTRACT_RESOURCES } from '../../data/resources.js';
 import type { ResourceEnum, CappedResource } from '../../data/resources.js';
-import { DEBUG } from '../../utils/debug.js';
 
 type ResourceRowDef = {
   key: ResourceEnum;

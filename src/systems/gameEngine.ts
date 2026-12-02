@@ -1333,20 +1333,24 @@ class GameEngine {
   }
 
   /**
-   * Convert saturated production/research overflow into World Influence
-   * (Pillar D). For each capped resource that was produced this tick and now
-   * sits above its cap, the amount the clamp is about to discard becomes
-   * influence: `overflow × baseFactor` for raw/manufactured resources, and
-   * `overflow × 100` for research. The whole sum is scaled by the influence
-   * accrual multiplier (from prior births' history).
+   * Accrue saturated production/research overflow into the two true accrued
+   * influence resources (Pillar D). For each capped resource that was
+   * produced this tick and now sits above its cap, the amount the clamp is
+   * about to discard becomes influence: `overflow × baseFactor` of
+   * `production_influence` for raw/manufactured resources, and
+   * `overflow × 100` of `scientific_influence` for research. Each is scaled
+   * by the influence accrual multiplier (from prior births' history).
    *
-   * Runs before `clampResources`, so the overflow is still measurable as the
-   * excess over the cap. World Influence itself is uncapped, so it is not
-   * clamped.
+   * World Influence itself is *not* accrued here: it is a derived value, the
+   * live sum of cultural + production + scientific influence (see
+   * `getWorldInfluenceState`). Runs before `clampResources`, so the overflow
+   * is still measurable as the excess over the cap. The influence resources
+   * are uncapped, so they are not clamped.
    */
   private accrueWorldInfluence(producedAny: ReadonlySet<ResourceEnum>): void {
-    let gained = 0;
     const accrualMult = getInfluenceAccrualMultiplierState(this.state);
+    let productionGained = 0;
+    let scientificGained = 0;
 
     for (const key of CAPPED_RESOURCES) {
       if (!producedAny.has(key)) {continue;}
@@ -1358,20 +1362,18 @@ class GameEngine {
       const category = entry.category;
       // Only raw materials, manufactured goods, and research generate
       // influence from overflow. Metaphysical/abstract resources do not.
-      let perUnit: number;
       if (key === 'research') {
-        perUnit = 100;
+        scientificGained += overflow * 100;
       } else if (category === 'rawMaterial' || category === 'manufactured') {
-        perUnit = entry.baseFactor;
-      } else {
-        continue;
+        productionGained += overflow * entry.baseFactor;
       }
-
-      gained += overflow * perUnit;
     }
 
-    if (gained > 0) {
-      this.state.resources.worldInfluence += gained * accrualMult;
+    if (productionGained > 0) {
+      this.state.resources.production_influence += productionGained * accrualMult;
+    }
+    if (scientificGained > 0) {
+      this.state.resources.scientific_influence += scientificGained * accrualMult;
     }
   }
 

@@ -64,7 +64,7 @@ export const SavePayloadSchema = z.object({
   population: z.number(),
   /**
    * Resource amounts. Stored as a lenient record so a save written before a
-   * resource existed (e.g. `worldInfluence`) still parses; the deserializer
+   * resource existed (e.g. `world_influence`) still parses; the deserializer
    * fills any missing keys to 0 from the catalog. This matches how buildings,
    * jobs, and the prestige ledger each tolerate a missing key on an old save.
    */

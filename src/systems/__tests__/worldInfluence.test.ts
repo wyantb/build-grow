@@ -23,9 +23,12 @@ describe('World Influence — derived value', () => {
     expect(engine.getWorldInfluence()).toBe(0);
   });
 
-  it('reads the live worldInfluence resource', () => {
+  it('is the live sum of cultural + production + scientific influence', () => {
     const engine = rebirthableWorld();
-    engine.getState().resources.worldInfluence = 42;
+    const r = engine.getState().resources;
+    r.cultural_influence = 10;
+    r.production_influence = 20;
+    r.scientific_influence = 12;
     expect(engine.getWorldInfluence()).toBe(42);
   });
 });
@@ -132,21 +135,25 @@ describe('World Influence — accrual multiplier', () => {
 });
 
 describe('World Influence — accrual from overflow', () => {
-  it('converts saturated raw-material overflow into World Influence', () => {
-    // A lumberjack producing wood past the wood cap accrues influence:
-    // overflow * wood.baseFactor * accrualMult. With no history the accrual
-    // multiplier is x1.
+  it('converts saturated raw-material overflow into production influence', () => {
+    // A lumberjack producing wood past the wood cap accrues production
+    // influence: overflow * wood.baseFactor * accrualMult. With no history
+    // the accrual multiplier is x1. World Influence (the derived sum) rises
+    // by the same amount.
     const engine = new GameEngine(createTestWorld({
       workers: { lumberjack: 1 },
       resources: { wood: 750 }, // at the cap
       species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
     }));
-    const wiBefore = engine.getState().resources.worldInfluence;
+    const piBefore = engine.getState().resources.production_influence;
+    const wiBefore = engine.getWorldInfluence();
     engine.runTicks(1);
 
     // Lumberjack produces 1.0 wood/tick (neutral stats). All of it overflows
     // the 750 cap, so influence = 1.0 * 0.45 = 0.45.
-    expect(engine.getState().resources.worldInfluence - wiBefore)
+    expect(engine.getState().resources.production_influence - piBefore)
+      .toBeCloseTo(1.0 * RESOURCES.wood.baseFactor);
+    expect(engine.getWorldInfluence() - wiBefore)
       .toBeCloseTo(1.0 * RESOURCES.wood.baseFactor);
     // And the wood itself is clamped back to the cap.
     expect(engine.getState().resources.wood).toBeLessThanOrEqual(750);
@@ -160,31 +167,36 @@ describe('World Influence — accrual from overflow', () => {
       resources: { wood: 800 }, // above the 750 cap, but nothing produces it
       species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
     }));
-    const wiBefore = engine.getState().resources.worldInfluence;
+    const piBefore = engine.getState().resources.production_influence;
+    const wiBefore = engine.getWorldInfluence();
     engine.runTicks(1);
 
-    expect(engine.getState().resources.worldInfluence).toBe(wiBefore);
+    expect(engine.getState().resources.production_influence).toBe(piBefore);
+    expect(engine.getWorldInfluence()).toBe(wiBefore);
     expect(engine.getState().resources.wood).toBe(750);
   });
 
-  it('converts saturated research overflow at the x100 rate', () => {
+  it('converts saturated research overflow into scientific influence at the x100 rate', () => {
     // Research is generated per-person. Park the research store at its cap
     // (200) with a population that generates research this tick; the
-    // overflow becomes influence at 100 per unit.
+    // overflow becomes scientific influence at 100 per unit.
     const engine = new GameEngine(createTestWorld({
       population: 5,
       maxPopulation: 5,
       resources: { research: 200 }, // at the cap
       species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
     }));
-    const wiBefore = engine.getState().resources.worldInfluence;
+    const siBefore = engine.getState().resources.scientific_influence;
+    const wiBefore = engine.getWorldInfluence();
     engine.runTicks(1);
 
     // Each human generates baseResearch per tick; all of it overflows the
     // 200 cap, so influence += overflow * 100.
     const human = SPECIES.find((s) => s.id === DEFAULT_SPECIES_ID)!;
     const overflow = human.baseResearch * 5;
-    expect(engine.getState().resources.worldInfluence - wiBefore)
+    expect(engine.getState().resources.scientific_influence - siBefore)
+      .toBeCloseTo(overflow * 100);
+    expect(engine.getWorldInfluence() - wiBefore)
       .toBeCloseTo(overflow * 100);
   });
 
@@ -204,18 +216,25 @@ describe('World Influence — accrual from overflow', () => {
     const prodBoost = engine.getProductionBoost();
     const accrualMult = engine.getInfluenceAccrualMultiplier();
     expect(accrualMult).toBeCloseTo(5);
-    const wiBefore = engine.getState().resources.worldInfluence;
+    const piBefore = engine.getState().resources.production_influence;
+    const wiBefore = engine.getWorldInfluence();
     engine.runTicks(1);
 
-    expect(engine.getState().resources.worldInfluence - wiBefore)
+    expect(engine.getState().resources.production_influence - piBefore)
+      .toBeCloseTo(1.0 * prodBoost * RESOURCES.wood.baseFactor * accrualMult);
+    expect(engine.getWorldInfluence() - wiBefore)
       .toBeCloseTo(1.0 * prodBoost * RESOURCES.wood.baseFactor * accrualMult);
   });
 });
 
 describe('World Influence — history snapshot at rebirth', () => {
-  it('snapshots worldInfluence into influenceHistory at confirmRebirth (depth-2)', () => {
+  it('snapshots world_influence (the derived sum) into influenceHistory at confirmRebirth (depth-2)', () => {
     const engine = rebirthableWorld();
-    engine.getState().resources.worldInfluence = 1234;
+    // World Influence is derived: set the components, the sum is the snapshot.
+    const r = engine.getState().resources;
+    r.cultural_influence = 1000;
+    r.production_influence = 200;
+    r.scientific_influence = 34;
     expect(engine.getInfluenceHistory()).toEqual([]);
 
     engine.beginRebirth();
@@ -224,7 +243,7 @@ describe('World Influence — history snapshot at rebirth', () => {
 
     // The new world's influence history holds the snapshot as WI(1).
     expect(engine.getInfluenceHistory()).toEqual([1234]);
-    // The new world's worldInfluence resets to 0.
+    // The new world's influence components reset to 0, so the derived sum is 0.
     expect(engine.getWorldInfluence()).toBe(0);
   });
 
@@ -238,7 +257,8 @@ describe('World Influence — history snapshot at rebirth', () => {
     const rebirth = (wi: number): void => {
       const engine = rebirthableWorld();
       engine.getState().prestige.influenceHistory = [...history];
-      engine.getState().resources.worldInfluence = wi;
+      // World Influence is derived from the three accrued components.
+      engine.getState().resources.production_influence = wi;
       engine.beginRebirth();
       engine.confirmRebirth();
       history = engine.getInfluenceHistory();
@@ -256,7 +276,8 @@ describe('World Influence — history snapshot at rebirth', () => {
 
   it('the current birth does not boost the current birth (boost reads history, not live)', () => {
     const engine = rebirthableWorld();
-    engine.getState().resources.worldInfluence = 999999;
+    // A huge live derived influence, but no history yet.
+    engine.getState().resources.production_influence = 999999;
     // No history yet → boost is x1 despite a huge live influence.
     expect(engine.getProductionBoost()).toBe(1);
   });

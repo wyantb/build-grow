@@ -221,7 +221,7 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
   state.gameTime = payload.gameTime;
   state.population = payload.population;
   // Resources are saved as a lenient record, so a save written before a
-  // resource existed (e.g. worldInfluence) is missing keys. Merge the saved
+  // resource existed (e.g. world_influence) is missing keys. Merge the saved
   // amounts over a fresh zero-filled base so every catalog key is present.
   state.resources = { ...EMPTY_RESOURCE_BASE, ...payload.resources };
   state.defaultJob = payload.defaultJob;

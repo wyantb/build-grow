@@ -85,8 +85,10 @@ the tick; it is a ledger. It holds:
   an empty ring.
 - `rebirthCount` — display only; not a gate.
 
-The per-run `worldInfluence` amount lives on `resources` (so it resets
-each birth); only its history snapshots persist, on `prestige`.
+The per-run influence resources (`cultural_influence`,
+`production_influence`, `scientific_influence`, and the derived
+`world_influence`) live on `resources` (so they reset each birth); only
+their history snapshots persist, on `prestige`.
 
 ## Faith Power
 
@@ -141,27 +143,51 @@ stack multiplicatively.
 ## World Influence
 
 A second prestige layer, but unlike Faith Power it is **derived, not
-banked**: it is a function of the world's influence at the moment of
-rebirth, and prior births' influences compound into a permanent
-production boost.
+banked**: World Influence is the live sum of three accrued influence
+resources, read at the moment it is needed, never accumulated tick by
+tick. Prior births' influences compound into a permanent production
+boost.
 
-**Lifetime.** World Influence is an influence-type resource — it resets
-each rebirth. Only the depth-2 history snapshots survive, on
-`prestige.influenceHistory`. Faith Power is the only resource that never
+### The three accrued influence resources
+
+Three influence resources are **true accrued resources** — they reset
+each rebirth and accumulate tick by tick:
+
+- **`cultural_influence`** — co-produced by the Theatre/Drama Guild
+  chain: `plays` carries a `productionInfluence` flag that yields
+  `cultural_influence` at `1 unit per baseFactor` of plays produced. It
+  promotes outsider villages to friendly (see `game_design/market.md`).
+- **`production_influence`** — accrued every tick, before resources are
+  clamped to their caps. When a capped raw-material or manufactured
+  resource is still being produced past its cap, the discarded overflow
+  becomes `overflow × baseFactor` of this resource.
+- **`scientific_influence`** — accrued every tick, before the clamp.
+  When research is capped but still generating, the discarded research
+  becomes `overflow × 100`.
+
+The accrual (`production_influence` and `scientific_influence`) is
+multiplied by an **accrual multiplier** (below) before it is added.
+`cultural_influence` is co-produced at the realized production rate, not
+from overflow, so it is not scaled by the accrual multiplier.
+
+### World Influence is derived
+
+`world_influence` is **not** an accrued resource. It is a derived
+property, computed at the point of read:
+
+```
+world_influence = cultural_influence + production_influence + scientific_influence
+```
+
+It is never written by the tick. Its value follows the three components
+live, so a snapshot taken at rebirth captures the world's total momentum
+at that instant. Only the snapshot survives, on
+`prestige.influenceHistory`; the three components (and the derived
+value) reset each rebirth. Faith Power is the only resource that never
 resets.
 
-**Accrual.** Every tick, before resources are clamped to their caps, the
-engine computes overflow-based influence:
-
-- **Production Influence:** when a capped raw-material or manufactured
-  resource is still being produced past its cap, the discarded amount
-  becomes `overflow × baseFactor` of that resource.
-- **Scientific Influence:** when research is capped but still generating,
-  the discarded research becomes `overflow × 100`.
-
-The sum is multiplied by an **accrual multiplier** (below) and added to
-the per-run `worldInfluence`. The current birth's influence does **not**
-boost the current birth.
+The current birth's influence does **not** boost the current birth —
+the multipliers below read the history ring, not the live value.
 
 **The two log multipliers.** There are two distinct log applications,
 named distinctly in code so they cannot be conflated:
@@ -178,7 +204,8 @@ named distinctly in code so they cannot be conflated:
    first-ever rebirth (empty history) → `×1`.
 
 2. **Influence accrual multiplier** — applied every tick when computing
-   the overflow that becomes new World Influence:
+   the overflow that becomes new `production_influence` and
+   `scientific_influence`:
 
    ```
    accrualMultiplier = clamp≥1( log5(WI(1)) ) × clamp≥1( log10(WI(2)) )

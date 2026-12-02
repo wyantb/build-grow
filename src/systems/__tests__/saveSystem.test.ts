@@ -464,12 +464,12 @@ describe('version handling', () => {
     expect(result.envelope.state.population).toBe(5);
   });
 
-  it('loads a save written before worldInfluence existed, filling it to zero', () => {
+  it('loads a save written before world_influence existed, filling it to zero', () => {
     const envelope = createEnvelope(serializeState(createTestWorld()));
 
-    // A save from before the worldInfluence resource existed: the key is
+    // A save from before the world_influence resource existed: the key is
     // absent from the saved resources record.
-    delete (envelope.state.resources as Record<string, number>)['worldInfluence'];
+    delete (envelope.state.resources as Record<string, number>)['world_influence'];
 
     const result = decodeEnvelopeText(JSON.stringify(envelope));
 
@@ -482,8 +482,8 @@ describe('version handling', () => {
     const restored = deserializePayload(result.envelope.state);
 
     // The missing key is filled from the catalog base, so the restored
-    // resource record carries every catalog key including worldInfluence.
-    expect(restored.resources.worldInfluence).toBe(0);
+    // resource record carries every catalog key including world_influence.
+    expect(restored.resources.world_influence).toBe(0);
     // A key the save did carry survives the merge.
     expect(restored.resources.wood).toBe(createTestWorld().resources.wood);
   });

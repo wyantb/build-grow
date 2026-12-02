@@ -63,35 +63,44 @@ Resources split into two lifetimes, decided by what survives a rebirth:
 - **World resources** — everything on the `resources` record. They reset to
   a fresh world's amounts on every rebirth: raw materials, manufactured
   goods, food, gold, research, geo_knowledge, plays, discourse,
-  cultural_influence, and worldInfluence.
+  cultural_influence, production_influence, scientific_influence, and the
+  derived world_influence.
 - **Prestige resources** — `faithPower` and the influence-history ring.
   They live on the `prestige` subtree of `WorldState`, not on `resources`,
   and survive rebirth wholesale. See `game_design/rebirth.md`.
 
-`cultural_influence` and `worldInfluence` are both **influence-type**
-world resources: they reset each birth. `cultural_influence` is the
-village-diplomacy currency (it promotes outsider villages to friendly,
-including village-2). `worldInfluence` accrues from saturated production
-and its history compounds into a permanent production boost — but it is
-**not** a village gate. See `game_design/rebirth.md` for both.
+`cultural_influence`, `production_influence`, `scientific_influence`, and
+`world_influence` are all **influence-type** world resources: they reset
+each birth. `cultural_influence` is the village-diplomacy currency (it
+promotes outsider villages to friendly, including village-2).
+`production_influence` and `scientific_influence` are accrued every tick
+from overflow; `world_influence` is their derived sum (plus
+`cultural_influence`), and its history compounds into a permanent
+production boost. None of them is a village gate. See
+`game_design/rebirth.md` for all four.
 
 ## The abstract resources
 
-The abstract resources (`cultural_influence`, `worldInfluence`) are
-uncapped and not traded. They are not produced by a job directly:
+The abstract resources (`cultural_influence`, `production_influence`,
+`scientific_influence`, `world_influence`) are uncapped and not traded.
+The first three are true accrued resources; `world_influence` is derived:
 
 - **Cultural Influence** is co-produced by the Theatre/Drama Guild chain:
   `plays` carries a `productionInfluence` flag that yields
   `cultural_influence` at `1 unit per baseFactor` of plays produced.
   It promotes villages to friendly when its amount crosses a village's
-  `friendlyThreshold`, and it contributes to World Influence.
-- **World Influence** accrues every tick from overflow — when a capped
-  resource is still being produced past its storage cap, or research is
-  still generating past its cap, the discarded amount becomes influence
-  (`overflow × baseFactor` for raw/manufactured goods, `overflow × 100`
-  for research). It is multiplied by an accrual multiplier derived from
-  prior births' influence history. Its per-run amount resets each
-  rebirth; only its history snapshots persist. See `game_design/rebirth.md`.
+  `friendlyThreshold`, and it is a component of World Influence.
+- **Production Influence** accrues every tick from overflow — when a
+  capped raw-material or manufactured resource is still produced past
+  its storage cap, the discarded amount becomes `overflow × baseFactor`
+  of this resource, scaled by the accrual multiplier.
+- **Scientific Influence** accrues every tick from overflow — when
+  research is still generating past its cap, the discarded amount becomes
+  `overflow × 100` of this resource, scaled by the accrual multiplier.
+- **World Influence** is **not** accrued. It is a derived value, read
+  live as `cultural_influence + production_influence +
+  scientific_influence`. Its per-run amount resets each rebirth; only its
+  history snapshots persist. See `game_design/rebirth.md`.
 
 ## New raw and manufactured resources (Classical Age)
 

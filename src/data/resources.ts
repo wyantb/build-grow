@@ -333,14 +333,53 @@ export const RESOURCES = {
   /**
    * Cultural influence, generated from plays.
    *
-   * An influence-type resource: it resets each rebirth. It promotes
-   * outsider villages to friendly relations and contributes to World
-   * Influence.
+   * A true accrued influence resource: it resets each rebirth. It promotes
+   * outsider villages to friendly relations and is one of the three
+   * components of World Influence (see `world_influence`).
    */
   cultural_influence: makeResource({
     capped: false,
     name: 'Cultural Influence',
-    description: 'The reach of your civilization\'s culture. Promotes outsider villages to friendly; contributes to World Influence.',
+    description: 'The reach of your civilization\'s culture. Promotes outsider villages to friendly; a component of World Influence.',
+    baseFactor: 0,
+    baseRarity: 0,
+    tradeable: false,
+    category: 'abstract',
+    production: null,
+    unlocksTech: null,
+  }),
+  /**
+   * Production influence, accrued from saturated production.
+   *
+   * A true accrued influence resource: it resets each rebirth. When a
+   * capped raw-material or manufactured resource is still produced past
+   * its cap, the discarded overflow becomes `overflow × baseFactor` of
+   * this resource, scaled by the accrual multiplier. A component of
+   * World Influence.
+   */
+  production_influence: makeResource({
+    capped: false,
+    name: 'Production Influence',
+    description: 'Influence accrued when saturated production overflows its storage cap. A component of World Influence.',
+    baseFactor: 0,
+    baseRarity: 0,
+    tradeable: false,
+    category: 'abstract',
+    production: null,
+    unlocksTech: null,
+  }),
+  /**
+   * Scientific influence, accrued from saturated research.
+   *
+   * A true accrued influence resource: it resets each rebirth. When
+   * research is capped but still generating, the discarded overflow
+   * becomes `overflow × 100` of this resource, scaled by the accrual
+   * multiplier. A component of World Influence.
+   */
+  scientific_influence: makeResource({
+    capped: false,
+    name: 'Scientific Influence',
+    description: 'Influence accrued when research overflows its storage cap. A component of World Influence.',
     baseFactor: 0,
     baseRarity: 0,
     tradeable: false,
@@ -351,16 +390,17 @@ export const RESOURCES = {
   /**
    * World Influence, the compounding prestige layer (Pillar D).
    *
-   * An influence-type resource: it resets each rebirth. It accrues from
-   * saturated production (overflow discarded at the cap becomes influence)
-   * and capped research generation. Only its history snapshots (taken at
-   * each rebirth) survive, on `prestige.influenceHistory`, and those drive
-   * the production boost and the accrual multiplier for future worlds.
+   * A *derived* influence resource — not accrued tick by tick. It is the
+   * sum of the three accrued influence resources at the moment it is read:
+   * `cultural_influence + production_influence + scientific_influence`.
+   * It resets each rebirth; only its history snapshots (taken at each
+   * rebirth) survive, on `prestige.influenceHistory`, and those drive the
+   * production boost and the accrual multiplier for future worlds.
    */
-  worldInfluence: makeResource({
+  world_influence: makeResource({
     capped: false,
     name: 'World Influence',
-    description: 'The momentum of a thriving world. Grows when saturated production or research overflows its cap. Resets each rebirth; its history compounds into a permanent production boost.',
+    description: 'The momentum of a thriving world. Derived from cultural, production and scientific influence. Resets each rebirth; its history compounds into a permanent production boost.',
     baseFactor: 0,
     baseRarity: 0,
     tradeable: false,
