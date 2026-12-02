@@ -64,6 +64,12 @@ Use sed, not str_replace, on this platform. str_replace often fails due to missi
   the ambiguity. If you've looped with yourself 5 or 6 times on how a topic works,
   that's an additional sign to stop and ask the prompter.
 
+### Multi-step Projects
+
+If you generate a task list/md file, and you've worked out inconsistencies with the user,
+you can keep pushing as you go after each step/task is completed, until the plan is
+finished. Stop for ambiguity that must be resolved, not permission to push.
+
 ### Commands and Pre-Push Check (required)
 
 | Command | Purpose |
