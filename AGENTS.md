@@ -388,6 +388,15 @@ Writing engine tests:
   subscribers once. Use it instead of a loop of `update()` calls: it is the
   same simulation and it is the path the game will use to catch up on a
   backlog of ticks.
+- `engine.getState()` returns a **shallow** copy (`{ ...this.state }`).
+  Nested objects (`resources`, `buildingCounts`, `exploration.villages`)
+  are shared by reference, so mutating them on the returned copy reaches
+  the real state. Top-level scalars (`gameTime`, `population`,
+  `peakPopulation`) are copied by value, so assigning them on the copy does
+  NOT reach the real state. To set a scalar in a test, either build the
+  world with `createTestWorld({ gameTime })` and hand it to the constructor,
+  or mutate the copy and call `engine.loadState(copy)`. Mutating
+  `getState().gameTime` directly is a silent no-op.
 - Use `toBeCloseTo` for resource amounts. Accumulating a per-tick delta
   over many ticks drifts in floating point (3.75 arrives as
   3.750000000000006).
