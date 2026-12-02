@@ -7,6 +7,7 @@ import { getGameState } from '../../hooks/useGameState.js';
 import Tooltip from '../ui/Tooltip.js';
 import { timeToIncome, timeToAvailable, formatTime } from '../../utils/formatTimeToAfford.js';
 import { RESOURCES, type ResourceEnum } from '../../data/resources.js';
+import { DEBUG } from '../../utils/debug.js';
 
 const SHOW_COMPLETED_KEY = 'build-grow:research-show-completed';
 
@@ -24,6 +25,14 @@ const [showCompleted, setShowCompleted] = createRoot(() => {
 
   return [signal, persist] as const;
 });
+
+/**
+ * Debug-only toggle (session, not persisted): force every technology to
+ * render regardless of its prerequisite or visibility rules. Lets a
+ * developer eyeball the full catalog without playing through the tree.
+ * Tree-shaken out of production builds via the DEBUG gate.
+ */
+const [showAllDebug, setShowAllDebug] = createSignal(false);
 
 const ResearchPanel: Component = () => {
   const gameState = getGameState();
@@ -46,9 +55,13 @@ const ResearchPanel: Component = () => {
   const visibleTechs = () => {
     const catalog = techCatalog();
     const show = showCompleted();
+    const showAll = showAllDebug();
 
     return catalog.filter((t) => {
-      if (researched(t.id)) {return show;}
+      if (researched(t.id)) {return show || showAll;}
+      // Debug override: ignore every visibility/prereq rule and force the
+      // full catalog to render.
+      if (showAll) {return true;}
       // Hide techs whose prerequisites have not all been researched.
       for (const prereq of t.prereqs ?? []) {
         if (!researched(prereq)) {
@@ -94,6 +107,16 @@ const ResearchPanel: Component = () => {
           />
           Show completed
         </label>
+        <Show when={DEBUG}>
+          <label class="research-toggle">
+            <input
+              type="checkbox"
+              checked={showAllDebug()}
+              onChange={(e) => setShowAllDebug(e.currentTarget.checked)}
+            />
+            (debug) show all
+          </label>
+        </Show>
       </div>
       <For each={techsByPeriod()} keyed={(p) => p.id}>
         {(period) => (
