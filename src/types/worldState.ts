@@ -322,6 +322,12 @@ export const StoryLogEntrySchema = z.object({
    * is added. Used by event-triggered story chapters the player should see.
    */
   autoShow: z.boolean().optional(),
+  /**
+   * Whether the player has seen this entry. Missing/undefined = unread;
+   * the UI marks every entry read when the story dialog or the rebirth
+   * Avatar tab is opened.
+   */
+  read: z.boolean().optional(),
 });
 
 export type StoryLogEntry = z.infer<typeof StoryLogEntrySchema>;

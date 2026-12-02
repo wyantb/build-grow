@@ -634,6 +634,28 @@ export const useGameState = () => {
     return recorded;
   };
 
+  /**
+   * Mark every story entry read. Delegates to the engine (single writer)
+   * and mirrors the result so the reactive unread signal updates.
+   */
+  const markAllStoryRead = () => {
+    gameEngine.markAllStoryRead();
+    mirrorEngineState();
+  };
+
+  /**
+   * Whether any story entry is still unread. Reads the reactive store
+   * leaves (each entry's `read` flag) so the header indicator updates the
+   * moment entries are marked read.
+   */
+  const hasUnreadStory = (): boolean => {
+    for (const entry of state.storyLog) {
+      if (!entry.read) {return true;}
+    }
+
+    return false;
+  };
+
   /** Update the story log settings (e.g. the rebirth-entry cap). */
   const setStorySettings = (partial: Parameters<typeof gameEngine.setStorySettings>[0]) => {
     gameEngine.setStorySettings(partial);
@@ -974,6 +996,8 @@ export const useGameState = () => {
     getStorySettings,
     getLatestStoryEntryId,
     addStoryEntry,
+    markAllStoryRead,
+    hasUnreadStory,
     setStorySettings,
     trimRebirthLog,
     setDefaultJob,

@@ -398,3 +398,78 @@ describe('story log save round-trip', () => {
     expect(restored.storySettings).toEqual({ maxRebirthEntries: 100 });
   });
 });
+
+describe('story entry read state', () => {
+  it('new entries are unread by default', () => {
+    const engine = new GameEngine();
+
+    // The intro entry has no `read` field, so it reads as unread.
+    expect(engine.getStoryLog().every((e) => e.read === undefined)).toBe(true);
+    expect(engine.getStoryLog().some((e) => !e.read)).toBe(true);
+  });
+
+  it('a freshly added entry is unread', () => {
+    const engine = new GameEngine();
+
+    const entry = engine.addStoryEntry({ type: 'story', text: 'new', gameTime: 1 });
+
+    expect(entry.read).toBeUndefined();
+  });
+
+  it('markAllStoryRead sets read on every entry', () => {
+    const engine = new GameEngine();
+    engine.addStoryEntry({ type: 'story', text: 'second', gameTime: 5 });
+
+    engine.markAllStoryRead();
+
+    expect(engine.getStoryLog().every((e) => e.read === true)).toBe(true);
+  });
+
+  it('markAllStoryRead is a no-op when every entry is already read', () => {
+    const engine = new GameEngine();
+    engine.markAllStoryRead();
+    const logIdsBefore = engine.getStoryLog().map((e) => e.id);
+
+    engine.markAllStoryRead();
+
+    // No notification churn — the entries are untouched (same ids, still read).
+    expect(engine.getStoryLog().map((e) => e.id)).toEqual(logIdsBefore);
+    expect(engine.getStoryLog().every((e) => e.read === true)).toBe(true);
+  });
+
+  it('a newly added entry after markAllStoryRead is unread again', () => {
+    const engine = new GameEngine();
+    engine.markAllStoryRead();
+
+    engine.addStoryEntry({ type: 'story', text: 'fresh', gameTime: 9 });
+
+    const unread = engine.getStoryLog().filter((e) => !e.read);
+    expect(unread).toHaveLength(1);
+    expect(unread[0]!.text).toBe('fresh');
+  });
+
+  it('the read flag survives a save round-trip', () => {
+    const engine = new GameEngine();
+    engine.addStoryEntry({ type: 'story', text: 'seen', gameTime: 3 });
+    engine.markAllStoryRead();
+
+    const payload = serializeState(engine.getState());
+    const restored = deserializePayload(payload);
+
+    expect(restored.storyLog.every((e) => e.read === true)).toBe(true);
+  });
+
+  it('an old save without read fields loads every entry unread', () => {
+    const engine = new GameEngine();
+    const payload = serializeState(engine.getState());
+
+    // Strip the read field from every entry, as an older save would.
+    for (const entry of payload.storyLog ?? []) {
+      delete entry.read;
+    }
+
+    const restored = deserializePayload(payload);
+
+    expect(restored.storyLog.every((e) => e.read === undefined)).toBe(true);
+  });
+});

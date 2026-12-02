@@ -2349,6 +2349,30 @@ class GameEngine {
   }
 
   /**
+   * Mark every story entry as read.
+   *
+   * Called when the player opens the story dialog or lands on the rebirth
+   * Avatar tab. Entries are unread by default (no `read` field); this sets
+   * `read: true` on any that are still unread, so the header button's
+   * unread indicator can clear.
+   */
+  markAllStoryRead(): void {
+    let changed = false;
+    const next = this.state.storyLog.map((entry) => {
+      if (entry.read) {return entry;}
+
+      changed = true;
+
+      return { ...entry, read: true };
+    });
+
+    if (changed) {
+      this.state.storyLog = next;
+      this.notify();
+    }
+  }
+
+  /**
    * Add a story entry to the log.
    *
    * The entry is prepended, so the most recent is first. Rebirth entries

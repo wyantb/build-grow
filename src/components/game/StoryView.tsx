@@ -1,4 +1,4 @@
-import { For, Show, createSignal, createMemo } from 'solid-js';
+import { For, Show, createSignal, createMemo, onSettled } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
 import type { StoryLogEntry } from '../../types/worldState.js';
@@ -27,6 +27,12 @@ const StoryView: Component<StoryViewProps> = (props) => {
   const [selectedEntry, setSelectedEntry] = createSignal<StoryLogEntry | null>(null);
 
   const entries = createMemo(() => gameState.getStoryLog());
+
+  // Opening the story dialog or landing on the rebirth Avatar tab counts as
+  // seeing every entry, so mark them all read. The component is mounted
+  // fresh each time either view opens (the dialog renders StoryView only
+  // while open; the rebirth view mounts it on the Avatar tab).
+  onSettled(() => gameState.markAllStoryRead());
 
   const closeStats = () => setSelectedEntry(null);
 

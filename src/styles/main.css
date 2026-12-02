@@ -156,6 +156,26 @@ body.light-mode .pause-toggle:hover {
   color: #fff;
 }
 
+/* The story-history button anchors the unread particle glow, which is an
+   absolutely-positioned overlay filling the button so the particles hug it
+   rather than spill across the header. */
+.story-history-toggle {
+  position: relative;
+  overflow: hidden;
+}
+
+.story-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.story-history-toggle > .pause-icon {
+  position: relative;
+  z-index: 1;
+}
+
 .theme-toggle {
   cursor: pointer;
   font-size: 1.2rem;

@@ -8,6 +8,7 @@ import { GAME_VERSION } from '../../systems/gameVersion.js';
 import Tooltip from '../ui/Tooltip.js';
 import Dialog from '../ui/Dialog.js';
 import StoryView from './StoryView.js';
+import StoryButtonGlow from './StoryButtonGlow.js';
 import { DEBUG, nextGameSpeed } from '../../utils/debug.js';
 import { DEBUG_PRESETS } from '../../utils/debugState.js';
 
@@ -189,12 +190,13 @@ const GameHeader: Component = () => {
 
         <Tooltip content="Story History" placement="bottom">
           <button
-            class="pause-toggle"
+            class="pause-toggle story-history-toggle"
             id="story-history-toggle"
             type="button"
             onClick={() => setStoryOpen(true)}
             aria-label="Story History"
           >
+            <StoryButtonGlow />
             <span class="pause-icon">📖</span>
           </button>
         </Tooltip>
