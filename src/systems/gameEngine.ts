@@ -1338,7 +1338,7 @@ class GameEngine {
    * produced this tick and now sits above its cap, the amount the clamp is
    * about to discard becomes influence: `overflow × baseFactor` of
    * `production_influence` for raw/manufactured resources, and
-   * `overflow × 100` of `scientific_influence` for research. Each is scaled
+   * `overflow × 2` of `scientific_influence` for research. Each is scaled
    * by the influence accrual multiplier (from prior births' history).
    *
    * World Influence itself is *not* accrued here: it is a derived value, the
@@ -1363,7 +1363,7 @@ class GameEngine {
       // Only raw materials, manufactured goods, and research generate
       // influence from overflow. Metaphysical/abstract resources do not.
       if (key === 'research') {
-        scientificGained += overflow * 100;
+        scientificGained += overflow * 2;
       } else if (category === 'rawMaterial' || category === 'manufactured') {
         productionGained += overflow * entry.baseFactor;
       }
