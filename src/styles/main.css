@@ -896,7 +896,7 @@ body.light-mode .resource-rate.negative {
 /* Job UI Styles */
 .job-row {
   display: grid;
-  grid-template-columns: auto auto 1fr auto auto;
+  grid-template-columns: auto auto 1fr auto auto auto;
   align-items: center;
   gap: 12px;
   padding: 8px 0;
@@ -993,6 +993,101 @@ body.light-mode .job-row {
 .job-label {
   font-weight: bold;
   font-size: 0.95rem;
+}
+
+.job-row-pills {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 20px;
+}
+
+/* Category pills — a round, padded label (see ux_design/general-ui.md → Pills).
+ * Filled flat colors, no gradients or opacity. Manufactured is shaded by
+ * tier: darker/richer as the product is more advanced. Light-mode overrides
+ * follow each block. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 6px;
+  font-size: 0.62rem;
+  font-weight: 600;
+  line-height: 1.4;
+  border-radius: 9999px;
+  color: #1a1a1a;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.pill-raw {
+  background-color: #6b8f4e;
+  border-color: #5a7a40;
+}
+
+body.light-mode .pill-raw {
+  background-color: #8fb069;
+  border-color: #6f9050;
+}
+
+.pill-scientific {
+  background-color: #7a6fc4;
+  border-color: #635aa8;
+  color: #fff;
+}
+
+body.light-mode .pill-scientific {
+  background-color: #9a8fd4;
+  border-color: #7a6fb4;
+}
+
+/* Manufactured tiers 1–4: pale → deep, all in the bronze/amber family so the
+ * tier reads as progression within one material theme. */
+.pill-manufactured {
+  color: #1a1a1a;
+}
+
+.pill-tier-1 {
+  background-color: #d9b88a;
+  border-color: #b89a66;
+}
+
+body.light-mode .pill-tier-1 {
+  background-color: #e8d2a8;
+  border-color: #c8aa80;
+}
+
+.pill-tier-2 {
+  background-color: #c89b5a;
+  border-color: #a87f44;
+}
+
+body.light-mode .pill-tier-2 {
+  background-color: #d8b070;
+  border-color: #b89050;
+}
+
+.pill-tier-3 {
+  background-color: #a87838;
+  border-color: #886028;
+  color: #fff;
+}
+
+body.light-mode .pill-tier-3 {
+  background-color: #b88848;
+  border-color: #987038;
+}
+
+.pill-tier-4 {
+  background-color: #80541e;
+  border-color: #64401a;
+  color: #fff;
+}
+
+body.light-mode .pill-tier-4 {
+  background-color: #946430;
+  border-color: #744c24;
 }
 
 .job-row-count {

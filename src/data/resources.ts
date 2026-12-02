@@ -29,6 +29,15 @@ export interface ResourceEntry {
   baseRarity: number;
   tradeable: boolean;
   category: ResourceCategory;
+  /**
+   * The progression tier of a manufactured resource, 1-based. Higher tiers
+   * are later-game products refined from lower ones: clay/paper/bronze are
+   * tier 1, iron/concrete/glass/plays are tier 2, discourse tier 3,
+   * manuscript tier 4. Only meaningful for `manufactured` resources; the
+   * job-row pill shades by tier to show how advanced a job's output is.
+   * Omitted (or 0) on non-manufactured resources.
+   */
+  tier?: number;
   /** The job that produces this resource, for informational display. */
   production: string | null;
   /** Tech that must be researched before the resource is visible. */
@@ -182,6 +191,7 @@ export const RESOURCES = {
     baseRarity: 2,
     tradeable: true,
     category: 'manufactured',
+    tier: 1,
     production: 'ceramist',
     unlocksTech: 'clay_making',
   }),
@@ -194,6 +204,7 @@ export const RESOURCES = {
     baseRarity: 3,
     tradeable: true,
     category: 'manufactured',
+    tier: 1,
     production: 'paper_maker',
     unlocksTech: 'paper_making',
   }),
@@ -206,6 +217,7 @@ export const RESOURCES = {
     baseRarity: 5,
     tradeable: true,
     category: 'manufactured',
+    tier: 1,
     production: 'bronze_caster',
     unlocksTech: 'bronze_alloy',
   }),
@@ -218,6 +230,7 @@ export const RESOURCES = {
     baseRarity: 5,
     tradeable: true,
     category: 'manufactured',
+    tier: 2,
     production: 'iron_caster',
     unlocksTech: 'iron_smelting',
   }),
@@ -254,6 +267,7 @@ export const RESOURCES = {
     baseRarity: 5,
     tradeable: true,
     category: 'manufactured',
+    tier: 2,
     production: 'concrete_mixer',
     unlocksTech: 'masonry',
   }),
@@ -266,6 +280,7 @@ export const RESOURCES = {
     baseRarity: 5,
     tradeable: true,
     category: 'manufactured',
+    tier: 2,
     production: 'glassblower',
     unlocksTech: 'glassblowing',
   }),
@@ -278,6 +293,7 @@ export const RESOURCES = {
     baseRarity: 3,
     tradeable: true,
     category: 'manufactured',
+    tier: 2,
     production: 'playwright',
     unlocksTech: 'drama',
     productionInfluence: 'cultural_influence',
@@ -298,6 +314,7 @@ export const RESOURCES = {
     baseRarity: 6,
     tradeable: true,
     category: 'manufactured',
+    tier: 3,
     production: 'philosopher',
     unlocksTech: 'philosophy',
   }),
@@ -315,6 +332,7 @@ export const RESOURCES = {
     baseRarity: 7,
     tradeable: true,
     category: 'manufactured',
+    tier: 4,
     production: 'scribe',
     unlocksTech: 'manuscript_binding',
   }),

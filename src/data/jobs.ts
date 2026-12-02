@@ -560,3 +560,69 @@ export const normalizeJobOrder = (order: string[] | undefined): string[] => {
 
 // Food consumed per population point per tick (0.05 food/s / 5 ticks = 0.01)
 export const FOOD_CONSUMPTION_PER_TICK = 0.01;
+
+/**
+ * The category of a job's output, as shown by the job-row pill.
+ *
+ * The pills collapse the resource catalog's four categories into three the
+ * player-facing table uses:
+ *  - `raw`: the catalog's `rawMaterial`.
+ *  - `manufactured`: the catalog's `manufactured`, shaded by `ResourceEntry.tier`.
+ *  - `scientific`: the catalog's `metaphysical` (research, maps). Abstract
+ *    influence resources are not produced by jobs, so they never appear.
+ */
+export type JobCategory = 'raw' | 'manufactured' | 'scientific';
+
+/**
+ * One pill for a job row: a category and, for manufactured output, the
+ * highest tier among the resources of that category the job produces.
+ * A job with no production (merchant, chief, smiths) yields no pills.
+ */
+export interface JobCategoryPill {
+  category: JobCategory;
+  /** The highest manufactured tier this job produces (1-based). */
+  tier?: number;
+}
+
+/**
+ * The category pills for a job, derived from its production keys. A job can
+ * produce resources of more than one category (the philosopher produces
+ * research and discourse), so it can carry more than one pill. Pills are
+ * returned in a stable order: raw, manufactured, scientific.
+ */
+export const getJobCategoryPills = (jobId: string): JobCategoryPill[] => {
+  const job = JOBS[jobId];
+  if (!job) { return []; }
+
+  let hasRaw = false;
+  let hasManufactured = false;
+  let hasScientific = false;
+  let manufacturedTier = 0;
+
+  for (const key of Object.keys(job.production) as ResourceEnum[]) {
+    const rate = job.production[key];
+    if (rate === undefined || rate <= 0) { continue; }
+    const entry = RESOURCES[key];
+    if (!entry) { continue; }
+    if (entry.category === 'rawMaterial') {
+      hasRaw = true;
+    } else if (entry.category === 'manufactured') {
+      hasManufactured = true;
+      if ((entry.tier ?? 0) > manufacturedTier) {
+        manufacturedTier = entry.tier ?? 0;
+      }
+    } else if (entry.category === 'metaphysical') {
+      hasScientific = true;
+    }
+  }
+
+  const pills: JobCategoryPill[] = [];
+  if (hasRaw) { pills.push({ category: 'raw' }); }
+  if (hasManufactured) {
+    const tier = manufacturedTier > 0 ? manufacturedTier : undefined;
+    pills.push({ category: 'manufactured', ...(tier !== undefined && { tier }) });
+  }
+  if (hasScientific) { pills.push({ category: 'scientific' }); }
+
+  return pills;
+};

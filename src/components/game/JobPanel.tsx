@@ -3,7 +3,8 @@ import type { Component } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { createDragContext, createDraggable, createDroppable } from '@solid-primitives/drag-drop';
 import { getGameState } from '../../hooks/useGameState.js';
-import { getAvailableJobIds, JOB_STATS } from '../../data/jobs.js';
+import { getAvailableJobIds, JOB_STATS, getJobCategoryPills } from '../../data/jobs.js';
+import type { JobCategoryPill } from '../../data/jobs.js';
 import { RESOURCES, RESOURCE_DISPLAY_ORDER } from '../../data/resources.js';
 import { SPECIES } from '../../data/species.js';
 import type { JobStats } from '../../systems/stats.js';
@@ -13,6 +14,56 @@ import type { StatName } from '../../data/species.js';
 import type GameEngine from '../../systems/gameEngine.js';
 import Tooltip from '../ui/Tooltip.js';
 import { DragHandleIcon } from '../ui/icons.js';
+
+/** The label shown inside a category pill. */
+const PILL_LABELS: Record<JobCategoryPill['category'], string> = {
+  raw: 'Raw',
+  manufactured: 'Mfg',
+  scientific: 'Sci',
+};
+
+/**
+ * The tooltip text for a category pill, explaining what the pill means and,
+ * for manufactured, the tier.
+ */
+const pillTooltip = (pill: JobCategoryPill): string => {
+  switch (pill.category) {
+    case 'raw':
+      return 'Produces raw materials';
+    case 'manufactured':
+      return `Produces manufactured goods (tier ${pill.tier ?? 1})`;
+    case 'scientific':
+      return 'Produces research or knowledge';
+    default:
+      return '';
+  }
+};
+
+/** The CSS class for a pill, encoding its category and (for mfg) its tier. */
+const pillClass = (pill: JobCategoryPill): string => {
+  if (pill.category === 'manufactured') {
+    return `pill pill-manufactured pill-tier-${pill.tier ?? 1}`;
+  }
+
+  return `pill pill-${pill.category}`;
+};
+
+/** Render the category pills for a job, one per produced-resource category. */
+const renderCategoryPills = (jobId: string): JSX.Element => {
+  const pills = getJobCategoryPills(jobId);
+
+  return (
+    <div class="job-row-pills">
+      <For each={pills}>
+        {(pill) => (
+          <Tooltip content={pillTooltip(pill)} placement="top">
+            <span class={pillClass(pill)}>{PILL_LABELS[pill.category]}</span>
+          </Tooltip>
+        )}
+      </For>
+    </div>
+  );
+};
 
 /**
  * Build the tooltip content for a job row.
@@ -375,6 +426,7 @@ const JobPanel: Component = () => {
                     <span class="job-label">{job().name}</span>
                   </Tooltip>
                 </div>
+                {renderCategoryPills(jobId)}
                 <div class="job-row-count">
                   {capacityLabel(job().workers, job().capacity)}
                 </div>
