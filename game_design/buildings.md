@@ -34,9 +34,9 @@ See src/data/buildings.ts
 | Category | Buildings |
 |----------|----------|
 | Residential Block | Hut, Insula |
-| Rural District | Lumberjack Post, Quarry, Farm, Copper Mine, Tin Mine, Iron Mine, Limestone Quarry |
-| Factory District | Copper Kiln, Bronzesmith, Pottery Studio, Paper Mill, Iron Smelter, Blacksmith, Concrete Mixer |
-| Research District | Estate, Library, Theatre, Academia, Scriptorium, Drama Guild |
+| Rural District | Lumberjack Post, Quarry, Farm, Copper Mine, Tin Mine, Iron Mine, Limestone Quarry, Sand Quarry |
+| Factory District | Copper Kiln, Bronzesmith, Pottery Studio, Paper Mill, Iron Smelter, Blacksmith, Concrete Mixer, Glassworks |
+| Research District | Estate, Library, Theatre, Academia, Scriptorium, Drama Guild, Observatory |
 | Commercial District | Market, Caravanserai |
 | Storage | Shed, Grain Silo |
 
@@ -75,3 +75,31 @@ reinforcement tech lands.
 
 The ceramist's +5% spacing multiplier applies to the full reinforced
 bonus, not just the base.
+
+## The Glass / Observatory chain (Classical Age)
+
+Three Classical-era buildings form the chain that ends in the rebirth
+gate. Each is gated by a Classical tech (see `game_design/technology.md`).
+
+| Building | Category | Cost | Requires tech | Job slot |
+|----------|----------|------|---------------|----------|
+| Sand Quarry | Rural District | 120 wood, 100 stone | Glassblowing | sand_miner (1) |
+| Glassworks | Factory District | 40 wood, 150 stone, 10 concrete, 30 iron | Glassblowing | glassblower (1) |
+| Observatory | Research District | 40 iron, 30 concrete, 20 glass, 5 discourse | Astronomy | astronomer (1, village-gated) |
+
+- **Sand Quarry** mirrors the Limestone Quarry: a Rural District mine for
+  a bulk raw material (sand, baseFactor 1.75).
+- **Glassworks** mirrors the Concrete Mixer: a converter that consumes
+  sand (~0.8/tick per worker) to produce glass (~0.3/tick), a precious
+  manufactured material (baseFactor 10.5).
+- **Observatory** is the classical capstone — the era's terminal landmark.
+  It grants `+500` research storage. Building the first one pushes a
+  one-time story entry and opens the path to rebirth (see
+  `game_design/rebirth.md`). It is also the `requiresBuilding` that lets
+  the second village (Hephaestia) be discovered.
+
+The Observatory's astronomer job slot is **village-gated**: the
+Observatory can be built as soon as Astronomy is researched, but the
+astronomer cannot be staffed until village-2 (Hephaestia) turns friendly
+and grants the `astronomer` job unlock. The building grants the capacity;
+the village grants the job. See `game_design/jobs.md`.

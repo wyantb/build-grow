@@ -7,7 +7,7 @@ import {
 } from '../types/saveFile.js';
 import type { SaveEnvelope, SavePayload } from '../types/saveFile.js';
 import { JOBS, normalizeJobOrder } from '../data/jobs.js';
-import { fillResource } from '../data/resources.js';
+import { fillResource, EMPTY_RESOURCE_BASE } from '../data/resources.js';
 import { getBuildingType } from '../data/buildings.js';
 import { getSpecies } from '../data/species.js';
 import type { Stats } from '../data/species.js';
@@ -182,6 +182,7 @@ export const serializeState = (state: WorldState): SavePayload => {
         after: { ...state.pendingRebirth.after },
         composition: { ...state.pendingRebirth.composition },
         faithPowerGained: state.pendingRebirth.faithPowerGained ?? 0,
+        influenceSnapshot: state.pendingRebirth.influenceSnapshot ?? 0,
       }
       : undefined,
     // The rebirth pool survives a save so the player can reload mid-game
@@ -219,7 +220,10 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
   state.tick = payload.tick;
   state.gameTime = payload.gameTime;
   state.population = payload.population;
-  state.resources = { ...payload.resources };
+  // Resources are saved as a lenient record, so a save written before a
+  // resource existed (e.g. worldInfluence) is missing keys. Merge the saved
+  // amounts over a fresh zero-filled base so every catalog key is present.
+  state.resources = { ...EMPTY_RESOURCE_BASE, ...payload.resources };
   state.defaultJob = payload.defaultJob;
   state.jobOrder = normalizeJobOrder(payload.jobOrder);
 
@@ -273,6 +277,7 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
       after,
       composition,
       faithPowerGained: payload.pendingRebirth.faithPowerGained ?? 0,
+      influenceSnapshot: payload.pendingRebirth.influenceSnapshot ?? 0,
     };
   }
 

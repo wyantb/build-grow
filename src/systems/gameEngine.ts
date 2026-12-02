@@ -53,6 +53,9 @@ import {
   getFaithProductivityMultiplierState,
   getResourceCategory,
   canAffordFaithBuyState,
+  getWorldInfluenceState,
+  getProductionBoostState,
+  getInfluenceAccrualMultiplierState,
 } from './engineLogic.js';
 
 // Re-export so existing consumers (tests, RebirthPanel) keep working
@@ -430,6 +433,19 @@ class GameEngine {
       faithProdMult[key] = category ? getFaithProductivityMultiplierState(this.state, category) : 1;
     }
 
+    // World Influence production boost (Pillar D): a terminal multiplier on
+    // raw + manufactured production, derived from prior births' influence
+    // history. Stacks multiplicatively with the Faith productivity buys and
+    // tool boosts. Clamped to >= 1 so a first-ever rebirth (no history) is
+    // neutral. Applied to the production term only, never to consumption.
+    const worldInfluenceBoost = getProductionBoostState(this.state);
+    const prodBoostMult: Partial<Record<string, number>> = {};
+    for (const key of RESOURCE_DISPLAY_ORDER) {
+      const category = getResourceCategory(key);
+      prodBoostMult[key]
+        = category === 'rawMaterial' || category === 'manufactured' ? worldInfluenceBoost : 1;
+    }
+
     // Production and consumption from each job
     for (const job of Object.values(this.state.jobs)) {
       if (job.workers <= 0) {continue;}
@@ -476,7 +492,7 @@ class GameEngine {
         );
         const jobRates: Resource = { ...EMPTY_RESOURCE_BASE };
         for (const key of RESOURCE_DISPLAY_ORDER) {
-          const delta = (job.production[key] * factor * explorerToolBoost * (faithProdMult[key] ?? 1)) * job.workers;
+          const delta = (job.production[key] * factor * explorerToolBoost * (faithProdMult[key] ?? 1) * (prodBoostMult[key] ?? 1)) * job.workers;
           this.state.resources[key] += delta;
           jobRates[key] = delta;
           if (job.production[key] > 0) {
@@ -544,7 +560,7 @@ class GameEngine {
       }
       for (const key of RESOURCE_DISPLAY_ORDER) {
         const delta
-          = (job.production[key] * factor * toolBoost * (faithProdMult[key] ?? 1) - job.consumption[key]) * job.workers;
+          = (job.production[key] * factor * toolBoost * (faithProdMult[key] ?? 1) * (prodBoostMult[key] ?? 1) - job.consumption[key]) * job.workers;
         this.state.resources[key] += delta;
         jobRates[key] = delta;
         if (job.production[key] > 0) {
@@ -608,6 +624,15 @@ class GameEngine {
     this.applyProductionInfluence(perTickRatesByJob);
 
     this.updateStalls(waitingProducers, waitingConsumers, gatedProducers, producedAny);
+
+    // World Influence accrual (Pillar D): saturated production and research
+    // that overflow their caps become World Influence. A capped resource that
+    // was produced this tick and now sits above its cap yields influence from
+    // the excess; a resource drained by consumption alone never accrues. The
+    // accrual multiplier (from prior births' influence history) scales how
+    // fast overflow converts. Runs before clampResources so the overflow is
+    // still measurable as the excess over the cap.
+    this.accrueWorldInfluence(producedAny);
 
     // Clamp resources to their storage caps.
     this.clampResources();
@@ -1145,6 +1170,39 @@ class GameEngine {
   }
 
   /**
+   * The current World Influence: a per-world, influence-type resource that
+   * resets each rebirth. Only its history snapshots (on the prestige ledger)
+   * survive. See `game_design/rebirth.md` (World Influence).
+   */
+  getWorldInfluence(): number {
+    return getWorldInfluenceState(this.state);
+  }
+
+  /**
+   * The production boost from prior births' influence, as a terminal
+   * multiplier on raw + manufactured net rates. x1 for a first-ever rebirth.
+   */
+  getProductionBoost(): number {
+    return getProductionBoostState(this.state);
+  }
+
+  /**
+   * The accrual multiplier that scales how fast overflow becomes new World
+   * Influence. x1 for a first-ever rebirth.
+   */
+  getInfluenceAccrualMultiplier(): number {
+    return getInfluenceAccrualMultiplierState(this.state);
+  }
+
+  /**
+   * The depth-2 ring of prior births' World Influence snapshots, most-recent
+   * first. WI(1) is the most recent prior birth, WI(2) the one before.
+   */
+  getInfluenceHistory(): number[] {
+    return [...this.state.prestige.influenceHistory];
+  }
+
+  /**
    * Faith Power a rebirth begun from this world would earn: the
    * friendly-village count, gated on the Spring-day-14 entry.
    */
@@ -1272,6 +1330,49 @@ class GameEngine {
   /** The stat gain a single Lineage buy grants. */
   getLineageStatGain(): number {
     return LINEAGE_STAT_GAIN;
+  }
+
+  /**
+   * Convert saturated production/research overflow into World Influence
+   * (Pillar D). For each capped resource that was produced this tick and now
+   * sits above its cap, the amount the clamp is about to discard becomes
+   * influence: `overflow × baseFactor` for raw/manufactured resources, and
+   * `overflow × 100` for research. The whole sum is scaled by the influence
+   * accrual multiplier (from prior births' history).
+   *
+   * Runs before `clampResources`, so the overflow is still measurable as the
+   * excess over the cap. World Influence itself is uncapped, so it is not
+   * clamped.
+   */
+  private accrueWorldInfluence(producedAny: ReadonlySet<ResourceEnum>): void {
+    let gained = 0;
+    const accrualMult = getInfluenceAccrualMultiplierState(this.state);
+
+    for (const key of CAPPED_RESOURCES) {
+      if (!producedAny.has(key)) {continue;}
+      const cap = this.getMaxStorage(key);
+      const overflow = this.state.resources[key] - cap;
+      if (overflow <= 0) {continue;}
+
+      const entry = RESOURCES[key];
+      const category = entry.category;
+      // Only raw materials, manufactured goods, and research generate
+      // influence from overflow. Metaphysical/abstract resources do not.
+      let perUnit: number;
+      if (key === 'research') {
+        perUnit = 100;
+      } else if (category === 'rawMaterial' || category === 'manufactured') {
+        perUnit = entry.baseFactor;
+      } else {
+        continue;
+      }
+
+      gained += overflow * perUnit;
+    }
+
+    if (gained > 0) {
+      this.state.resources.worldInfluence += gained * accrualMult;
+    }
   }
 
   /**
@@ -1877,7 +1978,13 @@ class GameEngine {
       composition['elf'] = elves;
     }
 
-    this.state.pendingRebirth = { before, after, composition, faithPowerGained: this.getFriendlyVillageCount() };
+    this.state.pendingRebirth = {
+      before,
+      after,
+      composition,
+      faithPowerGained: this.getFriendlyVillageCount(),
+      influenceSnapshot: getWorldInfluenceState(this.state),
+    };
 
     // A rebirth is functionally done the moment the player enters the
     // rebirth view: the world they are leaving is set aside. Record its
@@ -2017,15 +2124,20 @@ class GameEngine {
 
     // The prestige ledger survives rebirth wholesale: Faith Power (a
     // rebirth-type resource), Faith purchases, and the World Influence
-    // history ring. See rebirth-redesign-plan.md §6. The Faith Power earned
-    // by this rebirth (the friendly-village count, computed at beginRebirth)
-    // is banked here, and the rebirth count ticks up. Buys already apply to
-    // the next world because the ledger is copied wholesale.
+    // history ring. See `game_design/rebirth.md` (the prestige ledger).
+    // The Faith Power earned by this rebirth (the friendly-village count,
+    // computed at beginRebirth) is banked here, and the rebirth count ticks
+    // up. Buys already apply to the next world because the ledger is copied
+    // wholesale. The World Influence snapshot taken at beginRebirth is
+    // pushed onto the front of the depth-2 history ring so it becomes
+    // WI(1) for the next world.
     const gained = this.state.pendingRebirth?.faithPowerGained ?? 0;
+    const snapshot = this.state.pendingRebirth?.influenceSnapshot ?? 0;
+    const nextHistory = snapshot > 0 ? [snapshot, ...this.state.prestige.influenceHistory].slice(0, 2) : [...this.state.prestige.influenceHistory];
     next.prestige = {
       faithPower: this.state.prestige.faithPower + gained,
       purchases: { ...this.state.prestige.purchases },
-      influenceHistory: [...this.state.prestige.influenceHistory],
+      influenceHistory: nextHistory,
       rebirthCount: this.state.prestige.rebirthCount + 1,
     };
 
@@ -2630,6 +2742,16 @@ class GameEngine {
       faithProdMult[key] = category ? getFaithProductivityMultiplierState(this.state, category) : 1;
     }
 
+    // World Influence production boost, mirroring the tick path so the rate
+    // panel agrees with the realized flow. See the tick loop for the rule.
+    const worldInfluenceBoost = getProductionBoostState(this.state);
+    const prodBoostMult: Partial<Record<string, number>> = {};
+    for (const key of RESOURCE_DISPLAY_ORDER) {
+      const category = getResourceCategory(key);
+      prodBoostMult[key]
+        = category === 'rawMaterial' || category === 'manufactured' ? worldInfluenceBoost : 1;
+    }
+
     // Gross production per job this tick, mirroring the tick path so the
     // productionInfluence logic can derive the influence rate from the same
     // realized output the engine applies at tick time.
@@ -2655,7 +2777,7 @@ class GameEngine {
       const jobRates: Resource = { ...EMPTY_RESOURCE_BASE };
       for (const key of RESOURCE_DISPLAY_ORDER) {
         const delta
-          = (job.production[key] * factor * toolBoost * (faithProdMult[key] ?? 1) - job.consumption[key]) * job.workers;
+          = (job.production[key] * factor * toolBoost * (faithProdMult[key] ?? 1) * (prodBoostMult[key] ?? 1) - job.consumption[key]) * job.workers;
         rates[key] += delta;
         jobRates[key] = delta;
       }
@@ -2956,7 +3078,7 @@ class GameEngine {
   /**
    * Apply a village's `unlocks` the moment it turns friendly.
    *
-   * Per `rebirth-redesign-plan.md` Pillar E, the grant is per-world: it is
+   * Per `game_design/rebirth.md`, the grant is per-world: it is
    * re-earned each birth and revoked on rebirth, because villages reset to
    * `undiscovered` and the fresh `createInitialState` does not carry the
    * granted techs, jobs, or buildings. Permanent unlocks belong to Faith

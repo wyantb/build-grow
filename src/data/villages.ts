@@ -26,7 +26,7 @@ export interface VillageUnlocks {
  * `requiresBuilding`): geo-knowledge alone cannot reveal it until the
  * classical capstone is built. Befriending it grants the astronomer job
  * (so the Observatory can actually be staffed) and the `coal_mining` tech
- * (a proto-steel-age fuel). Per `rebirth-redesign-plan.md` Pillar E, the
+ * (a proto-steel-age fuel). Per `game_design/rebirth.md`, the
  * chain is: the building grants the village, the village grants the job.
  */
 const VILLAGE_DEFS: ReadonlyArray<{

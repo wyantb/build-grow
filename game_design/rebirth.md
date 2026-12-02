@@ -30,14 +30,20 @@ over with better genes.
 
 ## The rebirth view
 
-Three tabs:
+Five tabs:
 
 - **Avatar.** Largely blank for now. It holds the text "This is You!".
 - **Species.** One sub-tab per species in the world. The most populous
   species opens first, because that is the species the player spent the
   most time with. Each species shows its stats before and after the
   rebirth, as a table of `Stat | Stat Before -- Stat | Stat After`.
+- **Faith.** The Faith Power panel. It shows the Faith Power the
+  departing world earned (the friendly-village count, gated on Spring day
+  14) and the banked total, plus the catalog of permanent point-buys. The
+  player spends here before confirming; the buys apply to the next world.
+  See the "Faith Power" section below.
 - **Confirm.** Where the player carries the rebirth out.
+- **Settings.** Save/load and reset controls, available mid-rebirth.
 
 The stats shown are all seven: strength, dexterity, constitution,
 intelligence, wisdom, charisma and mana efficiency.
@@ -64,9 +70,136 @@ they are saved with the world. A player who reloads the page in the middle
 of a rebirth is shown the same numbers they were shown before, and gets
 the same result when they confirm.
 
+## The prestige ledger
+
+A rebirth no longer carries over only genes. A `prestige` subtree on
+`WorldState` survives rebirth wholesale (copied onto the fresh state in
+`confirmRebirth`, the same way `rebirthPool` is). It never participates in
+the tick; it is a ledger. It holds:
+
+- `faithPower` — banked, unspent Faith Power (a rebirth-type resource: it
+  never resets).
+- `purchases` — which Faith buys are owned, and to what tier/count.
+- `influenceHistory` — a depth-2 ring of prior births' World Influence
+  snapshots, most-recent first: `[WI(1), WI(2)]`. A first-ever rebirth has
+  an empty ring.
+- `rebirthCount` — display only; not a gate.
+
+The per-run `worldInfluence` amount lives on `resources` (so it resets
+each birth); only its history snapshots persist, on `prestige`.
+
+## Faith Power
+
+A rebirth-type prestige currency: earned at rebirth, spent on permanent
+point-buys, never resets.
+
+**Earning.** When a rebirth begins (and the world has reached Spring day
+14), `faithPowerGained = friendlyVillageCount`. A birth that befriends
+one village earns 1 Faith Power; a birth that befriends three earns 3.
+The gain is banked onto `prestige.faithPower` when the rebirth is
+confirmed.
+
+**Spending — point buys.** A catalog of permanent upgrades purchased with
+Faith Power, presented in the rebirth view's Faith tab. Buys apply to the
+*next* world. Faith Power can only be spent in the rebirth view.
+
+| Buy | Cost | Repeatable | Effect |
+|-----|-----:|------------|--------|
+| Foundation Storage | 1 | once | +25% to non-research and research storage caps |
+| Foundation Productivity | 1 | once | +10% to raw and manufactured production |
+| Hoarding | 3 | forever | +5% non-research storage cap per buy |
+| Scholarship | 5 | forever | +5% research storage cap per buy |
+| Yield | 2 | forever | +5% raw material productivity per buy |
+| Craftsmanship | 3 | forever | +5% manufactured resource productivity per buy |
+| Lineage | varies | per-species-per-stat | +2 to one species stat |
+| City Vault | exponential | per-resource | +200 flat storage to the city center for one resource |
+
+- The repeating % buys (Hoarding, Scholarship, Yield, Craftsmanship) are
+  **flat-cost-forever**: the cost never rises with the count owned.
+- **Lineage** raises a species stat by 2. The cost depends on the stat's
+  current value and which 100-point band it sits in: `<100 = 2`,
+  `100-199 = 3`, `200-299 = 4`, and so on (`floor(value/100) + 2`).
+  Raising **manaSensitivity** costs 5× the other core stats.
+- **City Vault** adds `+200` flat storage to the city center for one named
+  resource. The *n*-th buy of a given resource costs `3 × 2ⁿ` Faith Power
+  (1st: 6, 2nd: 12, 3rd: 24, ...). Different resources track
+  independently. Only capped resources are eligible; gold is excluded by
+  its `capped` flag.
+
+The % storage and productivity boosts stack as **terminal multipliers**
+on the cap / net rate, never folded into `getJobFactor`. The stacking
+order for a producing job's net rate is:
+
+```
+netRate = (base × statFactor × toolBoost × faithProductivity × worldInfluenceBoost)
+          − consumption
+```
+
+where `faithProductivity` and `worldInfluenceBoost` are each `≥1` and
+stack multiplicatively.
+
+## World Influence
+
+A second prestige layer, but unlike Faith Power it is **derived, not
+banked**: it is a function of the world's influence at the moment of
+rebirth, and prior births' influences compound into a permanent
+production boost.
+
+**Lifetime.** World Influence is an influence-type resource — it resets
+each rebirth. Only the depth-2 history snapshots survive, on
+`prestige.influenceHistory`. Faith Power is the only resource that never
+resets.
+
+**Accrual.** Every tick, before resources are clamped to their caps, the
+engine computes overflow-based influence:
+
+- **Production Influence:** when a capped raw-material or manufactured
+  resource is still being produced past its cap, the discarded amount
+  becomes `overflow × baseFactor` of that resource.
+- **Scientific Influence:** when research is capped but still generating,
+  the discarded research becomes `overflow × 100`.
+
+The sum is multiplied by an **accrual multiplier** (below) and added to
+the per-run `worldInfluence`. The current birth's influence does **not**
+boost the current birth.
+
+**The two log multipliers.** There are two distinct log applications,
+named distinctly in code so they cannot be conflated:
+
+1. **Production boost** — applied every tick to raw and manufactured net
+   rates. Each prior birth contributes its own `1 + log10(WI)/100`,
+   clamped to `≥1`, and they stack multiplicatively:
+
+   ```
+   productionBoost = Π clamp≥1(1 + log10(WI(i)) / 100)
+   ```
+
+   A prior birth with influence `≤10` (`log10 ≤ 1`) contributes `×1`. A
+   first-ever rebirth (empty history) → `×1`.
+
+2. **Influence accrual multiplier** — applied every tick when computing
+   the overflow that becomes new World Influence:
+
+   ```
+   accrualMultiplier = clamp≥1( log5(WI(1)) ) × clamp≥1( log10(WI(2)) )
+   ```
+
+   Note the **different base (5)** on the `WI(1)` term: `log5(x) ≈ 1.43·log10(x)`,
+   so accrual accelerates faster than the production boost. This is the
+   intended exponential driver: a thrice-rebirthed player accrues
+   influence far faster than a first-timer.
+
+Both clamp to `≥1` so a fresh player is never penalized.
+
+**Villages do not gate on World Influence.** Village friendly-promotion
+stays on `cultural_influence` (village-2 at 40000). World Influence drives
+the accrual multiplier and the production boost, not village thresholds.
+See `game_design/market.md` for village diplomacy.
+
 ## What this is not yet
 
-The mechanic is a first version. It is not balanced, it does not keep
-anything from the old world except the genes, and the rolls use
-`Math.random`, so they cannot be reproduced. See `tech_debt.md` for the
-planned work.
+The rolls use `Math.random`, so they cannot be reproduced. Villages 3–5
+(names, cascading 25× thresholds, building prereqs) are not yet built.
+The reachability of the village-influence curve under the compounding
+accrual multiplier is tech debt to model via playtesting. See
+`tech_debt.md` for the planned work.

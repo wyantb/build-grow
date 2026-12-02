@@ -136,6 +136,13 @@ const getJobTooltip = (
     );
   }
 
+  // World Influence production boost (Pillar D): a terminal multiplier on
+  // raw + manufactured net rates, derived from prior births' influence
+  // history. Only shown when it actually lifts output above the stat-only
+  // result, so a fresh player with no rebirth history sees no extra line.
+  const worldInfluenceBoost = engine.getProductionBoost();
+  const showInfluenceBoost = worldInfluenceBoost > 1;
+
   return (
     <div class="tooltip-job">
       <div class="tooltip-description">{job.description}</div>
@@ -163,8 +170,13 @@ const getJobTooltip = (
               {`× ${secondaryFactor.toFixed(2)} (from ${STAT_LABELS[jobStats.secondary]})`}
             </div>
           )}
+          {showInfluenceBoost && (
+            <div class="tooltip-stat">
+              {`× ${worldInfluenceBoost.toFixed(2)} (world influence)`}
+            </div>
+          )}
           <div class="tooltip-stat">
-            {`= ${(producedResource[1] * primaryFactor * secondaryFactor).toFixed(2)}/tick`}
+            {`= ${(producedResource[1] * primaryFactor * secondaryFactor * worldInfluenceBoost).toFixed(2)}/tick`}
           </div>
         </>
       )}

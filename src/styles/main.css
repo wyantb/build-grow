@@ -1991,6 +1991,10 @@ body.light-mode .race-btn:hover:not(:disabled) {
   color: #4d9de0;
 }
 
+.influence-row .resource-name {
+  color: #4d9de0;
+}
+
 .faith-header {
   display: flex;
   align-items: baseline;

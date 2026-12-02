@@ -58,7 +58,7 @@ export function canRebirthState(state: WorldState): boolean {
  * Faith Power earned by a rebirth that begins from this world.
  *
  * The friendly-village count, gated on the Spring-day-14 entry (the rebirth
- * gate already requires it). See `rebirth-redesign-plan.md` Pillar C.
+ * gate already requires it). See `game_design/rebirth.md` (Faith Power).
  */
 export function getFaithPowerGainedState(state: WorldState): number {
   if (state.gameTime < REBIRTH_SPRING_DAY_TIME) {
@@ -107,8 +107,8 @@ export function getCityVaultAddendState(state: WorldState, resource: CappedResou
  * repeatable and flat-cost-forever. Applied to production only, never to
  * consumption, and only to raw-material and manufactured resources
  * (research and other metaphysical production are excluded). Stacks
- * multiplicatively with stat and tool boosts; see `rebirth-redesign-plan.md`
- * Pillar C / P8.
+ * multiplicatively with stat and tool boosts; see `game_design/rebirth.md`
+ * (Faith Power).
  */
 export function getFaithProductivityMultiplierState(
   state: WorldState,
@@ -128,6 +128,72 @@ export function getFaithProductivityMultiplierState(
 /** The category of a resource, looked up from the catalog. */
 export function getResourceCategory(resource: string): ResourceCategory | undefined {
   return RESOURCES[resource as keyof typeof RESOURCES]?.category;
+}
+
+// ---------------------------------------------------------------------------
+// World Influence (Pillar D) — the compounding prestige layer.
+//
+// World Influence is a derived, per-world resource: it resets each rebirth,
+// and only its history snapshots (taken at beginRebirth) survive on
+// `prestige.influenceHistory`. Those snapshots drive two multipliers:
+//   - productionBoost: a terminal multiplier on raw + manufactured net rates.
+//   - accrualMultiplier: scales how fast overflow becomes new influence.
+// Both clamp to >= 1 so a fresh player (no history) is never penalized.
+// ---------------------------------------------------------------------------
+
+/** The current World Influence: cultural + production + scientific, all per-world. */
+export function getWorldInfluenceState(state: WorldState): number {
+  return state.resources.worldInfluence;
+}
+
+/**
+ * The production boost from prior births' influence, as a terminal multiplier
+ * on raw + manufactured net rates. Each prior birth contributes its own
+ * `1 + log10(WI)/100`, clamped to >= 1, and they stack multiplicatively.
+ *
+ * A first-ever rebirth (no history) yields x1.
+ */
+export function getProductionBoostState(state: WorldState): number {
+  const history = state.prestige.influenceHistory;
+  if (history.length === 0) {
+    return 1;
+  }
+
+  let boost = 1;
+  for (const wi of history) {
+    boost *= clampGe1(1 + log10(wi) / 100);
+  }
+
+  return boost;
+}
+
+/**
+ * The accrual multiplier that scales how fast overflow becomes new World
+ * Influence. WI(1) uses log5 (more aggressive), WI(2) uses log10; both clamp
+ * to >= 1. A fresh player gets x1.
+ */
+export function getInfluenceAccrualMultiplierState(state: WorldState): number {
+  const history = state.prestige.influenceHistory;
+  if (history.length === 0) {
+    return 1;
+  }
+
+  const wi1 = history[0] ?? 0;
+  const wi2 = history[1] ?? 0;
+
+  return clampGe1(logBase(wi1, 5)) * clampGe1(log10(wi2));
+}
+
+function log10(x: number): number {
+  return x > 0 ? Math.log10(x) : 0;
+}
+
+function logBase(x: number, base: number): number {
+  return x > 0 && base > 0 && base !== 1 ? Math.log(x) / Math.log(base) : 0;
+}
+
+function clampGe1(x: number): number {
+  return Math.max(1, x);
 }
 
 /** Whether a simple Faith buy is affordable and not maxed (one-time buys). */

@@ -94,7 +94,7 @@ deferred until the unification lands.
 
 **Status:** Open, deferred to playtesting.
 
-**Where:** `game_design/rebirth-redesign-plan.md` §4 (P7).
+**Where:** `game_design/rebirth.md` (What this is not yet).
 
 **The problem.** The village friendly-thresholds cascade 100×, 25×, 25×,
 25× (≈1.56M× by v5), while both World Influence multipliers are

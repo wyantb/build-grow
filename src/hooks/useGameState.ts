@@ -93,6 +93,7 @@ const syncPendingRebirth = (
       after: {},
       composition: {},
       faithPowerGained: 0,
+      influenceSnapshot: 0,
     };
   }
 
@@ -132,6 +133,7 @@ const syncPendingRebirth = (
   }
 
   state.pendingRebirth.faithPowerGained = pending.faithPowerGained ?? 0;
+  state.pendingRebirth.influenceSnapshot = pending.influenceSnapshot ?? 0;
 };
 
 /**
@@ -530,6 +532,18 @@ export const useGameState = () => {
 
   /** Faith Power a rebirth from this world would earn. */
   const getFaithPowerGained = (): number => gameEngine.getFaithPowerGained();
+
+  /** Current World Influence (per-world; resets each rebirth). */
+  const getWorldInfluence = (): number => gameEngine.getWorldInfluence();
+
+  /** Production boost from prior births' influence (terminal multiplier, >= 1). */
+  const getProductionBoost = (): number => gameEngine.getProductionBoost();
+
+  /** Accrual multiplier scaling overflow → World Influence (>= 1). */
+  const getInfluenceAccrualMultiplier = (): number => gameEngine.getInfluenceAccrualMultiplier();
+
+  /** Depth-2 ring of prior births' World Influence snapshots, most-recent first. */
+  const getInfluenceHistory = (): number[] => gameEngine.getInfluenceHistory();
 
   /** How many of a simple Faith buy the player owns. */
   const getFaithBuyCount = (id: SimpleFaithBuyId): number => gameEngine.getFaithBuyCount(id);
@@ -930,6 +944,10 @@ export const useGameState = () => {
     setComposition,
     getFaithPower,
     getFaithPowerGained,
+    getWorldInfluence,
+    getProductionBoost,
+    getInfluenceAccrualMultiplier,
+    getInfluenceHistory,
     getFaithBuyCount,
     canAffordFaithBuy,
     purchaseFaithBuy,

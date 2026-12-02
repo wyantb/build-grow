@@ -31,12 +31,22 @@ the end of every tick.
 ## Period tags
 
 Every technology in the catalog carries a `period` naming its historical
-era (`neolithic`, `bronze`, `late_bronze`, `iron`), ordered by
-`TECH_PERIODS`. A tech's period is never earlier than any of its
-prereqs' periods — enforced by a Vitest invariant — so each period is a
-chapter of the game. The Research panel groups its buttons under period
+era, ordered by `TECH_PERIODS`. A tech's period is never earlier than any
+of its prereqs' periods — enforced by a Vitest invariant — so each period
+is a chapter of the game. The Research panel groups its buttons under period
 headers, and the pacing simulator (see the "Pacing sim model" section of
 `AGENTS.md`) uses the tags to measure how long each chapter takes.
+
+The periods, in order:
+
+| Period | Name | Notes |
+|--------|------|-------|
+| `neolithic` | Neolithic | the starting chapter |
+| `bronze` | Bronze Age | |
+| `late_bronze` | Late Bronze Age | |
+| `iron` | Iron Age | |
+| `classical` | Classical Age | the Glass / Observatory chapter; gates the first rebirth |
+| `proto_steel` | Proto-Steel Age | `grantedOnly` techs so far (e.g. `coal_mining`), not researched |
 
 ## Tool-tech splits
 
@@ -85,3 +95,25 @@ future copies. See `game_design/buildings.md` for the full mechanic.
 The research cost for each is ~85% of the city center's storage cap for
 the tier's metal — a lump sum, not a per-building retrofit, so the
 upgrade never locks out a player who built many sheds in advance.
+
+## Classical Age techs
+
+The Classical chapter adds the Glass / Observatory chain and the
+dramatic-culture line. Each tech's period is `classical` and its prereqs
+sit in earlier periods, so the invariant keeps the chapter ordered.
+
+| Tech | Prereqs | Research cost | Unlocks |
+|------|---------|--------------:|---------|
+| Glassblowing | masonry | 1500 | Sand Quarry, Glassworks, glassblower (and the sand/glass resources) |
+| Astronomy | masonry, manuscript_binding | 2400 | Observatory, astronomer (village-gated); the first-rebirth gate; village-2 discovery |
+| Dramatic Culture | drama_guild | 2200 | boosts the scribe and paper maker (the dramaturge's craft spreads through the scriptorium and paper mill) |
+
+Astronomy is the **classical capstone**: the most expensive Classical tech,
+and its Observatory building is the rebirth prerequisite (see
+`game_design/rebirth.md`). Glassblowing sits between manuscript_binding
+and patronage_system in cost — a mid-Classical tech that opens the
+material chain Astronomy needs (the Observatory's bill includes glass).
+
+The `coal_mining` tech is `proto_steel` and `grantedOnly`: it is not
+researched, it is granted when village-2 (Hephaestia) turns friendly — a
+proto-steel-age fuel handed over by the outsider village.

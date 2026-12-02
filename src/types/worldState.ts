@@ -126,9 +126,20 @@ export const PendingRebirthSchema = z.object({
    * Faith Power earned by this rebirth: the friendly-village count, gated
    * on the Spring-day-14 rebirth entry. Computed when the rebirth begins so
    * it can be shown on the rebirth screen; banked onto `prestige.faithPower`
-   * when the rebirth is confirmed. See `rebirth-redesign-plan.md` Pillar C.
+   * when the rebirth is confirmed. See `game_design/rebirth.md` (Faith Power).
    */
   faithPowerGained: z.number(),
+  /**
+   * World Influence at the moment the rebirth began, snapshotted so it
+   * survives a reload (the rolls are frozen the same way). Pushed onto the
+   * `prestige.influenceHistory` ring (depth-2, most-recent first) at
+   * `confirmRebirth`, where it becomes WI(1) for the next world. See
+   * `game_design/rebirth.md` (World Influence).
+   *
+   * Optional so a save written before this field existed loads; the
+   * deserializer defaults a missing value to 0.
+   */
+  influenceSnapshot: z.number().optional(),
 });
 
 export type PendingRebirth = z.infer<typeof PendingRebirthSchema>;
@@ -335,7 +346,7 @@ export type StorySettings = z.infer<typeof StorySettingsSchema>;
  * copied wholesale onto the fresh world in `confirmRebirth`, the same way
  * `rebirthPool` is. It never participates in the tick; it is a ledger.
  *
- * Resources split by lifetime (see `rebirth-redesign-plan.md` §6):
+ * Resources split by lifetime (see `game_design/rebirth.md`):
  * influence-type resources (cultural_influence, worldInfluence,
  * geo_knowledge, gold) reset each rebirth; rebirth-type resources
  * (faithPower) never reset and live here, not on `resources`.

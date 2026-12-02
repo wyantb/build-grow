@@ -157,7 +157,7 @@ export const RESOURCES = {
    * Coal, a proto-steel-age fuel.
    *
    * Unlocked only by befriending the second village (see
-   * `game_design/rebirth-redesign-plan.md` Pillar E). The `coal_mining`
+   * `game_design/rebirth.md` and `game_design/market.md`). The `coal_mining`
    * tech is granted when that village turns friendly, not researched in
    * the panel, so its `unlocksTech` gates the resource's visibility the
    * same way iron's does.
@@ -348,6 +348,26 @@ export const RESOURCES = {
     production: null,
     unlocksTech: null,
   }),
+  /**
+   * World Influence, the compounding prestige layer (Pillar D).
+   *
+   * An influence-type resource: it resets each rebirth. It accrues from
+   * saturated production (overflow discarded at the cap becomes influence)
+   * and capped research generation. Only its history snapshots (taken at
+   * each rebirth) survive, on `prestige.influenceHistory`, and those drive
+   * the production boost and the accrual multiplier for future worlds.
+   */
+  worldInfluence: makeResource({
+    capped: false,
+    name: 'World Influence',
+    description: 'The momentum of a thriving world. Grows when saturated production or research overflows its cap. Resets each rebirth; its history compounds into a permanent production boost.',
+    baseFactor: 0,
+    baseRarity: 0,
+    tradeable: false,
+    category: 'abstract',
+    production: null,
+    unlocksTech: null,
+  }),
 };
 
 export type ResourceEnum = keyof typeof RESOURCES;
@@ -419,7 +439,7 @@ export const METAPHYSICAL_RESOURCES = (
   .filter(([, r]) => r.category === 'metaphysical')
   .map(([key]) => key);
 
-/** Abstract resources: carried across rebirth and spent on the rebirth screen. */
+/** Abstract resources: influence-type (reset each rebirth) prestige currencies. */
 export const ABSTRACT_RESOURCES = (
   Object.entries(RESOURCES) as [ResourceEnum, ResourceEntry][]
 )

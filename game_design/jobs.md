@@ -58,8 +58,33 @@ See src/data/jobs.ts
 | Lumberjack Camp | Lumberjack (+1 capacity) |
 | Quarry | Quarrier (+1 capacity) |
 | Market | Merchant (+1 capacity) |
+| Sand Quarry | Sand Miner (+1 capacity) |
+| Glassworks | Glassblower (+1 capacity) |
+| Observatory | Astronomer (+1 capacity, village-gated) |
 
 Not every building appears in this table. A building that grants no job slot
 is listed in `game_design/buildings.md` instead. The Caravanserai is one of
 them: it adds no worker, but it gives every merchant an extra trade
 position.
+
+## Classical Age jobs
+
+Three jobs arrive with the Glass / Observatory chain (see
+`game_design/buildings.md`):
+
+| Job | Building | Production | Consumption | Stats (primary/secondary) |
+|-----|----------|------------|-------------|---------------------------|
+| Sand Miner | Sand Quarry | 0.9 sand/tick | — | strength / constitution |
+| Glassblower | Glassworks | 0.3 glass/tick | 0.8 sand/tick | dexterity / intelligence |
+| Astronomer | Observatory | 0.15 research + 2.0 geo_knowledge/tick | — | intelligence / wisdom |
+
+- **Sand Miner** is a mining job (strength/constitution), sped by an
+  iron pick when a blacksmith is staffed — like the lime miner.
+- **Glassblower** is fine handwork (dexterity/intelligence) and is **not**
+  improved by metal tools.
+- **Astronomer** is the first **village-gated job**: it carries
+  `requiresVillageUnlock`. The Observatory provides the capacity slot, but
+  the job cannot be staffed until village-2 (Hephaestia) turns friendly and
+  adds `astronomer` to `unlockedJobs`. The astronomer produces a large
+  amount of geo_knowledge (10/s) plus research, reflecting star-chart
+  surveying.

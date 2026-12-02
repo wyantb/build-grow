@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import {
-  ResourceSchema,
   MarketSchema,
   PendingRebirthSchema,
   StoryLogEntrySchema,
@@ -63,7 +62,13 @@ export const SavePayloadSchema = z.object({
   tick: z.number(),
   gameTime: z.number(),
   population: z.number(),
-  resources: ResourceSchema,
+  /**
+   * Resource amounts. Stored as a lenient record so a save written before a
+   * resource existed (e.g. `worldInfluence`) still parses; the deserializer
+   * fills any missing keys to 0 from the catalog. This matches how buildings,
+   * jobs, and the prestige ledger each tolerate a missing key on an old save.
+   */
+  resources: z.record(z.string(), z.number()),
   defaultJob: z.string(),
   jobs: JobWorkersSchema,
   /**

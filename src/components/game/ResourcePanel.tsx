@@ -302,6 +302,18 @@ const ResourcePanel: Component = () => {
           <span class="resource-rate">-</span>
         </div>
       </Show>
+      <Show when={gameState.getWorldInfluence() > 0 || gameState.getInfluenceHistory().length > 0}>
+        <div class="resource-row influence-row">
+          <Tooltip
+            content="The momentum of a thriving world. Grows when saturated production or research overflows its cap. Resets each rebirth; its history compounds into a permanent production boost."
+            placement="right"
+          >
+            <span class="resource-name">World Influence</span>
+          </Tooltip>
+          <span class="resource-amount">{formatNumber(gameState.getWorldInfluence())}</span>
+          <span class="resource-rate">×{gameState.getProductionBoost().toFixed(2)} boost</span>
+        </div>
+      </Show>
     </div>
   );
 };

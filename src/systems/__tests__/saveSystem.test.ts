@@ -72,7 +72,7 @@ describe('serializeState', () => {
     const payload = serializeState(world);
 
     expect(payload.population).toBe(12);
-    expect(payload.resources.gold).toBe(25);
+    expect(payload.resources['gold']).toBe(25);
     expect(payload.jobs['lumberjack']?.workers).toBe(3);
     expect(payload.jobs['settler']?.workers).toBe(4);
     expect(payload.buildingCounts['hut']).toBe(1);
@@ -462,6 +462,30 @@ describe('version handling', () => {
     }
 
     expect(result.envelope.state.population).toBe(5);
+  });
+
+  it('loads a save written before worldInfluence existed, filling it to zero', () => {
+    const envelope = createEnvelope(serializeState(createTestWorld()));
+
+    // A save from before the worldInfluence resource existed: the key is
+    // absent from the saved resources record.
+    delete (envelope.state.resources as Record<string, number>)['worldInfluence'];
+
+    const result = decodeEnvelopeText(JSON.stringify(envelope));
+
+    expect(result.ok).toBe(true);
+
+    if (!result.ok) {
+      return;
+    }
+
+    const restored = deserializePayload(result.envelope.state);
+
+    // The missing key is filled from the catalog base, so the restored
+    // resource record carries every catalog key including worldInfluence.
+    expect(restored.resources.worldInfluence).toBe(0);
+    // A key the save did carry survives the merge.
+    expect(restored.resources.wood).toBe(createTestWorld().resources.wood);
   });
 });
 

@@ -2,7 +2,7 @@
  * The Faith Power buy catalog.
  *
  * Faith Power is the rebirth-type prestige currency (see
- * `game_design/rebirth-redesign-plan.md` Pillar C). It is earned at rebirth
+ * `game_design/rebirth.md`). It is earned at rebirth
  * (the friendly-village count) and spent here on permanent upgrades that
  * apply to every future world. Faith buys are only purchased from the
  * rebirth view, outside the world.

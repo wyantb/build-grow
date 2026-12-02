@@ -11,8 +11,8 @@ import Tooltip from '../ui/Tooltip.js';
  *
  * Faith Power is the rebirth-type prestige currency: earned at rebirth
  * (the friendly-village count) and spent here on permanent upgrades that
- * apply to every future world. Per the plan, Faith is only spent in the
- * rebirth view, outside the world. See `rebirth-redesign-plan.md` Pillar C.
+ * apply to every future world. Per `game_design/rebirth.md`, Faith is only
+ * spent in the rebirth view, outside the world.
  */
 const FaithPanel: Component = () => {
   const gameState = getGameState();

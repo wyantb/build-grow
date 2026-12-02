@@ -12,9 +12,9 @@ before modifying the systems it describes:
 | Jobs | `game_design/jobs.md` | Job types, production rates, capacity, defaults |
 | Market | `game_design/market.md` | Tick-based orders, merchant trade capacity, prices, rates |
 | Population | `game_design/population.md` | Housing capacity, the birth roll, the growth curve |
-| Rebirth | `game_design/rebirth.md` | The rebirth gate (Observatory, Spring day 14, friendly village), the rebirth view, the gene roll |
-| Resources | `game_design/resources.md` | Capped resources, job-based production, species consumption |
-| Technology | `game_design/technology.md` | Per-person research generation, research storage |
+| Rebirth | `game_design/rebirth.md` | The rebirth gate (Observatory, Spring day 14, friendly village), the rebirth view, the gene roll, the prestige ledger, Faith Power, World Influence |
+| Resources | `game_design/resources.md` | Capped resources, job-based production, species consumption, resource lifetimes across rebirth, sand/glass/World Influence |
+| Technology | `game_design/technology.md` | Per-person research generation, research storage, period tags (incl. Classical/Proto-Steel), the Glass/Observatory chain |
 
 When implementing or refactoring features that touch buildings, jobs, markets etc read
 the matching doc first and keep the implementation consistent with it. If the
@@ -293,8 +293,13 @@ hidden or closed. Settings → Data holds the manual controls.
 - **`useSaveSystem()` is called once**, from the component that owns the game
   loop. Components that only need the buttons use `useSaveActions()`, so the
   autosave timer is never started twice.
-- **Migrations live in `saveSystem.ts`.** The chain is empty today because the
-  format has only ever had one version. Add a step when the format changes.
+- **Migrations live in `saveSystem.ts`.** The chain holds the steps that move
+  an older save format to the current one (today: v2→v3 adds the prestige
+  ledger). Add a step when the *shape* of a saved object changes in a way the
+  lenient schemas cannot paper over (a renamed field, a restructured object).
+  A purely additive change — a new resource, a new optional field — needs no
+  migration, because the save schema tolerates the missing key and
+  `deserializePayload` fills it.
 - **Save operations are serialized.** `runExclusive` in `useSaveSystem.ts`
   puts every save, load, export and import on one queue, so two operations
   never overlap. The `busy` signal counts the operations that are queued or
@@ -307,6 +312,14 @@ hidden or closed. Settings → Data holds the manual controls.
   `deserializePayload` merges the saved `unlockedBuildings` with the ones a
   new game starts with. A building that has to be unlocked during play is not
   in the starting set, so the merge never hands one out early.
+- **Saved resources are a lenient record, not a strict catalog shape.** The
+  payload's `resources` is `z.record(z.string(), z.number())`, so a save
+  written before a resource existed (e.g. `worldInfluence`) still parses.
+  `deserializePayload` merges the saved amounts over `EMPTY_RESOURCE_BASE`, so
+  every catalog key is present on load and a missing one defaults to 0. This
+  is why adding a resource does not require a `SAVE_VERSION` bump or a
+  migration — only the runtime `ResourceSchema` (used for jobs/buildings) is
+  strict, and those are filled with `fillResource` on load anyway.
 - **`GAME_VERSION` gates compatibility, but it is a release coordinate, not
   a per-change bump.** It moves only when a version is published; do not
   bump it for an in-development change, even one that affects a saved world
