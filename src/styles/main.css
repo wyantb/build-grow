@@ -211,6 +211,68 @@ body.light-mode .debug-print:hover {
   font-size: 0.75rem;
 }
 
+.debug-state-menu {
+  position: relative;
+  z-index: 10;
+}
+
+.debug-state-toggle {
+  cursor: pointer;
+  font-size: 0.75rem;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: inherit;
+  line-height: 1;
+  font-weight: 600;
+}
+
+.debug-state-toggle:hover {
+  background-color: #444;
+}
+
+body.light-mode .debug-state-toggle:hover {
+  background-color: #ccc;
+}
+
+.debug-state-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 120px;
+  display: flex;
+  flex-direction: column;
+  background-color: #1a1a1a;
+  border: 1px solid #333333;
+}
+
+body.light-mode .debug-state-dropdown {
+  background-color: #ffffff;
+  border: 1px solid #cccccc;
+}
+
+.debug-state-option {
+  cursor: pointer;
+  text-align: left;
+  border: none;
+  background: none;
+  color: inherit;
+  padding: 4px 8px;
+  font-size: 0.75rem;
+  line-height: 1;
+  font-family: inherit;
+}
+
+.debug-state-option:hover {
+  background-color: #4d9de0;
+  color: #fff;
+}
+
 .game-speed-toggle {
   cursor: pointer;
   font-size: 0.75rem;

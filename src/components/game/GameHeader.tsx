@@ -1,4 +1,4 @@
-import { createMemo, createSignal } from 'solid-js';
+import { For, createMemo, createSignal, onCleanup } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
 import { useSettings } from '../../hooks/useSettings.js';
@@ -9,6 +9,7 @@ import Tooltip from '../ui/Tooltip.js';
 import Dialog from '../ui/Dialog.js';
 import StoryView from './StoryView.js';
 import { DEBUG, nextGameSpeed } from '../../utils/debug.js';
+import { DEBUG_PRESETS } from '../../utils/debugState.js';
 
 const ThemeToggle: Component = () => {
   const { theme, toggleTheme } = useTheme();
@@ -57,6 +58,67 @@ const GameSpeedToggle: Component = () => {
   );
 };
 
+const DebugStateMenu: Component = () => {
+  const [open, setOpen] = createSignal(false);
+  let rootRef: HTMLDivElement | undefined;
+
+  const activate = (preset: string) => {
+    window.location.href = `${window.origin}/?debugState=${preset}`;
+  };
+
+  const onDocPointer = (e: PointerEvent) => {
+    if (!rootRef) {return;}
+    if (!rootRef.contains(e.target as Node)) {
+      setOpen(false);
+    }
+  };
+
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') {setOpen(false);}
+  };
+
+  document.addEventListener('pointerdown', onDocPointer);
+  document.addEventListener('keydown', onKey);
+  onCleanup(() => {
+    document.removeEventListener('pointerdown', onDocPointer);
+    document.removeEventListener('keydown', onKey);
+  });
+
+  return (
+    <div class="debug-state-menu" ref={rootRef}>
+      <Tooltip content="Debug: load a debug state." placement="bottom">
+        <button
+          class="debug-state-toggle"
+          id="debug-state-toggle"
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-haspopup="true"
+          aria-expanded={open() ? 'true' : 'false'}
+          aria-label="Debug: load a debug state"
+        >
+          <span class="debug-icon">(S)</span>
+        </button>
+      </Tooltip>
+      {open() && (
+        <div class="debug-state-dropdown" role="menu">
+          <For each={DEBUG_PRESETS}>
+            {(preset) => (
+              <button
+                type="button"
+                class="debug-state-option"
+                role="menuitem"
+                onClick={() => activate(preset)}
+              >
+                {preset}
+              </button>
+            )}
+          </For>
+        </div>
+      )}
+    </div>
+  );
+};
+
 const GameHeader: Component = () => {
   const gameState = getGameState();
   const { isPaused, togglePaused } = useSettings();
@@ -100,6 +162,8 @@ const GameHeader: Component = () => {
             </button>
           </Tooltip>
         )}
+
+        {DEBUG && <DebugStateMenu />}
       </div>
 
       <div class="header-center">
