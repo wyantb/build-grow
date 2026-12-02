@@ -324,6 +324,38 @@ body.light-mode header {
 
 .resources-panel {
   flex: 0 0 365px;
+  /* Column layout so the header stays fixed while the resource list
+     scrolls inside .resources-scroll, instead of scrolling the page. */
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* The wrapper App.tsx puts around <ResourcePanel />. It must flex to fill
+   the panel below the <h2> and allow its child to shrink, otherwise the
+   inner scroll area cannot establish its own height. */
+.resources-panel > #resources-display {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.resources-display {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* The scrollable list of resource rows. The header sits above it and stays
+   pinned; only the rows scroll. Active at tablet width and up; on narrow
+   screens the whole panel reverts to page scroll (see the mobile media
+   query below). */
+.resources-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .main-panel {
@@ -819,10 +851,25 @@ body.light-mode .resource-rate.negative {
 @media (max-width: 768px) {
   .game-content {
     flex-direction: column;
+    /* Let the page scroll on narrow screens instead of locking each panel
+       to the viewport height. */
+    height: auto;
   }
 
   .resources-panel {
     flex: 0 0 auto;
+    /* No inner scroll on mobile — the panel grows with its content and the
+       page scrolls. */
+    display: block;
+  }
+
+  .resources-panel > #resources-display,
+  .resources-display,
+  .resources-scroll {
+    flex: none;
+    min-height: 0;
+    display: block;
+    overflow: visible;
   }
 }
 

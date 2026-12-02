@@ -64,18 +64,33 @@ const ResourceRow = (props: { row: ResourceRowDef; rates: () => { [K in Resource
     gameState.getProductionStalls().find((entry) => entry.resource === props.row.key);
   const isStalled = () => stall() !== undefined;
 
-  const amountDisplay = (): JSX.Element => {
-    if (!props.row.cappedKey) {
-      return formatNumber(gameState.getResources()[props.row.key]);
+  // World Influence is derived (the live sum of cultural + production +
+  // scientific influence), never stored in state.resources. Read the three
+  // component leaves from the reactive store so the amount updates each
+  // tick — delegating to the engine would read its plain state, which is
+  // invisible to the Solid store and would freeze the counter.
+  const amount = (): number => {
+    if (props.row.key === 'world_influence') {
+      const r = gameState.getResources();
+
+      return r.cultural_influence + r.production_influence + r.scientific_influence;
     }
 
-    const amount = gameState.getResources()[props.row.key];
+    return gameState.getResources()[props.row.key];
+  };
+
+  const amountDisplay = (): JSX.Element => {
+    if (!props.row.cappedKey) {
+      return formatNumber(amount());
+    }
+
+    const resourceAmount = amount();
     const cap = gameState.getMaxStorage(props.row.cappedKey);
-    const isFull = amount >= cap;
+    const isFull = resourceAmount >= cap;
 
     return (
       <>
-        {formatNumber(amount)} / {formatNumber(cap)}
+        {formatNumber(resourceAmount)} / {formatNumber(cap)}
         <Show when={isFull}>
           <span class="resource-capacity-icon">
             <StorageFullIcon title="Storage full" />
@@ -87,7 +102,7 @@ const ResourceRow = (props: { row: ResourceRowDef; rates: () => { [K in Resource
 
   const amountTooltip = (): JSX.Element => {
     if (!props.row.cappedKey) {
-      return formatExact(gameState.getResources()[props.row.key]);
+      return formatExact(amount());
     }
 
     const cap = gameState.getMaxStorage(props.row.cappedKey);
@@ -96,7 +111,7 @@ const ResourceRow = (props: { row: ResourceRowDef; rates: () => { [K in Resource
     return (
       <div>
         <div>
-          {formatExact(gameState.getResources()[props.row.key])} / {formatExact(cap)}
+          {formatExact(amount())} / {formatExact(cap)}
         </div>
         <div class="tooltip-divider" />
         <div class="tooltip-storage-header">Storage</div>
@@ -241,6 +256,7 @@ const ResourcePanel: Component = () => {
         <span class="header-amount">Amount</span>
         <span class="header-rate">Rate/s</span>
       </div>
+      <div class="resources-scroll">
       <div class="resource-row population-row">
         <Tooltip
           content="Your people. Assign them to jobs to produce resources and grow the civilization."
@@ -315,6 +331,7 @@ const ResourcePanel: Component = () => {
           <span class="resource-rate">-</span>
         </div>
       </Show>
+      </div>
     </div>
   );
 };
