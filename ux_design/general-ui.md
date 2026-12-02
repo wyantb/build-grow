@@ -94,6 +94,22 @@ Rules:
   button in the header; it gains a particle glow when there are unread
   story entries (see `particles.md`).
 
+## Keyboard shortcuts
+
+**Space toggles play/pause** from anywhere in the game, mirroring the
+header's pause button. A single global `keydown` listener (registered for
+the app's lifetime in `App.tsx`) calls the same `togglePaused` the button
+uses, so the two never drift.
+
+It deliberately does **not** fire when an interactive control has focus:
+space on a focused button, checkbox, or number field does that control's
+own thing (activates, toggles, types a space). It also yields to any
+per-element handler that already called `preventDefault` (e.g. a story
+entry's space-to-open), so it composes with local keyboard handling
+instead of double-firing. The common case — nothing focused, or focus on a
+non-interactive element — toggles pause, which is the "much anywhere"
+intent.
+
 ## Pills
 
 A **pill** is a small, rounded, padded label — `border-radius: 9999px`

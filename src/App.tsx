@@ -1,9 +1,10 @@
-import { createSignal, createMemo, createEffect, Show } from 'solid-js';
+import { createSignal, createMemo, createEffect, Show, onSettled } from 'solid-js';
 import type { Component } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { useGameLoop } from './hooks/useGameLoop.js';
 import { getGameState } from './hooks/useGameState.js';
 import { useSaveSystem } from './hooks/useSaveSystem.js';
+import { useSettings } from './hooks/useSettings.js';
 import GameHeader from './components/game/GameHeader.js';
 import PausedBanner from './components/game/PausedBanner.js';
 import ResourcePanel from './components/game/ResourcePanel.js';
@@ -67,6 +68,40 @@ const App: Component = () => {
   // Exposed for debugging and for the browser verification suite.
   window.gameEngine = gameEngine;
   window.gameState = gameState;
+
+  // Spacebar toggles play/pause from anywhere in the game, mirroring the
+  // header's pause button. A single global listener (registered for the
+  // app's lifetime) keeps this in one place rather than wiring it onto
+  // every panel. It deliberately does NOT fire when an interactive control
+  // has focus — space on a focused button/checkbox/input must do that
+  // control's own thing — and yields to any handler that already called
+  // preventDefault (e.g. a story entry's space-to-open), so it composes
+  // with per-element keyboard handling instead of double-firing.
+  const { togglePaused } = useSettings();
+  const isSpaceTarget = (el: Element | null): boolean => {
+    if (!el) { return false; }
+    const tag = el.tagName;
+
+    return tag === 'INPUT'
+      || tag === 'TEXTAREA'
+      || tag === 'SELECT'
+      || tag === 'BUTTON'
+      || (el as HTMLElement).isContentEditable;
+  };
+  const onKeydown = (e: KeyboardEvent) => {
+    if (e.code !== 'Space' && e.key !== ' ') { return; }
+    if (e.defaultPrevented) { return; }
+    if (isSpaceTarget(document.activeElement)) { return; }
+    e.preventDefault();
+    togglePaused();
+  };
+  // `onSettled` is the Solid 2 replacement for `onMount`: it runs once after
+  // the first render, and the returned function is the cleanup.
+  onSettled(() => {
+    window.addEventListener('keydown', onKeydown);
+
+    return () => window.removeEventListener('keydown', onKeydown);
+  });
 
   return (
     <div class="game-container">
