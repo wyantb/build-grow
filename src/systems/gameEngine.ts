@@ -28,6 +28,18 @@ import { TECHNOLOGIES, getTechnology } from '../data/technologies.js';
 import type { TechnologyEntry } from '../data/technologies.js';
 import { CAPPED_RESOURCES, type CappedResource, EMPTY_RESOURCE_BASE, RESOURCES, RESOURCE_DISPLAY_ORDER, type ResourceEnum, type ResourceEntry } from '../data/resources.js';
 import {
+  FAITH_BUYS,
+  type SimpleFaithBuyId,
+  cityVaultBuyKey,
+  cityVaultCost,
+  lineageBuyKey,
+  lineageCost,
+  CITY_VAULT_FLAT_STORAGE,
+  CITY_VAULT_ELIGIBLE_RESOURCES,
+  LINEAGE_STAT_GAIN,
+} from '../data/faithBuys.js';
+import type { StatName } from '../data/species.js';
+import {
   REBIRTH_SPRING_DAY_TIME as _REBIRTH_SPRING_DAY_TIME,
   canRebirthState as canRebirthFn,
   isTechnologyResearchedState as isTechnologyResearchedFn,
@@ -37,6 +49,10 @@ import {
   getMaxStorageState,
   getStorageBreakdownState,
   meetsTechReqs,
+  getFaithPowerGainedState,
+  getFaithProductivityMultiplierState,
+  getResourceCategory,
+  canAffordFaithBuyState,
 } from './engineLogic.js';
 
 // Re-export so existing consumers (tests, RebirthPanel) keep working
@@ -403,6 +419,17 @@ class GameEngine {
     this.bronzeToolsMadeThisTick = undefined;
     this.ironToolsMadeThisTick = undefined;
 
+    // Faith Power productivity buys (Foundation Productivity, Yield,
+    // Craftsmanship) apply to raw-material and manufactured production only,
+    // never to consumption or metaphysical production (research). The
+    // multiplier depends only on the resource's category, so it is computed
+    // once per resource here rather than per job per resource.
+    const faithProdMult: Partial<Record<string, number>> = {};
+    for (const key of RESOURCE_DISPLAY_ORDER) {
+      const category = getResourceCategory(key);
+      faithProdMult[key] = category ? getFaithProductivityMultiplierState(this.state, category) : 1;
+    }
+
     // Production and consumption from each job
     for (const job of Object.values(this.state.jobs)) {
       if (job.workers <= 0) {continue;}
@@ -449,7 +476,7 @@ class GameEngine {
         );
         const jobRates: Resource = { ...EMPTY_RESOURCE_BASE };
         for (const key of RESOURCE_DISPLAY_ORDER) {
-          const delta = (job.production[key] * factor * explorerToolBoost) * job.workers;
+          const delta = (job.production[key] * factor * explorerToolBoost * (faithProdMult[key] ?? 1)) * job.workers;
           this.state.resources[key] += delta;
           jobRates[key] = delta;
           if (job.production[key] > 0) {
@@ -517,7 +544,7 @@ class GameEngine {
       }
       for (const key of RESOURCE_DISPLAY_ORDER) {
         const delta
-          = (job.production[key] * factor * toolBoost - job.consumption[key]) * job.workers;
+          = (job.production[key] * factor * toolBoost * (faithProdMult[key] ?? 1) - job.consumption[key]) * job.workers;
         this.state.resources[key] += delta;
         jobRates[key] = delta;
         if (job.production[key] > 0) {
@@ -1108,6 +1135,143 @@ class GameEngine {
    */
   getStorageBreakdown(resource: CappedResource): Array<{ label: string; value: number }> {
     return getStorageBreakdownState(this.state, resource);
+  }
+
+  /**
+   * Banked, unspent Faith Power. A rebirth-type resource: it never resets.
+   */
+  getFaithPower(): number {
+    return this.state.prestige.faithPower;
+  }
+
+  /**
+   * Faith Power a rebirth begun from this world would earn: the
+   * friendly-village count, gated on the Spring-day-14 entry.
+   */
+  getFaithPowerGained(): number {
+    return getFaithPowerGainedState(this.state);
+  }
+
+  /** How many of a simple Faith buy the player owns. */
+  getFaithBuyCount(id: SimpleFaithBuyId): number {
+    return this.state.prestige.purchases[id] ?? 0;
+  }
+
+  /** Whether a simple Faith buy is affordable and not maxed (one-time). */
+  canAffordFaithBuy(id: SimpleFaithBuyId): boolean {
+    return canAffordFaithBuyState(this.state, id);
+  }
+
+  /**
+   * Buy a simple Faith upgrade. Deducts the flat cost, records the
+   * purchase, and returns true. Returns false if the buy is not affordable
+   * or is a one-time buy already owned.
+   */
+  purchaseFaithBuy(id: SimpleFaithBuyId): boolean {
+    const entry = FAITH_BUYS[id];
+    if (!entry || !this.canAffordFaithBuy(id)) {
+      return false;
+    }
+    this.state.prestige.faithPower -= entry.cost;
+    this.state.prestige.purchases[id] = (this.state.prestige.purchases[id] ?? 0) + 1;
+    this.notify();
+
+    return true;
+  }
+
+  /** How many City Vault buys the player owns for one resource. */
+  getCityVaultCount(resource: CappedResource): number {
+    return this.state.prestige.purchases[cityVaultBuyKey(resource)] ?? 0;
+  }
+
+  /** The Faith Power cost of the next City Vault buy for one resource. */
+  getCityVaultCost(resource: CappedResource): number {
+    return cityVaultCost(this.getCityVaultCount(resource));
+  }
+
+  /** Whether the next City Vault buy for a resource is affordable. */
+  canAffordCityVault(resource: CappedResource): boolean {
+    return this.state.prestige.faithPower >= this.getCityVaultCost(resource);
+  }
+
+  /**
+   * Buy a City Vault: +flat storage to the city center for one resource.
+   * The flat addend is derived from the purchase count (see
+   * `getCityVaultAddendState`), so it re-applies every world. Returns false
+   * if not affordable.
+   */
+  purchaseCityVault(resource: CappedResource): boolean {
+    const cost = this.getCityVaultCost(resource);
+    if (this.state.prestige.faithPower < cost) {
+      return false;
+    }
+    this.state.prestige.faithPower -= cost;
+    const key = cityVaultBuyKey(resource);
+    this.state.prestige.purchases[key] = (this.state.prestige.purchases[key] ?? 0) + 1;
+    this.notify();
+
+    return true;
+  }
+
+  /** The capped resources a City Vault buy may target. */
+  getCityVaultEligibleResources(): readonly CappedResource[] {
+    return CITY_VAULT_ELIGIBLE_RESOURCES;
+  }
+
+  /** The flat storage one City Vault buy grants (per resource). */
+  getCityVaultFlatStorage(): number {
+    return CITY_VAULT_FLAT_STORAGE;
+  }
+
+  /** How many Lineage buys the player owns for one species+stat. */
+  getLineageCount(speciesId: string, stat: StatName): number {
+    return this.state.prestige.purchases[lineageBuyKey(speciesId, stat)] ?? 0;
+  }
+
+  /**
+   * The Faith Power cost of the next Lineage buy for a species+stat, based
+   * on the stat's value after the Lineage gains already purchased
+   * (manaSensitivity is 5x the core stats). Buys apply to the next world,
+   * so the cost band tracks the post-purchase stat, not the live one.
+   */
+  getLineageCost(speciesId: string, stat: StatName): number {
+    const base = this.state.species[speciesId]?.stats[stat] ?? 0;
+    const owned = this.getLineageCount(speciesId, stat);
+
+    return lineageCost(stat, base + owned * LINEAGE_STAT_GAIN);
+  }
+
+  /** Whether the next Lineage buy for a species+stat is affordable. */
+  canAffordLineage(speciesId: string, stat: StatName): boolean {
+    return this.state.prestige.faithPower >= this.getLineageCost(speciesId, stat);
+  }
+
+  /**
+   * Buy a Lineage upgrade: records +{@link LINEAGE_STAT_GAIN} to one
+   * species+stat on the ledger. The gain is applied to the species in the
+   * next world at `confirmRebirth` (buys apply to the next world, per the
+   * plan), on top of the rebirth roll. Returns false if not affordable or
+   * the species is unknown.
+   */
+  purchaseLineage(speciesId: string, stat: StatName): boolean {
+    if (!this.state.species[speciesId]) {
+      return false;
+    }
+    const cost = this.getLineageCost(speciesId, stat);
+    if (this.state.prestige.faithPower < cost) {
+      return false;
+    }
+    this.state.prestige.faithPower -= cost;
+    const key = lineageBuyKey(speciesId, stat);
+    this.state.prestige.purchases[key] = (this.state.prestige.purchases[key] ?? 0) + 1;
+    this.notify();
+
+    return true;
+  }
+
+  /** The stat gain a single Lineage buy grants. */
+  getLineageStatGain(): number {
+    return LINEAGE_STAT_GAIN;
   }
 
   /**
@@ -1713,7 +1877,7 @@ class GameEngine {
       composition['elf'] = elves;
     }
 
-    this.state.pendingRebirth = { before, after, composition };
+    this.state.pendingRebirth = { before, after, composition, faithPowerGained: this.getFriendlyVillageCount() };
 
     // A rebirth is functionally done the moment the player enters the
     // rebirth view: the world they are leaving is set aside. Record its
@@ -1725,6 +1889,34 @@ class GameEngine {
     this.notify();
 
     return true;
+  }
+
+  /**
+   * Apply Faith Power Lineage grants to a fresh world's species stats.
+   *
+   * Each `lineage:<species>:<stat>` purchase on the (old world's) ledger
+   * adds {@link LINEAGE_STAT_GAIN} to that species' carried stat in the new
+   * world. A species the new world does not hold is skipped. Called from
+   * `confirmRebirth` after the rebirth-roll stats are copied, so the gain
+   * stacks on top of the roll.
+   */
+  private applyLineageGrants(next: WorldState): void {
+    for (const [key, count] of Object.entries(this.state.prestige.purchases)) {
+      if (!key.startsWith('lineage:') || !count) {
+        continue;
+      }
+      const parts = key.split(':');
+      const speciesId = parts[1];
+      const stat = parts[2] as StatName | undefined;
+      if (!speciesId || !stat) {
+        continue;
+      }
+      const entry = next.species[speciesId];
+      if (!entry || !(stat in entry.stats)) {
+        continue;
+      }
+      entry.stats[stat] += count * LINEAGE_STAT_GAIN;
+    }
   }
 
   /**
@@ -1784,6 +1976,13 @@ class GameEngine {
       entry.stats = { ...stats };
     }
 
+    // Faith Power Lineage buys apply to the next world on top of the
+    // rebirth roll: each `lineage:<species>:<stat>` purchase adds its gain
+    // to the species' carried stat. Read from the old world's ledger (the
+    // same one copied onto `next.prestige` below). A species absent from
+    // the new world is skipped.
+    this.applyLineageGrants(next);
+
     // Set the species counts from the composition, then the population is
     // derived from them.
     for (const [speciesId, count] of Object.entries(comp)) {
@@ -1818,12 +2017,16 @@ class GameEngine {
 
     // The prestige ledger survives rebirth wholesale: Faith Power (a
     // rebirth-type resource), Faith purchases, and the World Influence
-    // history ring. See rebirth-redesign-plan.md §6.
+    // history ring. See rebirth-redesign-plan.md §6. The Faith Power earned
+    // by this rebirth (the friendly-village count, computed at beginRebirth)
+    // is banked here, and the rebirth count ticks up. Buys already apply to
+    // the next world because the ledger is copied wholesale.
+    const gained = this.state.pendingRebirth?.faithPowerGained ?? 0;
     next.prestige = {
-      faithPower: this.state.prestige.faithPower,
+      faithPower: this.state.prestige.faithPower + gained,
       purchases: { ...this.state.prestige.purchases },
       influenceHistory: [...this.state.prestige.influenceHistory],
-      rebirthCount: this.state.prestige.rebirthCount,
+      rebirthCount: this.state.prestige.rebirthCount + 1,
     };
 
     this.loadState(next);
@@ -2419,6 +2622,14 @@ class GameEngine {
     const activeGranters = this.getActiveGranters();
     const unlockedTechs = new Set(this.state.researchedTechnologies);
 
+    // Faith Power productivity buys, mirroring the tick path so the rate
+    // panel agrees with the realized flow. See the tick loop for the rule.
+    const faithProdMult: Partial<Record<string, number>> = {};
+    for (const key of RESOURCE_DISPLAY_ORDER) {
+      const category = getResourceCategory(key);
+      faithProdMult[key] = category ? getFaithProductivityMultiplierState(this.state, category) : 1;
+    }
+
     // Gross production per job this tick, mirroring the tick path so the
     // productionInfluence logic can derive the influence rate from the same
     // realized output the engine applies at tick time.
@@ -2444,7 +2655,7 @@ class GameEngine {
       const jobRates: Resource = { ...EMPTY_RESOURCE_BASE };
       for (const key of RESOURCE_DISPLAY_ORDER) {
         const delta
-          = (job.production[key] * factor * toolBoost - job.consumption[key]) * job.workers;
+          = (job.production[key] * factor * toolBoost * (faithProdMult[key] ?? 1) - job.consumption[key]) * job.workers;
         rates[key] += delta;
         jobRates[key] = delta;
       }
@@ -2548,6 +2759,10 @@ class GameEngine {
     const tps = this.ticksPerSecond();
     const activeGranters = this.getActiveGranters();
     const unlockedTechs = new Set(this.state.researchedTechnologies);
+    const category = getResourceCategory(resource);
+    const faithMult = category
+      ? getFaithProductivityMultiplierState(this.state, category)
+      : 1;
 
     const producers: BreakdownEntry[] = [];
     const consumers: BreakdownEntry[] = [];
@@ -2571,7 +2786,7 @@ class GameEngine {
 
       const prodRate = job.production[resource];
       if (prodRate) {
-        const perTick = prodRate * factor * toolBoost * job.workers;
+        const perTick = prodRate * factor * toolBoost * faithMult * job.workers;
         if (perTick !== 0) {
           producers.push({ label: JOBS[job.id]?.name ?? job.id, value: perTick * tps });
         }

@@ -12,7 +12,14 @@
 import { BUILDING_TYPES, type BuildingType } from '../data/buildings.js';
 import { getTechnology } from '../data/technologies.js';
 import type { Resource } from '../types/worldState.js';
-import type { CappedResource } from '../data/resources.js';
+import type { CappedResource, ResourceCategory } from '../data/resources.js';
+import { RESOURCES } from '../data/resources.js';
+import {
+  CITY_VAULT_FLAT_STORAGE,
+  cityVaultBuyKey,
+  FAITH_BUYS,
+  type SimpleFaithBuyId,
+} from '../data/faithBuys.js';
 import { getTradeCapacity, MARKET_RESOURCES } from '../data/market.js';
 import type { MarketAction } from './marketSystem.js';
 import type { WorldState } from '../types/worldState.js';
@@ -45,6 +52,95 @@ export function canRebirthState(state: WorldState): boolean {
   }
 
   return state.exploration.villages.some((v) => v.status === 'friendly');
+}
+
+/**
+ * Faith Power earned by a rebirth that begins from this world.
+ *
+ * The friendly-village count, gated on the Spring-day-14 entry (the rebirth
+ * gate already requires it). See `rebirth-redesign-plan.md` Pillar C.
+ */
+export function getFaithPowerGainedState(state: WorldState): number {
+  if (state.gameTime < REBIRTH_SPRING_DAY_TIME) {
+    return 0;
+  }
+
+  return state.exploration.villages.filter((v) => v.status === 'friendly').length;
+}
+
+/** How many of a simple Faith buy a player owns. */
+function faithBuyCount(state: WorldState, id: SimpleFaithBuyId): number {
+  return state.prestige.purchases[id] ?? 0;
+}
+
+/**
+ * The storage-cap multiplier a Faith buy set grants for a resource.
+ *
+ * Foundation Storage (+25% to both) is one-time; Hoarding (+5% per buy,
+ * non-research) and Scholarship (+5% per buy, research) are repeatable and
+ * flat-cost-forever. Applied as a terminal multiplier on the final cap.
+ */
+export function getFaithStorageMultiplierState(state: WorldState, resource: CappedResource): number {
+  const foundation = faithBuyCount(state, 'foundation_storage') > 0 ? 0.25 : 0;
+  const isResearch = resource === 'research';
+  const perBuy = isResearch
+    ? 0.05 * faithBuyCount(state, 'scholarship')
+    : 0.05 * faithBuyCount(state, 'hoarding');
+
+  return 1 + foundation + perBuy;
+}
+
+/**
+ * The flat storage addend a City Vault grants to one resource's city-center
+ * base. `+200` per buy, derived from `purchases` so it re-applies every
+ * world (the city-center base itself resets each birth).
+ */
+export function getCityVaultAddendState(state: WorldState, resource: CappedResource): number {
+  return (state.prestige.purchases[cityVaultBuyKey(resource)] ?? 0) * CITY_VAULT_FLAT_STORAGE;
+}
+
+/**
+ * The production multiplier a Faith buy set grants for a resource category.
+ *
+ * Foundation Productivity (+10% raw and manufactured) is one-time; Yield
+ * (+5% per buy, raw) and Craftsmanship (+5% per buy, manufactured) are
+ * repeatable and flat-cost-forever. Applied to production only, never to
+ * consumption, and only to raw-material and manufactured resources
+ * (research and other metaphysical production are excluded). Stacks
+ * multiplicatively with stat and tool boosts; see `rebirth-redesign-plan.md`
+ * Pillar C / P8.
+ */
+export function getFaithProductivityMultiplierState(
+  state: WorldState,
+  category: ResourceCategory,
+): number {
+  if (category !== 'rawMaterial' && category !== 'manufactured') {
+    return 1;
+  }
+  const foundation = faithBuyCount(state, 'foundation_productivity') > 0 ? 0.10 : 0;
+  const perBuy = category === 'rawMaterial'
+    ? 0.05 * faithBuyCount(state, 'yield')
+    : 0.05 * faithBuyCount(state, 'craftsmanship');
+
+  return 1 + foundation + perBuy;
+}
+
+/** The category of a resource, looked up from the catalog. */
+export function getResourceCategory(resource: string): ResourceCategory | undefined {
+  return RESOURCES[resource as keyof typeof RESOURCES]?.category;
+}
+
+/** Whether a simple Faith buy is affordable and not maxed (one-time buys). */
+export function canAffordFaithBuyState(state: WorldState, id: SimpleFaithBuyId): boolean {
+  const entry = FAITH_BUYS[id];
+  if (!entry) {
+    return false;
+  }
+  if (!entry.repeatable && faithBuyCount(state, id) > 0) {
+    return false;
+  }
+
+  return state.prestige.faithPower >= entry.cost;
 }
 
 /** Whether a technology has been researched. */
@@ -198,7 +294,7 @@ export function getMaxStorageState(
     return 0;
   }
 
-  const base = state.cityCenter.storage[resource];
+  const base = state.cityCenter.storage[resource] + getCityVaultAddendState(state, resource);
   // The librarian and philosopher each add research storage per active
   // worker. The librarian's is +100 (from the Library chain); the
   // philosopher's is +250 (from the Academia chain).
@@ -208,7 +304,10 @@ export function getMaxStorageState(
     perJobResearchBonus += (state.jobs['philosopher']?.workers ?? 0) * 250;
   }
 
-  return (base + buildingBonus * ceramistMultiplier) + perJobResearchBonus;
+  // Faith Power storage buys apply as a terminal multiplier on the cap.
+  const cap = (base + buildingBonus * ceramistMultiplier) + perJobResearchBonus;
+
+  return cap * getFaithStorageMultiplierState(state, resource);
 }
 
 /**

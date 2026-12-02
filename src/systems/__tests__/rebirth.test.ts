@@ -595,10 +595,12 @@ describe('prestige ledger across a rebirth', () => {
     engine.confirmRebirth();
 
     const after = engine.getState().prestige;
-    expect(after.faithPower).toBe(7);
+    // Faith Power earned this rebirth (1 friendly village) is banked.
+    expect(after.faithPower).toBe(8);
     expect(after.purchases).toEqual({ foundation_storage: 1, hoarding: 3 });
     expect(after.influenceHistory).toEqual([1234, 5678]);
-    expect(after.rebirthCount).toBe(2);
+    // The rebirth count ticks up.
+    expect(after.rebirthCount).toBe(3);
   });
 
   it('starts a fresh world with zeroed prestige', () => {

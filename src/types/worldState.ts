@@ -122,6 +122,13 @@ export const PendingRebirthSchema = z.object({
    * The player picks this from the rebirth pool before confirming.
    */
   composition: z.record(z.string(), z.number()),
+  /**
+   * Faith Power earned by this rebirth: the friendly-village count, gated
+   * on the Spring-day-14 rebirth entry. Computed when the rebirth begins so
+   * it can be shown on the rebirth screen; banked onto `prestige.faithPower`
+   * when the rebirth is confirmed. See `rebirth-redesign-plan.md` Pillar C.
+   */
+  faithPowerGained: z.number(),
 });
 
 export type PendingRebirth = z.infer<typeof PendingRebirthSchema>;

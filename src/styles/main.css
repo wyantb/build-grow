@@ -1982,6 +1982,98 @@ body.light-mode .race-btn:hover:not(:disabled) {
   margin: 15px 0;
 }
 
+/* --- Faith panel --- */
+.faith-panel {
+  max-width: 520px;
+}
+
+.faith-row .resource-name {
+  color: #4d9de0;
+}
+
+.faith-header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.faith-header h2 {
+  margin: 0;
+}
+
+.faith-balance {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #4d9de0;
+}
+
+.faith-gained {
+  color: #6abf69;
+  font-weight: 400;
+}
+
+.faith-section {
+  margin-top: 18px;
+}
+
+.faith-section h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+
+.faith-buy-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.faith-buy-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background-color: #2a2a2a;
+  border-radius: 5px;
+  border: 1px solid #444;
+}
+
+body.light-mode .faith-buy-row {
+  background-color: #f0f0f0;
+  border-color: #ccc;
+}
+
+.faith-buy-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.faith-buy-name {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.faith-buy-desc {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.faith-buy-owned {
+  font-size: 0.78rem;
+  color: #6abf69;
+}
+
+.lineage-species-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.lineage-species-tabs .tab {
+  padding: 4px 10px;
+  font-size: 0.85rem;
+}
+
 /* --- Research panel --- */
 .research-panel {
   display: flex;

@@ -289,6 +289,19 @@ const ResourcePanel: Component = () => {
           {(row) => <ResourceRow row={row} rates={rates} />}
         </For>
       </Show>
+      <Show when={gameState.getFaithPower() > 0}>
+        <div class="solid-resource-divider" />
+        <div class="resource-row faith-row">
+          <Tooltip
+            content="Permanent prestige currency earned at rebirth. Spent in the rebirth view on upgrades that last across every world."
+            placement="right"
+          >
+            <span class="resource-name">Faith Power</span>
+          </Tooltip>
+          <span class="resource-amount">{gameState.getFaithPower()}</span>
+          <span class="resource-rate">-</span>
+        </div>
+      </Show>
     </div>
   );
 };

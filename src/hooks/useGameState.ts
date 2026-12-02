@@ -4,6 +4,8 @@ import type { WorldState, Resource, Stats } from '../types/worldState.js';
 import { createInitialState } from '../types/worldState.js';
 import type { CappedResource, ResourceEnum } from '../data/resources.js';
 import { RESOURCES, EMPTY_RESOURCE_BASE } from '../data/resources.js';
+import type { SimpleFaithBuyId } from '../data/faithBuys.js';
+import type { StatName } from '../data/species.js';
 import { BUILDING_TYPES, getBuildingType } from '../data/buildings.js';
 import type { BuildingType } from '../data/buildings.js';
 import type { TechnologyEntry } from '../data/technologies.js';
@@ -90,6 +92,7 @@ const syncPendingRebirth = (
       before: {},
       after: {},
       composition: {},
+      faithPowerGained: 0,
     };
   }
 
@@ -127,6 +130,8 @@ const syncPendingRebirth = (
       delete state.pendingRebirth.composition[key];
     }
   }
+
+  state.pendingRebirth.faithPowerGained = pending.faithPowerGained ?? 0;
 };
 
 /**
@@ -515,6 +520,82 @@ export const useGameState = () => {
   };
 
   // ---------------------------------------------------------------------------
+  // Faith Power — the rebirth-type prestige currency. Earned at rebirth,
+  // spent in the rebirth view on permanent upgrades that apply to every
+  // future world. Delegates to the engine, the single source of truth.
+  // ---------------------------------------------------------------------------
+
+  /** Banked, unspent Faith Power. */
+  const getFaithPower = (): number => gameEngine.getFaithPower();
+
+  /** Faith Power a rebirth from this world would earn. */
+  const getFaithPowerGained = (): number => gameEngine.getFaithPowerGained();
+
+  /** How many of a simple Faith buy the player owns. */
+  const getFaithBuyCount = (id: SimpleFaithBuyId): number => gameEngine.getFaithBuyCount(id);
+
+  /** Whether a simple Faith buy is affordable (and not a maxed one-time). */
+  const canAffordFaithBuy = (id: SimpleFaithBuyId): boolean => gameEngine.canAffordFaithBuy(id);
+
+  /** Buy a simple Faith upgrade. Mirrors the ledger after. */
+  const purchaseFaithBuy = (id: SimpleFaithBuyId): boolean => {
+    if (!gameEngine.purchaseFaithBuy(id)) {
+      return false;
+    }
+    mirrorEngineState();
+
+    return true;
+  };
+
+  /** How many City Vault buys the player owns for one resource. */
+  const getCityVaultCount = (resource: CappedResource): number =>
+    gameEngine.getCityVaultCount(resource);
+
+  /** The Faith Power cost of the next City Vault buy for one resource. */
+  const getCityVaultCost = (resource: CappedResource): number =>
+    gameEngine.getCityVaultCost(resource);
+
+  /** Whether the next City Vault buy for a resource is affordable. */
+  const canAffordCityVault = (resource: CappedResource): boolean =>
+    gameEngine.canAffordCityVault(resource);
+
+  /** Buy a City Vault for one resource. Mirrors the ledger after. */
+  const purchaseCityVault = (resource: CappedResource): boolean => {
+    if (!gameEngine.purchaseCityVault(resource)) {
+      return false;
+    }
+    mirrorEngineState();
+
+    return true;
+  };
+
+  /** The capped resources a City Vault buy may target. */
+  const getCityVaultEligibleResources = (): readonly CappedResource[] =>
+    gameEngine.getCityVaultEligibleResources();
+
+  /** How many Lineage buys the player owns for one species+stat. */
+  const getLineageCount = (speciesId: string, stat: StatName): number =>
+    gameEngine.getLineageCount(speciesId, stat);
+
+  /** The Faith Power cost of the next Lineage buy for a species+stat. */
+  const getLineageCost = (speciesId: string, stat: StatName): number =>
+    gameEngine.getLineageCost(speciesId, stat);
+
+  /** Whether the next Lineage buy for a species+stat is affordable. */
+  const canAffordLineage = (speciesId: string, stat: StatName): boolean =>
+    gameEngine.canAffordLineage(speciesId, stat);
+
+  /** Buy a Lineage upgrade for a species+stat. Mirrors the ledger after. */
+  const purchaseLineage = (speciesId: string, stat: StatName): boolean => {
+    if (!gameEngine.purchaseLineage(speciesId, stat)) {
+      return false;
+    }
+    mirrorEngineState();
+
+    return true;
+  };
+
+  // ---------------------------------------------------------------------------
   // Story history
   // ---------------------------------------------------------------------------
 
@@ -847,6 +928,20 @@ export const useGameState = () => {
     confirmRebirth,
     getRebirthPool,
     setComposition,
+    getFaithPower,
+    getFaithPowerGained,
+    getFaithBuyCount,
+    canAffordFaithBuy,
+    purchaseFaithBuy,
+    getCityVaultCount,
+    getCityVaultCost,
+    canAffordCityVault,
+    purchaseCityVault,
+    getCityVaultEligibleResources,
+    getLineageCount,
+    getLineageCost,
+    canAffordLineage,
+    purchaseLineage,
     getStoryLog,
     getStorySettings,
     getLatestStoryEntryId,

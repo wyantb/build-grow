@@ -7,8 +7,9 @@ import { REBIRTH_DISPLAY_STATS } from '../../systems/rebirth.js';
 import Tooltip from '../ui/Tooltip.js';
 import SettingsPanel from './SettingsPanel.js';
 import StoryView from './StoryView.js';
+import FaithPanel from './FaithPanel.js';
 
-type RebirthTab = 'avatar' | 'species' | 'confirm' | 'settings';
+type RebirthTab = 'avatar' | 'species' | 'faith' | 'confirm' | 'settings';
 
 const RebirthView: Component = () => {
   const gameState = getGameState();
@@ -154,6 +155,13 @@ const RebirthView: Component = () => {
           Species
         </button>
         <button
+          class={`tab ${activeTab() === 'faith' ? 'active' : ''}`}
+          type="button"
+          onClick={() => setActiveTab('faith')}
+        >
+          Faith
+        </button>
+        <button
           class={`tab ${activeTab() === 'confirm' ? 'active' : ''}`}
           type="button"
           onClick={() => setActiveTab('confirm')}
@@ -234,6 +242,10 @@ const RebirthView: Component = () => {
               );
             }}
           </For>
+        </div>
+
+        <div class={`tab-pane ${activeTab() === 'faith' ? 'active' : ''}`} id="rebirth-faith-tab">
+          <FaithPanel />
         </div>
 
         <div class={`tab-pane ${activeTab() === 'confirm' ? 'active' : ''}`} id="rebirth-confirm-tab">
