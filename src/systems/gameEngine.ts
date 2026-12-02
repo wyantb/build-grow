@@ -26,7 +26,7 @@ import { DEBUG } from '../utils/debug.js';
 import { getCalendarDate, SECONDS_PER_DAY } from './calendar.js';
 import { TECHNOLOGIES, getTechnology } from '../data/technologies.js';
 import type { TechnologyEntry } from '../data/technologies.js';
-import { CAPPED_RESOURCES, type CappedResource, EMPTY_RESOURCE_BASE, RESOURCE_DISPLAY_ORDER, type ResourceEnum } from '../data/resources.js';
+import { CAPPED_RESOURCES, type CappedResource, EMPTY_RESOURCE_BASE, RESOURCES, RESOURCE_DISPLAY_ORDER, type ResourceEnum, type ResourceEntry } from '../data/resources.js';
 import {
   REBIRTH_GOLD_COST as _REBIRTH_GOLD_COST,
   canRebirthState as canRebirthFn,
@@ -574,6 +574,12 @@ class GameEngine {
     // Granting jobs (e.g. the bronzesmith) consume their resource via the
     // normal job loop above, gated on canAfford — no separate deduction here.
 
+    // Influence co-production: a resource carrying the productionInfluence
+    // flag (e.g. plays) generates the named influence resource from its
+    // realized gross production this tick. Reads perTickRatesByJob so a
+    // stalled producer grants no influence.
+    this.applyProductionInfluence(perTickRatesByJob);
+
     this.updateStalls(waitingProducers, waitingConsumers, gatedProducers, producedAny);
 
     // Clamp resources to their storage caps.
@@ -892,6 +898,60 @@ class GameEngine {
     }
 
     return granters;
+  }
+
+  /**
+   * Influence co-production from the productionInfluence flag.
+   *
+   * A resource carrying `productionInfluence` (e.g. plays) generates the
+   * named influence resource from its realized gross production: one unit of
+   * influence per baseFactor of the source resource produced. Read from the
+   * catalog, so adding a new influence-producing resource needs no engine
+   * change — set the flag in `RESOURCES` and it is picked up here.
+   *
+   * Only gross production counts: a stalled producer (one that could not
+   * afford its consumption) is absent from `perTickRatesByJob`, so it grants
+   * no influence, matching the canAfford gate every producing job follows.
+   */
+  private applyProductionInfluence(
+    perTickRatesByJob: ReadonlyMap<string, Resource>,
+  ): void {
+    const influenceByTarget = this.computeProductionInfluence(perTickRatesByJob);
+    for (const [target, amount] of influenceByTarget) {
+      if (amount > 0) {
+        this.state.resources[target] += amount;
+      }
+    }
+  }
+
+  /**
+   * The influence delta each productionInfluence source generates this tick,
+   * as a map of influence resource → amount. Shared by the tick path
+   * (`applyProductionInfluence`) and the rate path (`getTickRates`) so the UI
+   * rate agrees with the realized flow.
+   */
+  private computeProductionInfluence(
+    perTickRatesByJob: ReadonlyMap<string, Resource>,
+  ): Map<ResourceEnum, number> {
+    const result = new Map<ResourceEnum, number>();
+
+    for (const [source, entry] of Object.entries(RESOURCES) as [ResourceEnum, ResourceEntry][]) {
+      if (!entry.productionInfluence) {continue;}
+      // Narrowed from string (see ResourceEntry.productionInfluence) — the
+      // catalog only ever assigns a real resource id here.
+      const target = entry.productionInfluence as ResourceEnum;
+
+      let produced = 0;
+      for (const rates of perTickRatesByJob.values()) {
+        produced += rates[source];
+      }
+      if (produced <= 0) {continue;}
+
+      const amount = produced * entry.baseFactor;
+      result.set(target, (result.get(target) ?? 0) + amount);
+    }
+
+    return result;
   }
 
   // Apply the effects of a building that has just been paid for
@@ -2321,6 +2381,11 @@ class GameEngine {
     const activeGranters = this.getActiveGranters();
     const unlockedTechs = new Set(this.state.researchedTechnologies);
 
+    // Gross production per job this tick, mirroring the tick path so the
+    // productionInfluence logic can derive the influence rate from the same
+    // realized output the engine applies at tick time.
+    const perTickRatesByJob = new Map<string, Resource>();
+
     for (const job of Object.values(this.state.jobs)) {
       if (job.workers <= 0) {continue;}
 
@@ -2338,9 +2403,21 @@ class GameEngine {
       }
       if (!canAfford) {continue;}
 
+      const jobRates: Resource = { ...EMPTY_RESOURCE_BASE };
       for (const key of RESOURCE_DISPLAY_ORDER) {
-        rates[key] += (job.production[key] * factor * toolBoost - job.consumption[key]) * job.workers;
+        const delta
+          = (job.production[key] * factor * toolBoost - job.consumption[key]) * job.workers;
+        rates[key] += delta;
+        jobRates[key] = delta;
       }
+      perTickRatesByJob.set(job.id, jobRates);
+    }
+
+    // Influence co-production: derived from the realized gross output of any
+    // resource carrying the productionInfluence flag. Matches the tick path
+    // (applyProductionInfluence) so the rate panel agrees with the flow.
+    for (const [target, amount] of this.computeProductionInfluence(perTickRatesByJob)) {
+      rates[target] += amount;
     }
 
     const marketRates = this.marketSystem.getTickRates();

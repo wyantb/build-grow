@@ -228,9 +228,11 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'theatre',
-    // Cultural influence is a co-product of plays, at plays.baseFactor per
-    // play (the market's gold-equivalent value of a play becomes influence).
-    production: { plays: 0.15, cultural_influence: 0.15 * RESOURCES.plays.baseFactor },
+    // Plays carry the productionInfluence flag (see RESOURCES.plays), so the
+    // tick logic derives cultural influence from the realized plays output —
+    // one influence per baseFactor of plays produced. No hardcoded influence
+    // rate here.
+    production: { plays: 0.15 },
     consumption: { paper: 0.2 },
   },
   iron_miner: {
