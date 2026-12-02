@@ -52,9 +52,7 @@ const METAPHYSICAL_ROWS: ResourceRowDef[] = METAPHYSICAL_RESOURCES.map(
 // shown only in debug builds, so a developer can watch the production
 // breakdown while tuning the drama chain. They are not part of the shipped
 // resource panel.
-const ABSTRACT_ROWS: ResourceRowDef[] = DEBUG
-  ? ABSTRACT_RESOURCES.map((key) => ({ key }))
-  : [];
+const ABSTRACT_ROWS: ResourceRowDef[] = ABSTRACT_RESOURCES.map((key) => ({ key }));
 
 const ResourceRow = (props: { row: ResourceRowDef; rates: () => { [K in ResourceEnum]: number } }) => {
   const gameState = getGameState();
@@ -300,18 +298,6 @@ const ResourcePanel: Component = () => {
           </Tooltip>
           <span class="resource-amount">{gameState.getFaithPower()}</span>
           <span class="resource-rate">-</span>
-        </div>
-      </Show>
-      <Show when={gameState.getWorldInfluence() > 0 || gameState.getInfluenceHistory().length > 0}>
-        <div class="resource-row influence-row">
-          <Tooltip
-            content="The momentum of a thriving world. Grows when saturated production or research overflows its cap. Resets each rebirth; its history compounds into a permanent production boost."
-            placement="right"
-          >
-            <span class="resource-name">World Influence</span>
-          </Tooltip>
-          <span class="resource-amount">{formatNumber(gameState.getWorldInfluence())}</span>
-          <span class="resource-rate">×{gameState.getProductionBoost().toFixed(2)} boost</span>
         </div>
       </Show>
     </div>
