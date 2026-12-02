@@ -1,4 +1,4 @@
-import { onSettled, onCleanup, Show } from 'solid-js';
+import { onSettled, Show } from 'solid-js';
 import type { Component } from 'solid-js';
 import { tsParticles } from '@tsparticles/engine';
 import { loadSlim } from '@tsparticles/slim';
@@ -20,10 +20,12 @@ let slimLoaded = false;
 const StoryButtonGlow: Component = () => {
   let container: HTMLDivElement | undefined;
 
+  // onSettled runs once on mount. In Solid 2 it cannot call onCleanup
+  // directly; it must *return* a cleanup function. The tsparticles instance
+  // is created asynchronously, so a shared ref holds it until the async
+  // load resolves — the returned cleanup reads that ref at disposal time.
   onSettled(() => {
     let instance: { destroy: () => void } | undefined;
-
-    onCleanup(() => instance?.destroy());
 
     void (async () => {
       if (!slimLoaded) {
@@ -64,6 +66,8 @@ const StoryButtonGlow: Component = () => {
         },
       });
     })();
+
+    return () => instance?.destroy();
   });
 
   return <div class="story-glow" ref={container} />;
