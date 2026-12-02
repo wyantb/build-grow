@@ -16,6 +16,15 @@ type JobCatalogEntry = Omit<Job, 'workers' | 'species' | 'production' | 'consump
   production: ResourceOptional;
   consumption: ResourceOptional;
   /**
+   * A job whose availability is gated by a village unlock, not just by its
+   * building. The astronomer is the first: the Observatory can be built
+   * before the second village is friendly, but the job stays hidden until
+   * `applyVillageUnlocks` adds it to `unlockedJobs`. `isJobAvailable`
+   * requires such a job to be present in `unlockedJobs` even when its
+   * building exists.
+   */
+  requiresVillageUnlock?: boolean;
+  /**
    * A productivity multiplier this job grants to other jobs, or a rate
    * multiplier it grants to a resource, while it has active workers
    * (workers that can afford their consumption).
@@ -304,10 +313,11 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   astronomer: {
     id: 'astronomer',
     name: 'Astronomer',
-    description: 'Charts the sky from the Observatory, generating research and a large amount of map knowledge.',
+    description: 'Charts the sky from the Observatory, generating research and a large amount of map knowledge. Unlocked by befriending the second village — the Observatory can be built first, but only a friendly outsider knows the star charts to read.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'observatory',
+    requiresVillageUnlock: true,
     // 0.15 research/tick → 0.75/s; 2.0 geo_knowledge/tick → 10/s
     production: { research: 0.15, geo_knowledge: 2.0 },
     consumption: ZERO,
@@ -454,16 +464,29 @@ export const BUILDING_FOR_JOB: Record<string, BuildingId> = Object.fromEntries(
  */
 export const DEFAULT_JOB_ORDER: string[] = Object.keys(JOBS);
 
+const EMPTY_SET: ReadonlySet<string> = new Set();
+
 /**
  * True when a job is available to the player.
  *
  * A job that belongs to a building is only available once that building
  * has been built. A job without a building is always available.
+ *
+ * A job flagged `requiresVillageUnlock` additionally requires its id to be
+ * in `unlockedJobs`: the Observatory can stand empty until the second
+ * village turns friendly and grants the astronomer. `unlockedJobs` defaults
+ * to an empty set, so callers that pre-date village unlocks keep the old
+ * behavior (no village-gated job is available).
  */
 export const isJobAvailable = (
   jobId: string,
   buildingCounts: Record<string, number>,
+  unlockedJobs: ReadonlySet<string> = EMPTY_SET,
 ): boolean => {
+  if (JOBS[jobId]?.requiresVillageUnlock && !unlockedJobs.has(jobId)) {
+    return false;
+  }
+
   const buildingId = BUILDING_FOR_JOB[jobId];
 
   if (!buildingId) {
@@ -482,7 +505,8 @@ export const isJobAvailable = (
 export const getAvailableJobIds = (
   buildingCounts: Record<string, number>,
   jobIds: string[] = Object.keys(JOBS),
-): string[] => jobIds.filter((jobId) => isJobAvailable(jobId, buildingCounts));
+  unlockedJobs: ReadonlySet<string> = EMPTY_SET,
+): string[] => jobIds.filter((jobId) => isJobAvailable(jobId, buildingCounts, unlockedJobs));
 
 /**
  * Normalize a job priority order.

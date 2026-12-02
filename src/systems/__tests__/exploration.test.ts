@@ -3,6 +3,7 @@ import GameEngine, { REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 import { RESOURCES } from '../../data/resources.js';
 import { CACHE_CHANCE_PER_TICK } from '../explorationSystem.js';
+import { isJobAvailable } from '../../data/jobs.js';
 
 // A deterministic RNG that always returns 0.999, so the cache roll (0.1%
 // chance) never fires unless a test forces it with a smaller value.
@@ -188,8 +189,11 @@ describe('Village discovery and promotion', () => {
 
     const villages = engine.getVillages();
     expect(villages[0]!.status).toBe('discovered');
-    // There is a single village for now, so there is no second one to check.
-    expect(villages).toHaveLength(1);
+    // A second village exists now (Hephaestia, gated on the Observatory),
+    // but geo-knowledge is still far below its 350 threshold and the
+    // Observatory is not built, so it stays undiscovered.
+    expect(villages).toHaveLength(2);
+    expect(villages[1]!.status).toBe('undiscovered');
   });
 
   it('promotes the first discovered village to friendly at its influence threshold', () => {
@@ -464,6 +468,129 @@ describe('Rebirth reset of exploration state', () => {
     expect(engine.getState().resources.geo_knowledge).toBe(0);
     expect(engine.getState().resources.cultural_influence).toBe(0);
     expect(engine.getFriendlyVillageCount()).toBe(0);
+    expect(engine.getVillages().every((v) => v.status === 'undiscovered')).toBe(true);
+  });
+});
+
+describe('Village-2 Observatory gate and unlocks', () => {
+  // Hephaestia (village-2) is gated on the Observatory and grants the
+  // astronomer job + coal_mining tech when it turns friendly. These cover
+  // the Pillar E chain: building → village discoverable → village friendly
+  // → job + tech granted.
+
+  const baseWorld = {
+    population: 4,
+    resources: {
+      bronze: 1000,
+      paper: 1000,
+      geo_knowledge: 500, // well past village-2's 350 discovery threshold
+      cultural_influence: 0,
+    },
+    researchedTechs: ['bronze_alloy', 'exploration', 'bronze_machete', 'writing', 'drama', 'astronomy'],
+  };
+
+  it('stays hidden past its geo-knowledge threshold when the Observatory is not built', () => {
+    const engine = new GameEngine(
+      createTestWorld({ ...baseWorld, workers: { brazier_tender: 1, explorer: 2 } }),
+      noCacheRng,
+    );
+    engine.runTicks(1);
+
+    const villages = engine.getVillages();
+    // village-1 (no gate) discovers; village-2 does not, because its
+    // requiresBuilding (observatory) is absent.
+    expect(villages[0]!.status).toBe('discovered');
+    expect(villages[1]!.status).toBe('undiscovered');
+  });
+
+  it('becomes discoverable once the Observatory is built', () => {
+    const engine = new GameEngine(
+      createTestWorld({ ...baseWorld, buildings: ['observatory'] }),
+      noCacheRng,
+    );
+    engine.runTicks(1);
+
+    const villages = engine.getVillages();
+    expect(villages[1]!.status).toBe('discovered');
+  });
+
+  it('grants the astronomer job and coal_mining tech when it turns friendly', () => {
+    const engine = new GameEngine(
+      createTestWorld({
+        ...baseWorld,
+        buildings: ['observatory'],
+      }),
+      noCacheRng,
+    );
+
+    // Seed: village-1 already friendly (so the first-friendly gift does
+    // not muddy the assertions), village-2 discovered, influence over the
+    // 40000 friendly threshold.
+    const villages = engine.getVillages();
+    villages[0]!.status = 'friendly';
+    villages[1]!.status = 'discovered';
+    engine.getState().resources.cultural_influence = 40001;
+
+    // Before the tick: the astronomer job is hidden (Observatory is built
+    // but the village is not yet friendly), and coal_mining is unresearched.
+    const counts = engine.getState().buildingCounts;
+    const unlockedBefore = new Set(engine.getState().unlockedJobs);
+    expect(isJobAvailable('astronomer', counts, unlockedBefore)).toBe(false);
+    expect(engine.getState().researchedTechnologies).not.toContain('coal_mining');
+
+    engine.runTicks(1);
+
+    // After the tick: village-2 is friendly, the astronomer job is now
+    // available, and coal_mining has been granted.
+    expect(engine.getVillages()[1]!.status).toBe('friendly');
+    const unlockedAfter = new Set(engine.getState().unlockedJobs);
+    expect(unlockedAfter.has('astronomer')).toBe(true);
+    expect(isJobAvailable('astronomer', counts, unlockedAfter)).toBe(true);
+    expect(engine.getState().researchedTechnologies).toContain('coal_mining');
+  });
+
+  it('keeps the astronomer hidden with the Observatory built but no friendly village-2', () => {
+    const engine = new GameEngine(
+      createTestWorld({ ...baseWorld, buildings: ['observatory'] }),
+      noCacheRng,
+    );
+    engine.runTicks(1);
+
+    // Observatory stands, village-2 is discovered but not friendly.
+    const counts = engine.getState().buildingCounts;
+    const unlocked = new Set(engine.getState().unlockedJobs);
+    expect(engine.getVillages()[1]!.status).toBe('discovered');
+    expect(isJobAvailable('astronomer', counts, unlocked)).toBe(false);
+    expect(engine.getState().researchedTechnologies).not.toContain('coal_mining');
+  });
+
+  it('revokes the granted job and tech on rebirth (per-world unlocks)', () => {
+    const engine = new GameEngine(
+      createTestWorld({
+        ...baseWorld,
+        buildings: ['observatory'],
+        friendlyVillages: 2,
+        gameTime: REBIRTH_SPRING_DAY_TIME,
+        // Begin from a state where village-2 already granted its unlocks.
+        // Seed the grants directly so we can assert they are revoked.
+      }),
+      noCacheRng,
+    );
+    // Mark the grants as having fired (a friendly village-2 would have done
+    // this on its promotion tick).
+    engine.getState().unlockedJobs.push('astronomer');
+    engine.getState().researchedTechnologies.push('coal_mining');
+
+    // Rebirth is allowed: Observatory built, gameTime past the gate, a
+    // friendly village present (village-1 is friendly via friendlyVillages).
+    expect(engine.canRebirth()).toBe(true);
+    expect(engine.beginRebirth()).toBe(true);
+    expect(engine.confirmRebirth()).toBe(true);
+
+    // A fresh world: the granted job and tech are gone, and every village
+    // is undiscovered again, so they cannot re-grant until re-earned.
+    expect(engine.getState().unlockedJobs).not.toContain('astronomer');
+    expect(engine.getState().researchedTechnologies).not.toContain('coal_mining');
     expect(engine.getVillages().every((v) => v.status === 'undiscovered')).toBe(true);
   });
 });

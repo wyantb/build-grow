@@ -3,7 +3,7 @@ import { DEFAULT_JOB_ORDER, JOBS } from '../data/jobs.js';
 import { MARKET_RESOURCES } from '../data/market.js';
 import { DEFAULT_SPECIES_ID, SPECIES, STARTING_SPECIES_IDS } from '../data/species.js';
 import { GAME_VERSION } from '../systems/gameVersion.js';
-import { RESOURCES, fillResource } from '../data/resources.js';
+import { EMPTY_RESOURCE_BASE, RESOURCES, fillResource } from '../data/resources.js';
 import { createInitialVillages } from '../data/villages.js';
 import type { ResourceEnum } from '../data/resources.js';
 
@@ -185,6 +185,28 @@ export const VillageSchema = z.object({
   discoveryThreshold: z.number(),
   /** The cultural-influence threshold at which this village becomes friendly. */
   friendlyThreshold: z.number(),
+  /**
+   * A building that must exist before this village can be discovered,
+   * even once its geo-knowledge threshold is crossed. The Observatory
+   * gates the second village. Optional; village-1 has none.
+   */
+  requiresBuilding: z.string().optional(),
+  /**
+   * Content this village unlocks when it turns friendly. Per-world: it is
+   * re-granted each birth and revoked on rebirth, because villages reset
+   * to `undiscovered` (see `createInitialVillages`). Permanent unlocks
+   * belong to Faith Power buys, not here.
+   *
+   * - `techs` are added to `researchedTechnologies` (and their building
+   *   unlocks applied) the moment the village turns friendly.
+   * - `jobs` are added to `unlockedJobs` so `isJobAvailable` admits them.
+   * - `buildings` are added to `unlockedBuildings`.
+   */
+  unlocks: z.object({
+    techs: z.array(z.string()).optional(),
+    jobs: z.array(z.string()).optional(),
+    buildings: z.array(z.string()).optional(),
+  }).optional(),
   /** Whether the village is known to the player yet. */
   status: VillageStatusSchema,
 });
@@ -425,27 +447,10 @@ export const createInitialState = (): WorldState => {
     version: GAME_VERSION,
     tick: 0,
     resources: {
+      ...EMPTY_RESOURCE_BASE,
       wood: 250,
       stone: 250,
       food: 500,
-      gold: 0,
-      research: 0,
-      clay: 0,
-      copper: 0,
-      tin: 0,
-      bronze: 0,
-      iron_ore: 0,
-      iron: 0,
-      lime: 0,
-      sand: 0,
-      concrete: 0,
-      glass: 0,
-      paper: 0,
-      geo_knowledge: 0,
-      plays: 0,
-      discourse: 0,
-      manuscript: 0,
-      cultural_influence: 0,
     },
     population: startingPopulation,
     jobs: Object.fromEntries(
@@ -496,10 +501,10 @@ export const createInitialState = (): WorldState => {
     cityCenter: {
       housing: 5,
       storage: {
+        ...EMPTY_RESOURCE_BASE,
         wood: 750,
         stone: 750,
         food: 500,
-        gold: 0,
         research: 200,
         clay: 250,
         copper: 400,
@@ -515,8 +520,6 @@ export const createInitialState = (): WorldState => {
         plays: 100,
         discourse: 100,
         manuscript: 80,
-        geo_knowledge: 0,
-        cultural_influence: 0,
       },
     },
     rebirthPool: {

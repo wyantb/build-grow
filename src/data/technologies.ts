@@ -28,6 +28,7 @@ export const TECH_PERIODS = {
   late_bronze: { name: 'Late Bronze Age', order: 2 },
   iron: { name: 'Iron Age', order: 3 },
   classical: { name: 'Classical Age', order: 4 },
+  proto_steel: { name: 'Proto-Steel Age', order: 5 },
 } as const;
 
 export type PeriodId = keyof typeof TECH_PERIODS;
@@ -53,6 +54,13 @@ export interface Technology {
   prereqs: string[];
   period: PeriodId;
   materialCost?: ResourceOptional;
+  /**
+   * A tech that is granted by an outside system (a village unlock), never
+   * researched in the panel. The catalog and the researchable count skip
+   * it, so it never shows a research button; the engine adds it to
+   * `researchedTechnologies` when its grant fires.
+   */
+  grantedOnly?: boolean;
 }
 
 /**
@@ -377,6 +385,15 @@ export const TECHNOLOGIES = {
     researchCost: 2400,
     prereqs: ['masonry', 'manuscript_binding'],
     period: 'classical',
+  }),
+  coal_mining: makeTech({
+    id: 'coal_mining',
+    name: 'Coal Mining',
+    description: 'A friendly outsider village reveals the seams of black, combustible rock beneath the hills — fuel that burns hot enough to threaten iron itself. Granted by befriending the second village; never researched.',
+    researchCost: 0,
+    prereqs: [],
+    period: 'proto_steel',
+    grantedOnly: true,
   }),
 };
 

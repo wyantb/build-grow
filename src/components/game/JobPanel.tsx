@@ -215,6 +215,7 @@ const JobPanel: Component = () => {
     const visible = getAvailableJobIds(
       gameState.getBuildingCounts(),
       gameState.state.jobOrder,
+      new Set(gameState.state.unlockedJobs),
     );
 
     return visible

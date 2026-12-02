@@ -622,6 +622,9 @@ class GameEngine {
     const { promoted, gift } = this.explorationSystem.promoteVillages(perTickRatesByJob);
     for (const village of promoted) {
       console.info(`${village.name} is now friendly at ${this.state.resources.cultural_influence} cultural influence.`);
+      // A freshly friendly village grants its per-world unlocks (jobs,
+      // techs, buildings) the same tick it flips. See applyVillageUnlocks.
+      this.applyVillageUnlocks(village);
     }
 
     if (gift) {
@@ -1258,7 +1261,8 @@ class GameEngine {
     let researchable = 0;
     let visible = 0;
 
-    for (const tech of Object.values(TECHNOLOGIES)) {
+    for (const tech of Object.values(TECHNOLOGIES) as TechnologyEntry[]) {
+      if (tech.grantedOnly) {continue;}
       if (this.isTechnologyResearched(tech.id)) {continue;}
       // Visible = every prerequisite is already researched.
       if (!tech.prereqs.every((prereq) => this.isTechnologyResearched(prereq))) {continue;}
@@ -1497,7 +1501,7 @@ class GameEngine {
     // Defaultable jobs are locked at the bottom and cannot be moved.
     if (JOBS[jobId]?.canDefault) {return false;}
 
-    const visible = getAvailableJobIds(this.state.buildingCounts, this.state.jobOrder);
+    const visible = getAvailableJobIds(this.state.buildingCounts, this.state.jobOrder, new Set(this.state.unlockedJobs));
     const index = visible.indexOf(jobId);
 
     if (index < 0) {return false;}
@@ -1537,7 +1541,7 @@ class GameEngine {
   reorderJob(jobId: string, targetIndex: number): boolean {
     if (!this.state.jobs[jobId]) {return false;}
 
-    const visible = getAvailableJobIds(this.state.buildingCounts, this.state.jobOrder);
+    const visible = getAvailableJobIds(this.state.buildingCounts, this.state.jobOrder, new Set(this.state.unlockedJobs));
     const from = visible.indexOf(jobId);
 
     if (from < 0) {return false;}
@@ -2668,7 +2672,7 @@ class GameEngine {
    * The catalog of all technologies.
    */
   getTechnologyCatalog(): TechnologyEntry[] {
-    return Object.values(TECHNOLOGIES);
+    return (Object.values(TECHNOLOGIES) as TechnologyEntry[]).filter((t) => !t.grantedOnly);
   }
 
   /**
@@ -2732,6 +2736,68 @@ class GameEngine {
     this.notify();
 
     return true;
+  }
+
+  /**
+   * Apply a village's `unlocks` the moment it turns friendly.
+   *
+   * Per `rebirth-redesign-plan.md` Pillar E, the grant is per-world: it is
+   * re-earned each birth and revoked on rebirth, because villages reset to
+   * `undiscovered` and the fresh `createInitialState` does not carry the
+   * granted techs, jobs, or buildings. Permanent unlocks belong to Faith
+   * Power buys, never here.
+   *
+   * - `techs` are pushed into `researchedTechnologies` (skipping ones already
+   *   there) and their building unlocks applied, exactly as
+   *   `researchTechnology` does — minus the research-point spend, since a
+   *   granted tech costs nothing.
+   * - `jobs` are pushed into `unlockedJobs` so `isJobAvailable` admits them.
+   *   `isJobAvailable` is the gate that keeps the astronomer hidden until
+   *   its village is friendly, even once the Observatory is built.
+   * - `buildings` are pushed into `unlockedBuildings`.
+   *
+   * Idempotent: a no-op when the village has no `unlocks` or when the grant
+   * has already fired (e.g. re-applied after a load).
+   */
+  applyVillageUnlocks(village: Village): void {
+    const unlocks = village.unlocks;
+    if (!unlocks) {return;}
+
+    let changed = false;
+
+    for (const techId of unlocks.techs ?? []) {
+      if (this.state.researchedTechnologies.includes(techId)) {continue;}
+      this.state.researchedTechnologies.push(techId);
+
+      // Mirror researchTechnology's building-unlock loop: a granted tech may
+      // carry building requirements that should now be satisfied.
+      for (const building of BUILDING_TYPES) {
+        if (!building.requiresTechs) {continue;}
+        if (this.state.unlockedBuildings.includes(building.id)) {continue;}
+        if (meetsTechReqs(building.requiresTechs, this.state.researchedTechnologies)) {
+          this.state.unlockedBuildings.push(building.id);
+        }
+      }
+      changed = true;
+    }
+
+    for (const jobId of unlocks.jobs ?? []) {
+      if (!this.state.unlockedJobs.includes(jobId)) {
+        this.state.unlockedJobs.push(jobId);
+        changed = true;
+      }
+    }
+
+    for (const buildingId of unlocks.buildings ?? []) {
+      if (!this.state.unlockedBuildings.includes(buildingId)) {
+        this.state.unlockedBuildings.push(buildingId);
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      this.recalculateJobCapacities();
+    }
   }
 }
 

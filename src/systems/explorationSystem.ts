@@ -114,8 +114,11 @@ class ExplorationSystem {
    * Reveal villages whose geo-knowledge discovery threshold has been crossed.
    *
    * Villages are checked in order; each `undiscovered` village whose
-   * threshold the current geo-knowledge meets becomes `discovered`. Returns
-   * the villages that changed, so the engine can log or react to the event.
+   * threshold the current geo-knowledge meets becomes `discovered`, *unless*
+   * it carries a `requiresBuilding` that is not yet built — the second
+   * village stays hidden until the Observatory exists even if geo-knowledge
+   * has long since crossed its threshold. Returns the villages that changed,
+   * so the engine can log or react to the event.
    */
   discoverVillages(): Village[] {
     const changed: Village[] = [];
@@ -123,6 +126,9 @@ class ExplorationSystem {
 
     for (const village of this.state.exploration.villages) {
       if (village.status !== 'undiscovered') {
+        continue;
+      }
+      if (village.requiresBuilding && (this.state.buildingCounts[village.requiresBuilding] ?? 0) <= 0) {
         continue;
       }
       if (geo >= village.discoveryThreshold) {

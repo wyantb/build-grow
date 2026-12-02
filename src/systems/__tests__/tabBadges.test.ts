@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 import { TECHNOLOGIES } from '../../data/technologies.js';
+import type { TechnologyEntry } from '../../data/technologies.js';
 
 // The starting world unlocks hut, lumberjack, quarry, farm, shed and gives
 // 250 wood, 250 stone, 500 food. Their costs:
@@ -99,13 +100,14 @@ describe('getUnlimitedJobWorkerCount', () => {
 
 describe('getResearchableTechCount', () => {
   it('reports the no-prereq techs as visible, affordable only with research points', () => {
-    // No research points: all five no-prereq techs are visible, none
-    // affordable.
+    // No research points: all no-prereq techs are visible, none
+    // affordable. A grantedOnly tech (coal_mining, granted by a village)
+    // is never visible in the panel, so it is excluded from the count.
     const engine = new GameEngine(createTestWorld({ resources: { research: 0 } }));
     const { researchable, visible } = engine.getResearchableTechCount();
 
-    const noPrereqCount = Object.values(TECHNOLOGIES).filter(
-      (t) => t.prereqs.length === 0,
+    const noPrereqCount = (Object.values(TECHNOLOGIES) as TechnologyEntry[]).filter(
+      (t) => !t.grantedOnly && t.prereqs.length === 0,
     ).length;
     expect(visible).toBe(noPrereqCount);
     expect(researchable).toBe(0);
@@ -128,9 +130,10 @@ describe('getResearchableTechCount', () => {
 
     // Every visible tech is affordable at 9999 research (no techs carry a
     // material cost we cannot meet from the empty resource base except
-    // the reinforcement techs, which need prereqs first).
+    // the reinforcement techs, which need prereqs first). coal_mining is
+    // grantedOnly, so it stays out of the visible count.
     expect(visible).toBe(
-      Object.values(TECHNOLOGIES).filter((t) => t.prereqs.length === 0).length,
+      (Object.values(TECHNOLOGIES) as TechnologyEntry[]).filter((t) => !t.grantedOnly && t.prereqs.length === 0).length,
     );
   });
 });

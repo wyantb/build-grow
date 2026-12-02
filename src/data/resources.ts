@@ -153,6 +153,26 @@ export const RESOURCES = {
     production: 'iron_miner',
     unlocksTech: 'iron_mining',
   }),
+  /**
+   * Coal, a proto-steel-age fuel.
+   *
+   * Unlocked only by befriending the second village (see
+   * `game_design/rebirth-redesign-plan.md` Pillar E). The `coal_mining`
+   * tech is granted when that village turns friendly, not researched in
+   * the panel, so its `unlocksTech` gates the resource's visibility the
+   * same way iron's does.
+   */
+  coal: makeResource({
+    capped: true,
+    name: 'Coal',
+    description: 'A black, combustible rock dug from seams beneath the hills. Burns far hotter than wood — the first step toward steel.',
+    baseFactor: 3,
+    baseRarity: 3,
+    tradeable: true,
+    category: 'rawMaterial',
+    production: null,
+    unlocksTech: 'coal_mining',
+  }),
   /** Shaped by ceramists from stone; used for pottery and other wares. */
   clay: makeResource({
     capped: true,
