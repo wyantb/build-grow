@@ -3183,6 +3183,13 @@ class GameEngine {
     // the chief bonus and the librarian boost. Mirror the tick's research
     // mutation so the projected research stock matches what accrueWorldInfluence
     // reads: state.research += natural, += natural×chief×factor, += natural×(boost-1).
+    //
+    // Species food consumption is subtracted here too, mirroring the tick's
+    // `state.resources.food -= speciesData.foodConsumption * count`. Without
+    // it, the projected food stock overstates the overflow (the population
+    // eats part of the surplus) and the rate panel reports production
+    // influence that never accrues. Consumption alone never adds to
+    // producedAny, matching the tick — only gross job production does.
     const activeGranters = this.getActiveGranters();
     let naturalResearch = 0;
     for (const [speciesId, entry] of Object.entries(this.state.species)) {
@@ -3190,6 +3197,7 @@ class GameEngine {
       const speciesData = SPECIES.find((s) => s.id === speciesId);
       if (!speciesData) {continue;}
       naturalResearch += speciesData.baseResearch * entry.count;
+      netPerTick.food -= speciesData.foodConsumption * entry.count;
     }
     if (naturalResearch > 0) {
       producedAny.add('research');

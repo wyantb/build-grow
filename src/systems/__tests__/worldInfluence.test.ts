@@ -299,4 +299,68 @@ describe('World Influence — rate path agreement', () => {
     const boostedRates = boosted.getTickRates();
     expect(boostedRates.wood).toBeCloseTo(baseRates.wood * 1.04);
   });
+
+  it('the production_influence rate accounts for species food consumption', () => {
+    // Food is at its cap and farmers produce it, so without species
+    // consumption the rate panel would project a food overflow and report
+    // production influence accruing. But a large population eats the
+    // surplus: the tick subtracts species food consumption before measuring
+    // overflow, so nothing actually accrues. The rate panel must agree —
+    // before the fix it ignored species consumption and reported a phantom
+    // positive production_influence rate.
+    const world = createTestWorld({
+      population: 40,
+      maxPopulation: 100,
+      workers: { farmer: 5 },
+      resources: { food: 500 }, // at the cap
+      species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
+    });
+    const engine = new GameEngine(world);
+    const cap = engine.getMaxStorage('food');
+
+    // Sanity: food is pinned at the cap and farmers are working.
+    expect(cap).toBe(500);
+    const rates = engine.getResourceRates();
+    expect(rates.food).not.toBe(0);
+
+    // The rate panel must report zero production_influence accrual,
+    // because species consumption drains the food back below the cap each
+    // tick — there is no overflow to convert. This is the regression: the
+    // phantom rate was ~0.8/s before the fix.
+    expect(rates.production_influence).toBe(0);
+
+    // And the realized flow agrees: running ticks accrues nothing.
+    const piBefore = engine.getState().resources.production_influence;
+    engine.runTicks(10);
+    expect(engine.getState().resources.production_influence).toBe(piBefore);
+  });
+
+  it('the production_influence rate still reports food overflow when consumption is absent', () => {
+    // The mirror case: food at the cap, farmers producing, but a population
+    // small enough that consumption does not eat the surplus. The rate panel
+    // must report the overflow-based production influence, and it must agree
+    // with the realized accrual. This guards against the fix over-correcting
+    // and zeroing out legitimate food overflow.
+    const world = createTestWorld({
+      population: 5,
+      maxPopulation: 50,
+      workers: { farmer: 5 },
+      resources: { food: 500 }, // at the cap
+      species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
+    });
+    const engine = new GameEngine(world);
+
+    const rates = engine.getResourceRates();
+    // 5 farmers (neutral) produce food past the cap; the small population
+    // eats only 0.125/tick of it, so the net overflow is positive and the
+    // rate panel reports production influence > 0.
+    expect(rates.production_influence).toBeGreaterThan(0);
+
+    // The reported per-second rate must match the realized per-tick accrual
+    // (rate/s = per-tick × tps), so the column and the flow agree.
+    const piBefore = engine.getState().resources.production_influence;
+    engine.runTicks(10);
+    const realizedPerTick = (engine.getState().resources.production_influence - piBefore) / 10;
+    expect(rates.production_influence).toBeCloseTo(realizedPerTick * 5, 5);
+  });
 });
