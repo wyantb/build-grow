@@ -151,6 +151,19 @@ const syncStoryLog = (state: WorldState, source: WorldState['storyLog']): void =
   state.storyLog = source.map((e) => ({ ...e }));
 };
 
+/**
+ * Rewrite the store's story log from the engine's, unconditionally.
+ *
+ * `syncStoryLog` short-circuits when the head id and length are unchanged,
+ * which is the right thing on a normal tick. But `markAllStoryRead` only
+ * flips the `read` flag on existing entries — same head id, same length —
+ * so the short-circuit would skip the update and the reactive `read` leaves
+ * would never change. This bypasses that check so the unread signal clears.
+ */
+const forceStoryLogSync = (state: WorldState, source: WorldState['storyLog']): void => {
+  state.storyLog = source.map((e) => ({ ...e }));
+};
+
 // Create a game state store with proper typing
 export const useGameState = () => {
   // The engine owns the authoritative game state; the store mirrors it
@@ -640,7 +653,12 @@ export const useGameState = () => {
    */
   const markAllStoryRead = () => {
     gameEngine.markAllStoryRead();
-    mirrorEngineState();
+    // The engine only flipped `read` flags, so the normal mirror's
+    // syncStoryLog short-circuits (same head id + length) and the reactive
+    // `read` leaves never update. Force a full log rewrite instead.
+    setState((state) => {
+      forceStoryLogSync(state, gameEngine.getState().storyLog);
+    });
   };
 
   /**
