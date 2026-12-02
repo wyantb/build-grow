@@ -1805,6 +1805,16 @@ class GameEngine {
     next.cumulativeGameDays = this.state.cumulativeGameDays;
     next.peakPopulation = next.population;
 
+    // The prestige ledger survives rebirth wholesale: Faith Power (a
+    // rebirth-type resource), Faith purchases, and the World Influence
+    // history ring. See rebirth-redesign-plan.md §6.
+    next.prestige = {
+      faithPower: this.state.prestige.faithPower,
+      purchases: { ...this.state.prestige.purchases },
+      influenceHistory: [...this.state.prestige.influenceHistory],
+      rebirthCount: this.state.prestige.rebirthCount,
+    };
+
     this.loadState(next);
 
     console.info('The world was reborn. The people carry better genes.');

@@ -5,6 +5,7 @@ import {
   PendingRebirthSchema,
   StoryLogEntrySchema,
   StorySettingsSchema,
+  PrestigeSchema,
 } from './worldState.js';
 
 /**
@@ -25,7 +26,7 @@ export const SAVE_FORMAT = 'build-grow.save';
  * This moves only when the shape of a save changes. It is separate from the
  * game version, which moves when the game's rules change.
  */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 /** Worker counts per job, and who works them. */
 const JobWorkersSchema = z.record(z.string(), z.object({
@@ -152,6 +153,13 @@ export const SavePayloadSchema = z.object({
    * A save written before this was tracked defaults to zero on load.
    */
   cumulativeGameDays: z.number().optional(),
+  /**
+   * Prestige state — Faith Power, purchases, and World Influence history.
+   *
+   * A save written before the prestige system existed does not have it, so
+   * it is optional and defaults to zeroed prestige on load.
+   */
+  prestige: PrestigeSchema.optional(),
 });
 
 export type SavePayload = z.infer<typeof SavePayloadSchema>;

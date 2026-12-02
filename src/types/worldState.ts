@@ -299,6 +299,31 @@ export const StorySettingsSchema = z.object({
 
 export type StorySettings = z.infer<typeof StorySettingsSchema>;
 
+/**
+ * Prestige state — the ledger that survives every rebirth.
+ *
+ * Unlike world state (resources, buildings, tech), the prestige subtree is
+ * copied wholesale onto the fresh world in `confirmRebirth`, the same way
+ * `rebirthPool` is. It never participates in the tick; it is a ledger.
+ *
+ * Resources split by lifetime (see `rebirth-redesign-plan.md` §6):
+ * influence-type resources (cultural_influence, worldInfluence,
+ * geo_knowledge, gold) reset each rebirth; rebirth-type resources
+ * (faithPower) never reset and live here, not on `resources`.
+ */
+export const PrestigeSchema = z.object({
+  /** Banked, unspent Faith Power. A rebirth-type resource: never resets. */
+  faithPower: z.number(),
+  /** Faith buy id → count/tier owned. */
+  purchases: z.record(z.string(), z.number()),
+  /** Prior World Influence snapshots, most-recent first: [WI(1), WI(2)]. */
+  influenceHistory: z.array(z.number()),
+  /** Total rebirths ever. Display only; not a gate. */
+  rebirthCount: z.number(),
+});
+
+export type Prestige = z.infer<typeof PrestigeSchema>;
+
 // Define the main world state schema
 export const WorldStateSchema = z.object({
   version: z.string(),
@@ -379,6 +404,14 @@ export const WorldStateSchema = z.object({
    * Persists across rebirths so the story can show the player's whole arc.
    */
   cumulativeGameDays: z.number(),
+  /**
+   * Prestige state — the ledger that survives every rebirth.
+   *
+   * Copied wholesale onto the fresh world in `confirmRebirth`. Holds
+   * Faith Power (a rebirth-type resource), Faith purchases, and the
+   * World Influence history ring. See `PrestigeSchema`.
+   */
+  prestige: PrestigeSchema,
 });
 
 export type WorldState = z.infer<typeof WorldStateSchema>;
@@ -502,6 +535,12 @@ export const createInitialState = (): WorldState => {
     },
     peakPopulation: startingPopulation,
     cumulativeGameDays: 0,
+    prestige: {
+      faithPower: 0,
+      purchases: {},
+      influenceHistory: [],
+      rebirthCount: 0,
+    },
   };
 
   // The roster counts the whole population, which is all of one species

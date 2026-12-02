@@ -79,7 +79,25 @@ interface Migration {
   migrate: (payload: SavePayload) => SavePayload;
 }
 
-const MIGRATIONS: Migration[] = [];
+const MIGRATIONS: Migration[] = [
+  // v2 → v3: add the prestige ledger. Old saves have no prestige, so the
+  // migration adds a zeroed one; `deserializePayload`'s default handles the
+  // rest. The field is optional on the schema, but the migration makes the
+  // payload explicit so a re-save is clean.
+  {
+    from: 2,
+    to: 3,
+    migrate: (payload) => ({
+      ...payload,
+      prestige: payload.prestige ?? {
+        faithPower: 0,
+        purchases: {},
+        influenceHistory: [],
+        rebirthCount: 0,
+      },
+    }),
+  },
+];
 
 /**
  * Reduce a payload to the current save format.
@@ -172,6 +190,12 @@ export const serializeState = (state: WorldState): SavePayload => {
     storySettings: { ...state.storySettings },
     peakPopulation: state.peakPopulation,
     cumulativeGameDays: state.cumulativeGameDays,
+    prestige: {
+      faithPower: state.prestige.faithPower,
+      purchases: { ...state.prestige.purchases },
+      influenceHistory: [...state.prestige.influenceHistory],
+      rebirthCount: state.prestige.rebirthCount,
+    },
   };
 };
 
@@ -334,6 +358,19 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
 
   // Cumulative game-days default to zero when the save predates the tracker.
   state.cumulativeGameDays = payload.cumulativeGameDays ?? 0;
+
+  // Prestige defaults to a zeroed ledger when the save predates the
+  // prestige system, so an old save loads with no Faith Power and an
+  // empty influence history.
+  const freshPrestige = createInitialState().prestige;
+  state.prestige = payload.prestige
+    ? {
+      faithPower: payload.prestige.faithPower,
+      purchases: { ...payload.prestige.purchases },
+      influenceHistory: [...payload.prestige.influenceHistory],
+      rebirthCount: payload.prestige.rebirthCount,
+    }
+    : freshPrestige;
 
   if (DEBUG) {
     console.info('[debug] load — pool from save:', payload.rebirthPool,

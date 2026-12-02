@@ -529,3 +529,62 @@ describe('job order after a rebirth', () => {
     expect(order.indexOf('quarrier')).toBeLessThan(order.indexOf('lumberjack'));
   });
 });
+
+describe('prestige ledger across a rebirth', () => {
+  it('carries faithPower, purchases, influenceHistory, and rebirthCount onto the new world', () => {
+    const engine = worldWithGold(REBIRTH_GOLD_COST);
+    const prestige = engine.getState().prestige;
+    prestige.faithPower = 7;
+    prestige.purchases = { foundation_storage: 1, hoarding: 3 };
+    prestige.influenceHistory = [1234, 5678];
+    prestige.rebirthCount = 2;
+
+    engine.beginRebirth();
+    engine.confirmRebirth();
+
+    const after = engine.getState().prestige;
+    expect(after.faithPower).toBe(7);
+    expect(after.purchases).toEqual({ foundation_storage: 1, hoarding: 3 });
+    expect(after.influenceHistory).toEqual([1234, 5678]);
+    expect(after.rebirthCount).toBe(2);
+  });
+
+  it('starts a fresh world with zeroed prestige', () => {
+    const engine = new GameEngine();
+    const prestige = engine.getState().prestige;
+    expect(prestige.faithPower).toBe(0);
+    expect(prestige.purchases).toEqual({});
+    expect(prestige.influenceHistory).toEqual([]);
+    expect(prestige.rebirthCount).toBe(0);
+  });
+
+  it('survives a save and load round-trip', () => {
+    const engine = worldWithGold(REBIRTH_GOLD_COST);
+    const prestige = engine.getState().prestige;
+    prestige.faithPower = 4;
+    prestige.purchases = { yield: 2 };
+    prestige.influenceHistory = [99];
+    prestige.rebirthCount = 1;
+
+    const payload = serializeState(engine.getState());
+    const loaded = deserializePayload(payload);
+
+    expect(loaded.prestige.faithPower).toBe(4);
+    expect(loaded.prestige.purchases).toEqual({ yield: 2 });
+    expect(loaded.prestige.influenceHistory).toEqual([99]);
+    expect(loaded.prestige.rebirthCount).toBe(1);
+  });
+
+  it('loads an old save (no prestige field) with zeroed prestige', () => {
+    const engine = worldWithGold(REBIRTH_GOLD_COST);
+    const payload = serializeState(engine.getState());
+    // Simulate a v2 save written before prestige existed.
+    const { prestige: _omit, ...legacy } = payload as typeof payload & { prestige?: unknown };
+    void _omit;
+    const loaded = deserializePayload(legacy);
+    expect(loaded.prestige.faithPower).toBe(0);
+    expect(loaded.prestige.purchases).toEqual({});
+    expect(loaded.prestige.influenceHistory).toEqual([]);
+    expect(loaded.prestige.rebirthCount).toBe(0);
+  });
+});
