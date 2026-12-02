@@ -97,45 +97,64 @@ Rules:
 ## Pills
 
 A **pill** is a small, rounded, padded label — `border-radius: 9999px`
-(fully rounded), `padding: 1px 6px`, a flat fill color, a flat border one
-shade darker, no gradient, no opacity. It is the reuse of the `.tab-badge`
-shape, but filled instead of outline-only, and it carries a short word
-rather than a count.
+(fully rounded), `padding: 2px 7px`, `font-size: 0.7rem`, `font-weight: 700`,
+a flat fill color, no border, no gradient, no opacity. It is the reuse of
+the `.tab-badge` shape, but filled instead of outline-only, and it carries
+a short word rather than a count.
+
+**Contrast: white text on a dark fill, in both themes.** Every pill uses
+white text on a fill dark enough to clear WCAG AA (4.5:1) against both the
+dark panel (`#1a1a1a`) and the light panel. The text color never changes
+between themes — only the fill does, and the light-mode fill is a touch
+*darker* than the dark-mode one so white text stays readable against the
+lighter background. Never pair a light fill with dark text: black-on-green
+fails contrast in light mode and reads poorly in dark mode too.
 
 Pills label *what something is*, not *how many*. Use them to tag a row,
 card, or item with a category or tier at a glance; use a count badge (the
 gold outline `.tab-badge`) when the number itself is the information.
 
-The worked example is the Jobs tab: each job row carries one pill per
-category of resource it produces (`.job-row-pills` column). Three
-categories, each its own color family:
+The worked example is the Jobs tab: each job row carries one pill per role
+its output plays (`.job-row-pills` column). Four categories, each its own
+color family:
 
-| Pill | Color | Meaning |
-|------|-------|---------|
-| Raw | green (`#6b8f4e`) | Produces raw materials |
-| Mfg | amber/bronze, shaded by tier | Produces manufactured goods |
-| Sci | purple (`#7a6fc4`) | Produces research or knowledge |
+| Pill | Label | Color | Meaning |
+|------|-------|-------|---------|
+| Raw | `Raw` | green (`#3a7d44`) | Produces raw materials |
+| Mfg | `Mfg (n)` | amber/bronze, shaded by tier | Produces manufactured goods |
+| Sci | `Sci` | purple (`#5b4fb0`) | Produces research or knowledge |
+| Boost | `Boost` | orange (`#b06a1e`) | Boosts other jobs (no direct output) |
 
-**Manufactured tiers shade within one family.** The amber/bronze shade
-goes pale → deep as the product is more advanced, so the tier reads as
-progression without a separate label:
+**Manufactured tiers shade within one family** and carry the tier in the
+label as `Mfg (n)`. The amber/bronze fill goes lighter → darker as the
+product is more advanced, all with white text:
 
-| Tier | Shade | Examples |
-|------|-------|----------|
-| 1 | pale (`#d9b88a`) | clay, paper, bronze |
-| 2 | mid (`#c89b5a`) | iron, concrete, glass, plays |
-| 3 | deep (`#a87838`, white text) | discourse |
-| 4 | darkest (`#80541e`, white text) | manuscript |
+| Tier | Fill | Examples |
+|------|------|----------|
+| 1 | `#8a6a2a` | clay, paper, bronze |
+| 2 | `#7a5a1e` | iron, concrete, glass, plays |
+| 3 | `#6a4a18` | discourse |
+| 4 | `#5a3a12` | manuscript |
 
 The tier comes from `ResourceEntry.tier` (only set on `manufactured`
 resources). `getJobCategoryPills(jobId)` derives the pills from the job's
 production keys and picks the highest tier when a job makes several
-manufactured goods. Deep-tier pills flip to white text so the label stays
-readable against the dark fill.
+manufactured goods.
 
-A job that produces nothing (merchant, chief, the smiths) or only abstract
-output (dramaturge → cultural_influence) renders an empty pills column,
-keeping the grid aligned.
+**Two special cases the production loop does not cover:**
+
+- **Chief → `Sci`.** The chief has no `production` map — its research bonus
+  is computed from population in the engine, not a per-tick rate — so the
+  loop would miss it. It is short-circuited to a single `scientific` pill
+  because it is a science job by role.
+- **Boosters → `Boost`.** A job with a `boosts` field (the bronzesmith, the
+  blacksmith, the dramaturge) lifts other jobs' rates instead of producing
+  a pill-eligible resource. The smiths produce nothing; the dramaturge
+  produces only abstract `cultural_influence`, which is not a pill
+  category. All three carry a single `boost` pill.
+
+A job that produces nothing and boosts nothing (the merchant) renders an
+empty pills column, keeping the grid aligned.
 
 Every pill is keyboard-reachable via its `Tooltip` wrapper, which names the
 category and (for manufactured) the tier.

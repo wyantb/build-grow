@@ -20,6 +20,7 @@ const PILL_LABELS: Record<JobCategoryPill['category'], string> = {
   raw: 'Raw',
   manufactured: 'Mfg',
   scientific: 'Sci',
+  boost: 'Boost',
 };
 
 /**
@@ -34,6 +35,8 @@ const pillTooltip = (pill: JobCategoryPill): string => {
       return `Produces manufactured goods (tier ${pill.tier ?? 1})`;
     case 'scientific':
       return 'Produces research or knowledge';
+    case 'boost':
+      return 'Boosts other jobs (no direct output)';
     default:
       return '';
   }
@@ -48,6 +51,15 @@ const pillClass = (pill: JobCategoryPill): string => {
   return `pill pill-${pill.category}`;
 };
 
+/** The display text for a pill, with the tier shown for manufactured. */
+const pillText = (pill: JobCategoryPill): string => {
+  if (pill.category === 'manufactured') {
+    return `${PILL_LABELS.manufactured} (${pill.tier ?? 1})`;
+  }
+
+  return PILL_LABELS[pill.category];
+};
+
 /** Render the category pills for a job, one per produced-resource category. */
 const renderCategoryPills = (jobId: string): JSX.Element => {
   const pills = getJobCategoryPills(jobId);
@@ -57,7 +69,7 @@ const renderCategoryPills = (jobId: string): JSX.Element => {
       <For each={pills}>
         {(pill) => (
           <Tooltip content={pillTooltip(pill)} placement="top">
-            <span class={pillClass(pill)}>{PILL_LABELS[pill.category]}</span>
+            <span class={pillClass(pill)}>{pillText(pill)}</span>
           </Tooltip>
         )}
       </For>

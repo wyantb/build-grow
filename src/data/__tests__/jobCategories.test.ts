@@ -29,6 +29,13 @@ describe('getJobCategoryPills', () => {
     expect(getJobCategoryPills('astronomer')).toEqual([{ category: 'scientific' }]);
   });
 
+  it('treats the chief as a scientific job (research from population)', () => {
+    // The chief has no production map — its research bonus is derived from
+    // population in the engine — but it is still a science job, so it
+    // carries a single scientific pill rather than none.
+    expect(getJobCategoryPills('chief')).toEqual([{ category: 'scientific' }]);
+  });
+
   it('derives multiple pills for a job that spans categories', () => {
     // The philosopher produces research (scientific) and discourse
     // (manufactured, tier 3). Pills are returned raw → manufactured →
@@ -39,17 +46,21 @@ describe('getJobCategoryPills', () => {
     ]);
   });
 
-  it('returns no pills for a job that produces nothing', () => {
-    expect(getJobCategoryPills('merchant')).toEqual([]);
-    expect(getJobCategoryPills('chief')).toEqual([]);
-    expect(getJobCategoryPills('brazier_tender')).toEqual([]);
-    expect(getJobCategoryPills('blacksmith')).toEqual([]);
+  it('derives a boost pill for a job that lifts other jobs', () => {
+    // The smiths produce nothing but carry a `boosts` field, so their only
+    // pill is `boost`.
+    expect(getJobCategoryPills('brazier_tender')).toEqual([{ category: 'boost' }]);
+    expect(getJobCategoryPills('blacksmith')).toEqual([{ category: 'boost' }]);
   });
 
-  it('returns no pills for a job whose only output is an abstract resource', () => {
-    // The dramaturge produces cultural_influence (abstract). Abstract
-    // resources are not produced-by-job pill categories, so no pill.
-    expect(getJobCategoryPills('dramaturge')).toEqual([]);
+  it('derives a boost pill for a job whose only output is abstract', () => {
+    // The dramaturge produces cultural_influence (abstract, not a pill
+    // category) and carries a `boosts` field, so its only pill is `boost`.
+    expect(getJobCategoryPills('dramaturge')).toEqual([{ category: 'boost' }]);
+  });
+
+  it('returns no pills for a job that produces nothing and boosts nothing', () => {
+    expect(getJobCategoryPills('merchant')).toEqual([]);
   });
 
   it('returns no pills for an unknown job id', () => {

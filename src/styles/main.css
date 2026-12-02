@@ -1003,91 +1003,87 @@ body.light-mode .job-row {
 }
 
 /* Category pills — a round, padded label (see ux_design/general-ui.md → Pills).
- * Filled flat colors, no gradients or opacity. Manufactured is shaded by
- * tier: darker/richer as the product is more advanced. Light-mode overrides
- * follow each block. */
+ *
+ * Contrast: every pill uses white text on a fill dark enough to clear WCAG
+ * AA (4.5:1) in both dark and light mode, so the fill is the only thing that
+ * changes between themes — the text color never does. This avoids the
+ * black-on-green problem a light fill + dark text creates. Light-mode fills
+ * are a touch darker than their dark-mode counterparts so white text stays
+ * readable against the lighter panel behind them.
+ *
+ * Manufactured is shaded by tier within the amber/bronze family: darker as
+ * the product is more advanced, all with white text. */
 .pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 1px 6px;
-  font-size: 0.62rem;
-  font-weight: 600;
-  line-height: 1.4;
+  padding: 2px 7px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.2;
   border-radius: 9999px;
-  color: #1a1a1a;
-  border: 1px solid transparent;
+  color: #fff;
+  border: none;
   white-space: nowrap;
   user-select: none;
 }
 
 .pill-raw {
-  background-color: #6b8f4e;
-  border-color: #5a7a40;
+  background-color: #3a7d44;
 }
 
 body.light-mode .pill-raw {
-  background-color: #8fb069;
-  border-color: #6f9050;
+  background-color: #2f6a38;
 }
 
 .pill-scientific {
-  background-color: #7a6fc4;
-  border-color: #635aa8;
-  color: #fff;
+  background-color: #5b4fb0;
 }
 
 body.light-mode .pill-scientific {
-  background-color: #9a8fd4;
-  border-color: #7a6fb4;
+  background-color: #4a3f96;
 }
 
-/* Manufactured tiers 1–4: pale → deep, all in the bronze/amber family so the
- * tier reads as progression within one material theme. */
-.pill-manufactured {
-  color: #1a1a1a;
+.pill-boost {
+  background-color: #b06a1e;
 }
 
+body.light-mode .pill-boost {
+  background-color: #945818;
+}
+
+/* Manufactured tiers 1–4: pale → deep amber/bronze, all white text. The
+ * lightest tier is still dark enough for 4.5:1 against white text. */
 .pill-tier-1 {
-  background-color: #d9b88a;
-  border-color: #b89a66;
+  background-color: #8a6a2a;
 }
 
 body.light-mode .pill-tier-1 {
-  background-color: #e8d2a8;
-  border-color: #c8aa80;
+  background-color: #755822;
 }
 
 .pill-tier-2 {
-  background-color: #c89b5a;
-  border-color: #a87f44;
+  background-color: #7a5a1e;
 }
 
 body.light-mode .pill-tier-2 {
-  background-color: #d8b070;
-  border-color: #b89050;
+  background-color: #694c1a;
 }
 
 .pill-tier-3 {
-  background-color: #a87838;
-  border-color: #886028;
-  color: #fff;
+  background-color: #6a4a18;
 }
 
 body.light-mode .pill-tier-3 {
-  background-color: #b88848;
-  border-color: #987038;
+  background-color: #5a3e14;
 }
 
 .pill-tier-4 {
-  background-color: #80541e;
-  border-color: #64401a;
-  color: #fff;
+  background-color: #5a3a12;
 }
 
 body.light-mode .pill-tier-4 {
-  background-color: #946430;
-  border-color: #744c24;
+  background-color: #4a3010;
 }
 
 .job-row-count {

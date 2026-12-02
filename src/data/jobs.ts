@@ -564,19 +564,22 @@ export const FOOD_CONSUMPTION_PER_TICK = 0.01;
 /**
  * The category of a job's output, as shown by the job-row pill.
  *
- * The pills collapse the resource catalog's four categories into three the
- * player-facing table uses:
+ * The pills collapse the resource catalog's four categories plus two
+ * special-case roles into the set the player-facing table uses:
  *  - `raw`: the catalog's `rawMaterial`.
  *  - `manufactured`: the catalog's `manufactured`, shaded by `ResourceEntry.tier`.
- *  - `scientific`: the catalog's `metaphysical` (research, maps). Abstract
- *    influence resources are not produced by jobs, so they never appear.
+ *  - `scientific`: the catalog's `metaphysical` (research, maps), plus the
+ *    chief, whose research bonus is computed from population rather than a
+ *    production rate. Abstract influence resources are not produced as a
+ *    pill category, so the dramaturge is a `boost`, not `scientific`.
+ *  - `boost`: a job with a `boosts` field that lifts other jobs' rates
+ *    instead of producing a resource (the smiths, the dramaturge).
  */
-export type JobCategory = 'raw' | 'manufactured' | 'scientific';
+export type JobCategory = 'raw' | 'manufactured' | 'scientific' | 'boost';
 
 /**
  * One pill for a job row: a category and, for manufactured output, the
  * highest tier among the resources of that category the job produces.
- * A job with no production (merchant, chief, smiths) yields no pills.
  */
 export interface JobCategoryPill {
   category: JobCategory;
@@ -585,14 +588,26 @@ export interface JobCategoryPill {
 }
 
 /**
- * The category pills for a job, derived from its production keys. A job can
- * produce resources of more than one category (the philosopher produces
- * research and discourse), so it can carry more than one pill. Pills are
- * returned in a stable order: raw, manufactured, scientific.
+ * The category pills for a job, derived from its production keys (and, for
+ * boosters, its `boosts` field). A job can produce resources of more than
+ * one category (the philosopher produces research and discourse), so it can
+ * carry more than one pill. Pills are returned in a stable order:
+ * raw, manufactured, scientific, boost.
+ *
+ * The chief is a special case: it has no `production` map (its research
+ * bonus is derived from population in the engine, not a per-tick rate), but
+ * it is still a science job, so it carries a single `scientific` pill.
  */
 export const getJobCategoryPills = (jobId: string): JobCategoryPill[] => {
   const job = JOBS[jobId];
   if (!job) { return []; }
+
+  // The chief's research bonus is computed from population, not a
+  // production rate, so the production loop below would miss it. It is a
+  // science job by role, so short-circuit to a single scientific pill.
+  if (jobId === 'chief') {
+    return [{ category: 'scientific' }];
+  }
 
   let hasRaw = false;
   let hasManufactured = false;
@@ -623,6 +638,11 @@ export const getJobCategoryPills = (jobId: string): JobCategoryPill[] => {
     pills.push({ category: 'manufactured', ...(tier !== undefined && { tier }) });
   }
   if (hasScientific) { pills.push({ category: 'scientific' }); }
+
+  // A booster lifts other jobs rather than (only) producing a resource.
+  // The smiths produce nothing; the dramaturge produces abstract influence,
+  // which is not a pill category, so its only pill is `boost`.
+  if (job.boosts) { pills.push({ category: 'boost' }); }
 
   return pills;
 };
