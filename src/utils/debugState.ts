@@ -4,8 +4,9 @@ import { TECHNOLOGIES } from '../data/technologies.js';
 import { BUILDING_TYPES } from '../data/buildings.js';
 import { EMPTY_RESOURCE_BASE, fillResource } from '../data/resources.js';
 import { meetsTechReqs } from '../systems/engineLogic.js';
-import { deserializePayload } from '../systems/saveSystem.js';
+import { clearLocalSave, deserializePayload } from '../systems/saveSystem.js';
 import type { SavePayload } from '../types/saveFile.js';
+import { DEBUG } from './debug.js';
 import brianIronPayload from './debugStates/brianIron.json';
 
 /**
@@ -39,6 +40,78 @@ export function getDebugPreset(): DebugPreset | null {
   }
 
   return null;
+}
+
+let takeoverConsumed = false;
+let lastConsumedPreset: DebugPreset | null = null;
+
+/**
+ * Take over the game for a debug preset, dev-only.
+ *
+ * Loading a debug state is a one-shot: any saved game is cleared so the
+ * boot-time restore cannot load the old world back over the preset, and the
+ * `debugState` query param is stripped from the URL so a plain refresh starts
+ * from the (now saved) preset world instead of reloading the preset again.
+ *
+ * Returns the preset that took over, or null when there was no `debugState`
+ * param. Safe to call more than once: it only acts on the first call, so a
+ * second consumer (the game loop also reads the param) does not clear a save
+ * the player has since made.
+ */
+export function consumeDebugTakeover(): DebugPreset | null {
+  if (!DEBUG || takeoverConsumed) {
+    return null;
+  }
+
+  const preset = getDebugPreset();
+  if (!preset) {
+    return null;
+  }
+
+  takeoverConsumed = true;
+  lastConsumedPreset = preset;
+
+  // Clear any saved game so restoreOnBoot cannot bring the old world back.
+  try {
+    clearLocalSave();
+  } catch {
+    // Storage may be unavailable (private mode); the preset still loads.
+  }
+
+  // Strip the param so a refresh does not reload the preset. replaceState
+  // keeps the history clean — no extra entry, no scroll jump.
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('debugState');
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+  } catch {
+    // A non-browser environment has no history; the takeover still applied.
+  }
+
+  return preset;
+}
+
+/**
+ * The preset that took over this session, if any.
+ *
+ * `consumeDebugTakeover` strips the URL param, so a later `getDebugPreset`
+ * read returns null even though a takeover happened. This returns the preset
+ * that was consumed, so the game loop can pause on it without re-reading the
+ * (now clean) URL.
+ */
+export function getConsumedDebugPreset(): DebugPreset | null {
+  return takeoverConsumed ? lastConsumedPreset : null;
+}
+
+/**
+ * Reset the one-shot takeover guard.
+ *
+ * Tests stub `window`, `history` and `localStorage` per case, so the guard
+ * that stops the real app from clearing a save twice would stick across
+ * tests. The game itself never calls this.
+ */
+export function _resetDebugTakeoverForTests(): void {
+  takeoverConsumed = false;
 }
 
 /**

@@ -24,11 +24,21 @@ export interface Settings {
    * preferences instead of in a save.
    */
   paused: boolean;
+  /**
+   * True when the game saves immediately before the tab is closed or
+   * refreshed.
+   *
+   * Defaults on so a session that ends between two autosaves does not lose
+   * more than a moment of progress. A player who wants to keep the world
+   * exactly as the last autosave left it can turn it off.
+   */
+  saveOnExit: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   tooltipDelay: DEFAULT_TOOLTIP_DELAY,
   paused: false,
+  saveOnExit: true,
 };
 
 const clamp = (value: number): number => {
@@ -53,7 +63,7 @@ const readStoredSettings = (): Partial<Settings> => {
       return {};
     }
 
-    const { tooltipDelay, paused } = parsed as Partial<Settings>;
+    const { tooltipDelay, paused, saveOnExit } = parsed as Partial<Settings>;
     const settings: Partial<Settings> = {};
 
     if (typeof tooltipDelay === 'number') {
@@ -62,6 +72,10 @@ const readStoredSettings = (): Partial<Settings> => {
 
     if (typeof paused === 'boolean') {
       settings.paused = paused;
+    }
+
+    if (typeof saveOnExit === 'boolean') {
+      settings.saveOnExit = saveOnExit;
     }
 
     return settings;
@@ -109,6 +123,12 @@ export const useSettings = () => {
     setSettings((current) => ({ ...current, paused: !current.paused }));
   };
 
+  const saveOnExit = (): boolean => settings().saveOnExit;
+
+  const setSaveOnExit = (value: boolean) => {
+    setSettings((current) => ({ ...current, saveOnExit: value }));
+  };
+
   const resetSettings = () => {
     setSettings({ ...DEFAULT_SETTINGS });
   };
@@ -120,6 +140,8 @@ export const useSettings = () => {
     isPaused,
     setPaused,
     togglePaused,
+    saveOnExit,
+    setSaveOnExit,
     resetSettings,
   };
 };

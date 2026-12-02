@@ -271,7 +271,7 @@ export const useSaveSystem = () => {
   onSettled(() => {
     void restoreOnBoot();
 
-    const { isPaused } = useSettings();
+    const { isPaused, saveOnExit } = useSettings();
 
     const autosaveId = window.setInterval(() => {
       if (autosaveSuspended()) {
@@ -289,7 +289,21 @@ export const useSaveSystem = () => {
       void saveNow();
     }, AUTOSAVE_INTERVAL_MS);
 
+    // Save before the tab is closed or refreshed, so a session that ends
+    // between two autosaves does not lose more than a moment of progress.
+    // The player can turn this off from Settings when they want the world
+    // to stay exactly as the last autosave left it.
+    //
+    // `pagehide` is the modern, reliable unload signal and fires on close,
+    // refresh, and navigation away. `beforeunload` is the older complement
+    // that some browsers still deliver first; both call the same flush.
+    // `visibilitychange` → hidden covers a tab switched away without being
+    // closed, where the unload events do not fire.
     const flushSave = () => {
+      if (!saveOnExit()) {
+        return;
+      }
+
       if (autosaveSuspended()) {
         return;
       }
@@ -315,11 +329,13 @@ export const useSaveSystem = () => {
 
     document.addEventListener('visibilitychange', onVisibilityChange);
     window.addEventListener('pagehide', flushSave);
+    window.addEventListener('beforeunload', flushSave);
 
     return () => {
       window.clearInterval(autosaveId);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('pagehide', flushSave);
+      window.removeEventListener('beforeunload', flushSave);
     };
   });
 

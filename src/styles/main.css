@@ -1584,6 +1584,13 @@ body.light-mode .settings-input {
   outline-offset: 1px;
 }
 
+.settings-checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: #4d9de0;
+  cursor: pointer;
+}
+
 .settings-unit {
   color: #aaa;
   font-size: 0.85rem;

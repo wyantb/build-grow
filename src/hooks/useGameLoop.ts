@@ -2,15 +2,17 @@ import { createEffect, onCleanup } from 'solid-js';
 import { getGameState } from './useGameState.js';
 import { useSettings } from './useSettings.js';
 import { DEBUG } from '../utils/debug.js';
-import { getDebugPreset } from '../utils/debugState.js';
+import { getConsumedDebugPreset } from '../utils/debugState.js';
 
 export const useGameLoop = () => {
   const gameState = getGameState();
   const { gameEngine } = gameState;
   const { isPaused, setPaused } = useSettings();
 
-  // Debug query param: start the game paused so the player can inspect the world
-  if (DEBUG && getDebugPreset()) {
+  // Debug query param: start the game paused so the player can inspect the world.
+  // Reads the consumed preset (the URL was already stripped by the takeover)
+  // so a refresh — which has no param — still pauses if the takeover ran.
+  if (DEBUG && getConsumedDebugPreset()) {
     queueMicrotask(() => setPaused(true));
   }
 

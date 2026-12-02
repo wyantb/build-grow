@@ -12,7 +12,7 @@ import type { MarketAction, MarketFlow } from '../systems/marketSystem.js';
 import type { ResourceBreakdown, ProductionStall } from '../systems/gameEngine.js';
 import GameEngine from '../systems/gameEngine.js';
 import { DEBUG } from '../utils/debug.js';
-import { getDebugPreset, buildDebugState } from '../utils/debugState.js';
+import { buildDebugState, consumeDebugTakeover } from '../utils/debugState.js';
 import {
   canRebirthState,
   isTechnologyResearchedState,
@@ -148,7 +148,13 @@ const syncStoryLog = (state: WorldState, source: WorldState['storyLog']): void =
 export const useGameState = () => {
   // The engine owns the authoritative game state; the store mirrors it
   // reactively so the UI can bind to plain reactive reads.
-  const debugPreset = DEBUG ? getDebugPreset() : null;
+  //
+  // A debug preset (?debugState=X, dev-only) takes over here: it builds the
+  // preset world into the engine, clears any saved game so the boot-time
+  // restore cannot load the old world back over it, and strips the param
+  // from the URL so a plain refresh starts from the preset instead of
+  // reloading it.
+  const debugPreset = DEBUG ? consumeDebugTakeover() : null;
   const debugState = debugPreset ? buildDebugState(debugPreset) : undefined;
   const gameEngine = new GameEngine(debugState);
 

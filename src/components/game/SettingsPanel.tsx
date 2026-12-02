@@ -11,7 +11,7 @@ import { getGameState } from '../../hooks/useGameState.js';
 import { formatDateTime } from '../../utils/formatDateTime.js';
 
 const SettingsPanel: Component = () => {
-  const { settings, setTooltipDelay, resetSettings } = useSettings();
+  const { settings, setTooltipDelay, resetSettings, saveOnExit, setSaveOnExit } = useSettings();
   const gameState = getGameState();
   const {
     lastSavedAt,
@@ -181,6 +181,25 @@ const SettingsPanel: Component = () => {
         <p class="settings-intro">
           The game saves itself to this browser every {AUTOSAVE_INTERVAL_MS / 1000} seconds.
           You can also save by hand, move a game between browsers with a file, or start over.
+        </p>
+
+        <div class="settings-row">
+          <label class="settings-label" for="save-on-exit">
+            Save on close or refresh
+          </label>
+          <input
+            id="save-on-exit"
+            class="settings-checkbox"
+            type="checkbox"
+            checked={saveOnExit()}
+            onChange={(event) => setSaveOnExit(event.currentTarget.checked)}
+          />
+        </div>
+
+        <p class="settings-help">
+          When on, the game saves the moment before the tab is closed or refreshed, so a
+          session that ends between two autosaves loses at most a moment. Turn it off to keep
+          the world exactly as the last autosave left it.
         </p>
 
         <div class="settings-row">

@@ -1,6 +1,15 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, beforeEach, afterEach } from 'vitest';
 import { WorldStateSchema } from '../../types/worldState.js';
-import { DEBUG_PRESETS, buildDebugState, loadDebugStatePayload } from '../debugState.js';
+import {
+  DEBUG_PRESETS,
+  buildDebugState,
+  consumeDebugTakeover,
+  getConsumedDebugPreset,
+  getDebugPreset,
+  loadDebugStatePayload,
+  _resetDebugTakeoverForTests,
+} from '../debugState.js';
+import { SAVE_STORAGE_KEY } from '../../systems/saveSystem.js';
 import brianIronPayload from '../debugStates/brianIron.json';
 
 /**
@@ -33,5 +42,154 @@ describe('debug states load to a schema-valid WorldState', () => {
 
     expect(state.researchedTechnologies).toContain('iron_smelting');
     expect(state.resources.iron).toBeGreaterThan(0);
+  });
+});
+
+/**
+ * The takeover clears the saved game and strips the query param, so a debug
+ * preset replaces whatever the player had and a plain refresh starts from the
+ * preset instead of reloading it.
+ *
+ * The tests stub `window`, `history` and `localStorage` because the suite
+ * runs in Node, where none of them exist.
+ */
+describe('debug-state takeover', () => {
+  // A tiny in-memory localStorage, since the suite runs in Node.
+  const makeStorage = (): Storage => {
+    const store = new Map<string, string>();
+
+    return {
+      get length() {
+        return store.size;
+      },
+      clear: () => store.clear(),
+      getItem: (key) => store.get(key) ?? null,
+      key: (index) => [...store.keys()][index] ?? null,
+      removeItem: (key) => {
+        store.delete(key);
+      },
+      setItem: (key, value) => {
+        store.set(key, value);
+      },
+    } as Storage;
+  };
+
+  let storage: Storage;
+  // The URL the stubbed location reports. Tests mutate this before a call.
+  let currentUrl: string;
+  let replaceStateUrl: string | null;
+
+  const stubWindow = (url: string) => {
+    currentUrl = url;
+
+    // `search` and `href` are kept live against `currentUrl`, because
+    // `replaceState` updates the URL the takeover reads back from. In a real
+    // browser these reflect the current URL; the stub mirrors that.
+    const locationStub = {
+      get href() {
+        return currentUrl;
+      },
+      get search() {
+        return new URL(currentUrl).search;
+      },
+      get pathname() {
+        return new URL(currentUrl).pathname;
+      },
+      get hash() {
+        return new URL(currentUrl).hash;
+      },
+    };
+
+    const historyStub = {
+      state: null,
+      replaceState: (_state: unknown, _unused: string, url2: string) => {
+        replaceStateUrl = url2;
+        currentUrl = new URL(url2, currentUrl).href;
+      },
+    };
+
+    (globalThis as Record<string, unknown>)['window'] = globalThis;
+    (globalThis as Record<string, unknown>)['location'] = locationStub;
+    (globalThis as Record<string, unknown>)['history'] = historyStub;
+  };
+
+  beforeEach(() => {
+    _resetDebugTakeoverForTests();
+    storage = makeStorage();
+    replaceStateUrl = null;
+    Object.defineProperty(globalThis, 'localStorage', {
+      value: storage,
+      configurable: true,
+      writable: true,
+    });
+  });
+
+  afterEach(() => {
+    _resetDebugTakeoverForTests();
+    delete (globalThis as Record<string, unknown>)['window'];
+    delete (globalThis as Record<string, unknown>)['location'];
+    delete (globalThis as Record<string, unknown>)['history'];
+  });
+
+  it('clears the saved game when a preset takes over', () => {
+    storage.setItem(SAVE_STORAGE_KEY, 'BG1:a-stale-save');
+    stubWindow('http://localhost:3000/?debugState=brianIron');
+
+    const preset = consumeDebugTakeover();
+
+    expect(preset).toBe('brianIron');
+    expect(storage.getItem(SAVE_STORAGE_KEY)).toBeNull();
+  });
+
+  it('strips the debugState param from the URL via replaceState', () => {
+    stubWindow('http://localhost:3000/?debugState=brianIron');
+
+    consumeDebugTakeover();
+
+    // replaceState was called with a URL that no longer carries the param.
+    expect(replaceStateUrl).not.toBeNull();
+    expect(replaceStateUrl).not.toContain('debugState');
+  });
+
+  it('is a one-shot: a second call does not clear a save made since', () => {
+    stubWindow('http://localhost:3000/?debugState=brianIron');
+
+    expect(consumeDebugTakeover()).toBe('brianIron');
+
+    // The player saves by hand after the takeover.
+    storage.setItem(SAVE_STORAGE_KEY, 'BG1:a-real-save');
+
+    // A second consumer (the game loop also reads the param) must not throw
+    // the save away.
+    expect(consumeDebugTakeover()).toBeNull();
+    expect(storage.getItem(SAVE_STORAGE_KEY)).toBe('BG1:a-real-save');
+  });
+
+  it('returns null and leaves the save alone when there is no param', () => {
+    storage.setItem(SAVE_STORAGE_KEY, 'BG1:a-real-save');
+    stubWindow('http://localhost:3000/');
+
+    expect(consumeDebugTakeover()).toBeNull();
+    expect(storage.getItem(SAVE_STORAGE_KEY)).toBe('BG1:a-real-save');
+    expect(replaceStateUrl).toBeNull();
+  });
+
+  it('reports the consumed preset after the URL was stripped', () => {
+    stubWindow('http://localhost:3000/?debugState=brianIron');
+
+    consumeDebugTakeover();
+
+    // After the takeover the param is gone, so getDebugPreset reads null.
+    expect(getDebugPreset()).toBeNull();
+    // But the consumed preset is still known, so the game loop can pause.
+    expect(getConsumedDebugPreset()).toBe('brianIron');
+  });
+
+  it('refuses an unknown preset and leaves the save alone', () => {
+    storage.setItem(SAVE_STORAGE_KEY, 'BG1:a-real-save');
+    stubWindow('http://localhost:3000/?debugState=nope');
+
+    expect(consumeDebugTakeover()).toBeNull();
+    expect(storage.getItem(SAVE_STORAGE_KEY)).toBe('BG1:a-real-save');
   });
 });
