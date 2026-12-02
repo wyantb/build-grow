@@ -52,6 +52,13 @@ export interface WorldOverrides {
    */
   researchedTechs?: string[];
   /**
+   * The world's elapsed game time, in seconds.
+   *
+   * Without this, the world starts at gameTime 0. Set it to advance the
+   * calendar (e.g. past the Spring-day-14 rebirth gate).
+   */
+  gameTime?: number;
+  /**
    * The number of villages to mark friendly at world start.
    *
    * Without this, every village starts undiscovered. This sets the first
@@ -88,6 +95,10 @@ export function createTestWorld(overrides: WorldOverrides = {}): WorldState {
 
   if (overrides.researchedTechs) {
     state.researchedTechnologies = [...overrides.researchedTechs];
+  }
+
+  if (overrides.gameTime !== undefined) {
+    state.gameTime = overrides.gameTime;
   }
 
   for (const job of Object.values(state.jobs)) {

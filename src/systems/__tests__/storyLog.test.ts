@@ -1,21 +1,51 @@
 import { describe, expect, it } from 'vitest';
-import GameEngine, { REBIRTH_GOLD_COST } from '../gameEngine.js';
+import GameEngine, { REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
 import { createTestWorld } from './testWorld.js';
 import { DEFAULT_SPECIES_ID } from '../../data/species.js';
 import type { WorldState } from '../../types/worldState.js';
 
 /**
- * A world with a given amount of gold.
+ * Satisfy the rebirth gate on an existing world: an Observatory is built,
+ * the world has reached Spring day 14, and the first village is friendly.
  *
- * Gold lives on the resources record, which the engine returns by
- * reference, so mutating it reaches the real state.
+ * The gate is checked from `state`, so setting these fields on the world
+ * before the engine is constructed is enough.
  */
-const worldWithGold = (gold: number): GameEngine => {
-  const engine = new GameEngine();
-  engine.getState().resources.gold = gold;
+const satisfyRebirthGate = (world: WorldState): void => {
+  world.buildingCounts['observatory'] = 1;
+  world.gameTime = REBIRTH_SPRING_DAY_TIME;
+  if (world.exploration.villages[0]) {
+    world.exploration.villages[0]!.status = 'friendly';
+  }
+};
 
-  return engine;
+/**
+ * A world that satisfies the rebirth gate.
+ *
+ * The world is built first and handed to the engine, because `getState()`
+ * returns a shallow copy: a top-level scalar like `gameTime` set on the
+ * copy would not reach the engine's real state.
+ */
+const worldReadyForRebirth = (): GameEngine => {
+  const world = createTestWorld({ population: 5, maxPopulation: 50 });
+  satisfyRebirthGate(world);
+
+  return engineFromWorld(world);
+};
+
+/**
+ * Re-satisfy the rebirth gate on an existing engine.
+ *
+ * `getState()` returns a shallow copy, so a top-level scalar like
+ * `gameTime` set on the copy does not reach the engine's real state. The
+ * gate is satisfied on the copy and the whole state is loaded back, so the
+ * primitive lands on the real state too.
+ */
+const reSatisfyGate = (engine: GameEngine): void => {
+  const state = engine.getState();
+  satisfyRebirthGate(state);
+  engine.loadState(state);
 };
 
 /**
@@ -100,7 +130,7 @@ describe('addStoryEntry', () => {
 
 describe('rebirth entry recording', () => {
   it('records a rebirth entry on beginRebirth, before confirm', () => {
-    const engine = worldWithGold(REBIRTH_GOLD_COST);
+    const engine = worldReadyForRebirth();
 
     engine.beginRebirth();
 
@@ -108,15 +138,16 @@ describe('rebirth entry recording', () => {
     const rebirthEntries = log.filter((e) => e.type === 'rebirth');
 
     expect(rebirthEntries).toHaveLength(1);
-    expect(rebirthEntries[0]!.rebirthType).toBe('gold');
-    expect(rebirthEntries[0]!.text).toMatch(/gold rebirth/i);
+    expect(rebirthEntries[0]!.rebirthType).toBe('observatory');
+    expect(rebirthEntries[0]!.text).toMatch(/performed a rebirth/i);
     expect(rebirthEntries[0]!.stats).toBeDefined();
   });
 
   it('the begin entry is permanent (no cancel path)', () => {
     const world = createTestWorld({ population: 5, maxPopulation: 50 });
-    world.gameTime = 120;
-    world.resources.gold = REBIRTH_GOLD_COST;
+    satisfyRebirthGate(world);
+    // satisfyRebirthGate sets gameTime to the Spring-day-14 threshold
+    // (780s = 13 days); cumulativeGameDays advances by that day count.
     const engine = engineFromWorld(world);
 
     engine.beginRebirth();
@@ -124,12 +155,12 @@ describe('rebirth entry recording', () => {
     // The entry and the advanced cumulative counter stay — a rebirth is
     // irreversible, so there is nothing to roll back.
     expect(engine.getStoryLog().filter((e) => e.type === 'rebirth')).toHaveLength(1);
-    expect(engine.getState().cumulativeGameDays).toBe(2);
+    expect(engine.getState().cumulativeGameDays).toBe(13);
     expect(engine.getPendingRebirth()).not.toBeNull();
   });
 
   it('confirming keeps the entry recorded at begin', () => {
-    const engine = worldWithGold(REBIRTH_GOLD_COST);
+    const engine = worldReadyForRebirth();
 
     engine.beginRebirth();
     const beginEntry = engine.getStoryLog()[0];
@@ -141,7 +172,7 @@ describe('rebirth entry recording', () => {
   });
 
   it('keeps the rebirth entry above the intro', () => {
-    const engine = worldWithGold(REBIRTH_GOLD_COST);
+    const engine = worldReadyForRebirth();
 
     engine.beginRebirth();
 
@@ -156,7 +187,7 @@ describe('rebirth entry recording', () => {
     world.species[DEFAULT_SPECIES_ID]!.count = 12;
     world.population = 12;
     world.peakPopulation = 20;
-    world.resources.gold = REBIRTH_GOLD_COST;
+    satisfyRebirthGate(world);
     const engine = engineFromWorld(world);
 
     engine.beginRebirth();
@@ -173,7 +204,7 @@ describe('rebirth entry recording', () => {
     world.species['human']!.count = 2;
     world.species['elf']!.count = 1;
     world.population = 3;
-    world.resources.gold = REBIRTH_GOLD_COST;
+    satisfyRebirthGate(world);
     const engine = engineFromWorld(world);
 
     engine.beginRebirth();
@@ -192,7 +223,7 @@ describe('rebirth entry recording', () => {
     mixed.species['human']!.count = 2;
     mixed.species['elf']!.count = 1;
     mixed.population = 3;
-    mixed.resources.gold = REBIRTH_GOLD_COST;
+    satisfyRebirthGate(mixed);
     const mixedEngine = engineFromWorld(mixed);
 
     mixedEngine.beginRebirth();
@@ -206,7 +237,7 @@ describe('rebirth entry recording', () => {
     world.species['human']!.count = 3;
     world.species['elf']!.count = 2;
     world.population = 5;
-    world.resources.gold = REBIRTH_GOLD_COST;
+    satisfyRebirthGate(world);
     const engine = engineFromWorld(world);
 
     engine.beginRebirth();
@@ -219,33 +250,31 @@ describe('rebirth entry recording', () => {
   });
 
   it('accumulates cumulative game-days across runs', () => {
-    // 2 game-days into the first run (60s per day).
+    // Each run reaches the Spring-day-14 rebirth threshold (780s = 13 days).
     const firstWorld = createTestWorld({ population: 5, maxPopulation: 50 });
-    firstWorld.gameTime = 120;
-    firstWorld.resources.gold = REBIRTH_GOLD_COST;
+    satisfyRebirthGate(firstWorld);
     const engine = engineFromWorld(firstWorld);
 
     engine.beginRebirth();
     engine.confirmRebirth();
 
     const firstRebirth = engine.getStoryLog()[0];
-    expect(firstRebirth!.stats?.gameDays).toBe(2);
-    expect(firstRebirth!.stats?.cumulativeGameDays).toBe(2);
+    expect(firstRebirth!.stats?.gameDays).toBe(13);
+    expect(firstRebirth!.stats?.cumulativeGameDays).toBe(13);
 
-    // A second run also lasts 2 days. The engine returns a shallow copy
+    // A second run also lasts 13 days. The engine returns a shallow copy
     // from getState(), so top-level scalars are set through loadState to
     // reach the real state.
     const secondWorld = engine.getState();
-    secondWorld.resources.gold = REBIRTH_GOLD_COST;
-    secondWorld.gameTime = 120;
+    satisfyRebirthGate(secondWorld);
     engine.loadState(secondWorld);
 
     engine.beginRebirth();
     engine.confirmRebirth();
 
     const secondRebirth = engine.getStoryLog()[0];
-    expect(secondRebirth!.stats?.gameDays).toBe(2);
-    expect(secondRebirth!.stats?.cumulativeGameDays).toBe(4);
+    expect(secondRebirth!.stats?.gameDays).toBe(13);
+    expect(secondRebirth!.stats?.cumulativeGameDays).toBe(26);
   });
 
   it('resets peak population to the new world\'s population', () => {
@@ -253,7 +282,7 @@ describe('rebirth entry recording', () => {
     world.species[DEFAULT_SPECIES_ID]!.count = 30;
     world.population = 30;
     world.peakPopulation = 30;
-    world.resources.gold = REBIRTH_GOLD_COST;
+    satisfyRebirthGate(world);
     const engine = engineFromWorld(world);
 
     engine.beginRebirth();
@@ -284,13 +313,13 @@ describe('peak population tracking', () => {
 
 describe('rebirth log trimming', () => {
   it('trims rebirth entries to the cap, keeping all story entries', () => {
-    const engine = worldWithGold(REBIRTH_GOLD_COST);
+    const engine = worldReadyForRebirth();
     // Lower the cap so the trim is exercised.
     engine.setStorySettings({ maxRebirthEntries: 2 });
 
     // Perform four rebirths; only the last two rebirth entries survive.
     for (let i = 0; i < 4; i++) {
-      engine.getState().resources.gold = REBIRTH_GOLD_COST;
+      reSatisfyGate(engine);
       engine.beginRebirth();
       engine.confirmRebirth();
     }
@@ -303,11 +332,11 @@ describe('rebirth log trimming', () => {
   });
 
   it('trimRebirthLog drops older rebirth entries directly', () => {
-    const engine = worldWithGold(REBIRTH_GOLD_COST);
+    const engine = worldReadyForRebirth();
     engine.setStorySettings({ maxRebirthEntries: 100 });
 
     for (let i = 0; i < 5; i++) {
-      engine.getState().resources.gold = REBIRTH_GOLD_COST;
+      reSatisfyGate(engine);
       engine.beginRebirth();
       engine.confirmRebirth();
     }
@@ -320,10 +349,10 @@ describe('rebirth log trimming', () => {
   });
 
   it('lowering the cap trims immediately', () => {
-    const engine = worldWithGold(REBIRTH_GOLD_COST);
+    const engine = worldReadyForRebirth();
 
     for (let i = 0; i < 5; i++) {
-      engine.getState().resources.gold = REBIRTH_GOLD_COST;
+      reSatisfyGate(engine);
       engine.beginRebirth();
       engine.confirmRebirth();
     }
@@ -336,7 +365,7 @@ describe('rebirth log trimming', () => {
 
 describe('story log save round-trip', () => {
   it('preserves the story log and settings across serialize/deserialize', () => {
-    const engine = worldWithGold(REBIRTH_GOLD_COST);
+    const engine = worldReadyForRebirth();
     engine.setStorySettings({ maxRebirthEntries: 25 });
     engine.addStoryEntry({ type: 'story', text: 'A milestone.', gameTime: 50 });
     engine.getState().gameTime = 90;

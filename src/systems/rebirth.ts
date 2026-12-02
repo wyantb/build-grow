@@ -12,7 +12,7 @@
  * a handful on three. Only better genes are ever chosen, so a stat never
  * goes down.
  *
- * Mana sensitivity is not a core stat. It is shown, but a gold rebirth
+ * Mana sensitivity is not a core stat. It is shown, but a rebirth
  * never raises it.
  *
  * Each species rolls independently: the rolls of one race do not help
@@ -27,7 +27,7 @@ import { STAT_NAMES } from '../data/species.js';
  * The stats a rebirth can improve.
  *
  * These are the six core stats. Mana sensitivity is deliberately missing:
- * it is shown to the player, but a gold rebirth does not touch it.
+ * it is shown to the player, but a rebirth does not touch it.
  */
 export const REBIRTH_STATS = [
   'strength',

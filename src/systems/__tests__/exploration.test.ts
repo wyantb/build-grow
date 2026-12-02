@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import GameEngine from '../gameEngine.js';
+import GameEngine, { REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 import { RESOURCES } from '../../data/resources.js';
 import { CACHE_CHANCE_PER_TICK } from '../explorationSystem.js';
@@ -445,8 +445,10 @@ describe('Rebirth reset of exploration state', () => {
           cultural_influence: 300,
           gold: 1000,
         },
-        researchedTechs: ['bronze_alloy', 'exploration', 'bronze_machete', 'writing', 'drama'],
+        researchedTechs: ['bronze_alloy', 'exploration', 'bronze_machete', 'writing', 'drama', 'astronomy'],
+        buildings: ['observatory'],
         friendlyVillages: 1,
+        gameTime: REBIRTH_SPRING_DAY_TIME,
       }),
       noCacheRng,
     );

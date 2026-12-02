@@ -29,9 +29,10 @@ import { CAPPED_RESOURCES, type CappedResource } from '../../data/resources.js';
 /**
  * The scope a simulation plays to.
  *
- * `firstRebirth` is the canonical run: bank gold for rebirth, cap research
- * at the late-bronze period. `ironAge` continues past rebirth scope into
- * the iron period, researching the iron tool suite and philosophy.
+ * `firstRebirth` is the canonical run: research to the late-bronze period
+ * and build toward the Observatory-led rebirth gate. `ironAge` continues
+ * past rebirth scope into the iron period, researching the iron tool suite
+ * and philosophy.
  */
 export type Scope = 'firstRebirth' | 'ironAge';
 
@@ -644,10 +645,6 @@ export const BANDS = {
    *  as separate milestones because the policy could diverge (a slower
    *  diplomacy build), and the band would catch it. */
   firstVillageFriendly: { min: 20, max: 38 },
-  /** ~p75: 28-33 min across ten seeds (range 25.8-35.4). Banking 1000 gold
-   *  tracks the village turning friendly (the friendly village's trade opens
-   *  the gold tap), so this lands ~2 min after firstVillageFriendly. */
-  firstRebirth: { min: 22, max: 40 },
   /** The iron suite — philosophy plus every iron tool tech — researched.
    *
    * ~p75: 35-41 min across ten seeds (range 34.8-44.7). The band is padded

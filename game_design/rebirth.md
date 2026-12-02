@@ -5,15 +5,20 @@ over with better genes.
 
 ## The rules
 
-- **A rebirth costs 1000 gold.** The gold is spent by doing the rebirth,
-  because the world that held it is gone. A world that has been reborn
-  starts with no gold.
-- **The Rebirth tab appears once the player can afford it.** It is hidden
-  until the player has 1000 gold, so the mechanic stays out of the way
-  until it matters.
-- **The button takes two clicks.** The first click on "Gold Rebirth"
-  reveals a second button, "Really Rebirth?". The second click starts the
-  rebirth. A rebirth is never a single stray click.
+- **A rebirth is earned, not bought.** The gold cost is gone. A rebirth opens
+  once three things are true at once:
+  1. **The Observatory is built** — the classical-era capstone and the path to
+     the first rebirth (see `technology.md` and `buildings.md`).
+  2. **The world has reached Spring day 14** — `gameTime >= 780` seconds (13
+     full days, so the calendar reads day 14 of Spring, the first season).
+  3. **At least one village is friendly** — diplomacy has turned at least one
+     outsider village friendly (see `market.md` / exploration).
+- **The Rebirth tab appears once the world can rebirth.** It is hidden until
+  all three conditions are met, so the mechanic stays out of the way until it
+  matters. The panel lists the three conditions and which are still unmet.
+- **The button takes two clicks.** The first click on "Rebirth" reveals a
+  second button, "Really Rebirth?". The second click starts the rebirth. A
+  rebirth is never a single stray click.
 - **The rebirth view is not the village.** It has no buildings, no jobs and
   no resources. The player is out of the world until they confirm. A rebirth
   is irreversible: once the second click starts it, there is no way back to
@@ -52,7 +57,7 @@ intelligence, wisdom, charisma and mana efficiency.
   chances at each stat, and the best of those twenty is what the species
   ends up with. A larger population is more likely to improve.
 - **Mana efficiency does not improve.** It is shown in the table, but a
-  gold rebirth never raises it.
+  rebirth never raises it.
 
 The rolls are made when the rebirth begins, not when it is confirmed, and
 they are saved with the world. A player who reloads the page in the middle

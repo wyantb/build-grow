@@ -3,7 +3,6 @@ import GameEngine from '../gameEngine.js';
 import { createInitialState } from '../../types/worldState.js';
 import { simulate, BANDS, BRONZE_AGE_TECHS, IRON_AGE_TECHS, policyStep } from './pacingSim.js';
 import { TICKS_PER_SECOND } from '../ticks.js';
-import { REBIRTH_GOLD_COST } from '../engineLogic.js';
 
 /**
  * Pacing bands, executed. The policy and simulator live in pacingSim.ts;
@@ -71,17 +70,6 @@ describe('pacing simulator', () => {
     expect(result, 'village friendly').not.toBeNull();
     expect(result!.minutes).toBeGreaterThanOrEqual(BANDS.firstVillageFriendly.min);
     expect(result!.minutes).toBeLessThanOrEqual(BANDS.firstVillageFriendly.max);
-  });
-
-  it('banks 1000 gold for the first rebirth within the band', () => {
-    const result = simulate(
-      (engine) => engine.getState().resources.gold >= REBIRTH_GOLD_COST,
-      BANDS.firstRebirth.max * TICKS_PER_MINUTE,
-    );
-
-    expect(result, 'gold banked').not.toBeNull();
-    expect(result!.minutes).toBeGreaterThanOrEqual(BANDS.firstRebirth.min);
-    expect(result!.minutes).toBeLessThanOrEqual(BANDS.firstRebirth.max);
   });
 
   it('researches the full iron suite (philosophy + every iron tool) within the band', () => {

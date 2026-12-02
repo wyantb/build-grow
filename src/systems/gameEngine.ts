@@ -28,7 +28,7 @@ import { TECHNOLOGIES, getTechnology } from '../data/technologies.js';
 import type { TechnologyEntry } from '../data/technologies.js';
 import { CAPPED_RESOURCES, type CappedResource, EMPTY_RESOURCE_BASE, RESOURCES, RESOURCE_DISPLAY_ORDER, type ResourceEnum, type ResourceEntry } from '../data/resources.js';
 import {
-  REBIRTH_GOLD_COST as _REBIRTH_GOLD_COST,
+  REBIRTH_SPRING_DAY_TIME as _REBIRTH_SPRING_DAY_TIME,
   canRebirthState as canRebirthFn,
   isTechnologyResearchedState as isTechnologyResearchedFn,
   canResearchState as canResearchFn,
@@ -40,7 +40,7 @@ import {
 } from './engineLogic.js';
 
 // Re-export so existing consumers (tests, RebirthPanel) keep working
-export { _REBIRTH_GOLD_COST as REBIRTH_GOLD_COST };
+export { _REBIRTH_SPRING_DAY_TIME as REBIRTH_SPRING_DAY_TIME };
 
 export { TICKS_PER_SECOND };
 
@@ -1623,7 +1623,7 @@ class GameEngine {
       return false;
     }
 
-    // The gold rebirth grants one elf to the pool.
+    // A rebirth grants one elf to the pool.
     // If the new species is not yet in the world roster, add it now so
     // confirmRebirth can find it as a template.
     this.state.rebirthPool = {
@@ -2149,13 +2149,13 @@ class GameEngine {
       : 0;
 
     const date = getCalendarDate(this.state.gameTime);
-    const text = `You performed a gold rebirth on Year ${date.year}, ${date.seasonName}, Day ${date.day}.`
+    const text = `You performed a rebirth on Year ${date.year}, ${date.seasonName}, Day ${date.day}.`
       + ` Species in village: ${speciesInVillage.join(', ')}`;
 
     const entry: StoryLogEntry = {
       id: generateStoryId(),
       type: 'rebirth',
-      rebirthType: 'gold',
+      rebirthType: 'observatory',
       text,
       gameTime: this.state.gameTime,
       stats: {

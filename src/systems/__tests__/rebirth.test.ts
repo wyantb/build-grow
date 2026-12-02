@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import GameEngine, { REBIRTH_GOLD_COST } from '../gameEngine.js';
+import GameEngine, { REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
 import {
   getBestStatIncrease,
   getRebirthStats,
@@ -8,7 +8,7 @@ import {
   THREE_POINT_CHANCE,
   TWO_POINT_CHANCE,
 } from '../rebirth.js';
-import { DEFAULT_SPECIES_ID, NEUTRAL_STATS } from '../../data/species.js';
+import { DEFAULT_SPECIES_ID, NEUTRAL_STATS, SPECIES } from '../../data/species.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
 import { createTestWorld } from './testWorld.js';
 import type { Stats } from '../../types/worldState.js';
@@ -32,14 +32,22 @@ const fixedRandom = (rolls: number[]): (() => number) => {
 const constantRandom = (value: number): (() => number) => () => value;
 
 /**
- * A world with a given amount of gold.
+ * A world that satisfies the rebirth gate: an Observatory is built, the
+ * world has reached Spring day 14, and the first village is friendly.
+ *
+ * The species keeps its real base stats (e.g. human strength 80), so the
+ * before/after stat assertions match `createInitialState`.
  */
-const worldWithGold = (gold: number): GameEngine => {
-  const engine = new GameEngine();
-  engine.getState().resources.gold = gold;
+const HUMAN_BASE_STATS = SPECIES.find((s) => s.id === DEFAULT_SPECIES_ID)!.baseStats;
 
-  return engine;
-};
+const worldReadyForRebirth = (): GameEngine =>
+  new GameEngine(createTestWorld({
+    researchedTechs: ['astronomy'],
+    buildings: ['observatory'],
+    friendlyVillages: 1,
+    gameTime: REBIRTH_SPRING_DAY_TIME,
+    species: { [DEFAULT_SPECIES_ID]: HUMAN_BASE_STATS },
+  }));
 
 /**
  * The stats of the default species in a world.
@@ -129,16 +137,44 @@ describe('the stats after a rebirth', () => {
   });
 });
 
-describe('the gold a rebirth needs', () => {
-  it('is not enough below a thousand gold', () => {
-    const engine = worldWithGold(REBIRTH_GOLD_COST - 1);
+describe('the rebirth gate', () => {
+  it('is closed without an observatory', () => {
+    const engine = new GameEngine(createTestWorld({
+      researchedTechs: ['astronomy'],
+      friendlyVillages: 1,
+      gameTime: REBIRTH_SPRING_DAY_TIME,
+    }));
 
     expect(engine.canRebirth()).toBe(false);
     expect(engine.beginRebirth()).toBe(false);
   });
 
-  it('is enough at a thousand gold', () => {
-    const engine = worldWithGold(REBIRTH_GOLD_COST);
+  it('is closed before Spring day 14', () => {
+    const engine = new GameEngine(createTestWorld({
+      researchedTechs: ['astronomy'],
+      buildings: ['observatory'],
+      friendlyVillages: 1,
+      gameTime: REBIRTH_SPRING_DAY_TIME - 1,
+    }));
+
+    expect(engine.canRebirth()).toBe(false);
+    expect(engine.beginRebirth()).toBe(false);
+  });
+
+  it('is closed with no friendly village', () => {
+    const engine = new GameEngine(createTestWorld({
+      researchedTechs: ['astronomy'],
+      buildings: ['observatory'],
+      friendlyVillages: 0,
+      gameTime: REBIRTH_SPRING_DAY_TIME,
+    }));
+
+    expect(engine.canRebirth()).toBe(false);
+    expect(engine.beginRebirth()).toBe(false);
+  });
+
+  it('opens once the observatory is built, Spring day 14 is reached, and a village is friendly', () => {
+    const engine = worldReadyForRebirth();
 
     expect(engine.canRebirth()).toBe(true);
     expect(engine.beginRebirth()).toBe(true);
@@ -147,7 +183,7 @@ describe('the gold a rebirth needs', () => {
 
 describe('starting a rebirth', () => {
   it('holds the stats before and the stats after', () => {
-    const engine = worldWithGold(REBIRTH_GOLD_COST);
+    const engine = worldReadyForRebirth();
 
     engine.beginRebirth();
 
@@ -159,7 +195,7 @@ describe('starting a rebirth', () => {
   });
 
   it('does not roll again when it is already pending', () => {
-    const engine = worldWithGold(REBIRTH_GOLD_COST);
+    const engine = worldReadyForRebirth();
 
     engine.beginRebirth();
 
@@ -170,14 +206,15 @@ describe('starting a rebirth', () => {
   });
 
   it('leaves the world alone until it is confirmed', () => {
-    const engine = worldWithGold(REBIRTH_GOLD_COST);
+    const engine = worldReadyForRebirth();
 
     engine.beginRebirth();
 
     const state = engine.getState();
 
     expect(engine.getPopulation()).toBe(5);
-    expect(state.resources.gold).toBe(REBIRTH_GOLD_COST);
+    // The observatory that opened the gate is still standing.
+    expect(state.buildingCounts['observatory']).toBe(1);
     // No starting hut — the city center provides housing.
     expect(state.buildingCounts['hut']).toBeUndefined();
   });
@@ -185,7 +222,7 @@ describe('starting a rebirth', () => {
 
 describe('confirming a rebirth', () => {
   it('starts a new world with the same population and no hut', () => {
-    const engine = worldWithGold(REBIRTH_GOLD_COST);
+    const engine = worldReadyForRebirth();
 
     engine.beginRebirth();
     engine.confirmRebirth();
@@ -200,7 +237,7 @@ describe('confirming a rebirth', () => {
   });
 
   it('gives the population the stats the rebirth promised', () => {
-    const engine = worldWithGold(REBIRTH_GOLD_COST);
+    const engine = worldReadyForRebirth();
 
     engine.beginRebirth();
 
@@ -213,7 +250,7 @@ describe('confirming a rebirth', () => {
   });
 
   it('leaves no pending rebirth behind', () => {
-    const engine = worldWithGold(REBIRTH_GOLD_COST);
+    const engine = worldReadyForRebirth();
 
     engine.beginRebirth();
     engine.confirmRebirth();
@@ -222,16 +259,23 @@ describe('confirming a rebirth', () => {
   });
 
   it('does nothing when no rebirth is pending', () => {
-    const engine = worldWithGold(REBIRTH_GOLD_COST);
+    const engine = worldReadyForRebirth();
 
     expect(engine.confirmRebirth()).toBe(false);
   });
 
   it('leaves the world with the raised stats when it is unlucky', () => {
     // Every roll gives nothing, so the population ends up where it started.
-    const engine = new GameEngine(undefined, () => 0.999999);
-
-    engine.getState().resources.gold = REBIRTH_GOLD_COST;
+    const engine = new GameEngine(
+      createTestWorld({
+        researchedTechs: ['astronomy'],
+        buildings: ['observatory'],
+        friendlyVillages: 1,
+        gameTime: REBIRTH_SPRING_DAY_TIME,
+        species: { [DEFAULT_SPECIES_ID]: HUMAN_BASE_STATS },
+      }),
+      () => 0.999999,
+    );
 
     engine.beginRebirth();
     engine.confirmRebirth();
@@ -242,7 +286,7 @@ describe('confirming a rebirth', () => {
 
 describe('saving a pending rebirth', () => {
   it('keeps the stats the player was shown', () => {
-    const engine = worldWithGold(REBIRTH_GOLD_COST);
+    const engine = worldReadyForRebirth();
 
     engine.beginRebirth();
 
@@ -266,7 +310,7 @@ describe('saving a pending rebirth', () => {
 
 describe('a pending rebirth that crosses a reload', () => {
   it('gives the player the same numbers after a reload', () => {
-    const engine = worldWithGold(REBIRTH_GOLD_COST);
+    const engine = worldReadyForRebirth();
 
     engine.beginRebirth();
 
@@ -286,7 +330,7 @@ describe('a pending rebirth that crosses a reload', () => {
   });
 
   it('drops a species the catalog does not know about', () => {
-    const engine = worldWithGold(REBIRTH_GOLD_COST);
+    const engine = worldReadyForRebirth();
 
     engine.beginRebirth();
 
@@ -304,7 +348,7 @@ describe('a pending rebirth that crosses a reload', () => {
 
 describe('a multi-race rebirth', () => {
   it('grants the chosen species even when they are not in createInitialState', () => {
-    const engine = worldWithGold(REBIRTH_GOLD_COST);
+    const engine = worldReadyForRebirth();
 
     // Seed the pool and add an elf to the species roster so beginRebirth
     // will roll stats for it.
@@ -334,7 +378,7 @@ describe('a multi-race rebirth', () => {
   });
 
   it('carries the improved stats to a species added from the composition', () => {
-    const engine = worldWithGold(REBIRTH_GOLD_COST);
+    const engine = worldReadyForRebirth();
 
     // Seed the pool so the elf is available.
     engine.getState().rebirthPool = { human: 5, elf: 1 };
@@ -363,7 +407,7 @@ describe('a multi-race rebirth', () => {
   });
 
   it('survives a save / reload so the elf is available on the next rebirth', () => {
-    const engine = worldWithGold(REBIRTH_GOLD_COST);
+    const engine = worldReadyForRebirth();
 
     // First rebirth: confirm it and verify the pool grows.
     engine.beginRebirth();
@@ -386,10 +430,17 @@ describe('a multi-race rebirth', () => {
     // The loaded engine sees the same pool.
     expect(reloaded.getRebirthPool()).toEqual({ human: 5, elf: 1 });
 
-    // After reaching the gold threshold again, beginRebirth should show the
+    // After satisfying the rebirth gate again (observatory built, Spring
+    // day 14 reached, a village friendly), beginRebirth should show the
     // elf in the pending stats, which is what the UI's availableRaces memo
-    // checks.
-    reloaded.getState().resources.gold = REBIRTH_GOLD_COST;
+    // checks. A fresh world starts with none of these, so set them up.
+    // `getState()` returns a shallow copy, so the top-level `gameTime` is
+    // set on the copy and loaded back to reach the real state.
+    const reloadedState = reloaded.getState();
+    reloadedState.buildingCounts['observatory'] = 1;
+    reloadedState.gameTime = REBIRTH_SPRING_DAY_TIME;
+    reloadedState.exploration.villages[0]!.status = 'friendly';
+    reloaded.loadState(reloadedState);
     reloaded.beginRebirth();
 
     const pending = reloaded.getPendingRebirth();
@@ -399,7 +450,7 @@ describe('a multi-race rebirth', () => {
   });
 
   it('populates the species roster so the population is the sum of species', () => {
-    const engine = worldWithGold(REBIRTH_GOLD_COST);
+    const engine = worldReadyForRebirth();
 
     engine.getState().rebirthPool = { human: 4, elf: 1 };
     engine.getState().species['elf'] = {
@@ -433,7 +484,7 @@ describe('a multi-race rebirth', () => {
   });
 
   it('derives population from species after a save and reload', () => {
-    const engine = worldWithGold(REBIRTH_GOLD_COST);
+    const engine = worldReadyForRebirth();
 
     engine.getState().rebirthPool = { human: 3, elf: 2 };
     engine.getState().species['elf'] = {
@@ -466,11 +517,11 @@ describe('a multi-race rebirth', () => {
 describe('job order after a rebirth', () => {
   it('carries the preferred order into the new world', () => {
     const engine = new GameEngine(createTestWorld({
-      buildings: ['lumberjack', 'quarry', 'farm'],
+      researchedTechs: ['astronomy'],
+      buildings: ['lumberjack', 'quarry', 'farm', 'observatory'],
+      friendlyVillages: 1,
+      gameTime: REBIRTH_SPRING_DAY_TIME,
     }));
-
-    // Set up a rebirth-worthy world with enough gold.
-    engine.getState().resources.gold = REBIRTH_GOLD_COST;
 
     // Put quarrier, lumberjack, farmer as the preferred order.
     engine.reorderJob('quarrier', 0);
@@ -497,10 +548,11 @@ describe('job order after a rebirth', () => {
 
   it('applies later reorderings instead of the old order', () => {
     const engine = new GameEngine(createTestWorld({
-      buildings: ['lumberjack', 'quarry', 'farm'],
+      researchedTechs: ['astronomy'],
+      buildings: ['lumberjack', 'quarry', 'farm', 'observatory'],
+      friendlyVillages: 1,
+      gameTime: REBIRTH_SPRING_DAY_TIME,
     }));
-
-    engine.getState().resources.gold = REBIRTH_GOLD_COST;
 
     // Farmer before lumberjack before quarrier.
     engine.reorderJob('farmer', 0);
@@ -532,7 +584,7 @@ describe('job order after a rebirth', () => {
 
 describe('prestige ledger across a rebirth', () => {
   it('carries faithPower, purchases, influenceHistory, and rebirthCount onto the new world', () => {
-    const engine = worldWithGold(REBIRTH_GOLD_COST);
+    const engine = worldReadyForRebirth();
     const prestige = engine.getState().prestige;
     prestige.faithPower = 7;
     prestige.purchases = { foundation_storage: 1, hoarding: 3 };
@@ -559,7 +611,7 @@ describe('prestige ledger across a rebirth', () => {
   });
 
   it('survives a save and load round-trip', () => {
-    const engine = worldWithGold(REBIRTH_GOLD_COST);
+    const engine = worldReadyForRebirth();
     const prestige = engine.getState().prestige;
     prestige.faithPower = 4;
     prestige.purchases = { yield: 2 };
@@ -576,7 +628,7 @@ describe('prestige ledger across a rebirth', () => {
   });
 
   it('loads an old save (no prestige field) with zeroed prestige', () => {
-    const engine = worldWithGold(REBIRTH_GOLD_COST);
+    const engine = worldReadyForRebirth();
     const payload = serializeState(engine.getState());
     // Simulate a v2 save written before prestige existed.
     const { prestige: _omit, ...legacy } = payload as typeof payload & { prestige?: unknown };

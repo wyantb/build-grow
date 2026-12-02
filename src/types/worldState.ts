@@ -130,7 +130,7 @@ export type PendingRebirth = z.infer<typeof PendingRebirthSchema>;
  * The rebirth pool.
  *
  * Humans are always present at REBIRTH_LIVES per village; elves accumulate
- * one per completed gold rebirth.
+ * one per completed rebirth.
  */
 export const RebirthPoolSchema = z.object({
   /** How many humans the player may use in the next village. */
@@ -367,7 +367,7 @@ export const WorldStateSchema = z.object({
    * The rebirth pool.
    *
    * Tracks what races are available for the next village. Starts at zero
-   * elves and grows by one each time the player confirms a gold rebirth.
+   * elves and grows by one each time the player confirms a rebirth.
    */
   rebirthPool: RebirthPoolSchema,
   /**

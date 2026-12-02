@@ -12,7 +12,7 @@ before modifying the systems it describes:
 | Jobs | `game_design/jobs.md` | Job types, production rates, capacity, defaults |
 | Market | `game_design/market.md` | Tick-based orders, merchant trade capacity, prices, rates |
 | Population | `game_design/population.md` | Housing capacity, the birth roll, the growth curve |
-| Rebirth | `game_design/rebirth.md` | The gold cost, the rebirth view, the gene roll |
+| Rebirth | `game_design/rebirth.md` | The rebirth gate (Observatory, Spring day 14, friendly village), the rebirth view, the gene roll |
 | Resources | `game_design/resources.md` | Capped resources, job-based production, species consumption |
 | Technology | `game_design/technology.md` | Per-person research generation, research storage |
 

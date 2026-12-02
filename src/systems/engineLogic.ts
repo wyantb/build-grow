@@ -18,11 +18,33 @@ import type { MarketAction } from './marketSystem.js';
 import type { WorldState } from '../types/worldState.js';
 import { getPopulationCapacity as getCapacityFromHuts } from './population.js';
 
-export const REBIRTH_GOLD_COST = 1000;
+/**
+ * The game-time (seconds) at which the Spring-day-14 rebirth gate opens.
+ *
+ * A day is `SECONDS_PER_DAY` (60) seconds and is 1-indexed, so day 14
+ * starts at the 13th day boundary: `13 * 60 = 780`.
+ */
+export const REBIRTH_SPRING_DAY_TIME = 780;
 
-/** Whether the player has enough gold to rebirth. */
+/**
+ * Whether the world may rebirth.
+ *
+ * The gold placeholder is gone. A rebirth now requires all three:
+ *   1. The Observatory is built (`buildingCounts['observatory'] > 0`), the
+ *      classical capstone and the path to the first rebirth.
+ *   2. The world has reached Spring day 14 (`gameTime >= 780`).
+ *   3. At least one village is `friendly`.
+ */
 export function canRebirthState(state: WorldState): boolean {
-  return state.resources.gold >= REBIRTH_GOLD_COST;
+  if ((state.buildingCounts['observatory'] ?? 0) <= 0) {
+    return false;
+  }
+
+  if (state.gameTime < REBIRTH_SPRING_DAY_TIME) {
+    return false;
+  }
+
+  return state.exploration.villages.some((v) => v.status === 'friendly');
 }
 
 /** Whether a technology has been researched. */
