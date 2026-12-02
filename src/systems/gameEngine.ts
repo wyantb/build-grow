@@ -2982,6 +2982,148 @@ class GameEngine {
     return { producers, consumers, multipliers };
   }
 
+  /**
+   * The per-source breakdown of an accrued influence resource's rate, in
+   * units per second. Used by the resource tooltip to show what feeds each
+   * component of World Influence.
+   *
+   * - `cultural_influence`: one entry per resource carrying the
+   *   `productionInfluence` flag, valued at `grossProduction × baseFactor`
+   *   (the same derivation as the tick's `applyProductionInfluence`).
+   * - `production_influence`: one entry per capped raw-material or
+   *   manufactured resource that is being produced this tick and sits above
+   *   its cap, valued at `overflow × baseFactor × accrualMultiplier`.
+   * - `scientific_influence`: a single entry for research overflow, valued
+   *   at `overflow × 100 × accrualMultiplier`.
+   *
+   * The overflow-based entries read the live state (current stock minus
+   * cap), mirroring `accrueWorldInfluence`, which runs before the clamp.
+   * `world_influence` is derived (not accrued) and returns no breakdown.
+   */
+  getInfluenceBreakdown(resource: ResourceEnum): BreakdownEntry[] {
+    if (
+      resource !== 'cultural_influence'
+      && resource !== 'production_influence'
+      && resource !== 'scientific_influence'
+    ) {
+      return [];
+    }
+
+    const tps = this.ticksPerSecond();
+
+    // Cultural influence: co-produced from any resource carrying the
+    // productionInfluence flag. Reuse the gross-production-per-job map the
+    // rate path builds, so a stalled producer grants no influence.
+    if (resource === 'cultural_influence') {
+      const perTickRatesByJob = this.computeGrossRatesByJob();
+      const bySource = new Map<ResourceEnum, number>();
+      for (const [source, entry] of Object.entries(RESOURCES) as [ResourceEnum, ResourceEntry][]) {
+        if (entry.productionInfluence !== resource) {continue;}
+        let produced = 0;
+        for (const rates of perTickRatesByJob.values()) {
+          produced += rates[source];
+        }
+        if (produced <= 0) {continue;}
+        bySource.set(source, produced * entry.baseFactor);
+      }
+
+      return [...bySource.entries()]
+        .filter(([, v]) => v > 0)
+        .map(([k, v]) => ({ label: RESOURCES[k].name, value: v * tps }))
+        .sort((a, b) => b.value - a.value);
+    }
+
+    // Production / scientific influence: overflow-based. Mirror
+    // accrueWorldInfluence, reading the live pre-clamp overflow.
+    const accrualMult = getInfluenceAccrualMultiplierState(this.state);
+    const perTickRatesByJob = this.computeGrossRatesByJob();
+    const producedAny = new Set<ResourceEnum>();
+    for (const rates of perTickRatesByJob.values()) {
+      for (const key of RESOURCE_DISPLAY_ORDER) {
+        if (rates[key] > 0) {producedAny.add(key);}
+      }
+    }
+    // Natural research is production too (see the tick loop).
+    for (const [speciesId, entry] of Object.entries(this.state.species)) {
+      if (entry.count <= 0) {continue;}
+      const speciesData = SPECIES.find((s) => s.id === speciesId);
+      if (speciesData && speciesData.baseResearch * entry.count > 0) {
+        producedAny.add('research');
+        break;
+      }
+    }
+
+    if (resource === 'scientific_influence') {
+      if (!producedAny.has('research')) {return [];}
+      const cap = this.getMaxStorage('research');
+      const overflow = this.state.resources.research - cap;
+      if (overflow <= 0) {return [];}
+
+      return [{ label: 'Research', value: overflow * 100 * accrualMult * tps }];
+    }
+
+    // production_influence
+    const entries: BreakdownEntry[] = [];
+    for (const key of CAPPED_RESOURCES) {
+      if (!producedAny.has(key)) {continue;}
+      const entry = RESOURCES[key];
+      if (entry.category !== 'rawMaterial' && entry.category !== 'manufactured') {continue;}
+      const cap = this.getMaxStorage(key);
+      const overflow = this.state.resources[key] - cap;
+      if (overflow <= 0) {continue;}
+      entries.push({ label: entry.name, value: overflow * entry.baseFactor * accrualMult * tps });
+    }
+
+    return entries.sort((a, b) => b.value - a.value);
+  }
+
+  /**
+   * Gross production per job this tick, mirroring the rate path so the
+   * influence breakdown agrees with the realized flow. Shared by
+   * `getInfluenceBreakdown` for the cultural (productionInfluence) and
+   * overflow-based (production / scientific) paths.
+   */
+  private computeGrossRatesByJob(): Map<string, Resource> {
+    const activeGranters = this.getActiveGranters();
+    const unlockedTechs = new Set(this.state.researchedTechnologies);
+
+    const faithProdMult: Partial<Record<string, number>> = {};
+    for (const key of RESOURCE_DISPLAY_ORDER) {
+      const category = getResourceCategory(key);
+      faithProdMult[key] = category ? getFaithProductivityMultiplierState(this.state, category) : 1;
+    }
+    const worldInfluenceBoost = getProductionBoostState(this.state);
+    const prodBoostMult: Partial<Record<string, number>> = {};
+    for (const key of RESOURCE_DISPLAY_ORDER) {
+      const category = getResourceCategory(key);
+      prodBoostMult[key]
+        = category === 'rawMaterial' || category === 'manufactured' ? worldInfluenceBoost : 1;
+    }
+
+    const perTickRatesByJob = new Map<string, Resource>();
+    for (const job of Object.values(this.state.jobs)) {
+      if (job.workers <= 0) {continue;}
+      const factor = this.getJobFactor(job);
+      const toolBoost = this.getJobToolBoost(job.id, activeGranters, unlockedTechs);
+      let canAfford = true;
+      for (const key of RESOURCE_DISPLAY_ORDER) {
+        if (job.consumption[key] && job.consumption[key] * job.workers > this.state.resources[key]) {
+          canAfford = false;
+          break;
+        }
+      }
+      if (!canAfford) {continue;}
+      const jobRates: Resource = { ...EMPTY_RESOURCE_BASE };
+      for (const key of RESOURCE_DISPLAY_ORDER) {
+        jobRates[key]
+          = job.production[key] * factor * toolBoost * (faithProdMult[key] ?? 1) * (prodBoostMult[key] ?? 1) * job.workers;
+      }
+      perTickRatesByJob.set(job.id, jobRates);
+    }
+
+    return perTickRatesByJob;
+  }
+
   // Update method for external control
   update(_deltaTime: number): void {
     // For now, we'll just call tick directly

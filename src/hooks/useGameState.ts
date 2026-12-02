@@ -11,7 +11,7 @@ import type { BuildingType } from '../data/buildings.js';
 import type { TechnologyEntry } from '../data/technologies.js';
 import type { MarketResource } from '../data/market.js';
 import type { MarketAction, MarketFlow } from '../systems/marketSystem.js';
-import type { ResourceBreakdown, ProductionStall } from '../systems/gameEngine.js';
+import type { ResourceBreakdown, BreakdownEntry, ProductionStall } from '../systems/gameEngine.js';
 import GameEngine from '../systems/gameEngine.js';
 import { DEBUG } from '../utils/debug.js';
 import { buildDebugState, consumeDebugTakeover } from '../utils/debugState.js';
@@ -824,6 +824,15 @@ export const useGameState = () => {
     gameEngine.getResourceBreakdown(resource);
 
   /**
+   * The per-source breakdown of an accrued influence resource's rate, in
+   * units per second. Delegates to the engine so the tooltip agrees with the
+   * realized accrual. Returns [] for world_influence (derived) and any
+   * non-influence resource.
+   */
+  const getInfluenceBreakdown = (resource: ResourceEnum): BreakdownEntry[] =>
+    gameEngine.getInfluenceBreakdown(resource);
+
+  /**
    * The resources whose producers are waiting on inputs, mirrored from the
    * engine. Delegates to the engine, the single source for rates.
    */
@@ -916,6 +925,7 @@ export const useGameState = () => {
     getMaxStorage,
     getStorageBreakdown,
     getResourceBreakdown,
+    getInfluenceBreakdown,
     getProductionStalls,
     getJobs,
     getBuildings,

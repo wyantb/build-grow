@@ -155,6 +155,22 @@ const ResourceRow = (props: { row: ResourceRowDef; rates: () => { [K in Resource
       }
     }
 
+    // Accrued influence resources (cultural / production / scientific): a
+    // per-source breakdown of what feeds this component of World Influence.
+    // world_influence is derived and returns no breakdown.
+    const influenceSources = gameState.getInfluenceBreakdown(props.row.key);
+    if (influenceSources.length > 0) {
+      parts.push(<div class="tooltip-divider" />);
+      parts.push(<div class="tooltip-storage-header">Contributions</div>);
+      for (const entry of influenceSources) {
+        parts.push(
+          <div class="tooltip-storage-line">
+            {entry.label}: +{formatNumber(entry.value)}/s
+          </div>,
+        );
+      }
+    }
+
     const currentStall = stall();
     if (currentStall) {
       parts.push(<div class="tooltip-divider" />);
