@@ -163,7 +163,7 @@ each rebirth and accumulate tick by tick:
   becomes `overflow × baseFactor` of this resource.
 - **`scientific_influence`** — accrued every tick, before the clamp.
   When research is capped but still generating, the discarded research
-  becomes `overflow × 100`.
+  becomes `overflow × SCIENTIFIC_INFLUENCE_FACTOR`.
 
 The accrual (`production_influence` and `scientific_influence`) is
 multiplied by an **accrual multiplier** (below) before it is added.

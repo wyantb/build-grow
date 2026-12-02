@@ -3,6 +3,7 @@ import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 import { DEFAULT_SPECIES_ID, NEUTRAL_STATS } from '../../data/species.js';
 import { RESOURCES } from '../../data/resources.js';
+import { SCIENTIFIC_INFLUENCE_FACTOR } from '../gameEngine.js';
 
 const tps = 5;
 
@@ -82,7 +83,7 @@ describe('getInfluenceBreakdown — production influence', () => {
 });
 
 describe('getInfluenceBreakdown — scientific influence', () => {
-  it('values research overflow at overflow × 100 × accrualMult', () => {
+  it('values research overflow at overflow × SCIENTIFIC_INFLUENCE_FACTOR × accrualMult', () => {
     // Research parked above its cap (200) with a population generating it.
     const engine = new GameEngine(createTestWorld({
       population: 5,
@@ -98,7 +99,7 @@ describe('getInfluenceBreakdown — scientific influence', () => {
     expect(entry!.label).toBe('Research');
     const cap = engine.getMaxStorage('research');
     const overflow = 250 - cap;
-    expect(entry!.value).toBeCloseTo(overflow * 100 * tps);
+    expect(entry!.value).toBeCloseTo(overflow * SCIENTIFIC_INFLUENCE_FACTOR * tps);
   });
 
   it('returns nothing when research is not being produced', () => {

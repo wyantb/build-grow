@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import GameEngine, { REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
+import GameEngine, { REBIRTH_SPRING_DAY_TIME, SCIENTIFIC_INFLUENCE_FACTOR } from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 import { DEFAULT_SPECIES_ID, NEUTRAL_STATS, SPECIES } from '../../data/species.js';
 import { RESOURCES } from '../../data/resources.js';
@@ -176,10 +176,10 @@ describe('World Influence — accrual from overflow', () => {
     expect(engine.getState().resources.wood).toBe(750);
   });
 
-  it('converts saturated research overflow into scientific influence at the x100 rate', () => {
+  it('converts saturated research overflow into scientific influence at the SCIENTIFIC_INFLUENCE_FACTOR rate', () => {
     // Research is generated per-person. Park the research store at its cap
     // (200) with a population that generates research this tick; the
-    // overflow becomes scientific influence at 100 per unit.
+    // overflow becomes scientific influence at SCIENTIFIC_INFLUENCE_FACTOR per unit.
     const engine = new GameEngine(createTestWorld({
       population: 5,
       maxPopulation: 5,
@@ -191,13 +191,13 @@ describe('World Influence — accrual from overflow', () => {
     engine.runTicks(1);
 
     // Each human generates baseResearch per tick; all of it overflows the
-    // 200 cap, so influence += overflow * 100.
+    // 200 cap, so influence += overflow * SCIENTIFIC_INFLUENCE_FACTOR.
     const human = SPECIES.find((s) => s.id === DEFAULT_SPECIES_ID)!;
     const overflow = human.baseResearch * 5;
     expect(engine.getState().resources.scientific_influence - siBefore)
-      .toBeCloseTo(overflow * 100);
+      .toBeCloseTo(overflow * SCIENTIFIC_INFLUENCE_FACTOR);
     expect(engine.getWorldInfluence() - wiBefore)
-      .toBeCloseTo(overflow * 100);
+      .toBeCloseTo(overflow * SCIENTIFIC_INFLUENCE_FACTOR);
   });
 
   it('scales accrual by the influence accrual multiplier', () => {

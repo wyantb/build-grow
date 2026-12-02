@@ -373,8 +373,8 @@ export const RESOURCES = {
    *
    * A true accrued influence resource: it resets each rebirth. When
    * research is capped but still generating, the discarded overflow
-   * becomes `overflow × 100` of this resource, scaled by the accrual
-   * multiplier. A component of World Influence.
+   * becomes `overflow × SCIENTIFIC_INFLUENCE_FACTOR` of this resource,
+   * scaled by the accrual multiplier. A component of World Influence.
    */
   scientific_influence: makeResource({
     capped: false,

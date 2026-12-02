@@ -140,6 +140,16 @@ export interface ResourceBreakdown {
  */
 export const REBIRTH_LIVES = 5;
 
+/**
+ * Research overflow converts to scientific influence at this factor.
+ *
+ * Raw/manufactured overflow uses each resource's `baseFactor`; research has
+ * no baseFactor, so a single constant stands in. Used by both the tick
+ * accrual (`accrueWorldInfluence`) and the breakdown (`getInfluenceBreakdown`)
+ * so they agree.
+ */
+export const SCIENTIFIC_INFLUENCE_FACTOR = 2;
+
 class GameEngine {
   private state: WorldState;
   private intervalId: number | null = null;
@@ -1363,7 +1373,7 @@ class GameEngine {
       // Only raw materials, manufactured goods, and research generate
       // influence from overflow. Metaphysical/abstract resources do not.
       if (key === 'research') {
-        scientificGained += overflow * 2;
+        scientificGained += overflow * SCIENTIFIC_INFLUENCE_FACTOR;
       } else if (category === 'rawMaterial' || category === 'manufactured') {
         productionGained += overflow * entry.baseFactor;
       }
@@ -2994,7 +3004,7 @@ class GameEngine {
    *   manufactured resource that is being produced this tick and sits above
    *   its cap, valued at `overflow × baseFactor × accrualMultiplier`.
    * - `scientific_influence`: a single entry for research overflow, valued
-   *   at `overflow × 100 × accrualMultiplier`.
+   *   at `overflow × SCIENTIFIC_INFLUENCE_FACTOR × accrualMultiplier`.
    *
    * The overflow-based entries read the live state (current stock minus
    * cap), mirroring `accrueWorldInfluence`, which runs before the clamp.
@@ -3059,7 +3069,7 @@ class GameEngine {
       const overflow = this.state.resources.research - cap;
       if (overflow <= 0) {return [];}
 
-      return [{ label: 'Research', value: overflow * 100 * accrualMult * tps }];
+      return [{ label: 'Research', value: overflow * SCIENTIFIC_INFLUENCE_FACTOR * accrualMult * tps }];
     }
 
     // production_influence
