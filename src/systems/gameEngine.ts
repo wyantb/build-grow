@@ -355,13 +355,13 @@ class GameEngine {
     this.state.tick++;
     this.state.gameTime += this.tickRate / 1000; // Convert ms to seconds
 
-    // Process resource generation
+    // Resource generation (jobs, World Influence accrual, exploration) and
+    // market trades both touch capped resources; the single clamp afterward
+    // settles both. Order matters: the market settles after production so a
+    // sell drains from the post-production stock, not the pre-production one,
+    // and the clamp lands on the cap rather than cap-minus-trade.
     this.processResourceGeneration();
-
-    // Process market trades
     this.marketSystem.processTrades();
-
-    // Clamp resources after market trades too.
     this.clampResources();
 
     // Process population growth
@@ -640,12 +640,9 @@ class GameEngine {
     // was produced this tick and now sits above its cap yields influence from
     // the excess; a resource drained by consumption alone never accrues. The
     // accrual multiplier (from prior births' influence history) scales how
-    // fast overflow converts. Runs before clampResources so the overflow is
-    // still measurable as the excess over the cap.
+    // fast overflow converts. Runs before the single end-of-tick clamp so the
+    // overflow is still measurable as the excess over the cap.
     this.accrueWorldInfluence(producedAny);
-
-    // Clamp resources to their storage caps.
-    this.clampResources();
 
     // The explorer gate for the cache roll follows whether a forge made
     // tools this tick (recorded in the job loop), falling back to the
@@ -659,16 +656,18 @@ class GameEngine {
   /**
    * Run the exploration, diplomacy, and culture rules for this tick.
    *
-   * This runs after the job loop and the storage clamp, so it reads the
-   * settled geo-knowledge and plays amounts. It:
+   * Runs inside `processResourceGeneration`, after the job loop and the
+   * World Influence accrual, and before the market settles and the single
+   * end-of-tick clamp. It:
    * - generates cultural influence from this tick's plays production,
    * - discovers villages whose geo-knowledge threshold has been crossed,
    * - promotes discovered villages to friendly (the first promotion grants a
    *   one-time production gift),
    * - rolls a cache find for each functioning explorer job.
    *
-   * Cultural influence and the gift/caches touch resources, so a final
-   * clamp keeps everything within storage.
+   * Cultural influence and the gift/caches touch resources, but no clamp is
+   * needed here: the gift/caches may push a capped resource above its cap,
+   * and the single end-of-tick clamp in `stepTick` catches that.
    */
   private processExploration(
     perTickRatesByJob: ReadonlyMap<string, Resource>,
@@ -710,9 +709,6 @@ class GameEngine {
         console.info(`Explorer found a cache of ${cache.amount.toFixed(1)} ${cache.resource}.`);
       }
     }
-
-    // The gift and caches may push a resource over its cap; clamp again.
-    this.clampResources();
   }
 
   /**
