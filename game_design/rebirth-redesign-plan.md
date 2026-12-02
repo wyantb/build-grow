@@ -13,7 +13,7 @@ the things worth debating that cut across the whole design.
 
 ## 0. What's here today (grounding)
 
-Read before touching any of this. These facts constrain the design.
+Read before touching any of this. We'll change some of these facts.
 
 - **Rebirth is gold-gated and gene-only.** `canRebirth()` is
   `gold >= REBIRTH_GOLD_COST (1000)`. `confirmRebirth()` builds a fresh
@@ -36,7 +36,7 @@ Read before touching any of this. These facts constrain the design.
   `geo_knowledge` threshold; friendly is by `cultural_influence`
   threshold. There is no per-village unlock criteria beyond the influence
   number today.
-- **Influence is already co-produced.** `applyProductionInfluence` reads
+- **Cultural Influence is already co-produced.** `applyProductionInfluence` reads
   a resource's `productionInfluence` flag (currently only `plays →
   cultural_influence`, at `1 unit per baseFactor of plays`). It uses
   *gross realized production*, not capped-overflow — see the pain points.
@@ -97,9 +97,8 @@ Limestone Quarry:
 | `category` | `'Rural District'` |
 | job slot | `sand_miner` (1 per building) |
 
-**Job — Sand Miner** (`sand_miner`): produces sand; consumption TBD
-(likely none, like quarrier, or a small food upkeep). Stats: strength
-primary, constitution secondary (a mining job, matching quarrier/lime
+**Job — Sand Miner** (`sand_miner`): produces sand; consumption none.
+Stats: strength primary, constitution secondary (a mining job, matching quarrier/lime
 miner). Base production rate ~0.9/tick (between quarrier stone and lime
 miner — tune in pacing sim).
 
@@ -122,12 +121,12 @@ material.
 | City center base storage | `120` | small, like manuscript (80) — a precious material |
 | Tech gate | `'glassblowing'` | |
 
-**Building — Glassworks** (`glassworks`), Factory District, mirrors the
+**Building — Glassworks** (`glassworks`), Factory District, similarish to
 Concrete Mixer (a converter building):
 
 | Field | Value |
 |-------|-------|
-| `cost` | `{ wood: 100, stone: 120, clay: 40 }` (same as Concrete Mixer — same-tier converter) |
+| `cost` | `{ wood: 40, stone: 150, concrete: 10, iron: 30 }` |
 | `requiresTechs` | `['glassblowing']` |
 | `category` | `'Factory District'` |
 | job slot | `glassblower` (1 per building) |
@@ -175,17 +174,9 @@ No job slot (landmark, like Library/Shed) — see A2.
 **Story trigger on construction:** when `buildingCounts.observatory`
 goes 0 → 1, push a `story` entry into `storyLog` (mirror
 `recordRebirthBegin`'s pattern for a one-time construction event). Draft
-text (tune): *"The observatory's great lens turned to the sky for the
-first time. The stars held more than light — they held a map, and a
-warning. Whatever stranded you here, it came from up there."*
+text (tune): *"You can see cool stuff. Cool. Let's rebirth."*
 
-> **Open question (A2):** Does the Observatory grant an `astronomer` job
-> (a worker producing research, geo-knowledge, or a new "insight"
-> resource?), or is it a pure capstone landmark? A job gives the player a
-> reason to keep it staffed; a landmark is simpler. The village-2 unlock
-> only needs the building to *exist*. **Recommendation: landmark first,
-> job later** (80/20). The +500 research storage gives it a passive
-> purpose even without a job.
+Astronomers produce research and a large amount of geo knowledge per tick.
 
 ### Village-2 unlock
 
@@ -194,17 +185,13 @@ generic `unlockCriteria`). Village-2 sets `requiresBuilding:
 'observatory'`. The exploration system's `discoverVillages` already
 iterates in order; add a guard so a village with an unmet building
 prereq stays `undiscovered` even if its geo threshold is crossed.
-
-> **Open question (A3):** Should village-2 also require the Observatory
-> to be *staffed* (like the explorer gate needs a lit forge), or just
-> *built*? Built is simpler and matches "building exists." Staffed would
-> add an upkeep reason. **Recommendation: built.**
+The observatory need not be staffed.
 
 ---
 
 ## 2. Pillar B — Rebirth redesign: the Observatory gate
 
-Replace the gold placeholder. The first rebirth now requires the
+Replace the gold placeholder rebirth. The first rebirth now requires the
 Observatory built (not gold). This is a **criteria** change, not a
 cost change — there is no "spend" of the observatory; it's a prerequisite
 the world must satisfy.
@@ -221,15 +208,7 @@ three** hold:
 3. At least one village is `friendly`.
 
 The Spring-day check and the friendly-village check both gate **Faith
-Power earning**, not rebirth eligibility per the resolved reading (B1
-below). But because a rebirth with zero Faith Power is pointless, the
-friendly-village condition doubles as a soft rebirth gate: you *can*
-rebirth with zero friendly villages, you just earn nothing. Keep the
-Observatory as the sole *hard* gate; surface a warning on the rebirth
-screen when Faith Power would be zero.
-
-> **Open question (B1) — RESOLVED:** Observatory built = can rebirth;
-> friendly villages × Spring-day = Faith Power earned. Confirmed.
+Power earning** and rebirth eligibility
 
 ### Remove the gold cost
 
@@ -254,65 +233,61 @@ A **rebirth-type resource**: it never resets. Earned at rebirth, spent on
 permanent point-buys. (See §6: distinct from influence-type resources,
 which reset each birth.)
 
+Rebirth resources are only shown in leftnav when their amount is >0.
+
 ### Earning
 
 At `beginRebirth()` (rolls made here, so they persist across a reload —
 mirror the existing gene-roll timing):
 
 ```
-faithPowerGained = friendlyVillageCount   (if gameTime >= 780)
-faithPowerGained = 0                      (otherwise)
+faithPowerGained = friendlyVillageCount
 ```
 
 So a birth that befriends 1 village and reaches Spring day 14 earns 1
-Faith Power; a birth that befriends 3 earns 3. A rushed rebirth before
-Spring day 14 earns 0 — a deliberate tradeoff (see P9). `faithPower`
+Faith Power; a birth that befriends 3 earns 3. `faithPower`
 accumulates on the `prestige` ledger (§6).
 
 ### Spending — point buys
 
 Catalog of permanent upgrades purchased with Faith Power. Each is a
-**once-or-repeatable** upgrade with a cost curve. Modeled on Evolve's
+**once-or-repeatable** upgrade, sometimes with a cost curve. Modeled on Evolve's
 CRISPR plasmid buys and *Idling to Rule the Gods* god-power buys, but
-trimmed to our systems.
+modified by Brian to our systems.
 
 | Buy | ID | Cost | Repeatable | Effect |
 |-----|----|------|------------|--------|
 | **Foundation Storage** | `foundation_storage` | 1 FP | once | +25% to non-research **and** research storage caps |
 | **Foundation Productivity** | `foundation_productivity` | 1 FP | once | +10% to raw **and** manufactured production |
-| **Hoarding I/II/III/IV/V** | `hoarding` | 5 / 10 / 18 / 30 / 50 FP | repeat (tiered, 5 tiers) | +15% non-research storage cap per tier |
-| **Scholarship I/II/III/IV/V** | `scholarship` | 8 / 16 / 28 / 46 / 75 FP (pricier) | repeat (tiered, 5 tiers) | +15% research storage cap per tier |
-| **Yield I/II/III/IV/V** | `yield` | 5 / 10 / 18 / 30 / 50 FP | repeat (tiered, 5 tiers) | +10% raw material productivity per tier |
-| **Craftsmanship I/II/III/IV/V** | `craftsmanship` | 8 / 16 / 28 / 46 / 75 FP | repeat (tiered, 5 tiers) | +10% manufactured resource productivity per tier |
+| **Hoarding** | `hoarding` | 3 | repeat forever | +5% non-research storage cap per buy |
+| **Scholarship** | `scholarship` | 5 | repeat forever | +5% research storage cap per buy |
+| **Yield** | `yield` | 2 | repeat forever | +5% raw material productivity per buy |
+| **Craftsmanship** | `craftsmanship` |  3 | repeat forever | +5% manufactured resource productivity per buy |
 | **Lineage** | `lineage` | see below | repeat, per-species-per-stat | +N to a species stat |
 | **City Vault** | `city_vault` | exponential, per resource | repeat, per-resource | +static storage to city center for one named resource |
 
 #### Cost curves
 
-- **Tiered % buys (Hoarding/Scholarship/Yield/Craftsmanship):** a
-  quadratic-ish ramp — tier *n* (1-indexed) costs `round(5 × n × (n+1) /
-  2)` FP for the cheaper line (Hoarding/Yield) and `round(8 × n × (n+1) /
-  2)` FP for the pricier line (Scholarship/Craftsmanship). That gives the
-  table above: 5/10/18/30/50 and 8/16/28/46/75. Each tier must be bought
-  in order. Keep the two starter packs as one-time 1-FP discounts so the
+- **Inf repeating % buys (Hoarding/Scholarship/Yield/Craftsmanship):** a
+  Keep the two starter packs as one-time 1-FP discounts so the
   first rebirth feels meaningful (they're separate bonuses, not
   discounts on the tiers — see C2).
-- **Lineage (species stats):** buying +5 to a species stat. Cost per buy
+- **Lineage (species stats):** buying +2 to a species stat. Cost per buy
   depends on the stat's *current value* and which 100-pt band it's in.
-  Below the competence floor (see P3 — reinterpreted as **150**, the new
-  "minimum bar of competence"), each +5 costs `3 FP`. From 150–200, `6
-  FP`. Above 200, `12 FP`, doubling each further 50-pt band (200–250:
-  12; 250–300: 24; 300–350: 48). This makes "raising to competence"
-  (sub-150) cheap and "exceeding" expensive, per the request — but see
-  P3: since stats start at `NEUTRAL_STAT = 100`, the sub-150 cheap band is
-  reachable for the first few buys only. **Confirm the 150 competence
-  floor.**
+  < 100 = 2 FP
+  100-199 = 3 FP
+  200-299 = 4 FP
+  300-399 = 5 FP (etc)
+  Humans start with mostly stats of 80, so working quickly on raising genes
+  to the first floor is a strat. Not the best one, but viable. Raising mana
+  sensitivity is 5x the cost of the other core 6 stats.
 - **City Vault:** pick a resource, add `+200` flat storage to the city
   center for it. The *n*-th buy of a given resource costs `3 × 2ⁿ` FP
-  (1st: 6, 2nd: 12, 3rd: 24, 4th: 48, 5th: 96). Different resources
+  (e.g. 1st: 6, 2nd: 12, 3rd: 24, 4th: 48, 5th: 96). Different resources
   track independently. This is the "deep storage for one thing" lever,
   analogous to Evolve's Spatial line but resource-specific and
-  unbounded-but-costly.
+  unbounded-but-costly. First buy per resource can be influenced by resource's
+  baseRatio
 
 #### Where the buys are presented
 
@@ -320,15 +295,7 @@ The rebirth view (`rebirth.md`'s three tabs) gains a fourth concept:
 the **Faith** panel, showing current FP and the buy catalog. This sits
 *outside the world* (like the species/confirm tabs), so a player in a
 rebirth can spend before confirming. Buys apply to the *next* world.
-
-> **Open question (C1):** Can a player spend FP *during* a run (not just
-> at the rebirth screen)? The request implies point-buys happen at
-> rebirth. **Recommendation: spend only at the rebirth screen** (keeps the
-> loop clean: run → rebirth → spend → new run). If mid-run spending is
-> wanted, it's a Settings-style panel — defer.
-
-> **Open question (C2) — RESOLVED:** Starter packs are separate one-time
-> bonuses, not discounts on the tiered buys. The catalog stays simple.
+Faith power can only be spent in the rebirth view.
 
 ---
 
@@ -356,16 +323,13 @@ and all per-world (reset each birth). Components:
   still generating**. `influence += discarded_research × 100` (the
   "fair multiplier").
 - **Cultural Influence** (existing, separate): the village-1 diplomacy
-  currency. **Not** folded into World Influence (per D1 below) — it keeps
-  its existing role and resets each birth like the others.
+  currency. Now serves a second purpose by contributing to WI.
+
+World Influence = production + scientific + cultural
 
 The per-run `worldInfluence` total is an **uncapped, influence-type
 resource** on `resources` (resets each birth); its history snapshots live
 on `prestige.influenceHistory`.
-
-> **Open question (D1) — RESOLVED:** Keep cultural influence as the
-> village-1 diplomacy currency (its current role); World Influence =
-> Production + Scientific only. No double-counting.
 
 ### The rebirth ledger
 
@@ -396,16 +360,14 @@ rates.** Each prior birth contributes its own log10, and they are
 each boost is its own multiplier on production, not additive):
 
 ```
-productionBoost = clamp≥1( log10(WI(1)) ) × clamp≥1( log10(WI(2)) )
+productionBoost = clamp≥1(1 + (log10(WI(1))/100)) × clamp≥1(1 + (log10(WI(2)) / 100))
 ```
 
 - `clamp≥1(x) = max(1, x)` — a prior birth with influence ≤10 (log10 ≤1)
   contributes ×1, i.e. no change. (P2.)
-- So a first-ever rebirth (no history, WI=0) → ×1. A second rebirth
-  where WI(1) was 1000 → ×3. A third where WI(1)=1000 and WI(2)=10000 →
-  ×3 × 4 = ×12.
+- So a first-ever rebirth (no history, WI=0) → ×1.
 - Applied as a **terminal multiplier on the net rate** (after
-  consumption), not folded into `getJobFactor` (per P8), and stacks
+  consumption), not folded into `getJobFactor` (per P8), such that each stacks
   multiplicatively with tool boosts and Faith productivity buys.
 
 **(2) Influence accrual multiplier — applied every tick when computing
@@ -423,6 +385,7 @@ accrualMultiplier = clamp≥1( log5(WI(1)) ) × clamp≥1( log10(WI(2)) )
   `log5(1000) × log10(10000)` = `4.29 × 4` = **×17.2** accrual. That's
   how a thrice-rebirthed player reaches the 100× village-2 threshold:
   their overflow influence accrues ~17× faster than a first-timer's.
+- All influences are multiplied by this value
 
 This is what drives the village influence requirements to "quickly and
 exponentially increase": a player who has rebirthed generates influence
@@ -440,17 +403,10 @@ keep v1 on cultural influence for the early game.
 | Village | Name theme | Currency | Threshold | Multiple vs prior | Building prereq |
 |---------|-------------|----------|-----------|-------------------|-----------------|
 | v1 | Buddhist-derived | `cultural_influence` | 50 (current) | baseline | none |
-| v2 | Greek-god-derived | `worldInfluence` | 100 × v1-equiv | 100× | Observatory |
-| v3 | Norse-god-derived | `worldInfluence` | 25× v2 (2500× v1-equiv) | 25× | (later building) |
-| v4 | Roman-god-derived | `worldInfluence` | 25× v3 (62500× v1-equiv) | 25× | (later building) |
-| v5 | Hindu-god-derived | `worldInfluence` | 25× v4 (1.56M× v1-equiv) | 25× | (later building) |
-
-The v1-equivalent for v2 is the world-influence a typical first birth
-generates; the 100× is relative to that. Exact numbers TBD via P7
-modelling — recorded as tech debt, not tuned here.
-
-> **Open question (D2) — RESOLVED:** Move village-2+ onto `worldInfluence`;
-> keep v1 on cultural influence. The two currencies stay distinct.
+| v2 | Greek-god-derived | `cultural_influence` | 40000 | 100× | Observatory |
+| v3 | Norse-god-derived | `cultural_influence` | 25× v2 | 25× | none |
+| v4 | Roman-god-derived | `cultural_influence` | 25× v3 | 25× | none |
+| v5 | Hindu-god-derived | `cultural_influence` | 25× v4 | 25× | none |
 
 ### Job tooltip
 
@@ -513,7 +469,7 @@ today. It never participates in the tick; it's a ledger. Subtree:
 ```ts
 prestige: {
   faithPower: number;                    // banked, unspent (rebirth-type)
-  purchases: Record<FaithBuyId, number>; // buyId → tier owned
+  purchases: Record<FaithBuyId, number>; // buyId → tier/count owned
   influenceHistory: number[];            // [WI(1), WI(2)] most-recent-first
   rebirthCount: number;                  // display only; not a gate
 }
@@ -627,124 +583,11 @@ These are the things that do *not* obviously hang together, or where the
 pattern extrapolates somewhere worth arguing about. Numbered for
 reference. Resolved items are marked **RESOLVED** with the decision.
 
-### P1 — The two log schemes are easy to conflate (correctness risk)
-
-**RESOLVED in design.** The two log applications are now named
-distinctly (`productionBoost` vs `accrualMultiplier`), defined with
-explicit clamping, and shown decomposed on tooltips. The
-production boost uses `log10 × log10` (stacking multipliers, per the
-resolved math-hazard note); the accrual uses `log5 × log10`. The
-different base (5 vs 10) on the WI(1) term is the intentional "exponential"
-driver. Implementation must keep these as two separate functions with
-unit tests covering fixed history values; do not merge them.
-
-### P2 — log(0) and log(1) are hostile to a first-time rebirther
-
-**RESOLVED.** `clamp≥1(x) = max(1, x)` on every log term. A first-ever
-rebirth (no history, WI=0) → both multipliers ×1 (neutral). A later
-rebirth where a history slot holds influence ≤10 → that slot contributes
-×1. This also covers the later special rebirth types/challenges that will
-clear the multipliers: cleared history → ×1, no penalty. **This is a
-must, already baked into the formulas in §4.**
-
-### P3 — Species stats start at 100; "sub-100 is cheaper" is unreachable
-
-**PARTIALLY RESOLVED; one confirmation needed.** Stats start at
-`NEUTRAL_STAT = 100` and rebirth gene-rolls only ever increase them, so
-the literal "sub-100 cheaper" band is never reached after the game
-starts. The plan reinterprets "minimum bar of competence" as **150**
-(above neutral): sub-150 buys cost 3 FP per +5; 150–200 cost 6; above 200
-double each 50-pt band (12/24/48). **Confirm the 150 competence floor** —
-it's the one number in the Lineage curve that's a design call, not a
-tuning knob. If 150 feels too high (a first rebirth can't reach it
-cheaply), lower it; if too low (competence is trivial), raise it.
-
-### P4 — "World Influence never resets" vs "influence history is a ring"
-
-**RESOLVED.** Two distinct lifetimes, made explicit in the schema:
-- Per-run `worldInfluence` (on `resources`, influence-type, **resets each
-  birth**) — drives the accrual multiplier and is snapshotted into
-  history at rebirth.
-- `prestige.influenceHistory` (persists, depth-2 ring) — drives the
-  production boost.
-
-Faith Power is the **only** resource that never resets (a "rebirth-type"
-resource). The "abstract resource" phrasing is removed from `resources.md`
-and the codebase; resources are tagged by lifetime (influence-type vs
-rebirth-type) instead, so each has a distinct meaning and can be split in
-save-state docs.
-
-### P5 — Cultural influence's role is now overloaded
-
-**RESOLVED (via D1).** Each currency has a single job:
-- `cultural_influence` = per-world village-1 diplomacy (resets each
-  birth; the stale "carries across rebirth" doc claim is fixed).
-- `worldInfluence` = per-world economy-saturation measure that feeds the
-  prestige history (resets each birth; history persists).
-- `faithPower` = the banked prestige currency (never resets).
-
-### P6 — The pacing sim loses its "first rebirth" anchor
-
-**Open; flagged as real work in build step 10.** Removing the
-`firstRebirth` gold band leaves the pacing sim without its terminal
-milestone for the `firstRebirth` scope. The Observatory becomes the new
-terminal milestone, but it's classical-era (deeper than the current
-iron-suite band). The scope's policy must be extended to reach the
-classical era, or a new `observatory` band/scope is added. This is a
-non-trivial policy-sim change, not a one-line band swap.
-
-### P7 — Exponential village thresholds vs. log-arithmetic boosts (does the math actually gate?)
-
-**DEFERRED AS TECH DEBT.** The village thresholds cascade 100×, 25×, 25×,
-25× (≈1.56M× by v5), while both multipliers are logarithmic in influence.
-Before committing the exact village multipliers, model the expected
-WI-per-rebirth for a typical run and check that v3/v4/v5 are reachable in
-a fun number of rebirths (not 50+). If the math stalls, the fix is
-either steeper accrual (a power, not a log) or shallower village
-multiples — a design call deferred to playtesting. **Recorded in
-`tech_debt.md`.**
-
-### P8 — Faith buys that touch the tick loop vs. storage buys
-
-**RESOLVED.** The Foundation/Hoarding/Scholarship buys touch
-`getMaxStorageState` (derived, additive into the cap sum) — low risk. The
-Foundation/Yield/Craftsmanship buys touch the production rate path —
-these are applied as **independent, stacking terminal multipliers on the
-net rate** (after consumption), never folded into `getJobFactor`, and the
-boosts stack **multiplicatively** (not additively) with each other, with
-the tool boosts, and with the world-influence `productionBoost`. The
-stacking order is documented: `netRate = base × statFactor × toolBoost ×
-faithProductivity × worldInfluenceBoost − consumption`. This keeps the
-pacing sim able to reason about each lever independently.
-
-### P9 — Extrapolation: should rebirth *count* gate villages, not just influence?
-
-**RESOLVED — keep pure influence.** Quickly rebirthing means less
-influence (a weaker history), so less power — a deliberate tradeoff. The
-player can rebirth a few times quickly to grab the lower-hanging Faith
-fruit, then return to longer rebirths to climb higher. No high-water-mark
-floor; history is a pure snapshot. Later rebirth types/challenges will
-clear both multipliers anyway, so monotonicity isn't a long-term invariant
-to preserve here.
-
-### P10 — The Observatory as "first rebirth gate" may be too far out
-
-**RESOLVED — not a concern.** The first rebirth moving from ~30 min
-(banking gold) to ~1.5hr+ (the Observatory) is intended and acceptable.
-Evolve's first rebirth is longer (a day or two); *Idling to Rule the
-Gods*' is comparable to our new timing. The player will be flagged
-in-game that the first rebirth can be 1.5hr+ in. The Observatory is the
-onboarding to the prestige loop, and the longer runway is the point.
-
----
-
 ## 10. Summary: does it hang together?
 
 **Yes — the design now hangs together, with the load-bearing decisions
 resolved:**
 
-- **P2 (log-clamp): RESOLVED** — `clamp≥1` on every log term; early
-  rebirths and cleared-history challenge rebirths get ×1, no penalty.
 - **P4 (two influence lifetimes): RESOLVED** — per-run `worldInfluence`
   (on `resources`, resets) vs. `prestige.influenceHistory` (persists,
   depth-2 ring). Faith Power is the only rebirth-type resource.
@@ -762,10 +605,6 @@ resolved:**
 rebirth" claim in `resources.md` is false today; the new design makes it
 explicitly influence-type (resets each birth) and removes the "abstract
 resource" phrasing in favor of lifetime tags.
-
-**One confirmation still needed (P3):** the **150 competence floor** for
-the Lineage cost curve — the one number that's a design call rather than
-a tuning knob.
 
 The rest (Faith Power bank, point-buy catalog with real cost curves,
 Glass/Observatory chain with concrete numbers, village-name themes,
