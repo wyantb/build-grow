@@ -2799,6 +2799,19 @@ class GameEngine {
       rates[target] += amount;
     }
 
+    // Overflow-based influence (Pillar D): saturated production and research
+    // that overflow their caps accrue into production_influence and
+    // scientific_influence. Matches the tick path (accrueWorldInfluence),
+    // projecting the post-production stock so the rate is correct even when
+    // a resource sits exactly at its cap at equilibrium.
+    const overflow = this.computeOverflowAccrual();
+    rates.production_influence += overflow.productionGain;
+    rates.scientific_influence += overflow.scientificGain;
+    // world_influence is derived (the live sum of the three), not accrued;
+    // its rate is the sum of the three component rates.
+    rates.world_influence
+      = rates.cultural_influence + rates.production_influence + rates.scientific_influence;
+
     const marketRates = this.marketSystem.getTickRates();
     for (const key of RESOURCE_DISPLAY_ORDER) {
       rates[key] += marketRates[key];
@@ -3002,8 +3015,11 @@ class GameEngine {
    * - `scientific_influence`: a single entry for research overflow, valued
    *   at `overflow × SCIENTIFIC_INFLUENCE_FACTOR × accrualMultiplier`.
    *
-   * The overflow-based entries read the live state (current stock minus
-   * cap), mirroring `accrueWorldInfluence`, which runs before the clamp.
+   * The overflow-based entries project the post-production stock
+   * (`state + netPerTickProduction`) to recover the overflow the tick sees
+   * before the clamp, mirroring `accrueWorldInfluence`. At equilibrium a
+   * capped resource sits exactly at its cap, so reading the live stock
+   * directly would yield zero overflow; the projection fixes that.
    * `world_influence` is derived (not accrued) and returns no breakdown.
    */
   getInfluenceBreakdown(resource: ResourceEnum): BreakdownEntry[] {
@@ -3039,48 +3055,12 @@ class GameEngine {
         .sort((a, b) => b.value - a.value);
     }
 
-    // Production / scientific influence: overflow-based. Mirror
-    // accrueWorldInfluence, reading the live pre-clamp overflow.
-    const accrualMult = getInfluenceAccrualMultiplierState(this.state);
-    const perTickRatesByJob = this.computeGrossRatesByJob();
-    const producedAny = new Set<ResourceEnum>();
-    for (const rates of perTickRatesByJob.values()) {
-      for (const key of RESOURCE_DISPLAY_ORDER) {
-        if (rates[key] > 0) {producedAny.add(key);}
-      }
-    }
-    // Natural research is production too (see the tick loop).
-    for (const [speciesId, entry] of Object.entries(this.state.species)) {
-      if (entry.count <= 0) {continue;}
-      const speciesData = SPECIES.find((s) => s.id === speciesId);
-      if (speciesData && speciesData.baseResearch * entry.count > 0) {
-        producedAny.add('research');
-        break;
-      }
-    }
+    // Production / scientific influence: overflow-based. Share the same
+    // projected-overflow derivation as getTickRates so the breakdown's
+    // entries sum to the rate shown in the column.
+    const { productionEntries, scientificEntries } = this.computeOverflowAccrual();
 
-    if (resource === 'scientific_influence') {
-      if (!producedAny.has('research')) {return [];}
-      const cap = this.getMaxStorage('research');
-      const overflow = this.state.resources.research - cap;
-      if (overflow <= 0) {return [];}
-
-      return [{ label: 'Research', value: overflow * SCIENTIFIC_INFLUENCE_FACTOR * accrualMult * tps }];
-    }
-
-    // production_influence
-    const entries: BreakdownEntry[] = [];
-    for (const key of CAPPED_RESOURCES) {
-      if (!producedAny.has(key)) {continue;}
-      const entry = RESOURCES[key];
-      if (entry.category !== 'rawMaterial' && entry.category !== 'manufactured') {continue;}
-      const cap = this.getMaxStorage(key);
-      const overflow = this.state.resources[key] - cap;
-      if (overflow <= 0) {continue;}
-      entries.push({ label: entry.name, value: overflow * entry.baseFactor * accrualMult * tps });
-    }
-
-    return entries.sort((a, b) => b.value - a.value);
+    return resource === 'scientific_influence' ? scientificEntries : productionEntries;
   }
 
   /**
@@ -3128,6 +3108,111 @@ class GameEngine {
     }
 
     return perTickRatesByJob;
+  }
+
+  /**
+   * The per-tick overflow each capped resource generates, mirroring
+   * {@link accrueWorldInfluence}. The tick measures overflow as
+   * `state.resources[key] - cap` *after* production is applied but *before*
+   * the clamp; at equilibrium the live state is already clamped, so reading
+   * `state - cap` directly yields 0. This projects the post-production stock
+   * (`state + netPerTickProduction`) to recover the same overflow the tick
+   * sees, so the rate panel and the influence breakdown agree with the
+   * realized flow even when a resource sits exactly at its cap.
+   *
+   * Returns the per-source breakdown (in units per second) for the two
+   * overflow-based influence resources, plus their total per-tick gain, so
+   * both {@link getTickRates} (the rate column) and
+   * {@link getInfluenceBreakdown} (the contributions tooltip) share one
+   * derivation.
+   */
+  private computeOverflowAccrual(): {
+    productionGain: number;
+    scientificGain: number;
+    productionEntries: BreakdownEntry[];
+    scientificEntries: BreakdownEntry[];
+    } {
+    const accrualMult = getInfluenceAccrualMultiplierState(this.state);
+    const perTickRatesByJob = this.computeGrossRatesByJob();
+
+    // producedAny: the set of resources with gross production > 0 this tick,
+    // matching the gate accrueWorldInfluence applies. A resource drained by
+    // consumption alone is never in producedAny.
+    const producedAny = new Set<ResourceEnum>();
+    // netPerTick: the net change the job loop applies to each resource this
+    // tick (gross production minus consumption), used to project the
+    // post-production stock. Market and clamp are not applied yet, matching
+    // the point in the tick accrueWorldInfluence reads.
+    const netPerTick: Resource = { ...EMPTY_RESOURCE_BASE };
+    for (const [jobId, rates] of perTickRatesByJob) {
+      const job = this.state.jobs[jobId];
+      if (!job) {continue;}
+      for (const key of RESOURCE_DISPLAY_ORDER) {
+        const gross = rates[key];
+        if (gross > 0) {producedAny.add(key);}
+        const consumed = job.consumption[key] * job.workers;
+        netPerTick[key] += gross - consumed;
+      }
+    }
+
+    // Natural research is production too (see the tick loop), and it carries
+    // the chief bonus and the librarian boost. Mirror the tick's research
+    // mutation so the projected research stock matches what accrueWorldInfluence
+    // reads: state.research += natural, += natural×chief×factor, += natural×(boost-1).
+    const activeGranters = this.getActiveGranters();
+    let naturalResearch = 0;
+    for (const [speciesId, entry] of Object.entries(this.state.species)) {
+      if (entry.count <= 0) {continue;}
+      const speciesData = SPECIES.find((s) => s.id === speciesId);
+      if (!speciesData) {continue;}
+      naturalResearch += speciesData.baseResearch * entry.count;
+    }
+    if (naturalResearch > 0) {
+      producedAny.add('research');
+      let researchDelta = naturalResearch;
+      const chiefJob = this.state.jobs['chief'];
+      if (chiefJob && chiefJob.workers > 0) {
+        const chiefStats = this.getJobAverageStats(chiefJob);
+        const chiefFactor = getJobFactor({ primary: 'wisdom', secondary: 'charisma' }, chiefStats);
+        researchDelta += naturalResearch * chiefJob.workers * chiefFactor;
+      }
+      const researchBoost = this.getResourceBoost('research', activeGranters);
+      researchDelta += naturalResearch * (researchBoost - 1);
+      netPerTick.research += researchDelta;
+    }
+
+    const productionEntries: BreakdownEntry[] = [];
+    let scientificEntries: BreakdownEntry[] = [];
+    let scientificGain = 0;
+    let productionGain = 0;
+
+    for (const key of CAPPED_RESOURCES) {
+      if (!producedAny.has(key)) {continue;}
+      const cap = this.getMaxStorage(key);
+      const projected = this.state.resources[key] + netPerTick[key];
+      const overflow = projected - cap;
+      if (overflow <= 0) {continue;}
+
+      const entry = RESOURCES[key];
+      if (key === 'research') {
+        const gained = overflow * SCIENTIFIC_INFLUENCE_FACTOR;
+        scientificGain += gained;
+        scientificEntries = [{ label: 'Research', value: gained * accrualMult * this.ticksPerSecond() }];
+      } else if (entry.category === 'rawMaterial' || entry.category === 'manufactured') {
+        const gained = overflow * entry.baseFactor;
+        productionGain += gained;
+        productionEntries.push({
+          label: entry.name,
+          value: gained * accrualMult * this.ticksPerSecond(),
+        });
+      }
+    }
+
+    productionGain *= accrualMult;
+    scientificGain *= accrualMult;
+    productionEntries.sort((a, b) => b.value - a.value);
+
+    return { productionGain, scientificGain, productionEntries, scientificEntries };
   }
 
   // Update method for external control

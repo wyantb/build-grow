@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
-import { DEFAULT_SPECIES_ID, NEUTRAL_STATS } from '../../data/species.js';
+import { DEFAULT_SPECIES_ID, NEUTRAL_STATS, SPECIES } from '../../data/species.js';
 import { RESOURCES } from '../../data/resources.js';
 import { SCIENTIFIC_INFLUENCE_FACTOR } from '../gameEngine.js';
 
@@ -40,21 +40,29 @@ describe('getInfluenceBreakdown — cultural influence', () => {
 });
 
 describe('getInfluenceBreakdown — production influence', () => {
-  it('returns nothing when a produced resource sits exactly at its cap', () => {
-    // A lumberjack producing wood, but wood is exactly at the cap (750):
-    // overflow is 0, so no production influence accrues yet.
+  it('returns an entry when a produced resource sits exactly at its cap', () => {
+    // A lumberjack producing wood, with wood exactly at the cap (750). The
+    // tick accrues influence from the production that overflows the cap, so
+    // the breakdown projects the post-production stock (750 + 1.0) and
+    // reports the 1.0-unit overflow — it does not read the live (clamped)
+    // stock, which would show zero.
     const engine = new GameEngine(createTestWorld({
       workers: { lumberjack: 1 },
       resources: { wood: 750 },
       species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
     }));
 
-    expect(engine.getInfluenceBreakdown('production_influence')).toEqual([]);
+    const breakdown = engine.getInfluenceBreakdown('production_influence');
+    expect(breakdown).toHaveLength(1);
+    expect(breakdown[0]).toBeDefined();
+    // 1.0 wood/tick overflows × baseFactor × 5 tps
+    expect(breakdown[0]!.value).toBeCloseTo(1.0 * RESOURCES.wood.baseFactor * tps);
   });
 
-  it('values the contribution at the live overflow above the cap', () => {
+  it('values the contribution at the projected post-production overflow', () => {
     // Wood parked above the cap (800 vs 750) with a lumberjack producing it.
-    // The breakdown reads the live overflow (50) × baseFactor × tps.
+    // The breakdown projects the post-production stock: the live overflow
+    // (50) plus this tick's production (1.0), × baseFactor × tps.
     const engine = new GameEngine(createTestWorld({
       workers: { lumberjack: 1 },
       resources: { wood: 800 },
@@ -66,7 +74,7 @@ describe('getInfluenceBreakdown — production influence', () => {
     const entry = breakdown[0];
     expect(entry).toBeDefined();
     const cap = engine.getMaxStorage('wood');
-    const overflow = 800 - cap;
+    const overflow = 800 - cap + 1.0; // live overflow + this tick's production
     expect(entry!.value).toBeCloseTo(overflow * RESOURCES.wood.baseFactor * tps);
   });
 
@@ -83,8 +91,10 @@ describe('getInfluenceBreakdown — production influence', () => {
 });
 
 describe('getInfluenceBreakdown — scientific influence', () => {
-  it('values research overflow at overflow × SCIENTIFIC_INFLUENCE_FACTOR × accrualMult', () => {
+  it('values research overflow at the projected post-production overflow', () => {
     // Research parked above its cap (200) with a population generating it.
+    // The breakdown projects the post-production stock: the live overflow
+    // (50) plus this tick's natural research (5 × baseResearch), × factor × tps.
     const engine = new GameEngine(createTestWorld({
       population: 5,
       maxPopulation: 5,
@@ -98,7 +108,8 @@ describe('getInfluenceBreakdown — scientific influence', () => {
     expect(entry).toBeDefined();
     expect(entry!.label).toBe('Research');
     const cap = engine.getMaxStorage('research');
-    const overflow = 250 - cap;
+    const human = SPECIES.find((s) => s.id === DEFAULT_SPECIES_ID)!;
+    const overflow = 250 - cap + human.baseResearch * 5; // live + this tick's production
     expect(entry!.value).toBeCloseTo(overflow * SCIENTIFIC_INFLUENCE_FACTOR * tps);
   });
 
