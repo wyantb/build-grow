@@ -1,0 +1,162 @@
+# General UI Design
+
+This document is the visual/interaction spec for the game screen. It
+mirrors what is actually implemented in `src/styles/main.css` and the
+`src/components/` tree, so if the doc and the code drift, fix one of
+them — do not let them diverge silently.
+
+The short version: flat colors, no gradients, no opacity, compact layout
+with a minimal header, gold accents for the interactive language.
+
+## Layout
+
+The whole game lives in `.game-container`, a full-viewport flex column:
+
+- **Header** (`.game-header`): max 24px tall, three columns.
+  1. Game name + theme toggle
+  2. Season, day, and the play/pause button
+  3. Game version
+- **Body** (`.game-content`): a flex row on wide screens:
+  - Left column: resources (`.resource-panel`)
+  - Right/main: tabbed content (`.tab-content`)
+- **Narrow screens** (`@media (max-width: 768px)`): the body becomes a
+  column and Resources becomes its own tab, so nothing is hidden behind a
+  horizontal scroll.
+
+The `min-width: 0` / `flex-direction: column` on the main section lets
+the `.tabs` row scroll on its own instead of stretching the page.
+
+## Color palette
+
+| Token | Value | Used for |
+|-------|-------|----------|
+| Primary background | `#1a1a1a` | Dark theme body |
+| Secondary | `#333333` | Panels, mid surfaces |
+| Accent (blue) | `#4d9de0` / `#007acc` | Interactive: action buttons, workers chips |
+| Gold | `#ffd700` (dark) / `#b8860b` (light) | Active tab underline, tab badges, count badges |
+| Status green | positive | Builds/affordability |
+| Status red | negative | Cannot afford / error |
+| Status yellow | warning | Unread indicators, attention |
+
+**No gradients, no opacity.** Use flat colors. The only visual "glow"
+effects are particle overlays (see `particles.md`), which are additive
+animation, not CSS opacity.
+
+Light mode (`body.light-mode`) inverts the backgrounds (`#f0f0f0`) and
+darkens the text (`#333`); gold accents shift to `#b8860b`. Every
+gold/interactive rule has a matching `body.light-mode` override.
+
+## Tabs
+
+The main section is tabbed (Buildings, Jobs, Market, Settings, plus
+Resources on narrow screens). Implementation: `src/components/game/*`
+panels behind a `.tabs` row.
+
+```css
+.tabs { display: flex; overflow-x: auto; border-bottom: 1px solid #555; }
+.tab  { background: transparent; border: none; border-bottom: 3px solid transparent; }
+.tab.active { color: #ffd700; border-bottom-color: #ffd700; }
+```
+
+Conventions:
+
+- **Flat tabs, no fill, no rounded corners.** The active tab is marked
+  by a gold underline + gold text, not a filled pill. This shares the
+  gold accent language with the count badges.
+- **Tabs scroll, the page doesn't.** `overflow-x: auto` on `.tabs` so a
+  narrow viewport scrolls the tab row instead of pushing content.
+- **A tab badge** (`.tab-badge`) is a gold-bordered pill showing a count
+  (buildable buildings, unlimited jobs, researchable techs). A number
+  means the same thing everywhere: "items here need your attention."
+- **Touch**: `button, .tab` carry `user-select: none`,
+  `-webkit-tap-highlight-color: transparent`, and
+  `touch-action: manipulation` so a tap fires without the 300ms delay
+  and a long-press reveals a tooltip rather than a selection callout.
+
+## Buttons
+
+Three button flavors, each flat:
+
+| Class | Look | Use |
+|-------|------|-----|
+| `.action-button` | Blue (`#007acc`) fill, white text, 5px radius | Primary actions: build, assign, trade |
+| `.settings-button` | Panel-toned, full-width in Settings | Save/load/reset controls |
+| `.tab` | Transparent, gold underline when active | Navigation |
+
+Rules:
+
+- `.action-button:hover` darkens to `#005fa3`. `.action-button:disabled`
+  goes grey (`#555`) with `cursor: not-allowed` — never leave a button
+  looking clickable when it isn't.
+- Disabled state is driven by real conditions (not enough resources, busy
+  save op), not a spinner. The button reflects what the engine allows.
+- The story-history button (`.story-history-toggle`) is a small icon
+  button in the header; it gains a particle glow when there are unread
+  story entries (see `particles.md`).
+
+## Tooltips
+
+`src/components/ui/Tooltip.tsx` is the **only** tooltip implementation.
+Wrap the trigger:
+
+```tsx
+<Tooltip content="Build a hut (costs 10 wood)" placement="top">
+  <button class="action-button">Build</button>
+</Tooltip>
+```
+
+- The trigger wrapper is `display: contents`, so it does **not** change
+  the layout of its parent. Do not swap it back to `inline-flex` — it
+  re-breaks the flex layout of every row it sits in.
+- The bubble renders through `Portal` into `document.body`, positioned
+  with `position: fixed`, flips to the opposite side when the preferred
+  side would overflow the viewport, and clamps to stay on screen.
+- The delay is app-wide and user-configurable (Settings → tooltip delay,
+  default 250ms; 0 means show immediately). `useSettings` persists it to
+  `localStorage` under `build-grow:settings`.
+- Tooltips open on hover **and** on keyboard focus, and close on blur,
+  pointer down, and mouse leave. Keep new triggers keyboard reachable.
+
+## Dialogs
+
+`src/components/ui/Dialog.tsx` is the reusable modal. It renders into a
+fixed overlay covering the viewport, with a centered panel using the
+shared `.dialog-*` classes.
+
+- Clicking the overlay (outside the panel) or pressing **Escape** closes
+  it. The Escape listener is added only while open and removed on
+  close/cleanup, so two dialogs don't both react.
+- The dialog owns its open state via the `open` prop + `onClose` callback;
+  the caller holds the signal.
+- Story/Rebirth views and city-center breakdowns all use Dialog, so every
+  modal looks the same.
+
+## Reactivity reminders (UI-specific)
+
+These bit us once; they'll bite again if forgotten:
+
+- **Solid stores track at the leaf, not the object.** Reading
+  `state.resources` (the proxy) does NOT subscribe to
+  `state.resources.wood`. A memo that delegates to the engine must read
+  the reactive leaves by name (`void state.resources[key]` for each key)
+  or it renders once and freezes. The tab-badge memos in `useGameState.ts`
+  are the worked example.
+- **`onSettled`, not `onMount`.** Solid 2.0 dropped `onMount`; use
+  `onSettled` for a run-once-on-mount effect. And `onSettled` cannot call
+  `onCleanup` — it must **return** a cleanup function. See `particles.md`.
+- **Mirror, don't compute, in the store.** `useGameState` is a reactive
+  mirror of the engine. If a component needs a derived value (rate,
+  capacity, affordability), add it to the engine and delegate — do not
+  recompute from mirrored state in the component.
+- **Force-sync when only a flag flips.** The story-log mirror
+  (`syncStoryLog`) short-circuits on head-id + length, which is right for
+  a normal tick but skips an update when only a `read` flag changed.
+  `markAllStoryRead` calls `forceStoryLogSync` to bypass that. Any future
+  "flip a flag on existing entries" path needs the same treatment.
+
+## Mobile responsiveness
+
+- Wide screens: left resources column + tabbed main content side by side.
+- Narrow screens (`max-width: 768px`): body becomes a column; Resources
+  becomes a tab; tabs scroll horizontally on their own row.
+- Touch targets keep `touch-action: manipulation` and no tap highlight.

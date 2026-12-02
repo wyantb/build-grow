@@ -21,6 +21,20 @@ the matching doc first and keep the implementation consistent with it. If the
 doc and code drift, fix the doc or the code — but do not change both in
 uncoordinated commits.
 
+## UX Design Docs
+
+UI/interaction specs live in `ux_design/`. Consult the relevant doc
+before touching the area it describes:
+
+| Area | Doc | What it covers |
+|------|-----|----------------|
+| General UI | `ux_design/general-ui.md` | Layout, color palette, tabs, buttons, tooltips, dialogs, Solid reactivity reminders |
+| Particles | `ux_design/particles.md` | `@tsparticles/slim` tips: the Solid 2 `onSettled`-returns-cleanup trap, mount/unmount with `<Show>`, glow options, swirly `spin`, bleed-past-element CSS |
+
+Keep new UI consistent with `general-ui.md`; reach for `particles.md`
+when adding any `@tsparticles` effect. If a doc and the code drift, fix
+the doc or the code — but not both in uncoordinated commits.
+
 ## UI Design Principles
 
 - Keep UI compact with a minimal header (max 24px height).
