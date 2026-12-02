@@ -2,6 +2,7 @@ import type { Resource, ResourceOptional } from '../types/worldState.js';
 import type { TechnologyId } from './technologies.js';
 import { fillResource } from './resources.js';
 import { getTechnology } from './technologies.js';
+import { BUILDING_JOB_MAP, JOBS } from './jobs.js';
 
 export type BuildingCategory = 'Residential Block' | 'Commercial District' | 'Rural District' | 'Factory District' | 'Research District' | 'Storage';
 
@@ -590,3 +591,69 @@ export function getBuildingDisplayName(
 
   return name;
 }
+
+/**
+ * The buildings whose mapped job *produces* a given resource, keyed by
+ * resource id.
+ *
+ * A static catalog derivation: it walks `BUILDING_JOB_MAP` (building → job)
+ * and includes a building under every resource its job's `production` map
+ * carries a positive rate for. Buildings with no mapped job (housing,
+ * storage, the market, the caravanserai) appear in no set here — their
+ * relevance to a resource comes from storage, handled separately by
+ * `buildingStoresResource`. Consumption-only jobs do not contribute, per
+ * the producers-only focus design.
+ *
+ * Built once at module load; job production rates are catalog constants.
+ */
+export const PRODUCER_BUILDINGS_BY_RESOURCE: ReadonlyMap<string, ReadonlySet<BuildingId>> = (() => {
+  const map = new Map<string, Set<BuildingId>>();
+  for (const [buildingId, jobId] of Object.entries(BUILDING_JOB_MAP)) {
+    const job = JOBS[jobId];
+    if (!job) { continue; }
+    for (const [key, rate] of Object.entries(job.production)) {
+      if (!rate || rate <= 0) { continue; }
+      let set = map.get(key);
+      if (!set) {
+        set = new Set<BuildingId>();
+        map.set(key, set);
+      }
+      set.add(buildingId as BuildingId);
+    }
+  }
+
+  return map;
+})();
+
+/**
+ * True when a building adds storage for the given resource, accounting for
+ * tech-gated storage upgrades. Storage relevance is tech-dependent (a shed
+ * only stores bronze/iron once its reinforcement tech is researched), so
+ * this takes the researched-tech set rather than being a static map.
+ */
+export const buildingStoresResource = (
+  type: BuildingType,
+  key: string,
+  researchedTechs: Set<string>,
+): boolean => {
+  const bonus = getEffectiveStorageBonus(type, researchedTechs);
+  const value = bonus[key as keyof Resource] as number | undefined;
+
+  return value !== undefined && value > 0;
+};
+
+/**
+ * True when a building is relevant to a focused resource — it either stores
+ * the resource (tech-aware) or its mapped job produces it. The combined
+ * check the Buildings tab uses to decide whether to highlight a button.
+ *
+ * `researchedTechs` is only consulted for the storage clause; the
+ * producer clause is static and tech-independent.
+ */
+export const buildingRelevantToResource = (
+  type: BuildingType,
+  key: string,
+  researchedTechs: Set<string>,
+): boolean =>
+  buildingStoresResource(type, key, researchedTechs)
+  || (PRODUCER_BUILDINGS_BY_RESOURCE.get(key)?.has(type.id as BuildingId) ?? false);

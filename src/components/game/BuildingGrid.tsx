@@ -7,9 +7,11 @@ import {
   getBuildingScaledCost,
   getBuildingDisplayName,
   getEffectiveStorageBonus,
+  buildingRelevantToResource,
 } from '../../data/buildings.js';
 import type { BuildingType, BuildingCategory } from '../../data/buildings.js';
 import type { Resource } from '../../types/worldState.js';
+import { getFocusedResource } from '../../hooks/useResourceFocus.js';
 import { timeToIncome, timeToAvailable, formatTime } from '../../utils/formatTimeToAfford.js';
 import { RESOURCE_DISPLAY_ORDER, RESOURCES, type ResourceEnum } from '../../data/resources.js';
 
@@ -76,6 +78,27 @@ const BuildingGrid: Component = () => {
                       const capRemaining = () => gameState.getBuildingBuildRemaining(type().id);
                       const capBlocked = () => capRemaining() <= 0;
                       const canBuild = () => affordable() && !villageBlocked() && !capBlocked();
+
+                      // The resource-focus highlight: when the player hovers
+                      // a resource row, a building button is highlighted if
+                      // it stores that resource or its mapped job produces
+                      // it. Reads the shared focus signal so it updates the
+                      // instant the hover changes.
+                      const researchedTechs = () => new Set(gameState.state.researchedTechnologies);
+                      const focused = () => getFocusedResource();
+                      const isFocused = () => {
+                        const key = focused();
+                        if (key === null) { return false; }
+
+                        return buildingRelevantToResource(type(), key, researchedTechs());
+                      };
+                      const btnClass = () => {
+                        const classes = ['building-btn'];
+                        if (!canBuild()) { classes.push('building-btn-unaffordable'); }
+                        if (isFocused()) { classes.push('building-btn-focused'); }
+
+                        return classes.join(' ');
+                      };
 
                       return (
                         <Tooltip
@@ -145,7 +168,7 @@ const BuildingGrid: Component = () => {
                         >
 
                           <button
-                            class={`building-btn ${!canBuild() ? 'building-btn-unaffordable' : ''}`}
+                            class={btnClass()}
                             disabled={!canBuild()}
                             onClick={() => buildBuilding(type().id)}
                           >

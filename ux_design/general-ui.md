@@ -159,6 +159,56 @@ empty pills column, keeping the grid aligned.
 Every pill is keyboard-reachable via its `Tooltip` wrapper, which names the
 category and (for manufactured) the tier.
 
+## Resource focus
+
+Hovering a resource row in the resource panel **focuses** that resource,
+and every open tab highlights the rows or cards relevant to it. The
+highlight is a hover affordance, not game state: it is not part of the
+engine, not mirrored from the world, and never saved. It lives in a
+module-scope signal (`src/hooks/useResourceFocus.ts`) shared across the
+app, mirroring the `useSettings` pattern — the resource panel writes it on
+mouse enter / leave, and the Buildings and Jobs tabs read it.
+
+**One shared highlight color** (accent blue `#4d9de0`) for both tabs, so
+"this is the focus ring" reads consistently. The shape differs by surface:
+a table row gets an inset ring (no reflow), a button gets an outset ring
+(composes with its border).
+
+**Which resources are focusable.** Everything except the economy and
+influence layer: raw materials, manufactured goods, `research`, and
+`geo_knowledge` (maps). Skipped entirely: `gold` (the economy), the four
+abstract influence resources (cultural / production / scientific / world),
+and population (not a resource). Hovering a skipped row is a no-op, not a
+flicker — `focusResource` guards on `isResourceFocusable`.
+
+**Producers only.** The highlight points at *producers* of the focused
+resource, never consumers. The bronzesmith consumes bronze but does not
+light up when you hover bronze. This keeps the highlight a clean "where
+does this come from?" answer.
+
+**Per-tab relevance** (derived from the catalogs, not the engine):
+
+- **Jobs tab** — a row highlights when its job *produces* the focused
+  resource (`job.production[key] > 0`). The static map
+  `JOBS_BY_RESOURCE` (in `data/jobs.ts`) keys resource → producer job ids
+  and is built once at module load.
+- **Buildings tab** — a button highlights when the building is relevant by
+  *either* clause:
+  1. it *stores* the resource (`getEffectiveStorageBonus`, tech-aware — a
+     shed only stores bronze/iron once its reinforcement tech is landed);
+     or
+  2. its mapped job *produces* the resource (`PRODUCER_BUILDINGS_BY_RESOURCE`,
+     a static map).
+
+  A building with no mapped job (hut, shed, market, caravanserai) can still
+  highlight via the storage clause. The combined check is
+  `buildingRelevantToResource(type, key, researchedTechs)`.
+
+Only rendered rows/buttons highlight — a building locked behind tech is not
+visible, so it cannot highlight; a job whose building is unbuilt has no
+row. The highlight is hover-only: touch devices get no focus affordance,
+matching the tooltip behavior.
+
 ## Tooltips
 
 `src/components/ui/Tooltip.tsx` is the **only** tooltip implementation.

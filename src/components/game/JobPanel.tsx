@@ -3,9 +3,10 @@ import type { Component } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { createDragContext, createDraggable, createDroppable } from '@solid-primitives/drag-drop';
 import { getGameState } from '../../hooks/useGameState.js';
-import { getAvailableJobIds, JOB_STATS, getJobCategoryPills } from '../../data/jobs.js';
+import { getAvailableJobIds, JOB_STATS, getJobCategoryPills, jobProducesResource } from '../../data/jobs.js';
 import type { JobCategoryPill } from '../../data/jobs.js';
 import { RESOURCES, RESOURCE_DISPLAY_ORDER } from '../../data/resources.js';
+import { getFocusedResource } from '../../hooks/useResourceFocus.js';
 import { SPECIES } from '../../data/species.js';
 import type { JobStats } from '../../systems/stats.js';
 import { getWeightedStatFactor, getAverageStats, PRIMARY_WEIGHT, SECONDARY_WEIGHT } from '../../systems/stats.js';
@@ -392,6 +393,11 @@ const JobPanel: Component = () => {
 
               if (draggable.isDragging()) {classes.push('job-row-dragging');}
               if (droppable.isOver()) {classes.push('job-row-over');}
+
+              const focused = getFocusedResource();
+              if (focused !== null && jobProducesResource(job().id, focused)) {
+                classes.push('job-row-focused');
+              }
 
               return classes.join(' ');
             };

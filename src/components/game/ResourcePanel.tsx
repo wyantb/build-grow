@@ -8,6 +8,7 @@ import Tooltip from '../ui/Tooltip.js';
 import { StorageFullIcon, WarningIcon } from '../ui/icons.js';
 import { RESOURCES, RAW_MATERIAL_RESOURCES, MANUFACTURED_RESOURCES, METAPHYSICAL_RESOURCES, ABSTRACT_RESOURCES } from '../../data/resources.js';
 import type { ResourceEnum, CappedResource } from '../../data/resources.js';
+import { focusResource, clearResourceFocus } from '../../hooks/useResourceFocus.js';
 
 type ResourceRowDef = {
   key: ResourceEnum;
@@ -210,7 +211,11 @@ const ResourceRow = (props: { row: ResourceRowDef; rates: () => { [K in Resource
   };
 
   return (
-    <div class="resource-row">
+    <div
+      class="resource-row"
+      onMouseEnter={() => focusResource(props.row.key)}
+      onMouseLeave={() => clearResourceFocus()}
+      >
       <Tooltip content={RESOURCES[props.row.key].description} placement="right">
         <span class="resource-name">{RESOURCES[props.row.key].name}</span>
       </Tooltip>

@@ -646,3 +646,41 @@ export const getJobCategoryPills = (jobId: string): JobCategoryPill[] => {
 
   return pills;
 };
+
+/**
+ * The jobs that *produce* each resource, keyed by resource id.
+ *
+ * A static catalog derivation (job production rates are catalog constants),
+ * built once at module load. A job is listed under a resource when its
+ * `production` map carries a positive rate for it. Consumption-only jobs are
+ * not included: the focus highlight is about producers, per the resource-
+ * focus design (see ux_design/general-ui.md → Resource focus).
+ *
+ * Used by the Jobs tab to highlight the rows that produce the hovered
+ * resource.
+ */
+export const JOBS_BY_RESOURCE: ReadonlyMap<ResourceEnum, ReadonlySet<string>> = (() => {
+  const map = new Map<ResourceEnum, Set<string>>();
+  for (const [jobId, job] of Object.entries(JOBS)) {
+    for (const [key, rate] of Object.entries(job.production)) {
+      if (!rate || rate <= 0) { continue; }
+      const resKey = key as ResourceEnum;
+      let set = map.get(resKey);
+      if (!set) {
+        set = new Set<string>();
+        map.set(resKey, set);
+      }
+      set.add(jobId);
+    }
+  }
+
+  return map;
+})();
+
+/**
+ * True when a job produces the given resource. A thin lookup over
+ * `JOBS_BY_RESOURCE` for callers that want a single boolean rather than the
+ * full set.
+ */
+export const jobProducesResource = (jobId: string, key: ResourceEnum): boolean =>
+  JOBS_BY_RESOURCE.get(key)?.has(jobId) ?? false;

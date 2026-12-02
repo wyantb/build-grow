@@ -564,6 +564,18 @@ body.light-mode .building-btn:hover:not(:disabled) {
   cursor: not-allowed;
 }
 
+/* Resource-focus highlight (see ux_design/general-ui.md → Resource focus).
+ * An accent-blue ring via box-shadow so it composes with the button's
+ * existing 1px border without reflow, and stacks with the affordability
+ * dim. Same accent color (#4d9de0) as the Jobs-tab ring. */
+.building-btn-focused {
+  box-shadow: 0 0 0 2px #4d9de0;
+}
+
+.building-btn-focused:disabled {
+  box-shadow: 0 0 0 2px #4d9de0;
+}
+
 body.light-mode .building-btn:disabled {
   background-color: #e0e0e0;
   color: #999;
@@ -940,6 +952,20 @@ body.light-mode .job-row-dragging {
 }
 
 body.light-mode .job-row-over {
+  background-color: #cfe4f7;
+}
+
+/* Resource-focus highlight (see ux_design/general-ui.md → Resource focus).
+ * An inset accent-blue ring via box-shadow so the highlight never shifts
+ * the row's layout (a changed border-width would reflow the grid). Same
+ * accent color (#4d9de0) as the Buildings-tab ring for one shared look. */
+.job-row-focused {
+  box-shadow: inset 0 0 0 2px #4d9de0;
+  background-color: #2b3f52;
+}
+
+body.light-mode .job-row-focused {
+  box-shadow: inset 0 0 0 2px #4d9de0;
   background-color: #cfe4f7;
 }
 
