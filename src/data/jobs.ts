@@ -37,8 +37,12 @@ type JobCatalogEntry = Omit<Job, 'workers' | 'species' | 'production' | 'consump
   boosts?: {
     /** Additive per-worker multiplier granted for each applicable boost. */
     perWorker: number;
-    /** Mode A: tech id → the job ids that tech's boost applies to. */
-    byTech?: Record<string, string[]>;
+    /**
+     * Mode A: tech id → the job ids that tech's boost applies to. Each
+     * target may be a plain job id (uses `perWorker`) or a `jobId → rate`
+     * map (per-target rate, overrides `perWorker` for that target).
+     */
+    byTech?: Record<string, Array<string> | Record<string, number>>;
     /** Mode B: the resource whose overall rate this boosts. */
     resource?: ResourceEnum;
   };
@@ -327,19 +331,20 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     buildingId: 'drama_guild',
     // Cultural influence is the only output. Its rate follows the
     // baseFactor convention (see tech_debt.md): the gold-equivalent value
-    // of the consumed plays and manuscripts, marked up by the market's
-    // 50% buy spread.
+    // of the consumed plays and manuscripts, doubled — influence is a
+    // terminal, rebirth-carried resource, so its producer clears a higher
+    // value floor than a saleable goods job (see catalogValueInvariants).
     production: {
-      cultural_influence: 1.5 * (0.1 * RESOURCES.plays.baseFactor + 0.05 * RESOURCES.manuscript.baseFactor),
+      cultural_influence: 2 * (0.1 * RESOURCES.plays.baseFactor + 0.05 * RESOURCES.manuscript.baseFactor),
     },
     consumption: { plays: 0.1, manuscript: 0.05 },
     // Productivity boost, smith-style: drama_guild lifts playwrights;
-    // dramatic_culture lifts scribes and paper makers.
+    // dramatic_culture lifts scribes (strong) and paper makers (light).
     boosts: {
-      perWorker: 0.05,
+      perWorker: 0.35,
       byTech: {
-        drama_guild: ['playwright'],
-        dramatic_culture: ['scribe', 'paper_maker'],
+        drama_guild: { playwright: 0.35 },
+        dramatic_culture: { scribe: 0.35, paper_maker: 0.05 },
       },
     },
   },

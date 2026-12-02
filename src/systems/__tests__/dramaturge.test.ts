@@ -97,11 +97,11 @@ describe('the drama guild line', () => {
     }));
 
     // The dramaturge lifts the playwright's gross plays output by its
-    // perWorker boost (0.05). The net plays rate also includes the
+    // per-worker boost (0.35). The net plays rate also includes the
     // dramaturge's own plays consumption, which is identical in both
-    // worlds, so the diff is the gross playwright rate (0.15) × 0.05.
+    // worlds, so the diff is the gross playwright rate (0.15) × 0.35.
     expect(after.getTickRates().plays - before.getTickRates().plays)
-      .toBeCloseTo(0.15 * 0.05, 5);
+      .toBeCloseTo(0.15 * 0.35, 5);
   });
 
   it('dramatic_culture boosts scribe and paper_maker productivity', () => {
@@ -121,12 +121,12 @@ describe('the drama guild line', () => {
       resources: { paper: 100, plays: 100, manuscript: 100, discourse: 100 },
     }));
 
-    // Both scribe (manuscript) and paper_maker (paper) gross rates lift by
-    // 5%. The net manuscript rate also includes the dramaturge's
-    // manuscript consumption, identical in both worlds, so the diff is the
-    // gross scribe rate (0.18) × 0.05; paper_maker's gross is 0.1 × 0.05.
+    // Scribe (manuscript) lifts 35%, paper_maker (paper) lifts 5%. The net
+    // manuscript rate also includes the dramaturge's manuscript
+    // consumption, identical in both worlds, so the diff is the gross
+    // scribe rate (0.18) × 0.35; paper_maker's gross is 0.1 × 0.05.
     expect(after.getTickRates().manuscript - before.getTickRates().manuscript)
-      .toBeCloseTo(0.18 * 0.05, 5);
+      .toBeCloseTo(0.18 * 0.35, 5);
     expect(after.getTickRates().paper - before.getTickRates().paper)
       .toBeCloseTo(0.1 * 0.05, 5);
   });

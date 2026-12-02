@@ -815,9 +815,15 @@ class GameEngine {
       let granterBoost = 0;
       for (const [tech, targets] of Object.entries(byTech)) {
         if (!unlockedTechs.has(tech)) {continue;}
-        if (!targets.includes(jobId)) {continue;}
 
-        granterBoost += activeWorkers * perWorker;
+        if (Array.isArray(targets)) {
+          if (!targets.includes(jobId)) {continue;}
+          granterBoost += activeWorkers * perWorker;
+        } else {
+          const rate = targets[jobId];
+          if (rate === undefined) {continue;}
+          granterBoost += activeWorkers * rate;
+        }
       }
 
       if (granterBoost > 0) {

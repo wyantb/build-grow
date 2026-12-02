@@ -363,6 +363,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'Dramaturges stage manuscripts as living culture, producing broad cultural influence and lifting theatrical crafts.',
     cost: { wood: 150, stone: 200, clay: 80, paper: 120, plays: 40 },
     requiresTechs: ['drama_guild'],
+    scaleFactor: 3.75,
     category: 'Research District',
   },
 ];
