@@ -42,22 +42,30 @@ const StoryButtonGlow: Component = () => {
           fullScreen: { enable: false },
           background: { color: 'transparent' },
           particles: {
-            number: { value: 14 },
+            number: { value: 16 },
             color: { value: '#ffcc33' },
             opacity: {
               value: { min: 0.3, max: 0.8 },
               animation: { enable: true, speed: 1.2, sync: false },
             },
             size: {
-              value: { min: 0.6, max: 1.8 },
+              value: { min: 1.5, max: 4 },
             },
+            // Orbital "swirl": each particle spins around the button center
+            // at a randomized radius, giving a loose vortex rather than a
+            // straight upward drift.
             move: {
               enable: true,
-              speed: { min: 0.3, max: 0.8 },
-              direction: 'top',
+              speed: { min: 0.4, max: 1.2 },
+              direction: 'none',
               random: true,
               straight: false,
-              outModes: { default: 'out' },
+              outModes: { default: 'none' },
+              spin: {
+                enable: true,
+                acceleration: 0.02,
+                position: { x: 50, y: 50, mode: 'percent' },
+              },
             },
             twinkle: {
               particles: { enable: true, frequency: 0.4, opacity: 1 },

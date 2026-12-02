@@ -156,17 +156,17 @@ body.light-mode .pause-toggle:hover {
   color: #fff;
 }
 
-/* The story-history button anchors the unread particle glow, which is an
-   absolutely-positioned overlay filling the button so the particles hug it
-   rather than spill across the header. */
+/* The story-history button anchors the unread particle glow. The glow
+   overlay is sized larger than the button (negative insets) and the button
+   does NOT clip it, so the particles bleed past the button edges — a soft
+   yellow halo rather than a box-bound sparkle. */
 .story-history-toggle {
   position: relative;
-  overflow: hidden;
 }
 
 .story-glow {
   position: absolute;
-  inset: 0;
+  inset: -10px;
   pointer-events: none;
   z-index: 0;
 }
