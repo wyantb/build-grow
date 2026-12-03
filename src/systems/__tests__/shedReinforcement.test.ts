@@ -413,3 +413,146 @@ describe('shed building cap', () => {
     expect(engine.getBuildingBuildRemaining('hut')).toBe(Number.POSITIVE_INFINITY);
   });
 });
+
+describe('reinforced_concrete_shed (third reinforcement tier)', () => {
+  it('has classical-period prereqs iron_reinforcement and urbanism', () => {
+    const tech = TECHNOLOGIES.reinforced_concrete_shed;
+    expect(tech).toBeDefined();
+    expect(tech.prereqs).toEqual(['iron_reinforcement', 'urbanism']);
+    expect(tech.period).toBe('classical');
+  });
+
+  it('has a mid-late classical research cost and a concrete material cost', () => {
+    const tech = TECHNOLOGIES.reinforced_concrete_shed;
+    // Mid-late classical sits in the 2500-3000 band (patronize_paper_makers
+    // is 2500, patronize_academia 3000); a deliberate spend, not a trivial one.
+    expect(tech.researchCost).toBeGreaterThanOrEqual(2500);
+    expect(tech.researchCost).toBeLessThanOrEqual(3000);
+    expect(tech.materialCost).toEqual({ concrete: 50 });
+  });
+
+  it('its period is never earlier than its prereqs\'', () => {
+    // iron_reinforcement is iron (order 3); urbanism is classical (order 4).
+    // reinforced_concrete_shed is classical, so neither prereq is later.
+    expect(TECHNOLOGIES.iron_reinforcement.period).toBe('iron');
+    expect(TECHNOLOGIES.urbanism.period).toBe('classical');
+    expect(TECHNOLOGIES.reinforced_concrete_shed.period).toBe('classical');
+  });
+
+  it('adds concrete and glass storage, plus ~50 of everything existing, to every shed', () => {
+    const engine = new GameEngine(createTestWorld({
+      buildings: ['shed'],
+      researchedTechs: [
+        'clay_making', 'mining', 'bronze_alloy', 'iron_mining', 'iron_smelting',
+        'masonry', 'glassblowing',
+        'bronze_reinforcement', 'iron_reinforcement', 'reinforced_concrete_shed',
+      ],
+    }));
+
+    // Concrete and glass are new to the shed; everything else gains +50 on
+    // top of the iron-reinforced totals.
+    expect(engine.getMaxStorage('concrete')).toBe(150 + 100);
+    expect(engine.getMaxStorage('glass')).toBe(120 + 20);
+    // Wood: 750 base + 200 base shed + 150 bronze + 150 iron + 50 RCS.
+    expect(engine.getMaxStorage('wood')).toBe(750 + 200 + 150 + 150 + 50);
+    // Iron: 150 base + 50 iron + 50 RCS.
+    expect(engine.getMaxStorage('iron')).toBe(150 + 50 + 50);
+  });
+
+  it('existing sheds upgrade instantly when the tech is researched', () => {
+    const engine = new GameEngine(createTestWorld({
+      buildings: ['shed', 'shed'],
+      resources: { research: 3000, concrete: 100 },
+      researchedTechs: ['iron_reinforcement', 'urbanism', 'masonry', 'glassblowing'],
+    }));
+
+    expect(engine.getMaxStorage('concrete')).toBe(150);
+
+    engine.researchTechnology('reinforced_concrete_shed');
+
+    expect(engine.getMaxStorage('concrete')).toBe(150 + 200);
+    expect(engine.getMaxStorage('glass')).toBe(120 + 40);
+  });
+
+  it('charges a concrete cost on top of bronze and iron when building a new shed', () => {
+    const type = getBuildingType('shed')!;
+    const cost = getBuildingScaledCost(
+      type,
+      0,
+      new Set(['bronze_reinforcement', 'iron_reinforcement', 'reinforced_concrete_shed']),
+    );
+
+    expect(cost.bronze).toBe(15);
+    expect(cost.iron).toBe(15);
+    expect(cost.concrete).toBe(15);
+  });
+
+  it('the engine charges the concrete-gated cost when building a shed', () => {
+    const engine = new GameEngine(createTestWorld({
+      researchedTechs: ['bronze_reinforcement', 'iron_reinforcement', 'reinforced_concrete_shed'],
+      // Enough wood/stone/bronze/iron but one short of the concrete cost.
+      resources: { wood: 100000, stone: 100000, bronze: 100000, iron: 100000, concrete: 14 },
+    }));
+
+    expect(engine.addBuilding('shed')).toBe(false);
+
+    engine.getState().resources.concrete = 15;
+    expect(engine.addBuilding('shed')).toBe(true);
+    expect(engine.getState().resources.concrete).toBe(0);
+  });
+
+  it('raises the cap to 25', () => {
+    // The scaled cost climbs 1.35× per copy, so the 25th shed costs far more
+    // than the 20th; fund every gated resource generously.
+    const engine = new GameEngine(createTestWorld({
+      resources: { wood: 1e7, stone: 1e7, bronze: 1e7, iron: 1e7, concrete: 1e7 },
+      researchedTechs: ['bronze_reinforcement', 'iron_reinforcement'],
+    }));
+
+    // Fill the iron-reinforcement cap of 20 first.
+    for (let i = 0; i < 20; i++) {
+      engine.addBuilding('shed');
+    }
+    expect(engine.addBuilding('shed')).toBe(false);
+
+    engine.getState().researchedTechnologies.push('reinforced_concrete_shed');
+
+    expect(engine.getBuildingCap('shed')).toBe(25);
+    expect(engine.getBuildingBuildRemaining('shed')).toBe(5);
+
+    for (let i = 0; i < 5; i++) {
+      expect(engine.addBuilding('shed')).toBe(true);
+    }
+    expect(engine.addBuilding('shed')).toBe(false);
+  });
+
+  it('the display name becomes "Reinforced Shed" (highest tier wins)', () => {
+    const type = getBuildingType('shed')!;
+    expect(
+      getBuildingDisplayName(
+        type,
+        new Set(['bronze_reinforcement', 'iron_reinforcement', 'reinforced_concrete_shed']),
+      ),
+    ).toBe('Reinforced Shed');
+  });
+
+  it('researching the tech deducts the concrete material cost', () => {
+    const engine = new GameEngine(createTestWorld({
+      resources: { research: 3000, concrete: 100 },
+      researchedTechs: ['iron_reinforcement', 'urbanism'],
+    }));
+
+    expect(engine.researchTechnology('reinforced_concrete_shed')).toBe(true);
+    expect(engine.getState().resources.research).toBe(0);
+    expect(engine.getState().resources.concrete).toBe(100 - 50);
+  });
+
+  it('is unaffordable without the concrete material cost', () => {
+    const engine = new GameEngine(createTestWorld({
+      resources: { research: 3000, concrete: 49 },
+      researchedTechs: ['iron_reinforcement', 'urbanism'],
+    }));
+
+    expect(engine.canAffordResearch('reinforced_concrete_shed')).toBe(false);
+  });
+});

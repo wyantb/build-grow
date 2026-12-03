@@ -53,25 +53,22 @@ changes to reflect the highest tier reached.
 ### The Shed Reinforcement Line
 
 The Shed is the only building that uses this mechanic today. It starts
-storing wood, stone and clay. Two reinforcement techs expand it:
+storing wood, stone and clay. Three reinforcement techs expand it:
 
 | Tech | Period | Prereq | Research Cost | New Storage per Shed | New Build Cost |
 |------|--------|--------|---------------|----------------------|----------------|
-| Bronze Reinforcement | Bronze | Bronze Alloy | 128 | +100 wood, +100 stone, +50 clay, +100 copper, +100 tin, +50 paper, +50 bronze | +5 bronze |
-| Iron Reinforcement | Iron | Iron Smelting | 128 | +100 wood, +100 stone, +100 iron ore, +50 iron | +5 iron |
+| Bronze Reinforcement | Bronze | Bronze Alloy | 300 | +150 wood, +150 stone, +100 clay, +100 copper, +100 tin, +100 paper, +50 bronze | +15 bronze |
+| Iron Reinforcement | Iron | Iron Smelting | 1100 | +150 wood, +150 stone, +100 clay, +100 copper, +100 tin, +100 paper, +50 bronze, +100 iron ore, +50 iron | +15 iron |
+| Reinforced Concrete Shed | Classical | Iron Reinforcement, Urbanism | 3000 | +50 each existing resource, +100 concrete, +20 glass | +15 concrete |
 
-The research cost is set to ~85% of the city center's storage cap for
-the tier's metal (150 for both bronze and iron), so the upgrade is
-affordable once the player is producing that metal but still a
-deliberate spend.
-
-The display name progresses: **Shed** → **Bronze Shed** → **Iron Shed**.
+The display name progresses: **Shed** → **Bronze Shed** → **Iron Shed** →
+**Reinforced Shed**, reflecting the highest tier whose tech is researched.
 
 The Shed is the only building with a copy cap. Only 10 may stand before
-any reinforcement tech; Bronze Reinforcement raises the cap to 15 and
-Iron Reinforcement to 20. The cap is a hard limit, not a cost gate: the
-build button is disabled at the limit and re-enables the instant a
-reinforcement tech lands.
+any reinforcement tech; Bronze Reinforcement raises the cap to 15, Iron
+Reinforcement to 20, and Reinforced Concrete Shed to 25. The cap is a
+hard limit, not a cost gate: the build button is disabled at the limit
+and re-enables the instant a reinforcement tech lands.
 
 The ceramist's +5% spacing multiplier applies to the full reinforced
 bonus, not just the base.

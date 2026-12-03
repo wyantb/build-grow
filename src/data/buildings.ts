@@ -183,15 +183,21 @@ export const BUILDING_TYPES: BuildingType[] = [
         requiresTech: 'iron_reinforcement',
         bonus: { wood: 150, stone: 150, clay: 100, copper: 100, tin: 100, paper: 100, bronze: 50, iron_ore: 100, iron: 50 },
       },
+      {
+        requiresTech: 'reinforced_concrete_shed',
+        bonus: { wood: 50, stone: 50, clay: 50, copper: 50, tin: 50, paper: 50, bronze: 50, iron_ore: 50, iron: 50, concrete: 100, glass: 20 },
+      },
     ],
     costUpgrades: [
       { requiresTech: 'bronze_reinforcement', cost: { bronze: 15 } },
       { requiresTech: 'iron_reinforcement', cost: { iron: 15 } },
+      { requiresTech: 'reinforced_concrete_shed', cost: { concrete: 15 } },
     ],
     maxBuildings: 10,
     maxBuildingUpgrades: [
       { requiresTech: 'bronze_reinforcement', max: 15 },
       { requiresTech: 'iron_reinforcement', max: 20 },
+      { requiresTech: 'reinforced_concrete_shed', max: 25 },
     ],
     category: 'Storage',
   },
