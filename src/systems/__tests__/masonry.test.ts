@@ -111,7 +111,7 @@ describe('the masonry chain', () => {
     const quarry = getBuildingType('limestone_quarry')!;
     const mixer = getBuildingType('concrete_mixer')!;
 
-    expect(quarry.cost).toEqual({ wood: 120, stone: 100 });
+    expect(quarry.cost).toEqual({ wood: 120, stone: 100, iron: 25 });
     expect(mixer.cost).toEqual({ wood: 100, stone: 120, clay: 40 });
   });
 });

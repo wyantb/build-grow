@@ -20,7 +20,7 @@ describe('urbanism and the insula', () => {
 
   it('the insula costs concrete, plays, stone, clay and wood', () => {
     const insula = getBuildingType('insula')!;
-    expect(insula.cost).toEqual({ wood: 30, stone: 120, clay: 60, plays: 10, concrete: 10 });
+    expect(insula.cost).toEqual({ wood: 50, stone: 150, clay: 90, plays: 10, concrete: 20 });
     expect(insula.housingBonus).toBe(4);
     expect(insula.requiresTechs).toEqual(['urbanism']);
   });

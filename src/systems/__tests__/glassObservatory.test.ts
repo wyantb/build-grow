@@ -66,9 +66,9 @@ describe('the observatory', () => {
     expect(TECHNOLOGIES.glassblowing.prereqs).toEqual(['masonry']);
   });
 
-  it('costs iron, concrete, glass, and discourse, and grants research storage', () => {
+  it('costs stone, iron, concrete, glass, and discourse, and grants research storage', () => {
     const type = getBuildingType('observatory')!;
-    expect(type.cost).toEqual({ iron: 40, concrete: 30, glass: 20, discourse: 5 });
+    expect(type.cost).toEqual({ stone: 250, iron: 40, concrete: 30, glass: 20, discourse: 5 });
     expect(type.storageBonus).toEqual({ research: 500 });
     expect(type.requiresTechs).toEqual(['astronomy']);
   });
@@ -86,7 +86,7 @@ describe('the observatory', () => {
   it('records a story event on its first construction', () => {
     const engine = new GameEngine(createTestWorld({
       researchedTechs: ['astronomy'],
-      resources: { iron: 40, concrete: 30, glass: 20, discourse: 5 },
+      resources: { stone: 250, iron: 40, concrete: 30, glass: 20, discourse: 5 },
     }));
     const storiesBefore = engine.getState().storyLog.filter((e) => e.type === 'story').length;
 
@@ -96,11 +96,14 @@ describe('the observatory', () => {
     expect(storiesAfter).toBe(storiesBefore + 1);
     expect(engine.getState().storyLog[0]!.autoShow).toBe(true);
 
-    // A second observatory does not record another story event.
-    engine.getState().resources.iron = 100;
-    engine.getState().resources.concrete = 100;
-    engine.getState().resources.glass = 100;
-    engine.getState().resources.discourse = 100;
+    // A second observatory does not record another story event. The
+    // observatory carries scaleFactor 3.75, so the second copy costs ~3.75×
+    // the base; give plenty of every cost resource.
+    engine.getState().resources.stone = 1000;
+    engine.getState().resources.iron = 200;
+    engine.getState().resources.concrete = 200;
+    engine.getState().resources.glass = 200;
+    engine.getState().resources.discourse = 200;
     expect(engine.addBuilding('observatory')).toBe(true);
     expect(
       engine.getState().storyLog.filter((e) => e.type === 'story').length,
@@ -122,7 +125,7 @@ describe('the observatory', () => {
       researchedTechs: ['astronomy'],
       buildings: ['observatory'],
       workers: { astronomer: 1 },
-      resources: { research: 0, geo_knowledge: 0 },
+      resources: { research: 0, geo_knowledge: 0, discourse: 100 },
     }));
 
     const baseRates = base.getTickRates();

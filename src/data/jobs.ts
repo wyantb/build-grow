@@ -320,7 +320,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     requiresVillageUnlock: true,
     // 0.15 research/tick → 0.75/s; 2.0 geo_knowledge/tick → 10/s
     production: { research: 0.15, geo_knowledge: 2.0 },
-    consumption: { discourse: 0.4 }
+    consumption: { discourse: 0.4 },
   },
   blacksmith: {
     id: 'blacksmith',
