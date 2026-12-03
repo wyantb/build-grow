@@ -244,15 +244,6 @@ export const TECHNOLOGIES = {
     prereqs: ['iron_smelting'],
     period: 'iron',
   }),
-  reinforced_concrete_shed: makeTech({
-    id: 'reinforced_concrete_shed',
-    name: 'Reinforced Concrete Shed',
-    description: 'Cast sheds in reinforced concrete. Every shed gains concrete and glass storage, and holds still more of everything it already stored. New sheds cost concrete to build, and the village can raise 25 of them.',
-    researchCost: 3000,
-    materialCost: { concrete: 50 },
-    prereqs: ['iron_reinforcement', 'urbanism'],
-    period: 'classical',
-  }),
   iron_hoe: makeTech({
     id: 'iron_hoe',
     name: 'Iron Hoe',
@@ -371,6 +362,15 @@ export const TECHNOLOGIES = {
     description: 'A patron endows every academia, adding 250 to its research storage.',
     researchCost: 3000,
     prereqs: ['patronage_system'],
+    period: 'classical',
+  }),
+  reinforced_concrete_shed: makeTech({
+    id: 'reinforced_concrete_shed',
+    name: 'Reinforced Concrete Shed',
+    description: 'Cast sheds in reinforced concrete. Every shed gains concrete and glass storage, and holds still more of everything it already stored. New sheds cost concrete to build, and the village can raise 25 of them.',
+    researchCost: 3000,
+    materialCost: { concrete: 50 },
+    prereqs: ['iron_reinforcement', 'urbanism'],
     period: 'classical',
   }),
   drama_guild: makeTech({

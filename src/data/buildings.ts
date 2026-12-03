@@ -278,7 +278,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     id: 'brazier',
     name: 'Bronzesmith',
     description: 'A forge tended by a Bronzesmith, who forms bronze into useful tools. Each active tender boosts matching tool-tech jobs.',
-    cost: { wood: 150, stone: 180, bronze: 15, copper: 35, tin: 30 },
+    cost: { wood: 140, stone: 160, bronze: 15, copper: 35, tin: 30 },
     requiresTechs: { or: ['bronze_hoe', 'bronze_axe', 'bronze_chisel', 'bronze_pick'] },
     category: 'Factory District',
     // The boost is front-loaded onto a single tender, so a second copy adds
