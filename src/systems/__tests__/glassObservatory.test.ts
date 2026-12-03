@@ -56,13 +56,13 @@ describe('the glass production chain', () => {
 describe('the observatory', () => {
   it('catalogs the astronomy tech as the classical capstone', () => {
     expect(TECHNOLOGIES.astronomy.period).toBe('classical');
-    expect(TECHNOLOGIES.astronomy.researchCost).toBe(2400);
+    expect(TECHNOLOGIES.astronomy.researchCost).toBe(4000);
     expect(TECHNOLOGIES.astronomy.prereqs).toEqual(['masonry', 'manuscript_binding']);
   });
 
   it('catalogs the glassblowing tech', () => {
     expect(TECHNOLOGIES.glassblowing.period).toBe('classical');
-    expect(TECHNOLOGIES.glassblowing.researchCost).toBe(1500);
+    expect(TECHNOLOGIES.glassblowing.researchCost).toBe(3500);
     expect(TECHNOLOGIES.glassblowing.prereqs).toEqual(['masonry']);
   });
 

@@ -3,7 +3,7 @@ import type { Component } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { createDragContext, createDraggable, createDroppable } from '@solid-primitives/drag-drop';
 import { getGameState } from '../../hooks/useGameState.js';
-import { getAvailableJobIds, JOB_STATS, getJobCategoryPills, jobProducesResource } from '../../data/jobs.js';
+import { getAvailableJobIds, JOB_STATS, getJobCategoryPills, jobProducesResource, JOBS } from '../../data/jobs.js';
 import type { JobCategoryPill } from '../../data/jobs.js';
 import { RESOURCES, RESOURCE_DISPLAY_ORDER } from '../../data/resources.js';
 import { getFocusedResource } from '../../hooks/useResourceFocus.js';
@@ -100,6 +100,69 @@ const getJobTooltip = (
 
   const jobStats: JobStats | undefined = JOB_STATS[jobId] || undefined;
   const hasWorkers = Object.values(species).some((c) => c > 0);
+
+  // Smiths (brazier_tender, blacksmith) and the dramaturge are `byTech`
+  // granters: they lift other jobs' productivity rather than producing a
+  // resource themselves, so the stats/net-productivity tooltip does not
+  // fit. Show the boosts they are currently granting to the jobs they
+  // improve instead.
+  const isByTechGranter = Boolean(JOBS[jobId]?.boosts?.byTech);
+  if (isByTechGranter) {
+    const breakdown = engine.getGranterBreakdown(jobId);
+
+    // The consumed resource, for the "forge is cold" message.
+    const consumedName = Object.keys(JOBS[jobId]?.consumption ?? {})
+      .map((key) => RESOURCES[key as keyof typeof RESOURCES]?.name ?? key)
+      .join(', ');
+
+    if (!breakdown || breakdown.activeWorkers <= 0) {
+      return (
+        <div class="tooltip-job">
+          <div class="tooltip-description">{job.description}</div>
+          <div class="tooltip-divider" />
+          <div class="tooltip-stat">No workers assigned.</div>
+          <div class="tooltip-stat">Grants tool boosts when staffed.</div>
+        </div>
+      );
+    }
+
+    if (breakdown.starved) {
+      return (
+        <div class="tooltip-job">
+          <div class="tooltip-description">{job.description}</div>
+          <div class="tooltip-divider" />
+          <div class="tooltip-stat">
+            {breakdown.activeWorkers} worker{breakdown.activeWorkers > 1 ? 's' : ''} assigned.
+          </div>
+          <div class="tooltip-stat">
+            {`Cold — cannot afford ${consumedName}. No boosts granted.`}
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div class="tooltip-job">
+        <div class="tooltip-description">{job.description}</div>
+        <div class="tooltip-divider" />
+        <div class="tooltip-stat">
+          {breakdown.activeWorkers} worker{breakdown.activeWorkers > 1 ? 's' : ''} assigned.
+        </div>
+        <div class="tooltip-divider" />
+        <div class="tooltip-stat">Boosts granted:</div>
+        <For each={breakdown.entries}>
+          {(entry) => (
+            <div class="tooltip-stat">
+              {`${entry.jobName}: ×${(1 + entry.boost).toFixed(2)} (${entry.techName})`}
+            </div>
+          )}
+        </For>
+        {breakdown.entries.length === 0 && (
+          <div class="tooltip-stat">None yet — research tool techs.</div>
+        )}
+      </div>
+    );
+  }
 
   if (!jobStats && jobId !== 'chief' && !hasWorkers) {
     return <div class="tooltip-description">{job.description}</div>;

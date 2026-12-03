@@ -2647,6 +2647,90 @@ class GameEngine {
     return CACHE_CHANCE_PER_TICK * factor * toolBoost;
   }
 
+  /**
+   * The boosts a `byTech` granter job (the smiths, the dramaturge) is
+   * currently granting to the jobs it improves, broken down by researched
+   * tech and target job. Each entry's `boost` is the additive contribution
+   * that granter folds into the target's multiplier this tick —
+   * `perWorker × activeWorkers` (or the per-target override rate ×
+   * activeWorkers) — so a single bronzesmith with `perWorker` 0.25 reports
+   * `0.25`, meaning the target runs at `×1.25`.
+   *
+   * A granter whose workers cannot afford their consumption this tick is
+   * *starved*: it grants nothing, and `starved` is set so the tooltip can
+   * say so rather than silently listing zeroes. Techs the player has not
+   * researched are omitted, since they grant nothing yet. Returns `null`
+   * for a job that is not a `byTech` granter (the librarian uses `resource`
+   * mode; the smiths and dramaturge use `byTech`).
+   */
+  getGranterBreakdown(jobId: string): {
+    activeWorkers: number;
+    starved: boolean;
+    entries: Array<{ jobId: string; jobName: string; techId: string; techName: string; boost: number }>;
+  } | null {
+    const config = JOBS[jobId]?.boosts;
+    // Only `byTech` granters have a granter-style breakdown.
+    if (!config?.byTech) {return null;}
+
+    const job = this.state.jobs[jobId];
+    const workers = job?.workers ?? 0;
+    if (workers <= 0) {
+      return { activeWorkers: 0, starved: false, entries: [] };
+    }
+
+    const unlockedTechs = new Set(this.state.researchedTechnologies);
+
+    // The same canAfford gate as the tick loop: a granter that cannot pay
+    // for its consumption grants (and consumes) nothing this tick.
+    let canAfford = true;
+    const consumption = JOBS[jobId]?.consumption ?? {};
+    for (const key of RESOURCE_DISPLAY_ORDER) {
+      if (consumption[key] && consumption[key] * workers > this.state.resources[key]) {
+        canAfford = false;
+        break;
+      }
+    }
+    if (!canAfford) {
+      return { activeWorkers: workers, starved: true, entries: [] };
+    }
+
+    const perWorker = config.perWorker ?? 0;
+    const entries: Array<{ jobId: string; jobName: string; techId: string; techName: string; boost: number }> = [];
+
+    for (const [techId, targets] of Object.entries(config.byTech)) {
+      if (!unlockedTechs.has(techId)) {continue;}
+      const tech = getTechnology(techId);
+
+      if (Array.isArray(targets)) {
+        for (const targetJobId of targets) {
+          const target = JOBS[targetJobId];
+          if (!target) {continue;}
+          entries.push({
+            jobId: targetJobId,
+            jobName: target.name,
+            techId,
+            techName: tech?.name ?? techId,
+            boost: workers * perWorker,
+          });
+        }
+      } else {
+        for (const [targetJobId, rate] of Object.entries(targets)) {
+          const target = JOBS[targetJobId];
+          if (!target) {continue;}
+          entries.push({
+            jobId: targetJobId,
+            jobName: target.name,
+            techId,
+            techName: tech?.name ?? techId,
+            boost: workers * rate,
+          });
+        }
+      }
+    }
+
+    return { activeWorkers: workers, starved: false, entries };
+  }
+
   /** Total trade positions the merchants can carry per tick, in each direction. */
   getTradeCapacity(): number {
     return this.marketSystem.getTradeCapacity();
