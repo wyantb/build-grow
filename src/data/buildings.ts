@@ -264,6 +264,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     storageBonus: { research: 125 },
     storageBonusUpgrades: [
       { requiresTech: 'patronize_library', bonus: { research: 100 } },
+      { requiresTech: 'manuscript_binding', bonus: { paper: 100, manuscript: 5 } },
     ],
     category: 'Research District',
   },
@@ -356,6 +357,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     name: 'Scriptorium',
     description: 'Scribes bind recorded discourse and paper into durable manuscripts. Provides work for scribes.',
     cost: { wood: 120, stone: 180, clay: 60, paper: 80 },
+    storageBonus: { manuscript: 5 },
     requiresTechs: ['manuscript_binding'],
     category: 'Research District',
   },
