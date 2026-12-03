@@ -2,7 +2,7 @@ import { For, createMemo, createSignal } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
 import { FAITH_BUYS, SIMPLE_FAITH_BUY_IDS, type SimpleFaithBuyId } from '../../data/faithBuys.js';
-import { RESOURCES, type CappedResource } from '../../data/resources.js';
+import { RESOURCES, type CappedResource, type ResourceEnum } from '../../data/resources.js';
 import { SPECIES, STAT_NAMES, STAT_LABELS, type StatName } from '../../data/species.js';
 import Tooltip from '../ui/Tooltip.js';
 
@@ -34,6 +34,8 @@ const FaithPanel: Component = () => {
   );
 
   const cityVaultResources = createMemo(() => gameState.getCityVaultEligibleResources());
+
+  const tradePartnerResources = createMemo(() => gameState.getTradePartnerEligibleResources());
 
   return (
     <div class="faith-panel" id="rebirth-faith-tab-content">
@@ -180,6 +182,89 @@ const FaithPanel: Component = () => {
             }}
           </For>
         </div>
+      </section>
+
+      {/* Trade Partner: guarantee one resource is tradable at market. */}
+      <section class="faith-section">
+        <h3>Trade Partners</h3>
+        <p class="rebirth-hint">
+          Guarantee a resource is tradable at market without a friendly village. One-time per
+          resource; cost is ceil(baseFactor) × 2.
+        </p>
+        <div class="faith-buy-list">
+          <For each={tradePartnerResources()}>
+            {(resource) => {
+              const cost = createMemo(() =>
+                gameState.getTradePartnerCost(resource as ResourceEnum),
+              );
+              const owned = createMemo(() =>
+                gameState.getTradePartnerCount(resource as ResourceEnum),
+              );
+              const affordable = createMemo(() =>
+                gameState.canAffordTradePartner(resource as ResourceEnum),
+              );
+
+              return (
+                <div class="faith-buy-row">
+                  <div class="faith-buy-info">
+                    <span class="faith-buy-name">{RESOURCES[resource].name}</span>
+                    {owned() > 0 && <span class="faith-buy-owned">Partner secured</span>}
+                  </div>
+                  <Tooltip
+                    content={`Guarantees ${RESOURCES[resource].name} can be traded at market in every future world`}
+                    placement="top"
+                  >
+                    <button
+                      class="action-button"
+                      type="button"
+                      disabled={!affordable()}
+                      onClick={() => gameState.purchaseTradePartner(resource as ResourceEnum)}
+                    >
+                      {owned() > 0 ? 'Secured' : `${cost()} FP`}
+                    </button>
+                  </Tooltip>
+                </div>
+              );
+            }}
+          </For>
+        </div>
+      </section>
+
+      {/* Extra Trade Routes: raise market/caravanserai copy cap. */}
+      <section class="faith-section">
+        <h3>Extra Trade Routes</h3>
+        <p class="rebirth-hint">
+          Raise the per-type cap on Markets and Caravanserai by one apiece, beyond the
+          friendly-village allowance. Repeatable; cost doubles each buy.
+        </p>
+        {(() => {
+          const owned = createMemo(() => gameState.getExtraTradeRoutesCount());
+          const cost = createMemo(() => gameState.getExtraTradeRoutesCost());
+          const affordable = createMemo(() => gameState.canAffordExtraTradeRoutes());
+
+          return (
+            <div class="faith-buy-row">
+              <div class="faith-buy-info">
+                <span class="faith-buy-name">Extra Trade Route</span>
+                <span class="faith-buy-desc">+1 Market and +1 Caravanserai cap</span>
+                {owned() > 0 && <span class="faith-buy-owned">Owned: {owned()}</span>}
+              </div>
+              <Tooltip
+                content="Both the Market and Caravanserai may exceed the friendly-village cap by this many copies"
+                placement="top"
+              >
+                <button
+                  class="action-button"
+                  type="button"
+                  disabled={!affordable()}
+                  onClick={() => gameState.purchaseExtraTradeRoutes()}
+                >
+                  {cost()} FP
+                </button>
+              </Tooltip>
+            </div>
+          );
+        })()}
       </section>
     </div>
   );

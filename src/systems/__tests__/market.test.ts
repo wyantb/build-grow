@@ -8,11 +8,18 @@ import {
   getSellPrice,
 } from '../../data/market.js';
 
-/** A world with a market and one merchant, ready to trade. */
+/**
+ * A world with a market and one merchant, ready to trade.
+ *
+ * A market is village-gated, so a friendly village is included: this is the
+ * game invariant (a market implies a friendly village) and it opens the
+ * village-1 trade-partner set (wood, stone, food) the market tests trade.
+ */
 const marketWorld = (overrides: Parameters<typeof createTestWorld>[0] = {}) => createTestWorld({
   population: 4,
   workers: { merchant: 1 },
   buildings: ['market'],
+  friendlyVillages: 1,
   ...overrides,
 });
 
@@ -234,6 +241,7 @@ describe('Caravanserai trade capacity', () => {
       population: 2,
       workers: { merchant: 1 },
       buildings: ['market', 'caravanserai'],
+      friendlyVillages: 1,
     }));
 
     expect(one.getTradeCapacity()).toBe(2);
@@ -274,6 +282,7 @@ describe('Caravanserai trade capacity', () => {
       population: 2,
       workers: { merchant: 1 },
       buildings: ['market', 'caravanserai'],
+      friendlyVillages: 1,
     }));
 
     // One merchant alone carries one trade; the caravanserai makes room for two.
@@ -287,6 +296,7 @@ describe('Caravanserai trade capacity', () => {
       population: 2,
       workers: { merchant: 1 },
       buildings: ['market', 'caravanserai'],
+      friendlyVillages: 1,
     }));
 
     expect(engine.setMarketAllocation('buy', 'wood', 3)).toBe(false);
@@ -299,6 +309,7 @@ describe('Caravanserai trade capacity', () => {
       population: 2,
       workers: { merchant: 1 },
       buildings: ['market', 'caravanserai'],
+      friendlyVillages: 1,
     }));
 
     expect(engine.setMarketAllocation('sell', 'stone', 2)).toBe(true);
@@ -310,6 +321,7 @@ describe('Caravanserai trade capacity', () => {
       population: 2,
       workers: { merchant: 1 },
       buildings: ['market', 'caravanserai'],
+      friendlyVillages: 1,
     }));
 
     expect(engine.setMarketAllocation('buy', 'wood', 2)).toBe(true);

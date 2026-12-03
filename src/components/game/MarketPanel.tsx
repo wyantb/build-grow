@@ -5,7 +5,6 @@ import { formatNumber } from '../../utils/formatNumber.js';
 import Tooltip from '../ui/Tooltip.js';
 import {
   MARKET_RESOURCE_INFO,
-  MARKET_RESOURCES,
   getBuyPrice,
   getSellPrice,
 } from '../../data/market.js';
@@ -30,6 +29,15 @@ const MarketPanel: Component = () => {
   const merchants = createMemo(() => gameState.getMerchantCount());
   const capacity = createMemo(() => gameState.getMarketTradeCapacity());
   const caravanserai = createMemo(() => gameState.getCaravanseraiCount());
+
+  /**
+   * The resources the market lists: catalog-tradable AND with a trade partner.
+   * A resource without a partner (no friendly village, no Faith buy) is not
+   * listed, so it cannot be allocated and its row does not take screen space.
+   */
+  const tradable = createMemo(() =>
+    gameState.getTradableResources() as readonly MarketResource[],
+  );
 
   /**
    * Gold spent or earned per second by the market orders.
@@ -205,7 +213,7 @@ const MarketPanel: Component = () => {
           <span class="header-actions">Sell / Buy Count</span>
         </div>
 
-        <For each={[...MARKET_RESOURCES]}>
+        <For each={[...tradable()]}>
           {(resource) => (
             <div class="market-row">
               <Tooltip content={MARKET_RESOURCE_INFO[resource].description} placement="right">

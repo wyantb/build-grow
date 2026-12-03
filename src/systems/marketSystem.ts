@@ -14,6 +14,7 @@ import {
   getFreeTradesState,
   getMarketTradeCapacityState,
   isMarketBuiltState,
+  hasTradePartnerState,
 } from './engineLogic.js';
 
 /**
@@ -149,6 +150,9 @@ class MarketSystem {
    */
   setAllocation(action: MarketAction, resource: MarketResource, count: number): boolean {
     if (!MARKET_RESOURCES.includes(resource)) {return false;}
+    // A resource needs a trade partner to be allocated; the catalog-tradable
+    // check above is the physical-commodity ceiling, this is the partner gate.
+    if (!hasTradePartnerState(this.state, resource)) {return false;}
     if (!Number.isFinite(count) || count < 0) {return false;}
 
     const allocations = this.state.market[ALLOCATION_KEY[action]];
@@ -263,6 +267,7 @@ class MarketSystem {
     let gold = this.state.resources.gold;
 
     for (const resource of MARKET_RESOURCES) {
+      if (!hasTradePartnerState(this.state, resource)) {continue;}
       const sellCount = sells[resource] ?? 0;
       if (sellCount <= 0) {continue;}
 
@@ -278,6 +283,7 @@ class MarketSystem {
     }
 
     for (const resource of MARKET_RESOURCES) {
+      if (!hasTradePartnerState(this.state, resource)) {continue;}
       const buyCount = buys[resource] ?? 0;
       if (buyCount <= 0) {continue;}
 

@@ -34,12 +34,13 @@ import { CAPPED_RESOURCES, type CappedResource } from '../../data/resources.js';
  * past rebirth scope into the iron period, researching the iron tool suite
  * and philosophy.
  */
-export type Scope = 'firstRebirth' | 'ironAge';
+export type Scope = 'firstRebirth' | 'ironAge' | 'classicalAge';
 
 const PERIOD_INDEX = (p: PeriodId) => Object.keys(TECH_PERIODS).indexOf(p);
 const SCOPE_CEILING: Record<Scope, number> = {
   firstRebirth: PERIOD_INDEX('late_bronze'),
   ironAge: PERIOD_INDEX('iron'),
+  classicalAge: PERIOD_INDEX('classical'),
 };
 
 /**
@@ -73,6 +74,17 @@ const POLICY_BUILD_ORDER = [
   'iron_smelter',
   'blacksmith',
   'academia',
+  // Classical age: limestone → concrete → insula (housing), sand →
+  // glass, the scriptorium (discourse → manuscript), the drama guild
+  // (plays → discourse), and the observatory (the milestone).
+  'limestone_quarry',
+  'concrete_mixer',
+  'insula',
+  'scriptorium',
+  'drama_guild',
+  'sand_quarry',
+  'glassworks',
+  'observatory',
 ] as const;
 
 /** Hard cap on copies of a building, so scaling costs stay sane. */
@@ -85,7 +97,7 @@ const POLICY_BUILD_CAPS: Record<string, number> = {
   estate: 2,
   pottery_studio: 3,
   paper_mill: 8,
-  library: 4,
+  library: 10,
   copper_mine: 3,
   tin_mine: 3,
   copper_kiln: 2,
@@ -95,9 +107,17 @@ const POLICY_BUILD_CAPS: Record<string, number> = {
   market: 1,
   caravanserai: 2,
   iron_mine: 3,
-  iron_smelter: 2,
+  iron_smelter: 4,
   blacksmith: 2,
-  academia: 1,
+  academia: 2,
+  limestone_quarry: 3,
+  concrete_mixer: 3,
+  insula: 6,
+  scriptorium: 2,
+  drama_guild: 1,
+  sand_quarry: 3,
+  glassworks: 2,
+  observatory: 1,
   hut: Infinity,
 };
 
@@ -140,7 +160,7 @@ const IRON_RESERVE = 12;
  * librarians off until the stock clears the highest pending paper cost
  * lets the paper bank first, the same pattern as the bronze/iron reserves.
  */
-const PAPER_RESERVE = 220;
+const PAPER_RESERVE = 300;
 
 /**
  * The reinforcement techs and the material they band sheds with.
@@ -278,6 +298,30 @@ function paperPricedBuildingPending(engine: GameEngine): boolean {
 }
 
 /**
+ * Whether a discourse-priced building (the observatory) is visible but
+ * not yet built. The scribe gate uses this to step aside so discourse
+ * banks for the observatory's cost.
+ */
+function discoursePricedBuildingPending(engine: GameEngine): boolean {
+  const state = engine.getState();
+  const visible = new Set(state.unlockedBuildings);
+
+  for (const id of POLICY_BUILD_ORDER) {
+    const count = state.buildingCounts[id] ?? 0;
+    if (!visible.has(id) || count >= (POLICY_BUILD_CAPS[id] ?? 1)) {continue;}
+
+    const cost = nextCost(engine, id);
+    const discourseCost = cost.discourse ?? 0;
+
+    if (discourseCost > 0 && (state.resources.discourse ?? 0) < discourseCost) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/**
  * The market step: sell whatever is near its cap.
  *
  * Sell orders only execute when stock exists, so the policy keeps one
@@ -352,7 +396,7 @@ const POLICY_JOB_PRIORITY: Array<{ jobId: string; cap: number }> = [
   { jobId: 'tin_miner', cap: Infinity },
   { jobId: 'bronze_caster', cap: 2 },
   { jobId: 'paper_maker', cap: 8 },
-  { jobId: 'librarian', cap: 4 },
+  { jobId: 'librarian', cap: 10 },
   { jobId: 'brazier_tender', cap: 1 },
   { jobId: 'explorer', cap: 3 },
   { jobId: 'playwright', cap: 2 },
@@ -361,9 +405,43 @@ const POLICY_JOB_PRIORITY: Array<{ jobId: string; cap: number }> = [
   // Iron age: the iron chain feeds the blacksmith, and the philosopher
   // spends paper on direct research once the academia is built.
   { jobId: 'iron_miner', cap: Infinity },
-  { jobId: 'iron_caster', cap: 2 },
+  { jobId: 'iron_caster', cap: 4 },
   { jobId: 'blacksmith', cap: 2 },
   { jobId: 'philosopher', cap: Infinity },
+];
+
+/**
+ * Classical-age workforce priorities. The iron chain stays high (the
+ * blacksmith's tools and the iron-priced classical buildings depend on
+ * it), then the new classical production jobs (limestone, concrete,
+ * sand, glass), then the research multipliers (librarian, philosopher)
+ * and the specialists (explorer, playwright, chief, scribe, dramaturge).
+ */
+const CLASSICAL_JOB_PRIORITY: Array<{ jobId: string; cap: number }> = [
+  { jobId: 'lumberjack', cap: Infinity },
+  { jobId: 'quarrier', cap: Infinity },
+  { jobId: 'ceramist', cap: 3 },
+  { jobId: 'farmer', cap: Infinity },
+  { jobId: 'lime_miner', cap: 3 },
+  { jobId: 'concrete_mixer_job', cap: 3 },
+  { jobId: 'sand_miner', cap: 3 },
+  { jobId: 'glassblower', cap: 2 },
+  { jobId: 'copper_miner', cap: 3 },
+  { jobId: 'tin_miner', cap: 3 },
+  { jobId: 'bronze_caster', cap: 2 },
+  { jobId: 'iron_miner', cap: 3 },
+  { jobId: 'iron_caster', cap: 4 },
+  { jobId: 'blacksmith', cap: 2 },
+  { jobId: 'brazier_tender', cap: 1 },
+  { jobId: 'paper_maker', cap: 8 },
+  { jobId: 'librarian', cap: 10 },
+  { jobId: 'philosopher', cap: 2 },
+  { jobId: 'explorer', cap: 3 },
+  { jobId: 'playwright', cap: 2 },
+  { jobId: 'chief', cap: 2 },
+  { jobId: 'merchant', cap: 2 },
+  { jobId: 'scribe', cap: 3 },
+  { jobId: 'dramaturge', cap: 2 },
 ];
 
 /**
@@ -414,6 +492,12 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
   // gated.
   const paperPending = paperPricedBuildingPending(engine);
 
+  // Whether a discourse-priced building (the observatory) is visible but
+  // not yet built. While one is, the scribes (the other discourse
+  // consumer) step aside so discourse banks for it — the same pattern as
+  // the librarian/paper gate.
+  const discoursePending = discoursePricedBuildingPending(engine);
+
   // The forge reserve rises while a reinforcement tech is unresearched
   // and reachable: the forge's upkeep would otherwise drain the material
   // the reinforcement costs, the same way it drains the era's building
@@ -421,7 +505,8 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
   const bronzeReserve = Math.max(BRONZE_RESERVE, forgeMaterialReserve(engine, 'bronze', scope));
   const ironReserve = Math.max(IRON_RESERVE, forgeMaterialReserve(engine, 'iron', scope));
 
-  for (const { jobId, cap: wanted } of POLICY_JOB_PRIORITY) {
+  const priority = scope === 'classicalAge' ? CLASSICAL_JOB_PRIORITY : POLICY_JOB_PRIORITY;
+  for (const { jobId, cap: wanted } of priority) {
     const live = engine.getState();
     const job = live.jobs[jobId];
 
@@ -429,6 +514,17 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
     if (jobId === 'brazier_tender' && live.resources.bronze < bronzeReserve) {continue;}
     if (jobId === 'blacksmith' && live.resources.iron < ironReserve) {continue;}
     if (jobId === 'librarian' && paperPending && live.resources.paper < PAPER_RESERVE) {continue;}
+
+    // Scribes (manuscript producers) are paper consumers too, and they
+    // compete with the libraries, academias, scriptoriums and drama
+    // guilds for paper. While a paper-priced building is pending and
+    // paper is below the reserve, they step aside so paper banks.
+    if (jobId === 'scribe' && paperPending && live.resources.paper < PAPER_RESERVE) {continue;}
+
+    // Scribes step aside while the observatory (discourse-priced) is
+    // pending: the scribes consume discourse faster than philosophers
+    // produce it, so without this gate discourse never banks enough.
+    if (jobId === 'scribe' && discoursePending) {continue;}
 
     // Paper makers step aside once the paper stock is healthy and no
     // paper-priced building is pending: the iron chain needs the workers
@@ -438,11 +534,14 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
       continue;
     }
 
-    // The playwright only matters for the academia's plays cost (50).
-    // Once those are banked it steps aside so its paper feeds the
-    // librarians and philosophers the iron research needs; otherwise
-    // the paper cap is split across consumers and academia never affords.
-    if (jobId === 'playwright' && scope === 'ironAge' && live.resources.plays >= 50) {
+    // The playwright only matters for the academia's plays cost (50)
+    // and the insula/drama_guild costs. Once those are banked it steps
+    // aside so its paper feeds the librarians and philosophers the
+    // research needs; otherwise the paper cap is split across consumers
+    // and academia never affords. The classical age needs more plays
+    // (the 2nd academia costs 68 scaled), so the threshold rises.
+    const playsFloor = scope === 'classicalAge' ? 80 : 50;
+    if (jobId === 'playwright' && (scope === 'ironAge' || scope === 'classicalAge') && live.resources.plays >= playsFloor) {
       continue;
     }
 
@@ -666,6 +765,22 @@ export const BANDS = {
    * before the iron tool milestone, so the gate releases in time.
    */
   ironAgeComplete: { min: 30, max: 50 },
+  /** The classical age complete: astronomy researched and the Observatory
+   *  built. Astronomy costs 4000 research, so the policy must raise the
+   *  research cap from the iron age's ~1500 to 4000+ via 10 libraries, 2
+   *  academias, and staffed librarians/philosophers. The Observatory
+   *  itself costs discourse:5, which requires gating the scribes so
+   *  philosophers' discourse production banks faster than scribes
+   *  consume it. The 2nd academia's scaled plays cost (68) also requires
+   *  raising the playwright step-aside floor from 50 to 80 for the
+   *  classical scope.
+   *
+   *  ~p75: ~64.5 min across ten seeds (range 62.3-65.6). The spread is
+   *  tight (3.3 min) because the milestone is dominated by the research
+   *  cap ramp, which is deterministic once the 2nd academia lands. The
+   *  band is padded to 55-75 to absorb birth-roll variance in population
+   *  growth (which gates housing and thus workforce size). */
+  classicalAgeComplete: { min: 55, max: 75 },
 } as const;
 
 /**
@@ -705,4 +820,14 @@ export const IRON_AGE_TECHS = [
   'iron_machete',
   'iron_kiln',
   'iron_press',
+] as const;
+
+/**
+ * The tech that marks the classical age: astronomy, the classical
+ * capstone. It gates the Observatory (the rebirth building) and the
+ * astronomer job. The milestone pairs it with the Observatory itself
+ * being built, since astronomy alone does not open rebirth.
+ */
+export const CLASSICAL_AGE_TECHS = [
+  'astronomy',
 ] as const;

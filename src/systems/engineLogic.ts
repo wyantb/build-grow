@@ -12,15 +12,19 @@
 import { BUILDING_TYPES, type BuildingType } from '../data/buildings.js';
 import { getTechnology } from '../data/technologies.js';
 import type { Resource } from '../types/worldState.js';
-import type { CappedResource, ResourceCategory } from '../data/resources.js';
+import type { CappedResource, ResourceCategory, ResourceEnum } from '../data/resources.js';
 import { RESOURCES } from '../data/resources.js';
 import {
   CITY_VAULT_FLAT_STORAGE,
   cityVaultBuyKey,
+  EXTRA_TRADE_ROUTES_BUY_ID,
+  extraTradeRoutesCost,
   FAITH_BUYS,
+  tradePartnerBuyKey,
   type SimpleFaithBuyId,
 } from '../data/faithBuys.js';
 import { getTradeCapacity, MARKET_RESOURCES } from '../data/market.js';
+import { getVillageTradeResources } from '../data/villages.js';
 import type { MarketAction } from './marketSystem.js';
 import type { WorldState } from '../types/worldState.js';
 import { getPopulationCapacity as getCapacityFromHuts } from './population.js';
@@ -472,6 +476,58 @@ export function isMarketBuiltState(state: WorldState): boolean {
 }
 
 /**
+ * Whether a resource has a trade partner: a friendly village that opens it
+ * to trade, or a `trade_partner:<resource>` Faith Power purchase. A resource
+ * is tradable at market only when the catalog marks it `tradeable` (it is a
+ * physical commodity) AND this returns true.
+ */
+export function hasTradePartnerState(state: WorldState, resource: ResourceEnum): boolean {
+  if ((state.prestige.purchases[tradePartnerBuyKey(resource)] ?? 0) > 0) {
+    return true;
+  }
+
+  for (const village of state.exploration.villages) {
+    if (village.status !== 'friendly') {continue;}
+    if (getVillageTradeResources(village.id).includes(resource)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/**
+ * The resources tradable at market right now: catalog-tradable AND with a
+ * trade partner. This is the authoritative list the market trades and the
+ * UI lists; `MARKET_RESOURCES` is the physical-commodity ceiling.
+ */
+export function getTradableResourcesState(state: WorldState): readonly ResourceEnum[] {
+  return MARKET_RESOURCES.filter((r) => hasTradePartnerState(state, r));
+}
+
+/** How many Extra Trade Routes Faith buys the player owns. */
+export function getExtraTradeRoutesState(state: WorldState): number {
+  return state.prestige.purchases[EXTRA_TRADE_ROUTES_BUY_ID] ?? 0;
+}
+
+/**
+ * The Faith Power cost of the next Extra Trade Routes buy, scaling steeply
+ * with the count owned.
+ */
+export function getExtraTradeRoutesCostState(state: WorldState): number {
+  return extraTradeRoutesCost(getExtraTradeRoutesState(state));
+}
+
+/**
+ * The per-type copy cap the Extra Trade Routes Faith buy grants: one extra
+ * Market and one extra Caravanserai per buy, on top of the friendly-village
+ * allowance. Used by `getVillageGatedBuildRemaining` and the build gate.
+ */
+export function getExtraTradeRouteCapState(state: WorldState): number {
+  return getExtraTradeRoutesState(state);
+}
+
+/**
  * Number of merchants available to trade.
  *
  * Returns 0 until a market has been built.
@@ -509,6 +565,9 @@ const ALLOCATION_KEY: Record<MarketAction, 'buys' | 'sells'> = {
 
 /**
  * Trades in use for `action`.
+ *
+ * Only allocations on resources that currently have a trade partner count, so
+ * a partner lost (a village turning unfriendly) frees its slot immediately.
  */
 export function getUsedTradesState(
   state: WorldState,
@@ -517,7 +576,7 @@ export function getUsedTradesState(
   const allocations = state.market[ALLOCATION_KEY[action]];
 
   return MARKET_RESOURCES.reduce(
-    (sum, resource) => sum + (allocations[resource] ?? 0),
+    (sum, resource) => sum + (hasTradePartnerState(state, resource) ? (allocations[resource] ?? 0) : 0),
     0,
   );
 }

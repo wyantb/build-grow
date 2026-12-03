@@ -34,6 +34,10 @@ import {
   cityVaultCost,
   lineageBuyKey,
   lineageCost,
+  tradePartnerBuyKey,
+  tradePartnerCost,
+  EXTRA_TRADE_ROUTES_BUY_ID,
+  TRADE_PARTNER_ELIGIBLE_RESOURCES,
   CITY_VAULT_FLAT_STORAGE,
   CITY_VAULT_ELIGIBLE_RESOURCES,
   LINEAGE_STAT_GAIN,
@@ -56,6 +60,11 @@ import {
   getWorldInfluenceState,
   getProductionBoostState,
   getInfluenceAccrualMultiplierState,
+  hasTradePartnerState,
+  getTradableResourcesState,
+  getExtraTradeRoutesState,
+  getExtraTradeRoutesCostState,
+  getExtraTradeRouteCapState,
 } from './engineLogic.js';
 
 // Re-export so existing consumers (tests, RebirthPanel) keep working
@@ -1337,6 +1346,99 @@ class GameEngine {
     return CITY_VAULT_FLAT_STORAGE;
   }
 
+  /**
+   * Whether `resource` has a trade partner: a friendly village that opens it
+   * to trade, or a `trade_partner:<resource>` Faith buy. A resource is
+   * tradable at market only when the catalog marks it `tradeable` AND this
+   * returns true. See `game_design/market.md` (Trade partners).
+   */
+  hasTradePartner(resource: ResourceEnum): boolean {
+    return hasTradePartnerState(this.state, resource);
+  }
+
+  /**
+   * The resources tradable at market right now: catalog-tradable AND with a
+   * trade partner. The authoritative list the market trades and the UI lists.
+   */
+  getTradableResources(): readonly ResourceEnum[] {
+    return getTradableResourcesState(this.state);
+  }
+
+  /** How many Trade Partner buys the player owns for one resource (0 or 1). */
+  getTradePartnerCount(resource: ResourceEnum): number {
+    return this.state.prestige.purchases[tradePartnerBuyKey(resource)] ?? 0;
+  }
+
+  /** The Faith Power cost to guarantee a trade partner for one resource. */
+  getTradePartnerCost(resource: ResourceEnum): number {
+    return tradePartnerCost(resource);
+  }
+
+  /** Whether the Trade Partner buy for one resource is affordable. */
+  canAffordTradePartner(resource: ResourceEnum): boolean {
+    return this.getTradePartnerCount(resource) === 0
+      && this.state.prestige.faithPower >= this.getTradePartnerCost(resource);
+  }
+
+  /**
+   * Buy a trade partner for one resource: guarantees it is tradable at market
+   * without a friendly village. One-time per resource. Returns false if not
+   * affordable or already owned.
+   */
+  purchaseTradePartner(resource: ResourceEnum): boolean {
+    if (this.getTradePartnerCount(resource) > 0) {
+      return false;
+    }
+    const cost = this.getTradePartnerCost(resource);
+    if (this.state.prestige.faithPower < cost) {
+      return false;
+    }
+    this.state.prestige.faithPower -= cost;
+    const key = tradePartnerBuyKey(resource);
+    this.state.prestige.purchases[key] = (this.state.prestige.purchases[key] ?? 0) + 1;
+    this.notify();
+
+    return true;
+  }
+
+  /** The tradable resources a Trade Partner buy may target. */
+  getTradePartnerEligibleResources(): readonly ResourceEnum[] {
+    return TRADE_PARTNER_ELIGIBLE_RESOURCES;
+  }
+
+  /** How many Extra Trade Routes Faith buys the player owns. */
+  getExtraTradeRoutesCount(): number {
+    return getExtraTradeRoutesState(this.state);
+  }
+
+  /** The Faith Power cost of the next Extra Trade Routes buy. */
+  getExtraTradeRoutesCost(): number {
+    return getExtraTradeRoutesCostState(this.state);
+  }
+
+  /** Whether the next Extra Trade Routes buy is affordable. */
+  canAffordExtraTradeRoutes(): boolean {
+    return this.state.prestige.faithPower >= this.getExtraTradeRoutesCost();
+  }
+
+  /**
+   * Buy an Extra Trade Route: raises the per-type copy cap of both the
+   * Market and the Caravanserai by one apiece. Repeatable, steeply scaling.
+   * Returns false if not affordable.
+   */
+  purchaseExtraTradeRoutes(): boolean {
+    const cost = this.getExtraTradeRoutesCost();
+    if (this.state.prestige.faithPower < cost) {
+      return false;
+    }
+    this.state.prestige.faithPower -= cost;
+    const key = EXTRA_TRADE_ROUTES_BUY_ID;
+    this.state.prestige.purchases[key] = (this.state.prestige.purchases[key] ?? 0) + 1;
+    this.notify();
+
+    return true;
+  }
+
   /** How many Lineage buys the player owns for one species+stat. */
   getLineageCount(speciesId: string, stat: StatName): number {
     return this.state.prestige.purchases[lineageBuyKey(speciesId, stat)] ?? 0;
@@ -1457,13 +1559,12 @@ class GameEngine {
 
     const count = this.state.buildingCounts[buildingId] ?? 0;
 
-    // Market and Caravanserai are gated by friendly villages: each friendly
-    // village allows one more of each, counted per building type. A player
-    // with zero friendly villages cannot build either, even with `trading`
-    // researched.
+    // Market and Caravanserai are gated by friendly villages, raised by the
+    // Extra Trade Routes Faith buy: each friendly village allows one more of
+    // each, and each buy adds one more. A player with zero friendly villages
+    // and no buy cannot build either, even with `trading` researched.
     if (this.isVillageGatedBuilding(buildingId)) {
-      const friendly = this.explorationSystem.getFriendlyVillageCount();
-      if (count >= friendly) {
+      if (this.getVillageGatedBuildRemaining(buildingId) <= 0) {
         return false;
       }
     }
@@ -1538,7 +1639,7 @@ class GameEngine {
       if (!this.state.unlockedBuildings.includes(type.id)) {continue;}
 
       const existing = this.state.buildingCounts[type.id] ?? 0;
-      if (this.isVillageGatedBuilding(type.id) && existing >= this.getFriendlyVillageCount()) {
+      if (this.isVillageGatedBuilding(type.id) && this.getVillageGatedBuildRemaining(type.id) <= 0) {
         continue;
       }
       if (existing >= this.getBuildingCap(type.id)) {
@@ -2627,17 +2728,19 @@ class GameEngine {
   /**
    * How many more of a village-gated building the player may build.
    *
-   * Negative-safe; returns 0 when the building is not village-gated but has
-   * no room, and a large number when the building is not gated at all.
+   * Market and Caravanserai are gated by the friendly-village count, raised
+   * by the Extra Trade Routes Faith buy (one extra of each per buy). Returns
+   * `Infinity` for non-village-gated buildings; negative-safe otherwise.
    */
   getVillageGatedBuildRemaining(buildingId: string): number {
     if (!this.isVillageGatedBuilding(buildingId)) {
       return Number.POSITIVE_INFINITY;
     }
     const friendly = this.explorationSystem.getFriendlyVillageCount();
+    const extra = getExtraTradeRouteCapState(this.state);
     const existing = this.state.buildingCounts[buildingId] ?? 0;
 
-    return Math.max(0, friendly - existing);
+    return Math.max(0, friendly + extra - existing);
   }
 
   /** The friendly-village count, used to gate market/caravanserai builds. */

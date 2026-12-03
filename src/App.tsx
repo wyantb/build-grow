@@ -16,6 +16,7 @@ import MarketPanel from './components/game/MarketPanel.js';
 import RebirthPanel from './components/game/RebirthPanel.js';
 import RebirthView from './components/game/RebirthView.js';
 import SettingsPanel from './components/game/SettingsPanel.js';
+import DiplomacyPanel from './components/game/DiplomacyPanel.js';
 import Tooltip from './components/ui/Tooltip.js';
 import { clearJobResourceFilter } from './hooks/useJobResourceFilter.js';
 import type GameEngine from './systems/gameEngine.js';
@@ -31,7 +32,7 @@ declare global {
 /**
  * The tabs of the village.
  */
-export type VillageTab = 'buildings' | 'jobs' | 'research' | 'citycenter' | 'market' | 'rebirth' | 'settings';
+export type VillageTab = 'buildings' | 'jobs' | 'research' | 'citycenter' | 'market' | 'diplomacy' | 'rebirth' | 'settings';
 
 // A separate component so the theme signal is read inside JSX, which is a
 // tracking scope. Reading it directly in a component body is a
@@ -181,6 +182,9 @@ const VillageView: Component<{
   // The rebirth tab only appears once the player has the gold for a rebirth.
   const rebirthReady = createMemo(() => gameState.canRebirth());
 
+  // The Diplomacy tab appears once the exploration technology is researched.
+  const diplomacyUnlocked = createMemo(() => gameState.isTechnologyResearched('exploration'));
+
   // Tab-badge counts. Each reads the engine-derived mirror so the badge
   // updates reactively as resources, workers, or research change.
   const buildableCount = createMemo(() => gameState.getBuildableBuildingCount());
@@ -254,6 +258,13 @@ const VillageView: Component<{
             tooltip="Buy and sell resources through merchants."
           />
           <TabButton
+            label="Diplomacy"
+            active={props.activeTab() === 'diplomacy'}
+            onClick={() => props.setActiveTab('diplomacy')}
+            hidden={!diplomacyUnlocked()}
+            tooltip="Outsider villages and the trade they open."
+          />
+          <TabButton
             label="Rebirth"
             active={props.activeTab() === 'rebirth'}
             onClick={() => props.setActiveTab('rebirth')}
@@ -305,6 +316,17 @@ const VillageView: Component<{
             <h2>Market</h2>
             <div id="market-content">
               <MarketPanel />
+            </div>
+          </div>
+
+          <div
+            id="diplomacy-tab"
+            class={`tab-pane ${props.activeTab() === 'diplomacy' ? 'active' : ''}`}
+            hidden={!diplomacyUnlocked()}
+          >
+            <h2>Diplomacy</h2>
+            <div id="diplomacy-content">
+              <DiplomacyPanel />
             </div>
           </div>
 

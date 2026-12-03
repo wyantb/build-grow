@@ -5,6 +5,7 @@ import {
   StoryLogEntrySchema,
   StorySettingsSchema,
   PrestigeSchema,
+  VillageStatusSchema,
 } from './worldState.js';
 
 /**
@@ -165,6 +166,20 @@ export const SavePayloadSchema = z.object({
    * it is optional and defaults to zeroed prestige on load.
    */
   prestige: PrestigeSchema.optional(),
+  /**
+   * Exploration state — the discovery/friendly status of each village.
+   *
+   * Only each village's `status` is saved; the rest (name, thresholds,
+   * unlocks) comes from the village catalog on load. A save written before
+   * villages were persisted does not have this, so it defaults to every
+   * village `undiscovered` on load (the pre-existing behavior).
+   */
+  exploration: z.object({
+    villages: z.array(z.object({
+      id: z.string(),
+      status: VillageStatusSchema,
+    })),
+  }).optional(),
 });
 
 export type SavePayload = z.infer<typeof SavePayloadSchema>;

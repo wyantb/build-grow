@@ -1,4 +1,6 @@
 import type { Village } from '../types/worldState.js';
+import type { ResourceEnum } from './resources.js';
+import { MARKET_RESOURCES } from './market.js';
 
 /**
  * Content a village grants when it turns friendly. See `VillageSchema.unlocks`.
@@ -8,6 +10,40 @@ export interface VillageUnlocks {
   jobs?: string[];
   buildings?: string[];
 }
+
+/**
+ * A resource is tradable at market when (a) the catalog marks it `tradeable`
+ * (it is a physical commodity) and (b) a trade partner exists for it. A
+ * friendly outsider village is the initial qualifying partner; a Faith Power
+ * buy (`trade_partner:<resource>`) can also guarantee one. See
+ * `game_design/market.md` (Trade partners).
+ *
+ * This maps each village to the resources it opens to trade when friendly.
+ * Resources not claimed by any village are only tradable via the Faith buy.
+ */
+const VILLAGE_TRADE_PARTNERS: ReadonlyArray<{
+  villageId: string;
+  resources: readonly ResourceEnum[];
+}> = [
+  { villageId: 'village-1', resources: ['wood', 'stone', 'food'] },
+  { villageId: 'village-2', resources: ['copper', 'tin', 'bronze', 'clay', 'paper'] },
+];
+
+/**
+ * The resources a friendly village opens to trade. Returns an empty array for
+ * a village id with no trade-partner mapping.
+ */
+export function getVillageTradeResources(villageId: string): readonly ResourceEnum[] {
+  return VILLAGE_TRADE_PARTNERS.find((v) => v.villageId === villageId)?.resources ?? [];
+}
+
+/**
+ * Every resource some friendly village can open to trade, deduped. Used to
+ * seed the union of village-partnered resources.
+ */
+export const VILLAGE_PARTNERED_RESOURCES: readonly ResourceEnum[] = [
+  ...new Set(VILLAGE_TRADE_PARTNERS.flatMap((v) => v.resources)),
+].filter((r) => MARKET_RESOURCES.includes(r as (typeof MARKET_RESOURCES)[number]));
 
 /**
  * The outsider villages on the world map.

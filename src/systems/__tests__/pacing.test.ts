@@ -84,6 +84,20 @@ describe('pacing simulator', () => {
     expect(result!.minutes).toBeLessThanOrEqual(BANDS.ironAgeComplete.max);
   });
 
+  it('researches astronomy and builds the Observatory within the band', () => {
+    const result = simulate(
+      (engine) =>
+        engine.isTechnologyResearched('astronomy')
+        && (engine.getState().buildingCounts['observatory'] ?? 0) > 0,
+      BANDS.classicalAgeComplete.max * TICKS_PER_MINUTE,
+      'classicalAge',
+    );
+
+    expect(result, 'astronomy researched + observatory built').not.toBeNull();
+    expect(result!.minutes).toBeGreaterThanOrEqual(BANDS.classicalAgeComplete.min);
+    expect(result!.minutes).toBeLessThanOrEqual(BANDS.classicalAgeComplete.max);
+  });
+
   it('purchases both shed reinforcements during the iron-age run', () => {
     // The reinforcements are the most valuable storage upgrades in their
     // era; a policy that skips them stalls on storage ceilings (the

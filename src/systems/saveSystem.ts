@@ -198,6 +198,12 @@ export const serializeState = (state: WorldState): SavePayload => {
       influenceHistory: [...state.prestige.influenceHistory],
       rebirthCount: state.prestige.rebirthCount,
     },
+    // Only each village's status is saved; the rest comes from the village
+    // catalog on load. A village the catalog no longer knows about is
+    // skipped on load, the same way an unknown job or building is.
+    exploration: {
+      villages: state.exploration.villages.map((v) => ({ id: v.id, status: v.status })),
+    },
   };
 };
 
@@ -382,6 +388,21 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
       rebirthCount: payload.prestige.rebirthCount,
     }
     : freshPrestige;
+
+  // Village status is restored from the save, matched by id against the
+  // fresh villages a new game creates. A save written before villages were
+  // persisted has no `exploration`, so every village stays `undiscovered`
+  // (the pre-existing behavior). A village id the catalog no longer knows
+  // about is skipped.
+  if (payload.exploration) {
+    const savedStatus = new Map(payload.exploration.villages.map((v) => [v.id, v.status]));
+    for (const village of state.exploration.villages) {
+      const status = savedStatus.get(village.id);
+      if (status) {
+        village.status = status;
+      }
+    }
+  }
 
   if (DEBUG) {
     console.info('[debug] load — pool from save:', payload.rebirthPool,

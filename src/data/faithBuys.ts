@@ -124,6 +124,31 @@ export const cityVaultBuyKey = (resource: CappedResource | ResourceEnum): string
   `city_vault:${resource}`;
 
 /**
+ * Encode a Trade Partner buy key: `trade_partner:<resource>`. Owning this
+ * guarantees a trade partner for one resource, so it is tradable at market
+ * without a friendly village. One-time per resource.
+ */
+export const tradePartnerBuyKey = (resource: ResourceEnum): string =>
+  `trade_partner:${resource}`;
+
+/**
+ * The Faith Power cost to guarantee a trade partner for one resource:
+ * `ceil(baseFactor) * 2`. A dearer resource costs more to secure.
+ */
+export const tradePartnerCost = (resource: ResourceEnum): number =>
+  Math.ceil(RESOURCES[resource].baseFactor) * 2;
+
+/**
+ * The repeatable Faith buy that raises the per-type copy cap of both the
+ * Market and the Caravanserai by one apiece ("extra trade routes"). Its
+ * cost scales steeply with the count owned.
+ */
+export const EXTRA_TRADE_ROUTES_BUY_ID = 'extra_trade_routes' as const;
+
+/** The Faith Power cost of the n-th Extra Trade Routes buy (1-based). */
+export const extraTradeRoutesCost = (owned: number): number => 5 * 2 ** (owned + 1);
+
+/**
  * The capped resources a City Vault buy may target. Every capped resource
  * the catalog knows about is eligible; gold is uncapped so it is excluded
  * by the `capped` flag rather than a hand-written list.
@@ -133,3 +158,14 @@ export const CITY_VAULT_ELIGIBLE_RESOURCES: readonly CappedResource[] = (
 )
   .filter(([, r]) => r.capped)
   .map(([key]) => key as CappedResource);
+
+/**
+ * The tradable resources a Trade Partner buy may target: every resource the
+ * catalog marks `tradeable` (a physical commodity). Derived from the catalog
+ * rather than hand-written, so a new tradable resource is targetable for free.
+ */
+export const TRADE_PARTNER_ELIGIBLE_RESOURCES: readonly ResourceEnum[] = (
+  Object.entries(RESOURCES) as [ResourceEnum, { tradeable?: boolean }][]
+)
+  .filter(([, r]) => r.tradeable)
+  .map(([key]) => key);

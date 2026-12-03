@@ -1,6 +1,6 @@
 import { createSignal, createMemo } from 'solid-js';
 import { createStore } from 'solid-js';
-import type { WorldState, Resource, Stats } from '../types/worldState.js';
+import type { WorldState, Resource, Stats, Village } from '../types/worldState.js';
 import { createInitialState } from '../types/worldState.js';
 import type { CappedResource, ResourceEnum } from '../data/resources.js';
 import { RESOURCES, EMPTY_RESOURCE_BASE } from '../data/resources.js';
@@ -600,6 +600,62 @@ export const useGameState = () => {
   const getCityVaultEligibleResources = (): readonly CappedResource[] =>
     gameEngine.getCityVaultEligibleResources();
 
+  /** Whether a resource has a trade partner (friendly village or Faith buy). */
+  const hasTradePartner = (resource: ResourceEnum): boolean =>
+    gameEngine.hasTradePartner(resource);
+
+  /** The resources tradable at market right now (catalog-tradable + partner). */
+  const getTradableResources = (): readonly ResourceEnum[] =>
+    gameEngine.getTradableResources();
+
+  /** How many Trade Partner buys the player owns for one resource (0 or 1). */
+  const getTradePartnerCount = (resource: ResourceEnum): number =>
+    gameEngine.getTradePartnerCount(resource);
+
+  /** The Faith Power cost to guarantee a trade partner for one resource. */
+  const getTradePartnerCost = (resource: ResourceEnum): number =>
+    gameEngine.getTradePartnerCost(resource);
+
+  /** Whether the Trade Partner buy for one resource is affordable. */
+  const canAffordTradePartner = (resource: ResourceEnum): boolean =>
+    gameEngine.canAffordTradePartner(resource);
+
+  /** Buy a trade partner for one resource. Mirrors the ledger after. */
+  const purchaseTradePartner = (resource: ResourceEnum): boolean => {
+    if (!gameEngine.purchaseTradePartner(resource)) {
+      return false;
+    }
+    mirrorEngineState();
+
+    return true;
+  };
+
+  /** The tradable resources a Trade Partner buy may target. */
+  const getTradePartnerEligibleResources = (): readonly ResourceEnum[] =>
+    gameEngine.getTradePartnerEligibleResources();
+
+  /** How many Extra Trade Routes Faith buys the player owns. */
+  const getExtraTradeRoutesCount = (): number =>
+    gameEngine.getExtraTradeRoutesCount();
+
+  /** The Faith Power cost of the next Extra Trade Routes buy. */
+  const getExtraTradeRoutesCost = (): number =>
+    gameEngine.getExtraTradeRoutesCost();
+
+  /** Whether the next Extra Trade Routes buy is affordable. */
+  const canAffordExtraTradeRoutes = (): boolean =>
+    gameEngine.canAffordExtraTradeRoutes();
+
+  /** Buy an Extra Trade Route. Mirrors the ledger after. */
+  const purchaseExtraTradeRoutes = (): boolean => {
+    if (!gameEngine.purchaseExtraTradeRoutes()) {
+      return false;
+    }
+    mirrorEngineState();
+
+    return true;
+  };
+
   /** How many Lineage buys the player owns for one species+stat. */
   const getLineageCount = (speciesId: string, stat: StatName): number =>
     gameEngine.getLineageCount(speciesId, stat);
@@ -779,6 +835,9 @@ export const useGameState = () => {
 
   /** The friendly-village count, used to gate market/caravanserai builds. */
   const getFriendlyVillageCount = (): number => gameEngine.getFriendlyVillageCount();
+
+  /** Every village on the map, in discovery order. Reads the reactive store. */
+  const getVillages = (): Village[] => state.exploration.villages;
 
   /**
    * The maximum number of copies of a building that may exist, given the
@@ -1006,6 +1065,17 @@ export const useGameState = () => {
     canAffordCityVault,
     purchaseCityVault,
     getCityVaultEligibleResources,
+    hasTradePartner,
+    getTradableResources,
+    getTradePartnerCount,
+    getTradePartnerCost,
+    canAffordTradePartner,
+    purchaseTradePartner,
+    getTradePartnerEligibleResources,
+    getExtraTradeRoutesCount,
+    getExtraTradeRoutesCost,
+    canAffordExtraTradeRoutes,
+    purchaseExtraTradeRoutes,
     getLineageCount,
     getLineageCost,
     canAffordLineage,
@@ -1029,6 +1099,7 @@ export const useGameState = () => {
     isVillageGatedBuilding,
     getVillageGatedBuildRemaining,
     getFriendlyVillageCount,
+    getVillages,
     getBuildingCap,
     getBuildingBuildRemaining,
     getMarketTradeCapacity,

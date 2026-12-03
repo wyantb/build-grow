@@ -54,6 +54,7 @@ describe('GameEngine.loadState', () => {
       buildings: ['market'],
       workers: { merchant: 2 },
       marketSells: { wood: 2 },
+      friendlyVillages: 1,
     }));
 
     const loaded = createTestWorld({
@@ -62,6 +63,7 @@ describe('GameEngine.loadState', () => {
       buildings: ['market'],
       workers: { merchant: 2 },
       marketSells: { wood: 2 },
+      friendlyVillages: 1,
     });
 
     engine.loadState(deserializePayload(serializeState(loaded)));

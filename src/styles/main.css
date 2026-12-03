@@ -2566,3 +2566,124 @@ body.light-mode .tooltip-available {
   gap: 0;
   min-width: 200px;
 }
+
+/* Diplomacy tab */
+.diplomacy-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.diplomacy-hint,
+.diplomacy-empty,
+.village-note {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #aaa;
+}
+
+body.light-mode .diplomacy-hint,
+body.light-mode .diplomacy-empty,
+body.light-mode .village-note {
+  color: #555;
+}
+
+.village-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.village-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.village-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  background: #333333;
+  border-left: 3px solid #555555;
+  border-radius: 4px;
+}
+
+body.light-mode .village-card {
+  background: #f0f0f0;
+  border-left-color: #bbb;
+}
+
+.village-card.village-friendly {
+  border-left-color: #4caf50;
+}
+
+.village-card.village-discovered {
+  border-left-color: #e0c34c;
+}
+
+.village-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.village-name {
+  font-weight: bold;
+  font-size: 0.95rem;
+}
+
+.village-status {
+  font-size: 0.8rem;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #555555;
+}
+
+body.light-mode .village-status {
+  background: #ddd;
+}
+
+.village-status-friendly {
+  background: #2e5d32;
+  color: #b6e3b8;
+}
+
+body.light-mode .village-status-friendly {
+  background: #c8ecd0;
+  color: #1f5e26;
+}
+
+.village-status-discovered {
+  background: #5a4a1e;
+  color: #e0c34c;
+}
+
+body.light-mode .village-status-discovered {
+  background: #f5e6b8;
+  color: #6b5410;
+}
+
+.village-trades {
+  font-size: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.village-trades-label {
+  color: #888;
+}
+
+body.light-mode .village-trades-label {
+  color: #666;
+}
+
+.village-trades-list {
+  color: #ddd;
+}
+
+body.light-mode .village-trades-list {
+  color: #333;
+}
