@@ -8,6 +8,7 @@ import { clearLocalSave, deserializePayload } from '../systems/saveSystem.js';
 import type { SavePayload } from '../types/saveFile.js';
 import { DEBUG } from './debug.js';
 import brianIronPayload from './debugStates/brianIron.json';
+import brianNearRebirth1Payload from './debugStates/brianNearRebirth1.json';
 
 /**
  * Named debug presets selectable via `?debugState=<name>`.
@@ -19,7 +20,7 @@ import brianIronPayload from './debugStates/brianIron.json';
  * path so the catalog merge, species rebuild, and story-log defaults all
  * apply.
  */
-export const DEBUG_PRESETS = ['grantAll', 'brianIron'] as const;
+export const DEBUG_PRESETS = ['grantAll', 'brianIron', 'brianNearRebirth1'] as const;
 export type DebugPreset = (typeof DEBUG_PRESETS)[number];
 
 /**
@@ -120,6 +121,8 @@ export function _resetDebugTakeoverForTests(): void {
  * Options:
  * * grantAll — a late-game start built programmatically.
  * * brianIron — an Iron-Age period save loaded from debugStates/brianIron.json.
+ * * brianNearRebirth1 — a late first-rebirth save loaded from
+ *   debugStates/brianNearRebirth1.json.
  */
 export function buildDebugState(preset: DebugPreset): WorldState {
   switch (preset) {
@@ -127,6 +130,8 @@ export function buildDebugState(preset: DebugPreset): WorldState {
       return applyCivilizedBronzeLevel(createInitialState());
     case 'brianIron':
       return loadDebugStatePayload(brianIronPayload as unknown as SavePayload);
+    case 'brianNearRebirth1':
+      return loadDebugStatePayload(brianNearRebirth1Payload as unknown as SavePayload);
   }
 }
 

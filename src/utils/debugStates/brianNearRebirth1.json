@@ -1,0 +1,921 @@
+{
+  "version": "0.2.0",
+  "tick": 16098,
+  "gameTime": 3219.5999999992628,
+  "population": 107,
+  "resources": {
+    "gold": 0,
+    "research": 1796.6679999999822,
+    "food": 2000,
+    "wood": 1104.999999999996,
+    "stone": 5352.950399999998,
+    "copper": 3200,
+    "tin": 2189.5384999998996,
+    "iron_ore": 1800,
+    "coal": 0,
+    "clay": 1410.874800000006,
+    "paper": 995.749600000326,
+    "bronze": 370.49999999994776,
+    "iron": 525.3800000000191,
+    "lime": 300,
+    "sand": 161.29519999999928,
+    "concrete": 149.88000000000082,
+    "glass": 36.16000000000018,
+    "plays": 171.5768000000006,
+    "discourse": 300,
+    "manuscript": 80,
+    "geo_knowledge": 152.1359999999993,
+    "cultural_influence": 9531.745200000443,
+    "production_influence": 23762.478900003734,
+    "scientific_influence": 26014.166799999664,
+    "world_influence": 0
+  },
+  "defaultJob": "settler",
+  "jobs": {
+    "unemployed": {
+      "workers": 0,
+      "species": {}
+    },
+    "settler": {
+      "workers": 0,
+      "species": {
+        "human": 0
+      }
+    },
+    "lumberjack": {
+      "workers": 7,
+      "species": {
+        "human": 7
+      }
+    },
+    "quarrier": {
+      "workers": 9,
+      "species": {
+        "human": 9
+      }
+    },
+    "farmer": {
+      "workers": 14,
+      "species": {
+        "human": 14
+      }
+    },
+    "merchant": {
+      "workers": 1,
+      "species": {
+        "human": 1
+      }
+    },
+    "ceramist": {
+      "workers": 8,
+      "species": {
+        "human": 8
+      }
+    },
+    "chief": {
+      "workers": 5,
+      "species": {
+        "human": 5
+      }
+    },
+    "copper_miner": {
+      "workers": 3,
+      "species": {
+        "human": 3
+      }
+    },
+    "tin_miner": {
+      "workers": 3,
+      "species": {
+        "human": 3
+      }
+    },
+    "bronze_caster": {
+      "workers": 6,
+      "species": {
+        "human": 6
+      }
+    },
+    "paper_maker": {
+      "workers": 10,
+      "species": {
+        "human": 10
+      }
+    },
+    "librarian": {
+      "workers": 3,
+      "species": {
+        "human": 3
+      }
+    },
+    "brazier_tender": {
+      "workers": 2,
+      "species": {
+        "human": 2
+      }
+    },
+    "explorer": {
+      "workers": 3,
+      "species": {
+        "human": 3
+      }
+    },
+    "playwright": {
+      "workers": 2,
+      "species": {
+        "human": 2
+      }
+    },
+    "iron_miner": {
+      "workers": 9,
+      "species": {
+        "human": 9
+      }
+    },
+    "iron_caster": {
+      "workers": 8,
+      "species": {
+        "human": 8
+      }
+    },
+    "lime_miner": {
+      "workers": 2,
+      "species": {
+        "human": 2
+      }
+    },
+    "concrete_mixer_job": {
+      "workers": 2,
+      "species": {
+        "human": 2
+      }
+    },
+    "sand_miner": {
+      "workers": 1,
+      "species": {
+        "human": 1
+      }
+    },
+    "glassblower": {
+      "workers": 1,
+      "species": {
+        "human": 1
+      }
+    },
+    "astronomer": {
+      "workers": 0,
+      "species": {}
+    },
+    "blacksmith": {
+      "workers": 3,
+      "species": {
+        "human": 3
+      }
+    },
+    "philosopher": {
+      "workers": 3,
+      "species": {
+        "human": 3
+      }
+    },
+    "scribe": {
+      "workers": 1,
+      "species": {
+        "human": 1
+      }
+    },
+    "dramaturge": {
+      "workers": 1,
+      "species": {
+        "human": 1
+      }
+    }
+  },
+  "jobOrder": [
+    "lumberjack",
+    "quarrier",
+    "farmer",
+    "ceramist",
+    "chief",
+    "copper_miner",
+    "iron_miner",
+    "tin_miner",
+    "bronze_caster",
+    "iron_caster",
+    "explorer",
+    "playwright",
+    "paper_maker",
+    "librarian",
+    "scribe",
+    "philosopher",
+    "dramaturge",
+    "lime_miner",
+    "concrete_mixer_job",
+    "brazier_tender",
+    "blacksmith",
+    "sand_miner",
+    "astronomer",
+    "glassblower",
+    "merchant",
+    "settler",
+    "unemployed"
+  ],
+  "species": {
+    "human": {
+      "stats": {
+        "strength": 80,
+        "dexterity": 80,
+        "constitution": 80,
+        "intelligence": 80,
+        "wisdom": 80,
+        "charisma": 80,
+        "manaSensitivity": 5
+      },
+      "count": 107
+    }
+  },
+  "buildings": {
+    "lumberjack-0": {
+      "id": "lumberjack"
+    },
+    "quarry-0": {
+      "id": "quarry"
+    },
+    "farm-0": {
+      "id": "farm"
+    },
+    "hut-0": {
+      "id": "hut"
+    },
+    "hut-1": {
+      "id": "hut"
+    },
+    "lumberjack-1": {
+      "id": "lumberjack"
+    },
+    "quarry-1": {
+      "id": "quarry"
+    },
+    "farm-1": {
+      "id": "farm"
+    },
+    "farm-2": {
+      "id": "farm"
+    },
+    "shed-0": {
+      "id": "shed"
+    },
+    "farm-3": {
+      "id": "farm"
+    },
+    "lumberjack-2": {
+      "id": "lumberjack"
+    },
+    "hut-2": {
+      "id": "hut"
+    },
+    "farm-4": {
+      "id": "farm"
+    },
+    "estate-0": {
+      "id": "estate"
+    },
+    "quarry-2": {
+      "id": "quarry"
+    },
+    "paper_mill-0": {
+      "id": "paper_mill"
+    },
+    "paper_mill-1": {
+      "id": "paper_mill"
+    },
+    "shed-1": {
+      "id": "shed"
+    },
+    "hut-3": {
+      "id": "hut"
+    },
+    "hut-4": {
+      "id": "hut"
+    },
+    "quarry-3": {
+      "id": "quarry"
+    },
+    "lumberjack-3": {
+      "id": "lumberjack"
+    },
+    "pottery_studio-0": {
+      "id": "pottery_studio"
+    },
+    "pottery_studio-1": {
+      "id": "pottery_studio"
+    },
+    "hut-5": {
+      "id": "hut"
+    },
+    "farm-5": {
+      "id": "farm"
+    },
+    "library-0": {
+      "id": "library"
+    },
+    "estate-1": {
+      "id": "estate"
+    },
+    "farm-6": {
+      "id": "farm"
+    },
+    "hut-6": {
+      "id": "hut"
+    },
+    "quarry-4": {
+      "id": "quarry"
+    },
+    "farm-7": {
+      "id": "farm"
+    },
+    "library-1": {
+      "id": "library"
+    },
+    "shed-2": {
+      "id": "shed"
+    },
+    "library-2": {
+      "id": "library"
+    },
+    "paper_mill-2": {
+      "id": "paper_mill"
+    },
+    "paper_mill-3": {
+      "id": "paper_mill"
+    },
+    "library-3": {
+      "id": "library"
+    },
+    "estate-2": {
+      "id": "estate"
+    },
+    "copper_mine-0": {
+      "id": "copper_mine"
+    },
+    "tin_mine-0": {
+      "id": "tin_mine"
+    },
+    "copper_kiln-0": {
+      "id": "copper_kiln"
+    },
+    "farm-8": {
+      "id": "farm"
+    },
+    "pottery_studio-2": {
+      "id": "pottery_studio"
+    },
+    "library-4": {
+      "id": "library"
+    },
+    "brazier-0": {
+      "id": "brazier"
+    },
+    "copper_mine-1": {
+      "id": "copper_mine"
+    },
+    "copper_kiln-1": {
+      "id": "copper_kiln"
+    },
+    "tin_mine-1": {
+      "id": "tin_mine"
+    },
+    "copper_mine-2": {
+      "id": "copper_mine"
+    },
+    "hut-7": {
+      "id": "hut"
+    },
+    "hut-8": {
+      "id": "hut"
+    },
+    "farm-9": {
+      "id": "farm"
+    },
+    "paper_mill-4": {
+      "id": "paper_mill"
+    },
+    "shed-3": {
+      "id": "shed"
+    },
+    "hut-9": {
+      "id": "hut"
+    },
+    "grain_silo-0": {
+      "id": "grain_silo"
+    },
+    "copper_kiln-2": {
+      "id": "copper_kiln"
+    },
+    "tin_mine-2": {
+      "id": "tin_mine"
+    },
+    "hut-10": {
+      "id": "hut"
+    },
+    "lumberjack-4": {
+      "id": "lumberjack"
+    },
+    "shed-4": {
+      "id": "shed"
+    },
+    "quarry-5": {
+      "id": "quarry"
+    },
+    "lumberjack-5": {
+      "id": "lumberjack"
+    },
+    "theatre-0": {
+      "id": "theatre"
+    },
+    "theatre-1": {
+      "id": "theatre"
+    },
+    "estate-3": {
+      "id": "estate"
+    },
+    "hut-11": {
+      "id": "hut"
+    },
+    "lumberjack-6": {
+      "id": "lumberjack"
+    },
+    "paper_mill-5": {
+      "id": "paper_mill"
+    },
+    "explorers_guild-0": {
+      "id": "explorers_guild"
+    },
+    "shed-5": {
+      "id": "shed"
+    },
+    "farm-10": {
+      "id": "farm"
+    },
+    "hut-12": {
+      "id": "hut"
+    },
+    "paper_mill-6": {
+      "id": "paper_mill"
+    },
+    "paper_mill-7": {
+      "id": "paper_mill"
+    },
+    "hut-13": {
+      "id": "hut"
+    },
+    "shed-6": {
+      "id": "shed"
+    },
+    "hut-14": {
+      "id": "hut"
+    },
+    "paper_mill-8": {
+      "id": "paper_mill"
+    },
+    "farm-11": {
+      "id": "farm"
+    },
+    "iron_mine-0": {
+      "id": "iron_mine"
+    },
+    "iron_mine-1": {
+      "id": "iron_mine"
+    },
+    "market-0": {
+      "id": "market"
+    },
+    "caravanserai-0": {
+      "id": "caravanserai"
+    },
+    "iron_smelter-0": {
+      "id": "iron_smelter"
+    },
+    "iron_smelter-1": {
+      "id": "iron_smelter"
+    },
+    "farm-12": {
+      "id": "farm"
+    },
+    "lumberjack-7": {
+      "id": "lumberjack"
+    },
+    "paper_mill-9": {
+      "id": "paper_mill"
+    },
+    "lumberjack-8": {
+      "id": "lumberjack"
+    },
+    "quarry-6": {
+      "id": "quarry"
+    },
+    "academia-0": {
+      "id": "academia"
+    },
+    "blacksmith-0": {
+      "id": "blacksmith"
+    },
+    "iron_mine-2": {
+      "id": "iron_mine"
+    },
+    "iron_mine-3": {
+      "id": "iron_mine"
+    },
+    "farm-13": {
+      "id": "farm"
+    },
+    "tin_mine-3": {
+      "id": "tin_mine"
+    },
+    "iron_mine-4": {
+      "id": "iron_mine"
+    },
+    "iron_smelter-2": {
+      "id": "iron_smelter"
+    },
+    "iron_mine-5": {
+      "id": "iron_mine"
+    },
+    "library-5": {
+      "id": "library"
+    },
+    "hut-15": {
+      "id": "hut"
+    },
+    "blacksmith-1": {
+      "id": "blacksmith"
+    },
+    "iron_smelter-3": {
+      "id": "iron_smelter"
+    },
+    "farm-14": {
+      "id": "farm"
+    },
+    "iron_smelter-4": {
+      "id": "iron_smelter"
+    },
+    "copper_kiln-3": {
+      "id": "copper_kiln"
+    },
+    "iron_mine-6": {
+      "id": "iron_mine"
+    },
+    "quarry-7": {
+      "id": "quarry"
+    },
+    "farm-15": {
+      "id": "farm"
+    },
+    "library-6": {
+      "id": "library"
+    },
+    "pottery_studio-3": {
+      "id": "pottery_studio"
+    },
+    "paper_mill-10": {
+      "id": "paper_mill"
+    },
+    "pottery_studio-4": {
+      "id": "pottery_studio"
+    },
+    "grain_silo-1": {
+      "id": "grain_silo"
+    },
+    "hut-16": {
+      "id": "hut"
+    },
+    "limestone_quarry-0": {
+      "id": "limestone_quarry"
+    },
+    "concrete_mixer-0": {
+      "id": "concrete_mixer"
+    },
+    "limestone_quarry-1": {
+      "id": "limestone_quarry"
+    },
+    "library-7": {
+      "id": "library"
+    },
+    "estate-4": {
+      "id": "estate"
+    },
+    "insula-0": {
+      "id": "insula"
+    },
+    "insula-1": {
+      "id": "insula"
+    },
+    "insula-2": {
+      "id": "insula"
+    },
+    "insula-3": {
+      "id": "insula"
+    },
+    "blacksmith-2": {
+      "id": "blacksmith"
+    },
+    "brazier-1": {
+      "id": "brazier"
+    },
+    "iron_smelter-5": {
+      "id": "iron_smelter"
+    },
+    "iron_mine-7": {
+      "id": "iron_mine"
+    },
+    "quarry-8": {
+      "id": "quarry"
+    },
+    "quarry-9": {
+      "id": "quarry"
+    },
+    "iron_smelter-6": {
+      "id": "iron_smelter"
+    },
+    "shed-7": {
+      "id": "shed"
+    },
+    "shed-8": {
+      "id": "shed"
+    },
+    "shed-9": {
+      "id": "shed"
+    },
+    "insula-4": {
+      "id": "insula"
+    },
+    "hut-17": {
+      "id": "hut"
+    },
+    "estate-5": {
+      "id": "estate"
+    },
+    "library-8": {
+      "id": "library"
+    },
+    "scriptorium-0": {
+      "id": "scriptorium"
+    },
+    "pottery_studio-5": {
+      "id": "pottery_studio"
+    },
+    "insula-5": {
+      "id": "insula"
+    },
+    "brazier-2": {
+      "id": "brazier"
+    },
+    "copper_kiln-4": {
+      "id": "copper_kiln"
+    },
+    "tin_mine-4": {
+      "id": "tin_mine"
+    },
+    "copper_mine-3": {
+      "id": "copper_mine"
+    },
+    "grain_silo-2": {
+      "id": "grain_silo"
+    },
+    "pottery_studio-6": {
+      "id": "pottery_studio"
+    },
+    "academia-1": {
+      "id": "academia"
+    },
+    "iron_smelter-7": {
+      "id": "iron_smelter"
+    },
+    "iron_mine-8": {
+      "id": "iron_mine"
+    },
+    "pottery_studio-7": {
+      "id": "pottery_studio"
+    },
+    "pottery_studio-8": {
+      "id": "pottery_studio"
+    },
+    "academia-2": {
+      "id": "academia"
+    },
+    "farm-16": {
+      "id": "farm"
+    },
+    "copper_kiln-5": {
+      "id": "copper_kiln"
+    },
+    "insula-6": {
+      "id": "insula"
+    },
+    "hut-18": {
+      "id": "hut"
+    },
+    "drama_guild-0": {
+      "id": "drama_guild"
+    },
+    "sand_quarry-0": {
+      "id": "sand_quarry"
+    },
+    "sand_quarry-1": {
+      "id": "sand_quarry"
+    },
+    "glassworks-0": {
+      "id": "glassworks"
+    },
+    "glassworks-1": {
+      "id": "glassworks"
+    },
+    "sand_quarry-2": {
+      "id": "sand_quarry"
+    },
+    "sand_quarry-3": {
+      "id": "sand_quarry"
+    },
+    "farm-17": {
+      "id": "farm"
+    },
+    "concrete_mixer-1": {
+      "id": "concrete_mixer"
+    },
+    "library-9": {
+      "id": "library"
+    },
+    "observatory-0": {
+      "id": "observatory"
+    },
+    "explorers_guild-1": {
+      "id": "explorers_guild"
+    },
+    "explorers_guild-2": {
+      "id": "explorers_guild"
+    },
+    "explorers_guild-3": {
+      "id": "explorers_guild"
+    },
+    "explorers_guild-4": {
+      "id": "explorers_guild"
+    },
+    "explorers_guild-5": {
+      "id": "explorers_guild"
+    },
+    "explorers_guild-6": {
+      "id": "explorers_guild"
+    },
+    "explorers_guild-7": {
+      "id": "explorers_guild"
+    }
+  },
+  "buildingCounts": {
+    "lumberjack": 9,
+    "quarry": 10,
+    "farm": 18,
+    "hut": 19,
+    "shed": 10,
+    "estate": 6,
+    "paper_mill": 11,
+    "pottery_studio": 9,
+    "library": 10,
+    "copper_mine": 4,
+    "tin_mine": 5,
+    "copper_kiln": 6,
+    "brazier": 3,
+    "grain_silo": 3,
+    "theatre": 2,
+    "explorers_guild": 8,
+    "iron_mine": 9,
+    "market": 1,
+    "caravanserai": 1,
+    "iron_smelter": 8,
+    "academia": 3,
+    "blacksmith": 3,
+    "limestone_quarry": 2,
+    "concrete_mixer": 2,
+    "insula": 7,
+    "scriptorium": 1,
+    "drama_guild": 1,
+    "sand_quarry": 4,
+    "glassworks": 2,
+    "observatory": 1
+  },
+  "unlockedBuildings": [
+    "hut",
+    "lumberjack",
+    "quarry",
+    "farm",
+    "shed",
+    "estate",
+    "paper_mill",
+    "pottery_studio",
+    "library",
+    "grain_silo",
+    "copper_mine",
+    "tin_mine",
+    "copper_kiln",
+    "brazier",
+    "theatre",
+    "explorers_guild",
+    "market",
+    "caravanserai",
+    "iron_mine",
+    "academia",
+    "iron_smelter",
+    "blacksmith",
+    "insula",
+    "limestone_quarry",
+    "concrete_mixer",
+    "scriptorium",
+    "drama_guild",
+    "sand_quarry",
+    "glassworks",
+    "observatory"
+  ],
+  "unlockedJobs": [
+    "settler"
+  ],
+  "researchedTechnologies": [
+    "hierarchy",
+    "paper_making",
+    "clay_making",
+    "writing",
+    "farm_houses",
+    "grain_silo",
+    "mining",
+    "bronze_alloy",
+    "bronze_hoe",
+    "bronze_axe",
+    "bronze_chisel",
+    "bronze_pick",
+    "bronze_reinforcement",
+    "exploration",
+    "drama",
+    "bronze_machete",
+    "trading",
+    "iron_mining",
+    "philosophy",
+    "iron_smelting",
+    "iron_hoe",
+    "iron_axe",
+    "iron_reinforcement",
+    "iron_press",
+    "iron_kiln",
+    "iron_pick",
+    "iron_machete",
+    "iron_chisel",
+    "urbanism",
+    "masonry",
+    "patronage_system",
+    "patronize_paper_makers",
+    "patronize_library",
+    "patronize_academia",
+    "manuscript_binding",
+    "drama_guild",
+    "dramatic_culture",
+    "glassblowing",
+    "astronomy"
+  ],
+  "market": {
+    "buys": {
+      "food": 1
+    },
+    "sells": {
+      "stone": 1
+    }
+  },
+  "rebirthPool": {
+    "human": 5,
+    "elf": 0
+  },
+  "storyLog": [
+    {
+      "id": "708f31d9-9064-4ff5-a80c-a9bf097fab2c",
+      "type": "story",
+      "text": "The Observatory stands. Through its lenses the sky opens up — and with it, the path to rebirth. You can see cool stuff. Cool. Let's rebirth.",
+      "gameTime": 3202.999999999278,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-intro",
+      "type": "story",
+      "text": "Earth was in peril. A leviathon, some seemingly \"psionic\" (as if!) creature of nightmares, appeared above the planet with an ultimatum. In response, sponsored by every black ops budget you could get your hands on, you and your research team invented the most impressive technology in all human history - a time machine. After limited small-scale test runs, you were ready to scale it up. But it appeared your sponsor had second thoughts. Or got compromised. You had to make a quick decision, and so you did - you pumped up the machine far higher than it's ever gone. You saw some anomalous sensor readings while powering up, but it didn't matter. You had one shot. Now, you all find yourself stranded, with no maps to the surrounding land. How did that happen...and more importantly, where are you?",
+      "gameTime": 0,
+      "read": true
+    }
+  ],
+  "storySettings": {
+    "maxRebirthEntries": 100
+  },
+  "peakPopulation": 107,
+  "cumulativeGameDays": 0,
+  "prestige": {
+    "faithPower": 0,
+    "purchases": {},
+    "influenceHistory": [],
+    "rebirthCount": 0
+  }
+}

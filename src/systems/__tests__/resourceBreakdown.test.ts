@@ -142,6 +142,34 @@ describe('getResourceBreakdown', () => {
     expect(combined).toBeCloseTo(rate, 5);
   });
 
+  it('the breakdown matches the research rate with a philosopher present', () => {
+    // The chief must not amplify the philosopher's direct output, and the
+    // librarian multiplies the whole research yield (natural + chief +
+    // philosopher). The breakdown's (producers × multipliers) must still
+    // equal the rate, so the tooltip and the resources panel agree even when
+    // a direct research producer is staffed alongside the chief.
+    const engine = new GameEngine(createTestWorld({
+      population: 5,
+      buildings: ['farm', 'estate', 'library', 'academia'],
+      unlockedBuildings: ['farm', 'estate', 'library', 'academia'],
+      workers: { farmer: 2, chief: 1, librarian: 1, philosopher: 1 },
+      resources: { paper: 100, clay: 100 },
+    }));
+
+    const breakdown = engine.getResourceBreakdown('research');
+    const rate = engine.getResourceRates().research;
+
+    // The philosopher is listed as a producer.
+    expect(breakdown.producers.some((e) => e.label.startsWith('Philosopher'))).toBe(true);
+
+    let combined = sum(breakdown.producers) - sum(breakdown.consumers);
+    for (const m of breakdown.multipliers) {
+      combined *= m.value;
+    }
+
+    expect(combined).toBeCloseTo(rate, 5);
+  });
+
   it('gold has no breakdown', () => {
     const engine = new GameEngine(createTestWorld({
       buildings: ['market'],

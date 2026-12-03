@@ -415,6 +415,12 @@ class GameEngine {
     const activeGranters = this.getActiveGranters();
     const unlockedTechs = new Set(this.state.researchedTechnologies);
 
+    // The librarian boost multiplies the tick's total research yield (direct
+    // job production + natural + chief), so the base it scales is the
+    // research accumulated from the start of this tick. Captured here before
+    // the job loop runs.
+    const researchBeforeTick = this.state.resources.research;
+
     // Granters that actually worked this tick, recorded as each one passes
     // its affordability check in the loop. The explorer reads this instead
     // of the start-of-tick snapshot so its tool boost reflects whether the
@@ -621,7 +627,8 @@ class GameEngine {
     }
 
     // Chief job: each chief adds research equal to the total natural population
-    // research, modified by the chief's stats (wisdom primary, charisma secondary).
+    // research (not job production like the philosopher's), modified by the
+    // chief's stats (wisdom primary, charisma secondary).
     const chiefJob = this.state.jobs['chief'];
     if (chiefJob && chiefJob.workers > 0 && naturalResearch > 0) {
       const chiefStats = this.getJobAverageStats(chiefJob);
@@ -630,13 +637,19 @@ class GameEngine {
       producedAny.add('research');
     }
 
-    // Librarians: each active librarian multiplies this tick's research
-    // yield. A librarian that cannot afford its paper is inactive (counted
-    // out by getActiveGranters), so it grants no boost — though it still
-    // provides its +100 research storage, which is independent of paper.
-    if (naturalResearch > 0) {
-      const researchBoost = this.getResourceBoost('research', activeGranters);
-      this.state.resources.research += naturalResearch * (researchBoost - 1);
+    // Librarians: each active librarian multiplies the tick's total research
+    // yield (natural + chief + direct job production like the philosopher's),
+    // not just the natural portion. A librarian that cannot afford its paper
+    // is inactive (counted out by getActiveGranters), so it grants no boost —
+    // though it still provides its +100 research storage, which is independent
+    // of paper.
+    const researchBoost = this.getResourceBoost('research', activeGranters);
+    if (researchBoost !== 1) {
+      // Boost the research added so far this tick (the job loop's direct
+      // production plus natural plus chief) by the librarian's factor. The
+      // base is already in resources.research; add the scaled excess.
+      const tickResearch = this.state.resources.research - researchBeforeTick;
+      this.state.resources.research += tickResearch * (researchBoost - 1);
     }
 
     // Granting jobs (e.g. the bronzesmith) consume their resource via the
@@ -2975,6 +2988,12 @@ class GameEngine {
     }
 
     // Species-based consumption and research from the whole population.
+    // naturalResearch is tracked separately because the chief bonus applies to
+    // it alone — a job's direct research output (the philosopher's) is never
+    // amplified by the chief. The librarian, by contrast, multiplies the
+    // whole research yield (see below). This mirrors the tick loop, so the
+    // rate panel agrees with the realized flow.
+    let naturalResearch = 0;
     for (const [speciesId, entry] of Object.entries(this.state.species)) {
       if (entry.count <= 0) {continue;}
 
@@ -2983,19 +3002,24 @@ class GameEngine {
 
       rates.food -= speciesData.foodConsumption * entry.count;
       rates.research += speciesData.baseResearch * entry.count;
+      naturalResearch += speciesData.baseResearch * entry.count;
     }
 
     // Chief job: each chief adds research equal to the total natural population
-    // research, modified by the chief's stats (wisdom primary, charisma secondary).
+    // research (not job production like the philosopher's), modified by the
+    // chief's stats (wisdom primary, charisma secondary).
     const chiefJob = this.state.jobs['chief'];
-    if (chiefJob && chiefJob.workers > 0) {
+    if (chiefJob && chiefJob.workers > 0 && naturalResearch > 0) {
       const chiefStats = this.getJobAverageStats(chiefJob);
       const chiefFactor = getJobFactor({ primary: 'wisdom', secondary: 'charisma' }, chiefStats);
-      rates.research += rates.research * chiefJob.workers * chiefFactor;
+      rates.research += naturalResearch * chiefJob.workers * chiefFactor;
     }
 
-    // Librarians: each active librarian multiplies the research rate. A
-    // librarian that cannot afford its paper grants no boost this tick.
+    // Librarians: each active librarian multiplies the tick's total research
+    // yield (natural + chief + direct job production like the philosopher's),
+    // not just the natural portion. A librarian that cannot afford its paper
+    // grants no boost this tick. Mirrors the tick loop so the rate panel
+    // agrees with the realized flow.
     rates.research *= this.getResourceBoost('research', activeGranters);
 
     return rates;
@@ -3341,9 +3365,14 @@ class GameEngine {
         const chiefFactor = getJobFactor({ primary: 'wisdom', secondary: 'charisma' }, chiefStats);
         researchDelta += naturalResearch * chiefJob.workers * chiefFactor;
       }
+      // The librarian multiplies the tick's total research yield (direct job
+      // production + natural + chief), mirroring the tick loop so the
+      // projected research stock matches what accrueWorldInfluence reads.
+      // netPerTick.research already holds the job loop's direct production
+      // (the philosopher's, the astronomer's); the multiplier applies to the
+      // whole, so fold the natural+chief base in before scaling.
       const researchBoost = this.getResourceBoost('research', activeGranters);
-      researchDelta += naturalResearch * (researchBoost - 1);
-      netPerTick.research += researchDelta;
+      netPerTick.research = (netPerTick.research + researchDelta) * researchBoost;
     }
 
     const productionEntries: BreakdownEntry[] = [];
