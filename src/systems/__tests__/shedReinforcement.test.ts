@@ -137,6 +137,29 @@ describe('shed storage upgrades', () => {
     // One shed with bronze reinforcement: +50 bronze.
     expect(shedEntry!.value).toBe(50);
   });
+
+  it('ceramists do not inflate non-shed buildings storage (cap matches breakdown)', () => {
+    // Regression: getMaxStorageState used to multiply the *entire*
+    // building bonus by the ceramist multiplier, so ceramists leaked onto
+    // every building storage bonus (theatres plays, library research, ...).
+    // The multiplier must apply to sheds only, and the cap must agree with
+    // the per-building breakdown.
+    const engine = new GameEngine(createTestWorld({
+      buildings: ['theatre', 'theatre'],
+      researchedTechs: ['drama'],
+      workers: { ceramist: 3 },
+    }));
+
+    const cap = engine.getMaxStorage('plays');
+    const breakdown = engine.getStorageBreakdown('plays');
+    const breakdownSum = breakdown.reduce((sum, e) => sum + e.value, 0);
+
+    // 2 theatres × 10 = 20, plus city-center base 100. Ceramists touch
+    // sheds only, so plays stays at 120 — not 123.
+    expect(cap).toBe(120);
+    expect(breakdownSum).toBeCloseTo(cap, 5);
+    expect(cap).toBeCloseTo(breakdownSum, 5);
+  });
 });
 
 describe('shed build cost upgrades', () => {

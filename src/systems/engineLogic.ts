@@ -321,17 +321,23 @@ export function getMaxStorageState(
   state: WorldState,
   resource: CappedResource,
 ): number {
+  // The ceramist multiplier applies only to sheds (ceramists make sheds
+  // more spacious), not to every building's storage bonus. Computing it
+  // once and applying it per-building keeps this function in agreement with
+  // `getStorageBreakdownState`, which does the same.
+  const ceramistMultiplier = 1 + 0.05 * (state.jobs['ceramist']?.workers ?? 0);
+
   // Sum per-copy bonuses across all building types for the target resource.
   let buildingBonus = 0;
-  let ceramistMultiplier = 1;
   for (const type of BUILDING_TYPES) {
     const bonus = type.storageBonus;
     if (!bonus) {continue;}
     const count = state.buildingCounts[type.id] ?? 0;
     if (count === 0) {continue;}
+    const mult = type.id === 'shed' ? ceramistMultiplier : 1;
     const b = bonus[resource];
     if (b && b > 0) {
-      buildingBonus += count * b;
+      buildingBonus += count * b * mult;
     }
 
     // Tech-gated storage upgrades (e.g. shed reinforcement) add their
@@ -341,13 +347,9 @@ export function getMaxStorageState(
         if (!isTechnologyResearchedState(state, upgrade.requiresTech)) {continue;}
         const ub = upgrade.bonus[resource];
         if (ub && ub > 0) {
-          buildingBonus += count * ub;
+          buildingBonus += count * ub * mult;
         }
       }
-    }
-
-    if (type.id === 'shed') {
-      ceramistMultiplier = 1 + 0.05 * (state.jobs['ceramist']?.workers ?? 0);
     }
   }
 
@@ -382,7 +384,7 @@ export function getMaxStorageState(
   }
 
   // Faith Power storage buys apply as a terminal multiplier on the cap.
-  const cap = (base + buildingBonus * ceramistMultiplier) + perJobResearchBonus;
+  const cap = (base + buildingBonus) + perJobResearchBonus;
 
   return cap * getFaithStorageMultiplierState(state, resource);
 }
