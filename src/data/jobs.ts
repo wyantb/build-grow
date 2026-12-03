@@ -320,7 +320,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     requiresVillageUnlock: true,
     // 0.15 research/tick → 0.75/s; 2.0 geo_knowledge/tick → 10/s
     production: { research: 0.15, geo_knowledge: 2.0 },
-    consumption: ZERO,
+    consumption: { discourse: 0.4 }
   },
   blacksmith: {
     id: 'blacksmith',
@@ -423,7 +423,6 @@ export const JOB_STATS: JobStatsCompleteMap = {
   merchant: null,
   chief: { primary: 'wisdom', secondary: 'charisma' },
   librarian: null,
-  brazier_tender: { primary: 'constitution', secondary: 'wisdom' },
   explorer: { primary: 'wisdom', secondary: 'constitution' },
   playwright: { primary: 'charisma', secondary: 'intelligence' },
   iron_miner: { primary: 'strength', secondary: 'constitution' },
@@ -433,7 +432,8 @@ export const JOB_STATS: JobStatsCompleteMap = {
   sand_miner: { primary: 'strength', secondary: 'constitution' },
   glassblower: { primary: 'dexterity', secondary: 'intelligence' },
   astronomer: { primary: 'intelligence', secondary: 'wisdom' },
-  blacksmith: { primary: 'strength', secondary: 'wisdom' },
+  brazier_tender: null,
+  blacksmith: null,
   philosopher: { primary: 'wisdom', secondary: 'charisma' },
   scribe: { primary: 'dexterity', secondary: 'intelligence' },
   dramaturge: { primary: 'charisma', secondary: 'intelligence' },

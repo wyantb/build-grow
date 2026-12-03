@@ -118,8 +118,8 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'insula',
     name: 'Insula',
-    description: 'A four-story concrete-and-clay apartment block. Houses four people, twice a hut. Requires concrete and a stage of plays to raise.',
-    cost: { wood: 30, stone: 120, clay: 60, plays: 10, concrete: 10 },
+    description: 'A multi-story concrete-and-clay apartment block. Requires concrete to build, and plays to inspire the people. Provides 4 base pop capacity.',
+    cost: { wood: 50, stone: 150, clay: 90, plays: 10, concrete: 20 },
     requiresTechs: ['urbanism'],
     housingBonus: 4,
     category: 'Residential Block',
@@ -207,7 +207,7 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'pottery_studio',
     name: 'Pottery Studio',
-    description: 'A workshop for shaping clay into useful wares.',
+    description: 'A workshop for shaping earth into useful clay and fired wares.',
     cost: { wood: 30, stone: 80 },
     requiresTechs: ['clay_making'],
     category: 'Factory District',
@@ -215,7 +215,7 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'estate',
     name: 'Estate',
-    description: 'A grand hall for the chief to govern and inspire.',
+    description: 'A grand hall for the chief to govern, coordinate, and inspire.',
     cost: { wood: 150, stone: 150 },
     requiresTechs: ['hierarchy'],
     category: 'Research District',
@@ -258,7 +258,7 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'library',
     name: 'Library',
-    description: 'A repository of written research. Provides a librarian job and +100 research storage.',
+    description: 'A repository of written research. Provides a librarian job and additional research cap.',
     cost: { wood: 100, stone: 100, clay: 20, paper: 20 },
     requiresTechs: ['writing'],
     storageBonus: { research: 125 },
@@ -292,6 +292,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     name: 'Theatre',
     description: 'A stage for playwrights, who produce plays and cultural influence.',
     cost: { wood: 80, stone: 150, clay: 80, bronze: 5 },
+    storageBonus: { plays: 10 },
     requiresTechs: ['drama'],
     category: 'Research District',
   },
@@ -306,7 +307,7 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'iron_smelter',
     name: 'Iron Smelter',
-    description: 'A fierce furnace for smelting iron ore into workable iron.',
+    description: 'A dedicated furnace for smelting raw iron ore into workable iron ingots.',
     cost: { wood: 100, stone: 200, clay: 80, bronze: 10 },
     requiresTechs: ['iron_smelting'],
     category: 'Factory District',
@@ -315,7 +316,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     id: 'limestone_quarry',
     name: 'Limestone Quarry',
     description: 'Sinks shafts into limestone beds. Provides work for lime miners, who cut and burn the stone to quicklime.',
-    cost: { wood: 120, stone: 100 },
+    cost: { wood: 120, stone: 100, iron: 25 },
     requiresTechs: ['masonry'],
     category: 'Rural District',
   },
@@ -341,10 +342,10 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'academia',
     name: 'Academia',
-    description: 'The greatest minds of the age debate, and form their own schools for educating the next generation. +250 research storage.',
+    description: 'The greatest minds of the age debate, and form their own schools for educating the next generation. Also adds research cap.',
     cost: { wood: 200, stone: 600, clay: 400, paper: 200, plays: 50 },
     requiresTechs: ['philosophy'],
-    storageBonus: { research: 250 },
+    storageBonus: { research: 250, discourse: 50 },
     storageBonusUpgrades: [
       { requiresTech: 'patronize_academia', bonus: { research: 250 } },
     ],
@@ -361,9 +362,10 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'drama_guild',
     name: 'Drama Guild',
-    description: 'Dramaturges stage manuscripts as living culture, producing broad cultural influence and lifting theatrical crafts.',
+    description: 'The guild, a true pinnacle of classic culture. Who better than the dramaturge to represent our brilliance to ourselves and the world?',
     cost: { wood: 150, stone: 200, clay: 80, paper: 120, plays: 40 },
     requiresTechs: ['drama_guild'],
+    storageBonus: { plays: 100, discourse: 50 },
     scaleFactor: 3.75,
     category: 'Research District',
   },
@@ -386,11 +388,12 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'observatory',
     name: 'Observatory',
-    description: 'The classical capstone. Astronomers chart the sky from here, generating research and map knowledge, and its construction opens the path to rebirth. +500 research storage.',
-    cost: { iron: 40, concrete: 30, glass: 20, discourse: 5 },
+    description: 'The pinnacle of classical achievement. Astronomers chart the sky from here, generating research and map knowledge, and its construction opens the path to rebirth. Also adds research cap.',
+    cost: { stone: 250, iron: 40, concrete: 30, glass: 20, discourse: 5 },
     requiresTechs: ['astronomy'],
     storageBonus: { research: 500 },
     category: 'Research District',
+    scaleFactor: 3.75,
   },
 ];
 
@@ -576,6 +579,9 @@ export function getBuildingDisplayName(
   researchedTechs: Set<string>,
 ): string {
   if (!type.storageBonusUpgrades || type.storageBonusUpgrades.length === 0) {
+    return type.name;
+  }
+  if (type.id !== 'shed') {
     return type.name;
   }
 
