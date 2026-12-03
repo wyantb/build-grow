@@ -96,6 +96,20 @@ The research cost for each is ~85% of the city center's storage cap for
 the tier's metal — a lump sum, not a per-building retrofit, so the
 upgrade never locks out a player who built many sheds in advance.
 
+## Tech grants
+
+A technology may carry a `grant` — the inverse of `materialCost`: a bill
+of resources *credited* the instant the tech is researched. Capped
+resources are clamped to storage; uncapped ones land whole. The grant is
+per-research (techs reset on rebirth, so it is re-earned each life), and
+`grantedOnly` techs never carry one (they go through the village-unlock
+path, not `researchTechnology`).
+
+Today only Astronomy uses it: it grants 350 geo-knowledge, enough to
+cross village-2's discovery threshold once the Observatory is built, so
+the player does not have to staff explorers all the way to the threshold
+to find Hephaestia.
+
 ## Classical Age techs
 
 The Classical chapter adds the Glass / Observatory chain and the
@@ -105,7 +119,7 @@ sit in earlier periods, so the invariant keeps the chapter ordered.
 | Tech | Prereqs | Research cost | Unlocks |
 |------|---------|--------------:|---------|
 | Glassblowing | masonry | 1500 | Sand Quarry, Glassworks, glassblower (and the sand/glass resources) |
-| Astronomy | masonry, manuscript_binding | 2400 | Observatory, astronomer (village-gated); the first-rebirth gate; village-2 discovery |
+| Astronomy | masonry, manuscript_binding | 2400 | Observatory, astronomer (village-gated); the first-rebirth gate; village-2 discovery; grants 350 geo-knowledge |
 | Dramatic Culture | drama_guild | 2200 | boosts the scribe and paper maker (the dramaturge's craft spreads through the scriptorium and paper mill) |
 
 Astronomy is the **classical capstone**: the most expensive Classical tech,

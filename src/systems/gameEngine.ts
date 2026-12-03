@@ -77,6 +77,21 @@ const generateStoryId = (): string => {
   return `story-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 };
 
+/**
+ * Stable ids for one-time story beats that must fire only once *ever*
+ * (across all rebirths). The story log survives rebirth, so deduping on
+ * these ids makes a beat fire on the first discovery and never again.
+ *
+ * `story-astronomy` is pushed by `researchTechnology` the first time
+ * astronomy is ever researched. Because village-2's discovery needs the
+ * Observatory, which needs astronomy, this beat always lands in the log
+ * before any `story-village-2` beat — the "before" ordering is
+ * structural, not a special-case reorder.
+ */
+const STORY_ID_ASTRONOMY = 'story-astronomy';
+const STORY_ID_VILLAGE_1 = 'story-village-1';
+const STORY_ID_VILLAGE_2 = 'story-village-2';
+
 /** One named additive contribution to a resource's per-second rate. */
 export interface BreakdownEntry {
   /** The source's display name, e.g. "Lumberjack". */
@@ -678,6 +693,28 @@ class GameEngine {
     const discovered = this.explorationSystem.discoverVillages();
     for (const village of discovered) {
       console.info(`Discovered ${village.name} at ${this.state.resources.geo_knowledge} geo-knowledge.`);
+
+      // The first time each village is *ever* discovered (across all
+      // rebirths) is a one-time story beat. Deduped against the surviving
+      // story log, so a later rebirth that re-discovers the same village
+      // stays silent. village-2 is always found after astronomy (its
+      // Observatory needs the astronomy tech), so its beat lands after
+      // the astronomy beat by construction.
+      const storyId = village.id === 'village-1' ? STORY_ID_VILLAGE_1
+        : village.id === 'village-2' ? STORY_ID_VILLAGE_2
+          : null;
+      if (storyId && !this.hasStoryEntry(storyId)) {
+        const text = village.id === 'village-1'
+          ? 'Cool, some natives. You should say hi'
+          : 'These peoples...worship the leviathon? What a terrifying possibility.';
+        this.addStoryEntry({
+          id: storyId,
+          type: 'story',
+          text,
+          gameTime: this.state.gameTime,
+          autoShow: true,
+        });
+      }
     }
 
     const { promoted, gift } = this.explorationSystem.promoteVillages(perTickRatesByJob);
@@ -2349,6 +2386,18 @@ class GameEngine {
   }
 
   /**
+   * Whether an entry with the given id is already in the log.
+   *
+   * The story log survives rebirth (it is copied onto the fresh world in
+   * `confirmRebirth`), so this is the cross-rebirth "has this ever
+   * happened?" check. One-time story beats use it to fire only on the
+   * first discovery ever, never on a later rebirth.
+   */
+  hasStoryEntry(id: string): boolean {
+    return this.state.storyLog.some((entry) => entry.id === id);
+  }
+
+  /**
    * Mark every story entry as read.
    *
    * Called when the player opens the story dialog or lands on the rebirth
@@ -3406,6 +3455,16 @@ class GameEngine {
       }
     }
 
+    // A tech may carry an optional grant — resources credited the instant
+    // it is researched (the inverse of materialCost). Capped resources are
+    // clamped to storage; uncapped ones (e.g. geo-knowledge) land whole.
+    if (tech.grant) {
+      for (const [key, amount] of Object.entries(tech.grant)) {
+        this.state.resources[key as keyof typeof this.state.resources] += amount ?? 0;
+      }
+      this.clampResources();
+    }
+
     this.state.researchedTechnologies.push(techId);
 
     // Unlock any building whose tech requirements are now met.
@@ -3420,6 +3479,21 @@ class GameEngine {
     // A tech may unlock a building's jobBonusUpgrades (e.g. farm_houses
     // gives each farm a second farmer), so capacities are recomputed.
     this.recalculateJobCapacities();
+
+    // The first time astronomy is ever researched is a one-time story
+    // beat (it gates the second village and the first rebirth). It fires
+    // once across all rebirths, deduped against the surviving story log,
+    // and lands before any village-2 story since village-2 needs the
+    // Observatory this tech unlocks.
+    if (techId === 'astronomy' && !this.hasStoryEntry(STORY_ID_ASTRONOMY)) {
+      this.addStoryEntry({
+        id: STORY_ID_ASTRONOMY,
+        type: 'story',
+        text: 'PLACEHOLDER',
+        gameTime: this.state.gameTime,
+        autoShow: true,
+      });
+    }
 
     this.notify();
 

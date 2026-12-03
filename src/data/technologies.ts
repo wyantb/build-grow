@@ -42,9 +42,17 @@ export type PeriodId = keyof typeof TECH_PERIODS;
  * Reinforcement techs use it (bronze/iron ingots), and any later tech
  * can add one without touching the engine.
  *
+ * `grant`, when present, is the inverse: a bill of resources *credited*
+ * the instant the tech is researched. Astronomy grants a lump of
+ * geo-knowledge so the player can find the second village without first
+ * staffing explorers to the threshold. Like `materialCost` it is general,
+ * so a later tech can add a grant without touching the engine. The grant
+ * is per-research (techs reset on rebirth), and capped resources are
+ * clamped to storage.
+ *
  * Every entry is validated against this interface by `makeTech`, so an
  * optional field stays truly optional: most techs omit `materialCost`
- * and never need to spell it out.
+ * and `grant` and never need to spell them out.
  */
 export interface Technology {
   id: string;
@@ -54,6 +62,8 @@ export interface Technology {
   prereqs: string[];
   period: PeriodId;
   materialCost?: ResourceOptional;
+  /** Resources credited when the tech is researched. The inverse of `materialCost`. */
+  grant?: ResourceOptional;
   /**
    * A tech that is granted by an outside system (a village unlock), never
    * researched in the panel. The catalog and the researchable count skip
@@ -385,6 +395,7 @@ export const TECHNOLOGIES = {
     researchCost: 4000,
     prereqs: ['masonry', 'manuscript_binding'],
     period: 'classical',
+    grant: { geo_knowledge: 350 },
   }),
   coal_mining: makeTech({
     id: 'coal_mining',
