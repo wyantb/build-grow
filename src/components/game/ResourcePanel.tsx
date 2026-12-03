@@ -9,6 +9,12 @@ import { StorageFullIcon, WarningIcon } from '../ui/icons.js';
 import { RESOURCES, RAW_MATERIAL_RESOURCES, MANUFACTURED_RESOURCES, METAPHYSICAL_RESOURCES, ABSTRACT_RESOURCES } from '../../data/resources.js';
 import type { ResourceEnum, CappedResource } from '../../data/resources.js';
 import { focusResource, clearResourceFocus } from '../../hooks/useResourceFocus.js';
+import {
+  getJobResourceFilter,
+  toggleJobFilter,
+  isJobFilterableResource,
+} from '../../hooks/useJobResourceFilter.js';
+import type { VillageTab } from '../../App.js';
 
 type ResourceRowDef = {
   key: ResourceEnum;
@@ -54,7 +60,11 @@ const METAPHYSICAL_ROWS: ResourceRowDef[] = METAPHYSICAL_RESOURCES.map(
 // resource panel.
 const ABSTRACT_ROWS: ResourceRowDef[] = ABSTRACT_RESOURCES.map((key) => ({ key }));
 
-const ResourceRow = (props: { row: ResourceRowDef; rates: () => { [K in ResourceEnum]: number } }) => {
+const ResourceRow = (props: {
+  row: ResourceRowDef;
+  rates: () => { [K in ResourceEnum]: number };
+  activeTab: () => VillageTab;
+}) => {
   const gameState = getGameState();
 
   // The row's own stall. The engine flags a resource the instant a tick
@@ -210,11 +220,31 @@ const ResourceRow = (props: { row: ResourceRowDef; rates: () => { [K in Resource
     return <>{parts}</>;
   };
 
+  // Clicking a resource row while the Jobs tab is open toggles that
+  // resource as the Jobs-list filter (a second click clears it). Ignored for
+  // non-filterable resources (gold, the influences, research) so a click on
+  // those is a no-op rather than a silent failure.
+  const onRowClick = (): void => {
+    if (props.activeTab() !== 'jobs') {return;}
+    if (!isJobFilterableResource(props.row.key)) {return;}
+    toggleJobFilter(props.row.key);
+  };
+
+  const rowClass = (): string => {
+    const classes = ['resource-row'];
+    if (getJobResourceFilter() === props.row.key) {
+      classes.push('resource-row-filter-active');
+    }
+
+    return classes.join(' ');
+  };
+
   return (
     <div
-      class="resource-row"
+      class={rowClass()}
       onMouseEnter={() => focusResource(props.row.key)}
       onMouseLeave={() => clearResourceFocus()}
+      onClick={onRowClick}
       >
       <Tooltip content={RESOURCES[props.row.key].description} placement="right">
         <span class="resource-name">{RESOURCES[props.row.key].name}</span>
@@ -249,7 +279,7 @@ const ResourceRow = (props: { row: ResourceRowDef; rates: () => { [K in Resource
   );
 };
 
-const ResourcePanel: Component = () => {
+const ResourcePanel: Component<{ activeTab: () => VillageTab }> = (props) => {
   const gameState = getGameState();
 
   const rates = createMemo(() => gameState.getResourceRates());
@@ -275,7 +305,7 @@ const ResourcePanel: Component = () => {
         <span class="resource-rate">-</span>
       </div>
       <For each={STANDARD_ROWS}>
-        {(row) => <ResourceRow row={row} rates={rates} />}
+        {(row) => <ResourceRow row={row} rates={rates} activeTab={props.activeTab} />}
       </For>
       <div class="solid-resource-divider" />
       <For each={RAW_MATERIAL_ROWS}>
@@ -288,7 +318,7 @@ const ResourcePanel: Component = () => {
           const techId = RESOURCES[row.key].unlocksTech;
           const isVisible = () => !techId || gameState.isTechnologyResearched(techId);
 
-          return <Show when={isVisible()}><ResourceRow row={row} rates={rates} /></Show>;
+          return <Show when={isVisible()}><ResourceRow row={row} rates={rates} activeTab={props.activeTab} /></Show>;
         }}
       </For>
       <Show when={MANUFACTURED_ROWS.length > 0}>
@@ -298,7 +328,7 @@ const ResourcePanel: Component = () => {
             const techId = RESOURCES[row.key].unlocksTech;
             const isVisible = () => !techId || gameState.isTechnologyResearched(techId);
 
-            return <Show when={isVisible()}><ResourceRow row={row} rates={rates} /></Show>;
+            return <Show when={isVisible()}><ResourceRow row={row} rates={rates} activeTab={props.activeTab} /></Show>;
           }}
         </For>
       </Show>
@@ -313,14 +343,14 @@ const ResourcePanel: Component = () => {
             const techId = RESOURCES[row.key].unlocksTech;
             const isVisible = () => !techId || gameState.isTechnologyResearched(techId);
 
-            return <Show when={isVisible()}><ResourceRow row={row} rates={rates} /></Show>;
+            return <Show when={isVisible()}><ResourceRow row={row} rates={rates} activeTab={props.activeTab} /></Show>;
           }}
         </For>
       </Show>
       <Show when={ABSTRACT_ROWS.length > 0}>
         <div class="solid-resource-divider" />
         <For each={ABSTRACT_ROWS}>
-          {(row) => <ResourceRow row={row} rates={rates} />}
+          {(row) => <ResourceRow row={row} rates={rates} activeTab={props.activeTab} />}
         </For>
       </Show>
       <Show when={gameState.getFaithPower() > 0}>

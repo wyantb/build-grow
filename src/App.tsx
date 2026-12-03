@@ -17,6 +17,7 @@ import RebirthPanel from './components/game/RebirthPanel.js';
 import RebirthView from './components/game/RebirthView.js';
 import SettingsPanel from './components/game/SettingsPanel.js';
 import Tooltip from './components/ui/Tooltip.js';
+import { clearJobResourceFilter } from './hooks/useJobResourceFilter.js';
 import type GameEngine from './systems/gameEngine.js';
 import type { GameStateReturnType } from './hooks/useGameState.js';
 
@@ -30,7 +31,7 @@ declare global {
 /**
  * The tabs of the village.
  */
-type VillageTab = 'buildings' | 'jobs' | 'research' | 'citycenter' | 'market' | 'rebirth' | 'settings';
+export type VillageTab = 'buildings' | 'jobs' | 'research' | 'citycenter' | 'market' | 'rebirth' | 'settings';
 
 // A separate component so the theme signal is read inside JSX, which is a
 // tracking scope. Reading it directly in a component body is a
@@ -186,12 +187,25 @@ const VillageView: Component<{
   const idleCount = createMemo(() => gameState.getUnlimitedJobWorkerCount());
   const researchCounts = createMemo(() => gameState.getResearchableTechCount());
 
+  // The Jobs-tab resource filter is sticky while the tab is open, but it
+  // must not survive navigating away — a filter set on Jobs should not
+  // silently narrow some other tab. Clear it the instant Jobs is no longer
+  // active.
+  createEffect(
+    () => props.activeTab(),
+    (now) => {
+      if (now !== 'jobs') {
+        clearJobResourceFilter();
+      }
+    },
+  );
+
   return (
     <div class="game-content">
       <div class="panel resources-panel">
         <h2>Resources</h2>
         <div id="resources-display">
-          <ResourcePanel />
+          <ResourcePanel activeTab={props.activeTab} />
         </div>
       </div>
 

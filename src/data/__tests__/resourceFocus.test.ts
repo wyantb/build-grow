@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach } from 'vitest';
-import { JOBS, JOBS_BY_RESOURCE, jobProducesResource } from '../jobs.js';
+import { JOBS, JOBS_BY_RESOURCE, jobProducesResource, jobUsesResource } from '../jobs.js';
 import {
   BUILDING_TYPES,
   PRODUCER_BUILDINGS_BY_RESOURCE,
@@ -8,6 +8,13 @@ import {
 } from '../buildings.js';
 import type { ResourceEnum } from '../resources.js';
 import { isResourceFocusable, focusResource, getFocusedResource, clearResourceFocus } from '../../hooks/useResourceFocus.js';
+import {
+  isJobFilterableResource,
+  getJobResourceFilter,
+  setJobFilter,
+  toggleJobFilter,
+  clearJobResourceFilter,
+} from '../../hooks/useJobResourceFilter.js';
 
 const noTechs = new Set<string>();
 
@@ -181,5 +188,103 @@ describe('useResourceFocus (eligibility + signal)', () => {
     focusResource('food');
     clearResourceFocus();
     expect(getFocusedResource()).toBe(null);
+  });
+});
+
+describe('jobUsesResource (producer OR consumer)', () => {
+  it('is true for a producer job and its produced resource', () => {
+    expect(jobUsesResource('lumberjack', 'wood')).toBe(true);
+    expect(jobUsesResource('farmer', 'food')).toBe(true);
+  });
+
+  it('is true for a consumer job and its consumed resource', () => {
+    // The brazier_tender burns bronze but produces nothing; it still
+    // *uses* bronze, so the Jobs filter surfaces it alongside the
+    // bronzesmith that makes the bronze.
+    expect(jobUsesResource('brazier_tender', 'bronze')).toBe(true);
+    expect(jobUsesResource('blacksmith', 'iron')).toBe(true);
+  });
+
+  it('is false when a job neither produces nor consumes the resource', () => {
+    expect(jobUsesResource('lumberjack', 'food')).toBe(false);
+    expect(jobUsesResource('brazier_tender', 'wood')).toBe(false);
+  });
+
+  it('agrees with jobProducesResource for production', () => {
+    // jobUsesResource is a superset of jobProducesResource: every producer
+    // is a user, but consumers are users too.
+    expect(jobUsesResource('philosopher', 'discourse')).toBe(true);
+    expect(jobUsesResource('chief', 'research')).toBe(true);
+  });
+});
+
+describe('useJobResourceFilter (Jobs-tab filter signal)', () => {
+  // Module-scoped signal: reset before each test so a prior filter does
+  // not bleed across.
+  beforeEach(() => {
+    clearJobResourceFilter();
+  });
+
+  it('gold and the influence currencies are not filterable', () => {
+    expect(isJobFilterableResource('gold')).toBe(false);
+    expect(isJobFilterableResource('cultural_influence')).toBe(false);
+    expect(isJobFilterableResource('world_influence')).toBe(false);
+  });
+
+  it('research is not a Jobs filter target (every person produces it)', () => {
+    expect(isResourceFocusable('research')).toBe(true);
+    expect(isJobFilterableResource('research')).toBe(false);
+  });
+
+  it('raw and manufactured resources are filterable', () => {
+    expect(isJobFilterableResource('wood')).toBe(true);
+    expect(isJobFilterableResource('bronze')).toBe(true);
+  });
+
+  it('setJobFilter sets the filter for a filterable resource', () => {
+    setJobFilter('wood');
+    expect(getJobResourceFilter()).toBe('wood');
+  });
+
+  it('setJobFilter ignores a non-filterable resource', () => {
+    setJobFilter('gold');
+    expect(getJobResourceFilter()).toBe(null);
+    setJobFilter('wood');
+    setJobFilter('research');
+    expect(getJobResourceFilter()).toBe('wood');
+  });
+
+  it('setJobFilter(null) clears the filter', () => {
+    setJobFilter('food');
+    setJobFilter(null);
+    expect(getJobResourceFilter()).toBe(null);
+  });
+
+  it('toggleJobFilter sets a fresh resource', () => {
+    toggleJobFilter('wood');
+    expect(getJobResourceFilter()).toBe('wood');
+  });
+
+  it('toggleJobFilter clears when toggling the active resource', () => {
+    setJobFilter('wood');
+    toggleJobFilter('wood');
+    expect(getJobResourceFilter()).toBe(null);
+  });
+
+  it('toggleJobFilter swaps to a different resource', () => {
+    setJobFilter('wood');
+    toggleJobFilter('stone');
+    expect(getJobResourceFilter()).toBe('stone');
+  });
+
+  it('toggleJobFilter ignores a non-filterable resource', () => {
+    toggleJobFilter('gold');
+    expect(getJobResourceFilter()).toBe(null);
+  });
+
+  it('clearJobResourceFilter resets to null', () => {
+    setJobFilter('food');
+    clearJobResourceFilter();
+    expect(getJobResourceFilter()).toBe(null);
   });
 });

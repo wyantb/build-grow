@@ -1,12 +1,18 @@
-import { For, createMemo, untrack } from 'solid-js';
+import { For, createMemo, Show, untrack } from 'solid-js';
 import type { Component } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { createDragContext, createDraggable, createDroppable } from '@solid-primitives/drag-drop';
 import { getGameState } from '../../hooks/useGameState.js';
-import { getAvailableJobIds, JOB_STATS, getJobCategoryPills, jobProducesResource, JOBS } from '../../data/jobs.js';
+import { getAvailableJobIds, JOB_STATS, getJobCategoryPills, jobProducesResource, jobUsesResource, JOBS } from '../../data/jobs.js';
 import type { JobCategoryPill } from '../../data/jobs.js';
 import { RESOURCES, RESOURCE_DISPLAY_ORDER } from '../../data/resources.js';
+import type { ResourceEnum } from '../../data/resources.js';
 import { getFocusedResource } from '../../hooks/useResourceFocus.js';
+import {
+  getJobResourceFilter,
+  setJobFilter,
+  isJobFilterableResource,
+} from '../../hooks/useJobResourceFilter.js';
 import { SPECIES } from '../../data/species.js';
 import type { JobStats } from '../../systems/stats.js';
 import { getWeightedStatFactor, getAverageStats, PRIMARY_WEIGHT, SECONDARY_WEIGHT } from '../../systems/stats.js';
@@ -357,9 +363,19 @@ const JobPanel: Component = () => {
       new Set(gameState.state.unlockedJobs),
     );
 
-    return visible
+    const result = visible
       .map((jobId) => all[jobId])
       .filter((job) => job !== undefined);
+
+    // When a resource filter is active, narrow to the jobs that produce or
+    // consume it. The filter is read as a reactive leaf so the list rebuilds
+    // the moment the player picks (or clears) a resource.
+    const filter = getJobResourceFilter();
+    if (filter !== null) {
+      return result.filter((job) => jobUsesResource(job.id, filter));
+    }
+
+    return result;
   });
 
   // The job that is dragged goes to the place of the job it is dropped on.
@@ -427,8 +443,38 @@ const JobPanel: Component = () => {
   const isAddDisabled = (jobId: string, count: number): boolean =>
     canAddToJob(jobId, count) <= 0;
 
+  // The filter select: every filterable resource the player can currently
+  // see (a resource whose gating tech is researched), in catalog order.
+  const filterOptions = createMemo<ResourceEnum[]>(() =>
+    RESOURCE_DISPLAY_ORDER.filter((key) => {
+      if (!isJobFilterableResource(key)) {return false;}
+      const techId = RESOURCES[key].unlocksTech;
+
+      return !techId || gameState.isTechnologyResearched(techId);
+    }),
+  );
+
+  // True while a resource filter narrows the list. The drag handle and the
+  // up/down arrows are hidden in this mode (reordering a filtered list would
+  // be confusing), so the row's grid collapses those two columns away.
+  const isFiltering = createMemo(() => getJobResourceFilter() !== null);
+
   return (
     <div class="job-panel">
+      <div class="job-filter-bar">
+        <label class="job-filter-label" for="job-resource-filter">Filter</label>
+        <select
+          id="job-resource-filter"
+          class="job-filter-select"
+          value={getJobResourceFilter() ?? ''}
+          onChange={(e) => setJobFilter(e.currentTarget.value === '' ? null : (e.currentTarget.value as ResourceEnum))}
+        >
+          <option value="">All resources</option>
+          <For each={filterOptions()}>
+            {(key) => <option value={key}>{RESOURCES[key].name}</option>}
+          </For>
+        </select>
+      </div>
       <dragContext.Provider>
         <For each={jobs()} keyed={(j) => j.id}>
           {(job) => {
@@ -456,6 +502,7 @@ const JobPanel: Component = () => {
 
               if (draggable.isDragging()) {classes.push('job-row-dragging');}
               if (droppable.isOver()) {classes.push('job-row-over');}
+              if (isFiltering()) {classes.push('job-row-filtering');}
 
               const focused = getFocusedResource();
               if (focused !== null && jobProducesResource(job().id, focused)) {
@@ -471,37 +518,39 @@ const JobPanel: Component = () => {
                 class={rowClass()}
                 style={dragStyle()}
               >
-                <Tooltip content="Drag to reorder" placement="top">
-                  <button
-                    ref={draggable.ref}
-                    class="job-drag-handle"
-                    aria-label={`Reorder ${job().name}`}
-                  >
-                    <DragHandleIcon size={14} />
-                  </button>
-                </Tooltip>
-                <div class="job-row-order">
-                  <Tooltip content="Move up" placement="top">
+                <Show when={!isFiltering()}>
+                  <Tooltip content="Drag to reorder" placement="top">
                     <button
-                      class="job-order-btn"
-                      onClick={() => gameState.moveJob(job().id, -1)}
-                      disabled={!canMove(job().id, -1)}
-                      aria-label={`Move ${job().name} up`}
+                      ref={draggable.ref}
+                      class="job-drag-handle"
+                      aria-label={`Reorder ${job().name}`}
                     >
-                      {'\u25B2'}
+                      <DragHandleIcon size={14} />
                     </button>
                   </Tooltip>
-                  <Tooltip content="Move down" placement="top">
-                    <button
-                      class="job-order-btn"
-                      onClick={() => gameState.moveJob(job().id, 1)}
-                      disabled={!canMove(job().id, 1)}
-                      aria-label={`Move ${job().name} down`}
-                    >
-                      {'\u25BC'}
-                    </button>
-                  </Tooltip>
-                </div>
+                  <div class="job-row-order">
+                    <Tooltip content="Move up" placement="top">
+                      <button
+                        class="job-order-btn"
+                        onClick={() => gameState.moveJob(job().id, -1)}
+                        disabled={!canMove(job().id, -1)}
+                        aria-label={`Move ${job().name} up`}
+                      >
+                        {'\u25B2'}
+                      </button>
+                    </Tooltip>
+                    <Tooltip content="Move down" placement="top">
+                      <button
+                        class="job-order-btn"
+                        onClick={() => gameState.moveJob(job().id, 1)}
+                        disabled={!canMove(job().id, 1)}
+                        aria-label={`Move ${job().name} down`}
+                      >
+                        {'\u25BC'}
+                      </button>
+                    </Tooltip>
+                  </div>
+                </Show>
                 <div class="job-row-name">
                   <Tooltip content={getJobTooltip(job().id, job().species, gameState.state, gameState.gameEngine)} placement="top">
                     <span class="job-label">{job().name}</span>

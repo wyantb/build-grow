@@ -691,3 +691,19 @@ export const JOBS_BY_RESOURCE: ReadonlyMap<ResourceEnum, ReadonlySet<string>> = 
  */
 export const jobProducesResource = (jobId: string, key: ResourceEnum): boolean =>
   JOBS_BY_RESOURCE.get(key)?.has(jobId) ?? false;
+
+/**
+ * True when a job *uses* the given resource — produces it or consumes it.
+ *
+ * The Jobs-tab resource filter shows every job relevant to a resource, which
+ * means both its producers and its consumers (a player filtering by bronze
+ * wants to see the bronzesmith that makes it and the brazier_tender that
+ * burns it). Consumption is read straight from the catalog entry, since it
+ * is a plain per-worker rate with no engine-side derivation.
+ */
+export const jobUsesResource = (jobId: string, key: ResourceEnum): boolean => {
+  if (jobProducesResource(jobId, key)) {return true;}
+  const rate = JOBS[jobId]?.consumption[key];
+
+  return rate !== undefined && rate > 0;
+};
