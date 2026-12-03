@@ -13,7 +13,7 @@ import type { BuildingType, BuildingCategory } from '../../data/buildings.js';
 import type { Resource } from '../../types/worldState.js';
 import { getFocusedResource } from '../../hooks/useResourceFocus.js';
 import { timeToIncome, timeToAvailable, formatTime } from '../../utils/formatTimeToAfford.js';
-import { RESOURCE_DISPLAY_ORDER, RESOURCES, type ResourceEnum } from '../../data/resources.js';
+import { RESOURCE_DISPLAY_ORDER, RESOURCES, type ResourceEnum, CAPPED_RESOURCES } from '../../data/resources.js';
 
 const BuildingGrid: Component = () => {
   const gameState = getGameState();
@@ -78,6 +78,23 @@ const BuildingGrid: Component = () => {
                       const capRemaining = () => gameState.getBuildingBuildRemaining(type().id);
                       const capBlocked = () => capRemaining() <= 0;
                       const canBuild = () => affordable() && !villageBlocked() && !capBlocked();
+
+                      // A building whose cost for some capped resource exceeds
+                      // that resource's current storage cap can never be paid
+                      // for: the stock can never reach the cost. Separate from
+                      // affordability (which only checks what's on hand) and
+                      // from the copy cap, so it gets its own tooltip line.
+                      const storageBlocked = () => {
+                        const cost = scaledCost();
+                        for (const key of CAPPED_RESOURCES) {
+                          const need = cost[key] ?? 0;
+                          if (need > 0 && need > gameState.getMaxStorage(key)) {
+                            return true;
+                          }
+                        }
+
+                        return false;
+                      };
 
                       // The resource-focus highlight: when the player hovers
                       // a resource row, a building button is highlighted if
@@ -162,6 +179,9 @@ const BuildingGrid: Component = () => {
                               <div class="tooltip-divider" />
                               <div class="tooltip-time">To buy at current income: {formatTime(timeToIncome(scaledCost(), rates()) ?? 0)}</div>
                               <div class="tooltip-available">Available in: {canBuild() ? 'now' : (villageBlocked() ? 'needs a friendly village' : (capBlocked() ? 'at the building limit' : (formatTime(timeToAvailable(scaledCost(), rates(), resources()) ?? 0))))}</div>
+                              <Show when={storageBlocked()}>
+                                <div class="tooltip-requirement">Insufficient storage to build</div>
+                              </Show>
                             </div>
                           }
                           placement="top"
