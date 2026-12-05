@@ -149,7 +149,7 @@ export const TECHNOLOGIES = {
   bronze_reinforcement: makeTech({
     id: 'bronze_reinforcement',
     name: 'Bronze Reinforcement',
-    description: 'Line sheds with bronze banding. Every shed — those already built and those to come — gains storage for copper, tin, paper and bronze, and holds more wood, stone and clay. New sheds cost bronze to build.',
+    description: 'Reinforce your sheds with stronger materials, allowing them to hold more and different types of goods. New sheds now cost bronze to build.',
     researchCost: 300,
     materialCost: { bronze: 135 },
     prereqs: ['bronze_alloy'],
@@ -238,7 +238,7 @@ export const TECHNOLOGIES = {
   iron_reinforcement: makeTech({
     id: 'iron_reinforcement',
     name: 'Iron Reinforcement',
-    description: 'Fit sheds with iron frames. Every shed gains storage for iron ore and iron, and holds still more wood and stone. New sheds cost iron to build.',
+    description: 'Reinforce your sheds with stronger materials, allowing them to hold more and different types of goods. New sheds now cost iron to build.',
     researchCost: 1100,
     materialCost: { iron: 135 },
     prereqs: ['iron_smelting'],

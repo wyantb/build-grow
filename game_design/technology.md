@@ -16,7 +16,7 @@ tick, regardless of employment:
 | Elf     | 0.022           |
 
 This means research grows proportionally with your population. At the
-start, with 4 humans, you produce 0.080 research per tick (0.400 per
+start, with 5 humans, you produce 0.100 research per tick (0.500 per
 second).
 
 ## Research storage

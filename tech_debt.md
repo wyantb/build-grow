@@ -57,35 +57,3 @@ later touches one place.
 
 **Related.** The same generator would serve any future mechanic that needs
 reproducible randomness.
-
-## Village influence multipliers need a reachability model before tuning
-
-**Status:** Open, deferred to playtesting.
-
-**Where:** `game_design/rebirth.md` (What this is not yet).
-
-**The problem.** The village friendly-thresholds cascade 100×, 25×, 25×,
-25× (≈1.56M× by v5), while both World Influence multipliers are
-logarithmic in prior-birth influence:
-
-- `productionBoost = clamp≥1(log10(WI(1))) × clamp≥1(log10(WI(2)))`
-- `accrualMultiplier = clamp≥1(log5(WI(1))) × clamp≥1(log10(WI(2)))`
-
-A product of two logs grows faster than a single log, but still
-sub-linearly in WI. The question is whether a typical run generates
-enough World Influence that the accrual multiplier lets a player reach the
-25×-the-prior village threshold in a fun number of rebirths (3–10?), or
-whether the curve flattens and stalls at v3/v4/v5.
-
-**The fix.** Before committing the exact village multiples, model the
-expected WI-per-rebirth for a canonical run (the pacing sim's policy is a
-starting point) and check the reachability curve. If the math stalls, the
-fix is either steeper accrual (a power, not a log) or shallower village
-multiples — a design call, not an implementation detail. The exact
-v1-equivalent threshold for v2 (and the 100× multiple) is left TBD until
-this model exists.
-
-**Why it is not done now.** The prestige loop does not exist yet, so
-there is nothing to measure. The plan records the formulas and the
-cascade shape; the numbers are tuned once the systems are in place and a
-real run can be played.

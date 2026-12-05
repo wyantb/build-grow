@@ -22,8 +22,9 @@ new capabilities.
   building exists the moment they click it. There is no construction time and
   no construction state.
 - **Buildings are permanent** once built.
-- **A new game starts with one finished hut.** It is part of the starting
-  world, not something the player builds. See `game_design/population.md`.
+- **A new game starts with no huts.** The City Center houses the starting
+  5 people; every hut is built by the player and houses 2. See
+  `game_design/population.md`.
 
 ## Building Catalog
 

@@ -1,13 +1,15 @@
 # Population
 
-Population is the number of people in the world. Huts house them, and they
-grow when there is room for another one.
+Population is the number of people in the world. The City Center and huts
+house them, and they grow when there is room for another one.
 
 ## Core Rules
 
-- **A new game starts with maxed capacity.** More pop housing will need to be
-  built for new pops to be born, to populate new jobs.
-- **One hut houses 2 people.**
+- **A new game starts with maxed capacity.** The City Center houses the
+  starting 5 people, and there are no starting huts. More pop housing will
+  need to be built for new pops to be born, to populate new jobs.
+- **One hut houses 2 people.** The City Center's housing comes on top of
+  the huts.
 - **Every hut counts.** A building is finished the moment it is paid for, so
   a new hut adds its capacity straight away.
 - **The population never exceeds the capacity.** A birth needs somewhere to
@@ -99,8 +101,8 @@ Worked examples:
 
 The mean wait is a little pessimistic, because each new person can push the
 population over a step boundary and raise the chance for the next one.
-Filling the first hut from 5 to 10 takes about 100 seconds of expected time,
-and going from 10 to 20 takes about 200.
+Filling the first 5 slots of new housing (from 5 to 10) takes about 100
+seconds of expected time, and going from 10 to 20 takes about 200.
 
 ## Implementation
 
@@ -114,4 +116,4 @@ and going from 10 to 20 takes about 200.
   can make every roll succeed or fail.
 - The capacity is derived from the building counts, so it is not saved. A
   save holds the population and the huts, and the capacity follows from
-  them.
+  them plus the City Center's housing.

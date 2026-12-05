@@ -269,7 +269,7 @@ When a resource is at capacity:
 3. **Smelter fuel:** Smelters "require fuel" in Evolve. Do we consume coal
    per tick, or is it just an unlock requirement?
 4. **Population scaling:** Evolve's Cabin = 1 citizen, Cottage = 2. Our
-   Hut = 5. At higher tiers, do we add Apartment-equivalent (+10?) or
+   Hut = 2. At higher tiers, do we add Apartment-equivalent (+10?) or
    keep it simple?
 6. **Resource crafting:** Bronze is "crafted" in Evolve's Foundry. Do we
    model this as a recipe (2 copper + 1 tin → 1 bronze), or as a flat

@@ -24,7 +24,7 @@ over with better genes.
   is irreversible: once the second click starts it, there is no way back to
   the village that was left behind.
 - **Confirming starts a new world.** The new world is a fresh game: the same
-  starting population of 5 and the same single hut. The species carry the
+  starting population of 5, housed by the City Center, and no huts. The species carry the
   stats the rebirth gave them. The world may end up exactly as it started:
   a rebirth with no luck improves nothing.
 

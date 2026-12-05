@@ -894,8 +894,24 @@
     {
       "id": "708f31d9-9064-4ff5-a80c-a9bf097fab2c",
       "type": "story",
-      "text": "The Observatory stands. Through its lenses the sky opens up — and with it, the path to rebirth. You can see cool stuff. Cool. Let's rebirth.",
+      "text": "The Observatory stands. Through its lenses the sky opens up \u2014 and with it, the path to rebirth. You can see cool stuff. Cool. Let's rebirth.",
       "gameTime": 3202.999999999278,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-astronomy",
+      "type": "story",
+      "text": "PLACEHOLDER",
+      "gameTime": 3100.0,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-village-1",
+      "type": "story",
+      "text": "Cool, some natives. You should say hi",
+      "gameTime": 1500.0,
       "autoShow": true,
       "read": true
     },
@@ -917,5 +933,17 @@
     "purchases": {},
     "influenceHistory": [],
     "rebirthCount": 0
+  },
+  "exploration": {
+    "villages": [
+      {
+        "id": "village-1",
+        "status": "friendly"
+      },
+      {
+        "id": "village-2",
+        "status": "undiscovered"
+      }
+    ]
   }
 }

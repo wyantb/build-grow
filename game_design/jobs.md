@@ -16,8 +16,9 @@ per worker, a capacity (often tied to buildings), and optional default status.
 - **Default job indicator.** Jobs that can be defaulted show a `(D)` button.
   Jobs that cannot be defaulted, or are currently the default, show a blank
   space for layout consistency.
-- **Food consumption.** Each population point (life) consumes 0.05 food per
-  second (0.01 per tick at 5 ticks/sec). This applies regardless of job.
+- **Food consumption.** Each population point (life) consumes food every
+  tick, at a rate set by its species (`foodConsumption` in
+  `src/data/species.ts`). This applies regardless of job.
 - **Jobs have a priority order.** The Jobs panel lists the jobs top to bottom,
   and the player can move a job up or down with the buttons next to its name,
   or drag it by the handle to any place in the list. The order decides which
@@ -42,7 +43,7 @@ per worker, a capacity (often tied to buildings), and optional default status.
 
 - **The Merchant job gives trade capacity.** A worker assigned to it becomes
   a merchant and can carry market orders. It produces and consumes nothing
-  beyond the food every worker eats (0.01 food per tick).
+  beyond the food every worker eats.
 - **Everything else about merchants lives in `game_design/market.md`.** How
   many trades a merchant carries, how those trades are allocated, how they
   settle, and what happens when a merchant is removed are all market rules.

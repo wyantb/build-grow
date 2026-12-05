@@ -42,10 +42,9 @@ Each species has a base **food consumption** per person per tick and a base
 **research production** per person per tick. These apply to every person
 of that species, employed or not:
 
-| Species | Food / tick | Research / tick |
-|---------|------------:|----------------:|
-| Human   | 0.025       | 0.020           |
-| Elf     | 0.020       | 0.022           |
+The numbers live in `foodConsumption` and `baseResearch` in
+`src/data/species.ts`. Species differ: elves eat a little less and research
+a little more than humans.
 
 Food consumption reduces the food pool every tick. Research accumulates
 into the research cap from the City Library.
