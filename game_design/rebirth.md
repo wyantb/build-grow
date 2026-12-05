@@ -243,9 +243,27 @@ stays on `cultural_influence` (village-2 at 400000). World Influence drives
 the accrual multiplier and the production boost, not village thresholds.
 See `game_design/market.md` for village diplomacy.
 
+## The seeds
+
+Births are reproducible. `WorldState.rebirthSpeciesSeed` is 12 lowercase
+alphanumerics (readable, saved with the world, carried across rebirth). The
+birth roll and the newborn's species pick each read it, make a Mersenne
+Twister (`pure-rand`) from it, take their value, and write a fresh seed back
+(`src/systems/seededRandom.ts`). The same seed and the same sequence of draws
+give the same births. A brand-new world gets a random seed; a save that lacks
+one gets a random seed on load.
+
+`WorldState.discoverySeed` works the same way for explorer cache finds (the
+explorer is the first entity that makes discoveries). It is a separate seed, so
+the births and the finds do not disturb each other's sequences.
+
+An engine built with an injected random source draws both from that source
+instead (tests, the pacing sim's first-birth runs); `seededRolls` overrides
+either default.
+
 ## What this is not yet
 
-The rolls use `Math.random`, so they cannot be reproduced. Villages 3–5
+The stat rolls use `Math.random`, so they cannot be reproduced. Villages 3–5
 (names, cascading 25× thresholds, building prereqs) are not yet built.
 The reachability of the village-influence curve under the compounding
 accrual multiplier is tech debt to model via playtesting. See

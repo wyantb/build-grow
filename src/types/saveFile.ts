@@ -140,6 +140,13 @@ export const SavePayloadSchema = z.object({
     elf: z.number(),
   }).optional(),
   /**
+   * The seed the births draw from. A save written before it existed does not
+   * have it, so a fresh seed is made on load.
+   */
+  rebirthSpeciesSeed: z.string().optional(),
+  /** The seed explorer discoveries draw from; made fresh on load when absent. */
+  discoverySeed: z.string().optional(),
+  /**
    * The story history log.
    *
    * A save written before the story log existed does not have one, so it

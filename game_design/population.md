@@ -113,7 +113,9 @@ seconds of expected time, and going from 10 to 20 takes about 200.
   is a multiple of `GROWTH_INTERVAL_TICKS`, checks the population is below
   the capacity, and then rolls.
 - The engine takes its random source as a constructor argument, so a test
-  can make every roll succeed or fail.
+  can make every roll succeed or fail. Without one, the roll and the
+  newborn's species draw from the world's `rebirthSpeciesSeed` (see
+  `rebirth.md`, "The seeds").
 - The capacity is derived from the building counts, so it is not saved. A
   save holds the population and the huts, and the capacity follows from
   them plus the City Center's housing.

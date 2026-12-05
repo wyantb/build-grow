@@ -1,4 +1,5 @@
 import { createInitialState } from '../types/worldState.js';
+import { createRandomSeed, isValidSeed } from './seededRandom.js';
 import type { WorldState } from '../types/worldState.js';
 import {
   SAVE_FORMAT,
@@ -197,6 +198,8 @@ export const serializeState = (state: WorldState): SavePayload => {
     // The rebirth pool survives a save so the player can reload mid-game
     // and still see the right races.
     rebirthPool: { ...state.rebirthPool },
+    rebirthSpeciesSeed: state.rebirthSpeciesSeed,
+    discoverySeed: state.discoverySeed,
     storyLog: state.storyLog.map((entry) => ({ ...entry })),
     storySettings: { ...state.storySettings },
     peakPopulation: state.peakPopulation,
@@ -305,6 +308,14 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
     human: payload.rebirthPool?.human ?? createInitialState().rebirthPool.human,
     elf: payload.rebirthPool?.elf ?? 0,
   };
+
+  state.rebirthSpeciesSeed = isValidSeed(payload.rebirthSpeciesSeed)
+    ? payload.rebirthSpeciesSeed
+    : createRandomSeed();
+
+  state.discoverySeed = isValidSeed(payload.discoverySeed)
+    ? payload.discoverySeed
+    : createRandomSeed();
 
   for (const [jobId, saved] of Object.entries(payload.jobs)) {
     const catalogJob = JOBS[jobId];

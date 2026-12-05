@@ -1,8 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createInitialState } from '../../types/worldState.js';
-import { simulate, BANDS, BRONZE_AGE_TECHS, IRON_AGE_TECHS, MONUMENT_MILESTONE_ID, policyStep } from './pacingSim.js';
+import { simulate, seedFromNumber, BANDS, BIRTH_2_SEEDS, BRONZE_AGE_TECHS, IRON_AGE_TECHS, MONUMENT_MILESTONE_ID, policyStep } from './pacingSim.js';
 import { TICKS_PER_SECOND } from '../ticks.js';
+import { loadDebugStatePayload } from '../../utils/debugState.js';
+import birth2Payload from '../../utils/debugStates/brianBirth2.json';
+import type { SavePayload } from '../../types/saveFile.js';
 
 /**
  * Pacing bands, executed. The policy and simulator live in pacingSim.ts;
@@ -11,17 +14,6 @@ import { TICKS_PER_SECOND } from '../ticks.js';
  */
 
 const TICKS_PER_MINUTE = TICKS_PER_SECOND * 60;
-
-/** Seeded LCG, matching the one pacingSim.ts uses internally. */
-function seededRng(seed: number): () => number {
-  let s = seed;
-
-  return () => {
-    s = (s * 1664525 + 1013904223) & 0xffffffff;
-
-    return s / 0xffffffff;
-  };
-}
 
 describe('pacing simulator', () => {
   it('reaches the Bronze Age entry techs within the band', () => {
@@ -98,6 +90,53 @@ describe('pacing simulator', () => {
     expect(result!.minutes).toBeLessThanOrEqual(BANDS.classicalAgeComplete.max);
   });
 
+  it.each(BIRTH_2_SEEDS)('reaches the classical age on the second birth within the band (seed %s)', (seed) => {
+    // The brianBirth2 world: an elf in the species list, Foundation
+    // Productivity and improved human stats, with the births drawn from the
+    // fixed seed so the elf's growth is reproducible.
+    const world = loadDebugStatePayload({ ...(birth2Payload as unknown as SavePayload), rebirthSpeciesSeed: seed });
+    const result = simulate(
+      (engine) =>
+        engine.isTechnologyResearched('astronomy')
+        && (engine.getState().buildingCounts['observatory'] ?? 0) > 0,
+      BANDS.classicalAgeCompleteBirth2.max * TICKS_PER_MINUTE,
+      'classicalAge',
+      1,
+      world,
+    );
+
+    expect(result, 'astronomy researched + observatory built').not.toBeNull();
+    expect(result!.minutes).toBeGreaterThanOrEqual(BANDS.classicalAgeCompleteBirth2.min);
+    expect(result!.minutes).toBeLessThanOrEqual(BANDS.classicalAgeCompleteBirth2.max);
+  }, 60_000);
+
+  it('is faster on the second birth than the first, by at least the productivity buy', () => {
+    // Like-for-like: the same milestone and policy, five seeds each. The +10%
+    // Foundation Productivity alone should make the second birth ~10% faster
+    // (research is not boosted, so a little less is fine); the elf and the
+    // stronger humans only add to that.
+    const done = (engine: GameEngine): boolean =>
+      engine.isTechnologyResearched('astronomy')
+      && (engine.getState().buildingCounts['observatory'] ?? 0) > 0;
+    const max = BANDS.classicalAgeComplete.max * TICKS_PER_MINUTE;
+    const p75 = (minutes: number[]): number => {
+      const sorted = [...minutes].sort((a, b) => a - b);
+
+      return sorted[Math.ceil(sorted.length * 0.75) - 1]!;
+    };
+
+    const first = [1, 2, 3, 4, 5].map((seed) => simulate(done, max, 'classicalAge', seed)?.minutes);
+    const second = BIRTH_2_SEEDS.map((seed) => {
+      const world = loadDebugStatePayload({ ...(birth2Payload as unknown as SavePayload), rebirthSpeciesSeed: seed });
+
+      return simulate(done, max, 'classicalAge', 1, world)?.minutes;
+    });
+
+    expect(first.every((m) => m !== undefined), 'first-birth runs finish').toBe(true);
+    expect(second.every((m) => m !== undefined), 'second-birth runs finish').toBe(true);
+    expect(p75(second as number[])).toBeLessThanOrEqual(p75(first as number[]) * 0.92);
+  }, 120_000);
+
   it('finishes the first Temple of the Grand Forge within the band', () => {
     // Needs the Faith Instinct skill (village 2 discovered) to research
     // Monuments, then the Forge's whole bill banked into its 100 steps.
@@ -119,7 +158,10 @@ describe('pacing simulator', () => {
     // therefore banks their material cost and researches them. This test
     // pins that behavior so a future policy change cannot silently drop
     // them. See REINFORCEMENT_TECHS in pacingSim.ts.
-    const engine = new GameEngine(createInitialState(), seededRng(1));
+    const world = createInitialState();
+    world.rebirthSpeciesSeed = seedFromNumber(1);
+    world.discoverySeed = seedFromNumber(1001);
+    const engine = new GameEngine(world);
     const STEP_INTERVAL = 25;
     const maxTicks = BANDS.ironAgeComplete.max * TICKS_PER_MINUTE;
     let elapsed = 0;

@@ -30,6 +30,7 @@
     "@solidjs/web": "2.0.3",
     "@tsparticles/engine": "^4.6.0",
     "@tsparticles/slim": "^4.6.0",
+    "pure-rand": "^8.4.2",
     "solid-js": "2.0.3",
     "zod": "^4.6.7"
   },

@@ -1,0 +1,355 @@
+{
+  "version": "0.2.0",
+  "tick": 0,
+  "gameTime": 0,
+  "population": 5,
+  "resources": {
+    "gold": 0,
+    "research": 0,
+    "food": 500,
+    "wood": 250,
+    "stone": 250,
+    "copper": 0,
+    "tin": 0,
+    "iron_ore": 0,
+    "coal": 0,
+    "clay": 0,
+    "paper": 0,
+    "bronze": 0,
+    "iron": 0,
+    "lime": 0,
+    "sand": 0,
+    "concrete": 0,
+    "glass": 0,
+    "plays": 0,
+    "discourse": 0,
+    "manuscript": 0,
+    "geo_knowledge": 0,
+    "cultural_influence": 0,
+    "production_influence": 0,
+    "scientific_influence": 0,
+    "world_influence": 0
+  },
+  "defaultJob": "unemployed",
+  "jobs": {
+    "unemployed": {
+      "workers": 5,
+      "species": {
+        "human": 4,
+        "elf": 1
+      }
+    },
+    "settler": {
+      "workers": 0,
+      "species": {}
+    },
+    "lumberjack": {
+      "workers": 0,
+      "species": {}
+    },
+    "quarrier": {
+      "workers": 0,
+      "species": {}
+    },
+    "farmer": {
+      "workers": 0,
+      "species": {}
+    },
+    "merchant": {
+      "workers": 0,
+      "species": {}
+    },
+    "ceramist": {
+      "workers": 0,
+      "species": {}
+    },
+    "chief": {
+      "workers": 0,
+      "species": {}
+    },
+    "copper_miner": {
+      "workers": 0,
+      "species": {}
+    },
+    "tin_miner": {
+      "workers": 0,
+      "species": {}
+    },
+    "bronze_caster": {
+      "workers": 0,
+      "species": {}
+    },
+    "paper_maker": {
+      "workers": 0,
+      "species": {}
+    },
+    "librarian": {
+      "workers": 0,
+      "species": {}
+    },
+    "brazier_tender": {
+      "workers": 0,
+      "species": {}
+    },
+    "explorer": {
+      "workers": 0,
+      "species": {}
+    },
+    "playwright": {
+      "workers": 0,
+      "species": {}
+    },
+    "iron_miner": {
+      "workers": 0,
+      "species": {}
+    },
+    "iron_caster": {
+      "workers": 0,
+      "species": {}
+    },
+    "lime_miner": {
+      "workers": 0,
+      "species": {}
+    },
+    "concrete_mixer_job": {
+      "workers": 0,
+      "species": {}
+    },
+    "sand_miner": {
+      "workers": 0,
+      "species": {}
+    },
+    "glassblower": {
+      "workers": 0,
+      "species": {}
+    },
+    "astronomer": {
+      "workers": 0,
+      "species": {}
+    },
+    "blacksmith": {
+      "workers": 0,
+      "species": {}
+    },
+    "philosopher": {
+      "workers": 0,
+      "species": {}
+    },
+    "scribe": {
+      "workers": 0,
+      "species": {}
+    },
+    "dramaturge": {
+      "workers": 0,
+      "species": {}
+    }
+  },
+  "jobOrder": [
+    "lumberjack",
+    "quarrier",
+    "farmer",
+    "ceramist",
+    "lime_miner",
+    "concrete_mixer_job",
+    "paper_maker",
+    "chief",
+    "librarian",
+    "philosopher",
+    "scribe",
+    "dramaturge",
+    "playwright",
+    "sand_miner",
+    "glassblower",
+    "explorer",
+    "copper_miner",
+    "tin_miner",
+    "bronze_caster",
+    "brazier_tender",
+    "iron_miner",
+    "astronomer",
+    "iron_caster",
+    "blacksmith",
+    "merchant",
+    "settler",
+    "unemployed"
+  ],
+  "species": {
+    "human": {
+      "stats": {
+        "strength": 82,
+        "dexterity": 82,
+        "constitution": 82,
+        "intelligence": 82,
+        "wisdom": 82,
+        "charisma": 83,
+        "manaSensitivity": 5
+      },
+      "count": 4,
+      "startingCount": 4
+    },
+    "elf": {
+      "stats": {
+        "strength": 95,
+        "dexterity": 120,
+        "constitution": 105,
+        "intelligence": 120,
+        "wisdom": 120,
+        "charisma": 120,
+        "manaSensitivity": 100
+      },
+      "count": 1,
+      "startingCount": 1
+    }
+  },
+  "buildings": {},
+  "buildingCounts": {},
+  "unlockedBuildings": [
+    "hut",
+    "lumberjack",
+    "quarry",
+    "farm",
+    "shed"
+  ],
+  "researchedTechnologies": [],
+  "market": {
+    "buys": {},
+    "sells": {}
+  },
+  "rebirthPool": {
+    "human": 5,
+    "elf": 1
+  },
+  "storyLog": [
+    {
+      "id": "74797741-f419-472b-999c-de62f0f242da",
+      "type": "rebirth",
+      "rebirthType": "observatory",
+      "text": "You performed a rebirth on Year 1, Winter, Day 15. Species in village: Human",
+      "gameTime": 6282.199999996477,
+      "stats": {
+        "finalPopulation": 131,
+        "peakPopulation": 131,
+        "gameDays": 104,
+        "cumulativeGameDays": 104,
+        "weightedAvgStatTotal": 485,
+        "speciesInVillage": [
+          "Human"
+        ]
+      },
+      "read": true
+    },
+    {
+      "id": "story-monument-first-complete",
+      "type": "story",
+      "text": "story-monument-first-complete",
+      "gameTime": 5861.39999999686,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-monument-first-progress",
+      "type": "story",
+      "text": "story-monument-first-progress",
+      "gameTime": 3588.3999999989273,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-observatory-built",
+      "type": "story",
+      "text": "The Observatory stands tall. As your people begin charting the stars, you put them together, and refuse to accept it. Surely, they're misrecording the data? These are no constellations you're familiar with. Sure they have yet to disobey any of your orders, but they are acting oddly. So far you have the exact control you expected, from your cloning and inborn training programs. So why...\n\nDays later, your people report a troubling development. \"A great beast in the sky\", they said. You take a look yourself, and it's still far off, but you cannot forget what you see. A leviathon. The harbringer of the end from your own time. From, you're slowly coming to realize, your own world. It is here, as well. Why? How? You also think back to that elvish monument. Do they...worship this being? \"Proud\", hpmh. They're simpletons seeking shelter in a storm. There must be some way of developing more power and capability on this rock; YOU built that time machine with your drive, your vision, your knowledge. There IS a way.",
+      "gameTime": 3201.1999999992795,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-village-2",
+      "type": "story",
+      "text": "These peoples...you find more of the sharp-eared \"elves\". But these are richer, more numerous, more developed. And they have a great monument in the center of town; none of your people are allowed access, but you can tell they hold great reverence for it. Surely it's a superstitution, but...maybe...no. You have work to do, you must carry on.",
+      "gameTime": 2912.599999999542,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-astronomy",
+      "type": "story",
+      "text": "Finally, you're getting somewhere on this poor planet. Your people know enough to build an observatory; with that and paper, you think you might be able to find when you are by comparing to the constellations you recall.",
+      "gameTime": 2912.399999999542,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-village-1-friendly",
+      "type": "story",
+      "text": "story-village-1-friendly",
+      "gameTime": 1600,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-village-1",
+      "type": "story",
+      "text": "You find some poor peoples, living a simple agrarian life near your village. They have sharp ears, tall, with a proud bearing, like the elves in stories you read during your childhood. Odd. Impossible? There should've been some sign of these people in the archaelogical record, or still living, or... Regardless, it seems to you like they're oddly productive at farming; perhaps you could trade with them for some surplus. Barter is simple enough even if you can't meaningfully communicate yet.",
+      "gameTime": 1500,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-intro",
+      "type": "story",
+      "text": "Earth was in peril. A leviathon, some supposedly \"psionic\" (as if!) creature of nightmares, appeared above the planet with an ultimatum. In response, sponsored by every black ops budget you could get your hands on, you and your research team invented the most impressive technology in all human history - a time machine. After limited small-scale test runs, you were ready to scale it up. But it appeared your sponsor had second thoughts. Or got compromised. You had to make a quick decision, and so you did - you pumped up the machine far higher than it's ever gone. You saw some anomalous sensor readings while powering up, but it didn't matter. You had one shot. Now, you all find yourself stranded, with no maps to the surrounding land. How did that happen...and more importantly, where are you?",
+      "gameTime": 0,
+      "read": true
+    }
+  ],
+  "storySettings": {
+    "maxRebirthEntries": 100
+  },
+  "peakPopulation": 5,
+  "cumulativeGameDays": 104,
+  "prestige": {
+    "faithPower": 0,
+    "purchases": {
+      "foundation_steel": 1,
+      "foundation_productivity": 1
+    },
+    "influenceHistory": {
+      "cultural_influence": [
+        78657.29900001803
+      ],
+      "production_influence": [
+        59536.11022337617
+      ],
+      "scientific_influence": [
+        167698.27698002485
+      ]
+    },
+    "rebirthCount": 1,
+    "skills": [
+      "faith_instinct",
+      "inspiring_faith",
+      "steel"
+    ]
+  },
+  "monuments": {
+    "temple_of_the_grand_forge": {
+      "completed": 0,
+      "progress": 0,
+      "building": false
+    }
+  },
+  "exploration": {
+    "villages": [
+      {
+        "id": "village-1",
+        "status": "undiscovered"
+      },
+      {
+        "id": "village-2",
+        "status": "undiscovered"
+      }
+    ]
+  },
+  "rebirthSpeciesSeed": "k3x9m2q7w4zb",
+  "discoverySeed": "p4r6t8v2x0c1"
+}

@@ -55,6 +55,7 @@ import {
   LINEAGE_STAT_GAIN,
 } from '../data/faithBuys.js';
 import type { StatName } from '../data/species.js';
+import { createSeededSource } from './seededRandom.js';
 import {
   REBIRTH_SPRING_DAY_TIME as _REBIRTH_SPRING_DAY_TIME,
   canRebirthState as canRebirthFn,
@@ -210,6 +211,10 @@ class GameEngine {
   private buildingInstanceCounter: Record<string, number> = {};
   private loadEpoch = 0;
   private random: () => number;
+  /** Source for the birth roll and the newborn's species. */
+  private birthRandom: () => number;
+  /** Source for explorer cache finds. */
+  private discoveryRandom: () => number;
 
   /**
    * Stall tracking, kept as a recency window per resource.
@@ -248,12 +253,27 @@ class GameEngine {
    */
   private ironToolsMadeThisTick: boolean | undefined;
 
-  constructor(initialState?: WorldState, random: () => number = Math.random) {
+  /**
+   * `random` drives the engine's rolls. Births draw from the world's
+   * `rebirthSpeciesSeed` (so a seed fixes when and what species are born) and
+   * explorer cache finds from its `discoverySeed`, unless a source is
+   * injected, in which case the injected source drives both.
+   * `options.seededRolls` overrides that default either way.
+   */
+  constructor(
+    initialState?: WorldState,
+    random?: () => number,
+    options: { seededRolls?: boolean } = {},
+  ) {
+    const source = random ?? Math.random;
+    const seeded = options.seededRolls ?? (random === undefined);
+    this.birthRandom = seeded ? createSeededSource(() => this.state, 'rebirthSpeciesSeed') : source;
+    this.discoveryRandom = seeded ? createSeededSource(() => this.state, 'discoverySeed') : source;
     this.state = initialState ?? createInitialState();
     ensureMonumentEntries(this.state.monuments);
     this.marketSystem = new MarketSystem(this.state);
-    this.explorationSystem = new ExplorationSystem(this.state, random);
-    this.random = random;
+    this.explorationSystem = new ExplorationSystem(this.state, this.discoveryRandom);
+    this.random = source;
 
     // The priority order holds every job exactly once, so a world that
     // arrived with a partial order is brought into line.
@@ -353,7 +373,7 @@ class GameEngine {
     ensureMonumentEntries(this.state.monuments);
     this.state.jobOrder = normalizeJobOrder(this.state.jobOrder);
     this.marketSystem = new MarketSystem(this.state);
-    this.explorationSystem = new ExplorationSystem(this.state, this.random);
+    this.explorationSystem = new ExplorationSystem(this.state, this.discoveryRandom);
 
     this.buildingInstanceCounter = {};
     this.recalculateJobCapacities();
@@ -1170,7 +1190,7 @@ class GameEngine {
       return;
     }
 
-    if (this.random() >= getBirthChance(this.getPopulation())) {
+    if (this.birthRandom() >= getBirthChance(this.getPopulation())) {
       return;
     }
 
@@ -1185,7 +1205,7 @@ class GameEngine {
       counts[speciesId] = entry.count;
     }
 
-    const birthSpecies = pickBirthSpecies(counts, this.random);
+    const birthSpecies = pickBirthSpecies(counts, this.birthRandom);
     if (!birthSpecies) {
       // Fallback: nobody has been counted yet, so use the default.
       if (defaultJob) {
@@ -1811,31 +1831,34 @@ class GameEngine {
           remaining[sid] = entry.count - this.getWorking(sid);
         }
 
-        // Only species that still have free people.
-        const sorted = this.sortedSpeciesForJob(job, remaining, this.state);
-        const picked = sorted[0];
+        // Species never limit which jobs fill: the best-suited species go
+        // first, and the next species make up the rest of the request.
+        let toMove = Math.min(roomInJob, count);
 
-        if (!picked) {return true;}
+        for (const picked of this.sortedSpeciesForJob(job, remaining, this.state)) {
+          if (toMove <= 0) {break;}
 
-        const canMove = Math.min(remaining[picked] ?? 0, roomInJob, count);
-        if (canMove <= 0) {return true;}
+          const canMove = Math.min(remaining[picked] ?? 0, toMove);
+          if (canMove <= 0) {continue;}
 
-        // People not in any job are taken first, then from the default job.
-        const unassigned = defaultJob?.species[picked] ?? 0;
-        const free = Math.max(
-          0,
-          (this.state.species[picked]?.count ?? 0) - unassigned - this.getWorking(picked),
-        );
-        const fromFree = Math.min(canMove, free);
-        const fromDefault = canMove - fromFree;
+          // People not in any job are taken first, then from the default job.
+          const unassigned = defaultJob?.species[picked] ?? 0;
+          const free = Math.max(
+            0,
+            (this.state.species[picked]?.count ?? 0) - unassigned - this.getWorking(picked),
+          );
+          const fromFree = Math.min(canMove, free);
+          const fromDefault = canMove - fromFree;
 
-        if (fromDefault > 0 && defaultJob) {
-          defaultJob.workers = Math.max(0, defaultJob.workers - fromDefault);
-          this.removeSpecies(defaultJob, fromDefault, picked);
+          if (fromDefault > 0 && defaultJob) {
+            defaultJob.workers = Math.max(0, defaultJob.workers - fromDefault);
+            this.removeSpecies(defaultJob, fromDefault, picked);
+          }
+
+          job.workers += canMove;
+          this.addSpecies(job, canMove, picked);
+          toMove -= canMove;
         }
-
-        job.workers += canMove;
-        this.addSpecies(job, canMove, picked);
       } else {
         // Room in job (0 capacity = unlimited)
         const roomInJob = job.capacity > 0
@@ -2308,6 +2331,10 @@ class GameEngine {
 
     // The pool persists into the new world as the player left it.
     next.rebirthPool = { ...this.state.rebirthPool };
+
+    // The birth and discovery seeds carry on from where the old world left it.
+    next.rebirthSpeciesSeed = this.state.rebirthSpeciesSeed;
+    next.discoverySeed = this.state.discoverySeed;
 
     // The player's preferred job order persists into the new world.
     next.jobOrder = [...this.state.jobOrder];

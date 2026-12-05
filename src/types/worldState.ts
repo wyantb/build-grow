@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { createRandomSeed } from '../systems/seededRandom.js';
 import { DEFAULT_JOB_ORDER, JOBS } from '../data/jobs.js';
 import { MARKET_RESOURCES } from '../data/market.js';
 import { DEFAULT_SPECIES_ID, SPECIES, STARTING_SPECIES_IDS } from '../data/species.js';
@@ -480,6 +481,19 @@ export const WorldStateSchema = z.object({
    */
   rebirthPool: RebirthPoolSchema,
   /**
+   * The seed the births draw from: 12 lowercase alphanumerics. Each birth
+   * roll and species pick reads it and writes the next seed back. It carries
+   * across rebirth.
+   */
+  rebirthSpeciesSeed: z.string(),
+  /**
+   * The seed the discoveries draw from, in the same shape as
+   * `rebirthSpeciesSeed`. Explorer cache finds are its first draws: the
+   * explorer is the first entity that makes discoveries. It carries across
+   * rebirth.
+   */
+  discoverySeed: z.string(),
+  /**
    * Exploration, diplomacy, and culture state.
    *
    * Holds the outsider villages on the world map. A new world starts with a
@@ -618,6 +632,8 @@ export const createInitialState = (): WorldState => {
       human: 5,
       elf: 0,
     },
+    rebirthSpeciesSeed: createRandomSeed(),
+    discoverySeed: createRandomSeed(),
     exploration: {
       villages: createInitialVillages(),
     },

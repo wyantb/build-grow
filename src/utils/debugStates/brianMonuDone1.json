@@ -1129,5 +1129,7 @@
         "status": "discovered"
       }
     ]
-  }
+  },
+  "rebirthSpeciesSeed": "m1d2o3n4e5a6",
+  "discoverySeed": "m7d8o9n0e1b2"
 }

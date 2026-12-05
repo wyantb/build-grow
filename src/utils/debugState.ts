@@ -11,6 +11,7 @@ import brianIronPayload from './debugStates/brianIron.json';
 import brianNearMonu1Payload from './debugStates/brianNearMonu1.json';
 import brianMonuDone1Payload from './debugStates/brianMonuDone1.json';
 import brianRebirth1Payload from './debugStates/brianRebirth1.json';
+import brianBirth2Payload from './debugStates/brianBirth2.json';
 
 /**
  * Named debug presets selectable via `?debugState=<name>`.
@@ -22,7 +23,7 @@ import brianRebirth1Payload from './debugStates/brianRebirth1.json';
  * path so the catalog merge, species rebuild, and story-log defaults all
  * apply.
  */
-export const DEBUG_PRESETS = ['grantAll', 'brianIron', 'brianNearMonu1', 'brianMonuDone1', 'brianRebirth1'] as const;
+export const DEBUG_PRESETS = ['grantAll', 'brianIron', 'brianNearMonu1', 'brianMonuDone1', 'brianRebirth1', 'brianBirth2'] as const;
 export type DebugPreset = (typeof DEBUG_PRESETS)[number];
 
 /**
@@ -129,6 +130,9 @@ export function _resetDebugTakeoverForTests(): void {
  *   debugStates/brianMonuDone1.json.
  * * brianRebirth1 — a save with the rebirth begun, loaded from
  *   debugStates/brianRebirth1.json.
+ * * brianBirth2 — the start of the second birth (an elf, Foundation
+ *   Productivity, improved human stats, a fixed `rebirthSpeciesSeed`), loaded
+ *   from debugStates/brianBirth2.json.
  */
 export function buildDebugState(preset: DebugPreset): WorldState {
   switch (preset) {
@@ -142,6 +146,8 @@ export function buildDebugState(preset: DebugPreset): WorldState {
       return loadDebugStatePayload(brianMonuDone1Payload as unknown as SavePayload);
     case 'brianRebirth1':
       return loadDebugStatePayload(brianRebirth1Payload as unknown as SavePayload);
+    case 'brianBirth2':
+      return loadDebugStatePayload(brianBirth2Payload as unknown as SavePayload);
   }
 }
 

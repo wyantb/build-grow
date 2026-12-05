@@ -31,8 +31,8 @@ const CACHE_RESOURCES: ResourceEnum[] = [
  * 0.1% per tick, per the design doc. The effective chance is this base scaled
  * by the explorer's stat factor and tool boost (the same multipliers that
  * scale geo-knowledge production), so better-equipped, better-statted
- * explorers find caches more often. With `Math.random` (the engine's default
- * RNG) the roll is not reproducible, like the birth roll.
+ * explorers find caches more often. The engine draws the roll from the
+ * world's `discoverySeed`, so a seed fixes which finds happen.
  */
 export const CACHE_CHANCE_PER_TICK = 0.001;
 

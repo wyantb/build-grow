@@ -1,6 +1,6 @@
 import GameEngine from '../gameEngine.js';
 import { createInitialState } from '../../types/worldState.js';
-import type { Resource, ResourceOptional } from '../../types/worldState.js';
+import type { Resource, ResourceOptional, WorldState } from '../../types/worldState.js';
 import { TICKS_PER_SECOND } from '../ticks.js';
 import { TECHNOLOGIES, TECH_PERIODS, type PeriodId, type TechnologyEntry, type TechnologyId } from '../../data/technologies.js';
 import { BUILDING_TYPES, getBuildingScaledCost } from '../../data/buildings.js';
@@ -335,6 +335,26 @@ function paperPricedBuildingPending(engine: GameEngine, scope: Scope): boolean {
   return false;
 }
 
+/**
+ * The dearest `material` bill among the visible buildings still under their
+ * cap (0 if none). The smiths' upkeep drains the metal such a building is
+ * priced in, so the forge holds off until the stock covers the bill.
+ */
+function pendingMaterialCost(engine: GameEngine, material: 'bronze' | 'iron', scope: Scope): number {
+  const state = engine.getState();
+  const visible = new Set(state.unlockedBuildings);
+  let dearest = 0;
+
+  for (const id of POLICY_BUILD_ORDER) {
+    const count = state.buildingCounts[id] ?? 0;
+    if (!visible.has(id) || count >= buildCap(engine, id, scope)) {continue;}
+
+    dearest = Math.max(dearest, nextCost(engine, id)[material] ?? 0);
+  }
+
+  return dearest;
+}
+
 /** The dearest paper bill among the pending paper-priced buildings (0 if none). */
 function pendingPaperCost(engine: GameEngine, scope: Scope): number {
   const state = engine.getState();
@@ -574,7 +594,11 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
   // the reinforcement costs, the same way it drains the era's building
   // stock. See forgeMaterialReserve.
   const bronzeReserve = Math.max(BRONZE_RESERVE, forgeMaterialReserve(engine, 'bronze', scope));
-  const ironReserve = Math.max(IRON_RESERVE, forgeMaterialReserve(engine, 'iron', scope));
+  const ironReserve = Math.max(
+    IRON_RESERVE,
+    forgeMaterialReserve(engine, 'iron', scope),
+    isClassicalScope(scope) ? pendingMaterialCost(engine, 'iron', scope) : 0,
+  );
 
   const monumentBuilding = scope === 'monument' && engine.isMonumentAvailable(MONUMENT_MILESTONE_ID);
   const priority = isClassicalScope(scope) ? CLASSICAL_JOB_PRIORITY : POLICY_JOB_PRIORITY;
@@ -626,9 +650,7 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
 
     const want = Math.min(job.capacity, cap) - job.workers;
 
-    if (want > 0) {
-      engine.assignWorkers(jobId, want);
-    }
+    if (want > 0) {engine.assignWorkers(jobId, want);}
   }
 
   // Farmers to demand: add farmers until the food rate clears the
@@ -747,15 +769,9 @@ interface MilestoneResult {
   minutes: number;
 }
 
-/** Seeded LCG, matching the pattern gameEngine.test.ts uses. */
-function seededRng(seed: number): () => number {
-  let s = seed;
-
-  return () => {
-    s = (s * 1664525 + 1013904223) & 0xffffffff;
-
-    return s / 0xffffffff;
-  };
+/** A readable 12-character world seed for a numbered run. */
+export function seedFromNumber(n: number): string {
+  return `seed${n}`.padEnd(12, '0').slice(0, 12);
 }
 
 /**
@@ -766,9 +782,22 @@ export function simulate(
   isDone: (engine: GameEngine) => boolean,
   maxTicks: number,
   scope: Scope = 'firstRebirth',
-  seed = 12345,
+  seed = 1,
+  /**
+   * Start the run from this world instead of a fresh one. Its own
+   * `rebirthSpeciesSeed` and `discoverySeed` drive the run; `seed` only
+   * seeds a fresh world.
+   */
+  initialState?: WorldState,
 ): MilestoneResult | null {
-  const engine = new GameEngine(createInitialState(), seededRng(seed));
+  const world = initialState ?? createInitialState();
+
+  if (!initialState) {
+    world.rebirthSpeciesSeed = seedFromNumber(seed);
+    world.discoverySeed = seedFromNumber(seed + 1000);
+  }
+
+  const engine = new GameEngine(world);
 
   // One policy step every growth interval (25 ticks).
   const STEP_INTERVAL = 25;
@@ -809,7 +838,7 @@ export function simulate(
  * perWorker values (0.25 bronze, 0.35 iron).
  */
 export const BANDS = {
-  /** ~p75: ~7.7 min across ten seeds (range 6.6-7.8). Tight band; the
+  /** ~p75: ~9.1 min across ten seeds (range 7.5-10.2). Tight band; the
    *  entry techs are cheap and fast, so the floor is the few minutes it
    *  takes to build a library and bank the first research. */
   bronzeAgeEntry: { min: 3, max: 12 },
@@ -818,27 +847,27 @@ export const BANDS = {
    *  late-bronze exploration and theater chains open up. (bronze_reinforcement,
    *  a storage upgrade, is excluded — see BRONZE_AGE_TECHS.)
    *
-   *  ~p75: ~19 min across ten seeds (range 16.6-21.0). The tools share the
+   *  ~p75: ~25.6 min across ten seeds (range 21.0-28.4). The tools share the
    *  bronzesmith, so the spread tracks how fast bronze banks against the
    *  forge's upkeep and the bronze-priced buildings; the 3.5x smith cost
    *  scaling keeps the policy at one bronzesmith, so a second copy is never
    *  the lever. */
-  bronzeAgeComplete: { min: 10, max: 28 },
-  /** ~p75: ~29 min across ten seeds (range 25.8-31.5). Village discovery
+  bronzeAgeComplete: { min: 15, max: 35 },
+  /** ~p75: ~34.8 min across ten seeds (range 30.9-36.9). Village discovery
    *  is gated by the exploration chain (exploration + bronze_machete, both
    *  late-bronze) and the bronzesmith staying lit, so it lands well after
    *  the bronze tool suite. */
-  firstVillageDiscovered: { min: 20, max: 38 },
-  /** ~p75: ~29 min across ten seeds (range 25.8-31.5). The first village
+  firstVillageDiscovered: { min: 24, max: 45 },
+  /** ~p75: ~34.8 min across ten seeds (range 30.9-36.9). The first village
    *  is discovered and goes friendly on the same policy step on every seed
    *  measured, so this band mirrors firstVillageDiscovered. The two are kept
    *  as separate milestones because the policy could diverge (a slower
    *  diplomacy build), and the band would catch it. */
-  firstVillageFriendly: { min: 20, max: 38 },
+  firstVillageFriendly: { min: 24, max: 45 },
   /** The iron suite — philosophy plus every iron tool tech — researched.
    *
-   * ~p75: ~39 min across ten seeds (range 35.4-41.5). The band is padded
-   * wide (30-50) because the iron chain is the most policy-sensitive
+   * ~p75: ~51.1 min across ten seeds (range 47.9-52.8). The band is padded
+   * wide (40-62) because the iron chain is the most policy-sensitive
    * milestone: it threads population growth, research storage, paper
    * throughput and the iron forge reserve all at once, and a small change
    * to any of them shifts the outcome by several minutes.
@@ -853,7 +882,7 @@ export const BANDS = {
    * reinforcement lands ~5 min before the iron tool milestone, so the gate
    * releases in time.
    */
-  ironAgeComplete: { min: 30, max: 50 },
+  ironAgeComplete: { min: 40, max: 62 },
   /** The classical age complete: astronomy researched and the Observatory
    *  built. Astronomy costs 4000 research, so the policy must raise the
    *  research cap from the iron age's ~1500 to 4000+ via 10 libraries, 2
@@ -864,12 +893,11 @@ export const BANDS = {
    *  raising the playwright step-aside floor from 50 to 80 for the
    *  classical scope.
    *
-   *  ~p75: ~66.5 min across ten seeds (range 64.2-72.3, one seed lands
-   *  late at 72.3). The milestone is dominated by the research cap ramp,
-   *  which is deterministic once the 2nd academia lands. The band is
-   *  padded to 55-80 to absorb birth-roll variance in population growth
-   *  (which gates housing and thus workforce size). */
-  classicalAgeComplete: { min: 55, max: 80 },
+   *  ~p75: ~115 min across ten seeds (range 86.5-117.0; one seed lands
+   *  early at 86.5, the rest cluster at 100-117). Births roll at the real
+   *  25% chance, so population growth (which gates housing and thus
+   *  workforce size) sets the pace. Padded to 80-135. */
+  classicalAgeComplete: { min: 80, max: 135 },
   /** The first Temple of the Grand Forge finished. The `monument` scope plays
    *  on from the Observatory: village 2 is discovered on the way (granting
    *  Faith Instinct, which Monuments research needs), the research cap is
@@ -877,14 +905,29 @@ export const BANDS = {
    *  available the smiths and the market stand down so the bronze, iron,
    *  concrete and glass bank into its 1% steps.
    *
-   *  ~p75: ~158.7 min across ten seeds (range 156.6-160.0). Very tight: the
+   *  ~p75: ~183 min across five seeds (range 166.4-186.3). Very tight: the
    *  last ~50 min are the 100 steps, throttled by the slowest bill input
    *  (iron, bronze, concrete and glass income all land within a few percent
    *  of each other), which is flow-limited and not birth-roll sensitive. The
    *  variable part is when Monuments research lands (~105 min), gated by the
-   *  paper that the extra libraries cost. Padded to 140-185. */
-  firstMonument: { min: 140, max: 185 },
+   *  paper that the extra libraries cost. Padded to 150-215. */
+  firstMonument: { min: 150, max: 215 },
+  /** The classical age complete on the second birth (Birth 2): the same
+   *  milestone as `classicalAgeComplete`, started from the brianBirth2 world
+   *  with its elf, +10% Foundation Productivity and improved human stats.
+   *  The births are drawn from `rebirthSpeciesSeed`; the five seeds in
+   *  `BIRTH_2_SEEDS` fix when and what species are born.
+   *
+   *  ~p75: ~63.3 min across the five seeds (range 53.3-65.3), against the
+   *  first birth's ~115 (`classicalAgeComplete`). Padded to 45-75. The
+   *  speedup is far past the 10% the productivity buy alone suggests: the
+   *  elf's stats and the +10% each compound through the build chain. */
+  classicalAgeCompleteBirth2: { min: 45, max: 75 },
 } as const;
+
+/** Five fixed `rebirthSpeciesSeed`s, one per Birth 2 run, so a p75 across
+ *  them is reproducible. */
+export const BIRTH_2_SEEDS = ['k3x9m2q7w4zb', 'a1b2c3d4e5f6', 'zz0099mmnn11', 'q8w7e6r5t4y3', 'h5j6k7l8m9n0'] as const;
 
 /**
  * The tech ids whose completion marks the bronze age: the four bronze tool
