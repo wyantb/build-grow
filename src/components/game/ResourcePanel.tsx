@@ -7,7 +7,7 @@ import { timeToFull, formatTime } from '../../utils/formatTimeToAfford.js';
 import Tooltip from '../ui/Tooltip.js';
 import { StorageFullIcon, WarningIcon } from '../ui/icons.js';
 import { RESOURCES, RAW_MATERIAL_RESOURCES, MANUFACTURED_RESOURCES, METAPHYSICAL_RESOURCES, ABSTRACT_RESOURCES } from '../../data/resources.js';
-import type { ResourceEnum, CappedResource } from '../../data/resources.js';
+import type { ResourceEnum, ResourceEntry, CappedResource } from '../../data/resources.js';
 import { focusResource, clearResourceFocus } from '../../hooks/useResourceFocus.js';
 import {
   getJobResourceFilter,
@@ -279,6 +279,22 @@ const ResourceRow = (props: {
   );
 };
 
+/** Whether the resource's tech and skill gates are all met. */
+const useResourceVisible = (key: ResourceEnum): (() => boolean) => {
+  const gameState = getGameState();
+  const { unlocksTech, requiresSkills, revealedBySkills } = RESOURCES[key] as ResourceEntry;
+
+  const revealed = (): boolean => {
+    if (!unlocksTech && !revealedBySkills) {return true;}
+    if (unlocksTech && gameState.isTechnologyResearched(unlocksTech)) {return true;}
+
+    return (revealedBySkills ?? []).some((skill) => gameState.hasSkill(skill));
+  };
+
+  return () => revealed()
+    && (requiresSkills ?? []).every((skill) => gameState.hasSkill(skill));
+};
+
 const ResourcePanel: Component<{ activeTab: () => VillageTab }> = (props) => {
   const gameState = getGameState();
 
@@ -305,7 +321,11 @@ const ResourcePanel: Component<{ activeTab: () => VillageTab }> = (props) => {
         <span class="resource-rate">-</span>
       </div>
       <For each={STANDARD_ROWS}>
-        {(row) => <ResourceRow row={row} rates={rates} activeTab={props.activeTab} />}
+        {(row) => {
+          const isVisible = useResourceVisible(row.key);
+
+          return <Show when={isVisible()}><ResourceRow row={row} rates={rates} activeTab={props.activeTab} /></Show>;
+        }}
       </For>
       <div class="solid-resource-divider" />
       <For each={RAW_MATERIAL_ROWS}>
@@ -315,8 +335,7 @@ const ResourcePanel: Component<{ activeTab: () => VillageTab }> = (props) => {
             return;
           }
 
-          const techId = RESOURCES[row.key].unlocksTech;
-          const isVisible = () => !techId || gameState.isTechnologyResearched(techId);
+          const isVisible = useResourceVisible(row.key);
 
           return <Show when={isVisible()}><ResourceRow row={row} rates={rates} activeTab={props.activeTab} /></Show>;
         }}
@@ -325,8 +344,7 @@ const ResourcePanel: Component<{ activeTab: () => VillageTab }> = (props) => {
         <div class="solid-resource-divider" />
         <For each={MANUFACTURED_ROWS}>
           {(row) => {
-            const techId = RESOURCES[row.key].unlocksTech;
-            const isVisible = () => !techId || gameState.isTechnologyResearched(techId);
+            const isVisible = useResourceVisible(row.key);
 
             return <Show when={isVisible()}><ResourceRow row={row} rates={rates} activeTab={props.activeTab} /></Show>;
           }}
@@ -340,17 +358,20 @@ const ResourcePanel: Component<{ activeTab: () => VillageTab }> = (props) => {
               return;
             }
 
-            const techId = RESOURCES[row.key].unlocksTech;
-            const isVisible = () => !techId || gameState.isTechnologyResearched(techId);
+            const isVisible = useResourceVisible(row.key);
 
             return <Show when={isVisible()}><ResourceRow row={row} rates={rates} activeTab={props.activeTab} /></Show>;
           }}
         </For>
       </Show>
-      <Show when={ABSTRACT_ROWS.length > 0}>
+      <Show when={ABSTRACT_ROWS.length > 0 && gameState.hasSkill('faith_instinct')}>
         <div class="solid-resource-divider" />
         <For each={ABSTRACT_ROWS}>
-          {(row) => <ResourceRow row={row} rates={rates} activeTab={props.activeTab} />}
+          {(row) => {
+            const isVisible = useResourceVisible(row.key);
+
+            return <Show when={isVisible()}><ResourceRow row={row} rates={rates} activeTab={props.activeTab} /></Show>;
+          }}
         </For>
       </Show>
       <Show when={gameState.getLastRebirthInfluences().some((entry) => entry.amount > 0)}>

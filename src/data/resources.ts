@@ -43,6 +43,17 @@ export interface ResourceEntry {
   /** Tech that must be researched before the resource is visible. */
   unlocksTech: string | null;
   /**
+   * Skills (ids) the player must all know before the resource is visible in
+   * the resource panel. Combined with `unlocksTech`, both must hold.
+   */
+  requiresSkills?: readonly string[];
+  /**
+   * Skills (ids) any one of which reveals the resource, as an alternative to
+   * `unlocksTech`. When a resource has a tech or these skills, it is visible
+   * if the tech is researched or any of the skills is known.
+   */
+  revealedBySkills?: readonly string[];
+  /**
    * When set, producing this resource also generates the named influence
    * resource: one unit of influence per baseFactor of this resource
    * produced. The generic tick logic reads this flag, so a job that
@@ -94,7 +105,8 @@ export const RESOURCES = {
     tradeable: false,
     category: 'metaphysical',
     production: null,
-    unlocksTech: null,
+    unlocksTech: 'exploration',
+    revealedBySkills: ['merchant_expertise'],
   }),
   /** Accumulates from per-person research; used to unlock technologies. */
   research: makeResource({
@@ -367,7 +379,7 @@ export const RESOURCES = {
     tradeable: false,
     category: 'metaphysical',
     production: 'explorer',
-    unlocksTech: null,
+    unlocksTech: 'exploration',
   }),
   /**
    * Cultural influence, generated from plays.
@@ -386,6 +398,7 @@ export const RESOURCES = {
     category: 'abstract',
     production: null,
     unlocksTech: null,
+    requiresSkills: ['faith_instinct'],
   }),
   /**
    * Production influence, accrued from saturated production.
@@ -406,6 +419,7 @@ export const RESOURCES = {
     category: 'abstract',
     production: null,
     unlocksTech: null,
+    requiresSkills: ['faith_instinct'],
   }),
   /**
    * Scientific influence, accrued from saturated research.
@@ -425,6 +439,28 @@ export const RESOURCES = {
     category: 'abstract',
     production: null,
     unlocksTech: null,
+    requiresSkills: ['faith_instinct'],
+  }),
+  /**
+   * Magical influence, the mana counterpart of the other influence resources.
+   *
+   * An abstract influence resource that resets each rebirth. Nothing
+   * produces it yet; it is visible once the avatar knows both Faith Instinct
+   * and Mana Knowledge.
+   */
+  magical_influence: makeResource({
+    capped: false,
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    name: 'Magical Influence',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'The pull your people\'s mana exerts on the world around them.',
+    baseFactor: 0,
+    baseRarity: 0,
+    tradeable: false,
+    category: 'abstract',
+    production: null,
+    unlocksTech: null,
+    requiresSkills: ['faith_instinct', 'mana_knowledge'],
   }),
   /**
    * World Influence, the compounding prestige layer (Pillar D).
@@ -446,6 +482,7 @@ export const RESOURCES = {
     category: 'abstract',
     production: null,
     unlocksTech: null,
+    requiresSkills: ['faith_instinct'],
   }),
 };
 

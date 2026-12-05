@@ -82,6 +82,15 @@ same time as its other costs (see `game_design/monuments.md`). See
 
 ## The abstract resources
 
+`magical_influence` is the mana-side influence resource; nothing produces it
+yet.
+
+In the resource panel, every influence (including `world_influence`) is hidden
+until the avatar knows `faith_instinct`; `magical_influence` also needs
+`mana_knowledge`. Maps (`geo_knowledge`) appear once the exploration tech is
+researched. Gold appears once Exploration is researched or the avatar knows
+`merchant_expertise`. Entries declare these gates with `requiresSkills` and `unlocksTech` / `revealedBySkills`.
+
 The abstract resources (`cultural_influence`, `production_influence`,
 `scientific_influence`, `world_influence`) are uncapped and not traded.
 The first three are true accrued resources; `world_influence` is derived:

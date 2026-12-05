@@ -1,9 +1,6 @@
 import type { WorldState } from '../types/worldState.js';
 import { createInitialState } from '../types/worldState.js';
-import { TECHNOLOGIES } from '../data/technologies.js';
-import { BUILDING_TYPES } from '../data/buildings.js';
-import { EMPTY_RESOURCE_BASE, fillResource } from '../data/resources.js';
-import { meetsTechReqs } from '../systems/engineLogic.js';
+import { fillResource } from '../data/resources.js';
 import { clearLocalSave, deserializePayload } from '../systems/saveSystem.js';
 import type { SavePayload } from '../types/saveFile.js';
 import { DEBUG } from './debug.js';
@@ -16,14 +13,14 @@ import brianBirth2Payload from './debugStates/brianBirth2.json';
 /**
  * Named debug presets selectable via `?debugState=<name>`.
  *
- * `grantAll` builds a late-game start programmatically. The rest are named
- * after a debug-state JSON in `src/utils/debugStates/` — a save payload
+ * `freshGame` is a brand-new world, the same one a hard reset produces. The
+ * rest are named after a debug-state JSON in `src/utils/debugStates/` — a save payload
  * extracted from a real period save (see
  * `scripts/extract-debug-state.mjs`), loaded through the real deserialize
  * path so the catalog merge, species rebuild, and story-log defaults all
  * apply.
  */
-export const DEBUG_PRESETS = ['grantAll', 'brianIron', 'brianNearMonu1', 'brianMonuDone1', 'brianRebirth1', 'brianBirth2'] as const;
+export const DEBUG_PRESETS = ['freshGame', 'brianIron', 'brianNearMonu1', 'brianMonuDone1', 'brianRebirth1', 'brianBirth2'] as const;
 export type DebugPreset = (typeof DEBUG_PRESETS)[number];
 
 /**
@@ -122,7 +119,8 @@ export function _resetDebugTakeoverForTests(): void {
  * Build a WorldState for a debug preset. ?debugState=XYZ
  *
  * Options:
- * * grantAll — a late-game start built programmatically.
+ * * freshGame — a brand-new world from `createInitialState`, the same as a
+ *   hard reset.
  * * brianIron — an Iron-Age period save loaded from debugStates/brianIron.json.
  * * brianNearMonu1 — a late first-rebirth save loaded from
  *   debugStates/brianNearMonu1.json.
@@ -136,8 +134,8 @@ export function _resetDebugTakeoverForTests(): void {
  */
 export function buildDebugState(preset: DebugPreset): WorldState {
   switch (preset) {
-    case 'grantAll':
-      return applyCivilizedBronzeLevel(createInitialState());
+    case 'freshGame':
+      return createInitialState();
     case 'brianIron':
       return loadDebugStatePayload(brianIronPayload as unknown as SavePayload);
     case 'brianNearMonu1':
@@ -177,99 +175,5 @@ export function loadDebugStatePayload(payload: SavePayload): WorldState {
 
   // deserializePayload rebuilds population from the species roster, which is
   // the authoritative count; the filled resources are already complete.
-  return state;
-}
-
-/**
- * A late-game starting point:
- * - All current technologies researched
- * - 30 unemployed workers (enough to staff everything)
- * - Resources filled to city center cap
- * - A couple of every building, plus 10 sheds and 5 grain silos
- * - Game starts paused
- */
-function applyCivilizedBronzeLevel(state: WorldState): WorldState {
-  // Research every technology
-  state.researchedTechnologies = Object.keys(TECHNOLOGIES);
-
-  // Fill resources to city-center caps
-  for (const [key, cap] of Object.entries(state.cityCenter.storage)) {
-    state.resources[key as keyof typeof state.resources] = cap;
-  }
-
-  // Grant abundant gold beyond any cost
-  state.resources.gold = 10000;
-
-  // Generous starting population — most unemployed
-  state.population = 35;
-
-  // Put 30 in unemployed, 5 remain wherever the default job puts them
-  const unemployedJob = state.jobs['unemployed'];
-  if (unemployedJob) {
-    unemployedJob.workers = 30;
-    // Assign all to the starting species
-    for (const speciesId of Object.keys(state.species)) {
-      unemployedJob.species![speciesId] = 30;
-    }
-  }
-
-  // Build a couple of every unlocked building
-  const buildingsToBuild: Record<string, number> = {};
-
-  for (const type of BUILDING_TYPES) {
-    if (!meetsTechReqs(type.requiresTechs, state.researchedTechnologies)) {
-      continue; // skip tech-gated buildings whose tech we didn't set
-    }
-
-    let count = 2;
-
-    if (type.id === 'shed') {
-      count = 10;
-    } else if (type.id === 'grain_silo') {
-      count = 5;
-    }
-
-    buildingsToBuild[type.id] = count;
-
-    // Deduct the cost from resources
-    const cost = type.cost;
-    for (const [resource, amount] of Object.entries(cost)) {
-      const current = state.resources[resource as keyof typeof state.resources] ?? 0;
-      state.resources[resource as keyof typeof state.resources] = Math.max(0, (current as number) - amount);
-    }
-  }
-
-  // Write building counts and instances
-  for (const [id, count] of Object.entries(buildingsToBuild)) {
-    const type = BUILDING_TYPES.find((b) => b.id === id);
-
-    if (!type) {continue;}
-
-    // Fill sparse cost into a full Resource
-    const fullCost = {
-      ...EMPTY_RESOURCE_BASE,
-      ...type.cost,
-    };
-
-    for (let i = 0; i < count; i++) {
-      const instanceKey = `${id}-${i + 1}`;
-      state.buildings[instanceKey] = {
-        id,
-        name: type.name,
-        description: type.description,
-        cost: fullCost,
-      };
-    }
-
-    state.buildingCounts[id] = count;
-  }
-
-  // Unlock all buildings whose techs are researched
-  state.unlockedBuildings = BUILDING_TYPES.map((b) => b.id);
-
-  // Start paused — the URL param signals intent; useGameLoop will honour it
-  // (the caller sets isPaused(true) based on this same param)
-  state.gameTime = 0;
-
   return state;
 }
