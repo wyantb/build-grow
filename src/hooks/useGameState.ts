@@ -389,7 +389,6 @@ export const useGameState = () => {
 
       state.buildingCounts = { ...engineState.buildingCounts };
       syncArray(state.unlockedBuildings, engineState.unlockedBuildings);
-      syncArray(state.unlockedJobs, engineState.unlockedJobs);
 
       state.market.buys = { ...engineState.market.buys };
       state.market.sells = { ...engineState.market.sells };

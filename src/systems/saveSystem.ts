@@ -178,7 +178,6 @@ export const serializeState = (state: WorldState): SavePayload => {
     buildings,
     buildingCounts: { ...state.buildingCounts },
     unlockedBuildings: [...state.unlockedBuildings],
-    unlockedJobs: [...state.unlockedJobs],
     researchedTechnologies: [...state.researchedTechnologies],
     market: {
       buys: { ...state.market.buys },
@@ -258,7 +257,6 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
     ...payload.unlockedBuildings,
     ...state.unlockedBuildings,
   ])];
-  state.unlockedJobs = [...payload.unlockedJobs];
   state.researchedTechnologies = payload.researchedTechnologies
     ? [...payload.researchedTechnologies]
     : [];

@@ -261,9 +261,6 @@ function applyCivilizedBronzeLevel(state: WorldState): WorldState {
   // Unlock all buildings whose techs are researched
   state.unlockedBuildings = BUILDING_TYPES.map((b) => b.id);
 
-  // Unlock all jobs
-  state.unlockedJobs = Object.keys(state.jobs);
-
   // Start paused — the URL param signals intent; useGameLoop will honour it
   // (the caller sets isPaused(true) based on this same param)
   state.gameTime = 0;

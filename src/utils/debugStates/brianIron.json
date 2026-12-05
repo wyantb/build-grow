@@ -554,9 +554,6 @@
     "iron_smelter",
     "blacksmith"
   ],
-  "unlockedJobs": [
-    "settler"
-  ],
   "researchedTechnologies": [
     "hierarchy",
     "paper_making",

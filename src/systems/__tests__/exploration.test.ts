@@ -539,12 +539,11 @@ describe('Village-2 discovery skill and friendly unlocks', () => {
     engine.runTicks(1);
 
     const counts = engine.getState().buildingCounts;
-    const unlocked = new Set(engine.getState().unlockedJobs);
     expect(engine.getVillages()[1]!.status).toBe('discovered');
-    expect(isJobAvailable('astronomer', counts, unlocked)).toBe(true);
+    expect(isJobAvailable('astronomer', counts)).toBe(true);
   });
 
-  it('revokes the granted job and a researched tech on rebirth (per-world unlocks)', () => {
+  it('revokes a granted tech on rebirth (per-world unlocks)', () => {
     const engine = new GameEngine(
       createTestWorld({
         ...baseWorld,
@@ -559,7 +558,6 @@ describe('Village-2 discovery skill and friendly unlocks', () => {
     );
     // Mark the grants as having fired (a friendly village-2 would have done
     // this on its promotion tick).
-    engine.getState().unlockedJobs.push('astronomer');
     engine.getState().researchedTechnologies.push('coal_mining');
 
     // Rebirth is allowed: a monument stands and gameTime is past the gate.
@@ -567,9 +565,8 @@ describe('Village-2 discovery skill and friendly unlocks', () => {
     expect(engine.beginRebirth()).toBe(true);
     expect(engine.confirmRebirth()).toBe(true);
 
-    // A fresh world: the granted job and tech are gone, and every village
+    // A fresh world: the granted tech is gone, and every village
     // is undiscovered again, so they cannot re-grant until re-earned.
-    expect(engine.getState().unlockedJobs).not.toContain('astronomer');
     expect(engine.getState().researchedTechnologies).not.toContain('coal_mining');
     expect(engine.getVillages().every((v) => v.status === 'undiscovered')).toBe(true);
   });

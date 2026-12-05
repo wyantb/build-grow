@@ -84,5 +84,4 @@ Three jobs arrive with the Glass / Observatory chain (see
 - **Glassblower** is fine handwork (dexterity/intelligence) and is **not**
   improved by metal tools.
 - **Astronomer** needs only the capacity slot the Observatory provides. It produces a large amount of geo_knowledge (10/s) plus
-  research, reflecting star-chart surveying. (The `requiresVillageUnlock`
-  job flag marks a job that needs a village unlock; no job sets it today.)
+  research, reflecting star-chart surveying.

@@ -230,12 +230,10 @@ export const VillageSchema = z.object({
    *
    * - `techs` are added to `researchedTechnologies` (and their building
    *   unlocks applied) the moment the village turns friendly.
-   * - `jobs` are added to `unlockedJobs` so `isJobAvailable` admits them.
    * - `buildings` are added to `unlockedBuildings`.
    */
   unlocks: z.object({
     techs: z.array(z.string()).optional(),
-    jobs: z.array(z.string()).optional(),
     buildings: z.array(z.string()).optional(),
   }).optional(),
   /**
@@ -439,7 +437,6 @@ export const WorldStateSchema = z.object({
   /** The species living in the world, by species id. */
   species: z.record(z.string(), SpeciesSchema),
   unlockedBuildings: z.array(z.string()),
-  unlockedJobs: z.array(z.string()),
   /** Technologies the player has researched. */
   researchedTechnologies: z.array(z.string()),
   gameTime: z.number(), // in seconds
@@ -565,7 +562,6 @@ export const createInitialState = (): WorldState => {
       }]),
     ),
     unlockedBuildings: ['hut', 'lumberjack', 'quarry', 'farm', 'shed'],
-    unlockedJobs: ['settler'],
     researchedTechnologies: [],
     gameTime: 0,
     defaultJob: 'unemployed',

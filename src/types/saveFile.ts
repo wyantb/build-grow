@@ -114,7 +114,6 @@ export const SavePayloadSchema = z.object({
   buildings: z.record(z.string(), SavedBuildingSchema),
   buildingCounts: z.record(z.string(), z.number()),
   unlockedBuildings: z.array(z.string()),
-  unlockedJobs: z.array(z.string()),
   /**
    * The technologies the player has researched.
    *

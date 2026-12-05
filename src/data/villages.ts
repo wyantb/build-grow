@@ -7,7 +7,6 @@ import { MARKET_RESOURCES } from './market.js';
  */
 export interface VillageUnlocks {
   techs?: string[];
-  jobs?: string[];
   buildings?: string[];
 }
 

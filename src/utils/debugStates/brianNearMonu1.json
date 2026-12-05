@@ -904,9 +904,6 @@
     "sand_quarry",
     "glassworks"
   ],
-  "unlockedJobs": [
-    "settler"
-  ],
   "researchedTechnologies": [
     "hierarchy",
     "paper_making",
@@ -1014,7 +1011,7 @@
     "influenceHistory": [],
     "rebirthCount": 0,
     "skills": [
-      "inspiring_faith"
+      "faith_instinct"
     ]
   },
   "monuments": {},

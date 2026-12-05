@@ -802,8 +802,8 @@ class GameEngine {
     const { promoted, gift } = this.explorationSystem.promoteVillages(perTickRatesByJob);
     for (const village of promoted) {
       console.info(`${village.name} is now friendly at ${this.state.resources.cultural_influence} cultural influence.`);
-      // A freshly friendly village grants its per-world unlocks (jobs,
-      // techs, buildings) the same tick it flips. See applyVillageUnlocks.
+      // A freshly friendly village grants its per-world unlocks (techs,
+      // buildings) the same tick it flips. See applyVillageUnlocks.
       this.applyVillageUnlocks(village);
     }
 
@@ -2005,7 +2005,7 @@ class GameEngine {
     // Defaultable jobs are locked at the bottom and cannot be moved.
     if (JOBS[jobId]?.canDefault) {return false;}
 
-    const visible = getAvailableJobIds(this.state.buildingCounts, this.state.jobOrder, new Set(this.state.unlockedJobs));
+    const visible = getAvailableJobIds(this.state.buildingCounts, this.state.jobOrder);
     const index = visible.indexOf(jobId);
 
     if (index < 0) {return false;}
@@ -2045,7 +2045,7 @@ class GameEngine {
   reorderJob(jobId: string, targetIndex: number): boolean {
     if (!this.state.jobs[jobId]) {return false;}
 
-    const visible = getAvailableJobIds(this.state.buildingCounts, this.state.jobOrder, new Set(this.state.unlockedJobs));
+    const visible = getAvailableJobIds(this.state.buildingCounts, this.state.jobOrder);
     const from = visible.indexOf(jobId);
 
     if (from < 0) {return false;}
@@ -3918,16 +3918,13 @@ class GameEngine {
    * Per `game_design/rebirth.md`, the grant is per-world: it is
    * re-earned each birth and revoked on rebirth, because villages reset to
    * `undiscovered` and the fresh `createInitialState` does not carry the
-   * granted techs, jobs, or buildings. Permanent unlocks belong to Faith
+   * granted techs or buildings. Permanent unlocks belong to Faith
    * Power buys, never here.
    *
    * - `techs` are pushed into `researchedTechnologies` (skipping ones already
    *   there) and their building unlocks applied, exactly as
    *   `researchTechnology` does — minus the research-point spend, since a
    *   granted tech costs nothing.
-   * - `jobs` are pushed into `unlockedJobs` so `isJobAvailable` admits them.
-   *   `isJobAvailable` is the gate that keeps the astronomer hidden until
-   *   its village is friendly, even once the Observatory is built.
    * - `buildings` are pushed into `unlockedBuildings`.
    *
    * Idempotent: a no-op when the village has no `unlocks` or when the grant
@@ -3953,13 +3950,6 @@ class GameEngine {
         }
       }
       changed = true;
-    }
-
-    for (const jobId of unlocks.jobs ?? []) {
-      if (!this.state.unlockedJobs.includes(jobId)) {
-        this.state.unlockedJobs.push(jobId);
-        changed = true;
-      }
     }
 
     for (const buildingId of unlocks.buildings ?? []) {
