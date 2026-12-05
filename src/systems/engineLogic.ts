@@ -184,13 +184,15 @@ function faithBuyCount(state: WorldState, id: SimpleFaithBuyId): number {
 /**
  * The storage-cap multiplier a Faith buy set grants for a resource.
  *
- * Foundation Storage (+25% to both) is one-time; Hoarding (+5% per buy,
- * non-research) and Scholarship (+5% per buy, research) are repeatable and
- * flat-cost-forever. Applied as a terminal multiplier on the final cap.
+ * Foundation Storage (+25% non-research) and Foundation Research Cap
+ * (+25% research) are one-time; Hoarding (+5% per buy, non-research) and
+ * Scholarship (+5% per buy, research) are repeatable and flat-cost-forever. Applied as a terminal multiplier on the final cap.
  */
 export function getFaithStorageMultiplierState(state: WorldState, resource: CappedResource): number {
-  const foundation = faithBuyCount(state, 'foundation_storage') > 0 ? 0.25 : 0;
   const isResearch = resource === 'research';
+  const foundation = faithBuyCount(state, isResearch ? 'foundation_research_cap' : 'foundation_storage') > 0
+    ? 0.25
+    : 0;
   const perBuy = isResearch
     ? 0.05 * faithBuyCount(state, 'scholarship')
     : 0.05 * faithBuyCount(state, 'hoarding');

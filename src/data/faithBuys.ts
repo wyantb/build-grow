@@ -25,6 +25,7 @@ import type { StatName } from './species.js';
 export type SimpleFaithBuyId =
   | 'foundation_steel'
   | 'foundation_storage'
+  | 'foundation_research_cap'
   | 'foundation_productivity'
   | 'hoarding'
   | 'scholarship'
@@ -35,6 +36,7 @@ export type SimpleFaithBuyId =
 export const SIMPLE_FAITH_BUY_IDS: readonly SimpleFaithBuyId[] = [
   'foundation_steel',
   'foundation_storage',
+  'foundation_research_cap',
   'foundation_productivity',
   'hoarding',
   'scholarship',
@@ -68,8 +70,16 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
   foundation_storage: {
     id: 'foundation_storage',
     name: 'Foundation Storage',
-    description: '+25% to non-research and research storage caps. One-time.',
+    description: '+25% to non-research storage caps. One-time.',
     cost: 1,
+    repeatable: false,
+  },
+  foundation_research_cap: {
+    id: 'foundation_research_cap',
+    name: 'Foundation Research Cap',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: '+25% to the research storage cap. One-time.',
+    cost: 3,
     repeatable: false,
   },
   foundation_productivity: {

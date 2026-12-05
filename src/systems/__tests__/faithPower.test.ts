@@ -110,13 +110,23 @@ describe('simple Faith buys', () => {
 });
 
 describe('Faith storage buys', () => {
-  it('Foundation Storage adds 25% to non-research and research caps', () => {
+  it('Foundation Storage adds 25% to non-research caps only', () => {
     const engine = worldWithFaith(1);
     const beforeWood = engine.getMaxStorage('wood');
     const beforeResearch = engine.getMaxStorage('research');
     engine.purchaseFaithBuy('foundation_storage');
     expect(engine.getMaxStorage('wood')).toBeCloseTo(beforeWood * 1.25);
+    expect(engine.getMaxStorage('research')).toBe(beforeResearch);
+  });
+
+  it('Foundation Research Cap costs 3 FP and adds 25% to the research cap only', () => {
+    expect(FAITH_BUYS.foundation_research_cap.cost).toBe(3);
+    const engine = worldWithFaith(3);
+    const beforeWood = engine.getMaxStorage('wood');
+    const beforeResearch = engine.getMaxStorage('research');
+    expect(engine.purchaseFaithBuy('foundation_research_cap')).toBe(true);
     expect(engine.getMaxStorage('research')).toBeCloseTo(beforeResearch * 1.25);
+    expect(engine.getMaxStorage('wood')).toBe(beforeWood);
   });
 
   it('Hoarding adds 5% non-research storage per buy, flat and linear', () => {
