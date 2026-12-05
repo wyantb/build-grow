@@ -357,7 +357,7 @@ const ResourcePanel: Component<{ activeTab: () => VillageTab }> = (props) => {
         <div class="solid-resource-divider" />
         <div class="resource-row faith-row">
           <Tooltip
-            content="Permanent prestige currency earned at rebirth. Spent in the rebirth view on upgrades that last across every world."
+            content="Your people's faith in you; the truest power. It courses through you; you'll find many uses for it in this dangerous universe."
             placement="right"
           >
             <span class="resource-name">Faith Power</span>

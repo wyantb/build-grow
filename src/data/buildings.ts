@@ -4,7 +4,7 @@ import { fillResource } from './resources.js';
 import { getTechnology } from './technologies.js';
 import { BUILDING_FOR_JOB, JOBS_BY_RESOURCE } from './jobs.js';
 
-export type BuildingCategory = 'Residential Block' | 'Commercial District' | 'Rural District' | 'Factory District' | 'Research District' | 'Storage';
+export type BuildingCategory = 'Residential Block' | 'Commercial District' | 'Rural Countryside' | 'Outskirts' | 'Factory District' | 'Cultural District' | 'Research District' | 'Storage';
 
 export interface BuildingType {
   id: string;
@@ -129,21 +129,21 @@ export const BUILDING_TYPES: BuildingType[] = [
     name: 'Lumberjack Post',
     description: 'Provides work for lumberjacks; increasing wood production.',
     cost: { wood: 25, stone: 15 },
-    category: 'Rural District',
+    category: 'Rural Countryside',
   },
   {
     id: 'quarry',
     name: 'Quarry',
     description: 'Provides work for quarry workers; increasing stone production.',
     cost: { wood: 20, stone: 25 },
-    category: 'Rural District',
+    category: 'Outskirts',
   },
   {
     id: 'farm',
     name: 'Farm',
     description: 'Provides work for a farmer; increasing food production.',
     cost: { wood: 35 },
-    category: 'Rural District',
+    category: 'Rural Countryside',
     housingBonus: 2,
     housingRequiresTech: 'farm_houses',
     // Farm houses (the same tech that adds farm housing) let a farm support
@@ -183,7 +183,7 @@ export const BUILDING_TYPES: BuildingType[] = [
       { requiresTech: 'iron_reinforcement', max: 20 },
       { requiresTech: 'reinforced_concrete_shed', max: 25 },
     ],
-    category: 'Storage',
+    category: 'Rural Countryside',
   },
   {
     id: 'grain_silo',
@@ -192,7 +192,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     cost: { wood: 40, stone: 20 },
     requiresTechs: ['grain_silo'],
     storageBonus: { food: 500 },
-    category: 'Storage',
+    category: 'Rural Countryside',
   },
   {
     id: 'pottery_studio',
@@ -209,6 +209,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     cost: { wood: 150, stone: 150 },
     requiresTechs: ['hierarchy'],
     category: 'Research District',
+    scaleFactor: 2.5,
   },
   {
     id: 'copper_mine',
@@ -216,7 +217,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'Digs deep for copper ore. Provides work for copper miners.',
     cost: { wood: 100, stone: 80 },
     requiresTechs: ['mining'],
-    category: 'Rural District',
+    category: 'Outskirts',
   },
   {
     id: 'tin_mine',
@@ -224,7 +225,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'Extracts rare tin deposits. Provides work for tin miners.',
     cost: { wood: 120, stone: 100 },
     requiresTechs: ['mining'],
-    category: 'Rural District',
+    category: 'Outskirts',
   },
   {
     id: 'paper_mill',
@@ -265,9 +266,6 @@ export const BUILDING_TYPES: BuildingType[] = [
     cost: { wood: 140, stone: 160, bronze: 15, copper: 35, tin: 30 },
     requiresTechs: { or: ['bronze_hoe', 'bronze_axe', 'bronze_chisel', 'bronze_pick'] },
     category: 'Factory District',
-    // The boost is front-loaded onto a single tender, so a second copy adds
-    // nothing but the forge's upkeep. Escalate its cost steeply to keep a
-    // second smith a deliberate, expensive choice rather than the default.
     scaleFactor: 3.75,
   },
   {
@@ -301,7 +299,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     cost: { wood: 80, stone: 150, clay: 80, bronze: 5 },
     storageBonus: { plays: 10 },
     requiresTechs: ['drama'],
-    category: 'Research District',
+    category: 'Cultural District',
   },
   {
     id: 'iron_mine',
@@ -309,7 +307,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'Sinks deep shafts for iron ore. Provides work for iron miners.',
     cost: { wood: 160, stone: 130, bronze: 5 },
     requiresTechs: ['iron_mining'],
-    category: 'Rural District',
+    category: 'Outskirts',
   },
   {
     id: 'iron_smelter',
@@ -325,7 +323,16 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'Sinks shafts into limestone beds. Provides work for lime miners, who cut and burn the stone to quicklime.',
     cost: { wood: 120, stone: 100, iron: 25 },
     requiresTechs: ['masonry'],
-    category: 'Rural District',
+    category: 'Outskirts',
+  },
+  {
+    id: 'blacksmith',
+    name: 'Blacksmith',
+    description: 'A forge tended by a Blacksmith, who forms iron into stronger tools. Each active smith boosts matching tool-tech jobs.',
+    cost: { wood: 275, stone: 400, iron: 35, bronze: 35, copper: 100, tin: 80 },
+    requiresTechs: { or: ['iron_hoe', 'iron_axe', 'iron_chisel', 'iron_pick', 'iron_machete', 'iron_kiln', 'iron_press'] },
+    category: 'Factory District',
+    scaleFactor: 3.75,
   },
   {
     id: 'concrete_mixer',
@@ -334,17 +341,6 @@ export const BUILDING_TYPES: BuildingType[] = [
     cost: { wood: 100, stone: 120, clay: 40 },
     requiresTechs: ['masonry'],
     category: 'Factory District',
-  },
-  {
-    id: 'blacksmith',
-    name: 'Blacksmith',
-    description: 'A forge tended by a Blacksmith, who forms iron into stronger tools. Each active smith boosts matching tool-tech jobs.',
-    cost: { wood: 180, stone: 220, iron: 20, bronze: 20, copper: 60, tin: 50 },
-    requiresTechs: { or: ['iron_hoe', 'iron_axe', 'iron_chisel', 'iron_pick', 'iron_machete', 'iron_kiln', 'iron_press'] },
-    category: 'Factory District',
-    // Same front-loaded-boost rationale as the bronzesmith: a second
-    // blacksmith buys nothing but upkeep, so its cost escalates steeply.
-    scaleFactor: 3.75,
   },
   {
     id: 'academia',
@@ -375,7 +371,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     requiresTechs: ['drama_guild'],
     storageBonus: { plays: 100, discourse: 50 },
     scaleFactor: 3.75,
-    category: 'Research District',
+    category: 'Cultural District',
   },
   {
     id: 'sand_quarry',
@@ -383,7 +379,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'Digs silica-rich sand from open pits. Provides work for sand miners.',
     cost: { wood: 120, stone: 100 },
     requiresTechs: ['glassblowing'],
-    category: 'Rural District',
+    category: 'Outskirts',
   },
   {
     id: 'glassworks',
@@ -415,10 +411,12 @@ export const getBuildingType = (id: string): BuildingType | undefined => buildin
 /** The category headings in display order. */
 export const BUILDING_CATEGORY_ORDER: BuildingCategory[] = [
   'Residential Block',
-  'Rural District',
+  'Rural Countryside',
+  'Outskirts',
   'Factory District',
   'Research District',
-  'Commercial District',
+  'Cultural District',
+  'Commercial Core',
   'Storage',
 ];
 

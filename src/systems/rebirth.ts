@@ -41,6 +41,11 @@ export const REBIRTH_STATS = [
 export type RebirthStat = typeof REBIRTH_STATS[number];
 
 /**
+ * The chance that one person passes on a four point improvement.
+ */
+export const FOUR_POINT_CHANCE = 0.00001;
+
+/**
  * The chance that one person passes on a three point improvement.
  */
 export const THREE_POINT_CHANCE = 0.005;
@@ -77,6 +82,10 @@ export const NO_CHANGE_CHANCE
  */
 export const rollStatIncrease = (random: () => number = Math.random): number => {
   const roll = random();
+
+  if (roll < FOUR_POINT_CHANCE) {
+    return 4;
+  }
 
   if (roll < THREE_POINT_CHANCE) {
     return 3;

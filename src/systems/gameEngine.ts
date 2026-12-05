@@ -72,6 +72,9 @@ export { _REBIRTH_SPRING_DAY_TIME as REBIRTH_SPRING_DAY_TIME };
 
 export { TICKS_PER_SECOND };
 
+/** Raw material doesn't contribute to production influence as much as staffed jobs */
+const RAW_INFLUENCE_MOD = 3;
+
 /**
  * Generate a unique id for a story log entry.
  *
@@ -1522,7 +1525,9 @@ class GameEngine {
       // influence from overflow. Metaphysical/abstract resources do not.
       if (key === 'research') {
         scientificGained += overflow * SCIENTIFIC_INFLUENCE_FACTOR;
-      } else if (category === 'rawMaterial' || category === 'manufactured') {
+      } else if (category === 'rawMaterial') {
+        productionGained += overflow * (entry.baseFactor / RAW_INFLUENCE_MOD);
+      } else if (category === 'manufactured') {
         productionGained += overflow * entry.baseFactor;
       }
     }
@@ -3496,7 +3501,8 @@ class GameEngine {
         scientificGain += gained;
         scientificEntries = [{ label: 'Research', value: gained * accrualMult * this.ticksPerSecond() }];
       } else if (entry.category === 'rawMaterial' || entry.category === 'manufactured') {
-        const gained = overflow * entry.baseFactor;
+        const rawMod = entry.category === 'rawMaterial' ? RAW_INFLUENCE_MOD : 1;
+        const gained = overflow * entry.baseFactor / rawMod;
         productionGain += gained;
         productionEntries.push({
           label: entry.name,

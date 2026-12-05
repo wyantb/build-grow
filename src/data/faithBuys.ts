@@ -66,6 +66,7 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
     cost: 1,
     repeatable: false,
   },
+  // TODO foundation research; productivity should not boost it
   hoarding: {
     id: 'hoarding',
     name: 'Hoarding',
@@ -94,6 +95,7 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
     cost: 3,
     repeatable: true,
   },
+  // TODO research; yield/craft should not boost it
 };
 
 /** The flat addend a single City Vault buy grants to one resource. */
