@@ -93,6 +93,11 @@ Rules:
 - The story-history button (`.story-history-toggle`) is a small icon
   button in the header; it gains a particle glow when there are unread
   story entries (see `particles.md`).
+- The avatar button (`.avatar-toggle`, a head icon) sits between the pause
+  button and the story button, and appears once the avatar has a skill.
+  Both buttons open one common dialog: the head opens its Avatar tab (the
+  skills, as in the rebirth view's Avatar column), the storybook opens its
+  Story tab.
 
 ## Keyboard shortcuts
 

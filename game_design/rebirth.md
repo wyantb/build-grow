@@ -45,6 +45,11 @@ Five tabs:
   player spends here before confirming; the buys apply to the next world.
   See the "Faith Power" section below.
 - **Confirm.** Where the player carries the rebirth out.
+  The elf is on offer only once the first village is friendly: a village's
+  `friendlyBoost.rebirthSpecies` (`{ elf: 1 }` for the first village) adds
+  that many lives of the species to the rebirth pool each time a rebirth
+  begins while the village is friendly. A village's `friendlyStoryId` fires
+  its story beat once ever when it turns friendly.
 - **Settings.** Save/load and reset controls, available mid-rebirth.
 
 The stats shown are all seven: strength, dexterity, constitution,

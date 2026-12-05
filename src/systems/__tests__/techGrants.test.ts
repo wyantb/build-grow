@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import GameEngine, { REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 import { getTechnology } from '../../data/technologies.js';
+import { STORIES } from '../../data/story.js';
 
 // A deterministic RNG that never fires a cache roll, so discovery tests
 // only depend on the geo-knowledge totals a test sets up.
@@ -189,25 +190,23 @@ describe('village first-discovery stories (once ever, across rebirths)', () => {
 
   it('fires the village-1 story on the first discovery', () => {
     const engine = new GameEngine(createTestWorld(baseWorld), noCacheRng);
-    expect(engine.hasStoryEntry('story-village-1')).toBe(false);
+    expect(engine.hasStoryEntry(STORIES.village1.id)).toBe(false);
 
     engine.runTicks(1);
-    expect(engine.hasStoryEntry('story-village-1')).toBe(true);
+    expect(engine.hasStoryEntry(STORIES.village1.id)).toBe(true);
 
-    const entry = engine.getStoryLog().find((e) => e.id === 'story-village-1');
+    const entry = engine.getStoryLog().find((e) => e.id === STORIES.village1.id);
     expect(entry).toBeDefined();
-    expect(entry!.text).toBe('Cool, some natives. You should say hi');
     expect(entry!.autoShow).toBe(true);
   });
 
   it('fires the village-2 story on discovery, without an Observatory', () => {
     const engine = new GameEngine(createTestWorld(baseWorld), noCacheRng);
     engine.runTicks(1);
-    expect(engine.hasStoryEntry('story-village-2')).toBe(true);
+    expect(engine.hasStoryEntry(STORIES.village2.id)).toBe(true);
 
-    const entry = engine.getStoryLog().find((e) => e.id === 'story-village-2');
+    const entry = engine.getStoryLog().find((e) => e.id === STORIES.village2.id);
     expect(entry).toBeDefined();
-    expect(entry!.text).toBe('These peoples...worship the leviathon? What a terrifying possibility.');
   });
 
   it('does not re-fire the village-1 story on a later rebirth', () => {
@@ -229,13 +228,13 @@ describe('village first-discovery stories (once ever, across rebirths)', () => {
       noCacheRng,
     );
     engine.runTicks(1);
-    expect(engine.hasStoryEntry('story-village-1')).toBe(true);
+    expect(engine.hasStoryEntry(STORIES.village1.id)).toBe(true);
 
     expect(engine.beginRebirth()).toBe(true);
     expect(engine.confirmRebirth()).toBe(true);
 
     // The story log survives, so the entry is still there.
-    expect(engine.hasStoryEntry('story-village-1')).toBe(true);
+    expect(engine.hasStoryEntry(STORIES.village1.id)).toBe(true);
 
     // A fresh world re-discovers village-1 on the next tick, but the story
     // is deduped and must not fire again.
@@ -244,7 +243,7 @@ describe('village first-discovery stories (once ever, across rebirths)', () => {
     engine.getState().jobs['brazier_tender']!.workers = 1;
     engine.getState().jobs['explorer']!.workers = 2;
     engine.runTicks(1);
-    const count = engine.getStoryLog().filter((e) => e.id === 'story-village-1').length;
+    const count = engine.getStoryLog().filter((e) => e.id === STORIES.village1.id).length;
     expect(count).toBe(1);
   });
 });
@@ -277,17 +276,17 @@ describe('astronomy story sequences before the village-2 story', () => {
     // Research astronomy: grants 350 geo-knowledge and fires its story.
     engine.researchTechnology('astronomy');
     expect(engine.hasStoryEntry('story-astronomy')).toBe(true);
-    expect(engine.hasStoryEntry('story-village-2')).toBe(false);
+    expect(engine.hasStoryEntry(STORIES.village2.id)).toBe(false);
 
     // The grant put geo-knowledge at 350, but village-2 discovery happens
     // in the exploration phase of a tick, not at research time. Run a tick
     // to discover village-2 (the Observatory is already built).
     engine.runTicks(1);
-    expect(engine.hasStoryEntry('story-village-2')).toBe(true);
+    expect(engine.hasStoryEntry(STORIES.village2.id)).toBe(true);
 
     // Most-recent-first: village-2 was added last, so it is above astronomy.
     const log = engine.getStoryLog();
-    const v2Index = log.findIndex((e) => e.id === 'story-village-2');
+    const v2Index = log.findIndex((e) => e.id === STORIES.village2.id);
     const astroIndex = log.findIndex((e) => e.id === 'story-astronomy');
     expect(v2Index).toBeGreaterThanOrEqual(0);
     expect(astroIndex).toBeGreaterThanOrEqual(0);

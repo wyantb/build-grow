@@ -2,8 +2,12 @@
 
 Every living person in your city makes small discoveries as part of their
 daily life. These discoveries accumulate as **research**, a resource that
-builds over time and will eventually unlock new buildings, jobs, and
-civilization upgrades.
+builds over time and unlocks new buildings, jobs, and civilization upgrades.
+
+The tech catalog lives in `src/data/technologies.ts`; it is the source of
+truth for individual techs, costs and prereqs. This doc covers the shape of
+the tech tree: its eras, what each era feels like, and what the player has
+done to get there. It deliberately does not list every tech.
 
 ## Per-person research generation
 
@@ -22,120 +26,106 @@ second).
 ## Research storage
 
 Research is capped by the **City Library**, a facility that comes with the
-City Center. The starting cap is 200 research. Future buildings will raise
-this cap.
+City Center. The starting cap is 200 research. Libraries, academias,
+patronage techs, monuments and Faith buys raise it. Research is clamped to
+its cap at the end of every tick, and research past the cap is not wasted:
+it becomes scientific influence (see `rebirth.md`).
 
-Research, like other capped resources, is clamped to its storage limit at
-the end of every tick.
+Research cost is the main pacing lever: each era's techs cost roughly what
+the research cap of that era can hold, so raising the cap is the real gate.
 
 ## Period tags
 
-Every technology in the catalog carries a `period` naming its historical
-era, ordered by `TECH_PERIODS`. A tech's period is never earlier than any
-of its prereqs' periods — enforced by a Vitest invariant — so each period
-is a chapter of the game. The Research panel groups its buttons under period
-headers, and the pacing simulator (see the "Pacing sim model" section of
-`AGENTS.md`) uses the tags to measure how long each chapter takes.
+Every tech carries a `period` naming its era, ordered by `TECH_PERIODS`. A
+tech's period is never earlier than any prereq's period (enforced by a
+Vitest invariant), so each period is a chapter of the game. The Research
+panel groups buttons under period headers, and the pacing simulator
+(`AGENTS.md`, "Pacing sim model") uses the tags to measure chapter length.
 
-The periods, in order:
+## The eras
 
-| Period | Name | Notes |
-|--------|------|-------|
-| `neolithic` | Neolithic | the starting chapter |
-| `bronze` | Bronze Age | |
-| `late_bronze` | Late Bronze Age | |
-| `iron` | Iron Age | |
-| `classical` | Classical Age | the Glass / Observatory chapter, and `monuments` |
-| `proto_steel` | Proto-Steel Age | techs after `monuments` (today: `coal_mining`) |
+Cost ranges are research points and approximate; check the catalog for
+exact numbers.
 
-## Tool-tech splits
+### Neolithic (~40-350)
+*Vibe:* settling down. Cheap, fast, obvious techs that give the player their
+first tools and storage: clay, silos, paper, a chief, farm houses.
+*Assumes:* nothing; the player has a handful of people and a few huts.
 
-Each metal tier splits its "tools" into per-job technologies that the
-matching forge grants, with escalating research costs. The forge (the
-bronzesmith for bronze, the blacksmith for iron) is a pure consumer that
-boosts the jobs its researched techs list, per active worker.
+### Bronze Age (~150-600)
+*Vibe:* metal and writing. Mining, writing, bronze alloying, the first
+shed reinforcement, and the **tool splits**: one tech per job that a
+bronzesmith turns into a boost for that job.
+*Assumes:* a library, a steady paper supply, and copper and tin coming in.
+Research and bronze upkeep are the bottleneck.
 
-- **Bronze** (bronzesmith, `perWorker` 0.25): `bronze_hoe`→farmer,
-  `bronze_axe`→lumberjack, `bronze_chisel`→quarrier,
-  `bronze_pick`→copper/tin miner, `bronze_machete`→explorer.
-- **Iron** (blacksmith, `perWorker` 0.35): `iron_hoe`→farmer,
-  `iron_axe`→lumberjack, `iron_chisel`→quarrier,
-  `iron_pick`→copper/tin/**iron** miner, `iron_machete`→explorer.
+### Late Bronze Age (~650-850)
+*Vibe:* looking outward. Exploration, the bronze machete, trading, and
+drama open the world map, villages, markets and the first cultural output.
+*Assumes:* bronze tools running and a surplus of research storage. This is
+the era that finds and befriends village 1.
 
-`iron_machete` is also what lets a blacksmith satisfy the explorer gate
-(see `## Tool Boosts` in `AGENTS.md`): an employed, affordable blacksmith
-with `iron_machete` researched opens the gate, in addition to the
-bronzesmith/`bronze_machete` path.
+### Iron Age (~1000-1450)
+*Vibe:* the second metal tier. Iron mining and smelting, a second tool
+split (stronger, blacksmith-forged), cross-era boosts for older jobs
+(kiln, press), iron shed reinforcement, and philosophy.
+*Assumes:* a working bronze economy, a blacksmith, and enough research
+storage for four-digit techs (academias help).
 
-## Cross-era boost techs
+### Classical Age (~1200-5000)
+*Vibe:* civilization. Masonry and concrete, dense housing, patronage
+(capacity multipliers), manuscripts and the drama guild, glass, then the
+capstones: **Astronomy** (the first-rebirth chapter's gate; it grants
+geo-knowledge for village 2) and **Monuments**. The most varied era: a
+cluster of mid-priced economy techs lead into two very expensive capstones.
+*Assumes:* several libraries and academias, the cultural chain running, and
+sand and glass production for the Observatory and monument bills.
 
-Beyond re-offering the previous tier's boosts, a tool tier introduces
-boosts for jobs from two eras back. Iron adds:
+Monuments is gated by a **skill** (Faith Instinct, earned by discovering
+village 2) as well as prereqs, and shows in a locked style until then;
+see "Skill gates" below. Finishing a monument opens the first rebirth.
 
-- `iron_kiln` → boosts the **ceramist** (a neolithic-era job).
-- `iron_press` → boosts the **paper maker** (a neolithic-era job).
+### Proto-Steel Age (~4500-6000+)
+*Vibe:* the post-monument frontier. Coal and the first steel techs. These
+are researched in later lives: they need the skills a finished monument
+(Inspiring Faith) and a Faith buy (Steel) grant, so the player has
+rebirthed at least once. Steel Production is still a placeholder with no
+effect.
+*Assumes:* a completed monument, and for the steel line, the Foundation -
+Steel buy.
 
-Both are granted by the blacksmith. When a later metal tier lands, extend
-the same split and add its own two-eras-back boost techs.
+Later eras (oil and gas, space, anything mana-related) are planned in
+`rebirth.md` and `game_plan.md` but not built; each will get a section here
+when its first tech lands.
 
-## Building reinforcement techs
+## Patterns
 
-Some buildings upgrade in place rather than being replaced. A
-reinforcement tech, once researched, instantly expands the storage of
-every existing copy of the building and adds to the build cost of
-future copies. See `game_design/buildings.md` for the full mechanic.
+- **Tool-tech splits.** Each metal tier splits its tools into per-job
+  techs that the matching forge (bronzesmith, blacksmith) turns into a
+  per-worker boost on the jobs those techs name. Iron also reaches two eras
+  back (kiln, press). When a new metal tier lands, extend the same split.
+- **Building reinforcement.** Some metal techs instantly expand every
+  existing shed and make new sheds cost that metal. Their research cost is
+  tuned near the city center's cap for the tier's metal.
+- **Patronage.** A mid-classical branch whose techs double or boost the
+  capacity of a family of buildings (library, paper mill, academia).
+- **Tech grants.** A tech may `grant` resources when researched (the
+  inverse of `materialCost`); today only Astronomy does, crediting
+  geo-knowledge so village 2 is reachable without staffing explorers. Grants
+  are per-research, and techs reset on rebirth.
+- **Material costs.** A tech may charge physical resources on top of
+  research (reinforcement techs, reinforced concrete).
 
-- `bronze_reinforcement` (Bronze, prereq `bronze_alloy`): lines sheds
-  with bronze banding, adding storage for copper, tin, paper and bronze
-  plus expanded wood, stone and clay. New sheds cost bronze.
-- `iron_reinforcement` (Iron, prereq `iron_smelting`): fits sheds with
-  iron frames, adding storage for iron ore and iron plus expanded wood
-  and stone. New sheds cost iron.
+## Skill gates
 
-The research cost for each is ~85% of the city center's storage cap for
-the tier's metal — a lump sum, not a per-building retrofit, so the
-upgrade never locks out a player who built many sheds in advance.
+A tech may list `requiresSkills`: it is hidden, and cannot be researched,
+until the avatar knows every one. Skills are permanent and survive rebirth
+(`monuments.md`, "Skills"), so a skill gate is how a tech ties into the
+prestige layer. A tech may also set `skillLockedNote`: it then shows
+disabled in a hatched, dashed style (a `?` marks it) with the note as a
+tooltip warning, so the player knows something out there is waiting to be
+found. Prereq techs must still be researched for it to show.
 
-## Tech grants
-
-A technology may carry a `grant` — the inverse of `materialCost`: a bill
-of resources *credited* the instant the tech is researched. Capped
-resources are clamped to storage; uncapped ones land whole. The grant is
-per-research (techs reset on rebirth, so it is re-earned each life), and
-`grantedOnly` techs never carry one (they go through the village-unlock
-path, not `researchTechnology`).
-
-Today only Astronomy uses it: it grants 350 geo-knowledge, enough to
-cross village-2's discovery threshold, so the player does not have to staff
-explorers all the way to the threshold to find Hephaestia.
-
-## Classical Age techs
-
-The Classical chapter adds the Glass / Observatory chain and the
-dramatic-culture line. Each tech's period is `classical` and its prereqs
-sit in earlier periods, so the invariant keeps the chapter ordered.
-
-| Tech | Prereqs | Research cost | Unlocks |
-|------|---------|--------------:|---------|
-| Glassblowing | masonry | 1500 | Sand Quarry, Glassworks, glassblower (and the sand/glass resources) |
-| Astronomy | masonry, manuscript_binding | 4000 | Observatory, astronomer; village-2 discovery; grants 350 geo-knowledge |
-| Monuments | astronomy, **skill** `faith_instinct` | 5000 | Monuments (see `monuments.md`); the first-rebirth gate; coal_mining |
-| Dramatic Culture | drama_guild | 2200 | boosts the scribe and paper maker (the dramaturge's craft spreads through the scriptorium and paper mill) |
-
-Astronomy is the **classical capstone**: the most expensive Classical tech
-before Monuments. `monuments` is gated by a **skill** as well as a prereq: a
-tech's `requiresSkills` hides it until the avatar knows the skill (Faith Instinct, earned by
-discovering village 2) and blocks its research. Finishing a monument is the
-rebirth prerequisite (see `game_design/rebirth.md`). Glassblowing sits between manuscript_binding
-and patronage_system in cost — a mid-Classical tech that opens the
-material chain Astronomy needs (the Observatory's bill includes glass).
-
-The `coal_mining` tech is `proto_steel` and is researched after `monuments`,
-behind the `inspiring_faith` skill that finishing the first monument grants.
-`steel_production` (6000 research, after `coal_mining`, needing both `inspiring_faith` and the `steel` skill from the Foundation - Steel buy) is the first
-steel tech: a placeholder gate with no effect yet (proposal; tune freely).
-
-A tech may set `skillLockedNote`: it then shows in the Research panel before
-its skill is earned, disabled in a hatched, dashed-border style (a `?` marks
-it), with the note as a warning in its tooltip. `monuments` does this: until
-village 2 is discovered, "you need to explore and discover something".
+Today: Monuments needs Faith Instinct (discover village 2); Coal Mining and
+Steel Production need Inspiring Faith (first monument); Steel Production
+also needs Steel (Foundation - Steel Faith buy).

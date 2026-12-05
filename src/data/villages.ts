@@ -1,6 +1,7 @@
 import type { Village } from '../types/worldState.js';
 import type { ResourceEnum } from './resources.js';
 import { MARKET_RESOURCES } from './market.js';
+import { STORIES } from './story.js';
 
 /**
  * Content a village grants when it turns friendly. See `VillageSchema.unlocks`.
@@ -8,6 +9,14 @@ import { MARKET_RESOURCES } from './market.js';
 export interface VillageUnlocks {
   techs?: string[];
   buildings?: string[];
+}
+
+/**
+ * Permanent bonuses a friendly village pays out. See
+ * `VillageSchema.friendlyBoost`.
+ */
+export interface VillageFriendlyBoost {
+  rebirthSpecies?: Record<string, number>;
 }
 
 /**
@@ -71,8 +80,19 @@ const VILLAGE_DEFS: ReadonlyArray<{
   requiresBuilding?: string;
   unlocks?: VillageUnlocks;
   grantsSkill?: string;
+  friendlyStoryId?: string;
+  friendlyBoost?: VillageFriendlyBoost;
 }> = [
-  { id: 'village-1', name: 'Riverrun', discoveryThreshold: 50, friendlyThreshold: 50 },
+  {
+    id: 'village-1',
+    name: 'Riverrun',
+    discoveryThreshold: 50,
+    friendlyThreshold: 50,
+    friendlyStoryId: STORIES.village1Friendly.id,
+    // Befriending the first village makes its elves available on the rebirth
+    // screen: one per rebirth.
+    friendlyBoost: { rebirthSpecies: { elf: 1 } },
+  },
   {
     id: 'village-2',
     name: 'Hephaestia',
@@ -93,5 +113,11 @@ const VILLAGE_DEFS: ReadonlyArray<{
  * this module-level definition.
  */
 export function createInitialVillages(): Village[] {
-  return VILLAGE_DEFS.map((v) => ({ ...v, status: 'undiscovered' as const }));
+  return VILLAGE_DEFS.map((v) => ({
+    ...v,
+    friendlyBoost: v.friendlyBoost && {
+      rebirthSpecies: v.friendlyBoost.rebirthSpecies && { ...v.friendlyBoost.rebirthSpecies },
+    },
+    status: 'undiscovered' as const,
+  }));
 }

@@ -12,6 +12,8 @@ import {
 import { DEFAULT_SPECIES_ID, NEUTRAL_STATS, SPECIES } from '../../data/species.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
 import { createTestWorld } from './testWorld.js';
+import { createInitialVillages } from '../../data/villages.js';
+import { STORIES } from '../../data/story.js';
 import type { Stats } from '../../types/worldState.js';
 
 /**
@@ -707,5 +709,37 @@ describe('the lives a village starts with', () => {
     const loaded = deserializePayload(payload);
 
     expect(loaded.species[DEFAULT_SPECIES_ID]?.startingCount).toBe(5);
+  });
+});
+
+describe('the first village friendlyBoost', () => {
+  it('names a story beat that exists and boosts the rebirth pool with elves', () => {
+    const [first] = createInitialVillages();
+
+    expect(first?.friendlyBoost?.rebirthSpecies).toEqual({ elf: 1 });
+    expect(Object.values(STORIES).map((b) => b.id)).toContain(first?.friendlyStoryId);
+  });
+
+  it('puts an elf in the pool and on the rebirth screen when the village is friendly', () => {
+    const engine = worldReadyForRebirth();
+
+    engine.beginRebirth();
+
+    expect(engine.getRebirthPool()?.elf).toBe(1);
+    expect(engine.getPendingRebirth()?.after['elf']).toBeDefined();
+  });
+
+  it('keeps the elf out of the pool while the village is not friendly', () => {
+    const engine = new GameEngine(createTestWorld({
+      monuments: { temple_of_the_grand_forge: 1 },
+      friendlyVillages: 0,
+      gameTime: REBIRTH_SPRING_DAY_TIME,
+      species: { [DEFAULT_SPECIES_ID]: HUMAN_BASE_STATS },
+    }));
+
+    engine.beginRebirth();
+
+    expect(engine.getRebirthPool()?.elf).toBe(0);
+    expect(engine.getPendingRebirth()?.composition['elf']).toBeUndefined();
   });
 });

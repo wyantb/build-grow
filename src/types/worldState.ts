@@ -242,6 +242,22 @@ export const VillageSchema = z.object({
    * `prestige.skills` and survive rebirth. See `data/skills.ts`.
    */
   grantsSkill: z.string().optional(),
+  /**
+   * The story beat (a `STORIES` id) fired once ever when this village turns
+   * friendly.
+   */
+  friendlyStoryId: z.string().optional(),
+  /**
+   * Permanent bonuses earned while this village is friendly. They are read
+   * when a rebirth begins, so a village that was friendly when the world
+   * ended pays out.
+   *
+   * - `rebirthSpecies` adds that many lives of each species to the rebirth
+   *   pool, making the species available on the rebirth screen.
+   */
+  friendlyBoost: z.object({
+    rebirthSpecies: z.record(z.string(), z.number()).optional(),
+  }).optional(),
   /** Whether the village is known to the player yet. */
   status: VillageStatusSchema,
 });

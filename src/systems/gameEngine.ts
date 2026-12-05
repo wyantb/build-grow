@@ -805,6 +805,7 @@ class GameEngine {
       // A freshly friendly village grants its per-world unlocks (techs,
       // buildings) the same tick it flips. See applyVillageUnlocks.
       this.applyVillageUnlocks(village);
+      this.fireStoryOnce(village.friendlyStoryId);
     }
 
     if (gift) {
@@ -2131,20 +2132,34 @@ class GameEngine {
       return false;
     }
 
-    // A rebirth grants one elf to the pool.
-    // If the new species is not yet in the world roster, add it now so
-    // confirmRebirth can find it as a template.
-    this.state.rebirthPool = {
+    // Each friendly village's `friendlyBoost.rebirthSpecies` adds lives of a
+    // species to the pool. Without a friendly village the pool holds only
+    // what earlier rebirths banked.
+    const pool: Record<string, number> = {
+      ...this.state.rebirthPool,
       human: REBIRTH_LIVES,
-      elf: (this.state.rebirthPool?.elf ?? 0) + 1,
     };
 
-    if (!this.state.species['elf'] && this.state.rebirthPool.elf > 0) {
-      const template = SPECIES.find((s) => s.id === 'elf');
+    for (const village of this.state.exploration.villages) {
+      if (village.status !== 'friendly') {continue;}
+
+      for (const [speciesId, lives] of Object.entries(village.friendlyBoost?.rebirthSpecies ?? {})) {
+        pool[speciesId] = (pool[speciesId] ?? 0) + lives;
+      }
+    }
+
+    this.state.rebirthPool = pool as typeof this.state.rebirthPool;
+
+    // If a pooled species is not yet in the world roster, add it now so
+    // confirmRebirth can find it as a template.
+    for (const [speciesId, lives] of Object.entries(pool)) {
+      if (lives <= 0 || this.state.species[speciesId]) {continue;}
+
+      const template = SPECIES.find((s) => s.id === speciesId);
 
       if (template) {
-        this.state.species['elf'] = {
-          id: 'elf',
+        this.state.species[speciesId] = {
+          id: speciesId,
           name: template.name,
           description: template.description,
           stats: { ...template.baseStats },
@@ -2206,12 +2221,11 @@ class GameEngine {
 
     // Default composition: all lives are humans, minus any elves already
     // earned.  The player can change the split before confirming.
-    const pool = this.state.rebirthPool;
     const composition: Record<string, number> = {
-      [DEFAULT_SPECIES_ID]: pool?.human ?? REBIRTH_LIVES,
+      [DEFAULT_SPECIES_ID]: pool['human'] ?? REBIRTH_LIVES,
     };
 
-    const earnedElves = pool?.elf ?? 0;
+    const earnedElves = pool['elf'] ?? 0;
 
     if (earnedElves > 0 && (composition[DEFAULT_SPECIES_ID] ?? 0) > 0) {
       const elves = Math.min(earnedElves, composition[DEFAULT_SPECIES_ID] ?? 0);

@@ -404,6 +404,9 @@ Anything with a rule, a rate, a capacity, or a settlement order belongs in
 - **Do not test math by UI clicking.** Resource rates, market settlement, and
   capacity limits are engine rules; assert them in Vitest. Reading a
   computed number off the screen is not a test.
+- **Story tests assert the id of the beat that fired, never its copy.** The
+  copy is placeholder text that gets rewritten freely, so a test checks
+  `hasStoryEntry(STORIES.x.id)` (or an entry's `id`), not its `text`.
 - **Reach a game state through the engine, not through clicks.** Build a
   market, assign merchants, or set up any other world through
   `createTestWorld` overrides rather than clicking through the tabs.

@@ -61,7 +61,7 @@ describe('the initial story log', () => {
 
     expect(log).toHaveLength(1);
     expect(log[0]!.type).toBe('story');
-    expect(log[0]!.text).toMatch(/time machine|stranded/i);
+    expect(log[0]!.id).toBe('story-intro');
     expect(log[0]!.gameTime).toBe(0);
   });
 

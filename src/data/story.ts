@@ -25,7 +25,11 @@ export const STORIES = {
     id: 'story-village-1',
     text: 'You find some poor peoples, living a simple agrarian life near your village. They have sharp ears, tall, with a proud bearing, like the elves in stories you read during your childhood. Odd. Impossible? There should\'ve been some sign of these people in the archaelogical record, or still living, or... Regardless, it seems to you like they\'re oddly productive at farming; perhaps you could trade with them for some surplus. Barter is simple enough even if you can\'t meaningfully communicate yet.',
   },
-  // TODO BRIAN friendly - mark the capture of some DNA for cloning + visit from the elvish god champion
+  village1Friendly: {
+    // TODO BRIAN friendly - mark the capture of some DNA for cloning + visit from the elvish god champion
+    id: 'story-village-1-friendly',
+    text: 'story-village-1-friendly',
+  },
   astronomy: {
     id: 'story-astronomy',
     text: 'Finally, you\'re getting somewhere on this poor planet. Your people know enough to build an observatory; with that and paper, you think you might be able to find when you are by comparing to the constellations you recall.',

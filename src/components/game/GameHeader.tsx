@@ -1,4 +1,4 @@
-import { For, createMemo, createSignal, onCleanup } from 'solid-js';
+import { For, Show, createMemo, createSignal, onCleanup } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
 import { useSettings } from '../../hooks/useSettings.js';
@@ -8,6 +8,7 @@ import { GAME_VERSION } from '../../systems/gameVersion.js';
 import Tooltip from '../ui/Tooltip.js';
 import Dialog from '../ui/Dialog.js';
 import StoryView from './StoryView.js';
+import AvatarSkills from './AvatarSkills.js';
 import StoryButtonGlow from './StoryButtonGlow.js';
 import { DEBUG, nextGameSpeed } from '../../utils/debug.js';
 import { DEBUG_PRESETS } from '../../utils/debugState.js';
@@ -123,7 +124,10 @@ const DebugStateMenu: Component = () => {
 const GameHeader: Component = () => {
   const gameState = getGameState();
   const { isPaused, togglePaused } = useSettings();
-  const [storyOpen, setStoryOpen] = createSignal(false);
+  // The common dialog behind the person and storybook buttons: `null` is
+  // closed, otherwise the tab it opens on.
+  const [dialogTab, setDialogTab] = createSignal<'avatar' | 'story' | null>(null);
+  const hasSkills = createMemo(() => gameState.getSkills().length > 0);
 
   const date = createMemo(() => formatCalendarDate(gameState.getGameTime()));
 
@@ -188,12 +192,26 @@ const GameHeader: Component = () => {
           </button>
         </Tooltip>
 
+        <Show when={hasSkills()}>
+          <Tooltip content="Avatar" placement="bottom">
+            <button
+              class="pause-toggle avatar-toggle"
+              id="avatar-toggle"
+              type="button"
+              onClick={() => setDialogTab('avatar')}
+              aria-label="Avatar"
+            >
+              <span class="pause-icon">👤</span>
+            </button>
+          </Tooltip>
+        </Show>
+
         <Tooltip content="Story History" placement="bottom">
           <button
             class="pause-toggle story-history-toggle"
             id="story-history-toggle"
             type="button"
-            onClick={() => setStoryOpen(true)}
+            onClick={() => setDialogTab('story')}
             aria-label="Story History"
           >
             <StoryButtonGlow />
@@ -207,12 +225,33 @@ const GameHeader: Component = () => {
       </div>
 
       <Dialog
-        open={storyOpen()}
-        onClose={() => setStoryOpen(false)}
-        title="Story History"
+        open={dialogTab() !== null}
+        onClose={() => setDialogTab(null)}
+        title={dialogTab() === 'avatar' ? 'Avatar' : 'Story History'}
         panelId="story-history-dialog"
         >
-        <StoryView />
+        <div class="tabs">
+          <button
+            class={`tab ${dialogTab() === 'avatar' ? 'active' : ''}`}
+            type="button"
+            onClick={() => setDialogTab('avatar')}
+          >
+            Avatar
+          </button>
+          <button
+            class={`tab ${dialogTab() === 'story' ? 'active' : ''}`}
+            type="button"
+            onClick={() => setDialogTab('story')}
+          >
+            Story
+          </button>
+        </div>
+        <Show when={dialogTab() === 'avatar'}>
+          <AvatarSkills />
+        </Show>
+        <Show when={dialogTab() === 'story'}>
+          <StoryView />
+        </Show>
       </Dialog>
     </>
   );
