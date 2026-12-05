@@ -1712,6 +1712,11 @@ body.light-mode .tooltip-city-stat {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
 }
 
+#story-history-dialog {
+  max-width: 840px;
+  width: 95vw;
+}
+
 body.light-mode .dialog-panel {
   background-color: #fff;
   border-color: #ccc;
@@ -1899,6 +1904,7 @@ body.light-mode .story-entry-clickable:hover {
 .story-entry-text {
   font-size: 0.9rem;
   line-height: 1.35;
+  white-space: pre-line;
 }
 
 .story-entry-date {
@@ -1924,6 +1930,7 @@ body.light-mode .story-entry-hint {
 
 .story-stats-text {
   font-size: 0.9rem;
+  white-space: pre-line;
   margin-bottom: 4px;
 }
 

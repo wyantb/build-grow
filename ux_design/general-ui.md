@@ -97,7 +97,8 @@ Rules:
   button and the story button, and appears once the avatar has a skill.
   Both buttons open one common dialog: the head opens its Avatar tab (the
   skills, as in the rebirth view's Avatar column), the storybook opens its
-  Story tab.
+  Story tab. The dialog is twice the default dialog width (capped at 95vw on
+  small screens), and story text honors newlines (`white-space: pre-line`).
 
 ## Keyboard shortcuts
 
