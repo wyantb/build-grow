@@ -60,7 +60,7 @@ describe('chief research', () => {
 
   it('does not amplify the philosopher direct research output', () => {
     // The chief adds research equal to the natural population research only.
-    // A philosopher's direct production (0.6/tick) must not feed the chief's
+    // A philosopher's direct production (1.35/tick) must not feed the chief's
     // bonus, so the rate is natural + chief(natural) + philosopher, with no
     // extra chief-on-philosopher term.
     const totalPop = 3;
@@ -76,14 +76,14 @@ describe('chief research', () => {
     const rates = withChief.getTickRates();
     // Natural: 3 * 0.02 = 0.06
     // Chief (neutral stats, factor 1): 0.06 * 1 * 1 = 0.06
-    // Philosopher: 0.6 * 1 (neutral) = 0.6
-    // Total: 0.06 + 0.06 + 0.6 = 0.72
+    // Philosopher: 1.35 * 1 (neutral) = 1.35
+    // Total: 0.06 + 0.06 + 1.35 = 1.47
     // If the chief wrongly amplified the philosopher, the total would be
-    // 0.72 + 0.6 = 1.32.
-    expect(rates.research).toBeCloseTo(0.72, 4);
+    // 1.47 + 1.35 = 2.82.
+    expect(rates.research).toBeCloseTo(1.47, 4);
 
     // Verify the tick applies the same.
     withChief.runTicks(1);
-    expect(withChief.getState().resources.research).toBeCloseTo(0.72, 4);
+    expect(withChief.getState().resources.research).toBeCloseTo(1.47, 4);
   });
 });

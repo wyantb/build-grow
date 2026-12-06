@@ -127,7 +127,7 @@ export const MONUMENTS: MonumentType[] = [
       production_influence: 75000,
     },
     storageBonus: {
-      research: 1250,
+      research: 2500,
       wood: 1250,
       stone: 1250,
       food: 1250,

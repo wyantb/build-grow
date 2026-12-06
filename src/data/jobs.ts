@@ -357,7 +357,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     // Direct research production (the librarian boosts the rate instead).
     // Discourse is the second output: the recorded debates the Scriptorium
     // will bind into manuscripts.
-    production: { research: 0.6, discourse: 0.2 },
+    production: { research: 1.35, discourse: 0.2 },
     consumption: { paper: 0.08, clay: 0.15 },
   },
   scribe: {

@@ -285,8 +285,8 @@ describe('the academia and philosopher chain', () => {
     }));
 
     const marginal = withPhilosopher.getTickRates().research - base.getTickRates().research;
-    // 0.6 research/tick from the philosopher alone.
-    expect(marginal).toBeCloseTo(0.6, 5);
+    // 1.35 research/tick from the philosopher alone.
+    expect(marginal).toBeCloseTo(1.35, 5);
     // Consumes 0.08 paper and 0.15 clay per tick.
     expect(withPhilosopher.getTickRates().paper).toBeCloseTo(-0.08, 5);
     expect(withPhilosopher.getTickRates().clay).toBeCloseTo(-0.15, 5);

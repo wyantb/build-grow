@@ -121,7 +121,7 @@ discovered village 2 is granted `faith_instinct` on its next tick.
 Production influence sink. Per finished copy:
 
 - 1st copy: production influence accrual multiplier; 2nd (with Devotion 1): the production boost, one more step per further copy; 3rd (with Devotion 2): the cap bonus.
-- +1250 research cap.
+- +2500 research cap.
 - +1250 storage for wood, stone, food, copper, tin, iron ore and coal.
 - +2 `bronze_caster` and +2 `iron_caster` job slots, on top of the kilns and
   smelters.
@@ -131,3 +131,12 @@ Base bill (the first copy): 4100 concrete, 4800 iron, 4800 bronze, 1600 glass,
 save). A 1% chunk of glass stays at or under 35 (16 for copy 0).
 
 More monuments are planned, at minimum one themed per influence.
+
+### Later/planned
+
+of the Muse, for culture
+of the Unknown, for science
+of the Arcane, for mana (challenge chain)
+of the Trader, for commerce (challenge chain)
+?of the Warrior, for military? (evil uni challenge chain, or leviathon battle)
+?of the Mystic, for faith? (chellenge chain)

@@ -145,10 +145,10 @@ describe('building a monument', () => {
 });
 
 describe('what a finished copy grants', () => {
-  it('adds 1250 research and the listed raw storage per copy', () => {
+  it('adds 2500 research and the listed raw storage per copy', () => {
     const base = new GameEngine(createTestWorld({}));
     const built = new GameEngine(createTestWorld({ monuments: { [FORGE]: 2 } }));
-    expect(built.getMaxStorage('research') - base.getMaxStorage('research')).toBeCloseTo(2 * 1250);
+    expect(built.getMaxStorage('research') - base.getMaxStorage('research')).toBeCloseTo(2 * 2500);
     expect(built.getMaxStorage('wood') - base.getMaxStorage('wood')).toBeCloseTo(2 * 1250);
     expect(built.getMaxStorage('food') - base.getMaxStorage('food')).toBeCloseTo(2 * 1250);
     // Not on the list.
