@@ -67,6 +67,9 @@ export const STORIES = {
   },
 } as const satisfies Record<string, StoryBeat>;
 
+/** Id prefix of the log entries written when the avatar gains a skill. */
+export const SKILL_ENTRY_ID_PREFIX = 'skill-gained-';
+
 /** The hint text of a catalog beat, or undefined when it has none. */
 export const getStoryHint = (storyId: string): string | undefined =>
   (Object.values(STORIES) as readonly StoryBeat[]).find((b) => b.id === storyId)?.hint;

@@ -1888,6 +1888,14 @@ body.light-mode .story-entry-rebirth {
   border-left-color: #b8860b;
 }
 
+.story-entry-skill {
+  border-left-color: #4caf50;
+}
+
+body.light-mode .story-entry-skill {
+  border-left-color: #2e7d32;
+}
+
 .story-entry-clickable {
   cursor: pointer;
   transition: background-color 0.15s;

@@ -25,7 +25,7 @@ import { getRebirthStatsPerSpecies, pickBirthSpecies } from './rebirth.js';
 import { TICKS_PER_SECOND } from './ticks.js';
 import { DEBUG } from '../utils/debug.js';
 import { getCalendarDate, SECONDS_PER_DAY } from './calendar.js';
-import { rebirthStoryText, STORIES } from '../data/story.js';
+import { rebirthStoryText, SKILL_ENTRY_ID_PREFIX, STORIES } from '../data/story.js';
 import { getSkill } from '../data/skills.js';
 import {
   ensureMonumentEntries,
@@ -2750,6 +2750,7 @@ class GameEngine {
       type: entry.type,
       text: entry.text,
       gameTime: entry.gameTime,
+      rebirthNumber: entry.rebirthNumber ?? this.state.prestige.rebirthCount,
       ...(entry.rebirthType !== undefined ? { rebirthType: entry.rebirthType } : {}),
       ...(entry.stats !== undefined ? { stats: { ...entry.stats } } : {}),
       ...(entry.autoShow !== undefined ? { autoShow: entry.autoShow } : {}),
@@ -2852,6 +2853,7 @@ class GameEngine {
       rebirthType: 'observatory',
       text,
       gameTime: this.state.gameTime,
+      rebirthNumber: this.state.prestige.rebirthCount + 1,
       stats: {
         finalPopulation,
         peakPopulation,
@@ -2885,7 +2887,14 @@ class GameEngine {
   private grantSkill(skillId: string): void {
     if (!getSkill(skillId) || this.hasSkill(skillId)) {return;}
     this.state.prestige.skills = [...this.state.prestige.skills, skillId];
-    console.info(`The avatar gained a skill: ${getSkill(skillId)?.name}.`);
+    const skill = getSkill(skillId);
+    console.info(`The avatar gained a skill: ${skill?.name}.`);
+    this.addStoryEntry({
+      id: `${SKILL_ENTRY_ID_PREFIX}${skillId}`,
+      type: 'skill',
+      text: `Gained skill: ${skill?.name}`,
+      gameTime: this.state.gameTime,
+    });
   }
 
   // ---------------------------------------------------------------------

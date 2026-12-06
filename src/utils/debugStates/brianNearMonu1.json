@@ -963,9 +963,18 @@
     {
       "id": "story-observatory-built",
       "type": "story",
-      "text": "The Observatory stands tall. As your people begin charting the stars, you put them together, and refuse to accept it. Surely, they're misrecording the data? These are no constellations you're familiar with. Sure they have yet to disobey any of your orders, but they are acting oddly. So far you have the exact control you expected, from your cloning and inborn training programs. So why...\n\nDays later, your people report a troubling development. \"A great beast in the sky\", they said. You take a look yourself, and it's still far off, but you cannot forget what you see. A leviathon. The harbringer of the end from your own time. From, you're slowly coming to realize, your own world. It is here, as well. Why? How? You also think back to that elvish monument. Do they...worship this being? \"Proud\", hpmh. They're simpletons seeking shelter in a storm. There must be some way of developing more power and capability on this rock; YOU built that time machine with your drive, your vision, your knowledge. There IS a way.",
+      "text": "The Observatory stands tall. As your people begin charting the stars, you put them together, and refuse to accept it. Surely, they're misrecording the data? These are no constellations you're familiar with. Sure they have yet to disobey any of your orders, but they are acting oddly. So far you have the exact control you expected, from your cloning and inborn training programs. So why...\n\nDays later, your people report a troubling development. \"A great beast in the sky\", they said. You take a look yourself, and it's still far off, but you cannot forget what you see. A leviathon. The harbringer of the end from your own time. From, you're slowly coming to realize, your own world. It is here, as well. Why? How? You also think back to that elvish monument. Do they...worship this being? It's focused to that section of the sky, now that you can compare. \"Proud\", hpmh. They're simpletons seeking shelter in a storm. There must be some way of developing more power and capability on this rock; YOU built that time machine with your drive, your vision, your knowledge. There IS a way.\n\nAfter firming your resolve, you begin to head back to your lab; but there's a young woman with you, hand on the foundation of the telescope. \"Marvelous machine; how did you ever come up with such a...'unique' concept? Melting sand to focus rays of light into a tight spot.\" You react quickly, this time; ever since the visit from the old man you've only walked around with a primitive weapon. You grab your spear, and turn back to her - but she, too, is already gone. How did she get in? You are reminded of the old man, making some vague comment and disappearing. Are they connected?\n\nFrustrating. This is the second time you've been surprised here, and you have no recourse you can think of.",
       "gameTime": 3201.1999999992795,
       "autoShow": true,
+      "read": true,
+      "rebirthNumber": 0
+    },
+    {
+      "id": "skill-gained-faith_instinct",
+      "type": "skill",
+      "text": "Gained skill: Faith Instinct",
+      "gameTime": 2913,
+      "rebirthNumber": 0,
       "read": true
     },
     {
@@ -974,7 +983,8 @@
       "text": "These peoples...you find more of the sharp-eared \"elves\". But these are richer, more numerous, more developed. And they have a great monument in the center of town; none of your people are allowed access, but you can tell they hold great reverence for it. Surely it's a superstitution, but...maybe...no. You have work to do, you must carry on.",
       "gameTime": 2912.599999999542,
       "autoShow": true,
-      "read": true
+      "read": true,
+      "rebirthNumber": 0
     },
     {
       "id": "story-astronomy",
@@ -982,15 +992,17 @@
       "text": "Finally, you're getting somewhere on this poor planet. Your people know enough to build an observatory; with that and paper, you think you might be able to find when you are by comparing to the constellations you recall.",
       "gameTime": 2912.399999999542,
       "autoShow": true,
-      "read": true
+      "read": true,
+      "rebirthNumber": 0
     },
     {
       "id": "story-village-1-friendly",
       "type": "story",
-      "text": "story-village-1-friendly",
+      "text": "Your people, as simple as their plays are, have impressed these elves; you feel...empowered, somehow. Ignoring than, you start trading with them. You also take the opportunity, in the chaos of these initial celebrations, to collect some elvish DNA samples. You expect you might be able to clone them, later, if you can adapt enough of it to your existing clone vats.\n\n\"Nice prize you've got there, son\". An old man remarks to you. You send him a quick, suspicious look. You meant to grab the hair, and dust - a gold mine of DNA - in private. \"No harm meant, good sir. We are looking forward to seeing your gifts in our world.\" You stand confused - we? Who is we? Who's watching? Uneasy, you look away for just a second, and the old man is gone.\n\nTroubling.",
       "gameTime": 1600,
       "autoShow": true,
-      "read": true
+      "read": true,
+      "rebirthNumber": 0
     },
     {
       "id": "story-village-1",
@@ -998,14 +1010,16 @@
       "text": "You find some poor peoples, living a simple agrarian life near your village. They have sharp ears, tall, with a proud bearing, like the elves in stories you read during your childhood. Odd. Impossible? There should've been some sign of these people in the archaelogical record, or still living, or... Regardless, it seems to you like they're oddly productive at farming; perhaps you could trade with them for some surplus. Barter is simple enough even if you can't meaningfully communicate yet.",
       "gameTime": 1500,
       "autoShow": true,
-      "read": true
+      "read": true,
+      "rebirthNumber": 0
     },
     {
       "id": "story-intro",
       "type": "story",
       "text": "Earth was in peril. A leviathon, some supposedly \"psionic\" (as if!) creature of nightmares, appeared above the planet with an ultimatum. In response, sponsored by every black ops budget you could get your hands on, you and your research team invented the most impressive technology in all human history - a time machine. After limited small-scale test runs, you were ready to scale it up. But it appeared your sponsor had second thoughts. Or got compromised. You had to make a quick decision, and so you did - you pumped up the machine far higher than it's ever gone. You saw some anomalous sensor readings while powering up, but it didn't matter. You had one shot. Now, you all find yourself stranded, with no maps to the surrounding land. How did that happen...and more importantly, where are you?",
       "gameTime": 0,
-      "read": true
+      "read": true,
+      "rebirthNumber": 0
     }
   ],
   "storySettings": {

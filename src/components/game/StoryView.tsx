@@ -99,7 +99,7 @@ const StoryView: Component<StoryViewProps> = (props) => {
                 </button>
               </div>
             </Show>
-            <div class="story-entry-date">{formatCalendarDateLong(entry.gameTime)}</div>
+            <div class="story-entry-date">{formatCalendarDateLong(entry.gameTime)}{entry.rebirthNumber !== undefined ? ` || Rebirth ${entry.rebirthNumber}` : ''}</div>
             <Show when={entry.type === 'rebirth'}>
               <span class="story-entry-hint" aria-hidden="true">Tap for stats</span>
             </Show>

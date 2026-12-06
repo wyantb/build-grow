@@ -10,6 +10,7 @@ import {
 import { DEFAULT_SPECIES_ID, SPECIES, STAT_NAMES } from '../../data/species.js';
 import { CAPPED_RESOURCES, type CappedResource } from '../../data/resources.js';
 import { createTestWorld } from './testWorld.js';
+import { SKILL_ENTRY_ID_PREFIX } from '../../data/story.js';
 
 const HUMAN_BASE_STATS = SPECIES.find((s) => s.id === DEFAULT_SPECIES_ID)!.baseStats;
 
@@ -355,6 +356,15 @@ describe('Faith buys that grant skills', () => {
     expect(engine.purchaseFaithBuy('foundation_steel')).toBe(true);
     expect(engine.hasSkill('steel')).toBe(true);
     expect(engine.getState().prestige.skills.filter((s) => s === 'steel')).toHaveLength(1);
+  });
+
+  it('logs a skill entry once, tagged with the rebirth number', () => {
+    const engine = worldWithFaith(2);
+    engine.purchaseFaithBuy('foundation_steel');
+    const entries = engine.getStoryLog().filter((e) => e.type === 'skill');
+    expect(entries).toHaveLength(1);
+    expect(entries[0]!.id).toBe(`${SKILL_ENTRY_ID_PREFIX}steel`);
+    expect(entries[0]!.rebirthNumber).toBe(engine.getState().prestige.rebirthCount);
   });
 });
 

@@ -342,11 +342,17 @@ export const StoryLogEntrySchema = z.object({
   /** Stable unique id, so a reactive list can key on it. */
   id: z.string(),
   /** What kind of entry this is. */
-  type: z.enum(['story', 'rebirth']),
+  type: z.enum(['story', 'rebirth', 'skill']),
   /** The line shown in the history. */
   text: z.string(),
   /** Game time (seconds) when the entry was recorded. */
   gameTime: z.number(),
+  /**
+   * The rebirth the entry belongs to, shown in its footer: the prestige
+   * rebirth count when it was recorded (0 in the first world). A rebirth
+   * entry carries the number of the rebirth it records. Missing = not shown.
+   */
+  rebirthNumber: z.number().optional(),
   /** For rebirth entries: the kind of rebirth. */
   rebirthType: z.string().optional(),
   /** For rebirth entries: the stats snapshot. */
@@ -648,6 +654,7 @@ export const createInitialState = (): WorldState => {
         type: 'story',
         text: STORIES.intro.text,
         gameTime: 0,
+        rebirthNumber: 0,
       },
     ],
     storySettings: {
