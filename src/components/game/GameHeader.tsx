@@ -9,6 +9,7 @@ import Tooltip from '../ui/Tooltip.js';
 import Dialog from '../ui/Dialog.js';
 import StoryView from './StoryView.js';
 import AvatarSkills from './AvatarSkills.js';
+import FaithPurchases from './FaithPurchases.js';
 import StoryButtonGlow from './StoryButtonGlow.js';
 import { DEBUG, nextGameSpeed } from '../../utils/debug.js';
 import { DEBUG_PRESETS } from '../../utils/debugState.js';
@@ -126,8 +127,9 @@ const GameHeader: Component = () => {
   const { isPaused, togglePaused } = useSettings();
   // The common dialog behind the person and storybook buttons: `null` is
   // closed, otherwise the tab it opens on.
-  const [dialogTab, setDialogTab] = createSignal<'avatar' | 'story' | null>(null);
+  const [dialogTab, setDialogTab] = createSignal<'avatar' | 'story' | 'purchases' | null>(null);
   const hasSkills = createMemo(() => gameState.getSkills().length > 0);
+  const hasPurchases = createMemo(() => gameState.getFaithPurchases().length > 0);
 
   const date = createMemo(() => formatCalendarDate(gameState.getGameTime()));
 
@@ -227,7 +229,7 @@ const GameHeader: Component = () => {
       <Dialog
         open={dialogTab() !== null}
         onClose={() => setDialogTab(null)}
-        title={dialogTab() === 'avatar' ? 'Avatar' : 'Story History'}
+        title={dialogTab() === 'avatar' ? 'Avatar' : dialogTab() === 'purchases' ? 'Faith Purchases' : 'Story History'}
         panelId="story-history-dialog"
         >
         <div class="tabs">
@@ -245,12 +247,24 @@ const GameHeader: Component = () => {
           >
             Story
           </button>
+          <Show when={hasPurchases()}>
+            <button
+              class={`tab ${dialogTab() === 'purchases' ? 'active' : ''}`}
+              type="button"
+              onClick={() => setDialogTab('purchases')}
+            >
+              Purchases
+            </button>
+          </Show>
         </div>
         <Show when={dialogTab() === 'avatar'}>
           <AvatarSkills />
         </Show>
         <Show when={dialogTab() === 'story'}>
           <StoryView />
+        </Show>
+        <Show when={dialogTab() === 'purchases'}>
+          <FaithPurchases />
         </Show>
       </Dialog>
     </>

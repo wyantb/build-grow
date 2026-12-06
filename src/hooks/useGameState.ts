@@ -4,7 +4,7 @@ import type { WorldState, Resource, Stats, Village } from '../types/worldState.j
 import { createInitialState } from '../types/worldState.js';
 import type { CappedResource, ResourceEnum } from '../data/resources.js';
 import { RESOURCES, EMPTY_RESOURCE_BASE } from '../data/resources.js';
-import type { SimpleFaithBuyId } from '../data/faithBuys.js';
+import type { FaithPurchase, SimpleFaithBuyId } from '../data/faithBuys.js';
 import type { StatName } from '../data/species.js';
 import { BUILDING_TYPES, getBuildingType } from '../data/buildings.js';
 import type { BuildingType } from '../data/buildings.js';
@@ -261,6 +261,7 @@ export const useGameState = () => {
       // Solid's identity check.
       for (const [speciesId, species] of Object.entries(engineState.species)) {
         if (state.species[speciesId]) {
+          state.species[speciesId].count = species.count;
           state.species[speciesId].name = species.name;
           state.species[speciesId].description = species.description;
           state.species[speciesId].stats.strength = species.stats.strength;
@@ -312,6 +313,7 @@ export const useGameState = () => {
         }
       }
       state.prestige.faithPower = engineState.prestige.faithPower;
+      syncRecord(state.prestige.purchases, engineState.prestige.purchases);
       syncArray(state.prestige.skills, engineState.prestige.skills);
       syncInfluenceHistory(state, engineState);
 
@@ -403,6 +405,7 @@ export const useGameState = () => {
         state.monuments[id] = { ...monument };
       }
       state.prestige.faithPower = engineState.prestige.faithPower;
+      syncRecord(state.prestige.purchases, engineState.prestige.purchases);
       syncArray(state.prestige.skills, engineState.prestige.skills);
       syncInfluenceHistory(state, engineState);
 
@@ -643,6 +646,19 @@ export const useGameState = () => {
   // reading it here makes each getter re-run after a purchase.
   const trackFaithLedger = (): void => {
     void state.prestige.faithPower;
+  };
+
+  /**
+   * Every Faith purchase owned, for the dialog's purchases tab. Reads each
+   * ledger key and its count so the list re-runs on a buy.
+   */
+  const getFaithPurchases = (): FaithPurchase[] => {
+    for (const key of Object.keys(state.prestige.purchases)) {
+      void state.prestige.purchases[key];
+    }
+    trackFaithLedger();
+
+    return gameEngine.getFaithPurchases();
   };
 
   /** How many of a simple Faith buy the player owns. */
@@ -1267,6 +1283,7 @@ export const useGameState = () => {
     getWiSlotEffects,
     getLastRebirthInfluences,
     getFaithBuyCount,
+    getFaithPurchases,
     canAffordFaithBuy,
     purchaseFaithBuy,
     getCityVaultCount,

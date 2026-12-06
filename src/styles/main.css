@@ -2874,3 +2874,12 @@ body.light-mode .skill-pill {
   margin-bottom: 8px;
   font-size: 0.85rem;
 }
+
+.faith-purchase-row {
+  padding: 4px 0;
+  border-bottom: 1px solid #333;
+}
+
+body.light-mode .faith-purchase-row {
+  border-bottom-color: #ddd;
+}

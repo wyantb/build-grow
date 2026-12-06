@@ -357,3 +357,18 @@ describe('Faith buys that grant skills', () => {
     expect(engine.getState().prestige.skills.filter((s) => s === 'steel')).toHaveLength(1);
   });
 });
+
+describe('Faith purchases to date', () => {
+  it('lists each owned buy with its count, lineage included', () => {
+    const engine = worldWithFaith(100);
+    expect(engine.getFaithPurchases()).toEqual([]);
+
+    engine.purchaseFaithBuy('hoarding');
+    engine.purchaseFaithBuy('hoarding');
+    engine.purchaseLineage(DEFAULT_SPECIES_ID, STAT_NAMES[0]!);
+
+    const rows = engine.getFaithPurchases();
+    expect(rows.find((r) => r.key === 'hoarding')).toMatchObject({ name: FAITH_BUYS.hoarding.name, count: 2 });
+    expect(rows.some((r) => r.key.startsWith('lineage:'))).toBe(true);
+  });
+});

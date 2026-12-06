@@ -53,6 +53,8 @@ import {
   CITY_VAULT_FLAT_STORAGE,
   CITY_VAULT_ELIGIBLE_RESOURCES,
   LINEAGE_STAT_GAIN,
+  faithPurchaseName,
+  type FaithPurchase,
 } from '../data/faithBuys.js';
 import type { StatName } from '../data/species.js';
 import { createSeededSource } from './seededRandom.js';
@@ -1575,6 +1577,13 @@ class GameEngine {
     this.notify();
 
     return true;
+  }
+
+  /** Every Faith purchase made to date, one row per ledger key. */
+  getFaithPurchases(): FaithPurchase[] {
+    return Object.entries(this.state.prestige.purchases)
+      .filter(([, count]) => count > 0)
+      .map(([key, count]) => ({ key, name: faithPurchaseName(key), count }));
   }
 
   /** The stat gain a single Lineage buy grants. */

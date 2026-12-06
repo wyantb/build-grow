@@ -114,7 +114,9 @@ confirmed.
 
 **Spending — point buys.** A catalog of permanent upgrades purchased with
 Faith Power, presented in the rebirth view's Faith tab. Buys apply to the
-*next* world. Faith Power can only be spent in the rebirth view.
+*next* world. Faith Power can only be spent in the rebirth view. Purchases
+are permanent; the avatar/story dialog's Purchases tab lists every one made
+to date, read-only.
 
 | Buy | Cost | Repeatable | Effect |
 |-----|-----:|------------|--------|

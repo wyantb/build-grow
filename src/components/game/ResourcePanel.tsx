@@ -315,9 +315,24 @@ const ResourcePanel: Component<{ activeTab: () => VillageTab }> = (props) => {
         >
           <span class="resource-name">Population</span>
         </Tooltip>
-        <span class="resource-amount">
-          {gameState.getPopulation()} / {gameState.getPopulationCapacity()}
-        </span>
+        <Tooltip
+          content={(
+            <div>
+              <div>{gameState.getPopulation()} / {gameState.getPopulationCapacity()}</div>
+              <div class="tooltip-divider" />
+              <For each={Object.entries(gameState.state.species).filter(([, species]) => species.count > 0)}>
+                {(entry) => (
+                  <div class="tooltip-storage-line">{entry[1].name}: {entry[1].count}</div>
+                )}
+              </For>
+            </div>
+          )}
+          placement="right"
+        >
+          <span class="resource-amount" tabindex="0">
+            {gameState.getPopulation()} / {gameState.getPopulationCapacity()}
+          </span>
+        </Tooltip>
         <span class="resource-rate">-</span>
       </div>
       <For each={STANDARD_ROWS}>

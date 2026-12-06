@@ -127,21 +127,13 @@ export const TECHNOLOGIES = {
     prereqs: [],
     period: 'neolithic',
   }),
-  mining: makeTech({
-    id: 'mining',
-    name: 'Mining',
-    description: 'Dig deeper into the earth to find valuable ores.',
-    researchCost: 250,
-    prereqs: [],
-    period: 'bronze',
-  }),
   writing: makeTech({
     id: 'writing',
     name: 'Writing',
-    description: 'Record knowledge on paper. Librarians further multiply research output.',
+    description: 'Record knowledge on paper and other durable forms. Librarians further multiply research output.',
     researchCost: 150,
     prereqs: ['paper_making'],
-    period: 'bronze',
+    period: 'neolithic',
   }),
   farm_houses: makeTech({
     id: 'farm_houses',
@@ -150,6 +142,14 @@ export const TECHNOLOGIES = {
     researchCost: 350,
     prereqs: [],
     period: 'neolithic',
+  }),
+  mining: makeTech({
+    id: 'mining',
+    name: 'Mining',
+    description: 'Dig deeper into the earth to find valuable ores.',
+    researchCost: 250,
+    prereqs: [],
+    period: 'bronze',
   }),
   bronze_alloy: makeTech({
     id: 'bronze_alloy',

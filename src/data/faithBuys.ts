@@ -21,6 +21,7 @@
 import type { CappedResource, ResourceEnum } from './resources.js';
 import { RESOURCES } from './resources.js';
 import type { StatName } from './species.js';
+import { SPECIES } from './species.js';
 
 export type SimpleFaithBuyId =
   | 'foundation_steel'
@@ -194,3 +195,33 @@ export const TRADE_PARTNER_ELIGIBLE_RESOURCES: readonly ResourceEnum[] = (
 )
   .filter(([, r]) => r.tradeable)
   .map(([key]) => key);
+
+/** One owned Faith purchase, as the dialog's purchases tab lists it. */
+export interface FaithPurchase {
+  /** The ledger key (`prestige.purchases`). */
+  key: string;
+  name: string;
+  /** How many of this buy are owned. */
+  count: number;
+}
+
+/** The display name of a ledger key. */
+export const faithPurchaseName = (key: string): string => {
+  const [kind, first, second] = key.split(':');
+  if (kind === 'lineage') {
+    const species = SPECIES.find((s) => s.id === first)?.name ?? first;
+
+    return `Lineage - ${species} ${second}`;
+  }
+  if (kind === 'city_vault' && first) {
+    return `City Vault - ${RESOURCES[first as ResourceEnum]?.name ?? first}`;
+  }
+  if (kind === 'trade_partner' && first) {
+    return `Trade Partner - ${RESOURCES[first as ResourceEnum]?.name ?? first}`;
+  }
+  if (key === EXTRA_TRADE_ROUTES_BUY_ID) {
+    return 'Extra Trade Routes';
+  }
+
+  return FAITH_BUYS[key as SimpleFaithBuyId]?.name ?? key;
+};
