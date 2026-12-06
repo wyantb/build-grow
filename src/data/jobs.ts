@@ -658,6 +658,21 @@ export const JOBS_BY_RESOURCE: ReadonlyMap<ResourceEnum, ReadonlySet<string>> = 
   researchSet.add('chief');
   if (!map.has('research')) { map.set('research', researchSet); }
 
+  // A resource-boost granter (the librarian) is a multiplier, not a producer,
+  // so it has no production rate. It still shapes the boosted resource's
+  // rate, so it counts among that resource's jobs for highlighting and the
+  // Jobs filter.
+  for (const [jobId, job] of Object.entries(JOBS)) {
+    const boosted = job.boosts?.resource;
+    if (!boosted) { continue; }
+    let set = map.get(boosted);
+    if (!set) {
+      set = new Set<string>();
+      map.set(boosted, set);
+    }
+    set.add(jobId);
+  }
+
   return map;
 })();
 

@@ -22,24 +22,20 @@ import { isResourceFocusable } from './useResourceFocus.js';
 const [jobResourceFilter, setJobResourceFilter] = createSignal<ResourceEnum | null>(null);
 
 /**
- * True when a resource is a valid Jobs-filter target.
- *
- * The select lists "non-influence/gold/research resources": everything the
- * hover focus allows (which already excludes `gold` and the abstract
- * influence currencies) except `research`. `research` is excluded because
- * it is produced by every person (not a single staffed job the player can
- * tune), so filtering the Jobs list by it is not useful the way filtering
- * by wood or bronze is.
+ * True when a resource is a valid Jobs-filter target: everything the hover
+ * focus allows (which already excludes `gold` and the abstract influence
+ * currencies). `research` is included: its jobs are the chief, the
+ * philosopher and the librarian that multiplies it.
  */
 export const isJobFilterableResource = (key: ResourceEnum): boolean =>
-  isResourceFocusable(key) && key !== 'research';
+  isResourceFocusable(key);
 
 /** The resource the Jobs tab is filtered by, or `null` for no filter. */
 export const getJobResourceFilter = (): ResourceEnum | null => jobResourceFilter();
 
 /**
  * Set the Jobs filter. Ignored for non-filterable resources so a stray
- * click on `gold` or `research` is a no-op. Pass `null` to clear.
+ * click on `gold` is a no-op. Pass `null` to clear.
  */
 export const setJobFilter = (key: ResourceEnum | null): void => {
   if (key !== null && !isJobFilterableResource(key)) {

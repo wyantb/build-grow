@@ -39,6 +39,12 @@ describe('JOBS_BY_RESOURCE (producer map)', () => {
     expect(jobProducesResource('chief', 'research')).toBe(true);
   });
 
+  it('lists the librarian under research (a multiplier, special-cased)', () => {
+    expect(JOBS_BY_RESOURCE.get('research')?.has('librarian')).toBe(true);
+    expect(jobProducesResource('librarian', 'research')).toBe(true);
+    expect(jobUsesResource('librarian', 'research')).toBe(true);
+  });
+
   it('does not list consumption-only jobs under their consumed resource', () => {
     // The bronzesmith consumes bronze but produces nothing, so it is not a
     // producer of bronze (or anything).
@@ -59,7 +65,7 @@ describe('JOBS_BY_RESOURCE (producer map)', () => {
     // special-cased into the map rather than discovered by the rate scan.
     for (const [resKey, jobIds] of JOBS_BY_RESOURCE) {
       for (const jobId of jobIds) {
-        if (jobId === 'chief') { continue; }
+        if (jobId === 'chief' || JOBS[jobId]?.boosts?.resource === resKey) { continue; }
         const job = JOBS[jobId];
         if (!job) {
           expect.fail(`${jobId} should exist in JOBS`);
@@ -231,9 +237,8 @@ describe('useJobResourceFilter (Jobs-tab filter signal)', () => {
     expect(isJobFilterableResource('world_influence')).toBe(false);
   });
 
-  it('research is not a Jobs filter target (every person produces it)', () => {
-    expect(isResourceFocusable('research')).toBe(true);
-    expect(isJobFilterableResource('research')).toBe(false);
+  it('research is a Jobs filter target', () => {
+    expect(isJobFilterableResource('research')).toBe(true);
   });
 
   it('raw and manufactured resources are filterable', () => {
@@ -250,7 +255,7 @@ describe('useJobResourceFilter (Jobs-tab filter signal)', () => {
     setJobFilter('gold');
     expect(getJobResourceFilter()).toBe(null);
     setJobFilter('wood');
-    setJobFilter('research');
+    setJobFilter('cultural_influence');
     expect(getJobResourceFilter()).toBe('wood');
   });
 
