@@ -259,6 +259,8 @@ Wrap the trigger:
   `localStorage` under `build-grow:settings`.
 - Tooltips open on hover **and** on keyboard focus, and close on blur,
   pointer down, and mouse leave. Keep new triggers keyboard reachable.
+- The bubble's `z-index` (3000) sits above the dialog overlay (2000), so tooltips
+  work inside dialogs. Keep any new overlay layer below the tooltip.
 
 ## Dialogs
 

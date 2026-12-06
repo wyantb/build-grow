@@ -1451,7 +1451,7 @@ body.light-mode .market-note {
 
 .tooltip {
   position: fixed;
-  z-index: 1000;
+  z-index: 3000;
   max-width: 280px;
   padding: 6px 9px;
   border-radius: 4px;
