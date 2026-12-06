@@ -11,7 +11,7 @@ import {
 } from '../debugState.js';
 import { SAVE_STORAGE_KEY } from '../../systems/saveSystem.js';
 import brianIronPayload from '../debugStates/brianIron.json';
-import brianNearRebirth1Payload from '../debugStates/brianNearRebirth1.json';
+import brianNearMonu1Payload from '../debugStates/brianNearMonu1.json';
 
 /**
  * Every debug state must load to a WorldState the schema accepts.
@@ -45,10 +45,10 @@ describe('debug states load to a schema-valid WorldState', () => {
     expect(state.resources.iron).toBeGreaterThan(0);
   });
 
-  it('the brianNearRebirth1 debug state carries its late first-rebirth progress', () => {
+  it('the brianNearMonu1 debug state carries its late first-rebirth progress', () => {
     // A smoke check: the save was a late first-rebirth run that had reached
     // astronomy (the Observatory chain) and staffed chiefs and philosophers.
-    const state = loadDebugStatePayload(brianNearRebirth1Payload as unknown as Parameters<typeof loadDebugStatePayload>[0]);
+    const state = loadDebugStatePayload(brianNearMonu1Payload as unknown as Parameters<typeof loadDebugStatePayload>[0]);
 
     expect(state.researchedTechnologies).toContain('astronomy');
     expect(state.jobs['chief']?.workers).toBeGreaterThan(0);

@@ -157,22 +157,30 @@ boost.
 Three influence resources are **true accrued resources** — they reset
 each rebirth and accumulate tick by tick:
 
-- **`cultural_influence`** — co-produced by the Theatre/Drama Guild
-  chain: `plays` carries a `productionInfluence` flag that yields
-  `cultural_influence` at `1 unit per baseFactor` of plays produced. It
-  promotes outsider villages to friendly (see `game_design/market.md`).
+- **`cultural_influence`** — co-produced: a resource's `productionInfluence`
+  flag yields influence at `1 unit per baseFactor` produced. `plays` (the
+  Theatre/Drama Guild chain) feeds it fully; `discourse` feeds it half (the
+  other half goes to scientific influence). It promotes outsider villages to
+  friendly (see `game_design/market.md`).
 - **`production_influence`** — accrued every tick, before resources are
   clamped to their caps. When a capped raw-material or manufactured
   resource is still being produced past its cap, the discarded overflow
-  becomes `overflow × baseFactor` of this resource.
+  becomes `overflow × baseFactor` of this resource. A resource that
+  carries `productionInfluence` (plays) is excluded: it already pays out
+  `cultural_influence` at production, so its overflow never also becomes
+  production influence.
 - **`scientific_influence`** — accrued every tick, before the clamp.
   When research is capped but still generating, the discarded research
-  becomes `overflow × SCIENTIFIC_INFLUENCE_FACTOR`.
+  becomes `overflow × SCIENTIFIC_INFLUENCE_FACTOR`. It is also co-produced
+  (not scaled by the accrual multiplier): `manuscript` feeds it fully and
+  `discourse` feeds half of its influence, at `1 unit per baseFactor`
+  produced.
 
 The accrual (`production_influence` and `scientific_influence`) is
 multiplied by an **accrual multiplier** (below) before it is added.
-`cultural_influence` is co-produced at the realized production rate, not
-from overflow, so it is not scaled by the accrual multiplier.
+Co-produced influence (the cultural share and the scientific share from
+discourse and manuscripts) arrives at the realized production rate, not from
+overflow, so it is not scaled by the accrual multiplier.
 
 ### World Influence is derived
 

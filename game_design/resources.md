@@ -94,7 +94,11 @@ The first three are true accrued resources; `world_influence` is derived:
 - **Production Influence** accrues every tick from overflow — when a
   capped raw-material or manufactured resource is still produced past
   its storage cap, the discarded amount becomes `overflow × baseFactor`
-  of this resource, scaled by the accrual multiplier.
+  of this resource, scaled by the accrual multiplier. Resources that
+  co-produce their own influence are excluded, so they are never counted
+  twice: plays → cultural influence, manuscript → scientific influence,
+  discourse → half cultural and half scientific (`productionInfluence`
+  takes a resource id, or a record of shares).
 - **Scientific Influence** accrues every tick from overflow — when
   research is still generating past its cap, the discarded amount becomes
   `overflow × SCIENTIFIC_INFLUENCE_FACTOR` of this resource, scaled by the accrual multiplier.

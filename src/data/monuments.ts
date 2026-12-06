@@ -70,12 +70,14 @@ export const MONUMENTS: MonumentType[] = [
     name: 'Temple of the Grand Forge',
     description: 'A vast temple to metal and the hands that shape it. Each finished copy deepens the production boost your past lives earned, adds research and raw-material storage, and houses more casters.',
     requiresTechs: ['monuments'],
+    // TODO update for new numbers
     // Sized from ~25 minutes of net income in a stronger/more dedicated save
-    // than brianNearRebirth1 (concrete ~1.8/s, iron ~1.2/s, glass ~1.1/s,
+    // than brianNearMonu1's predecessor (concrete ~1.8/s, iron ~1.2/s, glass ~1.1/s,
     // production influence ~21/s there).
     baseCost: {
       concrete: 4000,
       iron: 3000,
+      // TODO add bronze
       glass: 2000,
       production_influence: 35000,
     },
@@ -87,6 +89,8 @@ export const MONUMENTS: MonumentType[] = [
       copper: 1250,
       tin: 1250,
       iron_ore: 1250,
+      lime: 1250,
+      sand: 1250,
     },
     jobSlots: { bronze_caster: 2, iron_caster: 2 },
     wiBoostSlot: 1,

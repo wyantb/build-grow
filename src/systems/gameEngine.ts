@@ -35,7 +35,7 @@ import {
 } from '../data/monuments.js';
 import { TECHNOLOGIES, getTechnology } from '../data/technologies.js';
 import type { TechnologyEntry } from '../data/technologies.js';
-import { CAPPED_RESOURCES, type CappedResource, EMPTY_RESOURCE_BASE, RESOURCES, RESOURCE_DISPLAY_ORDER, type ResourceEnum, type ResourceEntry } from '../data/resources.js';
+import { CAPPED_RESOURCES, type CappedResource, EMPTY_RESOURCE_BASE, getProductionInfluenceShares, RESOURCES, RESOURCE_DISPLAY_ORDER, type ResourceEnum, type ResourceEntry } from '../data/resources.js';
 import {
   FAITH_BUYS,
   type SimpleFaithBuyId,
@@ -1107,10 +1107,8 @@ class GameEngine {
     const result = new Map<ResourceEnum, number>();
 
     for (const [source, entry] of Object.entries(RESOURCES) as [ResourceEnum, ResourceEntry][]) {
-      if (!entry.productionInfluence) {continue;}
-      // Narrowed from string (see ResourceEntry.productionInfluence) — the
-      // catalog only ever assigns a real resource id here.
-      const target = entry.productionInfluence as ResourceEnum;
+      const shares = getProductionInfluenceShares(entry);
+      if (shares.length === 0) {continue;}
 
       let produced = 0;
       for (const rates of perTickRatesByJob.values()) {
@@ -1119,7 +1117,12 @@ class GameEngine {
       if (produced <= 0) {continue;}
 
       const amount = produced * entry.baseFactor;
-      result.set(target, (result.get(target) ?? 0) + amount);
+      // Narrowed from string (see ResourceEntry.productionInfluence) — the
+      // catalog only ever assigns real resource ids here.
+      for (const [target, share] of shares) {
+        const key = target as ResourceEnum;
+        result.set(key, (result.get(key) ?? 0) + amount * share);
+      }
     }
 
     return result;
@@ -1567,12 +1570,18 @@ class GameEngine {
       const overflow = this.state.resources[key] - cap;
       if (overflow <= 0) {continue;}
 
-      const entry = RESOURCES[key];
+      const entry: ResourceEntry = RESOURCES[key];
       const category = entry.category;
       // Only raw materials, manufactured goods, and research generate
       // influence from overflow. Metaphysical/abstract resources do not.
       if (key === 'research') {
         scientificGained += overflow * SCIENTIFIC_INFLUENCE_FACTOR;
+      } else if (entry.productionInfluence) {
+        // A resource that co-produces influence (plays → cultural, discourse
+        // → cultural + scientific, manuscript → scientific) already pays out
+        // at production; its overflow must not also become production
+        // influence, or it would be counted twice.
+        continue;
       } else if (category === 'rawMaterial') {
         productionGained += overflow * (entry.baseFactor / RAW_INFLUENCE_MOD);
       } else if (category === 'manufactured') {
@@ -3484,34 +3493,42 @@ class GameEngine {
 
     const tps = this.ticksPerSecond();
 
-    // Cultural influence: co-produced from any resource carrying the
-    // productionInfluence flag. Reuse the gross-production-per-job map the
-    // rate path builds, so a stalled producer grants no influence.
-    if (resource === 'cultural_influence') {
+    // Co-produced influence: from any resource whose productionInfluence flag
+    // names this influence (fully, or by share). Reuse the
+    // gross-production-per-job map the rate path builds, so a stalled
+    // producer grants no influence.
+    const coProduced = (): BreakdownEntry[] => {
       const perTickRatesByJob = this.computeGrossRatesByJob();
-      const bySource = new Map<ResourceEnum, number>();
+      const entries: BreakdownEntry[] = [];
       for (const [source, entry] of Object.entries(RESOURCES) as [ResourceEnum, ResourceEntry][]) {
-        if (entry.productionInfluence !== resource) {continue;}
+        const share = getProductionInfluenceShares(entry).find(([target]) => target === resource)?.[1] ?? 0;
+        if (share <= 0) {continue;}
         let produced = 0;
         for (const rates of perTickRatesByJob.values()) {
           produced += rates[source];
         }
         if (produced <= 0) {continue;}
-        bySource.set(source, produced * entry.baseFactor);
+        entries.push({ label: RESOURCES[source].name, value: produced * entry.baseFactor * share * tps });
       }
 
-      return [...bySource.entries()]
-        .filter(([, v]) => v > 0)
-        .map(([k, v]) => ({ label: RESOURCES[k].name, value: v * tps }))
-        .sort((a, b) => b.value - a.value);
+      return entries;
+    };
+
+    if (resource === 'cultural_influence') {
+      return coProduced().sort((a, b) => b.value - a.value);
     }
 
     // Production / scientific influence: overflow-based. Share the same
     // projected-overflow derivation as getTickRates so the breakdown's
-    // entries sum to the rate shown in the column.
+    // entries sum to the rate shown in the column. Scientific influence also
+    // takes the co-produced share of discourse and manuscripts.
     const { productionEntries, scientificEntries } = this.computeOverflowAccrual();
 
-    return resource === 'scientific_influence' ? scientificEntries : productionEntries;
+    if (resource === 'scientific_influence') {
+      return [...scientificEntries, ...coProduced()].sort((a, b) => b.value - a.value);
+    }
+
+    return productionEntries;
   }
 
   /**
@@ -3657,11 +3674,14 @@ class GameEngine {
       const overflow = projected - cap;
       if (overflow <= 0) {continue;}
 
-      const entry = RESOURCES[key];
+      const entry: ResourceEntry = RESOURCES[key];
       if (key === 'research') {
         const gained = overflow * SCIENTIFIC_INFLUENCE_FACTOR;
         scientificGain += gained;
         scientificEntries = [{ label: 'Research', value: gained * accrualMult * this.ticksPerSecond() }];
+      } else if (entry.productionInfluence) {
+        // Co-produces its own influence at production; no overflow payout.
+        continue;
       } else if (entry.category === 'rawMaterial' || entry.category === 'manufactured') {
         const rawMod = entry.category === 'rawMaterial' ? RAW_INFLUENCE_MOD : 1;
         const gained = overflow * entry.baseFactor / rawMod;

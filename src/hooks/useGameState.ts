@@ -291,6 +291,16 @@ export const useGameState = () => {
       }
       syncArray(state.prestige.skills, engineState.prestige.skills);
 
+      // Village status, leaf by leaf so Diplomacy reacts to a discovery.
+      for (const village of engineState.exploration.villages) {
+        const mirrored = state.exploration.villages.find((v) => v.id === village.id);
+        if (mirrored) {
+          mirrored.status = village.status;
+        } else {
+          state.exploration.villages.push({ ...village });
+        }
+      }
+
       state.storySettings.maxRebirthEntries = engineState.storySettings.maxRebirthEntries;
       state.peakPopulation = engineState.peakPopulation;
       state.cumulativeGameDays = engineState.cumulativeGameDays;
@@ -370,6 +380,8 @@ export const useGameState = () => {
         state.monuments[id] = { ...monument };
       }
       syncArray(state.prestige.skills, engineState.prestige.skills);
+
+      state.exploration.villages = engineState.exploration.villages.map((v) => ({ ...v }));
 
       // A load replaces the whole world, so the story log is replaced too.
       state.storyLog = engineState.storyLog.map((e) => ({ ...e }));

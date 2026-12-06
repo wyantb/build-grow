@@ -53,8 +53,26 @@ export interface ResourceEntry {
    * ResourceEntry → makeResource → RESOURCES → ResourceEnum → ResourceEntry,
    * which widens ResourceEnum to string and breaks inference across the
    * codebase. The engine narrows it to ResourceEnum at the read site.
+   *
+   * A plain string sends all of the influence to one resource. A record
+   * splits it by share (shares sum to 1), e.g. discourse feeds both the
+   * cultural and scientific chains half and half. Read it through
+   * `getProductionInfluenceShares`.
    */
-  productionInfluence?: string;
+  productionInfluence?: string | Readonly<Record<string, number>>;
+}
+
+/**
+ * The influence targets a resource co-produces and each target's share of the
+ * influence (one unit of influence per baseFactor produced, times the share).
+ * Empty when the resource does not co-produce influence.
+ */
+export function getProductionInfluenceShares(entry: ResourceEntry): Array<[string, number]> {
+  const flag = entry.productionInfluence;
+  if (!flag) {return [];}
+  if (typeof flag === 'string') {return [[flag, 1]];}
+
+  return Object.entries(flag);
 }
 
 /**
@@ -317,6 +335,8 @@ export const RESOURCES = {
     tier: 3,
     production: 'philosopher',
     unlocksTech: 'philosophy',
+    // Discourse feeds both chains: half cultural, half scientific influence.
+    productionInfluence: { cultural_influence: 0.5, scientific_influence: 0.5 },
   }),
   /**
    * Manuscripts, bound by scribes from discourse and paper.
@@ -335,6 +355,7 @@ export const RESOURCES = {
     tier: 4,
     production: 'scribe',
     unlocksTech: 'manuscript_binding',
+    productionInfluence: 'scientific_influence',
   }),
   /** Accumulated by explorers; measures how much of the world is known. */
   geo_knowledge: makeResource({

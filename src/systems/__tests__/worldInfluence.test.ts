@@ -378,3 +378,88 @@ describe('World Influence — rate path agreement', () => {
     expect(rates.production_influence).toBeCloseTo(realizedPerTick * 5, 5);
   });
 });
+
+describe('World Influence — no double dipping on co-produced influence', () => {
+  it('plays overflow yields no production influence (it already pays cultural influence)', () => {
+    const world = createTestWorld({
+      population: 4,
+      workers: { playwright: 2 },
+      resources: { paper: 1000, plays: 1e6, bronze: 100 },
+      researchedTechs: ['drama'],
+      species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
+    });
+    const engine = new GameEngine(world);
+    const cap = engine.getMaxStorage('plays');
+    engine.getState().resources.plays = cap;
+    engine.getState().resources.production_influence = 0;
+
+    engine.runTicks(3);
+
+    expect(engine.getState().resources.cultural_influence).toBeGreaterThan(0);
+    expect(engine.getState().resources.production_influence).toBe(0);
+    // The rate panel agrees with the tick.
+    expect(engine.getResourceRates().production_influence).toBe(0);
+    expect(engine.getInfluenceBreakdown('production_influence').some((e) => e.label === 'Plays')).toBe(false);
+  });
+});
+
+describe('World Influence — discourse and manuscript co-production', () => {
+  it('discourse splits its influence half cultural, half scientific', () => {
+    const engine = new GameEngine(createTestWorld({
+      workers: { philosopher: 1 },
+      resources: { paper: 1000, clay: 1000, discourse: 0 },
+      researchedTechs: ['philosophy', 'clay_making'],
+      species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
+    }));
+    const rates = engine.getResourceRates();
+    const perSecond = rates.discourse;
+    expect(perSecond).toBeGreaterThan(0);
+
+    const influence = perSecond * RESOURCES.discourse.baseFactor;
+    expect(rates.cultural_influence).toBeCloseTo(influence * 0.5);
+    expect(rates.scientific_influence).toBeCloseTo(influence * 0.5);
+  });
+
+  it('manuscript feeds scientific influence only', () => {
+    const engine = new GameEngine(createTestWorld({
+      workers: { scribe: 1 },
+      resources: { paper: 1000, discourse: 1000, manuscript: 0 },
+      researchedTechs: ['manuscript_binding', 'philosophy'],
+      species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
+    }));
+    const rates = engine.getResourceRates();
+    expect(rates.manuscript).toBeGreaterThan(0);
+    expect(rates.scientific_influence).toBeCloseTo(rates.manuscript * RESOURCES.manuscript.baseFactor);
+    expect(rates.cultural_influence).toBe(0);
+  });
+
+  it('the tick realizes the same split the rate shows, and the breakdown lists the share', () => {
+    const engine = new GameEngine(createTestWorld({
+      workers: { philosopher: 1 },
+      resources: { paper: 1000, clay: 1000 },
+      researchedTechs: ['philosophy', 'clay_making'],
+      species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
+    }));
+    const rates = engine.getResourceRates();
+    engine.runTicks(1);
+    const r = engine.getState().resources;
+    expect(r.cultural_influence).toBeCloseTo(rates.cultural_influence / 5);
+    expect(r.scientific_influence).toBeCloseTo(rates.scientific_influence / 5);
+    expect(engine.getInfluenceBreakdown('scientific_influence').some((e) => e.label === RESOURCES.discourse.name)).toBe(true);
+    expect(engine.getInfluenceBreakdown('cultural_influence').some((e) => e.label === RESOURCES.discourse.name)).toBe(true);
+  });
+
+  it('discourse and manuscript overflow yield no production influence', () => {
+    const engine = new GameEngine(createTestWorld({
+      workers: { scribe: 1 },
+      resources: { paper: 1000, discourse: 1000, manuscript: 0 },
+      researchedTechs: ['manuscript_binding', 'philosophy'],
+      species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
+    }));
+    engine.getState().resources.manuscript = engine.getMaxStorage('manuscript');
+    engine.getState().resources.discourse = engine.getMaxStorage('discourse');
+    engine.getState().resources.production_influence = 0;
+    engine.runTicks(2);
+    expect(engine.getState().resources.production_influence).toBe(0);
+  });
+});

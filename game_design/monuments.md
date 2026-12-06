@@ -37,7 +37,7 @@ The Nth copy (0-based) of a monument type costs `base × multiplier(N)`, where
 the multiplier is `fib × 2` with a cheaper first copy:
 `1, 4, 6, 10, 16, 26, 42, 68, 110, ...`. The base bill is a monument-type
 constant sized to roughly 25 minutes of net income in a stronger, more
-dedicated save than `brianNearRebirth1`. One step is `1/100` of the copy's bill.
+dedicated save than the old `brianNearRebirth1` debug save. One step is `1/100` of the copy's bill.
 
 The bill includes the influence sink: a World Influence component named by the
 monument, deducted at the same time as the other resources. (The Forge sinks
