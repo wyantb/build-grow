@@ -1,6 +1,19 @@
 import type { ResourceOptional } from './resources.js';
 import { STORIES } from './story.js';
 
+/** The three accrued influences whose rebirth snapshots are tracked. */
+export const INFLUENCE_KEYS = ['cultural_influence', 'production_influence', 'scientific_influence'] as const;
+export type InfluenceKey = typeof INFLUENCE_KEYS[number];
+
+/** Rebirths of history kept per influence type, most recent first. */
+export const INFLUENCE_HISTORY_DEPTH = 5;
+
+/** Accrual-multiplier log base per monument slot (slot 1 is index 0). */
+export const WI_ACCRUAL_LOG_BASES = [10, 10, 10, 10, 10] as const;
+
+/** Production-boost log base per monument slot (slot 1 is index 0). */
+export const WI_PRODUCTION_LOG_BASES = [10, 10, 10, 10, 10] as const;
+
 /**
  * Monuments: huge, slowly built structures that live in the City Center.
  *
@@ -27,11 +40,17 @@ export interface MonumentType {
   /** Extra job slots each finished copy adds, by job id. */
   jobSlots?: Record<string, number>;
   /**
-   * Which prior-birth World Influence boost this monument unlocks: 1 gates
-   * the WI(1) production boost, 2 the WI(2) one. Each finished copy adds one
-   * more of the boost's bonus (see `getProductionBoostState`).
+   * The influence this monument themes: its sink, and the one history it
+   * reads. Its effects are universal: they apply to every influence.
    */
-  wiBoostSlot?: 1 | 2;
+  influenceType: InfluenceKey;
+  /**
+   * The monument's slot (1-5). It picks the log bases: slot N uses
+   * `WI_ACCRUAL_LOG_BASES[N-1]` and `WI_PRODUCTION_LOG_BASES[N-1]`. The first
+   * finished copy unlocks the accrual multiplier; the second unlocks the
+   * production boost (see `getWiSlotEffects`).
+   */
+  wiSlot: 1 | 2 | 3 | 4 | 5;
   /** Story fired the first time *any* progress is bought, first ever. */
   firstBuildStoryTriggerId?: string;
   /** Story fired the first time a copy completes, first ever. */
@@ -68,10 +87,10 @@ export const MONUMENTS: MonumentType[] = [
   {
     id: 'temple_of_the_grand_forge',
     name: 'Temple of the Grand Forge',
-    description: 'A vast temple to metal and the hands that shape it. Each finished copy deepens the production boost your past lives earned, adds research and raw-material storage, and houses more casters.',
+    description: 'Dedicated to the material good in all its forms; to mastery over nature. Each finished temple unlocks and scales additional productive benefits for your people, who rededicate their faith to you. You find it has a greater inspiring effect than you\'d expect.',
     requiresTechs: ['monuments'],
-    // Sized from ~25 minutes of net income in a save played out until most
-    // resources were capped (concrete ~2.7/s, iron ~3.2/s, bronze ~3.2/s,
+    // Sized from ~25 minutes of net income in a birth1 save played out until most
+    // resources were capped (concrete ~3.6/s, iron ~3.2/s, bronze ~3.2/s,
     // glass ~1.1/s).
     baseCost: {
       concrete: 4100,
@@ -92,7 +111,8 @@ export const MONUMENTS: MonumentType[] = [
       sand: 1250,
     },
     jobSlots: { bronze_caster: 2, iron_caster: 2 },
-    wiBoostSlot: 1,
+    influenceType: 'production_influence',
+    wiSlot: 1,
     firstBuildStoryTriggerId: STORIES.monumentFirstProgress.id,
     firstCompleteStoryTriggerId: STORIES.monumentFirstComplete.id,
   },

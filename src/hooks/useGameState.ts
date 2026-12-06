@@ -14,6 +14,9 @@ import type { MarketAction, MarketFlow } from '../systems/marketSystem.js';
 import type { ResourceBreakdown, BreakdownEntry, ProductionStall } from '../systems/gameEngine.js';
 import GameEngine from '../systems/gameEngine.js';
 import { DEBUG } from '../utils/debug.js';
+import { INFLUENCE_KEYS, MONUMENTS } from '../data/monuments.js';
+import type { InfluenceKey } from '../data/monuments.js';
+import type { WiSlotEffect } from '../systems/engineLogic.js';
 import { buildDebugState, consumeDebugTakeover } from '../utils/debugState.js';
 import {
   canRebirthState,
@@ -38,7 +41,7 @@ import {
  * Writing the items onto the array the store already holds notifies only the
  * indices that actually moved.
  */
-const syncArray = (target: string[], source: string[]): void => {
+const syncArray = <T, >(target: T[], source: T[]): void => {
   source.forEach((item, index) => {
     if (target[index] !== item) {
       target[index] = item;
@@ -47,6 +50,17 @@ const syncArray = (target: string[], source: string[]): void => {
 
   if (target.length > source.length) {
     target.splice(source.length, target.length - source.length);
+  }
+};
+
+/**
+ * Mirror the per-type influence rings. Every type's key is created up front,
+ * because a store reader of a key that did not exist yet is never notified.
+ */
+const syncInfluenceHistory = (state: WorldState, engineState: WorldState): void => {
+  for (const key of INFLUENCE_KEYS) {
+    state.prestige.influenceHistory[key] ??= [];
+    syncArray(state.prestige.influenceHistory[key], engineState.prestige.influenceHistory[key] ?? []);
   }
 };
 
@@ -93,7 +107,7 @@ const syncPendingRebirth = (
       after: {},
       composition: {},
       faithPowerGained: 0,
-      influenceSnapshot: 0,
+      influenceSnapshot: {},
     };
   }
 
@@ -133,7 +147,11 @@ const syncPendingRebirth = (
   }
 
   state.pendingRebirth.faithPowerGained = pending.faithPowerGained ?? 0;
-  state.pendingRebirth.influenceSnapshot = pending.influenceSnapshot ?? 0;
+  const snapshot = state.pendingRebirth.influenceSnapshot ?? {};
+  for (const [key, value] of Object.entries(pending.influenceSnapshot ?? {})) {
+    snapshot[key] = value;
+  }
+  state.pendingRebirth.influenceSnapshot = snapshot;
 };
 
 /**
@@ -295,6 +313,7 @@ export const useGameState = () => {
       }
       state.prestige.faithPower = engineState.prestige.faithPower;
       syncArray(state.prestige.skills, engineState.prestige.skills);
+      syncInfluenceHistory(state, engineState);
 
       // Village status, leaf by leaf so Diplomacy reacts to a discovery.
       for (const village of engineState.exploration.villages) {
@@ -386,6 +405,7 @@ export const useGameState = () => {
       }
       state.prestige.faithPower = engineState.prestige.faithPower;
       syncArray(state.prestige.skills, engineState.prestige.skills);
+      syncInfluenceHistory(state, engineState);
 
       state.exploration.villages = engineState.exploration.villages.map((v) => ({ ...v }));
 
@@ -589,13 +609,35 @@ export const useGameState = () => {
   const getWorldInfluence = (): number => gameEngine.getWorldInfluence();
 
   /** Production boost from prior births' influence (terminal multiplier, >= 1). */
-  const getProductionBoost = (): number => gameEngine.getProductionBoost();
+  const getProductionBoost = (): number => {
+    for (const monument of MONUMENTS) {
+      void state.monuments[monument.id]?.completed;
+    }
 
-  /** Accrual multiplier scaling overflow → World Influence (>= 1). */
+    return gameEngine.getProductionBoost();
+  };
+
+  /** Accrual multiplier scaling overflow → one influence type (>= 1). */
   const getInfluenceAccrualMultiplier = (): number => gameEngine.getInfluenceAccrualMultiplier();
 
-  /** Depth-2 ring of prior births' World Influence snapshots, most-recent first. */
-  const getInfluenceHistory = (): number[] => gameEngine.getInfluenceHistory();
+  /** Rings of prior births' influence snapshots per type, most-recent first. */
+  const getInfluenceHistory = (): Record<string, number[]> => gameEngine.getInfluenceHistory();
+
+  /**
+   * The latest rebirth's snapshot of each influence, in `INFLUENCE_KEYS`
+   * order, for the WI(1) row. Reads the mirrored rings so it tracks.
+   */
+  const getLastRebirthInfluences = (): Array<{ key: InfluenceKey; amount: number }> =>
+    INFLUENCE_KEYS.map((key) => ({ key, amount: state.prestige.influenceHistory[key]?.[0] ?? 0 }));
+
+  /** Each monument slot's WI effect; tracks the finished-copy counts. */
+  const getWiSlotEffects = (): WiSlotEffect[] => {
+    for (const monument of MONUMENTS) {
+      void state.monuments[monument.id]?.completed;
+    }
+
+    return gameEngine.getWiSlotEffects();
+  };
 
   // The Faith ledger's counts and costs come from the engine, which the
   // store cannot observe. Every buy spends Faith Power, which is mirrored, so
@@ -1223,6 +1265,8 @@ export const useGameState = () => {
     getProductionBoost,
     getInfluenceAccrualMultiplier,
     getInfluenceHistory,
+    getWiSlotEffects,
+    getLastRebirthInfluences,
     getFaithBuyCount,
     canAffordFaithBuy,
     purchaseFaithBuy,

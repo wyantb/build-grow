@@ -80,6 +80,10 @@ interface Migration {
   migrate: (payload: SavePayload) => SavePayload;
 }
 
+/** Copy the per-type influence rings so a save and the world share no arrays. */
+const copyInfluenceHistory = (history: Record<string, number[]>): Record<string, number[]> =>
+  Object.fromEntries(Object.entries(history).map(([key, ring]) => [key, [...ring]]));
+
 const MIGRATIONS: Migration[] = [
   // v2 → v3: add the prestige ledger. Old saves have no prestige, so the
   // migration adds a zeroed one; `deserializePayload`'s default handles the
@@ -93,7 +97,7 @@ const MIGRATIONS: Migration[] = [
       prestige: payload.prestige ?? {
         faithPower: 0,
         purchases: {},
-        influenceHistory: [],
+        influenceHistory: {},
         rebirthCount: 0,
         skills: [],
       },
@@ -184,7 +188,7 @@ export const serializeState = (state: WorldState): SavePayload => {
         after: { ...state.pendingRebirth.after },
         composition: { ...state.pendingRebirth.composition },
         faithPowerGained: state.pendingRebirth.faithPowerGained ?? 0,
-        influenceSnapshot: state.pendingRebirth.influenceSnapshot ?? 0,
+        influenceSnapshot: { ...(state.pendingRebirth.influenceSnapshot ?? {}) },
       }
       : undefined,
     // The rebirth pool survives a save so the player can reload mid-game
@@ -197,7 +201,7 @@ export const serializeState = (state: WorldState): SavePayload => {
     prestige: {
       faithPower: state.prestige.faithPower,
       purchases: { ...state.prestige.purchases },
-      influenceHistory: [...state.prestige.influenceHistory],
+      influenceHistory: copyInfluenceHistory(state.prestige.influenceHistory),
       rebirthCount: state.prestige.rebirthCount,
       skills: [...state.prestige.skills],
     },
@@ -289,7 +293,7 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
       after,
       composition,
       faithPowerGained: payload.pendingRebirth.faithPowerGained ?? 0,
-      influenceSnapshot: payload.pendingRebirth.influenceSnapshot ?? 0,
+      influenceSnapshot: { ...(payload.pendingRebirth.influenceSnapshot ?? {}) },
     };
   }
 
@@ -390,7 +394,7 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
     ? {
       faithPower: payload.prestige.faithPower,
       purchases: { ...payload.prestige.purchases },
-      influenceHistory: [...payload.prestige.influenceHistory],
+      influenceHistory: copyInfluenceHistory(payload.prestige.influenceHistory),
       rebirthCount: payload.prestige.rebirthCount,
       skills: [...(payload.prestige.skills ?? [])],
     }

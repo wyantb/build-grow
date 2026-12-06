@@ -607,7 +607,7 @@ describe('prestige ledger across a rebirth', () => {
     const prestige = engine.getState().prestige;
     prestige.faithPower = 7;
     prestige.purchases = { foundation_storage: 1, hoarding: 3 };
-    prestige.influenceHistory = [1234, 5678];
+    prestige.influenceHistory = { production_influence: [1234, 5678] };
     prestige.rebirthCount = 2;
 
     engine.beginRebirth();
@@ -617,7 +617,7 @@ describe('prestige ledger across a rebirth', () => {
     // Faith Power earned this rebirth (1 friendly village) is banked.
     expect(after.faithPower).toBe(8);
     expect(after.purchases).toEqual({ foundation_storage: 1, hoarding: 3 });
-    expect(after.influenceHistory).toEqual([1234, 5678]);
+    expect(after.influenceHistory['production_influence']).toEqual([1234, 5678]);
     // The rebirth count ticks up.
     expect(after.rebirthCount).toBe(3);
   });
@@ -627,7 +627,7 @@ describe('prestige ledger across a rebirth', () => {
     const prestige = engine.getState().prestige;
     expect(prestige.faithPower).toBe(0);
     expect(prestige.purchases).toEqual({});
-    expect(prestige.influenceHistory).toEqual([]);
+    expect(prestige.influenceHistory).toEqual({});
     expect(prestige.rebirthCount).toBe(0);
   });
 
@@ -636,7 +636,7 @@ describe('prestige ledger across a rebirth', () => {
     const prestige = engine.getState().prestige;
     prestige.faithPower = 4;
     prestige.purchases = { yield: 2 };
-    prestige.influenceHistory = [99];
+    prestige.influenceHistory = { production_influence: [99] };
     prestige.rebirthCount = 1;
 
     const payload = serializeState(engine.getState());
@@ -644,7 +644,7 @@ describe('prestige ledger across a rebirth', () => {
 
     expect(loaded.prestige.faithPower).toBe(4);
     expect(loaded.prestige.purchases).toEqual({ yield: 2 });
-    expect(loaded.prestige.influenceHistory).toEqual([99]);
+    expect(loaded.prestige.influenceHistory).toEqual({ production_influence: [99] });
     expect(loaded.prestige.rebirthCount).toBe(1);
   });
 
@@ -657,7 +657,7 @@ describe('prestige ledger across a rebirth', () => {
     const loaded = deserializePayload(legacy);
     expect(loaded.prestige.faithPower).toBe(0);
     expect(loaded.prestige.purchases).toEqual({});
-    expect(loaded.prestige.influenceHistory).toEqual([]);
+    expect(loaded.prestige.influenceHistory).toEqual({});
     expect(loaded.prestige.rebirthCount).toBe(0);
   });
 });

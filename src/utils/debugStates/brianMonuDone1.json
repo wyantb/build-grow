@@ -1120,7 +1120,7 @@
       },
       {
         "id": "village-2",
-        "status": "friendly"
+        "status": "discovered"
       }
     ]
   }

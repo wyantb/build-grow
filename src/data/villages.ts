@@ -78,7 +78,7 @@ const VILLAGE_DEFS: ReadonlyArray<{
     id: 'village-2',
     name: 'Hephaestia',
     discoveryThreshold: 350,
-    friendlyThreshold: 40000,
+    friendlyThreshold: 400000,
     unlocks: { jobs: ['astronomer'] },
     // Merely discovering this village shows the avatar that its people will
     // work on grand things: the first skill, and the key to Monuments.

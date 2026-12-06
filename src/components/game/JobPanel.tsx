@@ -19,6 +19,7 @@ import { getWeightedStatFactor, getAverageStats, PRIMARY_WEIGHT, SECONDARY_WEIGH
 import { NEUTRAL_STAT, STAT_LABELS } from '../../data/species.js';
 import type { StatName } from '../../data/species.js';
 import type GameEngine from '../../systems/gameEngine.js';
+import { TICKS_PER_SECOND } from '../../systems/ticks.js';
 import Tooltip from '../ui/Tooltip.js';
 import { DragHandleIcon } from '../ui/icons.js';
 
@@ -257,13 +258,13 @@ const getJobTooltip = (
         <div class="tooltip-divider" />
         <div class="tooltip-stat">Net research bonus:</div>
         <div class="tooltip-stat">
-          {`${naturalResearch.toFixed(2)} natural/tick`}
+          {`${(naturalResearch * TICKS_PER_SECOND).toFixed(2)} natural/sec`}
         </div>
         <div class="tooltip-stat">
           {`× ${chiefFactor.toFixed(2)} (wisdom ${primaryFactor.toFixed(2)}, charisma ${secondaryFactor.toFixed(2)})`}
         </div>
         <div class="tooltip-stat">
-          {`= +${bonus.toFixed(2)}/tick`}
+          {`= +${(bonus * TICKS_PER_SECOND).toFixed(2)}/sec`}
         </div>
       </div>
     );
@@ -273,8 +274,15 @@ const getJobTooltip = (
   // raw + manufactured net rates, derived from prior births' influence
   // history. Only shown when it actually lifts output above the stat-only
   // result, so a fresh player with no rebirth history sees no extra line.
-  const worldInfluenceBoost = engine.getProductionBoost();
-  const showInfluenceBoost = worldInfluenceBoost > 1;
+  const boosts = producedResource
+    ? engine.getJobProductionBoosts(jobId, producedResource[0] as ResourceEnum)
+    : { tool: 1, faith: 1, worldInfluence: 1 };
+  const resourceBoost = engine.getJobResourceBoost(jobId);
+  const perSecond = (perTick: number): string => (perTick * TICKS_PER_SECOND).toFixed(2);
+  const netPerWorker = producedResource
+    ? producedResource[1] * primaryFactor * secondaryFactor
+      * boosts.tool * boosts.faith * boosts.worldInfluence
+    : 0;
 
   return (
     <div class="tooltip-job">
@@ -287,11 +295,18 @@ const getJobTooltip = (
         <div class="tooltip-stat">{statLine(jobStats.secondary)}</div>
       )}
       <div class="tooltip-divider" />
-      <div class="tooltip-stat">Net productivity:</div>
+      {resourceBoost && (
+        <div class="tooltip-stat">
+          {job.workers > 0 && resourceBoost.factor > 1
+            ? `Boosts ${RESOURCES[resourceBoost.resource].name}: ×${resourceBoost.factor.toFixed(2)}`
+            : `Boosts ${RESOURCES[resourceBoost.resource].name} when staffed.`}
+        </div>
+      )}
       {producedResource && (
         <>
+          <div class="tooltip-stat">Net productivity (per worker):</div>
           <div class="tooltip-stat">
-            {`${producedResource[1].toFixed(2)} ${producedResource[0]}/tick`}
+            {`${perSecond(producedResource[1])} ${producedResource[0]}/sec`}
           </div>
           {jobStats?.primary && (
             <div class="tooltip-stat">
@@ -303,13 +318,23 @@ const getJobTooltip = (
               {`× ${secondaryFactor.toFixed(2)} (from ${STAT_LABELS[jobStats.secondary]})`}
             </div>
           )}
-          {showInfluenceBoost && (
+          {boosts.tool > 1 && (
             <div class="tooltip-stat">
-              {`× ${worldInfluenceBoost.toFixed(2)} (world influence)`}
+              {`× ${boosts.tool.toFixed(2)} (smith tools)`}
+            </div>
+          )}
+          {boosts.faith > 1 && (
+            <div class="tooltip-stat">
+              {`× ${boosts.faith.toFixed(2)} (faith buys)`}
+            </div>
+          )}
+          {boosts.worldInfluence > 1 && (
+            <div class="tooltip-stat">
+              {`× ${boosts.worldInfluence.toFixed(2)} (monuments)`}
             </div>
           )}
           <div class="tooltip-stat">
-            {`= ${(producedResource[1] * primaryFactor * secondaryFactor * worldInfluenceBoost).toFixed(2)}/tick`}
+            {`= ${perSecond(netPerWorker)}/sec`}
           </div>
         </>
       )}
@@ -320,7 +345,7 @@ const getJobTooltip = (
           <For each={consumedResources}>
             {(entry) => (
               <div class="tooltip-stat">
-                {`${entry.rate.toFixed(2)} ${entry.name}/tick`}
+                {`${perSecond(entry.rate)} ${entry.name}/sec`}
               </div>
             )}
           </For>
@@ -332,9 +357,6 @@ const getJobTooltip = (
           <div class="tooltip-stat">Resource cache finds:</div>
           {engine.isExplorerGateOpen() ? (
             <>
-              <div class="tooltip-stat">
-                {`${(cacheChancePerTick * 100).toFixed(3)}% / worker / tick`}
-              </div>
               <div class="tooltip-stat">
                 {`${(cacheChancePerSecond * 100).toFixed(2)}% / worker / sec`}
               </div>

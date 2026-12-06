@@ -1583,9 +1583,34 @@ body.light-mode .city-source-btn:hover {
 }
 
 /* Monuments */
-.monument-description {
-  font-size: 0.85rem;
-  opacity: 0.8;
+.info-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-left: 8px;
+  border-radius: 50%;
+  background-color: #4d9de0;
+  color: #1a1a1a;
+  font-size: 0.9rem;
+  font-weight: bold;
+  font-style: italic;
+  line-height: 1;
+  vertical-align: middle;
+  position: relative;
+  top: -2px;
+  cursor: help;
+}
+
+body.light-mode .info-icon {
+  background-color: #007acc;
+  color: #ffffff;
+}
+
+.info-icon:focus-visible {
+  outline: 2px solid #ffd700;
+  outline-offset: 2px;
 }
 
 .monument-status {

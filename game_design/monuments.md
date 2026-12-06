@@ -61,17 +61,26 @@ lives in `src/data/story.ts`.
 
 ## World Influence boosts
 
-The prior-birth production boost (see `rebirth.md`) is **locked behind
-monuments**. A monument with `wiBoostSlot: 1` unlocks the WI(1) term; `2`
-unlocks WI(2). Each finished copy adds the slot's bonus, like the smiths add:
+Each monument type themes one influence (the Forge: production) and sits in a
+slot (1-5; the Forge is slot 1; every slot uses log10 for now). It reads the **latest rebirth's snapshot** of
+its own influence, `WI`, and unlocks two effects as copies finish:
 
-```
-slotTerm = 1 + copies × (clamp≥1(1 + log10(WI) / 100) − 1)
-productionBoost = slotTerm(WI(1)) × slotTerm(WI(2))
-```
+- **1st finished copy: the accrual multiplier.** Overflow that becomes new
+  influence, **of every type**, is multiplied by `clamp≥1(log10(WI))`. It is
+  flat: more copies add nothing. A monument reads its own influence but its
+  effect is universal.
+- **2nd finished copy: the production boost.** Each slot adds
+  `1 + (copies − 1) × (clamp≥1(1 + log10(WI) / 100) − 1)`. Copy 2 gives one step, copy 3 two, and so on. The slots
+  multiply into the one boost on raw and manufactured rates.
 
-With no copy the term is 1. No monument unlocks WI(2) yet, so only WI(1)
-applies today. The accrual multiplier is not gated.
+With no copy, no history, or `WI ≤ 10` a term is 1. Both effects are 1 in the
+first life: they read prior rebirths. The City Center shows the live values in
+the info (i) icon beside the temple's name, along with its flavor text. The
+resources panel shows one `WI(1)` row (the latest snapshots summed) once a
+rebirth has happened, with the per-type breakdown in its tooltip.
+
+Open: higher slots read the latest snapshot too (a deeper look-back is not
+designed yet); only the Forge exists today.
 
 ## Skills
 
@@ -86,7 +95,7 @@ grant; a village names its skill with `grantsSkill`.
 
 Production influence sink. Per finished copy:
 
-- Unlocks one more WI(1) production boost step.
+- 1st copy: production influence accrual multiplier; 2nd and later: one more production boost step (see above).
 - +1250 research cap.
 - +1250 storage for wood, stone, food, copper, tin and iron ore.
 - +2 `bronze_caster` and +2 `iron_caster` job slots, on top of the kilns and

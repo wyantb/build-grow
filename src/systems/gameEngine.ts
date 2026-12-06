@@ -30,6 +30,8 @@ import { getSkill } from '../data/skills.js';
 import {
   ensureMonumentEntries,
   getMonumentType,
+  INFLUENCE_HISTORY_DEPTH,
+  INFLUENCE_KEYS,
   monumentGrantsFaith,
   MONUMENT_STEPS,
   MONUMENTS,
@@ -69,6 +71,8 @@ import {
   canAffordFaithBuyState,
   getWorldInfluenceState,
   getProductionBoostState,
+  getWiSlotEffects,
+  type WiSlotEffect,
   getInfluenceAccrualMultiplierState,
   hasTradePartnerState,
   getTradableResourcesState,
@@ -1318,12 +1322,19 @@ class GameEngine {
     return getInfluenceAccrualMultiplierState(this.state);
   }
 
+  /** Each monument slot's effect, for the monument tooltip. */
+  getWiSlotEffects(): WiSlotEffect[] {
+    return getWiSlotEffects(this.state);
+  }
+
   /**
-   * The depth-2 ring of prior births' World Influence snapshots, most-recent
-   * first. WI(1) is the most recent prior birth, WI(2) the one before.
+   * The rings of prior births' influence snapshots, one per influence type,
+   * most-recent first.
    */
-  getInfluenceHistory(): number[] {
-    return [...this.state.prestige.influenceHistory];
+  getInfluenceHistory(): Record<string, number[]> {
+    return Object.fromEntries(
+      Object.entries(this.state.prestige.influenceHistory).map(([key, ring]) => [key, [...ring]]),
+    );
   }
 
   /**
@@ -2211,7 +2222,9 @@ class GameEngine {
       after,
       composition,
       faithPowerGained: this.getFriendlyVillageCount(),
-      influenceSnapshot: getWorldInfluenceState(this.state),
+      influenceSnapshot: Object.fromEntries(
+        INFLUENCE_KEYS.map((key) => [key, this.state.resources[key]]),
+      ),
     };
 
     // The Faith Power this rebirth earns is banked now, not at confirm: the
@@ -2363,10 +2376,15 @@ class GameEngine {
     // computed at beginRebirth) is banked here, and the rebirth count ticks
     // up. Buys already apply to the next world because the ledger is copied
     // wholesale. The World Influence snapshot taken at beginRebirth is
-    // pushed onto the front of the depth-2 history ring so it becomes
-    // WI(1) for the next world.
-    const snapshot = this.state.pendingRebirth?.influenceSnapshot ?? 0;
-    const nextHistory = snapshot > 0 ? [snapshot, ...this.state.prestige.influenceHistory].slice(0, 2) : [...this.state.prestige.influenceHistory];
+    // pushed onto the front of each influence's depth-5 history ring so it
+    // becomes the latest snapshot for the next world.
+    const snapshot = this.state.pendingRebirth?.influenceSnapshot ?? {};
+    const nextHistory: Record<string, number[]> = {};
+    for (const key of INFLUENCE_KEYS) {
+      const ring = this.state.prestige.influenceHistory[key] ?? [];
+      const gained = snapshot[key] ?? 0;
+      nextHistory[key] = (gained > 0 ? [gained, ...ring] : [...ring]).slice(0, INFLUENCE_HISTORY_DEPTH);
+    }
     next.prestige = {
       faithPower: this.state.prestige.faithPower,
       purchases: { ...this.state.prestige.purchases },
@@ -2992,6 +3010,45 @@ class GameEngine {
   /** Whether the explorer bronzesmith gate is open this tick. */
   isExplorerGateOpen(): boolean {
     return this.explorationSystem.isExplorerGateOpen();
+  }
+
+  /**
+   * What a resource-mode granter (the librarian) multiplies right now: the
+   * resource and the combined factor of every staffed granter of it, via the
+   * same `getResourceBoost` the tick uses. Null for a job that has no such
+   * boost.
+   */
+  getJobResourceBoost(jobId: string): { resource: ResourceEnum; factor: number } | null {
+    const resource = JOBS[jobId]?.boosts?.resource;
+    if (!resource) {return null;}
+
+    return { resource, factor: this.getResourceBoost(resource, this.getActiveGranters()) };
+  }
+
+  /**
+   * The boosts, beyond worker stats, that scale one resource of a job's
+   * production right now: the smiths' tool boost, the Faith productivity
+   * buys, and the World Influence boost the monuments unlock. These are the
+   * same helpers the tick loop multiplies by, so the tooltip matches the
+   * realized rate.
+   */
+  getJobProductionBoosts(jobId: string, resource: ResourceEnum): {
+    tool: number;
+    faith: number;
+    worldInfluence: number;
+  } {
+    const category = getResourceCategory(resource);
+    const boostable = category === 'rawMaterial' || category === 'manufactured';
+
+    return {
+      tool: this.getJobToolBoost(
+        jobId,
+        this.getActiveGranters(),
+        new Set(this.state.researchedTechnologies),
+      ),
+      faith: category ? getFaithProductivityMultiplierState(this.state, category) : 1,
+      worldInfluence: boostable ? getProductionBoostState(this.state) : 1,
+    };
   }
 
   /**

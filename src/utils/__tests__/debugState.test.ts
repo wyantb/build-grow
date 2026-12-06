@@ -13,6 +13,7 @@ import { SAVE_STORAGE_KEY } from '../../systems/saveSystem.js';
 import brianIronPayload from '../debugStates/brianIron.json';
 import brianNearMonu1Payload from '../debugStates/brianNearMonu1.json';
 import brianMonuDone1Payload from '../debugStates/brianMonuDone1.json';
+import brianRebirth1Payload from '../debugStates/brianRebirth1.json';
 
 /**
  * Every debug state must load to a WorldState the schema accepts.
@@ -58,6 +59,13 @@ describe('debug states load to a schema-valid WorldState', () => {
 
   it('the brianMonuDone1 debug state carries a finished first monument', () => {
     const state = loadDebugStatePayload(brianMonuDone1Payload as unknown as Parameters<typeof loadDebugStatePayload>[0]);
+
+    expect(WorldStateSchema.safeParse(state).success).toBe(true);
+    expect(state.monuments['temple_of_the_grand_forge']?.completed).toBeGreaterThanOrEqual(1);
+  });
+
+  it('the brianRebirth1 debug state loads and carries a finished first monument', () => {
+    const state = loadDebugStatePayload(brianRebirth1Payload as unknown as Parameters<typeof loadDebugStatePayload>[0]);
 
     expect(WorldStateSchema.safeParse(state).success).toBe(true);
     expect(state.monuments['temple_of_the_grand_forge']?.completed).toBeGreaterThanOrEqual(1);

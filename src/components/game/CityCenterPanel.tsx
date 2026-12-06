@@ -23,6 +23,7 @@ const MonumentGroup: Component<{ id: string }> = (props) => {
   const type = () => getMonumentType(props.id)!;
 
   const completed = createMemo(() => gameState.getMonumentCompleted(props.id));
+  const effect = createMemo(() => gameState.getWiSlotEffects().find((e) => e.monumentId === props.id));
   const progress = createMemo(() => gameState.getMonumentProgress(props.id));
   const building = createMemo(() => gameState.isMonumentBuilding(props.id));
   const hasStorage = createMemo(() => gameState.hasStorageForMonumentStep(props.id));
@@ -62,8 +63,41 @@ const MonumentGroup: Component<{ id: string }> = (props) => {
   return (
     <Show when={gameState.isMonumentAvailable(props.id)}>
       <section class="city-section monument-group">
-        <h3 class="city-section-heading">{type().name}</h3>
-        <div class="monument-description">{type().description}</div>
+        <h3 class="city-section-heading">
+          {type().name}
+          <Tooltip
+            content={
+              <div class="tooltip-city-item">
+                <div class="tooltip-description">{type().description}</div>
+                <Show when={effect()}>
+                  {(e) => (
+                    <>
+                      <div class="tooltip-divider" />
+                      <div>
+                        {RESOURCES[e().influenceType].name} at your last rebirth:{' '}
+                        {e().wi > 0 ? formatNumber(e().wi) : 'none yet'}
+                      </div>
+                      <div class={e().accrualUnlocked ? '' : 'tooltip-requirement'}>
+                        Accrual (1st temple): all influence gain x{formatNumber(e().accrualFactor)}
+                        {' '}(log{e().accrualBase} of last rebirth){e().accrualUnlocked ? '' : ' — locked'}
+                      </div>
+                      <div class={e().productionUnlocked ? '' : 'tooltip-requirement'}>
+                        Production (2nd temple): x{formatNumber(e().productionStepFactor)} per step, now x{formatNumber(e().productionTerm)}
+                        {' '}(1 + log{e().productionBase}/100){e().productionUnlocked ? '' : ' — locked'}
+                      </div>
+                      <div class="tooltip-available">
+                        Total production boost, all temples: x{formatNumber(gameState.getProductionBoost())}
+                      </div>
+                    </>
+                  )}
+                </Show>
+              </div>
+            }
+            placement="right"
+          >
+            <span class="info-icon" tabindex="0" aria-label={`About ${type().name}`}>i</span>
+          </Tooltip>
+        </h3>
         <div class="monument-status">
           <span>Built: {completed()}</span>
         </div>

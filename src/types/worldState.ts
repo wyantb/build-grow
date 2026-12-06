@@ -132,16 +132,20 @@ export const PendingRebirthSchema = z.object({
    */
   faithPowerGained: z.number(),
   /**
-   * World Influence at the moment the rebirth began, snapshotted so it
-   * survives a reload (the rolls are frozen the same way). Pushed onto the
-   * `prestige.influenceHistory` ring (depth-2, most-recent first) at
-   * `confirmRebirth`, where it becomes WI(1) for the next world. See
-   * `game_design/rebirth.md` (World Influence).
+   * Each influence at the moment the rebirth began, snapshotted so it
+   * survives a reload (the rolls are frozen the same way). Pushed onto each
+   * type's `prestige.influenceHistory` ring (most-recent first) at
+   * `confirmRebirth`, where it becomes the latest entry for the next world.
+   * See `game_design/rebirth.md` (World Influence).
    *
    * Optional so a save written before this field existed loads; the
-   * deserializer defaults a missing value to 0.
+   * deserializer defaults a missing value to none (an older single-number
+   * snapshot is dropped, as it cannot be split by type).
    */
-  influenceSnapshot: z.number().optional(),
+  influenceSnapshot: z.preprocess(
+    (value) => (typeof value === 'object' && value !== null ? value : undefined),
+    z.record(z.string(), z.number()).optional(),
+  ),
 });
 
 export type PendingRebirth = z.infer<typeof PendingRebirthSchema>;
@@ -371,8 +375,16 @@ export const PrestigeSchema = z.object({
   faithPower: z.number(),
   /** Faith buy id → count/tier owned. */
   purchases: z.record(z.string(), z.number()),
-  /** Prior World Influence snapshots, most-recent first: [WI(1), WI(2)]. */
-  influenceHistory: z.array(z.number()),
+  /**
+   * Prior births' snapshots of each influence (cultural_influence,
+   * production_influence, scientific_influence), most-recent first, up to
+   * `INFLUENCE_HISTORY_DEPTH` deep. An older save held one array of World
+   * Influence totals; those cannot be split by type, so they load empty.
+   */
+  influenceHistory: z.preprocess(
+    (value) => (Array.isArray(value) ? {} : value),
+    z.record(z.string(), z.array(z.number())),
+  ),
   /** Total rebirths ever. Display only; not a gate. */
   rebirthCount: z.number(),
   /**
@@ -605,7 +617,7 @@ export const createInitialState = (): WorldState => {
     prestige: {
       faithPower: 0,
       purchases: {},
-      influenceHistory: [],
+      influenceHistory: {},
       rebirthCount: 0,
       skills: [],
     },

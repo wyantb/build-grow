@@ -3,6 +3,7 @@ import GameEngine, { REBIRTH_SPRING_DAY_TIME, SCIENTIFIC_INFLUENCE_FACTOR, RAW_I
 import { createTestWorld } from './testWorld.js';
 import { DEFAULT_SPECIES_ID, NEUTRAL_STATS, SPECIES } from '../../data/species.js';
 import { RESOURCES } from '../../data/resources.js';
+import { WI_ACCRUAL_LOG_BASES, WI_PRODUCTION_LOG_BASES } from '../../data/monuments.js';
 
 const HUMAN_BASE_STATS = SPECIES.find((s) => s.id === DEFAULT_SPECIES_ID)!.baseStats;
 
@@ -34,51 +35,52 @@ describe('World Influence — derived value', () => {
   });
 });
 
+const FORGE = 'temple_of_the_grand_forge';
+const PROD = 'production_influence';
+
+// The Forge's slot is 1: accrual log10, production log10. 10000 -> log10 = 4.
+const forgeEngine = (copies: number, productionHistory: number[] = [10000]): GameEngine => {
+  const engine = new GameEngine(createTestWorld({ monuments: { [FORGE]: copies } }));
+  engine.getState().prestige.influenceHistory = { [PROD]: productionHistory };
+
+  return engine;
+};
+
 describe('World Influence — production boost', () => {
   it('is x1 with no rebirth history (first-ever rebirth)', () => {
     const engine = rebirthableWorld();
     expect(engine.getProductionBoost()).toBe(1);
   });
 
-  it('is x1 when the only prior birth had influence <= 10 (log10 <= 1)', () => {
-    const engine = rebirthableWorld();
-    engine.getState().prestige.influenceHistory = [10];
-    // 1 + log10(10)/100 = 1 + 0.01 = 1.01, which is >= 1 so it applies,
-    // but a value of 1 (log10(1) = 0) clamps the term to 1.
-    engine.getState().prestige.influenceHistory = [1];
+  it('is x1 when the prior birth had influence <= 10 (log10 <= 1)', () => {
+    expect(forgeEngine(2, [1]).getProductionBoost()).toBe(1);
+  });
+
+  it('is locked behind the second finished copy', () => {
+    expect(forgeEngine(0).getProductionBoost()).toBe(1);
+    expect(forgeEngine(1).getProductionBoost()).toBe(1);
+  });
+
+  it('the second copy grants 1 + log10(WI)/100 from the latest production snapshot', () => {
+    // 10000 -> log10 = 4 -> 1 + 4/100 = 1.04
+    expect(forgeEngine(2).getProductionBoost()).toBeCloseTo(1.04);
+  });
+
+  it('adds one more step per copy after the second, like the smiths', () => {
+    expect(forgeEngine(3).getProductionBoost()).toBeCloseTo(1 + 2 * 0.04);
+  });
+
+  it('reads only the latest snapshot, not older ones', () => {
+    expect(forgeEngine(2, [10000, 1e9]).getProductionBoost()).toBeCloseTo(1.04);
+  });
+
+  it('reads only the monument\'s own influence type', () => {
+    const engine = new GameEngine(createTestWorld({ monuments: { [FORGE]: 2 } }));
+    engine.getState().prestige.influenceHistory = { cultural_influence: [1e9], scientific_influence: [1e9] };
     expect(engine.getProductionBoost()).toBe(1);
-  });
-
-  it('applies 1 + log10(WI(1))/100 for a single prior birth', () => {
-    const engine = rebirthableWorld();
-    // WI(1) = 10000 → log10 = 4 → 1 + 4/100 = 1.04
-    engine.getState().prestige.influenceHistory = [10000];
-    expect(engine.getProductionBoost()).toBeCloseTo(1.04);
-  });
-
-  it('is locked (x1) until a production monument is built', () => {
-    const engine = new GameEngine(createTestWorld({}));
-    engine.getState().prestige.influenceHistory = [10000];
-    expect(engine.getProductionBoost()).toBe(1);
-  });
-
-  it('adds the WI(1) bonus once per finished monument, like the smiths', () => {
-    // WI(1) = 10000 -> factor 1.04, so each copy adds 0.04.
-    const two = new GameEngine(createTestWorld({ monuments: { temple_of_the_grand_forge: 2 } }));
-    two.getState().prestige.influenceHistory = [10000];
-    expect(two.getProductionBoost()).toBeCloseTo(1 + 2 * 0.04);
-  });
-
-  it('keeps WI(2) locked: no monument unlocks it yet', () => {
-    const engine = rebirthableWorld();
-    engine.getState().prestige.influenceHistory = [10000, 100000];
-    expect(engine.getProductionBoost()).toBeCloseTo(1.04);
   });
 
   it('boosts raw and manufactured production in the tick loop', () => {
-    // A lumberjack produces wood. With a production boost > 1, the gross
-    // wood delta this tick is multiplied. Set influence history so the
-    // boost is exactly 1.04 (WI(1) = 10000).
     const base = new GameEngine(createTestWorld({
       workers: { lumberjack: 1 },
       species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
@@ -86,9 +88,9 @@ describe('World Influence — production boost', () => {
     const boosted = new GameEngine(createTestWorld({
       workers: { lumberjack: 1 },
       species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
-      monuments: { temple_of_the_grand_forge: 1 },
+      monuments: { [FORGE]: 2 },
     }));
-    boosted.getState().prestige.influenceHistory = [10000];
+    boosted.getState().prestige.influenceHistory = { [PROD]: [10000] };
 
     const baseBefore = base.getState().resources.wood;
     const boostedBefore = boosted.getState().resources.wood;
@@ -101,8 +103,6 @@ describe('World Influence — production boost', () => {
   });
 
   it('does not boost research (metaphysical) production', () => {
-    // Research is generated per-population, not via a raw/manufactured job.
-    // The boost must not touch it.
     const base = new GameEngine(createTestWorld({
       population: 5,
       maxPopulation: 5,
@@ -111,9 +111,10 @@ describe('World Influence — production boost', () => {
     const boosted = new GameEngine(createTestWorld({
       population: 5,
       maxPopulation: 5,
+      monuments: { [FORGE]: 2 },
       species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
     }));
-    boosted.getState().prestige.influenceHistory = [10000];
+    boosted.getState().prestige.influenceHistory = { [PROD]: [10000] };
 
     const baseBefore = base.getState().resources.research;
     const boostedBefore = boosted.getState().resources.research;
@@ -127,23 +128,55 @@ describe('World Influence — production boost', () => {
 
 describe('World Influence — accrual multiplier', () => {
   it('is x1 with no rebirth history', () => {
-    const engine = rebirthableWorld();
-    expect(engine.getInfluenceAccrualMultiplier()).toBe(1);
+    expect(rebirthableWorld().getInfluenceAccrualMultiplier()).toBe(1);
   });
 
-  it('uses log5 for WI(1) and log10 for WI(2)', () => {
-    const engine = rebirthableWorld();
-    // WI(1) = 1000 → log5(1000) ≈ 4.29; WI(2) = 10000 → log10 = 4
-    engine.getState().prestige.influenceHistory = [1000, 10000];
-    const expected = Math.log(1000) / Math.log(5) * 4;
-    expect(engine.getInfluenceAccrualMultiplier()).toBeCloseTo(expected);
+  it('is locked (x1) until the first copy is finished', () => {
+    expect(forgeEngine(0).getInfluenceAccrualMultiplier()).toBe(1);
   });
 
-  it('clamps each term to >= 1 so a low-influence birth does not reduce accrual', () => {
-    const engine = rebirthableWorld();
-    // WI(1) = 1 → log5(1) = 0, clamped to 1; WI(2) = 1 → log10(1) = 0, clamped to 1.
-    engine.getState().prestige.influenceHistory = [1, 1];
-    expect(engine.getInfluenceAccrualMultiplier()).toBe(1);
+  it('the first copy grants log10 of the latest production snapshot', () => {
+    // WI = 1000 -> log10 = 3
+    expect(forgeEngine(1, [1000]).getInfluenceAccrualMultiplier()).toBeCloseTo(3);
+  });
+
+  it('does not grow with more copies', () => {
+    expect(forgeEngine(3, [1000]).getInfluenceAccrualMultiplier()).toBeCloseTo(3);
+  });
+
+  it('reads only its own type but applies to every type: other snapshots do not matter', () => {
+    const engine = forgeEngine(1, [1000]);
+    engine.getState().prestige.influenceHistory = { [PROD]: [1000], scientific_influence: [1e9] };
+    expect(engine.getInfluenceAccrualMultiplier()).toBeCloseTo(3);
+  });
+
+  it('clamps to >= 1 so a low-influence birth does not reduce accrual', () => {
+    expect(forgeEngine(1, [1]).getInfluenceAccrualMultiplier()).toBe(1);
+  });
+});
+
+describe('World Influence — slot effects', () => {
+  it('reports each slot with its log bases, unlocks and terms', () => {
+    const [effect] = forgeEngine(2, [10000]).getWiSlotEffects();
+    expect(effect).toMatchObject({
+      monumentId: FORGE,
+      influenceType: PROD,
+      slot: 1,
+      copies: 2,
+      wi: 10000,
+      accrualBase: 10,
+      accrualUnlocked: true,
+      productionBase: 10,
+      productionUnlocked: true,
+    });
+    expect(effect?.accrualFactor).toBeCloseTo(4);
+    expect(effect?.productionStepFactor).toBeCloseTo(1.04);
+    expect(effect?.productionTerm).toBeCloseTo(1.04);
+  });
+
+  it('uses log10 in every slot', () => {
+    expect(WI_ACCRUAL_LOG_BASES).toEqual([10, 10, 10, 10, 10]);
+    expect(WI_PRODUCTION_LOG_BASES).toEqual([10, 10, 10, 10, 10]);
   });
 });
 
@@ -213,64 +246,83 @@ describe('World Influence — accrual from overflow', () => {
       .toBeCloseTo(overflow * SCIENTIFIC_INFLUENCE_FACTOR);
   });
 
-  it('scales accrual by the influence accrual multiplier', () => {
-    // Same setup as the raw-material test, but with a history that gives a
-    // known accrual multiplier > 1. The production boost (also derived from
-    // the history) inflates the gross wood production, so the expected
-    // influence accounts for both multipliers: the overflow is
-    // (baseRate * productionBoost), and influence = overflow * baseFactor * accrualMult.
+  it('scales production-influence accrual by the Forge\'s accrual multiplier', () => {
+    // One Forge copy: accrual x log10(WI). No production boost yet (needs
+    // a second copy), so the overflow is the plain wood rate.
     const engine = new GameEngine(createTestWorld({
       workers: { lumberjack: 1 },
       resources: { wood: 750 },
       species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
+      monuments: { [FORGE]: 1 },
     }));
-    // WI(1) = 3125 → log5(3125) = 5; WI(2) absent → log10(0) clamped to 1.
-    engine.getState().prestige.influenceHistory = [3125];
-    const prodBoost = engine.getProductionBoost();
+    engine.getState().prestige.influenceHistory = { [PROD]: [100000] }; // log10 = 5
+    // The monument adds storage, so park wood at the engine's own cap.
+    engine.getState().resources.wood = engine.getMaxStorage('wood');
     const accrualMult = engine.getInfluenceAccrualMultiplier();
     expect(accrualMult).toBeCloseTo(5);
+    expect(engine.getProductionBoost()).toBe(1);
     const piBefore = engine.getState().resources.production_influence;
     const wiBefore = engine.getWorldInfluence();
     engine.runTicks(1);
 
-    expect(engine.getState().resources.production_influence - piBefore)
-      .toBeCloseTo(1.0 * prodBoost * (RESOURCES.wood.baseFactor / RAW_INFLUENCE_MOD) * accrualMult);
-    expect(engine.getWorldInfluence() - wiBefore)
-      .toBeCloseTo(1.0 * prodBoost * (RESOURCES.wood.baseFactor / RAW_INFLUENCE_MOD) * accrualMult);
+    const expected = 1.0 * (RESOURCES.wood.baseFactor / RAW_INFLUENCE_MOD) * accrualMult;
+    expect(engine.getState().resources.production_influence - piBefore).toBeCloseTo(expected);
+    expect(engine.getWorldInfluence() - wiBefore).toBeCloseTo(expected);
+  });
+
+  it('scales scientific accrual too: the effect is universal', () => {
+    const engine = new GameEngine(createTestWorld({
+      population: 5,
+      maxPopulation: 5,
+      species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
+      monuments: { [FORGE]: 1 },
+    }));
+    engine.getState().prestige.influenceHistory = { [PROD]: [100000] }; // x5
+    engine.getState().resources.research = engine.getMaxStorage('research');
+    const siBefore = engine.getState().resources.scientific_influence;
+    engine.runTicks(1);
+
+    const human = SPECIES.find((s) => s.id === DEFAULT_SPECIES_ID)!;
+    expect(engine.getState().resources.scientific_influence - siBefore)
+      .toBeCloseTo(human.baseResearch * 5 * SCIENTIFIC_INFLUENCE_FACTOR * 5);
   });
 });
 
 describe('World Influence — history snapshot at rebirth', () => {
-  it('snapshots world_influence (the derived sum) into influenceHistory at confirmRebirth (depth-2)', () => {
+  it('snapshots each influence into its own ring at confirmRebirth', () => {
     const engine = rebirthableWorld();
-    // World Influence is derived: set the components, the sum is the snapshot.
     const r = engine.getState().resources;
     r.cultural_influence = 1000;
     r.production_influence = 200;
     r.scientific_influence = 34;
-    expect(engine.getInfluenceHistory()).toEqual([]);
+    expect(engine.getInfluenceHistory()).toEqual({});
 
     engine.beginRebirth();
-    expect(engine.getState().pendingRebirth?.influenceSnapshot).toBe(1234);
+    expect(engine.getState().pendingRebirth?.influenceSnapshot).toEqual({
+      cultural_influence: 1000,
+      production_influence: 200,
+      scientific_influence: 34,
+    });
     engine.confirmRebirth();
 
-    // The new world's influence history holds the snapshot as WI(1).
-    expect(engine.getInfluenceHistory()).toEqual([1234]);
+    expect(engine.getInfluenceHistory()).toEqual({
+      cultural_influence: [1000],
+      production_influence: [200],
+      scientific_influence: [34],
+    });
     // The new world's influence components reset to 0, so the derived sum is 0.
     expect(engine.getWorldInfluence()).toBe(0);
   });
 
-  it('keeps only the two most recent snapshots (ring depth 2)', () => {
-    // Each rebirth produces a fresh world (gameTime 0, no Observatory), so
-    // the test builds a fresh rebirthable engine per rebirth and carries the
-    // prestige ledger (with its growing history) across — the same way a
-    // save/reload does.
-    let history: number[] = [];
+  it('keeps the five most recent snapshots per type (ring depth 5)', () => {
+    // Each rebirth produces a fresh world, so the test builds a fresh
+    // rebirthable engine per rebirth and carries the ledger across, the
+    // same way a save/reload does.
+    let history: Record<string, number[]> = {};
 
     const rebirth = (wi: number): void => {
       const engine = rebirthableWorld();
-      engine.getState().prestige.influenceHistory = [...history];
-      // World Influence is derived from the three accrued components.
+      engine.getState().prestige.influenceHistory = history;
       engine.getState().resources.production_influence = wi;
       engine.beginRebirth();
       engine.confirmRebirth();
@@ -278,13 +330,10 @@ describe('World Influence — history snapshot at rebirth', () => {
     };
 
     rebirth(100);
-    expect(history).toEqual([100]);
+    expect(history[PROD]).toEqual([100]);
 
-    rebirth(200);
-    expect(history).toEqual([200, 100]);
-
-    rebirth(300);
-    expect(history).toEqual([300, 200]);
+    for (const wi of [200, 300, 400, 500, 600]) {rebirth(wi);}
+    expect(history[PROD]).toEqual([600, 500, 400, 300, 200]);
   });
 
   it('the current birth does not boost the current birth (boost reads history, not live)', () => {
@@ -305,9 +354,9 @@ describe('World Influence — rate path agreement', () => {
     const boosted = new GameEngine(createTestWorld({
       workers: { lumberjack: 1 },
       species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
-      monuments: { temple_of_the_grand_forge: 1 },
+      monuments: { temple_of_the_grand_forge: 2 },
     }));
-    boosted.getState().prestige.influenceHistory = [10000]; // boost = 1.04
+    boosted.getState().prestige.influenceHistory = { [PROD]: [10000] }; // boost = 1.04
 
     const baseRates = base.getTickRates();
     const boostedRates = boosted.getTickRates();

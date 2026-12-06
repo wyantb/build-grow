@@ -82,9 +82,9 @@ the tick; it is a ledger. It holds:
 - `faithPower` — banked, unspent Faith Power (a rebirth-type resource: it
   never resets).
 - `purchases` — which Faith buys are owned, and to what tier/count.
-- `influenceHistory` — a depth-2 ring of prior births' World Influence
-  snapshots, most-recent first: `[WI(1), WI(2)]`. A first-ever rebirth has
-  an empty ring.
+- `influenceHistory` — per influence type (`cultural_influence`,
+  `production_influence`, `scientific_influence`), a depth-5 ring of prior
+  births' snapshots, most-recent first. A first-ever rebirth has empty rings.
 - `rebirthCount` — display only; not a gate.
 - `skills` — skill ids the avatar knows. Permanent; a village's discovery can
   grant one (village 2 grants `inspiring_faith`).
@@ -202,36 +202,31 @@ resets.
 The current birth's influence does **not** boost the current birth —
 the multipliers below read the history ring, not the live value.
 
-**The two log multipliers.** There are two distinct log applications,
-named distinctly in code so they cannot be conflated:
+**The two log multipliers.** Both are unlocked and computed per monument
+type (see `monuments.md`): a monument reads the latest snapshot of its own
+influence (the Forge reads `production_influence`), `WI`.
 
 1. **Production boost** — applied every tick to raw and manufactured net
-   rates. Each prior birth contributes its own `1 + log10(WI)/100`,
-   clamped to `≥1`, but **only once a monument of its slot is built**
-   (see `monuments.md`). Within a slot the finished copies add up (like the
-   smiths); the slots multiply:
+   rates. Unlocked by a monument type's **second** finished copy:
 
    ```
-   slotTerm(i)     = 1 + copies(i) × (clamp≥1(1 + log10(WI(i)) / 100) − 1)
-   productionBoost = slotTerm(1) × slotTerm(2)
+   slotTerm(i)     = 1 + (copies(i) − 1) × (clamp≥1(1 + log10(WI(i)) / 100) − 1)
+   productionBoost = Π slotTerm(i)        log10 in every slot
    ```
 
-   A prior birth with influence `≤10` (`log10 ≤ 1`) contributes `×1`. A
-   first-ever rebirth (empty history), or a world with no matching monument,
-   → `×1`. No monument unlocks WI(2) yet, so its term is always 1 today.
-
-2. **Influence accrual multiplier** — applied every tick when computing
-   the overflow that becomes new `production_influence` and
-   `scientific_influence`:
+2. **Influence accrual multiplier** — applied every tick to the overflow that
+   becomes new influence. Unlocked by the monument's
+   **first** finished copy, and flat after that:
 
    ```
-   accrualMultiplier = clamp≥1( log5(WI(1)) ) × clamp≥1( log10(WI(2)) )
+   accrualMultiplier = Π clamp≥1( log10(WI(i)) )   over unlocked slots
    ```
 
-   Note the **different base (5)** on the `WI(1)` term: `log5(x) ≈ 1.43·log10(x)`,
-   so accrual accelerates faster than the production boost. This is the
-   intended exponential driver: a thrice-rebirthed player accrues
-   influence far faster than a first-timer.
+   It is universal: it scales every influence's overflow accrual (production
+   and scientific), whichever type the monument reads.
+
+A first-ever rebirth (no history) or a world without the matching monument
+copies → ×1.
 
 Both clamp to `≥1` so a fresh player is never penalized.
 

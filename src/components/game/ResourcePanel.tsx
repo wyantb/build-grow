@@ -353,6 +353,32 @@ const ResourcePanel: Component<{ activeTab: () => VillageTab }> = (props) => {
           {(row) => <ResourceRow row={row} rates={rates} activeTab={props.activeTab} />}
         </For>
       </Show>
+      <Show when={gameState.getLastRebirthInfluences().some((entry) => entry.amount > 0)}>
+        <div class="resource-row">
+          <Tooltip
+            content={
+              <div class="tooltip-city-item">
+                <div class="tooltip-description">
+                  World Influence at your last rebirth. Temples read from it.
+                </div>
+                <div class="tooltip-divider" />
+                <For each={gameState.getLastRebirthInfluences()}>
+                  {(entry) => (
+                    <div>{RESOURCES[entry.key].name}: {formatNumber(entry.amount)}</div>
+                  )}
+                </For>
+              </div>
+            }
+            placement="right"
+          >
+            <span class="resource-name">WI(1)</span>
+          </Tooltip>
+          <span class="resource-amount">
+            {formatNumber(gameState.getLastRebirthInfluences().reduce((sum, entry) => sum + entry.amount, 0))}
+          </span>
+          <span class="resource-rate">-</span>
+        </div>
+      </Show>
       <Show when={gameState.getFaithPower() > 0}>
         <div class="solid-resource-divider" />
         <div class="resource-row faith-row">

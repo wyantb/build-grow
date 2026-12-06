@@ -16,6 +16,9 @@ import {
   getMonumentType,
   MONUMENT_STEPS,
   MONUMENTS,
+  WI_ACCRUAL_LOG_BASES,
+  WI_PRODUCTION_LOG_BASES,
+  type InfluenceKey,
 } from '../data/monuments.js';
 import type { Resource } from '../types/worldState.js';
 import type { CappedResource, ResourceCategory, ResourceEnum } from '../data/resources.js';
@@ -159,18 +162,6 @@ export function getMonumentJobSlots(state: WorldState, jobId: string): number {
   return total;
 }
 
-/** Finished copies, across monuments, that unlock one World Influence boost. */
-export function getWiBoostMonumentCount(state: WorldState, slot: 1 | 2): number {
-  let total = 0;
-  for (const type of MONUMENTS) {
-    if (type.wiBoostSlot === slot) {
-      total += getMonumentCompleted(state, type.id);
-    }
-  }
-
-  return total;
-}
-
 /**
  * Faith Power earned by a rebirth that begins from this world.
  *
@@ -254,10 +245,13 @@ export function getResourceCategory(resource: string): ResourceCategory | undefi
 // It is the sum of the three accrued influence resources at the moment it is
 // read: cultural_influence + production_influence + scientific_influence.
 // It resets each rebirth, and only its history snapshots (taken at
-// beginRebirth) survive on `prestige.influenceHistory`. Those snapshots drive
-// two multipliers:
-//   - productionBoost: a terminal multiplier on raw + manufactured net rates.
-//   - accrualMultiplier: scales how fast overflow becomes new influence.
+// beginRebirth, one ring per influence type) survive on
+// `prestige.influenceHistory`. Each monument type reads the latest snapshot of
+// its own influence and drives two multipliers:
+//   - accrualMultiplier: scales how fast overflow becomes new influence
+//     (of every type; unlocked by the monument's first finished copy).
+//   - productionBoost: a terminal multiplier on raw + manufactured net rates
+//     (unlocked by the second finished copy).
 // Both clamp to >= 1 so a fresh player (no history) is never penalized.
 // ---------------------------------------------------------------------------
 
@@ -275,49 +269,81 @@ export function getWorldInfluenceState(state: WorldState): number {
 }
 
 /**
- * The production boost from prior births' influence, as a terminal multiplier
- * on raw + manufactured net rates. Each prior birth contributes its own
- * `1 + log10(WI)/100` (clamped to >= 1) only once a monument of its slot is
- * built, scaled by the number of finished copies; slots multiply.
- *
- * A first-ever rebirth (no history) or a world with no monument yields x1.
+ * What one monument type's slot contributes, from the latest rebirth's
+ * snapshot of its influence. `wi` is that snapshot (0 with no history).
+ * The first finished copy unlocks the accrual multiplier; the second unlocks
+ * the production boost, which then grows with each further copy.
  */
-export function getProductionBoostState(state: WorldState): number {
-  const history = state.prestige.influenceHistory;
-  let boost = 1;
+export interface WiSlotEffect {
+  monumentId: string;
+  name: string;
+  influenceType: InfluenceKey;
+  slot: number;
+  copies: number;
+  wi: number;
+  accrualBase: number;
+  accrualUnlocked: boolean;
+  /** `clamp>=1(log_base(wi))`: the accrual multiplier this slot grants (1 while locked). */
+  accrualFactor: number;
+  productionBase: number;
+  productionUnlocked: boolean;
+  /** `clamp>=1(1 + log_base(wi)/100)`: the bonus one boost step grants. */
+  productionStepFactor: number;
+  /** `1 + (copies - 1) x (stepFactor - 1)`: this slot's production term (1 while locked). */
+  productionTerm: number;
+}
 
-  // WI(1) and WI(2) each stay locked until a monument of their slot stands.
-  // Within a slot the finished copies add up (like the smiths): one copy
-  // grants the slot's bonus once, two copies twice, and so on.
-  for (const slot of [1, 2] as const) {
-    const wi = history[slot - 1];
-    if (wi === undefined) {continue;}
-    const factor = clampGe1(1 + log10(wi) / 100);
-    boost *= 1 + getWiBoostMonumentCount(state, slot) * (factor - 1);
-  }
+/** The latest rebirth's snapshot of one influence (0 when there is none). */
+export function getLatestInfluenceSnapshot(state: WorldState, type: InfluenceKey): number {
+  return state.prestige.influenceHistory[type]?.[0] ?? 0;
+}
 
-  return boost;
+/** Every monument slot's effect, in catalog order. */
+export function getWiSlotEffects(state: WorldState): WiSlotEffect[] {
+  return MONUMENTS.map((type) => {
+    const copies = getMonumentCompleted(state, type.id);
+    const wi = getLatestInfluenceSnapshot(state, type.influenceType);
+    const accrualBase = WI_ACCRUAL_LOG_BASES[type.wiSlot - 1] ?? 0;
+    const productionBase = WI_PRODUCTION_LOG_BASES[type.wiSlot - 1] ?? 0;
+    const accrualUnlocked = copies >= 1;
+    const productionUnlocked = copies >= 2;
+    const productionStepFactor = clampGe1(1 + logBase(wi, productionBase) / 100);
+
+    return {
+      monumentId: type.id,
+      name: type.name,
+      influenceType: type.influenceType,
+      slot: type.wiSlot,
+      copies,
+      wi,
+      accrualBase,
+      accrualUnlocked,
+      accrualFactor: accrualUnlocked ? clampGe1(logBase(wi, accrualBase)) : 1,
+      productionBase,
+      productionUnlocked,
+      productionStepFactor,
+      productionTerm: productionUnlocked ? 1 + (copies - 1) * (productionStepFactor - 1) : 1,
+    };
+  });
 }
 
 /**
- * The accrual multiplier that scales how fast overflow becomes new World
- * Influence. WI(1) uses log5 (more aggressive), WI(2) uses log10; both clamp
- * to >= 1. A fresh player gets x1.
+ * The production boost from prior births' influence, as a terminal multiplier
+ * on raw + manufactured net rates: the product of every slot's production
+ * term. A world with fewer than two copies of a monument, or no history, is x1.
  */
-export function getInfluenceAccrualMultiplierState(state: WorldState): number {
-  const history = state.prestige.influenceHistory;
-  if (history.length === 0) {
-    return 1;
-  }
-
-  const wi1 = history[0] ?? 0;
-  const wi2 = history[1] ?? 0;
-
-  return clampGe1(logBase(wi1, 5)) * clampGe1(log10(wi2));
+export function getProductionBoostState(state: WorldState): number {
+  return getWiSlotEffects(state).reduce((boost, effect) => boost * effect.productionTerm, 1);
 }
 
-function log10(x: number): number {
-  return x > 0 ? Math.log10(x) : 0;
+/**
+ * The accrual multiplier on the overflow that becomes new influence (of every
+ * type): the product of the accrual factors of the unlocked monuments. A
+ * monument reads its own influence type's history but its effect is universal.
+ * x1 until a monument has a finished copy.
+ */
+export function getInfluenceAccrualMultiplierState(state: WorldState): number {
+  return getWiSlotEffects(state).reduce((mult, effect) => mult * effect.accrualFactor, 1);
 }
 
 function logBase(x: number, base: number): number {
