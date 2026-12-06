@@ -111,7 +111,7 @@ Production influence sink. Per finished copy:
 
 - 1st copy: production influence accrual multiplier; 2nd: the cap bonus; 3rd and later: one more production boost step (see above).
 - +1250 research cap.
-- +1250 storage for wood, stone, food, copper, tin and iron ore.
+- +1250 storage for wood, stone, food, copper, tin, iron ore and coal.
 - +2 `bronze_caster` and +2 `iron_caster` job slots, on top of the kilns and
   smelters.
 

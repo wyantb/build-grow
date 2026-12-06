@@ -257,6 +257,18 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     production: { iron: 0.25 },
     consumption: { iron_ore: 0.3 },
   },
+  coal_miner: {
+    id: 'coal_miner',
+    name: 'Coal Miner',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Digs coal from seams beneath the hills. Coal burns hot enough to smelt steel.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'coal_mine',
+    // 0.18 coal/tick → 0.9/s (a little slower than iron mining; coal is dearer per unit)
+    production: { coal: 0.18 },
+    consumption: ZERO,
+  },
   lime_miner: {
     id: 'lime_miner',
     name: 'Lime Miner',
@@ -418,6 +430,7 @@ export const JOB_STATS: JobStatsCompleteMap = {
   playwright: { primary: 'charisma', secondary: 'intelligence' },
   iron_miner: { primary: 'strength', secondary: 'constitution' },
   iron_caster: { primary: 'constitution', secondary: 'strength' },
+  coal_miner: { primary: 'strength', secondary: 'constitution' },
   lime_miner: { primary: 'strength', secondary: 'constitution' },
   concrete_mixer_job: { primary: 'constitution', secondary: 'strength' },
   sand_miner: { primary: 'strength', secondary: 'constitution' },

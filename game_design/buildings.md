@@ -35,7 +35,7 @@ See src/data/buildings.ts
 | Category | Buildings |
 |----------|----------|
 | Residential Block | Hut, Insula |
-| Rural District | Lumberjack Post, Quarry, Farm, Copper Mine, Tin Mine, Iron Mine, Limestone Quarry, Sand Quarry |
+| Rural District | Lumberjack Post, Quarry, Farm, Copper Mine, Tin Mine, Iron Mine, Coal Mine, Limestone Quarry, Sand Quarry |
 | Factory District | Copper Kiln, Bronzesmith, Pottery Studio, Paper Mill, Iron Smelter, Blacksmith, Concrete Mixer, Glassworks |
 | Research District | Estate, Library, Theatre, Academia, Scriptorium, Drama Guild, Observatory |
 | Commercial Core | Market, Caravanserai |

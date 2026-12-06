@@ -195,11 +195,8 @@ export const RESOURCES = {
   /**
    * Coal, a proto-steel-age fuel.
    *
-   * Unlocked only by befriending the second village (see
-   * `game_design/rebirth.md` and `game_design/market.md`). The `coal_mining`
-   * tech is granted when that village turns friendly, not researched in
-   * the panel, so its `unlocksTech` gates the resource's visibility the
-   * same way iron's does.
+   * Dug by coal miners at the coal mine. Its `unlocksTech` (`coal_mining`)
+   * gates the resource's visibility the same way iron's does.
    */
   coal: makeResource({
     capped: true,
@@ -209,7 +206,7 @@ export const RESOURCES = {
     baseRarity: 3,
     tradeable: true,
     category: 'rawMaterial',
-    production: null,
+    production: 'coal_miner',
     unlocksTech: 'coal_mining',
   }),
   /** Shaped by ceramists from stone; used for pottery and other wares. */

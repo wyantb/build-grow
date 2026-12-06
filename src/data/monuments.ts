@@ -110,6 +110,7 @@ export const MONUMENTS: MonumentType[] = [
       copper: 1250,
       tin: 1250,
       iron_ore: 1250,
+      coal: 1250,
       lime: 1250,
       sand: 1250,
     },

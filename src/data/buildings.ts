@@ -310,6 +310,15 @@ export const BUILDING_TYPES: BuildingType[] = [
     category: 'Outskirts',
   },
   {
+    id: 'coal_mine',
+    name: 'Coal Mine',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Opens seams of coal beneath the hills. Provides work for coal miners.',
+    cost: { wood: 160, stone: 140, iron: 30 },
+    requiresTechs: ['coal_mining'],
+    category: 'Outskirts',
+  },
+  {
     id: 'iron_smelter',
     name: 'Iron Smelter',
     description: 'A dedicated furnace for smelting raw iron ore into workable iron ingots.',
