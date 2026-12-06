@@ -183,14 +183,16 @@ export interface ResourceBreakdown {
 export const REBIRTH_LIVES = 5;
 
 /**
- * Research overflow converts to scientific influence at this factor.
+ * Research overflow converts to scientific influence at this factor: half a
+ * unit of influence per unit of overflow research. Several resources now
+ * co-produce scientific influence, so the overflow path is kept modest.
  *
  * Raw/manufactured overflow uses each resource's `baseFactor`; research has
  * no baseFactor, so a single constant stands in. Used by both the tick
  * accrual (`accrueWorldInfluence`) and the breakdown (`getInfluenceBreakdown`)
  * so they agree.
  */
-export const SCIENTIFIC_INFLUENCE_FACTOR = 2;
+export const SCIENTIFIC_INFLUENCE_FACTOR = 0.5;
 
 class GameEngine {
   private state: WorldState;

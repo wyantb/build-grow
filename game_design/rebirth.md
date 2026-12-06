@@ -171,7 +171,7 @@ each rebirth and accumulate tick by tick:
   production influence.
 - **`scientific_influence`** — accrued every tick, before the clamp.
   When research is capped but still generating, the discarded research
-  becomes `overflow × SCIENTIFIC_INFLUENCE_FACTOR`. It is also co-produced
+  becomes `overflow × SCIENTIFIC_INFLUENCE_FACTOR` (0.5, i.e. overflow ÷ 2). It is also co-produced
   (not scaled by the accrual multiplier): `manuscript` feeds it fully and
   `discourse` feeds half of its influence, at `1 unit per baseFactor`
   produced.

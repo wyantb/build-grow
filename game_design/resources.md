@@ -101,7 +101,7 @@ The first three are true accrued resources; `world_influence` is derived:
   takes a resource id, or a record of shares).
 - **Scientific Influence** accrues every tick from overflow — when
   research is still generating past its cap, the discarded amount becomes
-  `overflow × SCIENTIFIC_INFLUENCE_FACTOR` of this resource, scaled by the accrual multiplier.
+  `overflow × SCIENTIFIC_INFLUENCE_FACTOR` (0.5, i.e. overflow ÷ 2) of this resource, scaled by the accrual multiplier.
 - **World Influence** is **not** accrued. It is a derived value, read
   live as `cultural_influence + production_influence +
   scientific_influence`. Its per-run amount resets each rebirth; only its
