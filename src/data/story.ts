@@ -30,11 +30,11 @@ export const STORIES = {
   village1: {
     id: 'story-village-1',
     text: 'You find some poor peoples, living a simple agrarian life near your village. They have sharp ears, tall, with a proud bearing, like the elves in stories you read during your childhood. Odd. Impossible? There should\'ve been some sign of these people in the archaelogical record, or still living, or... Regardless, it seems to you like they\'re oddly productive at farming; perhaps you could trade with them for some surplus. Barter is simple enough even if you can\'t meaningfully communicate yet.',
+    hint: 'HINT: initially, villages can be befriended by producing cultural influence via plays (or later cultural products). The first cultural influence landmark is not steep; the cost is worth the benefit.',
   },
   village1Friendly: {
-    // TODO BRIAN friendly - mark the capture of some DNA for cloning + visit from the elvish god champion
     id: 'story-village-1-friendly',
-    text: 'story-village-1-friendly',
+    text: 'Your people, as simple as their plays are, have impressed these elves; you feel...empowered, somehow. Ignoring than, you start trading with them. You also take the opportunity, in the chaos of these initial celebrations, to collect some elvish DNA samples. You expect you might be able to clone them, later, if you can adapt enough of it to your existing clone vats.\n\n"Nice prize you\'ve got there, son". An old man remarks to you. You send him a quick, suspicious look. You meant to grab the hair, and dust - a gold mine of DNA - in private. "No harm meant, good sir. We are looking forward to seeing your gifts in our world." You stand confused - we? Who is we? Who\'s watching? Uneasy, you look away for just a second, and the old man is gone.\n\nTroubling.',
   },
   astronomy: {
     id: 'story-astronomy',
@@ -43,11 +43,11 @@ export const STORIES = {
   village2: {
     id: 'story-village-2',
     text: 'These peoples...you find more of the sharp-eared "elves". But these are richer, more numerous, more developed. And they have a great monument in the center of town; none of your people are allowed access, but you can tell they hold great reverence for it. Surely it\'s a superstitution, but...maybe...no. You have work to do, you must carry on.',
+    hint: 'HINT: the cultural influence to make village2 friendly is designed to be impractical to generate in your first rebirth. You do you, but I expect you\'ll be bored if you sit around that long as the content is designed to rebirth sooner than that.',
   },
   observatoryBuilt: {
     id: 'story-observatory-built',
-    text: 'The Observatory stands tall. As your people begin charting the stars, you put them together, and refuse to accept it. Surely, they\'re misrecording the data? These are no constellations you\'re familiar with. Sure they have yet to disobey any of your orders, but they are acting oddly. So far you have the exact control you expected, from your cloning and inborn training programs. So why...\n\nDays later, your people report a troubling development. "A great beast in the sky", they said. You take a look yourself, and it\'s still far off, but you cannot forget what you see. A leviathon. The harbringer of the end from your own time. From, you\'re slowly coming to realize, your own world. It is here, as well. Why? How? You also think back to that elvish monument. Do they...worship this being? It\'s focused to that section of the sky, now that you can compare. "Proud", hpmh. They\'re simpletons seeking shelter in a storm. There must be some way of developing more power and capability on this rock; YOU built that time machine with your drive, your vision, your knowledge. There IS a way.',
-    // TODO BRIAN \n\n visit from elvish god champion
+    text: 'The Observatory stands tall. As your people begin charting the stars, you put them together, and refuse to accept it. Surely, they\'re misrecording the data? These are no constellations you\'re familiar with. Sure they have yet to disobey any of your orders, but they are acting oddly. So far you have the exact control you expected, from your cloning and inborn training programs. So why...\n\nDays later, your people report a troubling development. "A great beast in the sky", they said. You take a look yourself, and it\'s still far off, but you cannot forget what you see. A leviathon. The harbringer of the end from your own time. From, you\'re slowly coming to realize, your own world. It is here, as well. Why? How? You also think back to that elvish monument. Do they...worship this being? It\'s focused to that section of the sky, now that you can compare. "Proud", hpmh. They\'re simpletons seeking shelter in a storm. There must be some way of developing more power and capability on this rock; YOU built that time machine with your drive, your vision, your knowledge. There IS a way.\n\nAfter firming your resolve, you begin to head back to your lab; but there\'s a young woman with you, hand on the foundation of the telescope. "Marvelous machine; how did you ever come up with such a...\'unique\' concept? Melting sand to focus rays of light into a tight spot." You react quickly, this time; ever since the visit from the old man you\'ve only walked around with a primitive weapon. You grab your spear, and turn back to her - but she, too, is already gone. How did she get in? You are reminded of the old man, making some vague comment and disappearing. Are they connected?\n\nFrustrating. This is the second time you\'ve been surprised here, and you have no recourse you can think of.',
   },
   monumentFirstProgress: {
     // TODO BRIAN both
@@ -63,6 +63,7 @@ export const STORIES = {
     // TODO BRIAN lands back on the same world, likely with an elf and a few upgrades
     id: 'story-first-rebirth',
     text: 'story-first-rebirth',
+    hint: 'HINT: befriending each village gains you more faith power. The cost to befriend village 2 is more easily reachable after you re-build the Temple of the Grand Forge, with a prior-rebirth World Influence (WI(1)) in the tank.',
   },
 } as const satisfies Record<string, StoryBeat>;
 
