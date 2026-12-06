@@ -10,7 +10,7 @@
  */
 
 /** Where a resource comes from. */
-export type ResourceCategory = 'rawMaterial' | 'manufactured' | 'metaphysical' | 'abstract';
+export type ResourceCategory = 'rawMaterial' | 'manufactured' | 'metaphysical' | 'influence';
 
 /**
  * A single catalogued resource.
@@ -392,7 +392,7 @@ export const RESOURCES = {
     baseFactor: 0,
     baseRarity: 0,
     tradeable: false,
-    category: 'abstract',
+    category: 'influence',
     production: null,
     unlocksTech: null,
     requiresSkills: ['faith_instinct'],
@@ -413,7 +413,7 @@ export const RESOURCES = {
     baseFactor: 0,
     baseRarity: 0,
     tradeable: false,
-    category: 'abstract',
+    category: 'influence',
     production: null,
     unlocksTech: null,
     requiresSkills: ['faith_instinct'],
@@ -433,7 +433,7 @@ export const RESOURCES = {
     baseFactor: 0,
     baseRarity: 0,
     tradeable: false,
-    category: 'abstract',
+    category: 'influence',
     production: null,
     unlocksTech: null,
     requiresSkills: ['faith_instinct'],
@@ -441,7 +441,7 @@ export const RESOURCES = {
   /**
    * Magical influence, the mana counterpart of the other influence resources.
    *
-   * An abstract influence resource that resets each rebirth. Nothing
+   * An influence resource that resets each rebirth. Nothing
    * produces it yet; it is visible once the avatar knows both Faith Instinct
    * and Mana Knowledge.
    */
@@ -454,7 +454,7 @@ export const RESOURCES = {
     baseFactor: 0,
     baseRarity: 0,
     tradeable: false,
-    category: 'abstract',
+    category: 'influence',
     production: null,
     unlocksTech: null,
     requiresSkills: ['faith_instinct', 'mana_knowledge'],
@@ -476,7 +476,7 @@ export const RESOURCES = {
     baseFactor: 0,
     baseRarity: 0,
     tradeable: false,
-    category: 'abstract',
+    category: 'influence',
     production: null,
     unlocksTech: null,
     requiresSkills: ['faith_instinct'],
@@ -552,9 +552,9 @@ export const METAPHYSICAL_RESOURCES = (
   .filter(([, r]) => r.category === 'metaphysical')
   .map(([key]) => key);
 
-/** Abstract resources: influence-type (reset each rebirth) prestige currencies. */
-export const ABSTRACT_RESOURCES = (
+/** Influence resources: influence-type (reset each rebirth) prestige currencies. */
+export const INFLUENCE_RESOURCES = (
   Object.entries(RESOURCES) as [ResourceEnum, ResourceEntry][]
 )
-  .filter(([, r]) => r.category === 'abstract')
+  .filter(([, r]) => r.category === 'influence')
   .map(([key]) => key);

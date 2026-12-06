@@ -304,7 +304,7 @@ describe('housing breakdown', () => {
   it('houses MONUMENT_HOUSING people per finished monument copy', () => {
     const before = new GameEngine(createTestWorld({})).getPopulationCapacity();
     const engine = new GameEngine(createTestWorld({
-      monuments: { temple_of_the_grand_forge: 2 }
+      monuments: { temple_of_the_grand_forge: 2 },
     }));
     const monumentEntries = engine.getHousingBreakdown()
       .filter((e) => e.label.startsWith('Temple of the Grand Forge'));

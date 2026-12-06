@@ -1,7 +1,7 @@
 import { For, Show, createMemo, createSignal } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
-import { FAITH_BUYS, LINEAGE_STAT_GAIN, SIMPLE_FAITH_BUY_IDS, type SimpleFaithBuyId } from '../../data/faithBuys.js';
+import { FAITH_BUYS, LINEAGE_STAT_GAIN, DEVOTION_MONUMENT_IDS, devotionMaxLevel, devotionName, SIMPLE_FAITH_BUY_IDS, type SimpleFaithBuyId } from '../../data/faithBuys.js';
 import { RESOURCES, type CappedResource, type ResourceEnum } from '../../data/resources.js';
 import { SPECIES, STAT_NAMES, STAT_LABELS, type StatName } from '../../data/species.js';
 import Tooltip from '../ui/Tooltip.js';
@@ -106,6 +106,48 @@ const FaithPanel: Component = () => {
             }}
           </For>
         </div>
+      </section>
+
+      {/* Monument Devotion: one buy per monument, gating its production boost and cap bonus. */}
+      <section class="faith-section">
+        <h3>Monument Devotion</h3>
+        {/* TODO BRIAN */}
+        <p class="rebirth-hint">
+          Each monument has its own Devotion. Level 1 unlocks that monument's production boost
+          (with a second finished copy). Level 2 unlocks its capped-storage influence bonus
+          (with a third). Two levels at most.
+        </p>
+        <For each={DEVOTION_MONUMENT_IDS}>
+          {(monumentId) => {
+            const level = createMemo(() => gameState.getDevotionLevel(monumentId));
+            const cost = createMemo(() => gameState.getDevotionCost(monumentId));
+            const affordable = createMemo(() => gameState.canAffordDevotion(monumentId));
+            const maxLevel = devotionMaxLevel(monumentId);
+
+            return (
+              <div class="faith-buy-row">
+                <div class="faith-buy-info">
+                  <span class="faith-buy-name">{devotionName(monumentId)}</span>
+                  {/* TODO BRIAN */}
+                  <span class="faith-buy-desc">Level {level()} of {maxLevel}</span>
+                </div>
+                <Show
+                  when={level() < maxLevel}
+                  fallback={<span class="faith-buy-owned">Maxed</span>}
+                >
+                  <button
+                    class="action-button"
+                    type="button"
+                    disabled={!affordable()}
+                    onClick={() => gameState.purchaseDevotion(monumentId)}
+                  >
+                    {cost()} FP
+                  </button>
+                </Show>
+              </div>
+            );
+          }}
+        </For>
       </section>
 
       {/* Lineage: +N to one species stat, cost by band. */}

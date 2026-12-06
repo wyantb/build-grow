@@ -8,7 +8,25 @@ import { CAPPED_RESOURCES, RESOURCES } from '../../data/resources.js';
 import type { ResourceEnum } from '../../data/resources.js';
 import type { Resource } from '../../types/worldState.js';
 import { timeToIncome, timeToAvailable, formatTime } from '../../utils/formatTimeToAfford.js';
-import { MONUMENTS, MONUMENT_STEPS, getMonumentType } from '../../data/monuments.js';
+import { devotionName } from '../../data/faithBuys.js';
+import {
+  MONUMENTS,
+  MONUMENT_STEPS,
+  getMonumentType,
+  WI_CAP_BONUS_DEVOTION_LEVEL,
+  WI_CAP_BONUS_UNLOCK_COPIES,
+  WI_PRODUCTION_DEVOTION_LEVEL,
+  WI_PRODUCTION_UNLOCK_COPIES,
+} from '../../data/monuments.js';
+
+/** Why a slot is locked: the missing finished copies and/or Devotion level. */
+const lockReason = (devotion: string, copies: number, needCopies: number, level: number, needLevel: number): string => {
+  const missing: string[] = [];
+  if (copies < needCopies) {missing.push(`${needCopies} finished temples`);}
+  if (level < needLevel) {missing.push(`${devotion} level ${needLevel} (Faith buy)`);}
+
+  return `needs ${missing.join(' and ')}`;
+};
 
 /** A shared dialog that is currently open. */
 type ActiveDialog = 'housing' | 'storage' | 'research' | null;
@@ -81,13 +99,15 @@ const MonumentGroup: Component<{ id: string }> = (props) => {
                         {' '}(log{e().accrualBase} of last rebirth){e().accrualUnlocked ? '' : ' — locked'}
                       </div>
                       {/* TODO BRIAN */}
-                      <div class={e().capBonusUnlocked ? '' : 'tooltip-requirement'}>
-                        Capped storage (2nd temple): each capped resource adds temples x log10(cap) influence per second (now {e().capBonusCopies} x)
-                        {e().capBonusUnlocked ? '' : ' — locked'}
-                      </div>
                       <div class={e().productionUnlocked ? '' : 'tooltip-requirement'}>
-                        Production (3rd temple): x{formatNumber(e().productionStepFactor)} per step, now x{formatNumber(e().productionTerm)}
-                        {' '}(1 + log{e().productionBase}/100){e().productionUnlocked ? '' : ' — locked'}
+                        Production (2nd temple): x{formatNumber(e().productionStepFactor)} per step, now x{formatNumber(e().productionTerm)}
+                        {' '}(1 + log{e().productionBase}/100)
+                        {e().productionUnlocked ? '' : ` — locked: ${lockReason(devotionName(e().monumentId), e().copies, WI_PRODUCTION_UNLOCK_COPIES, e().devotionLevel, WI_PRODUCTION_DEVOTION_LEVEL)}`}
+                      </div>
+                      {/* TODO BRIAN */}
+                      <div class={e().capBonusUnlocked ? '' : 'tooltip-requirement'}>
+                        Capped storage (3rd temple): each capped resource adds temples x log10(cap) influence per second (now {e().capBonusCopies} x)
+                        {e().capBonusUnlocked ? '' : ` — locked: ${lockReason(devotionName(e().monumentId), e().copies, WI_CAP_BONUS_UNLOCK_COPIES, e().devotionLevel, WI_CAP_BONUS_DEVOTION_LEVEL)}`}
                       </div>
                       <div class="tooltip-available">
                         Total production boost, all temples: x{formatNumber(gameState.getProductionBoost())}

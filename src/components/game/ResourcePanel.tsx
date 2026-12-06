@@ -6,7 +6,7 @@ import { formatExact, formatNumber } from '../../utils/formatNumber.js';
 import { timeToFull, formatTime } from '../../utils/formatTimeToAfford.js';
 import Tooltip from '../ui/Tooltip.js';
 import { StorageFullIcon, WarningIcon } from '../ui/icons.js';
-import { RESOURCES, RAW_MATERIAL_RESOURCES, MANUFACTURED_RESOURCES, METAPHYSICAL_RESOURCES, ABSTRACT_RESOURCES } from '../../data/resources.js';
+import { RESOURCES, RAW_MATERIAL_RESOURCES, MANUFACTURED_RESOURCES, METAPHYSICAL_RESOURCES, INFLUENCE_RESOURCES } from '../../data/resources.js';
 import type { ResourceEnum, ResourceEntry, CappedResource } from '../../data/resources.js';
 import { focusResource, clearResourceFocus } from '../../hooks/useResourceFocus.js';
 import {
@@ -54,11 +54,11 @@ const METAPHYSICAL_ROWS: ResourceRowDef[] = METAPHYSICAL_RESOURCES.map(
   (key) => ({ key, cappedKey: RESOURCES[key].capped ? key as CappedResource : undefined }),
 );
 
-// Abstract resources (cultural influence, carried across rebirth) are
+// Influence resources (cultural influence, carried across rebirth) are
 // shown only in debug builds, so a developer can watch the production
 // breakdown while tuning the drama chain. They are not part of the shipped
 // resource panel.
-const ABSTRACT_ROWS: ResourceRowDef[] = ABSTRACT_RESOURCES.map((key) => ({ key }));
+const INFLUENCE_ROWS: ResourceRowDef[] = INFLUENCE_RESOURCES.map((key) => ({ key }));
 
 const ResourceRow = (props: {
   row: ResourceRowDef;
@@ -379,9 +379,9 @@ const ResourcePanel: Component<{ activeTab: () => VillageTab }> = (props) => {
           }}
         </For>
       </Show>
-      <Show when={ABSTRACT_ROWS.length > 0 && gameState.hasSkill('faith_instinct')}>
+      <Show when={INFLUENCE_ROWS.length > 0 && gameState.hasSkill('faith_instinct')}>
         <div class="solid-resource-divider" />
-        <For each={ABSTRACT_ROWS}>
+        <For each={INFLUENCE_ROWS}>
           {(row) => {
             const isVisible = useResourceVisible(row.key);
 

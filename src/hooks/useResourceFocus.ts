@@ -1,6 +1,6 @@
 import { createSignal } from 'solid-js';
 import type { ResourceEnum } from '../data/resources.js';
-import { ABSTRACT_RESOURCES } from '../data/resources.js';
+import { INFLUENCE_RESOURCES } from '../data/resources.js';
 
 /**
  * The resource the player is currently focusing by hovering a resource row,
@@ -20,14 +20,14 @@ const [focusedResource, setFocusedResource] = createSignal<ResourceEnum | null>(
  * The resources that never participate in the focus highlight.
  *
  * `gold` is the economy, not a produced good; `population` is not a resource
- * at all; the abstract influence resources (cultural / production /
+ * at all; the influence resources (cultural / production /
  * scientific / world) are accrued prestige currencies with no per-job
  * producer a row could point at. Everything else — raw materials,
  * manufactured goods, `research`, and `geo_knowledge` (maps) — is focusable.
  */
 const NON_FOCUSABLE: ReadonlySet<ResourceEnum> = new Set<ResourceEnum>([
   'gold',
-  ...ABSTRACT_RESOURCES,
+  ...INFLUENCE_RESOURCES,
 ]);
 
 /** True when hovering this resource should drive the focus highlight. */

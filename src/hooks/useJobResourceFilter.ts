@@ -23,7 +23,7 @@ const [jobResourceFilter, setJobResourceFilter] = createSignal<ResourceEnum | nu
 
 /**
  * True when a resource is a valid Jobs-filter target: everything the hover
- * focus allows (which already excludes `gold` and the abstract influence
+ * focus allows (which already excludes `gold` and the influence
  * currencies). `research` is included: its jobs are the chief, the
  * philosopher and the librarian that multiplies it.
  */

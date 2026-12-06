@@ -170,7 +170,7 @@ describe('useResourceFocus (eligibility + signal)', () => {
     expect(isResourceFocusable('gold')).toBe(false);
   });
 
-  it('abstract influence resources are not focusable', () => {
+  it('influence resources are not focusable', () => {
     expect(isResourceFocusable('cultural_influence')).toBe(false);
     expect(isResourceFocusable('production_influence')).toBe(false);
     expect(isResourceFocusable('scientific_influence')).toBe(false);

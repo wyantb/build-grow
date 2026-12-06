@@ -302,7 +302,7 @@ class ExplorationSystem {
    * Clamp a positive addition to a single resource's storage cap.
    *
    * Overflow is discarded (the design choice for caches and gifts). Resources
-   * without a cap (abstract, and gold) are not clamped.
+   * without a cap (influence, and gold) are not clamped.
    */
   private clampSingleToStorage(resource: ResourceEnum, amount: number): number {
     if (amount <= 0) {

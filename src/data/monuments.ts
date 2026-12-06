@@ -11,14 +11,28 @@ export const INFLUENCE_HISTORY_DEPTH = 5;
 /** Log base of the accrual multiplier (the first finished copy). */
 export const WI_ACCRUAL_LOG_BASE = 10;
 
-/** Log base of the production boost (the third finished copy). */
+/** Log base of the production boost (unlocked by the second finished copy and the first level of the monument's Devotion buy). */
 export const WI_PRODUCTION_LOG_BASE = 10;
 
-/** Finished copies of a monument type before its cap bonus unlocks. */
-export const WI_CAP_BONUS_UNLOCK_COPIES = 2;
+/**
+ * Finished copies of a monument type before its cap bonus can unlock. The cap
+ * bonus also needs `WI_CAP_BONUS_DEVOTION_LEVEL` levels of the monument's
+ * Devotion Faith buy.
+ */
+export const WI_CAP_BONUS_UNLOCK_COPIES = 3;
 
-/** Finished copies of a monument type before its production boost unlocks. */
-export const WI_PRODUCTION_UNLOCK_COPIES = 3;
+/** Devotion level the cap bonus needs. */
+export const WI_CAP_BONUS_DEVOTION_LEVEL = 2;
+
+/**
+ * Finished copies of a monument type before its production boost can unlock.
+ * The boost also needs `WI_PRODUCTION_DEVOTION_LEVEL` levels of the Monument
+ * Devotion Faith buy, and grows one step per copy from this one on.
+ */
+export const WI_PRODUCTION_UNLOCK_COPIES = 2;
+
+/** Devotion level the production boost needs. */
+export const WI_PRODUCTION_DEVOTION_LEVEL = 1;
 
 /**
  * Monuments: huge, slowly built structures that live in the City Center.
@@ -48,10 +62,17 @@ export interface MonumentType {
   /**
    * The influence this monument themes: its sink, and the one history it
    * reads. The first finished copy unlocks the accrual multiplier (universal);
-   * the second unlocks the cap bonus (influence of its own type only); the
-   * third unlocks the production boost (universal). See `getWiSlotEffects`.
+   * the second, with Devotion level 1, unlocks the production boost
+   * (universal); the third, with Devotion level 2, unlocks the cap
+   * bonus (influence of its own type only). See `getWiSlotEffects`.
    */
   influenceType: InfluenceKey;
+  /**
+   * The monument's own Devotion Faith buy, which gates its production boost
+   * and cap bonus. `costs[n]` is the Faith Power price of level n + 1, so the
+   * array's length is the top level. Absent: the monument has no Devotion.
+   */
+  devotion?: { name: string; costs: readonly number[] };
   /** A skill the avatar earns when the first copy of this monument finishes. */
   grantsSkill?: string;
   /** Story fired the first time *any* progress is bought, first ever. */
@@ -119,6 +140,8 @@ export const MONUMENTS: MonumentType[] = [
     },
     jobSlots: { bronze_caster: 2, iron_caster: 2 },
     influenceType: 'production_influence',
+    // TODO BRIAN: placeholder name and costs.
+    devotion: { name: 'Forge Devotion', costs: [3, 6] },
     grantsSkill: 'inspiring_faith',
     firstBuildStoryTriggerId: STORIES.monumentFirstProgress.id,
     firstCompleteStoryTriggerId: STORIES.monumentFirstComplete.id,

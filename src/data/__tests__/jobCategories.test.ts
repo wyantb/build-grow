@@ -53,8 +53,8 @@ describe('getJobCategoryPills', () => {
     expect(getJobCategoryPills('blacksmith')).toEqual([{ category: 'boost' }]);
   });
 
-  it('derives a boost pill for a job whose only output is abstract', () => {
-    // The dramaturge produces cultural_influence (abstract, not a pill
+  it('derives a boost pill for a job whose only output is influence', () => {
+    // The dramaturge produces cultural_influence (influence, not a pill
     // category) and carries a `boosts` field, so its only pill is `boost`.
     expect(getJobCategoryPills('dramaturge')).toEqual([{ category: 'boost' }]);
   });

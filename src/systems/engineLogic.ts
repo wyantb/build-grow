@@ -21,6 +21,8 @@ import {
   WI_CAP_BONUS_UNLOCK_COPIES,
   WI_PRODUCTION_LOG_BASE,
   WI_PRODUCTION_UNLOCK_COPIES,
+  WI_CAP_BONUS_DEVOTION_LEVEL,
+  WI_PRODUCTION_DEVOTION_LEVEL,
   type InfluenceKey,
 } from '../data/monuments.js';
 import type { Resource } from '../types/worldState.js';
@@ -31,6 +33,9 @@ import {
   cityVaultBuyKey,
   EXTRA_TRADE_ROUTES_BUY_ID,
   extraTradeRoutesCost,
+  devotionBuyKey,
+  devotionCost,
+  devotionMaxLevel,
   FAITH_BUYS,
   tradePartnerBuyKey,
   type SimpleFaithBuyId,
@@ -279,9 +284,9 @@ export function getWorldInfluenceState(state: WorldState): number {
 /**
  * What one monument type's slot contributes, from the latest rebirth's
  * snapshot of its influence. `wi` is that snapshot (0 with no history).
- * The first finished copy unlocks the accrual multiplier; the second unlocks
- * the cap bonus; the third unlocks the production boost, which then grows with
- * each further copy.
+ * The first finished copy unlocks the accrual multiplier. The second, with
+ * Devotion level 1, unlocks the production boost, which then grows
+ * with each further copy. The third, with level 2, unlocks the cap bonus.
  */
 export interface WiSlotEffect {
   monumentId: string;
@@ -293,6 +298,8 @@ export interface WiSlotEffect {
   accrualUnlocked: boolean;
   /** `clamp>=1(log_base(wi))`: the accrual multiplier this slot grants (1 while locked). */
   accrualFactor: number;
+  /** This monument's Devotion level owned (0 to the buy's maximum). */
+  devotionLevel: number;
   capBonusUnlocked: boolean;
   /** Finished copies that multiply `log10(cap)` in the cap bonus (0 while locked). */
   capBonusCopies: number;
@@ -309,16 +316,27 @@ export function getLatestInfluenceSnapshot(state: WorldState, type: InfluenceKey
   return state.prestige.influenceHistory[type]?.[0] ?? 0;
 }
 
+/** A monument's Devotion level owned: the purchases count, capped at its top level. */
+export function getDevotionLevelState(state: WorldState, monumentId: string): number {
+  return Math.min(state.prestige.purchases[devotionBuyKey(monumentId)] ?? 0, devotionMaxLevel(monumentId));
+}
+
+/** The Faith Power cost of a monument's next Devotion level (0 when maxed out). */
+export function getDevotionCostState(state: WorldState, monumentId: string): number {
+  return devotionCost(monumentId, getDevotionLevelState(state, monumentId));
+}
+
 /** Every monument slot's effect, in catalog order. */
 export function getWiSlotEffects(state: WorldState): WiSlotEffect[] {
   return MONUMENTS.map((type) => {
     const copies = getMonumentCompleted(state, type.id);
+    const devotionLevel = getDevotionLevelState(state, type.id);
     const wi = getLatestInfluenceSnapshot(state, type.influenceType);
     const accrualBase = WI_ACCRUAL_LOG_BASE;
     const productionBase = WI_PRODUCTION_LOG_BASE;
     const accrualUnlocked = copies >= 1;
-    const capBonusUnlocked = copies >= WI_CAP_BONUS_UNLOCK_COPIES;
-    const productionUnlocked = copies >= WI_PRODUCTION_UNLOCK_COPIES;
+    const capBonusUnlocked = copies >= WI_CAP_BONUS_UNLOCK_COPIES && devotionLevel >= WI_CAP_BONUS_DEVOTION_LEVEL;
+    const productionUnlocked = copies >= WI_PRODUCTION_UNLOCK_COPIES && devotionLevel >= WI_PRODUCTION_DEVOTION_LEVEL;
     const productionStepFactor = clampGe1(1 + logBase(wi, productionBase) / 100);
 
     return {
@@ -330,6 +348,7 @@ export function getWiSlotEffects(state: WorldState): WiSlotEffect[] {
       accrualBase,
       accrualUnlocked,
       accrualFactor: accrualUnlocked ? clampGe1(logBase(wi, accrualBase)) : 1,
+      devotionLevel,
       capBonusUnlocked,
       capBonusCopies: capBonusUnlocked ? copies : 0,
       productionBase,
@@ -345,7 +364,7 @@ export function getWiSlotEffects(state: WorldState): WiSlotEffect[] {
 /**
  * The production boost from prior births' influence, as a terminal multiplier
  * on raw + manufactured net rates: the product of every slot's production
- * term. A world with fewer than three copies of a monument, or no history, is x1.
+ * term. A world without the copies and the Devotion level, or with no history, is x1.
  */
 export function getProductionBoostState(state: WorldState): number {
   return getWiSlotEffects(state).reduce((boost, effect) => boost * effect.productionTerm, 1);
@@ -353,8 +372,8 @@ export function getProductionBoostState(state: WorldState): number {
 
 /**
  * The cap bonus, in influence per second, for one overflowing resource whose
- * overflow feeds `influenceType`: each monument type of that influence with a
- * second finished copy adds `copies x log10(cap)`. It is a flat add on the
+ * overflow feeds `influenceType`: each monument type of that influence with
+ * the cap bonus unlocked adds `copies x log10(cap)`. It is a flat add on the
  * pre-multiplier gain and needs no rebirth history. 0 while no monument of
  * the type has unlocked it, or when the cap is 1 or less.
  */

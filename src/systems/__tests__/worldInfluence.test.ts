@@ -4,6 +4,7 @@ import { createTestWorld } from './testWorld.js';
 import { DEFAULT_SPECIES_ID, NEUTRAL_STATS, SPECIES } from '../../data/species.js';
 import { RESOURCES } from '../../data/resources.js';
 import { WI_ACCRUAL_LOG_BASE, WI_PRODUCTION_LOG_BASE } from '../../data/monuments.js';
+import { devotionBuyKey } from '../../data/faithBuys.js';
 
 const HUMAN_BASE_STATS = SPECIES.find((s) => s.id === DEFAULT_SPECIES_ID)!.baseStats;
 
@@ -39,9 +40,11 @@ const FORGE = 'temple_of_the_grand_forge';
 const PROD = 'production_influence';
 
 // The Forge's slot is 1: accrual log10, production log10. 10000 -> log10 = 4.
-const forgeEngine = (copies: number, productionHistory: number[] = [10000]): GameEngine => {
+// `devotion` is the Monument Devotion level owned; the default unlocks both gates.
+const forgeEngine = (copies: number, productionHistory: number[] = [10000], devotion = 2): GameEngine => {
   const engine = new GameEngine(createTestWorld({ monuments: { [FORGE]: copies } }));
   engine.getState().prestige.influenceHistory = { [PROD]: productionHistory };
+  engine.getState().prestige.purchases[devotionBuyKey(FORGE)] = devotion;
 
   return engine;
 };
@@ -53,30 +56,43 @@ describe('World Influence — production boost', () => {
   });
 
   it('is x1 when the prior birth had influence <= 10 (log10 <= 1)', () => {
-    expect(forgeEngine(3, [1]).getProductionBoost()).toBe(1);
+    expect(forgeEngine(2, [1]).getProductionBoost()).toBe(1);
   });
 
-  it('is locked behind the third finished copy', () => {
+  it('is locked behind the second finished copy', () => {
     expect(forgeEngine(0).getProductionBoost()).toBe(1);
     expect(forgeEngine(1).getProductionBoost()).toBe(1);
-    expect(forgeEngine(2).getProductionBoost()).toBe(1);
   });
 
-  it('the third copy grants 1 + log10(WI)/100 from the latest production snapshot', () => {
+  it('ignores another monument\'s Devotion', () => {
+    const engine = forgeEngine(2, [10000], 0);
+    engine.getState().prestige.purchases[devotionBuyKey('some_other_monument')] = 2;
+    expect(engine.getProductionBoost()).toBe(1);
+  });
+
+  it('is locked behind Forge Devotion level 1, however many copies stand', () => {
+    expect(forgeEngine(2, [10000], 0).getProductionBoost()).toBe(1);
+    expect(forgeEngine(5, [10000], 0).getProductionBoost()).toBe(1);
+    expect(forgeEngine(2, [10000], 1).getProductionBoost()).toBeCloseTo(1.04);
+  });
+
+  it('the second copy grants one step: 1 + log10(WI)/100 from the latest production snapshot', () => {
     // 10000 -> log10 = 4 -> 1 + 4/100 = 1.04
-    expect(forgeEngine(3).getProductionBoost()).toBeCloseTo(1.04);
+    expect(forgeEngine(2).getProductionBoost()).toBeCloseTo(1.04);
   });
 
-  it('adds one more step per copy after the third, like the smiths', () => {
-    expect(forgeEngine(4).getProductionBoost()).toBeCloseTo(1 + 2 * 0.04);
+  it('adds one more step per copy after the second, like the smiths', () => {
+    expect(forgeEngine(3).getProductionBoost()).toBeCloseTo(1 + 2 * 0.04);
+    expect(forgeEngine(4).getProductionBoost()).toBeCloseTo(1 + 3 * 0.04);
   });
 
   it('reads only the latest snapshot, not older ones', () => {
-    expect(forgeEngine(3, [10000, 1e9]).getProductionBoost()).toBeCloseTo(1.04);
+    expect(forgeEngine(2, [10000, 1e9]).getProductionBoost()).toBeCloseTo(1.04);
   });
 
   it('reads only the monument\'s own influence type', () => {
     const engine = new GameEngine(createTestWorld({ monuments: { [FORGE]: 3 } }));
+    engine.getState().prestige.purchases[devotionBuyKey(FORGE)] = 2;
     engine.getState().prestige.influenceHistory = { cultural_influence: [1e9], scientific_influence: [1e9] };
     expect(engine.getProductionBoost()).toBe(1);
   });
@@ -89,8 +105,9 @@ describe('World Influence — production boost', () => {
     const boosted = new GameEngine(createTestWorld({
       workers: { lumberjack: 1 },
       species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
-      monuments: { [FORGE]: 3 },
+      monuments: { [FORGE]: 2 },
     }));
+    boosted.getState().prestige.purchases[devotionBuyKey(FORGE)] = 1;
     boosted.getState().prestige.influenceHistory = { [PROD]: [10000] };
 
     const baseBefore = base.getState().resources.wood;
@@ -112,9 +129,10 @@ describe('World Influence — production boost', () => {
     const boosted = new GameEngine(createTestWorld({
       population: 5,
       maxPopulation: 5,
-      monuments: { [FORGE]: 3 },
+      monuments: { [FORGE]: 2 },
       species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
     }));
+    boosted.getState().prestige.purchases[devotionBuyKey(FORGE)] = 1;
     boosted.getState().prestige.influenceHistory = { [PROD]: [10000] };
 
     const baseBefore = base.getState().resources.research;
@@ -157,12 +175,13 @@ describe('World Influence — accrual multiplier', () => {
 });
 
 describe('World Influence — cap bonus', () => {
-  const woodWorld = (copies: number, history?: number[]): GameEngine => {
+  const woodWorld = (copies: number, history?: number[], devotion = 2): GameEngine => {
     const engine = new GameEngine(createTestWorld({
       workers: { lumberjack: 1 },
       species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
       monuments: { [FORGE]: copies },
     }));
+    engine.getState().prestige.purchases[devotionBuyKey(FORGE)] = devotion;
     if (history) {engine.getState().prestige.influenceHistory = { [PROD]: history };}
     engine.getState().resources.wood = engine.getMaxStorage('wood');
 
@@ -179,13 +198,19 @@ describe('World Influence — cap bonus', () => {
     return engine.getState().resources.production_influence - before;
   };
 
-  it('is locked behind the second finished copy', () => {
+  it('is locked behind the third finished copy', () => {
     expect(gain(woodWorld(1))).toBeCloseTo(woodOverflowInfluence);
+    expect(gain(woodWorld(2))).toBeCloseTo(woodOverflowInfluence);
   });
 
-  it('the second copy adds copies x log10(cap) per second for a capped resource', () => {
-    const engine = woodWorld(2);
-    expect(gain(engine)).toBeCloseTo(woodOverflowInfluence + perTickBonus(engine, 2));
+  it('is locked behind Forge Devotion level 2, however many copies stand', () => {
+    expect(gain(woodWorld(4, undefined, 0))).toBeCloseTo(woodOverflowInfluence);
+    expect(gain(woodWorld(4, undefined, 1))).toBeCloseTo(woodOverflowInfluence);
+  });
+
+  it('the third copy adds copies x log10(cap) per second for a capped resource', () => {
+    const engine = woodWorld(3);
+    expect(gain(engine)).toBeCloseTo(woodOverflowInfluence + perTickBonus(engine, 3));
   });
 
   it('grows with the copy count', () => {
@@ -194,20 +219,21 @@ describe('World Influence — cap bonus', () => {
   });
 
   it('needs no rebirth history', () => {
-    expect(forgeEngine(2, []).getInfluenceAccrualMultiplier()).toBe(1);
-    const engine = woodWorld(2);
+    expect(forgeEngine(3, []).getInfluenceAccrualMultiplier()).toBe(1);
+    const engine = woodWorld(3);
     expect(gain(engine)).toBeGreaterThan(woodOverflowInfluence);
   });
 
   it('stacks multiplicatively with the accrual multiplier', () => {
-    const engine = woodWorld(2, [100000]); // accrual x5
+    const engine = woodWorld(3, [100000]); // accrual x5
     expect(engine.getInfluenceAccrualMultiplier()).toBeCloseTo(5);
-    const expected = (woodOverflowInfluence + perTickBonus(engine, 2)) * 5;
+    // The unlocked production boost also lifts the overflow that accrues.
+    const expected = (woodOverflowInfluence * engine.getProductionBoost() + perTickBonus(engine, 3)) * 5;
     expect(gain(engine)).toBeCloseTo(expected);
   });
 
   it('pays nothing for a resource that is not capped', () => {
-    const engine = woodWorld(2);
+    const engine = woodWorld(3);
     engine.getState().resources.wood = 0;
     expect(gain(engine)).toBe(0);
   });
@@ -218,8 +244,9 @@ describe('World Influence — cap bonus', () => {
       population: 5,
       maxPopulation: 5,
       species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
-      monuments: { [FORGE]: 2 },
+      monuments: { [FORGE]: 3 },
     }));
+    engine.getState().prestige.purchases[devotionBuyKey(FORGE)] = 2;
     engine.getState().resources.research = engine.getMaxStorage('research');
     const siBefore = engine.getState().resources.scientific_influence;
     engine.runTicks(1);
@@ -230,7 +257,7 @@ describe('World Influence — cap bonus', () => {
   });
 
   it('the rate panel agrees with the realized flow', () => {
-    const engine = woodWorld(2, [100000]);
+    const engine = woodWorld(3, [100000]);
     const perSecond = engine.getResourceRates().production_influence;
     const realized = gain(engine) * TICKS_PER_SECOND;
     expect(perSecond).toBeCloseTo(realized);
@@ -244,6 +271,7 @@ describe('World Influence — slot effects', () => {
       monumentId: FORGE,
       influenceType: PROD,
       copies: 3,
+      devotionLevel: 2,
       wi: 10000,
       accrualBase: 10,
       accrualUnlocked: true,
@@ -254,7 +282,7 @@ describe('World Influence — slot effects', () => {
     });
     expect(effect?.accrualFactor).toBeCloseTo(4);
     expect(effect?.productionStepFactor).toBeCloseTo(1.04);
-    expect(effect?.productionTerm).toBeCloseTo(1.04);
+    expect(effect?.productionTerm).toBeCloseTo(1 + 2 * 0.04);
   });
 
   it('uses log10 for both effects', () => {
@@ -437,8 +465,9 @@ describe('World Influence — rate path agreement', () => {
     const boosted = new GameEngine(createTestWorld({
       workers: { lumberjack: 1 },
       species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
-      monuments: { temple_of_the_grand_forge: 3 },
+      monuments: { temple_of_the_grand_forge: 2 },
     }));
+    boosted.getState().prestige.purchases[devotionBuyKey(FORGE)] = 1;
     boosted.getState().prestige.influenceHistory = { [PROD]: [10000] }; // boost = 1.04
 
     const baseRates = base.getTickRates();
@@ -562,6 +591,87 @@ describe('World Influence — discourse and manuscript co-production', () => {
     expect(rates.manuscript).toBeGreaterThan(0);
     expect(rates.scientific_influence).toBeCloseTo(rates.manuscript * RESOURCES.manuscript.baseFactor);
     expect(rates.cultural_influence).toBe(0);
+  });
+
+  it('the accrual multiplier scales cultural and scientific co-production, rate, tick and breakdown', () => {
+    const make = (monuments: Record<string, number>): GameEngine => {
+      const engine = new GameEngine(createTestWorld({
+        workers: { philosopher: 1 },
+        resources: { paper: 1000, clay: 1000 },
+        researchedTechs: ['philosophy', 'clay_making'],
+        monuments,
+        species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
+      }));
+      engine.getState().prestige.influenceHistory = { production_influence: [10000] };
+
+      return engine;
+    };
+    const base = make({});
+    const boosted = make({ temple_of_the_grand_forge: 1 });
+    const mult = boosted.getInfluenceAccrualMultiplier();
+    expect(mult).toBeCloseTo(4);
+
+    const baseRates = base.getResourceRates();
+    const boostedRates = boosted.getResourceRates();
+    expect(boostedRates.cultural_influence).toBeCloseTo(baseRates.cultural_influence * mult);
+    expect(boostedRates.scientific_influence).toBeCloseTo(baseRates.scientific_influence * mult);
+
+    boosted.runTicks(1);
+    expect(boosted.getState().resources.cultural_influence).toBeCloseTo(boostedRates.cultural_influence / 5);
+    const entry = boosted.getInfluenceBreakdown('cultural_influence')[0];
+    expect(entry).toBeDefined();
+    expect(entry?.value).toBeCloseTo(boostedRates.cultural_influence);
+  });
+
+  it('breakdown entries sum to the displayed rates from net output, with discourse halved', () => {
+    const engine = new GameEngine(createTestWorld({
+      workers: { playwright: 2, dramaturge: 1, philosopher: 1 },
+      resources: { paper: 1000, clay: 1000, manuscript: 1000, plays: 1000 },
+      researchedTechs: ['philosophy', 'clay_making'],
+      species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
+    }));
+    // Zero the dramaturge's direct output: the breakdown lists co-production
+    // only, so the rate then consists of co-production alone.
+    const dramaturge = engine.getState().jobs['dramaturge'];
+    if (dramaturge) {dramaturge.production.cultural_influence = 0;}
+    expect(engine.getInfluenceBreakdown('cultural_influence').length).toBeGreaterThan(0);
+    const rates = engine.getResourceRates();
+    const sum = (id: 'cultural_influence' | 'scientific_influence'): number =>
+      engine.getInfluenceBreakdown(id).reduce((acc, e) => acc + e.value, 0);
+    expect(rates.cultural_influence).toBeGreaterThan(0);
+    expect(sum('cultural_influence')).toBeCloseTo(rates.cultural_influence);
+    const sci = engine.getInfluenceBreakdown('scientific_influence');
+    expect(sum('scientific_influence')).toBeCloseTo(rates.scientific_influence);
+    const discCultural = engine.getInfluenceBreakdown('cultural_influence').find((e) => e.label === RESOURCES.discourse.name);
+    const discScientific = sci.find((e) => e.label === RESOURCES.discourse.name);
+    expect(discCultural?.value).toBeCloseTo(discScientific?.value ?? -1);
+    expect(discCultural?.value).toBeCloseTo(0.5 * rates.discourse * RESOURCES.discourse.baseFactor);
+  });
+
+  it('direct job production of influence takes the accrual multiplier in tick, rate and breakdown', () => {
+    const make = (monuments: Record<string, number>): GameEngine => {
+      const engine = new GameEngine(createTestWorld({
+        workers: { dramaturge: 1 },
+        resources: { plays: 1000, manuscript: 1000 },
+        monuments,
+        species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
+      }));
+      engine.getState().prestige.influenceHistory = { production_influence: [10000] };
+
+      return engine;
+    };
+    const base = make({});
+    const boosted = make({ temple_of_the_grand_forge: 1 });
+    const mult = boosted.getInfluenceAccrualMultiplier();
+    expect(mult).toBeGreaterThan(1);
+    const baseRate = base.getResourceRates().cultural_influence;
+    const rate = boosted.getResourceRates().cultural_influence;
+    expect(rate).toBeCloseTo(baseRate * mult);
+    const entry = boosted.getInfluenceBreakdown('cultural_influence')[0];
+    boosted.runTicks(1);
+    expect(boosted.getState().resources.cultural_influence).toBeCloseTo(rate / 5);
+    expect(entry).toBeDefined();
+    expect(entry?.value).toBeCloseTo(rate);
   });
 
   it('the tick realizes the same split the rate shows, and the breakdown lists the share', () => {

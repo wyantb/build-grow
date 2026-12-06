@@ -57,6 +57,6 @@ Sinks (pick one or more):
   sit alongside it?
 - Which sink first? Rites (cheapest, reuses boosts) vs birth blessings vs
   rebirth heritage (most interesting, touches rebirth state).
-- Is an `abstract` resource category needed, or do these stay
+- Is an `influence` resource category needed, or do these stay
   `metaphysical`? (See `bronze-to-iron-path.md` — Cultural Influence
   raises the same question there.)

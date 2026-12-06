@@ -814,6 +814,37 @@ export const useGameState = () => {
     return true;
   };
 
+  /** A monument's Devotion level owned. */
+  const getDevotionLevel = (monumentId: string): number => {
+    trackFaithLedger();
+
+    return gameEngine.getDevotionLevel(monumentId);
+  };
+
+  /** The Faith Power cost of a monument's next Devotion level (0 when maxed out). */
+  const getDevotionCost = (monumentId: string): number => {
+    trackFaithLedger();
+
+    return gameEngine.getDevotionCost(monumentId);
+  };
+
+  /** Whether a monument's next Devotion level can be bought. */
+  const canAffordDevotion = (monumentId: string): boolean => {
+    trackFaithLedger();
+
+    return gameEngine.canAffordDevotion(monumentId);
+  };
+
+  /** Buy a monument's next Devotion level. Mirrors the ledger after. */
+  const purchaseDevotion = (monumentId: string): boolean => {
+    if (!gameEngine.purchaseDevotion(monumentId)) {
+      return false;
+    }
+    mirrorEngineState();
+
+    return true;
+  };
+
   /** How many Lineage buys the player owns for one species+stat. */
   const getLineageCount = (speciesId: string, stat: StatName): number => {
     trackFaithLedger();
@@ -1340,6 +1371,10 @@ export const useGameState = () => {
     getExtraTradeRoutesCost,
     canAffordExtraTradeRoutes,
     purchaseExtraTradeRoutes,
+    getDevotionLevel,
+    getDevotionCost,
+    canAffordDevotion,
+    purchaseDevotion,
     getLineageCount,
     getLineageCost,
     canAffordLineage,

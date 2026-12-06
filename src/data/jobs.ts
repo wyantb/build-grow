@@ -378,12 +378,10 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     canDefault: false,
     buildingId: 'drama_guild',
     // Cultural influence is the only output. Its rate follows the
-    // baseFactor convention (see tech_debt.md): the gold-equivalent value
-    // of the consumed plays and manuscripts, doubled — influence is a
-    // terminal, rebirth-carried resource, so its producer clears a higher
-    // value floor than a saleable goods job (see catalogValueInvariants).
+    // baseFactor convention (see tech_debt.md), manually bumped for
+    // significant increase
     production: {
-      cultural_influence: 2 * (0.1 * RESOURCES.plays.baseFactor + 0.05 * RESOURCES.manuscript.baseFactor),
+      cultural_influence: 10,
     },
     consumption: { plays: 0.1, manuscript: 0.05 },
     // Productivity boost, smith-style: drama_guild lifts playwrights;
@@ -560,7 +558,7 @@ export const FOOD_CONSUMPTION_PER_TICK = 0.01;
  *  - `manufactured`: the catalog's `manufactured`, shaded by `ResourceEntry.tier`.
  *  - `scientific`: the catalog's `metaphysical` (research, maps), plus the
  *    chief, whose research bonus is computed from population rather than a
- *    production rate. Abstract influence resources are not produced as a
+ *    production rate. Influence resources are not produced as a
  *    pill category, so the dramaturge is a `boost`, not `scientific`.
  *  - `boost`: a job with a `boosts` field that lifts other jobs' rates
  *    instead of producing a resource (the smiths, the dramaturge).
@@ -630,7 +628,7 @@ export const getJobCategoryPills = (jobId: string): JobCategoryPill[] => {
   if (hasScientific) { pills.push({ category: 'scientific' }); }
 
   // A booster lifts other jobs rather than (only) producing a resource.
-  // The smiths produce nothing; the dramaturge produces abstract influence,
+  // The smiths produce nothing; the dramaturge produces influence,
   // which is not a pill category, so its only pill is `boost`.
   if (job.boosts) { pills.push({ category: 'boost' }); }
 

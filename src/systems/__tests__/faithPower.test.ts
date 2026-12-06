@@ -6,6 +6,10 @@ import {
   lineageCost,
   LINEAGE_STAT_GAIN,
   CITY_VAULT_FLAT_STORAGE,
+  devotionBuyKey,
+  devotionCost,
+  devotionMaxLevel,
+  faithPurchaseName,
 } from '../../data/faithBuys.js';
 import { DEFAULT_SPECIES_ID, SPECIES, STAT_NAMES } from '../../data/species.js';
 import { CAPPED_RESOURCES, type CappedResource } from '../../data/resources.js';
@@ -380,5 +384,56 @@ describe('Faith purchases to date', () => {
     const rows = engine.getFaithPurchases();
     expect(rows.find((r) => r.key === 'hoarding')).toMatchObject({ name: FAITH_BUYS.hoarding.name, count: 2 });
     expect(rows.some((r) => r.key.startsWith('lineage:'))).toBe(true);
+  });
+});
+
+describe('Forge Devotion buy', () => {
+  const FORGE = 'temple_of_the_grand_forge';
+  const COSTS = [devotionCost(FORGE, 0), devotionCost(FORGE, 1)] as const;
+
+  it('has two levels with rising costs, from the monument data', () => {
+    const engine = worldWithFaith(100);
+    expect(devotionMaxLevel(FORGE)).toBe(2);
+    expect(engine.getDevotionLevel(FORGE)).toBe(0);
+    expect(engine.getDevotionCost(FORGE)).toBe(COSTS[0]);
+    expect(engine.purchaseDevotion(FORGE)).toBe(true);
+    expect(engine.getDevotionLevel(FORGE)).toBe(1);
+    expect(engine.getDevotionCost(FORGE)).toBe(COSTS[1]);
+    expect(COSTS[1]).toBeGreaterThan(COSTS[0]);
+  });
+
+  it('deducts the Faith Power cost and records the purchase under its own key', () => {
+    const engine = worldWithFaith(100);
+    engine.purchaseDevotion(FORGE);
+    engine.purchaseDevotion(FORGE);
+    expect(engine.getState().prestige.faithPower).toBe(100 - COSTS[0] - COSTS[1]);
+    expect(engine.getState().prestige.purchases[devotionBuyKey(FORGE)]).toBe(2);
+    expect(faithPurchaseName(devotionBuyKey(FORGE))).toBe('Forge Devotion');
+  });
+
+  it('refuses a purchase it cannot afford', () => {
+    const engine = worldWithFaith(COSTS[0] - 1);
+    expect(engine.canAffordDevotion(FORGE)).toBe(false);
+    expect(engine.purchaseDevotion(FORGE)).toBe(false);
+    expect(engine.getDevotionLevel(FORGE)).toBe(0);
+    expect(engine.getState().prestige.faithPower).toBe(COSTS[0] - 1);
+  });
+
+  it('cannot be bought a third time, even with Faith Power to spare', () => {
+    const engine = worldWithFaith(1000);
+    engine.purchaseDevotion(FORGE);
+    engine.purchaseDevotion(FORGE);
+    const faith = engine.getState().prestige.faithPower;
+    expect(engine.canAffordDevotion(FORGE)).toBe(false);
+    expect(engine.purchaseDevotion(FORGE)).toBe(false);
+    expect(engine.getDevotionLevel(FORGE)).toBe(2);
+    expect(engine.getState().prestige.faithPower).toBe(faith);
+  });
+
+  it('cannot be bought for a monument without a Devotion', () => {
+    const engine = worldWithFaith(1000);
+    expect(engine.canAffordDevotion('no_such_monument')).toBe(false);
+    expect(engine.purchaseDevotion('no_such_monument')).toBe(false);
+    expect(engine.getState().prestige.faithPower).toBe(1000);
   });
 });

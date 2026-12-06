@@ -175,7 +175,7 @@ manufactured goods.
 - **Boosters → `Boost`.** A job with a `boosts` field (the bronzesmith, the
   blacksmith, the dramaturge) lifts other jobs' rates instead of producing
   a pill-eligible resource. The smiths produce nothing; the dramaturge
-  produces only abstract `cultural_influence`, which is not a pill
+  produces only influence `cultural_influence`, which is not a pill
   category. All three carry a single `boost` pill.
 
 A job that produces nothing and boosts nothing (the merchant) renders an
@@ -202,7 +202,7 @@ a table row gets an inset ring (no reflow), a button gets an outset ring
 **Which resources are focusable.** Everything except the economy and
 influence layer: raw materials, manufactured goods, `research`, and
 `geo_knowledge` (maps). Skipped entirely: `gold` (the economy), the four
-abstract influence resources (cultural / production / scientific / world),
+influence resources (cultural / production / scientific / world),
 and population (not a resource). Hovering a skipped row is a no-op, not a
 flicker — `focusResource` guards on `isResourceFocusable`.
 

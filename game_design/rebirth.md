@@ -130,6 +130,7 @@ to date, read-only.
 | Craftsmanship | 3 | forever | +5% manufactured resource productivity per buy |
 | Lineage | varies | per-species-per-stat | +2 to one species stat |
 | City Vault | exponential | per-resource | +200 flat storage to the city center for one resource |
+| Monument Devotion (Forge Devotion) | 3, then 6 | 2 levels, one buy per monument | Level 1 unlocks that monument's production boost, level 2 its cap bonus (with the copies; see `monuments.md`) |
 
 - The repeating % buys (Hoarding, Scholarship, Yield, Craftsmanship) are
   **flat-cost-forever**: the cost never rises with the count owned.
@@ -137,6 +138,13 @@ to date, read-only.
   current value and which 100-point band it sits in: `<100 = 2`,
   `100-199 = 3`, `200-299 = 4`, and so on (`floor(value/100) + 2`).
   Raising **manaSensitivity** costs 5× the other core stats.
+- **Monument Devotion** is the faith-buy section holding one Devotion buy per
+  monument that defines `devotion` (name and level costs live on the monument
+  in `monuments.ts`). Only the Forge has one: **Forge Devotion**, two levels
+  bought in order (level 1: 3 FP, level 2: 6 FP; placeholder costs). The ledger
+  key is `devotion:<monumentId>` and the level is its purchase count, capped at
+  the monument's top level, so a third Forge buy is refused. A monument's
+  gates read only its own Devotion level from `prestige.purchases`.
 - **City Vault** adds `+200` flat storage to the city center for one named
   resource. The *n*-th buy of a given resource costs `3 × 2ⁿ` Faith Power
   (1st: 6, 2nd: 12, 3rd: 24, ...). Different resources track
@@ -183,15 +191,18 @@ each rebirth and accumulate tick by tick:
 - **`scientific_influence`** — accrued every tick, before the clamp.
   When research is capped but still generating, the discarded research
   becomes `overflow × SCIENTIFIC_INFLUENCE_FACTOR` (0.5, i.e. overflow ÷ 2). It is also co-produced
-  (not scaled by the accrual multiplier): `manuscript` feeds it fully and
-  `discourse` feeds half of its influence, at `1 unit per baseFactor`
-  produced.
+  co-produced: `manuscript` feeds it fully and `discourse` feeds half of its
+  influence, at `1 unit per baseFactor` of net production.
 
 The accrual (`production_influence` and `scientific_influence`), cap bonus
 included, is multiplied by an **accrual multiplier** (below) before it is added.
 Co-produced influence (the cultural share and the scientific share from
-discourse and manuscripts) arrives at the realized production rate, not from
-overflow, so it is not scaled by the accrual multiplier.
+plays, discourse and manuscripts) arrives at the realized net production rate
+(each job's production minus consumption, summed per source), not from
+overflow, and is multiplied by the accrual multiplier too. So is influence a
+job produces directly (e.g. the dramaturge's cultural influence): any resource
+in the `influence` category that a job's production term names is scaled by
+the multiplier.
 
 ### World Influence is derived
 
@@ -215,16 +226,18 @@ the multipliers below read the history ring, not the live value.
 **The log multipliers.** Both are unlocked and computed per monument
 type (see `monuments.md`): a monument reads the latest snapshot of its own
 influence (the Forge reads `production_influence`), `WI`. A third effect, the
-**cap bonus**, needs no history: a monument type's second finished copy adds
+**cap bonus**, needs no history: a monument type's third finished copy, with
+its Devotion level 2, adds
 `copies × log10(cap)` influence per second for each capped resource feeding its
 influence type, added to the overflow gain before the accrual multiplier
 (see `monuments.md`).
 
 1. **Production boost** — applied every tick to raw and manufactured net
-   rates. Unlocked by a monument type's **third** finished copy:
+   rates. Unlocked by a monument type's **second** finished copy and its Devotion
+   level 1:
 
    ```
-   monumentTerm(i) = 1 + (copies(i) − 2) × (clamp≥1(1 + log10(WI(i)) / 100) − 1)
+   monumentTerm(i) = 1 + (copies(i) − 1) × (clamp≥1(1 + log10(WI(i)) / 100) − 1)
    productionBoost = Π monumentTerm(i)
    ```
 

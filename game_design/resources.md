@@ -80,7 +80,7 @@ production boost. None of them is a village gate. Monuments are an
 same time as its other costs (see `game_design/monuments.md`). See
 `game_design/rebirth.md` for all four.
 
-## The abstract resources
+## The influence resources
 
 `magical_influence` is the mana-side influence resource; nothing produces it
 yet.
@@ -91,13 +91,15 @@ until the avatar knows `faith_instinct`; `magical_influence` also needs
 researched. Gold appears once Exploration is researched or the avatar knows
 `merchant_expertise`. Entries declare these gates with `requiresSkills` and `unlocksTech` / `revealedBySkills`.
 
-The abstract resources (`cultural_influence`, `production_influence`,
+The influence resources (`cultural_influence`, `production_influence`,
 `scientific_influence`, `world_influence`) are uncapped and not traded.
 The first three are true accrued resources; `world_influence` is derived:
 
 - **Cultural Influence** is co-produced by the Theatre/Drama Guild chain:
   `plays` carries a `productionInfluence` flag that yields
-  `cultural_influence` at `1 unit per baseFactor` of plays produced.
+  `cultural_influence` at `1 unit per baseFactor` of net plays produced
+  (production minus consumption, summed over jobs), scaled by the accrual
+  multiplier.
   It promotes villages to friendly when its amount crosses a village's
   `friendlyThreshold`, and it is a component of World Influence.
 - **Production Influence** accrues every tick from overflow — when a

@@ -20,6 +20,7 @@
  */
 import type { CappedResource, ResourceEnum } from './resources.js';
 import { RESOURCES } from './resources.js';
+import { MONUMENTS, getMonumentType } from './monuments.js';
 import type { StatName } from './species.js';
 import { SPECIES } from './species.js';
 
@@ -175,6 +176,31 @@ export const EXTRA_TRADE_ROUTES_BUY_ID = 'extra_trade_routes' as const;
 export const extraTradeRoutesCost = (owned: number): number => 5 * 2 ** (owned + 1);
 
 /**
+ * Encode a Devotion buy key: `devotion:<monumentId>`. Each monument that
+ * defines `devotion` has its own buy, which gates that monument's production
+ * boost (level 1) and cap bonus (level 2). The level is the count owned, at
+ * most the monument's top level.
+ */
+export const devotionBuyKey = (monumentId: string): string => `devotion:${monumentId}`;
+
+/** Every monument id that has a Devotion buy, in catalog order. */
+export const DEVOTION_MONUMENT_IDS: readonly string[] = MONUMENTS
+  .filter((m) => m.devotion)
+  .map((m) => m.id);
+
+/** The display name of a monument's Devotion buy (empty when it has none). */
+export const devotionName = (monumentId: string): string =>
+  getMonumentType(monumentId)?.devotion?.name ?? '';
+
+/** The top Devotion level of a monument (0 when it has none). */
+export const devotionMaxLevel = (monumentId: string): number =>
+  getMonumentType(monumentId)?.devotion?.costs.length ?? 0;
+
+/** The Faith Power cost of the next level at `level` owned (0 when maxed out). */
+export const devotionCost = (monumentId: string, level: number): number =>
+  getMonumentType(monumentId)?.devotion?.costs[level] ?? 0;
+
+/**
  * The capped resources a City Vault buy may target. Every capped resource
  * the catalog knows about is eligible; gold is uncapped so it is excluded
  * by the `capped` flag rather than a hand-written list.
@@ -221,6 +247,9 @@ export const faithPurchaseName = (key: string): string => {
   }
   if (key === EXTRA_TRADE_ROUTES_BUY_ID) {
     return 'Extra Trade Routes';
+  }
+  if (kind === 'devotion' && first) {
+    return devotionName(first) || key;
   }
 
   return FAITH_BUYS[key as SimpleFaithBuyId]?.name ?? key;

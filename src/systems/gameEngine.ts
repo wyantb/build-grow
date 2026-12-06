@@ -50,6 +50,8 @@ import {
   tradePartnerBuyKey,
   tradePartnerCost,
   EXTRA_TRADE_ROUTES_BUY_ID,
+  devotionBuyKey,
+  devotionMaxLevel,
   TRADE_PARTNER_ELIGIBLE_RESOURCES,
   CITY_VAULT_FLAT_STORAGE,
   CITY_VAULT_ELIGIBLE_RESOURCES,
@@ -84,6 +86,8 @@ import {
   getTradableResourcesState,
   getExtraTradeRoutesState,
   getExtraTradeRoutesCostState,
+  getDevotionLevelState,
+  getDevotionCostState,
   getExtraTradeRouteCapState,
   getMonumentCompleted,
   getMonumentProgress,
@@ -560,13 +564,7 @@ class GameEngine {
     // history. Stacks multiplicatively with the Faith productivity buys and
     // tool boosts. Clamped to >= 1 so a first-ever rebirth (no history) is
     // neutral. Applied to the production term only, never to consumption.
-    const worldInfluenceBoost = getProductionBoostState(this.state);
-    const prodBoostMult: Partial<Record<string, number>> = {};
-    for (const key of RESOURCE_DISPLAY_ORDER) {
-      const category = getResourceCategory(key);
-      prodBoostMult[key]
-        = category === 'rawMaterial' || category === 'manufactured' ? worldInfluenceBoost : 1;
-    }
+    const prodBoostMult = this.getProductionBoostMultipliers();
 
     // Production and consumption from each job
     for (const job of Object.values(this.state.jobs)) {
@@ -748,7 +746,7 @@ class GameEngine {
 
     // Influence co-production: a resource carrying the productionInfluence
     // flag (e.g. plays) generates the named influence resource from its
-    // realized gross production this tick. Reads perTickRatesByJob so a
+    // realized net production this tick. Reads perTickRatesByJob so a
     // stalled producer grants no influence.
     this.applyProductionInfluence(perTickRatesByJob);
 
@@ -1110,14 +1108,15 @@ class GameEngine {
    * Influence co-production from the productionInfluence flag.
    *
    * A resource carrying `productionInfluence` (e.g. plays) generates the
-   * named influence resource from its realized gross production: one unit of
-   * influence per baseFactor of the source resource produced. Read from the
+   * named influence resource from its realized net production (summed per
+   * job, production minus consumption): one unit of influence per baseFactor
+   * of the source resource. Read from the
    * catalog, so adding a new influence-producing resource needs no engine
    * change — set the flag in `RESOURCES` and it is picked up here.
    *
-   * Only gross production counts: a stalled producer (one that could not
-   * afford its consumption) is absent from `perTickRatesByJob`, so it grants
-   * no influence, matching the canAfford gate every producing job follows.
+   * A stalled producer (one that could not afford its consumption) is absent
+   * from `perTickRatesByJob`, so it grants no influence, matching the
+   * canAfford gate every producing job follows.
    */
   private applyProductionInfluence(
     perTickRatesByJob: ReadonlyMap<string, Resource>,
@@ -1131,15 +1130,47 @@ class GameEngine {
   }
 
   /**
-   * The influence delta each productionInfluence source generates this tick,
-   * as a map of influence resource → amount. Shared by the tick path
-   * (`applyProductionInfluence`) and the rate path (`getTickRates`) so the UI
-   * rate agrees with the realized flow.
+   * The per-resource multiplier applied to a job's production term (never to
+   * consumption), shared by the tick, rate and breakdown paths so they cannot
+   * diverge. Raw and manufactured resources take the World Influence
+   * production boost (clamped to >= 1, so a first-ever rebirth is neutral).
+   * Any resource in the influence category that a job produces directly takes
+   * the influence accrual multiplier. Influence from co-production
+   * (`computeProductionInfluence`) and from overflow carries the accrual
+   * multiplier in its own derivation, not here.
    */
-  private computeProductionInfluence(
+  private getProductionBoostMultipliers(): Partial<Record<string, number>> {
+    const worldInfluenceBoost = getProductionBoostState(this.state);
+    const accrualMult = getInfluenceAccrualMultiplierState(this.state);
+    const mult: Partial<Record<string, number>> = {};
+    for (const key of RESOURCE_DISPLAY_ORDER) {
+      const category = getResourceCategory(key);
+      if (category === 'rawMaterial' || category === 'manufactured') {
+        mult[key] = worldInfluenceBoost;
+      } else if (category === 'influence') {
+        mult[key] = accrualMult;
+      } else {
+        mult[key] = 1;
+      }
+    }
+
+    return mult;
+  }
+
+  /**
+   * The influence each productionInfluence source generates this tick, one
+   * entry per (source resource, influence target) pair, scaled by the
+   * influence accrual multiplier. A source's output is the sum of its
+   * per-job NET rates (production minus consumption), so a resource one job
+   * consumes and another produces counts only its surplus. Each target
+   * receives its catalog share of the source's amount. Every influence path
+   * (tick, rate, breakdown) reads this one derivation, so they cannot diverge.
+   */
+  private computeProductionInfluenceEntries(
     perTickRatesByJob: ReadonlyMap<string, Resource>,
-  ): Map<ResourceEnum, number> {
-    const result = new Map<ResourceEnum, number>();
+  ): { source: ResourceEnum; target: ResourceEnum; amount: number }[] {
+    const entries: { source: ResourceEnum; target: ResourceEnum; amount: number }[] = [];
+    const accrualMult = getInfluenceAccrualMultiplierState(this.state);
 
     for (const [source, entry] of Object.entries(RESOURCES) as [ResourceEnum, ResourceEntry][]) {
       const shares = getProductionInfluenceShares(entry);
@@ -1151,13 +1182,28 @@ class GameEngine {
       }
       if (produced <= 0) {continue;}
 
-      const amount = produced * entry.baseFactor;
+      const amount = produced * entry.baseFactor * accrualMult;
       // Narrowed from string (see ResourceEntry.productionInfluence) — the
       // catalog only ever assigns real resource ids here.
       for (const [target, share] of shares) {
-        const key = target as ResourceEnum;
-        result.set(key, (result.get(key) ?? 0) + amount * share);
+        entries.push({ source, target: target as ResourceEnum, amount: amount * share });
       }
+    }
+
+    return entries;
+  }
+
+  /**
+   * The influence delta per target resource: the per-source entries summed.
+   * Shared by the tick path (`applyProductionInfluence`) and the rate path
+   * (`getTickRates`) so the UI rate agrees with the realized flow.
+   */
+  private computeProductionInfluence(
+    perTickRatesByJob: ReadonlyMap<string, Resource>,
+  ): Map<ResourceEnum, number> {
+    const result = new Map<ResourceEnum, number>();
+    for (const { target, amount } of this.computeProductionInfluenceEntries(perTickRatesByJob)) {
+      result.set(target, (result.get(target) ?? 0) + amount);
     }
 
     return result;
@@ -1541,6 +1587,39 @@ class GameEngine {
     return true;
   }
 
+  /** A monument's Devotion level owned (0 to its top level). */
+  getDevotionLevel(monumentId: string): number {
+    return getDevotionLevelState(this.state, monumentId);
+  }
+
+  /** The Faith Power cost of a monument's next Devotion level (0 when maxed out). */
+  getDevotionCost(monumentId: string): number {
+    return getDevotionCostState(this.state, monumentId);
+  }
+
+  /** Whether a monument's next Devotion level can be bought: it has one, not maxed out, affordable. */
+  canAffordDevotion(monumentId: string): boolean {
+    return this.getDevotionLevel(monumentId) < devotionMaxLevel(monumentId)
+      && this.state.prestige.faithPower >= this.getDevotionCost(monumentId);
+  }
+
+  /**
+   * Buy a monument's next Devotion level, which gates that monument's
+   * production boost (level 1) and cap bonus (level 2). Returns false when
+   * the monument has no Devotion, it is maxed out, or it is not affordable.
+   */
+  purchaseDevotion(monumentId: string): boolean {
+    if (!this.canAffordDevotion(monumentId)) {
+      return false;
+    }
+    this.state.prestige.faithPower -= this.getDevotionCost(monumentId);
+    const key = devotionBuyKey(monumentId);
+    this.state.prestige.purchases[key] = (this.state.prestige.purchases[key] ?? 0) + 1;
+    this.notify();
+
+    return true;
+  }
+
   /** How many Lineage buys the player owns for one species+stat. */
   getLineageCount(speciesId: string, stat: StatName): number {
     return this.state.prestige.purchases[lineageBuyKey(speciesId, stat)] ?? 0;
@@ -1630,7 +1709,7 @@ class GameEngine {
       const entry: ResourceEntry = RESOURCES[key];
       const category = entry.category;
       // Only raw materials, manufactured goods, and research generate
-      // influence from overflow. Metaphysical/abstract resources do not.
+      // influence from overflow. Metaphysical/influence resources do not.
       if (key === 'research') {
         scientificGained += overflow * SCIENTIFIC_INFLUENCE_FACTOR
           + this.capBonusPerTick('scientific_influence', cap);
@@ -3403,13 +3482,7 @@ class GameEngine {
 
     // World Influence production boost, mirroring the tick path so the rate
     // panel agrees with the realized flow. See the tick loop for the rule.
-    const worldInfluenceBoost = getProductionBoostState(this.state);
-    const prodBoostMult: Partial<Record<string, number>> = {};
-    for (const key of RESOURCE_DISPLAY_ORDER) {
-      const category = getResourceCategory(key);
-      prodBoostMult[key]
-        = category === 'rawMaterial' || category === 'manufactured' ? worldInfluenceBoost : 1;
-    }
+    const prodBoostMult = this.getProductionBoostMultipliers();
 
     // Gross production per job this tick, mirroring the tick path so the
     // productionInfluence logic can derive the influence rate from the same
@@ -3668,9 +3741,10 @@ class GameEngine {
    * units per second. Used by the resource tooltip to show what feeds each
    * component of World Influence.
    *
+   * - Every influence also lists one entry per job that produces it directly.
    * - `cultural_influence`: one entry per resource carrying the
-   *   `productionInfluence` flag, valued at `grossProduction × baseFactor`
-   *   (the same derivation as the tick's `applyProductionInfluence`).
+   *   `productionInfluence` flag, valued at `netProduction × baseFactor × share × accrualMultiplier`
+   *   (the same derivation as the rate path and the tick's `applyProductionInfluence`).
    * - `production_influence`: one entry per capped raw-material or
    *   manufactured resource that is being produced this tick and sits above
    *   its cap, valued at `(overflow × baseFactor + capBonus) × accrualMultiplier`.
@@ -3695,29 +3769,41 @@ class GameEngine {
 
     const tps = this.ticksPerSecond();
 
-    // Co-produced influence: from any resource whose productionInfluence flag
-    // names this influence (fully, or by share). Reuse the
-    // gross-production-per-job map the rate path builds, so a stalled
-    // producer grants no influence.
+    // Co-produced influence: the per-source entries of the same derivation
+    // the rate path uses (net per-job rates, catalog share, accrual
+    // multiplier), so the entries sum to the displayed rate.
     const coProduced = (): BreakdownEntry[] => {
-      const perTickRatesByJob = this.computeGrossRatesByJob();
-      const entries: BreakdownEntry[] = [];
-      for (const [source, entry] of Object.entries(RESOURCES) as [ResourceEnum, ResourceEntry][]) {
-        const share = getProductionInfluenceShares(entry).find(([target]) => target === resource)?.[1] ?? 0;
-        if (share <= 0) {continue;}
-        let produced = 0;
-        for (const rates of perTickRatesByJob.values()) {
-          produced += rates[source];
+      const netRatesByJob = new Map<string, Resource>();
+      for (const [jobId, gross] of this.computeGrossRatesByJob()) {
+        const job = this.state.jobs[jobId];
+        if (!job) {continue;}
+        const net: Resource = { ...EMPTY_RESOURCE_BASE };
+        for (const key of RESOURCE_DISPLAY_ORDER) {
+          net[key] = gross[key] - job.consumption[key] * job.workers;
         }
-        if (produced <= 0) {continue;}
-        entries.push({ label: RESOURCES[source].name, value: produced * entry.baseFactor * share * tps });
+        netRatesByJob.set(jobId, net);
+      }
+
+      return this.computeProductionInfluenceEntries(netRatesByJob)
+        .filter((e) => e.target === resource)
+        .map((e) => ({ label: RESOURCES[e.source].name, value: e.amount * tps }));
+    };
+
+    // Influence a job produces directly: one entry per producing job, already
+    // scaled by the accrual multiplier in the shared production term.
+    const direct = (): BreakdownEntry[] => {
+      const entries: BreakdownEntry[] = [];
+      for (const [jobId, gross] of this.computeGrossRatesByJob()) {
+        const job = this.state.jobs[jobId];
+        if (!job || gross[resource] <= 0) {continue;}
+        entries.push({ label: job.name, value: gross[resource] * tps });
       }
 
       return entries;
     };
 
     if (resource === 'cultural_influence') {
-      return coProduced().sort((a, b) => b.value - a.value);
+      return [...coProduced(), ...direct()].sort((a, b) => b.value - a.value);
     }
 
     // Production / scientific influence: overflow-based. Share the same
@@ -3727,10 +3813,10 @@ class GameEngine {
     const { productionEntries, scientificEntries } = this.computeOverflowAccrual();
 
     if (resource === 'scientific_influence') {
-      return [...scientificEntries, ...coProduced()].sort((a, b) => b.value - a.value);
+      return [...scientificEntries, ...coProduced(), ...direct()].sort((a, b) => b.value - a.value);
     }
 
-    return productionEntries;
+    return [...productionEntries, ...direct()].sort((a, b) => b.value - a.value);
   }
 
   /**
@@ -3748,13 +3834,7 @@ class GameEngine {
       const category = getResourceCategory(key);
       faithProdMult[key] = category ? getFaithProductivityMultiplierState(this.state, category) : 1;
     }
-    const worldInfluenceBoost = getProductionBoostState(this.state);
-    const prodBoostMult: Partial<Record<string, number>> = {};
-    for (const key of RESOURCE_DISPLAY_ORDER) {
-      const category = getResourceCategory(key);
-      prodBoostMult[key]
-        = category === 'rawMaterial' || category === 'manufactured' ? worldInfluenceBoost : 1;
-    }
+    const prodBoostMult = this.getProductionBoostMultipliers();
 
     const perTickRatesByJob = new Map<string, Resource>();
     for (const job of Object.values(this.state.jobs)) {
