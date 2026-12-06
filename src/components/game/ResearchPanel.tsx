@@ -62,6 +62,12 @@ const ResearchPanel: Component = () => {
       // Debug override: ignore every visibility/prereq rule and force the
       // full catalog to render.
       if (showAll) {return true;}
+      // Hide techs the avatar lacks the skill for.
+      for (const skill of t.requiresSkills ?? []) {
+        if (!gameState.hasSkill(skill)) {
+          return false;
+        }
+      }
       // Hide techs whose prerequisites have not all been researched.
       for (const prereq of t.prereqs ?? []) {
         if (!researched(prereq)) {

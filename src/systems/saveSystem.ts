@@ -9,6 +9,7 @@ import type { SaveEnvelope, SavePayload } from '../types/saveFile.js';
 import { JOBS, normalizeJobOrder } from '../data/jobs.js';
 import { fillResource, EMPTY_RESOURCE_BASE } from '../data/resources.js';
 import { getBuildingType } from '../data/buildings.js';
+import { getMonumentType } from '../data/monuments.js';
 import { getSpecies } from '../data/species.js';
 import type { Stats } from '../data/species.js';
 import { GAME_VERSION, isVersionCompatible } from './gameVersion.js';
@@ -94,6 +95,7 @@ const MIGRATIONS: Migration[] = [
         purchases: {},
         influenceHistory: [],
         rebirthCount: 0,
+        skills: [],
       },
     }),
   },
@@ -197,7 +199,11 @@ export const serializeState = (state: WorldState): SavePayload => {
       purchases: { ...state.prestige.purchases },
       influenceHistory: [...state.prestige.influenceHistory],
       rebirthCount: state.prestige.rebirthCount,
+      skills: [...state.prestige.skills],
     },
+    monuments: Object.fromEntries(
+      Object.entries(state.monuments).map(([id, m]) => [id, { ...m }]),
+    ),
     // Only each village's status is saved; the rest comes from the village
     // catalog on load. A village the catalog no longer knows about is
     // skipped on load, the same way an unknown job or building is.
@@ -386,8 +392,18 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
       purchases: { ...payload.prestige.purchases },
       influenceHistory: [...payload.prestige.influenceHistory],
       rebirthCount: payload.prestige.rebirthCount,
+      skills: [...(payload.prestige.skills ?? [])],
     }
     : freshPrestige;
+
+  // Monument progress is per-world gameplay state. A monument the catalog no
+  // longer knows about is skipped, like an unknown job or building.
+  state.monuments = {};
+  for (const [id, saved] of Object.entries(payload.monuments ?? {})) {
+    if (getMonumentType(id)) {
+      state.monuments[id] = { ...saved };
+    }
+  }
 
   // Village status is restored from the save, matched by id against the
   // fresh villages a new game creates. A save written before villages were

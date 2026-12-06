@@ -3,7 +3,7 @@ import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 import { DEFAULT_SPECIES_ID, NEUTRAL_STATS, SPECIES } from '../../data/species.js';
 import { RESOURCES } from '../../data/resources.js';
-import { SCIENTIFIC_INFLUENCE_FACTOR } from '../gameEngine.js';
+import { SCIENTIFIC_INFLUENCE_FACTOR, RAW_INFLUENCE_MOD } from '../gameEngine.js';
 
 const tps = 5;
 
@@ -55,8 +55,8 @@ describe('getInfluenceBreakdown — production influence', () => {
     const breakdown = engine.getInfluenceBreakdown('production_influence');
     expect(breakdown).toHaveLength(1);
     expect(breakdown[0]).toBeDefined();
-    // 1.0 wood/tick overflows × baseFactor × 5 tps
-    expect(breakdown[0]!.value).toBeCloseTo(1.0 * RESOURCES.wood.baseFactor * tps);
+    // 1.0 wood/tick overflows × baseFactor ÷ RAW_INFLUENCE_MOD × 5 tps
+    expect(breakdown[0]!.value).toBeCloseTo(1.0 * (RESOURCES.wood.baseFactor / RAW_INFLUENCE_MOD) * tps);
   });
 
   it('values the contribution at the projected post-production overflow', () => {
@@ -75,7 +75,7 @@ describe('getInfluenceBreakdown — production influence', () => {
     expect(entry).toBeDefined();
     const cap = engine.getMaxStorage('wood');
     const overflow = 800 - cap + 1.0; // live overflow + this tick's production
-    expect(entry!.value).toBeCloseTo(overflow * RESOURCES.wood.baseFactor * tps);
+    expect(entry!.value).toBeCloseTo(overflow * (RESOURCES.wood.baseFactor / RAW_INFLUENCE_MOD) * tps);
   });
 
   it('excludes a resource that is not being produced this tick', () => {

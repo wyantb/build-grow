@@ -45,8 +45,8 @@ The periods, in order:
 | `bronze` | Bronze Age | |
 | `late_bronze` | Late Bronze Age | |
 | `iron` | Iron Age | |
-| `classical` | Classical Age | the Glass / Observatory chapter; gates the first rebirth |
-| `proto_steel` | Proto-Steel Age | `grantedOnly` techs so far (e.g. `coal_mining`), not researched |
+| `classical` | Classical Age | the Glass / Observatory chapter, and `monuments` |
+| `proto_steel` | Proto-Steel Age | techs after `monuments` (today: `coal_mining`) |
 
 ## Tool-tech splits
 
@@ -106,9 +106,8 @@ per-research (techs reset on rebirth, so it is re-earned each life), and
 path, not `researchTechnology`).
 
 Today only Astronomy uses it: it grants 350 geo-knowledge, enough to
-cross village-2's discovery threshold once the Observatory is built, so
-the player does not have to staff explorers all the way to the threshold
-to find Hephaestia.
+cross village-2's discovery threshold, so the player does not have to staff
+explorers all the way to the threshold to find Hephaestia.
 
 ## Classical Age techs
 
@@ -119,15 +118,17 @@ sit in earlier periods, so the invariant keeps the chapter ordered.
 | Tech | Prereqs | Research cost | Unlocks |
 |------|---------|--------------:|---------|
 | Glassblowing | masonry | 1500 | Sand Quarry, Glassworks, glassblower (and the sand/glass resources) |
-| Astronomy | masonry, manuscript_binding | 2400 | Observatory, astronomer (village-gated); the first-rebirth gate; village-2 discovery; grants 350 geo-knowledge |
+| Astronomy | masonry, manuscript_binding | 4000 | Observatory, astronomer (village-gated); village-2 discovery; grants 350 geo-knowledge |
+| Monuments | astronomy, **skill** `inspiring_faith` | 5000 | Monuments (see `monuments.md`); the first-rebirth gate; coal_mining |
 | Dramatic Culture | drama_guild | 2200 | boosts the scribe and paper maker (the dramaturge's craft spreads through the scriptorium and paper mill) |
 
-Astronomy is the **classical capstone**: the most expensive Classical tech,
-and its Observatory building is the rebirth prerequisite (see
-`game_design/rebirth.md`). Glassblowing sits between manuscript_binding
+Astronomy is the **classical capstone**: the most expensive Classical tech
+before Monuments. `monuments` is gated by a **skill** as well as a prereq: a
+tech's `requiresSkills` hides it until the avatar knows the skill (earned by
+discovering village 2) and blocks its research. Finishing a monument is the
+rebirth prerequisite (see `game_design/rebirth.md`). Glassblowing sits between manuscript_binding
 and patronage_system in cost — a mid-Classical tech that opens the
 material chain Astronomy needs (the Observatory's bill includes glass).
 
-The `coal_mining` tech is `proto_steel` and `grantedOnly`: it is not
-researched, it is granted when village-2 (Hephaestia) turns friendly — a
-proto-steel-age fuel handed over by the outsider village.
+The `coal_mining` tech is `proto_steel` and is researched after `monuments`
+(it was once granted by befriending village 2; it no longer is).

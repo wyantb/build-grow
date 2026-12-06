@@ -1572,6 +1572,64 @@ body.light-mode .city-source-btn:hover {
   opacity: 0.8;
 }
 
+.city-source-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.city-source-row .city-source-btn {
+  flex: 1 1 160px;
+}
+
+/* Monuments */
+.monument-description {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.monument-status {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+}
+
+.monument-progress {
+  height: 10px;
+  border-radius: 5px;
+  background-color: #333333;
+  overflow: hidden;
+}
+
+.monument-progress-fill {
+  height: 100%;
+  background-color: #4d9de0;
+}
+
+body.light-mode .monument-progress {
+  background-color: #dddddd;
+}
+
+.monument-cost {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 0.85rem;
+}
+
+.monument-cost-short {
+  color: #e0b84d;
+}
+
+.monument-toggle.active {
+  border-color: #4d9de0;
+}
+
+.monument-toggle:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* City item tooltip content */
 .tooltip-city-item {
   display: flex;

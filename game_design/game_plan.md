@@ -222,7 +222,7 @@ A blacksmith works with Iron and has a similar concept. More will come later.
 | Category | Buildings |
 |----------|----------|
 | Residential Block | Hut |
-| Commercial District | Market, Caravanserai, Bank, Trade Post |
+| Commercial Core | Market, Caravanserai, Bank, Trade Post |
 | Rural District | Lumberjack Post, Quarry, Farm, Mine, Coal Mine |
 | Industrial District | Foundry, Smelter, Cement Plant, Sawmill, Mill, Metal Refinery |
 | Knowledge District | University, Library, Research Lab |

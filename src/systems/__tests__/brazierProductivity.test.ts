@@ -223,9 +223,9 @@ describe('smith building cost scaling', () => {
 
     const researched = new Set<string>();
     expect(getBuildingScaledCost(type, 1, researched).iron)
-      .toBe(Math.ceil(20 * 3.75));
+      .toBe(Math.ceil(35 * 3.75));
     expect(getBuildingScaledCost(type, 2, researched).iron)
-      .toBe(Math.ceil(20 * 3.75 ** 2));
+      .toBe(Math.ceil(35 * 3.75 ** 2));
   });
 
   it('buildings without a scaleFactor override still use the default 1.35×', () => {

@@ -75,7 +75,9 @@ promotes outsider villages to friendly, including village-2).
 `production_influence` and `scientific_influence` are accrued every tick
 from overflow; `world_influence` is their derived sum (plus
 `cultural_influence`), and its history compounds into a permanent
-production boost. None of them is a village gate. See
+production boost. None of them is a village gate. Monuments are an
+**influence sink**: each names one influence component it deducts from, at the
+same time as its other costs (see `game_design/monuments.md`). See
 `game_design/rebirth.md` for all four.
 
 ## The abstract resources

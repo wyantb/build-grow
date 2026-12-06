@@ -13,7 +13,7 @@ import type { WorldState } from '../../types/worldState.js';
  * before the engine is constructed is enough.
  */
 const satisfyRebirthGate = (world: WorldState): void => {
-  world.buildingCounts['observatory'] = 1;
+  world.monuments['temple_of_the_grand_forge'] = { completed: 1, progress: 0, building: false };
   world.gameTime = REBIRTH_SPRING_DAY_TIME;
   if (world.exploration.villages[0]) {
     world.exploration.villages[0]!.status = 'friendly';

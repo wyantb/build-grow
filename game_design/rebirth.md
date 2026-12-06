@@ -6,16 +6,17 @@ over with better genes.
 ## The rules
 
 - **A rebirth is earned, not bought.** The gold cost is gone. A rebirth opens
-  once three things are true at once:
-  1. **The Observatory is built** — the classical-era capstone and the path to
-     the first rebirth (see `technology.md` and `buildings.md`).
+  once two things are true at once:
+  1. **A monument is complete (100%)** — building the first monument opens the
+     rebirth (see `monuments.md`). Unfinished progress does not count.
   2. **The world has reached Spring day 14** — `gameTime >= 780` seconds (13
      full days, so the calendar reads day 14 of Spring, the first season).
-  3. **At least one village is friendly** — diplomacy has turned at least one
-     outsider village friendly (see `market.md` / exploration).
+
+  A friendly village is no longer required (it still drives the Faith Power a
+  rebirth earns).
 - **The Rebirth tab appears once the world can rebirth.** It is hidden until
-  all three conditions are met, so the mechanic stays out of the way until it
-  matters. The panel lists the three conditions and which are still unmet.
+  both conditions are met, so the mechanic stays out of the way until it
+  matters. The panel lists the conditions and which are still unmet.
 - **The button takes two clicks.** The first click on "Rebirth" reveals a
   second button, "Really Rebirth?". The second click starts the rebirth. A
   rebirth is never a single stray click.
@@ -32,7 +33,8 @@ over with better genes.
 
 Five tabs:
 
-- **Avatar.** Largely blank for now. It holds the text "This is You!".
+- **Avatar.** The text "This is You!" and the avatar's **skills**: permanent
+  capabilities that survive rebirth (see `monuments.md`, "Skills").
 - **Species.** One sub-tab per species in the world. The most populous
   species opens first, because that is the species the player spent the
   most time with. Each species shows its stats before and after the
@@ -84,6 +86,8 @@ the tick; it is a ledger. It holds:
   snapshots, most-recent first: `[WI(1), WI(2)]`. A first-ever rebirth has
   an empty ring.
 - `rebirthCount` — display only; not a gate.
+- `skills` — skill ids the avatar knows. Permanent; a village's discovery can
+  grant one (village 2 grants `inspiring_faith`).
 
 The per-run influence resources (`cultural_influence`,
 `production_influence`, `scientific_influence`, and the derived
@@ -194,14 +198,18 @@ named distinctly in code so they cannot be conflated:
 
 1. **Production boost** — applied every tick to raw and manufactured net
    rates. Each prior birth contributes its own `1 + log10(WI)/100`,
-   clamped to `≥1`, and they stack multiplicatively:
+   clamped to `≥1`, but **only once a monument of its slot is built**
+   (see `monuments.md`). Within a slot the finished copies add up (like the
+   smiths); the slots multiply:
 
    ```
-   productionBoost = Π clamp≥1(1 + log10(WI(i)) / 100)
+   slotTerm(i)     = 1 + copies(i) × (clamp≥1(1 + log10(WI(i)) / 100) − 1)
+   productionBoost = slotTerm(1) × slotTerm(2)
    ```
 
    A prior birth with influence `≤10` (`log10 ≤ 1`) contributes `×1`. A
-   first-ever rebirth (empty history) → `×1`.
+   first-ever rebirth (empty history), or a world with no matching monument,
+   → `×1`. No monument unlocks WI(2) yet, so its term is always 1 today.
 
 2. **Influence accrual multiplier** — applied every tick when computing
    the overflow that becomes new `production_influence` and

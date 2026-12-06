@@ -5,6 +5,7 @@ import { DEFAULT_SPECIES_ID, SPECIES, STARTING_SPECIES_IDS } from '../data/speci
 import { GAME_VERSION } from '../systems/gameVersion.js';
 import { EMPTY_RESOURCE_BASE, RESOURCES, fillResource } from '../data/resources.js';
 import { createInitialVillages } from '../data/villages.js';
+import { STORIES } from '../data/story.js';
 import type { ResourceEnum } from '../data/resources.js';
 
 /**
@@ -225,6 +226,12 @@ export const VillageSchema = z.object({
     jobs: z.array(z.string()).optional(),
     buildings: z.array(z.string()).optional(),
   }).optional(),
+  /**
+   * A skill granted to the avatar the first time this village is
+   * *discovered* (not befriended). Skills are permanent: they live on
+   * `prestige.skills` and survive rebirth. See `data/skills.ts`.
+   */
+  grantsSkill: z.string().optional(),
   /** Whether the village is known to the player yet. */
   status: VillageStatusSchema,
 });
@@ -367,9 +374,29 @@ export const PrestigeSchema = z.object({
   influenceHistory: z.array(z.number()),
   /** Total rebirths ever. Display only; not a gate. */
   rebirthCount: z.number(),
+  /**
+   * Skill ids the avatar knows (see `data/skills.ts`). Permanent: it never
+   * resets. A save written before skills existed defaults to none.
+   */
+  skills: z.array(z.string()).default([]),
 });
 
 export type Prestige = z.infer<typeof PrestigeSchema>;
+
+/**
+ * Build progress on one monument type in this world. Per-world: it resets on
+ * rebirth with the rest of the world. See `game_design/monuments.md`.
+ */
+export const MonumentProgressSchema = z.object({
+  /** Finished copies. */
+  completed: z.number(),
+  /** Whole-percent progress (0-99) on the copy being built. */
+  progress: z.number(),
+  /** Whether the build is toggled on. */
+  building: z.boolean(),
+});
+
+export type MonumentProgress = z.infer<typeof MonumentProgressSchema>;
 
 // Define the main world state schema
 export const WorldStateSchema = z.object({
@@ -459,6 +486,11 @@ export const WorldStateSchema = z.object({
    * World Influence history ring. See `PrestigeSchema`.
    */
   prestige: PrestigeSchema,
+  /**
+   * Monument build progress by monument id. Entries appear lazily, the first
+   * time a monument is toggled on. Resets each rebirth.
+   */
+  monuments: z.record(z.string(), MonumentProgressSchema),
 });
 
 export type WorldState = z.infer<typeof WorldStateSchema>;
@@ -556,9 +588,9 @@ export const createInitialState = (): WorldState => {
     },
     storyLog: [
       {
-        id: 'story-intro',
+        id: STORIES.intro.id,
         type: 'story',
-        text: 'Earth was in peril. A leviathon, some seemingly "psionic" (as if!) creature of nightmares, appeared above the planet with an ultimatum. In response, sponsored by every black ops budget you could get your hands on, you and your research team invented the most impressive technology in all human history - a time machine. After limited small-scale test runs, you were ready to scale it up. But it appeared your sponsor had second thoughts. Or got compromised. You had to make a quick decision, and so you did - you pumped up the machine far higher than it\'s ever gone. You saw some anomalous sensor readings while powering up, but it didn\'t matter. You had one shot. Now, you all find yourself stranded, with no maps to the surrounding land. How did that happen...and more importantly, where are you?',
+        text: STORIES.intro.text,
         gameTime: 0,
       },
     ],
@@ -572,7 +604,9 @@ export const createInitialState = (): WorldState => {
       purchases: {},
       influenceHistory: [],
       rebirthCount: 0,
+      skills: [],
     },
+    monuments: {},
   };
 
   // The roster counts the whole population, which is all of one species

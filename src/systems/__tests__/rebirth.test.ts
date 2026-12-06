@@ -4,6 +4,7 @@ import {
   getBestStatIncrease,
   getRebirthStats,
   rollStatIncrease,
+  FOUR_POINT_CHANCE,
   ONE_POINT_CHANCE,
   THREE_POINT_CHANCE,
   TWO_POINT_CHANCE,
@@ -32,6 +33,12 @@ const fixedRandom = (rolls: number[]): (() => number) => {
 const constantRandom = (value: number): (() => number) => () => value;
 
 /**
+ * A roll that lands in the three point band, below the commoner chances and
+ * above the four point chance.
+ */
+const THREE_POINT_ROLL = (FOUR_POINT_CHANCE + THREE_POINT_CHANCE) / 2;
+
+/**
  * A world that satisfies the rebirth gate: an Observatory is built, the
  * world has reached Spring day 14, and the first village is friendly.
  *
@@ -44,6 +51,7 @@ const worldReadyForRebirth = (): GameEngine =>
   new GameEngine(createTestWorld({
     researchedTechs: ['astronomy'],
     buildings: ['observatory'],
+    monuments: { temple_of_the_grand_forge: 1 },
     friendlyVillages: 1,
     gameTime: REBIRTH_SPRING_DAY_TIME,
     species: { [DEFAULT_SPECIES_ID]: HUMAN_BASE_STATS },
@@ -57,7 +65,8 @@ const defaultStats = (engine: GameEngine): Stats =>
 
 describe('a stat roll', () => {
   it('gives the biggest improvement for the smallest roll', () => {
-    expect(rollStatIncrease(constantRandom(0))).toBe(3);
+    expect(rollStatIncrease(constantRandom(0))).toBe(4);
+    expect(rollStatIncrease(constantRandom(THREE_POINT_ROLL))).toBe(3);
   });
 
   it('gives no improvement for a roll past the last chance', () => {
@@ -82,7 +91,7 @@ describe('a stat roll', () => {
 describe('the improvement a population passes on', () => {
   it('takes the best roll, not the last one', () => {
     // A three point roll first, then nothing. The best of the two is three.
-    const increase = getBestStatIncrease(2, fixedRandom([0, 0.99]));
+    const increase = getBestStatIncrease(2, fixedRandom([THREE_POINT_ROLL, 0.99]));
 
     expect(increase).toBe(3);
   });
@@ -98,8 +107,8 @@ describe('the improvement a population passes on', () => {
   it('grows with the size of the population', () => {
     // A three point roll in every population, but fewer people means fewer
     // chances to get it.
-    const one = getBestStatIncrease(1, fixedRandom([0.99, 0]));
-    const many = getBestStatIncrease(20, fixedRandom([0.99, 0]));
+    const one = getBestStatIncrease(1, fixedRandom([0.99, THREE_POINT_ROLL]));
+    const many = getBestStatIncrease(20, fixedRandom([0.99, THREE_POINT_ROLL]));
 
     expect(one).toBe(0);
     expect(many).toBe(3);
@@ -109,7 +118,7 @@ describe('the improvement a population passes on', () => {
 describe('the stats after a rebirth', () => {
   it('raises each core stat by the best roll of the population', () => {
     // Six stats, each rolled twice: once for nothing, once for three points.
-    const rolls = [0.99, 0, 0.99, 0, 0.99, 0, 0.99, 0, 0.99, 0, 0.99, 0];
+    const rolls = Array.from({ length: 6 }, () => [0.99, THREE_POINT_ROLL]).flat();
     const next = getRebirthStats(NEUTRAL_STATS, 2, fixedRandom(rolls));
 
     expect(next.strength).toBe(103);
@@ -122,7 +131,7 @@ describe('the stats after a rebirth', () => {
 
   it('never raises mana sensitivity', () => {
     // Every roll gives three points, so every core stat goes up by three.
-    const next = getRebirthStats(NEUTRAL_STATS, 5, constantRandom(0));
+    const next = getRebirthStats(NEUTRAL_STATS, 5, constantRandom(THREE_POINT_ROLL));
 
     expect(next.manaSensitivity).toBe(NEUTRAL_STATS.manaSensitivity);
     expect(next.strength).toBe(NEUTRAL_STATS.strength + 3);
@@ -138,7 +147,7 @@ describe('the stats after a rebirth', () => {
 });
 
 describe('the rebirth gate', () => {
-  it('is closed without an observatory', () => {
+  it('is closed without a completed monument', () => {
     const engine = new GameEngine(createTestWorld({
       researchedTechs: ['astronomy'],
       friendlyVillages: 1,
@@ -153,6 +162,7 @@ describe('the rebirth gate', () => {
     const engine = new GameEngine(createTestWorld({
       researchedTechs: ['astronomy'],
       buildings: ['observatory'],
+      monuments: { temple_of_the_grand_forge: 1 },
       friendlyVillages: 1,
       gameTime: REBIRTH_SPRING_DAY_TIME - 1,
     }));
@@ -161,19 +171,25 @@ describe('the rebirth gate', () => {
     expect(engine.beginRebirth()).toBe(false);
   });
 
-  it('is closed with no friendly village', () => {
+  it('is closed with a monument still under construction', () => {
+    const world = createTestWorld({ gameTime: REBIRTH_SPRING_DAY_TIME, friendlyVillages: 1 });
+    world.monuments['temple_of_the_grand_forge'] = { completed: 0, progress: 99, building: true };
+    const engine = new GameEngine(world);
+
+    expect(engine.canRebirth()).toBe(false);
+  });
+
+  it('does not need a friendly village', () => {
     const engine = new GameEngine(createTestWorld({
-      researchedTechs: ['astronomy'],
-      buildings: ['observatory'],
+      monuments: { temple_of_the_grand_forge: 1 },
       friendlyVillages: 0,
       gameTime: REBIRTH_SPRING_DAY_TIME,
     }));
 
-    expect(engine.canRebirth()).toBe(false);
-    expect(engine.beginRebirth()).toBe(false);
+    expect(engine.canRebirth()).toBe(true);
   });
 
-  it('opens once the observatory is built, Spring day 14 is reached, and a village is friendly', () => {
+  it('opens once a monument is complete and Spring day 14 is reached', () => {
     const engine = worldReadyForRebirth();
 
     expect(engine.canRebirth()).toBe(true);
@@ -270,6 +286,7 @@ describe('confirming a rebirth', () => {
       createTestWorld({
         researchedTechs: ['astronomy'],
         buildings: ['observatory'],
+        monuments: { temple_of_the_grand_forge: 1 },
         friendlyVillages: 1,
         gameTime: REBIRTH_SPRING_DAY_TIME,
         species: { [DEFAULT_SPECIES_ID]: HUMAN_BASE_STATS },
@@ -437,7 +454,7 @@ describe('a multi-race rebirth', () => {
     // `getState()` returns a shallow copy, so the top-level `gameTime` is
     // set on the copy and loaded back to reach the real state.
     const reloadedState = reloaded.getState();
-    reloadedState.buildingCounts['observatory'] = 1;
+    reloadedState.monuments['temple_of_the_grand_forge'] = { completed: 1, progress: 0, building: false };
     reloadedState.gameTime = REBIRTH_SPRING_DAY_TIME;
     reloadedState.exploration.villages[0]!.status = 'friendly';
     reloaded.loadState(reloadedState);
@@ -519,6 +536,7 @@ describe('job order after a rebirth', () => {
     const engine = new GameEngine(createTestWorld({
       researchedTechs: ['astronomy'],
       buildings: ['lumberjack', 'quarry', 'farm', 'observatory'],
+      monuments: { temple_of_the_grand_forge: 1 },
       friendlyVillages: 1,
       gameTime: REBIRTH_SPRING_DAY_TIME,
     }));
@@ -550,6 +568,7 @@ describe('job order after a rebirth', () => {
     const engine = new GameEngine(createTestWorld({
       researchedTechs: ['astronomy'],
       buildings: ['lumberjack', 'quarry', 'farm', 'observatory'],
+      monuments: { temple_of_the_grand_forge: 1 },
       friendlyVillages: 1,
       gameTime: REBIRTH_SPRING_DAY_TIME,
     }));

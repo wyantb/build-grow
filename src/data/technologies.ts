@@ -71,6 +71,11 @@ export interface Technology {
    * `researchedTechnologies` when its grant fires.
    */
   grantedOnly?: boolean;
+  /**
+   * Skills the avatar must know before this tech can be researched or even
+   * appears. Skills are permanent (see `data/skills.ts`).
+   */
+  requiresSkills?: string[];
 }
 
 /**
@@ -406,14 +411,22 @@ export const TECHNOLOGIES = {
     period: 'classical',
     grant: { geo_knowledge: 350 },
   }),
+  monuments: makeTech({
+    id: 'monuments',
+    name: 'Monuments',
+    description: 'Your people will now labor on grand works, having faith in you. Unlocks monuments, built a percent at a time in the City Center. Needs the Inspiring Faith skill, earned by discovering the second village.',
+    researchCost: 5000,
+    prereqs: ['astronomy'],
+    period: 'classical',
+    requiresSkills: ['inspiring_faith'],
+  }),
   coal_mining: makeTech({
     id: 'coal_mining',
     name: 'Coal Mining',
-    description: 'A friendly outsider village reveals the seams of black, combustible rock beneath the hills — fuel that burns hot enough to threaten iron itself. Granted by befriending the second village; never researched.',
+    description: 'The monument builders unearth seams of black, combustible rock beneath the hills — fuel that burns hot enough to threaten iron itself.',
     researchCost: 4500,
-    prereqs: [],
+    prereqs: ['monuments'],
     period: 'proto_steel',
-    grantedOnly: true,
   }),
 };
 

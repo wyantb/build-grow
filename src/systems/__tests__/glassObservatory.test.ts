@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import GameEngine from '../gameEngine.js';
+import GameEngine, { REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
+import { STORIES } from '../../data/story.js';
 import { createTestWorld } from './testWorld.js';
 import { RESOURCES } from '../../data/resources.js';
 import { JOBS } from '../../data/jobs.js';
@@ -66,9 +67,9 @@ describe('the observatory', () => {
     expect(TECHNOLOGIES.glassblowing.prereqs).toEqual(['masonry']);
   });
 
-  it('costs stone, iron, concrete, glass, and discourse, and grants research storage', () => {
+  it('costs stone, iron, concrete, glass, manuscript, and discourse, and grants research storage', () => {
     const type = getBuildingType('observatory')!;
-    expect(type.cost).toEqual({ stone: 250, iron: 40, concrete: 30, glass: 20, discourse: 5 });
+    expect(type.cost).toEqual({ stone: 150, iron: 40, concrete: 30, glass: 40, manuscript: 3, discourse: 5 });
     expect(type.storageBonus).toEqual({ research: 500 });
     expect(type.requiresTechs).toEqual(['astronomy']);
   });
@@ -76,7 +77,7 @@ describe('the observatory', () => {
   it('adds +500 research storage when built', () => {
     const engine = new GameEngine(createTestWorld({
       researchedTechs: ['astronomy'],
-      resources: { iron: 40, concrete: 30, glass: 20, discourse: 5, research: 0 },
+      resources: { stone: 150, iron: 40, concrete: 30, glass: 40, manuscript: 3, discourse: 5, research: 0 },
     }));
     const before = engine.getMaxStorage('research');
     expect(engine.addBuilding('observatory')).toBe(true);
@@ -86,7 +87,7 @@ describe('the observatory', () => {
   it('records a story event on its first construction', () => {
     const engine = new GameEngine(createTestWorld({
       researchedTechs: ['astronomy'],
-      resources: { stone: 250, iron: 40, concrete: 30, glass: 20, discourse: 5 },
+      resources: { stone: 150, iron: 40, concrete: 30, glass: 40, manuscript: 3, discourse: 5 },
     }));
     const storiesBefore = engine.getState().storyLog.filter((e) => e.type === 'story').length;
 
@@ -103,11 +104,36 @@ describe('the observatory', () => {
     engine.getState().resources.iron = 200;
     engine.getState().resources.concrete = 200;
     engine.getState().resources.glass = 200;
+    engine.getState().resources.manuscript = 200;
     engine.getState().resources.discourse = 200;
     expect(engine.addBuilding('observatory')).toBe(true);
     expect(
       engine.getState().storyLog.filter((e) => e.type === 'story').length,
     ).toBe(storiesAfter);
+  });
+
+  it('fires its story once ever, under a fixed id, even after a rebirth', () => {
+    const world = createTestWorld({
+      researchedTechs: ['astronomy'],
+      resources: { stone: 150, iron: 40, concrete: 30, glass: 40, manuscript: 3, discourse: 5 },
+      monuments: { temple_of_the_grand_forge: 1 },
+      gameTime: REBIRTH_SPRING_DAY_TIME,
+    });
+    const engine = new GameEngine(world);
+    const count = () => engine.getStoryLog().filter((e) => e.id === STORIES.observatoryBuilt.id).length;
+
+    expect(engine.addBuilding('observatory')).toBe(true);
+    expect(count()).toBe(1);
+
+    expect(engine.beginRebirth()).toBe(true);
+    expect(engine.confirmRebirth()).toBe(true);
+
+    // The fresh world builds its own Observatory without a second beat.
+    engine.getState().researchedTechnologies.push('astronomy');
+    engine.getState().unlockedBuildings.push('observatory');
+    Object.assign(engine.getState().resources, { stone: 150, iron: 40, concrete: 30, glass: 40, manuscript: 3, discourse: 5 });
+    expect(engine.addBuilding('observatory')).toBe(true);
+    expect(count()).toBe(1);
   });
 
   it('produces research and geo_knowledge from an astronomer', () => {

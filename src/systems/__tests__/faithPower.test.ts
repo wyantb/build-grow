@@ -16,6 +16,7 @@ const HUMAN_BASE_STATS = SPECIES.find((s) => s.id === DEFAULT_SPECIES_ID)!.baseS
 const worldWithFaith = (faith: number): GameEngine => {
   const engine = new GameEngine(createTestWorld({
     buildings: ['observatory'],
+    monuments: { temple_of_the_grand_forge: 1 },
     researchedTechs: ['astronomy'],
     friendlyVillages: 1,
     gameTime: REBIRTH_SPRING_DAY_TIME,
@@ -30,6 +31,7 @@ describe('Faith Power earning', () => {
   it('earn the friendly-village count, gated on Spring day 14', () => {
     const engine = new GameEngine(createTestWorld({
       buildings: ['observatory'],
+      monuments: { temple_of_the_grand_forge: 1 },
       researchedTechs: ['astronomy'],
       friendlyVillages: 2,
       gameTime: REBIRTH_SPRING_DAY_TIME,
@@ -41,6 +43,7 @@ describe('Faith Power earning', () => {
   it('earns nothing before the Spring-day-14 gate', () => {
     const engine = new GameEngine(createTestWorld({
       buildings: ['observatory'],
+      monuments: { temple_of_the_grand_forge: 1 },
       researchedTechs: ['astronomy'],
       friendlyVillages: 2,
       gameTime: REBIRTH_SPRING_DAY_TIME - 1,

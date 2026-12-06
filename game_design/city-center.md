@@ -18,5 +18,14 @@ part of the new world. It resets to its baseline values, and any buildings
 the player must unlock during play are not in the starting set, so the
 merge never hands one out early.
 
+## Monuments
+
+Once Monuments is researched, the City Center tab holds one group per
+available monument, below the group of the City Center's own buttons
+(housing, storage, library). Each monument group shows copies built, progress
+on the next copy, its bill, and a build toggle. See `monuments.md`. A finished
+monument adds storage (and job slots) to the City Center; progress resets on
+rebirth.
+
 The City Center is the foundation upon which the player builds their
 civilization from scratch after each rebirth.

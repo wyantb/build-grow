@@ -37,6 +37,14 @@ import { CAPPED_RESOURCES, type CappedResource } from '../../data/resources.js';
 export type Scope = 'firstRebirth' | 'ironAge' | 'classicalAge';
 
 const PERIOD_INDEX = (p: PeriodId) => Object.keys(TECH_PERIODS).indexOf(p);
+/**
+ * Techs the canonical policy never researches: the Monuments research opens
+ * the monument chain, which the pacing milestones do not cover. Left in, the
+ * policy would count it as "a tech still researchable" and never step the
+ * librarians and chief aside, so the Observatory's discourse would never bank.
+ */
+const OUT_OF_POLICY_TECHS: ReadonlySet<string> = new Set(['monuments']);
+
 const SCOPE_CEILING: Record<Scope, number> = {
   firstRebirth: PERIOD_INDEX('late_bronze'),
   ironAge: PERIOD_INDEX('iron'),
@@ -227,6 +235,7 @@ function researchCandidates(engine: GameEngine, scope: Scope = 'firstRebirth'): 
 
   return Object.values(TECHNOLOGIES)
     .filter((t) => !done.has(t.id))
+    .filter((t) => !OUT_OF_POLICY_TECHS.has(t.id))
     .filter((t) => t.prereqs.every((p) => done.has(p)))
     .filter((t) => PERIOD_INDEX(t.period) <= ceiling)
     .sort((a, b) =>
@@ -480,6 +489,7 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
   const ceiling = SCOPE_CEILING[scope];
   const anyResearchableLeft = Object.values(TECHNOLOGIES).some(
     (t) => !done.has(t.id)
+      && !OUT_OF_POLICY_TECHS.has(t.id)
       && t.prereqs.every((p) => done.has(p))
       && PERIOD_INDEX(t.period) <= ceiling,
   );
@@ -718,7 +728,7 @@ export function simulate(
  * perWorker values (0.25 bronze, 0.35 iron).
  */
 export const BANDS = {
-  /** ~p75: 6-9 min across ten seeds (range 5.8-9.0). Tight band; the
+  /** ~p75: 6-8 min across ten seeds (range 5.9-7.8). Tight band; the
    *  entry techs are cheap and fast, so the floor is the few minutes it
    *  takes to build a library and bank the first research. */
   bronzeAgeEntry: { min: 3, max: 12 },
@@ -727,18 +737,18 @@ export const BANDS = {
    *  late-bronze exploration and theater chains open up. (bronze_reinforcement,
    *  a storage upgrade, is excluded — see BRONZE_AGE_TECHS.)
    *
-   *  ~p75: 17-22 min across ten seeds (range 13.0-24.3). The tools share the
+   *  ~p75: 12-18 min across ten seeds (range 12.1-18.1). The tools share the
    *  bronzesmith, so the spread tracks how fast bronze banks against the
    *  forge's upkeep and the bronze-priced buildings; the 3.5x smith cost
    *  scaling keeps the policy at one bronzesmith, so a second copy is never
    *  the lever. */
   bronzeAgeComplete: { min: 10, max: 28 },
-  /** ~p75: 25-31 min across ten seeds (range 23.7-33.3). Village discovery
+  /** ~p75: 23-31 min across ten seeds (range 22.9-30.8). Village discovery
    *  is gated by the exploration chain (exploration + bronze_machete, both
    *  late-bronze) and the bronzesmith staying lit, so it lands well after
    *  the bronze tool suite. */
   firstVillageDiscovered: { min: 20, max: 38 },
-  /** ~p75: 25-31 min across ten seeds (range 23.7-33.3). The first village
+  /** ~p75: 23-31 min across ten seeds (range 22.9-30.8). The first village
    *  is discovered and goes friendly on the same policy step on every seed
    *  measured, so this band mirrors firstVillageDiscovered. The two are kept
    *  as separate milestones because the policy could diverge (a slower
@@ -746,7 +756,7 @@ export const BANDS = {
   firstVillageFriendly: { min: 20, max: 38 },
   /** The iron suite — philosophy plus every iron tool tech — researched.
    *
-   * ~p75: 35-41 min across ten seeds (range 34.8-44.7). The band is padded
+   * ~p75: 33-41 min across ten seeds (range 32.8-41.0). The band is padded
    * wide (30-50) because the iron chain is the most policy-sensitive
    * milestone: it threads population growth, research storage, paper
    * throughput and the iron forge reserve all at once, and a small change
@@ -775,8 +785,8 @@ export const BANDS = {
    *  raising the playwright step-aside floor from 50 to 80 for the
    *  classical scope.
    *
-   *  ~p75: ~64.5 min across ten seeds (range 62.3-65.6). The spread is
-   *  tight (3.3 min) because the milestone is dominated by the research
+   *  ~p75: ~60.5 min across ten seeds (range 59.1-61.4). The spread is
+   *  tight (2.3 min) because the milestone is dominated by the research
    *  cap ramp, which is deterministic once the 2nd academia lands. The
    *  band is padded to 55-75 to absorb birth-roll variance in population
    *  growth (which gates housing and thus workforce size). */

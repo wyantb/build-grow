@@ -11,6 +11,12 @@
 
 import { BUILDING_TYPES, type BuildingType } from '../data/buildings.js';
 import { getTechnology } from '../data/technologies.js';
+import {
+  getMonumentCostMultiplier,
+  getMonumentType,
+  MONUMENT_STEPS,
+  MONUMENTS,
+} from '../data/monuments.js';
 import type { Resource } from '../types/worldState.js';
 import type { CappedResource, ResourceCategory, ResourceEnum } from '../data/resources.js';
 import { RESOURCES } from '../data/resources.js';
@@ -40,22 +46,129 @@ export const REBIRTH_SPRING_DAY_TIME = 780;
 /**
  * Whether the world may rebirth.
  *
- * The gold placeholder is gone. A rebirth now requires all three:
- *   1. The Observatory is built (`buildingCounts['observatory'] > 0`), the
- *      classical capstone and the path to the first rebirth.
+ * A rebirth opens once both are true:
+ *   1. At least one monument is complete (100%). Building the first monument
+ *      is what makes the rebirth method available at all.
  *   2. The world has reached Spring day 14 (`gameTime >= 780`).
- *   3. At least one village is `friendly`.
  */
 export function canRebirthState(state: WorldState): boolean {
-  if ((state.buildingCounts['observatory'] ?? 0) <= 0) {
-    return false;
-  }
-
   if (state.gameTime < REBIRTH_SPRING_DAY_TIME) {
     return false;
   }
 
-  return state.exploration.villages.some((v) => v.status === 'friendly');
+  return MONUMENTS.some((m) => getMonumentCompleted(state, m.id) > 0);
+}
+
+// ---------------------------------------------------------------------------
+// Monuments. See `game_design/monuments.md`.
+// ---------------------------------------------------------------------------
+
+/** Finished copies of a monument in this world. */
+export function getMonumentCompleted(state: WorldState, monumentId: string): number {
+  return state.monuments[monumentId]?.completed ?? 0;
+}
+
+/** Whole-percent progress (0-99) on the copy currently being built. */
+export function getMonumentProgress(state: WorldState, monumentId: string): number {
+  return state.monuments[monumentId]?.progress ?? 0;
+}
+
+/** Whether the monument's build is toggled on. */
+export function isMonumentBuilding(state: WorldState, monumentId: string): boolean {
+  return state.monuments[monumentId]?.building ?? false;
+}
+
+/** Whether every tech the monument needs has been researched. */
+export function isMonumentAvailableState(state: WorldState, monumentId: string): boolean {
+  const type = getMonumentType(monumentId);
+  if (!type) {return false;}
+
+  return type.requiresTechs.every((techId) => isTechnologyResearchedState(state, techId));
+}
+
+/** The full bill for the next copy of a monument. */
+export function getMonumentCopyCostState(state: WorldState, monumentId: string): Partial<Record<ResourceEnum, number>> {
+  const type = getMonumentType(monumentId);
+  if (!type) {return {};}
+
+  const multiplier = getMonumentCostMultiplier(getMonumentCompleted(state, monumentId));
+  const cost: Partial<Record<ResourceEnum, number>> = {};
+  for (const [key, amount] of Object.entries(type.baseCost)) {
+    cost[key as ResourceEnum] = amount * multiplier;
+  }
+
+  return cost;
+}
+
+/** The bill for the next 1% step of a monument. */
+export function getMonumentStepCostState(state: WorldState, monumentId: string): Partial<Record<ResourceEnum, number>> {
+  const cost = getMonumentCopyCostState(state, monumentId);
+  for (const key of Object.keys(cost) as ResourceEnum[]) {
+    cost[key] = (cost[key] ?? 0) / MONUMENT_STEPS;
+  }
+
+  return cost;
+}
+
+/** Whether the stock covers the next 1% step, influence sink included. */
+export function canAffordMonumentStepState(state: WorldState, monumentId: string): boolean {
+  for (const [key, amount] of Object.entries(getMonumentStepCostState(state, monumentId))) {
+    if ((state.resources[key as ResourceEnum] ?? 0) < amount) {return false;}
+  }
+
+  return true;
+}
+
+/**
+ * Whether storage can hold the next 1% step of every capped resource in its
+ * bill. A monument's build can only be toggled on when it can.
+ */
+export function hasStorageForMonumentStepState(state: WorldState, monumentId: string): boolean {
+  for (const [key, amount] of Object.entries(getMonumentStepCostState(state, monumentId))) {
+    const resource = key as ResourceEnum;
+    if (!RESOURCES[resource]?.capped) {continue;}
+    if (getMaxStorageState(state, resource as CappedResource) < amount) {return false;}
+  }
+
+  return true;
+}
+
+/** Total flat storage finished monuments add for one resource. */
+export function getMonumentStorageBonus(state: WorldState, resource: ResourceEnum): number {
+  let total = 0;
+  for (const type of MONUMENTS) {
+    const per = type.storageBonus?.[resource] ?? 0;
+    if (per > 0) {
+      total += per * getMonumentCompleted(state, type.id);
+    }
+  }
+
+  return total;
+}
+
+/** Extra slots finished monuments give one job. */
+export function getMonumentJobSlots(state: WorldState, jobId: string): number {
+  let total = 0;
+  for (const type of MONUMENTS) {
+    const per = type.jobSlots?.[jobId] ?? 0;
+    if (per > 0) {
+      total += per * getMonumentCompleted(state, type.id);
+    }
+  }
+
+  return total;
+}
+
+/** Finished copies, across monuments, that unlock one World Influence boost. */
+export function getWiBoostMonumentCount(state: WorldState, slot: 1 | 2): number {
+  let total = 0;
+  for (const type of MONUMENTS) {
+    if (type.wiBoostSlot === slot) {
+      total += getMonumentCompleted(state, type.id);
+    }
+  }
+
+  return total;
 }
 
 /**
@@ -164,19 +277,23 @@ export function getWorldInfluenceState(state: WorldState): number {
 /**
  * The production boost from prior births' influence, as a terminal multiplier
  * on raw + manufactured net rates. Each prior birth contributes its own
- * `1 + log10(WI)/100`, clamped to >= 1, and they stack multiplicatively.
+ * `1 + log10(WI)/100` (clamped to >= 1) only once a monument of its slot is
+ * built, scaled by the number of finished copies; slots multiply.
  *
- * A first-ever rebirth (no history) yields x1.
+ * A first-ever rebirth (no history) or a world with no monument yields x1.
  */
 export function getProductionBoostState(state: WorldState): number {
   const history = state.prestige.influenceHistory;
-  if (history.length === 0) {
-    return 1;
-  }
-
   let boost = 1;
-  for (const wi of history) {
-    boost *= clampGe1(1 + log10(wi) / 100);
+
+  // WI(1) and WI(2) each stay locked until a monument of their slot stands.
+  // Within a slot the finished copies add up (like the smiths): one copy
+  // grants the slot's bonus once, two copies twice, and so on.
+  for (const slot of [1, 2] as const) {
+    const wi = history[slot - 1];
+    if (wi === undefined) {continue;}
+    const factor = clampGe1(1 + log10(wi) / 100);
+    boost *= 1 + getWiBoostMonumentCount(state, slot) * (factor - 1);
   }
 
   return boost;
@@ -263,7 +380,13 @@ export function canResearchState(state: WorldState, techId: string): boolean {
   const tech = getTechnology(techId);
   if (!tech) {return false;}
 
-  return tech.prereqs.every((prereq) => isTechnologyResearchedState(state, prereq));
+  return tech.prereqs.every((prereq) => isTechnologyResearchedState(state, prereq))
+    && hasRequiredSkillsState(state, tech.requiresSkills);
+}
+
+/** Whether the avatar knows every skill in the list (an absent list is met). */
+export function hasRequiredSkillsState(state: WorldState, skills: readonly string[] | undefined): boolean {
+  return (skills ?? []).every((id) => state.prestige.skills.includes(id));
 }
 
 /**
@@ -377,6 +500,8 @@ export function getMaxStorageState(
     return 0;
   }
 
+  buildingBonus += getMonumentStorageBonus(state, resource);
+
   const base = state.cityCenter.storage[resource] + getCityVaultAddendState(state, resource);
   // The librarian and philosopher each add research storage per active
   // worker. The librarian's is +100 (from the Library chain); the
@@ -450,6 +575,14 @@ export function getStorageBreakdownState(
 
     if (perCopy > 0) {
       entries.push({ label: type.name, value: count * perCopy * ceramistMultiplier });
+    }
+  }
+
+  for (const type of MONUMENTS) {
+    const per = type.storageBonus?.[resource] ?? 0;
+    const count = getMonumentCompleted(state, type.id);
+    if (per > 0 && count > 0) {
+      entries.push({ label: type.name, value: count * per });
     }
   }
 

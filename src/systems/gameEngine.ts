@@ -2,6 +2,7 @@ import { createInitialState } from '../types/worldState.js';
 import type { WorldState, Resource, Stats, Job, PendingRebirth, StoryLogEntry, StorySettings } from '../types/worldState.js';
 import { getBuildingType, getBuildingScaledCost, getBuildingCap, getEffectiveJobBonus, BUILDING_TYPES } from '../data/buildings.js';
 import {
+  BUILDING_FOR_JOB,
   BUILDING_JOB_MAP,
   getAvailableJobIds,
   JOB_STATS,
@@ -24,6 +25,14 @@ import { getRebirthStatsPerSpecies, pickBirthSpecies } from './rebirth.js';
 import { TICKS_PER_SECOND } from './ticks.js';
 import { DEBUG } from '../utils/debug.js';
 import { getCalendarDate, SECONDS_PER_DAY } from './calendar.js';
+import { rebirthStoryText, STORIES } from '../data/story.js';
+import { getSkill } from '../data/skills.js';
+import {
+  getMonumentType,
+  monumentGrantsFaith,
+  MONUMENT_STEPS,
+  MONUMENTS,
+} from '../data/monuments.js';
 import { TECHNOLOGIES, getTechnology } from '../data/technologies.js';
 import type { TechnologyEntry } from '../data/technologies.js';
 import { CAPPED_RESOURCES, type CappedResource, EMPTY_RESOURCE_BASE, RESOURCES, RESOURCE_DISPLAY_ORDER, type ResourceEnum, type ResourceEntry } from '../data/resources.js';
@@ -65,6 +74,16 @@ import {
   getExtraTradeRoutesState,
   getExtraTradeRoutesCostState,
   getExtraTradeRouteCapState,
+  getMonumentCompleted,
+  getMonumentProgress,
+  isMonumentBuilding,
+  isMonumentAvailableState,
+  getMonumentCopyCostState,
+  getMonumentStepCostState,
+  canAffordMonumentStepState,
+  hasStorageForMonumentStepState,
+  getMonumentJobSlots,
+  hasRequiredSkillsState,
 } from './engineLogic.js';
 
 // Re-export so existing consumers (tests, RebirthPanel) keep working
@@ -73,7 +92,7 @@ export { _REBIRTH_SPRING_DAY_TIME as REBIRTH_SPRING_DAY_TIME };
 export { TICKS_PER_SECOND };
 
 /** Raw material doesn't contribute to production influence as much as staffed jobs */
-const RAW_INFLUENCE_MOD = 3;
+export const RAW_INFLUENCE_MOD = 3;
 
 /**
  * Generate a unique id for a story log entry.
@@ -90,19 +109,15 @@ const generateStoryId = (): string => {
 };
 
 /**
- * Stable ids for one-time story beats that must fire only once *ever*
- * (across all rebirths). The story log survives rebirth, so deduping on
- * these ids makes a beat fire on the first discovery and never again.
+ * One-time story beats (see `data/story.ts`) fire only once *ever*, across
+ * all rebirths: the story log survives rebirth, so deduping on a beat's id
+ * makes it fire on the first occurrence and never again.
  *
  * `story-astronomy` is pushed by `researchTechnology` the first time
- * astronomy is ever researched. Because village-2's discovery needs the
- * Observatory, which needs astronomy, this beat always lands in the log
- * before any `story-village-2` beat — the "before" ordering is
- * structural, not a special-case reorder.
+ * astronomy is ever researched. Astronomy grants the geo-knowledge that
+ * reveals village-2, so this beat lands in the log before any
+ * `story-village-2` beat — the "before" ordering is structural.
  */
-const STORY_ID_ASTRONOMY = 'story-astronomy';
-const STORY_ID_VILLAGE_1 = 'story-village-1';
-const STORY_ID_VILLAGE_2 = 'story-village-2';
 
 /** One named additive contribution to a resource's per-second rate. */
 export interface BreakdownEntry {
@@ -256,6 +271,9 @@ class GameEngine {
       }
     }
 
+    // Finished monuments add job slots on top of the buildings' own.
+    this.addMonumentJobSlots();
+
     // Rebuild instance counter from existing buildings
     for (const instanceKey of Object.keys(this.state.buildings)) {
       const parts = instanceKey.split('-');
@@ -269,6 +287,32 @@ class GameEngine {
           idx + 1,
         );
       }
+    }
+  }
+
+  /**
+   * Add the job slots finished monuments grant. Called after the capacity
+   * rebuild from buildings, so it never double-counts: a job a monument
+   * grants is first reset to its building-derived capacity.
+   */
+  private addMonumentJobSlots(): void {
+    const monumentJobs = new Set<string>();
+    for (const type of MONUMENTS) {
+      for (const jobId of Object.keys(type.jobSlots ?? {})) {monumentJobs.add(jobId);}
+    }
+
+    for (const jobId of monumentJobs) {
+      const job = this.state.jobs[jobId];
+      if (!job) {continue;}
+      const buildingId = BUILDING_FOR_JOB[jobId];
+      const type = buildingId ? getBuildingType(buildingId) : undefined;
+      const bonus = type
+        ? getEffectiveJobBonus(type, new Set(this.state.researchedTechnologies))
+        : 0;
+      const buildingCapacity = buildingId
+        ? (this.state.buildingCounts[buildingId] ?? 0) * (1 + bonus)
+        : 0;
+      job.capacity = buildingCapacity + getMonumentJobSlots(this.state, jobId);
     }
   }
 
@@ -388,6 +432,7 @@ class GameEngine {
     // sell drains from the post-production stock, not the pre-production one,
     // and the clamp lands on the cap rather than cap-minus-trade.
     this.processResourceGeneration();
+    this.processMonuments();
     this.marketSystem.processTrades();
     this.clampResources();
 
@@ -720,25 +765,28 @@ class GameEngine {
       console.info(`Discovered ${village.name} at ${this.state.resources.geo_knowledge} geo-knowledge.`);
 
       // The first time each village is *ever* discovered (across all
-      // rebirths) is a one-time story beat. Deduped against the surviving
-      // story log, so a later rebirth that re-discovers the same village
-      // stays silent. village-2 is always found after astronomy (its
-      // Observatory needs the astronomy tech), so its beat lands after
-      // the astronomy beat by construction.
-      const storyId = village.id === 'village-1' ? STORY_ID_VILLAGE_1
-        : village.id === 'village-2' ? STORY_ID_VILLAGE_2
+      // rebirths) is a one-time story beat, deduped against the surviving
+      // story log so a later rebirth that re-discovers it stays silent.
+      const beat = village.id === 'village-1' ? STORIES.village1
+        : village.id === 'village-2' ? STORIES.village2
           : null;
-      if (storyId && !this.hasStoryEntry(storyId)) {
-        const text = village.id === 'village-1'
-          ? 'Cool, some natives. You should say hi'
-          : 'These peoples...worship the leviathon? What a terrifying possibility.';
+      if (beat && !this.hasStoryEntry(beat.id)) {
         this.addStoryEntry({
-          id: storyId,
+          id: beat.id,
           type: 'story',
-          text,
+          text: beat.text,
           gameTime: this.state.gameTime,
           autoShow: true,
         });
+      }
+    }
+
+    // Discovery grants skills. Checked against every found village, not just
+    // the ones found this tick, so a save written before skills existed
+    // catches up on load.
+    for (const village of this.state.exploration.villages) {
+      if (village.status !== 'undiscovered' && village.grantsSkill) {
+        this.grantSkill(village.grantsSkill);
       }
     }
 
@@ -1615,10 +1663,10 @@ class GameEngine {
 
     this.state.buildingCounts[buildingId] = count + 1;
 
-    // The Observatory is the classical capstone and the gate to the first
-    // rebirth: its first construction is a one-time story event.
-    if (buildingId === 'observatory' && count === 0) {
-      this.recordObservatoryBuilt();
+    // The Observatory is the classical capstone: the first one ever built
+    // (across all rebirths) is a one-time story event.
+    if (buildingId === 'observatory') {
+      this.fireStoryOnce(STORIES.observatoryBuilt.id);
     }
 
     this.applyBuildingEffects(buildingId);
@@ -1695,6 +1743,7 @@ class GameEngine {
       if (this.isTechnologyResearched(tech.id)) {continue;}
       // Visible = every prerequisite is already researched.
       if (!tech.prereqs.every((prereq) => this.isTechnologyResearched(prereq))) {continue;}
+      if (!hasRequiredSkillsState(this.state, tech.requiresSkills)) {continue;}
 
       visible++;
       if (this.canResearch(tech.id) && this.canAffordResearch(tech.id)) {
@@ -2303,6 +2352,7 @@ class GameEngine {
       purchases: { ...this.state.prestige.purchases },
       influenceHistory: nextHistory,
       rebirthCount: this.state.prestige.rebirthCount + 1,
+      skills: [...this.state.prestige.skills],
     };
 
     this.loadState(next);
@@ -2620,23 +2670,6 @@ class GameEngine {
    * Cumulative game-days advance now, since the run has ended. A rebirth
    * is irreversible, so the entry is never rolled back.
    */
-  /**
-   * Record the one-time story event for the first Observatory construction.
-   *
-   * The Observatory is the classical capstone and the gate to the first
-   * rebirth; its construction is a milestone the player should see.
-   */
-  private recordObservatoryBuilt(): void {
-    const entry: StoryLogEntry = {
-      id: generateStoryId(),
-      type: 'story',
-      text: 'The Observatory stands. Through its lenses the sky opens up — and with it, the path to rebirth. You can see cool stuff. Cool. Let\'s rebirth.',
-      gameTime: this.state.gameTime,
-      autoShow: true,
-    };
-    this.state.storyLog = [entry, ...this.state.storyLog];
-  }
-
   private recordRebirthBegin(): void {
     const finalPopulation = this.state.population;
     const peakPopulation = this.state.peakPopulation;
@@ -2668,8 +2701,7 @@ class GameEngine {
       : 0;
 
     const date = getCalendarDate(this.state.gameTime);
-    const text = `You performed a rebirth on Year ${date.year}, ${date.seasonName}, Day ${date.day}.`
-      + ` Species in village: ${speciesInVillage.join(', ')}`;
+    const text = rebirthStoryText(date, speciesInVillage);
 
     const entry: StoryLogEntry = {
       id: generateStoryId(),
@@ -2691,6 +2723,136 @@ class GameEngine {
     this.state.cumulativeGameDays = cumulativeGameDays;
 
     this.trimRebirthLog(this.state.storySettings.maxRebirthEntries);
+  }
+
+  // ---------------------------------------------------------------------
+  // Skills
+  // ---------------------------------------------------------------------
+
+  /** Skill ids the avatar knows. Permanent: survives rebirth. */
+  getSkills(): string[] {
+    return [...this.state.prestige.skills];
+  }
+
+  hasSkill(skillId: string): boolean {
+    return this.state.prestige.skills.includes(skillId);
+  }
+
+  /** Grant a skill. Idempotent; an unknown skill id is ignored. */
+  private grantSkill(skillId: string): void {
+    if (!getSkill(skillId) || this.hasSkill(skillId)) {return;}
+    this.state.prestige.skills = [...this.state.prestige.skills, skillId];
+    console.info(`The avatar gained a skill: ${getSkill(skillId)?.name}.`);
+  }
+
+  // ---------------------------------------------------------------------
+  // Monuments (see game_design/monuments.md)
+  // ---------------------------------------------------------------------
+
+  /** Whether the monument's techs are researched, so it shows in the City Center. */
+  isMonumentAvailable(monumentId: string): boolean {
+    return isMonumentAvailableState(this.state, monumentId);
+  }
+
+  getMonumentCompleted(monumentId: string): number {
+    return getMonumentCompleted(this.state, monumentId);
+  }
+
+  /** Whole-percent progress (0-99) on the copy being built. */
+  getMonumentProgress(monumentId: string): number {
+    return getMonumentProgress(this.state, monumentId);
+  }
+
+  isMonumentBuilding(monumentId: string): boolean {
+    return isMonumentBuilding(this.state, monumentId);
+  }
+
+  /** The full bill of the next copy, influence sink included. */
+  getMonumentCopyCost(monumentId: string): Partial<Record<ResourceEnum, number>> {
+    return getMonumentCopyCostState(this.state, monumentId);
+  }
+
+  /** The bill of the next 1% step. */
+  getMonumentStepCost(monumentId: string): Partial<Record<ResourceEnum, number>> {
+    return getMonumentStepCostState(this.state, monumentId);
+  }
+
+  /** Whether storage can hold the next 1% step, the condition for toggling on. */
+  hasStorageForMonumentStep(monumentId: string): boolean {
+    return hasStorageForMonumentStepState(this.state, monumentId);
+  }
+
+  /**
+   * Toggle a monument's build on or off. Turning on needs the monument
+   * available and storage large enough for a 1% step; turning off always
+   * works. Returns whether the monument is building afterward.
+   */
+  setMonumentBuilding(monumentId: string, on: boolean): boolean {
+    if (!getMonumentType(monumentId)) {return false;}
+
+    if (on) {
+      if (!this.isMonumentAvailable(monumentId)) {return this.isMonumentBuilding(monumentId);}
+      if (!this.hasStorageForMonumentStep(monumentId)) {return this.isMonumentBuilding(monumentId);}
+    }
+
+    const entry = this.state.monuments[monumentId]
+      ?? { completed: 0, progress: 0, building: false };
+    this.state.monuments[monumentId] = { ...entry, building: on };
+    this.notify();
+
+    return on;
+  }
+
+  /**
+   * Buy one 1% step of every monument whose build is on and whose stock
+   * covers the step. A finished copy grants Faith Power at the 1st, 5th,
+   * 10th... completion of its type, turns the toggle off, and the next copy
+   * starts at 0% with a higher bill.
+   */
+  private processMonuments(): void {
+    for (const type of MONUMENTS) {
+      const entry = this.state.monuments[type.id];
+      if (!entry?.building) {continue;}
+      if (!canAffordMonumentStepState(this.state, type.id)) {continue;}
+
+      for (const [key, amount] of Object.entries(getMonumentStepCostState(this.state, type.id))) {
+        this.state.resources[key as ResourceEnum] -= amount;
+      }
+
+      const firstStep = entry.progress === 0 && entry.completed === 0;
+      entry.progress += 1;
+
+      if (firstStep) {
+        this.fireStoryOnce(type.firstBuildStoryTriggerId);
+      }
+
+      if (entry.progress >= MONUMENT_STEPS) {
+        entry.progress = 0;
+        entry.completed += 1;
+        entry.building = false;
+        if (monumentGrantsFaith(entry.completed)) {
+          this.state.prestige.faithPower += 1;
+        }
+        // Storage and job slots change with a finished copy.
+        this.recalculateJobCapacities();
+        this.balanceWorkers();
+        this.fireStoryOnce(type.firstCompleteStoryTriggerId);
+      }
+    }
+  }
+
+  /** Fire a catalog story beat once ever, deduped against the surviving log. */
+  private fireStoryOnce(storyId: string | undefined): void {
+    if (!storyId || this.hasStoryEntry(storyId)) {return;}
+    const beat = Object.values(STORIES).find((b) => b.id === storyId);
+    if (!beat) {return;}
+    this.addStoryEntry({
+      id: beat.id,
+      type: 'story',
+      text: beat.text,
+      gameTime: this.state.gameTime,
+      autoShow: true,
+    });
   }
 
   // Set the default job (where new workers go)
@@ -3623,11 +3785,11 @@ class GameEngine {
     // once across all rebirths, deduped against the surviving story log,
     // and lands before any village-2 story since village-2 needs the
     // Observatory this tech unlocks.
-    if (techId === 'astronomy' && !this.hasStoryEntry(STORY_ID_ASTRONOMY)) {
+    if (techId === 'astronomy' && !this.hasStoryEntry(STORIES.astronomy.id)) {
       this.addStoryEntry({
-        id: STORY_ID_ASTRONOMY,
+        id: STORIES.astronomy.id,
         type: 'story',
-        text: 'PLACEHOLDER',
+        text: STORIES.astronomy.text,
         gameTime: this.state.gameTime,
         autoShow: true,
       });

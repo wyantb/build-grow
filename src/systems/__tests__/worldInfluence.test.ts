@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import GameEngine, { REBIRTH_SPRING_DAY_TIME, SCIENTIFIC_INFLUENCE_FACTOR } from '../gameEngine.js';
+import GameEngine, { REBIRTH_SPRING_DAY_TIME, SCIENTIFIC_INFLUENCE_FACTOR, RAW_INFLUENCE_MOD } from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 import { DEFAULT_SPECIES_ID, NEUTRAL_STATS, SPECIES } from '../../data/species.js';
 import { RESOURCES } from '../../data/resources.js';
@@ -11,6 +11,7 @@ const HUMAN_BASE_STATS = SPECIES.find((s) => s.id === DEFAULT_SPECIES_ID)!.baseS
 const rebirthableWorld = (): GameEngine =>
   new GameEngine(createTestWorld({
     buildings: ['observatory'],
+    monuments: { temple_of_the_grand_forge: 1 },
     researchedTechs: ['astronomy'],
     friendlyVillages: 1,
     gameTime: REBIRTH_SPRING_DAY_TIME,
@@ -55,12 +56,23 @@ describe('World Influence — production boost', () => {
     expect(engine.getProductionBoost()).toBeCloseTo(1.04);
   });
 
-  it('stacks two prior births multiplicatively', () => {
+  it('is locked (x1) until a production monument is built', () => {
+    const engine = new GameEngine(createTestWorld({}));
+    engine.getState().prestige.influenceHistory = [10000];
+    expect(engine.getProductionBoost()).toBe(1);
+  });
+
+  it('adds the WI(1) bonus once per finished monument, like the smiths', () => {
+    // WI(1) = 10000 -> factor 1.04, so each copy adds 0.04.
+    const two = new GameEngine(createTestWorld({ monuments: { temple_of_the_grand_forge: 2 } }));
+    two.getState().prestige.influenceHistory = [10000];
+    expect(two.getProductionBoost()).toBeCloseTo(1 + 2 * 0.04);
+  });
+
+  it('keeps WI(2) locked: no monument unlocks it yet', () => {
     const engine = rebirthableWorld();
-    // WI(1) = 10000 → 1.04; WI(2) = 100000 → log10 = 5 → 1.05
-    // product = 1.04 * 1.05 = 1.092
     engine.getState().prestige.influenceHistory = [10000, 100000];
-    expect(engine.getProductionBoost()).toBeCloseTo(1.04 * 1.05);
+    expect(engine.getProductionBoost()).toBeCloseTo(1.04);
   });
 
   it('boosts raw and manufactured production in the tick loop', () => {
@@ -74,6 +86,7 @@ describe('World Influence — production boost', () => {
     const boosted = new GameEngine(createTestWorld({
       workers: { lumberjack: 1 },
       species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
+      monuments: { temple_of_the_grand_forge: 1 },
     }));
     boosted.getState().prestige.influenceHistory = [10000];
 
@@ -152,9 +165,9 @@ describe('World Influence — accrual from overflow', () => {
     // Lumberjack produces 1.0 wood/tick (neutral stats). All of it overflows
     // the 750 cap, so influence = 1.0 * 0.45 = 0.45.
     expect(engine.getState().resources.production_influence - piBefore)
-      .toBeCloseTo(1.0 * RESOURCES.wood.baseFactor);
+      .toBeCloseTo(1.0 * (RESOURCES.wood.baseFactor / RAW_INFLUENCE_MOD));
     expect(engine.getWorldInfluence() - wiBefore)
-      .toBeCloseTo(1.0 * RESOURCES.wood.baseFactor);
+      .toBeCloseTo(1.0 * (RESOURCES.wood.baseFactor / RAW_INFLUENCE_MOD));
     // And the wood itself is clamped back to the cap.
     expect(engine.getState().resources.wood).toBeLessThanOrEqual(750);
   });
@@ -221,9 +234,9 @@ describe('World Influence — accrual from overflow', () => {
     engine.runTicks(1);
 
     expect(engine.getState().resources.production_influence - piBefore)
-      .toBeCloseTo(1.0 * prodBoost * RESOURCES.wood.baseFactor * accrualMult);
+      .toBeCloseTo(1.0 * prodBoost * (RESOURCES.wood.baseFactor / RAW_INFLUENCE_MOD) * accrualMult);
     expect(engine.getWorldInfluence() - wiBefore)
-      .toBeCloseTo(1.0 * prodBoost * RESOURCES.wood.baseFactor * accrualMult);
+      .toBeCloseTo(1.0 * prodBoost * (RESOURCES.wood.baseFactor / RAW_INFLUENCE_MOD) * accrualMult);
   });
 });
 
@@ -292,6 +305,7 @@ describe('World Influence — rate path agreement', () => {
     const boosted = new GameEngine(createTestWorld({
       workers: { lumberjack: 1 },
       species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
+      monuments: { temple_of_the_grand_forge: 1 },
     }));
     boosted.getState().prestige.influenceHistory = [10000]; // boost = 1.04
 

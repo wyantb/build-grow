@@ -4,7 +4,7 @@ import { fillResource } from './resources.js';
 import { getTechnology } from './technologies.js';
 import { BUILDING_FOR_JOB, JOBS_BY_RESOURCE } from './jobs.js';
 
-export type BuildingCategory = 'Residential Block' | 'Commercial District' | 'Rural Countryside' | 'Outskirts' | 'Factory District' | 'Cultural District' | 'Research District' | 'Storage';
+export type BuildingCategory = 'Residential Block' | 'Commercial Core' | 'Rural Countryside' | 'Outskirts' | 'Factory District' | 'Cultural District' | 'Research District' | 'Storage';
 
 export interface BuildingType {
   id: string;
@@ -189,7 +189,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     id: 'grain_silo',
     name: 'Grain Silo',
     description: 'Stores food for your people.',
-    cost: { wood: 40, stone: 20 },
+    cost: { wood: 40, clay: 10 },
     requiresTechs: ['grain_silo'],
     storageBonus: { food: 500 },
     category: 'Rural Countryside',
@@ -272,9 +272,9 @@ export const BUILDING_TYPES: BuildingType[] = [
     id: 'explorers_guild',
     name: 'Explorer\'s Guild',
     description: 'A base for explorers, who draw maps and uncover the world beyond the village.',
-    cost: { wood: 120, stone: 100, bronze: 5 },
+    cost: { wood: 120, stone: 100, paper: 20, bronze: 5 },
     requiresTechs: ['bronze_machete'],
-    category: 'Commercial District',
+    category: 'Commercial Core',
   },
   {
     id: 'market',
@@ -282,21 +282,21 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'Provides 1 merchant job; enabling resource trading. Requires a friendly outsider village to build.',
     cost: { wood: 30, stone: 30, food: 15 },
     requiresTechs: ['trading'],
-    category: 'Commercial District',
+    category: 'Commercial Core',
   },
   {
     id: 'caravanserai',
     name: 'Caravanserai',
     description: 'A trading house on the caravan route. It has no staff of its own, but it gives every merchant room for one more trade position. Requires a friendly outsider village to build.',
-    cost: { wood: 500, stone: 500 },
+    cost: { wood: 300, stone: 300, clay: 40, paper: 40, bronze: 15 },
     requiresTechs: ['trading'],
-    category: 'Commercial District',
+    category: 'Commercial Core',
   },
   {
     id: 'theatre',
     name: 'Theatre',
     description: 'A stage for playwrights, who produce plays and cultural influence.',
-    cost: { wood: 80, stone: 150, clay: 80, bronze: 5 },
+    cost: { wood: 80, stone: 150, clay: 80, paper: 15, bronze: 5 },
     storageBonus: { plays: 10 },
     requiresTechs: ['drama'],
     category: 'Cultural District',
@@ -358,7 +358,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     id: 'scriptorium',
     name: 'Scriptorium',
     description: 'Scribes bind recorded discourse and paper into durable manuscripts. Provides work for scribes.',
-    cost: { wood: 120, stone: 180, clay: 60, paper: 500 },
+    cost: { wood: 120, stone: 180, clay: 60, paper: 400, discourse: 8 },
     storageBonus: { manuscript: 5 },
     requiresTechs: ['manuscript_binding'],
     category: 'Research District',
@@ -393,7 +393,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     id: 'observatory',
     name: 'Observatory',
     description: 'The pinnacle of classical achievement. Astronomers chart the sky from here, generating research and map knowledge, and its construction opens the path to rebirth. Also adds research cap.',
-    cost: { stone: 250, iron: 40, concrete: 30, glass: 20, discourse: 5 },
+    cost: { stone: 150, iron: 40, concrete: 30, glass: 40, manuscript: 3, discourse: 5 },
     requiresTechs: ['astronomy'],
     storageBonus: { research: 500 },
     category: 'Research District',

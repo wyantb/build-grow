@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   MarketSchema,
+  MonumentProgressSchema,
   PendingRebirthSchema,
   StoryLogEntrySchema,
   StorySettingsSchema,
@@ -166,6 +167,11 @@ export const SavePayloadSchema = z.object({
    * it is optional and defaults to zeroed prestige on load.
    */
   prestige: PrestigeSchema.optional(),
+  /**
+   * Monument build progress. Optional: a save written before monuments
+   * existed has none, and every monument loads unbuilt.
+   */
+  monuments: z.record(z.string(), MonumentProgressSchema).optional(),
   /**
    * Exploration state — the discovery/friendly status of each village.
    *

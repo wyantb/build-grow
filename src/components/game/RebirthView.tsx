@@ -1,4 +1,4 @@
-import { createMemo, createSignal, For } from 'solid-js';
+import { createMemo, createSignal, For, Show } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
 import { SPECIES, STAT_LABELS } from '../../data/species.js';
@@ -8,6 +8,7 @@ import Tooltip from '../ui/Tooltip.js';
 import SettingsPanel from './SettingsPanel.js';
 import StoryView from './StoryView.js';
 import FaithPanel from './FaithPanel.js';
+import { getSkill } from '../../data/skills.js';
 
 type RebirthTab = 'avatar' | 'species' | 'faith' | 'confirm' | 'settings';
 
@@ -181,6 +182,22 @@ const RebirthView: Component = () => {
         <div class={`tab-pane ${activeTab() === 'avatar' ? 'active' : ''}`} id="rebirth-avatar-tab">
           <h2>Avatar</h2>
           <p class="rebirth-blob">This is You!</p>
+          <h3>Skills</h3>
+          <Show
+            when={gameState.getSkills().length > 0}
+            fallback={<p class="rebirth-blob">No skills yet.</p>}
+          >
+            <ul class="skill-list">
+              <For each={gameState.getSkills()}>
+                {(skillId) => (
+                  <li class="skill-item">
+                    <strong>{getSkill(skillId)?.name ?? skillId}</strong>
+                    <span class="skill-description"> — {getSkill(skillId)?.description}</span>
+                  </li>
+                )}
+              </For>
+            </ul>
+          </Show>
           <StoryView embedded />
         </div>
 

@@ -149,7 +149,7 @@ describe('astronomy discovery story (once ever, across rebirths)', () => {
           cultural_influence: 300,
         },
         researchedTechs: [...ASTRONOMY_PREREQS],
-        buildings: ['observatory'],
+        monuments: { temple_of_the_grand_forge: 1 },
         friendlyVillages: 1,
         gameTime: REBIRTH_SPRING_DAY_TIME,
       }),
@@ -200,21 +200,12 @@ describe('village first-discovery stories (once ever, across rebirths)', () => {
     expect(entry!.autoShow).toBe(true);
   });
 
-  it('fires the village-2 story only when the Observatory is built', () => {
-    // Without the Observatory, village-2 stays hidden even past 350.
-    const noObs = new GameEngine(createTestWorld(baseWorld), noCacheRng);
-    noObs.runTicks(1);
-    expect(noObs.hasStoryEntry('story-village-2')).toBe(false);
+  it('fires the village-2 story on discovery, without an Observatory', () => {
+    const engine = new GameEngine(createTestWorld(baseWorld), noCacheRng);
+    engine.runTicks(1);
+    expect(engine.hasStoryEntry('story-village-2')).toBe(true);
 
-    // With the Observatory, village-2 discovers and fires its story.
-    const withObs = new GameEngine(
-      createTestWorld({ ...baseWorld, buildings: ['observatory'] }),
-      noCacheRng,
-    );
-    withObs.runTicks(1);
-    expect(withObs.hasStoryEntry('story-village-2')).toBe(true);
-
-    const entry = withObs.getStoryLog().find((e) => e.id === 'story-village-2');
+    const entry = engine.getStoryLog().find((e) => e.id === 'story-village-2');
     expect(entry).toBeDefined();
     expect(entry!.text).toBe('These peoples...worship the leviathon? What a terrifying possibility.');
   });
@@ -232,7 +223,7 @@ describe('village first-discovery stories (once ever, across rebirths)', () => {
           ...baseWorld.resources,
           cultural_influence: 300,
         },
-        buildings: ['observatory'],
+        monuments: { temple_of_the_grand_forge: 1 },
         gameTime: REBIRTH_SPRING_DAY_TIME,
       }),
       noCacheRng,

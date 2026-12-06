@@ -66,6 +66,10 @@ export interface WorldOverrides {
    * without first running the discovery and promotion loops.
    */
   friendlyVillages?: number;
+  /** Finished monument copies by monument id. */
+  monuments?: Record<string, number>;
+  /** Skill ids the avatar already knows. */
+  skills?: string[];
 }
 
 const zeroResource = (): Resource => ({ ...EMPTY_RESOURCE_BASE });
@@ -230,6 +234,14 @@ export function createTestWorld(overrides: WorldOverrides = {}): WorldState {
     for (let i = 0; i < villages.length && i < overrides.friendlyVillages; i++) {
       villages[i]!.status = 'friendly';
     }
+  }
+
+  for (const [id, completed] of Object.entries(overrides.monuments ?? {})) {
+    state.monuments[id] = { completed, progress: 0, building: false };
+  }
+
+  if (overrides.skills) {
+    state.prestige.skills = [...overrides.skills];
   }
 
   return state;

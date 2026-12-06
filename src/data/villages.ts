@@ -58,12 +58,11 @@ export const VILLAGE_PARTNERED_RESOURCES: readonly ResourceEnum[] = [
  * then more slowly — the first village is the prompter's confirmed 50
  * geo-knowledge / 50 cultural influence.
  *
- * The second village is gated behind the Observatory (its
- * `requiresBuilding`): geo-knowledge alone cannot reveal it until the
- * classical capstone is built. Befriending it grants the astronomer job
- * (so the Observatory can actually be staffed) and the `coal_mining` tech
- * (a proto-steel-age fuel). Per `game_design/rebirth.md`, the
- * chain is: the building grants the village, the village grants the job.
+ * The second village is found by geo-knowledge alone (astronomy grants the
+ * geo-knowledge to reach it). *Discovering* it grants the avatar the
+ * `inspiring_faith` skill, which opens Monuments research; *befriending* it
+ * grants the astronomer job so the Observatory can be staffed. `coal_mining`
+ * is no longer a village grant: it is researched after Monuments.
  */
 const VILLAGE_DEFS: ReadonlyArray<{
   id: string;
@@ -72,6 +71,7 @@ const VILLAGE_DEFS: ReadonlyArray<{
   friendlyThreshold: number;
   requiresBuilding?: string;
   unlocks?: VillageUnlocks;
+  grantsSkill?: string;
 }> = [
   { id: 'village-1', name: 'Riverrun', discoveryThreshold: 50, friendlyThreshold: 50 },
   {
@@ -79,8 +79,10 @@ const VILLAGE_DEFS: ReadonlyArray<{
     name: 'Hephaestia',
     discoveryThreshold: 350,
     friendlyThreshold: 40000,
-    requiresBuilding: 'observatory',
-    unlocks: { jobs: ['astronomer'], techs: ['coal_mining'] },
+    unlocks: { jobs: ['astronomer'] },
+    // Merely discovering this village shows the avatar that its people will
+    // work on grand things: the first skill, and the key to Monuments.
+    grantsSkill: 'inspiring_faith',
   },
   // { id: 'village-3', name: 'Far Haven', discoveryThreshold: 1200, friendlyThreshold: 1550 },
 ];

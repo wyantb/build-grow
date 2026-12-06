@@ -451,6 +451,7 @@ describe('Rebirth reset of exploration state', () => {
         },
         researchedTechs: ['bronze_alloy', 'exploration', 'bronze_machete', 'writing', 'drama', 'astronomy'],
         buildings: ['observatory'],
+        monuments: { temple_of_the_grand_forge: 1 },
         friendlyVillages: 1,
         gameTime: REBIRTH_SPRING_DAY_TIME,
       }),
@@ -472,11 +473,10 @@ describe('Rebirth reset of exploration state', () => {
   });
 });
 
-describe('Village-2 Observatory gate and unlocks', () => {
-  // Hephaestia (village-2) is gated on the Observatory and grants the
-  // astronomer job + coal_mining tech when it turns friendly. These cover
-  // the Pillar E chain: building → village discoverable → village friendly
-  // → job + tech granted.
+describe('Village-2 discovery skill and friendly unlocks', () => {
+  // Hephaestia (village-2) is found by geo-knowledge alone. Discovering it
+  // grants the inspiring_faith skill (permanent); befriending it grants the
+  // astronomer job. coal_mining is no longer a village grant.
 
   const baseWorld = {
     population: 4,
@@ -489,7 +489,7 @@ describe('Village-2 Observatory gate and unlocks', () => {
     researchedTechs: ['bronze_alloy', 'exploration', 'bronze_machete', 'writing', 'drama', 'astronomy'],
   };
 
-  it('stays hidden past its geo-knowledge threshold when the Observatory is not built', () => {
+  it('is discovered past its geo-knowledge threshold without an Observatory', () => {
     const engine = new GameEngine(
       createTestWorld({ ...baseWorld, workers: { brazier_tender: 1, explorer: 2 } }),
       noCacheRng,
@@ -497,24 +497,41 @@ describe('Village-2 Observatory gate and unlocks', () => {
     engine.runTicks(1);
 
     const villages = engine.getVillages();
-    // village-1 (no gate) discovers; village-2 does not, because its
-    // requiresBuilding (observatory) is absent.
     expect(villages[0]!.status).toBe('discovered');
-    expect(villages[1]!.status).toBe('undiscovered');
-  });
-
-  it('becomes discoverable once the Observatory is built', () => {
-    const engine = new GameEngine(
-      createTestWorld({ ...baseWorld, buildings: ['observatory'] }),
-      noCacheRng,
-    );
-    engine.runTicks(1);
-
-    const villages = engine.getVillages();
     expect(villages[1]!.status).toBe('discovered');
   });
 
-  it('grants the astronomer job and coal_mining tech when it turns friendly', () => {
+  it('grants the inspiring_faith skill on discovery, not on friendship', () => {
+    const engine = new GameEngine(createTestWorld(baseWorld), noCacheRng);
+    expect(engine.hasSkill('inspiring_faith')).toBe(false);
+
+    engine.runTicks(1);
+
+    expect(engine.getVillages()[1]!.status).toBe('discovered');
+    expect(engine.hasSkill('inspiring_faith')).toBe(true);
+  });
+
+  it('keeps the skill across a rebirth', () => {
+    const engine = new GameEngine(
+      createTestWorld({
+        ...baseWorld,
+        monuments: { temple_of_the_grand_forge: 1 },
+        friendlyVillages: 1,
+        gameTime: REBIRTH_SPRING_DAY_TIME,
+      }),
+      noCacheRng,
+    );
+    engine.runTicks(1);
+    expect(engine.hasSkill('inspiring_faith')).toBe(true);
+
+    expect(engine.beginRebirth()).toBe(true);
+    expect(engine.confirmRebirth()).toBe(true);
+
+    expect(engine.getVillages().every((v) => v.status === 'undiscovered')).toBe(true);
+    expect(engine.hasSkill('inspiring_faith')).toBe(true);
+  });
+
+  it('grants the astronomer job when it turns friendly', () => {
     const engine = new GameEngine(
       createTestWorld({
         ...baseWorld,
@@ -532,21 +549,20 @@ describe('Village-2 Observatory gate and unlocks', () => {
     engine.getState().resources.cultural_influence = 40001;
 
     // Before the tick: the astronomer job is hidden (Observatory is built
-    // but the village is not yet friendly), and coal_mining is unresearched.
+    // but the village is not yet friendly).
     const counts = engine.getState().buildingCounts;
     const unlockedBefore = new Set(engine.getState().unlockedJobs);
     expect(isJobAvailable('astronomer', counts, unlockedBefore)).toBe(false);
-    expect(engine.getState().researchedTechnologies).not.toContain('coal_mining');
 
     engine.runTicks(1);
 
-    // After the tick: village-2 is friendly, the astronomer job is now
-    // available, and coal_mining has been granted.
+    // After the tick: village-2 is friendly and the astronomer job is now
+    // available. coal_mining is researched after Monuments, never granted.
     expect(engine.getVillages()[1]!.status).toBe('friendly');
     const unlockedAfter = new Set(engine.getState().unlockedJobs);
     expect(unlockedAfter.has('astronomer')).toBe(true);
     expect(isJobAvailable('astronomer', counts, unlockedAfter)).toBe(true);
-    expect(engine.getState().researchedTechnologies).toContain('coal_mining');
+    expect(engine.getState().researchedTechnologies).not.toContain('coal_mining');
   });
 
   it('keeps the astronomer hidden with the Observatory built but no friendly village-2', () => {
@@ -561,14 +577,14 @@ describe('Village-2 Observatory gate and unlocks', () => {
     const unlocked = new Set(engine.getState().unlockedJobs);
     expect(engine.getVillages()[1]!.status).toBe('discovered');
     expect(isJobAvailable('astronomer', counts, unlocked)).toBe(false);
-    expect(engine.getState().researchedTechnologies).not.toContain('coal_mining');
   });
 
-  it('revokes the granted job and tech on rebirth (per-world unlocks)', () => {
+  it('revokes the granted job and a researched tech on rebirth (per-world unlocks)', () => {
     const engine = new GameEngine(
       createTestWorld({
         ...baseWorld,
         buildings: ['observatory'],
+        monuments: { temple_of_the_grand_forge: 1 },
         friendlyVillages: 2,
         gameTime: REBIRTH_SPRING_DAY_TIME,
         // Begin from a state where village-2 already granted its unlocks.
@@ -581,8 +597,7 @@ describe('Village-2 Observatory gate and unlocks', () => {
     engine.getState().unlockedJobs.push('astronomer');
     engine.getState().researchedTechnologies.push('coal_mining');
 
-    // Rebirth is allowed: Observatory built, gameTime past the gate, a
-    // friendly village present (village-1 is friendly via friendlyVillages).
+    // Rebirth is allowed: a monument stands and gameTime is past the gate.
     expect(engine.canRebirth()).toBe(true);
     expect(engine.beginRebirth()).toBe(true);
     expect(engine.confirmRebirth()).toBe(true);

@@ -1,9 +1,9 @@
 import { createSignal } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
-import { formatNumber } from '../../utils/formatNumber.js';
 import { REBIRTH_SPRING_DAY_TIME } from '../../systems/gameEngine.js';
 import Tooltip from '../ui/Tooltip.js';
+import { MONUMENTS } from '../../data/monuments.js';
 
 /**
  * The rebirth tab of the village.
@@ -20,11 +20,10 @@ const RebirthPanel: Component = () => {
   const [confirming, setConfirming] = createSignal(false);
 
   const ready = () => gameState.canRebirth();
-  const hasObservatory = () =>
-    (gameState.getBuildingCounts()['observatory'] ?? 0) > 0;
+  const hasMonument = () =>
+    MONUMENTS.some((m) => gameState.getMonumentCompleted(m.id) > 0);
   const reachedSpringDay14 = () =>
     gameState.getGameTime() >= REBIRTH_SPRING_DAY_TIME;
-  const friendlyCount = () => gameState.getFriendlyVillageCount();
 
   /**
    * Start the rebirth.
@@ -46,8 +45,8 @@ const RebirthPanel: Component = () => {
 
       <p class="rebirth-intro">
         A rebirth throws the village away and starts a new one, but the people
-        carry better genes into it. Build the Observatory, reach Spring day 14,
-        and befriend a village to earn a rebirth.
+        carry better genes into it. Finish a monument and reach Spring day 14 to
+        earn a rebirth.
       </p>
 
       <div class="action-buttons">
@@ -80,14 +79,11 @@ const RebirthPanel: Component = () => {
 
       {!ready() && (
         <ul class="rebirth-progress">
-          <li class={hasObservatory() ? 'met' : 'unmet'}>
-            Observatory built: {hasObservatory() ? 'yes' : 'no'}
+          <li class={hasMonument() ? 'met' : 'unmet'}>
+            Monument completed: {hasMonument() ? 'yes' : 'no'}
           </li>
           <li class={reachedSpringDay14() ? 'met' : 'unmet'}>
             Reached Spring day 14: {reachedSpringDay14() ? 'yes' : 'no'}
-          </li>
-          <li class={friendlyCount() > 0 ? 'met' : 'unmet'}>
-            Friendly village: {formatNumber(friendlyCount())} / 1
           </li>
         </ul>
       )}

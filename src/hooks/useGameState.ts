@@ -276,6 +276,21 @@ export const useGameState = () => {
       // mirrored by replacing the array when its head id changes. This
       // avoids rebuilding the list on every tick.
       syncStoryLog(state, engineState.storyLog);
+
+      // Monument progress and the avatar's skills, written leaf by leaf so
+      // only the fields that moved notify their readers.
+      for (const [id, monument] of Object.entries(engineState.monuments)) {
+        const mirrored = state.monuments[id];
+        if (mirrored) {
+          mirrored.completed = monument.completed;
+          mirrored.progress = monument.progress;
+          mirrored.building = monument.building;
+        } else {
+          state.monuments[id] = { ...monument };
+        }
+      }
+      syncArray(state.prestige.skills, engineState.prestige.skills);
+
       state.storySettings.maxRebirthEntries = engineState.storySettings.maxRebirthEntries;
       state.peakPopulation = engineState.peakPopulation;
       state.cumulativeGameDays = engineState.cumulativeGameDays;
@@ -349,6 +364,12 @@ export const useGameState = () => {
       state.rebirthPool.elf = engineState.rebirthPool.elf;
 
       syncPendingRebirth(state, engineState.pendingRebirth);
+
+      state.monuments = {};
+      for (const [id, monument] of Object.entries(engineState.monuments)) {
+        state.monuments[id] = { ...monument };
+      }
+      syncArray(state.prestige.skills, engineState.prestige.skills);
 
       // A load replaces the whole world, so the story log is replaced too.
       state.storyLog = engineState.storyLog.map((e) => ({ ...e }));
@@ -962,6 +983,50 @@ export const useGameState = () => {
     return canAffordResearchState(state, techId);
   };
 
+  /** Whether the avatar knows a skill. Reads the reactive store. */
+  const hasSkill = (skillId: string): boolean => state.prestige.skills.includes(skillId);
+
+  /** Skill ids the avatar knows, for the rebirth view's Avatar tab. */
+  const getSkills = (): string[] => state.prestige.skills;
+
+  // Monuments. The engine owns every rule; these read the mirrored progress
+  // (so the UI reacts per tick) and delegate the rest.
+  const getMonumentCompleted = (id: string): number => state.monuments[id]?.completed ?? 0;
+  const getMonumentProgress = (id: string): number => state.monuments[id]?.progress ?? 0;
+  const isMonumentBuilding = (id: string): boolean => state.monuments[id]?.building ?? false;
+
+  /** Whether the monument's techs are researched (reads the store for tracking). */
+  const isMonumentAvailable = (id: string): boolean => {
+    void state.researchedTechnologies.length;
+
+    return gameEngine.isMonumentAvailable(id);
+  };
+
+  /** The bill of the next copy; recomputed when the completed count moves. */
+  const getMonumentCopyCost = (id: string): Partial<Record<ResourceEnum, number>> => {
+    void getMonumentCompleted(id);
+
+    return gameEngine.getMonumentCopyCost(id);
+  };
+
+  /** Whether storage can hold a 1% step; tracks the cap's inputs. */
+  const hasStorageForMonumentStep = (id: string): boolean => {
+    void getMonumentCompleted(id);
+    for (const buildingId of Object.keys(state.buildingCounts)) {
+      void state.buildingCounts[buildingId];
+    }
+    void state.researchedTechnologies.length;
+
+    return gameEngine.hasStorageForMonumentStep(id);
+  };
+
+  const setMonumentBuilding = (id: string, on: boolean): boolean => {
+    const result = gameEngine.setMonumentBuilding(id, on);
+    mirrorEngineState();
+
+    return result;
+  };
+
   const doResearch = (techId: string): boolean => {
     const researched = gameEngine.researchTechnology(techId);
     if (researched) {
@@ -1038,6 +1103,15 @@ export const useGameState = () => {
     canResearch,
     canAffordResearch,
     doResearch,
+    hasSkill,
+    getSkills,
+    getMonumentCompleted,
+    getMonumentProgress,
+    isMonumentBuilding,
+    isMonumentAvailable,
+    getMonumentCopyCost,
+    hasStorageForMonumentStep,
+    setMonumentBuilding,
     getBuildableBuildingCount,
     getUnlimitedJobWorkerCount,
     getResearchableTechCount,

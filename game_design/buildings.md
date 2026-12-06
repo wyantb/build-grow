@@ -38,7 +38,7 @@ See src/data/buildings.ts
 | Rural District | Lumberjack Post, Quarry, Farm, Copper Mine, Tin Mine, Iron Mine, Limestone Quarry, Sand Quarry |
 | Factory District | Copper Kiln, Bronzesmith, Pottery Studio, Paper Mill, Iron Smelter, Blacksmith, Concrete Mixer, Glassworks |
 | Research District | Estate, Library, Theatre, Academia, Scriptorium, Drama Guild, Observatory |
-| Commercial District | Market, Caravanserai |
+| Commercial Core | Market, Caravanserai |
 | Storage | Shed, Grain Silo |
 
 ## Tech-Gated Upgrades
@@ -83,7 +83,7 @@ gate. Each is gated by a Classical tech (see `game_design/technology.md`).
 |----------|----------|------|---------------|----------|
 | Sand Quarry | Rural District | 120 wood, 100 stone | Glassblowing | sand_miner (1) |
 | Glassworks | Factory District | 40 wood, 150 stone, 10 concrete, 30 iron | Glassblowing | glassblower (1) |
-| Observatory | Research District | 40 iron, 30 concrete, 20 glass, 5 discourse | Astronomy | astronomer (1, village-gated) |
+| Observatory | Research District | 150 stone, 40 iron, 30 concrete, 40 glass, 3 manuscript, 5 discourse | Astronomy | astronomer (1, village-gated) |
 
 - **Sand Quarry** mirrors the Limestone Quarry: a Rural District mine for
   a bulk raw material (sand, baseFactor 1.75).
@@ -92,9 +92,9 @@ gate. Each is gated by a Classical tech (see `game_design/technology.md`).
   manufactured material (baseFactor 10.5).
 - **Observatory** is the classical capstone — the era's terminal landmark.
   It grants `+500` research storage. Building the first one pushes a
-  one-time story entry and opens the path to rebirth (see
-  `game_design/rebirth.md`). It is also the `requiresBuilding` that lets
-  the second village (Hephaestia) be discovered.
+  one-time story entry. It is a prerequisite of the Monuments research chain
+  (via Astronomy); the rebirth itself now needs a finished monument (see
+  `game_design/monuments.md`). It no longer gates village 2's discovery.
 
 The Observatory's astronomer job slot is **village-gated**: the
 Observatory can be built as soon as Astronomy is researched, but the
