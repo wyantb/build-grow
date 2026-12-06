@@ -38,7 +38,7 @@ const localStorageStub = (): Storage => {
 let storage: Storage;
 
 /**
- * The game no longer starts with a hut; the city center provides housing.
+ * The game starts with no huts; the city center provides housing.
  * The first hut the player builds is `hut-0`.
  */
 const STARTING_HUTS = 0;
@@ -120,7 +120,7 @@ describe('saving and loading through the game', () => {
     gameState.gameEngine.runTicks(4);
     gameState.mirrorEngineState();
 
-    // The world no longer starts with a hut.
+    // The world starts with no huts.
     expect(gameState.getBuildings()['hut-0']?.id).toBe('hut');
 
     await loadNow();

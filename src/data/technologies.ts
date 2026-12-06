@@ -422,6 +422,7 @@ export const TECHNOLOGIES = {
   monuments: makeTech({
     id: 'monuments',
     name: 'Monuments',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Raise grand works to the faith your people may come to have in you. Unlocks monuments, built a percent at a time in the City Center. Needs the Faith Instinct skill, earned by discovering the second village.',
     researchCost: 5000,
     prereqs: ['astronomy'],
@@ -441,6 +442,7 @@ export const TECHNOLOGIES = {
   steel_production: makeTech({
     id: 'steel_production',
     name: 'Steel Production',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Fold coal into iron in the great forges, and steel is born. The first step of the proto-steel craft; the monument-faithful carry its secrets from life to life.',
     researchCost: 6000,
     prereqs: ['coal_mining'],

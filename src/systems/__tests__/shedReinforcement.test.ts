@@ -139,11 +139,9 @@ describe('shed storage upgrades', () => {
   });
 
   it('ceramists do not inflate non-shed buildings storage (cap matches breakdown)', () => {
-    // Regression: getMaxStorageState used to multiply the *entire*
-    // building bonus by the ceramist multiplier, so ceramists leaked onto
-    // every building storage bonus (theatres plays, library research, ...).
-    // The multiplier must apply to sheds only, and the cap must agree with
-    // the per-building breakdown.
+    // The ceramist multiplier applies to sheds only, never to other
+    // buildings' storage bonuses (theatres plays, library research, ...),
+    // and the cap must agree with the per-building breakdown.
     const engine = new GameEngine(createTestWorld({
       buildings: ['theatre', 'theatre'],
       researchedTechs: ['drama'],

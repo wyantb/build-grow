@@ -93,9 +93,10 @@ gate. Each is gated by a Classical tech (see `game_design/technology.md`).
 - **Observatory** is the classical capstone — the era's terminal landmark.
   It grants `+500` research storage. Building the first one pushes a
   one-time story entry. It is a prerequisite of the Monuments research chain
-  (via Astronomy); the rebirth itself now needs a finished monument (see
-  `game_design/monuments.md`). It no longer gates village 2's discovery.
+  (via Astronomy); the rebirth needs a finished monument (see
+  `game_design/monuments.md`). It is not a gate for village 2's discovery.
 
-The Observatory's astronomer job is always workable: the Observatory can be
-built as soon as Astronomy is researched and the astronomer staffed at once.
+The Observatory's astronomer job has no gate beyond the Observatory's capacity
+slot: the Observatory can be built as soon as Astronomy is researched, and the
+astronomer can be staffed at once.
 See `game_design/jobs.md`.

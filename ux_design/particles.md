@@ -129,7 +129,7 @@ Two CSS moves, not particle options:
    ```css
    .story-glow { position: absolute; inset: -10px; }
    ```
-   The particle canvas now extends 10px beyond the button on every side.
+   The particle canvas extends 10px beyond the button on every side.
 
 2. **Don't clip it.** The anchor button must **not** have
    `overflow: hidden`, or the bleed is cut off:
@@ -138,7 +138,7 @@ Two CSS moves, not particle options:
    ```
 
 Pair with `outModes: 'none'` so particles don't bounce off the
-now-larger canvas edges — they drift freely into the bleed zone, reading
+enlarged canvas edges — they drift freely into the bleed zone, reading
 as a halo.
 
 ## Swirly motion with `spin`

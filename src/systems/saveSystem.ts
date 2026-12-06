@@ -412,8 +412,8 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
 
   // Village status is restored from the save, matched by id against the
   // fresh villages a new game creates. A save written before villages were
-  // persisted has no `exploration`, so every village stays `undiscovered`
-  // (the pre-existing behavior). A village id the catalog no longer knows
+  // persisted has no `exploration`, so every village stays `undiscovered`.
+  // A village id the catalog no longer knows
   // about is skipped.
   if (payload.exploration) {
     const savedStatus = new Map(payload.exploration.villages.map((v) => [v.id, v.status]));

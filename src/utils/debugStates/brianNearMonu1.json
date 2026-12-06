@@ -982,7 +982,7 @@
     {
       "id": "story-astronomy",
       "type": "story",
-      "text": "PLACEHOLDER",
+      "text": "story-astronomy",
       "gameTime": 2912.399999999542,
       "autoShow": true,
       "read": true

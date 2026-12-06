@@ -59,6 +59,7 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
   foundation_steel: {
     id: 'foundation_steel',
     name: 'Foundation - Steel',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Grants the Steel skill. One-time.',
     cost: 1,
     repeatable: false,

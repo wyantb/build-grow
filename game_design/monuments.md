@@ -11,9 +11,9 @@ is what opens the rebirth (see `rebirth.md`).
   avatar the `faith_instinct` skill. Lore: meeting this people makes you
   wonder whether faith is real in this universe, and whether it is good to be
   king. Skills are permanent (see "Skills" below).
-- **The tech.** `monuments` needs the skill **and** `astronomy`. Village 2 no
-  longer needs the Observatory building: astronomy grants the geo-knowledge
-  that reveals it. Techs that used to sit "after the Observatory" now sit after
+- **The tech.** `monuments` needs the skill **and** `astronomy`. Village 2 does
+  not need the Observatory building: astronomy grants the geo-knowledge that
+  reveals it. Techs that come after the classical era sit after
   `monuments` (today: `coal_mining`, which also needs the `inspiring_faith`
   skill; see "Skills").
 - **The monument.** Each monument lists `requiresTechs` (the Temple of the
@@ -37,8 +37,8 @@ is what opens the rebirth (see `rebirth.md`).
 The Nth copy (0-based) of a monument type costs `base × multiplier(N)`, where
 the multiplier is `fib × 2` with a cheaper first copy:
 `1, 4, 6, 10, 16, 26, 42, 68, 110, ...`. The base bill is a monument-type
-constant sized to roughly 25 minutes of net income in a stronger, more
-dedicated save than the old `brianNearRebirth1` debug save. One step is `1/100` of the copy's bill.
+constant sized to roughly 25 minutes of net income in a strong, dedicated
+save (see the `brianNearMonu1` debug state). One step is `1/100` of the copy's bill.
 
 The bill includes the influence sink: a World Influence component named by the
 monument, deducted at the same time as the other resources. (The Forge sinks
@@ -57,7 +57,7 @@ Faith Power is banked on `prestige.faithPower` at completion.
 A monument type may name `firstBuildStoryTriggerId` (fired the first time any
 step is bought, **first ever**) and `firstCompleteStoryTriggerId` (first time a
 copy completes, first ever). Both dedupe against the surviving story log. Only
-the first monument sets them for now, and both are PLACEHOLDER. All story text
+only the first monument sets them, and both still use their story id as text. All story text
 lives in `src/data/story.ts`.
 
 ## World Influence boosts
@@ -91,9 +91,8 @@ holds `prestige.skills: string[]`, which survives rebirth. The rebirth view's
 Avatar tab lists the known skills. Village 2's discovery grants
 `faith_instinct`; a village names its skill with `grantsSkill`. The **first
 finished copy** of a monument grants the skill it names with `grantsSkill`
-(the Forge: `inspiring_faith`, which gates `coal_mining`). A save that earned
-`inspiring_faith` from village 2 in the old scheme keeps it, and is granted
-`faith_instinct` on its next tick if village 2 was discovered.
+(the Forge: `inspiring_faith`, which gates `coal_mining`). A save that
+discovered village 2 is granted `faith_instinct` on its next tick.
 
 ## Catalog
 

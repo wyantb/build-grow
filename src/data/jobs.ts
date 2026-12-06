@@ -313,6 +313,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   astronomer: {
     id: 'astronomer',
     name: 'Astronomer',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Charts the sky from the Observatory, generating research and a large amount of map knowledge. Works from the Observatory.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
@@ -474,8 +475,7 @@ const EMPTY_SET: ReadonlySet<string> = new Set();
  * A job flagged `requiresVillageUnlock` additionally requires its id to be
  * in `unlockedJobs`: the Observatory can stand empty until the second
  * village turns friendly and grants the astronomer. `unlockedJobs` defaults
- * to an empty set, so callers that pre-date village unlocks keep the old
- * behavior (no village-gated job is available).
+ * to an empty set, so by default no village-gated job is available.
  */
 export const isJobAvailable = (
   jobId: string,

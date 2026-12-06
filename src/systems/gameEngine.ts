@@ -189,7 +189,7 @@ export const REBIRTH_LIVES = 5;
 
 /**
  * Research overflow converts to scientific influence at this factor: half a
- * unit of influence per unit of overflow research. Several resources now
+ * unit of influence per unit of overflow research. Several resources
  * co-produce scientific influence, so the overflow path is kept modest.
  *
  * Raw/manufactured overflow uses each resource's `baseFactor`; research has
@@ -3790,8 +3790,7 @@ class GameEngine {
 
   // Update method for external control
   update(_deltaTime: number): void {
-    // For now, we'll just call tick directly
-    // In a more sophisticated implementation, we might interpolate between ticks
+    // Each update runs one whole tick; there is no interpolation between ticks.
     this.tick();
   }
 

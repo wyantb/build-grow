@@ -6,7 +6,8 @@
  * are meant to repeat (the rebirth entry, the Observatory) are not in this
  * catalog by id; only their text is.
  *
- * Text marked PLACEHOLDER is waiting for real copy.
+ * An entry still waiting for real copy uses its own story id as its text.
+ * Claude-written copy carries a `// TODO BRIAN` marker above it.
  */
 
 export interface StoryBeat {
@@ -22,7 +23,7 @@ export const STORIES = {
   },
   astronomy: {
     id: 'story-astronomy',
-    text: 'PLACEHOLDER',
+    text: 'story-astronomy',
   },
   village1: {
     id: 'story-village-1',
@@ -38,11 +39,11 @@ export const STORIES = {
   },
   monumentFirstProgress: {
     id: 'story-monument-first-progress',
-    text: 'PLACEHOLDER',
+    text: 'story-monument-first-progress',
   },
   monumentFirstComplete: {
     id: 'story-monument-first-complete',
-    text: 'PLACEHOLDER',
+    text: 'story-monument-first-complete',
   },
 } as const satisfies Record<string, StoryBeat>;
 

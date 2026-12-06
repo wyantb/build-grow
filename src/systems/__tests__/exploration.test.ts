@@ -189,9 +189,8 @@ describe('Village discovery and promotion', () => {
 
     const villages = engine.getVillages();
     expect(villages[0]!.status).toBe('discovered');
-    // A second village exists now (Hephaestia, gated on the Observatory),
-    // but geo-knowledge is still far below its 350 threshold and the
-    // Observatory is not built, so it stays undiscovered.
+    // A second village exists (Hephaestia), but geo-knowledge is far below
+    // its 350 threshold, so it stays undiscovered.
     expect(villages).toHaveLength(2);
     expect(villages[1]!.status).toBe('undiscovered');
   });
@@ -241,7 +240,7 @@ describe('Village discovery and promotion', () => {
   });
 
   it('does not grant the gift again on later ticks', () => {
-    // There is a single village now, so there is no second promotion. The
+    // There is a single village, so there is no second promotion. The
     // rule this guards is that the gift is one-time: it fires on the
     // promotion tick and never again after.
     const engine = new GameEngine(
@@ -476,7 +475,7 @@ describe('Rebirth reset of exploration state', () => {
 describe('Village-2 discovery skill and friendly unlocks', () => {
   // Hephaestia (village-2) is found by geo-knowledge alone. Discovering it
   // grants the faith_instinct skill (permanent). Befriending it unlocks
-  // nothing; the astronomer is always workable once the Observatory stands.
+  // nothing; the astronomer needs only the Observatory.
 
   const baseWorld = {
     population: 4,

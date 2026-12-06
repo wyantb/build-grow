@@ -387,8 +387,7 @@ describe('World Influence — rate path agreement', () => {
 
     // The rate panel must report zero production_influence accrual,
     // because species consumption drains the food back below the cap each
-    // tick — there is no overflow to convert. This is the regression: the
-    // phantom rate was ~0.8/s before the fix.
+    // tick — there is no overflow to convert, so no phantom rate is reported.
     expect(rates.production_influence).toBe(0);
 
     // And the realized flow agrees: running ticks accrues nothing.

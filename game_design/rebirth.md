@@ -12,7 +12,7 @@ over with better genes.
   2. **The world has reached Spring day 14** — `gameTime >= 780` seconds (13
      full days, so the calendar reads day 14 of Spring, the first season).
 
-  A friendly village is no longer required (it still drives the Faith Power a
+  A friendly village is not required (it still drives the Faith Power a
   rebirth earns).
 - **The Rebirth tab appears once the world can rebirth.** It is hidden until
   both conditions are met, so the mechanic stays out of the way until it
@@ -74,7 +74,7 @@ the same result when they confirm.
 
 ## The prestige ledger
 
-A rebirth no longer carries over only genes. A `prestige` subtree on
+A rebirth carries over more than genes. A `prestige` subtree on
 `WorldState` survives rebirth wholesale (copied onto the fresh state in
 `confirmRebirth`, the same way `rebirthPool` is). It never participates in
 the tick; it is a ledger. It holds:

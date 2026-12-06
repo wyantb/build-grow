@@ -558,6 +558,29 @@ Never ship debug-only code to production; Vite tree-shakes dead branches, so
 - `no-console` allows `console.info`, `console.warn`, and `console.error`. Use
   `console.info` for intentional game-event logging; `console.log` is rejected.
 
+### Comments and Docs Describe the Present
+- Code comments, doc comments, tests' comments, `game_design/` and `ux_design/` docs
+  describe the world **as it is** and the **design intent** behind it. They do not
+  narrate change history: no "now always X", "no longer Y", "used to be Z",
+  "this equation is now A, not B", "regression: it was ...". Commit messages and
+  PRs carry history; there is no changelog doc.
+- When behavior changes, rewrite the affected comment or doc so it reads as if the
+  current design had always been the design. Delete a comment that only explains
+  what was removed.
+- Exceptions: a comment explaining *why* a non-obvious current choice exists (state
+  the reason, not the history), save-migration code that must name the old format,
+  and `tech_debt.md`.
+
+## Player-Facing Copy
+
+- **Claude-written copy gets a marker.** Any player-facing text Claude authors
+  (skill, tech, job, faith-buy and monument descriptions, story entries, tooltips)
+  carries a `// TODO BRIAN` comment directly above it, so Brian can do a copy and
+  flavor pass later. Text Brian wrote verbatim is not marked. When Brian edits a
+  line, he removes the marker.
+- **Placeholder story text is the story id.** A story entry awaiting real copy
+  uses its own `id` (e.g. `'story-astronomy'`) as its `text`, never `PLACEHOLDER`.
+
 ## Troubleshooting
 
 1. **Check console/network tabs** in browser dev tools for errors.

@@ -762,17 +762,15 @@ export const BANDS = {
    * throughput and the iron forge reserve all at once, and a small change
    * to any of them shifts the outcome by several minutes.
    *
-   * Measured against the post-smith-boost balance (bronze perWorker 0.25,
-   * iron perWorker 0.35, compounding 1.25 × 1.35 ≈ 1.69 with one of each
-   * smith) with the canonical policy now purchasing both shed
-   * reinforcements (see REINFORCEMENT_TECHS). The reinforcement purchase
-   * lifts the paper cap from 200 to ~2040 (bronze + iron reinforcement
-   * each add +100 paper per shed, 8 sheds), which dissolved the old
-   * academia paper deadlock: the 2nd academia's 270 paper cost is now
-   * trivially affordable. The iron run costs ~1 min versus the
-   * skip-reinforcement policy because the forge is held off while the
-   * 135-unit material cost banks, but the reinforcement lands ~5 min
-   * before the iron tool milestone, so the gate releases in time.
+   * Measured with smith boosts (bronze perWorker 0.25, iron perWorker 0.35,
+   * compounding 1.25 × 1.35 ≈ 1.69 with one of each smith) and a canonical
+   * policy that purchases both shed reinforcements (see
+   * REINFORCEMENT_TECHS). The reinforcements lift the paper cap from 200 to
+   * ~2040 (bronze + iron reinforcement each add +100 paper per shed, 8
+   * sheds), so the 2nd academia's 270 paper cost is easily affordable. The
+   * forge is held off while the 135-unit material cost banks, but the
+   * reinforcement lands ~5 min before the iron tool milestone, so the gate
+   * releases in time.
    */
   ironAgeComplete: { min: 30, max: 50 },
   /** The classical age complete: astronomy researched and the Observatory

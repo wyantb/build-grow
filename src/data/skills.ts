@@ -16,26 +16,31 @@ export const SKILLS = {
   faith_instinct: {
     id: 'faith_instinct',
     name: 'Faith Instinct',
+    // TODO BRIAN: only the final sentence ("Opens Monuments research.") is Claude-written.
     description: 'Discovering this people leads you to consider - is faith real, in this universe? You...wonder. Is it good to be king? Opens Monuments research.',
   },
   inspiring_faith: {
     id: 'inspiring_faith',
     name: 'Inspiring Faith',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Your people have raised a monument to you, and their faith in you is no longer in doubt. Earned by finishing your first monument. Later techs, from coal mining on, ask for it.',
   },
   steel: {
     id: 'steel',
     name: 'Steel',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'You carry the secret of steel into every life. Later techs past coal mining will ask for it.',
   },
   mana_knowledge: {
     id: 'mana_knowledge',
     name: 'Mana Knowledge',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'You understand how mana moves through a people. Opens the mana-related Faith upgrades.',
   },
   merchant_expertise: {
     id: 'merchant_expertise',
     name: 'Merchant Expertise',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'You know how trade is done between peoples. Opens Trade Partners and Extra Trade Routes in the Faith tab.',
   },
 } as const satisfies Record<string, Skill>;

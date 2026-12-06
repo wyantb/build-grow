@@ -1132,7 +1132,7 @@
     {
       "id": "story-monument-first-complete",
       "type": "story",
-      "text": "PLACEHOLDER",
+      "text": "story-monument-first-complete",
       "gameTime": 5861.39999999686,
       "autoShow": true,
       "read": true
@@ -1140,7 +1140,7 @@
     {
       "id": "story-monument-first-progress",
       "type": "story",
-      "text": "PLACEHOLDER",
+      "text": "story-monument-first-progress",
       "gameTime": 3588.3999999989273,
       "autoShow": true,
       "read": true
@@ -1164,7 +1164,7 @@
     {
       "id": "story-astronomy",
       "type": "story",
-      "text": "PLACEHOLDER",
+      "text": "story-astronomy",
       "gameTime": 2912.399999999542,
       "autoShow": true,
       "read": true
