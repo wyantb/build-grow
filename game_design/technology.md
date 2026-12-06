@@ -132,7 +132,7 @@ material chain Astronomy needs (the Observatory's bill includes glass).
 
 The `coal_mining` tech is `proto_steel` and is researched after `monuments`,
 behind the `inspiring_faith` skill that finishing the first monument grants.
-`steel_production` (6000 research, after `coal_mining`, same skill) is the first
+`steel_production` (6000 research, after `coal_mining`, needing both `inspiring_faith` and the `steel` skill from the Foundation - Steel buy) is the first
 steel tech: a placeholder gate with no effect yet (proposal; tune freely).
 
 A tech may set `skillLockedNote`: it then shows in the Research panel before

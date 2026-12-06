@@ -376,6 +376,7 @@ describe('a multi-race rebirth', () => {
       description: 'Long-lived and quick to learn.',
       stats: { strength: 95, dexterity: 120, constitution: 105, intelligence: 120, wisdom: 120, charisma: 120, manaSensitivity: 100 },
       count: 0,
+      startingCount: 0,
     };
 
     engine.beginRebirth();
@@ -405,6 +406,7 @@ describe('a multi-race rebirth', () => {
       description: 'Long-lived and quick to learn.',
       stats: { strength: 95, dexterity: 120, constitution: 105, intelligence: 120, wisdom: 120, charisma: 120, manaSensitivity: 100 },
       count: 1,
+      startingCount: 0,
     };
 
     engine.beginRebirth();
@@ -476,6 +478,7 @@ describe('a multi-race rebirth', () => {
       description: 'Long-lived and quick to learn.',
       stats: { strength: 95, dexterity: 120, constitution: 105, intelligence: 120, wisdom: 120, charisma: 120, manaSensitivity: 100 },
       count: 0,
+      startingCount: 0,
     };
 
     engine.beginRebirth();
@@ -510,6 +513,7 @@ describe('a multi-race rebirth', () => {
       description: 'Long-lived and quick to learn.',
       stats: { strength: 95, dexterity: 120, constitution: 105, intelligence: 120, wisdom: 120, charisma: 120, manaSensitivity: 100 },
       count: 0,
+      startingCount: 0,
     };
 
     engine.beginRebirth();
@@ -659,5 +663,49 @@ describe('prestige ledger across a rebirth', () => {
     expect(loaded.prestige.purchases).toEqual({});
     expect(loaded.prestige.influenceHistory).toEqual({});
     expect(loaded.prestige.rebirthCount).toBe(0);
+  });
+});
+
+describe('the lives a village starts with', () => {
+  const rebirthWith = (count: number, startingCount: number): GameEngine => {
+    // Every roll is the best possible, so any roll at all improves a stat.
+    const engine = new GameEngine(createTestWorld({
+      researchedTechs: ['astronomy'],
+      buildings: ['observatory'],
+      monuments: { temple_of_the_grand_forge: 1 },
+      friendlyVillages: 1,
+      gameTime: REBIRTH_SPRING_DAY_TIME,
+      species: { [DEFAULT_SPECIES_ID]: HUMAN_BASE_STATS },
+    }), constantRandom(0));
+    const human = engine.getState().species[DEFAULT_SPECIES_ID]!;
+
+    human.count = count;
+    human.startingCount = startingCount;
+    engine.beginRebirth();
+
+    return engine;
+  };
+
+  it('do not roll for a better stat', () => {
+    const pending = rebirthWith(5, 5).getState().pendingRebirth!;
+
+    expect(pending.after[DEFAULT_SPECIES_ID]).toEqual(pending.before[DEFAULT_SPECIES_ID]);
+  });
+
+  it('leave the people the village bred to roll', () => {
+    const pending = rebirthWith(6, 5).getState().pendingRebirth!;
+
+    expect(pending.after[DEFAULT_SPECIES_ID]!.strength)
+      .toBeGreaterThan(pending.before[DEFAULT_SPECIES_ID]!.strength);
+  });
+
+  it('default for an old save to the lives a village starts with', () => {
+    const payload = serializeState(createTestWorld({}));
+    delete payload.species![DEFAULT_SPECIES_ID]!.startingCount;
+    payload.species![DEFAULT_SPECIES_ID]!.count = 8;
+
+    const loaded = deserializePayload(payload);
+
+    expect(loaded.species[DEFAULT_SPECIES_ID]?.startingCount).toBe(5);
   });
 });

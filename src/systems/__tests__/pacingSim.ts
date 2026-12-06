@@ -32,23 +32,30 @@ import { CAPPED_RESOURCES, type CappedResource } from '../../data/resources.js';
  * `firstRebirth` is the canonical run: research to the late-bronze period
  * and build toward the Observatory-led rebirth gate. `ironAge` continues
  * past rebirth scope into the iron period, researching the iron tool suite
- * and philosophy.
+ * and philosophy. `classicalAge` adds the Observatory chain. `monument` plays
+ * on through Monuments research to the first Temple of the Grand Forge.
  */
-export type Scope = 'firstRebirth' | 'ironAge' | 'classicalAge';
+export type Scope = 'firstRebirth' | 'ironAge' | 'classicalAge' | 'monument';
 
 const PERIOD_INDEX = (p: PeriodId) => Object.keys(TECH_PERIODS).indexOf(p);
 /**
- * Techs the canonical policy never researches: the Monuments research opens
- * the monument chain, which the pacing milestones do not cover. Left in, the
- * policy would count it as "a tech still researchable" and never step the
- * librarians and chief aside, so the Observatory's discourse would never bank.
+ * Techs the canonical policy never researches outside the `monument` scope: the
+ * Monuments research opens the monument chain, which the earlier pacing
+ * milestones do not cover. Left in, the policy would count it as "a tech still
+ * researchable" and never step the librarians and chief aside, so the
+ * Observatory's discourse would never bank.
  */
 const OUT_OF_POLICY_TECHS: ReadonlySet<string> = new Set(['monuments']);
+
+/** Whether `techId` is outside the policy for `scope`. The monument scope researches Monuments. */
+const isOutOfPolicy = (techId: string, scope: Scope): boolean =>
+  scope !== 'monument' && OUT_OF_POLICY_TECHS.has(techId);
 
 const SCOPE_CEILING: Record<Scope, number> = {
   firstRebirth: PERIOD_INDEX('late_bronze'),
   ironAge: PERIOD_INDEX('iron'),
   classicalAge: PERIOD_INDEX('classical'),
+  monument: PERIOD_INDEX('classical'),
 };
 
 /**
@@ -94,6 +101,28 @@ const POLICY_BUILD_ORDER = [
   'glassworks',
   'observatory',
 ] as const;
+
+/** Whether `scope` plays the classical-age policy (job priorities, plays floor). */
+const isClassicalScope = (scope: Scope): boolean => scope === 'classicalAge' || scope === 'monument';
+
+/**
+ * Hard cap on copies of a building, so scaling costs stay sane. The monument
+ * scope raises the research buildings' caps: Monuments costs more research
+ * than the classical cap holds.
+ */
+const MONUMENT_BUILD_CAPS: Record<string, number> = {
+  library: 14,
+  academia: 3,
+};
+
+const buildCap = (engine: GameEngine, id: string, scope: Scope): number => {
+  // The raised caps wait for the Observatory: a pending library's paper bill
+  // would hold the scribes off, and the Observatory needs their manuscript.
+  const observatoryBuilt = (engine.getState().buildingCounts['observatory'] ?? 0) > 0;
+  const raised = scope === 'monument' && observatoryBuilt ? MONUMENT_BUILD_CAPS[id] : undefined;
+
+  return raised ?? POLICY_BUILD_CAPS[id] ?? 1;
+};
 
 /** Hard cap on copies of a building, so scaling costs stay sane. */
 const POLICY_BUILD_CAPS: Record<string, number> = {
@@ -235,7 +264,7 @@ function researchCandidates(engine: GameEngine, scope: Scope = 'firstRebirth'): 
 
   return Object.values(TECHNOLOGIES)
     .filter((t) => !done.has(t.id))
-    .filter((t) => !OUT_OF_POLICY_TECHS.has(t.id))
+    .filter((t) => !isOutOfPolicy(t.id, scope))
     .filter((t) => t.prereqs.every((p) => done.has(p)))
     .filter((t) => PERIOD_INDEX(t.period) <= ceiling)
     .sort((a, b) =>
@@ -287,13 +316,13 @@ function costWeight(cost: ResourceOptional): number {
  * librarian gate (see PAPER_RESERVE) uses this to decide when to step
  * aside so paper banks for the next library or academia.
  */
-function paperPricedBuildingPending(engine: GameEngine): boolean {
+function paperPricedBuildingPending(engine: GameEngine, scope: Scope): boolean {
   const state = engine.getState();
   const visible = new Set(state.unlockedBuildings);
 
   for (const id of POLICY_BUILD_ORDER) {
     const count = state.buildingCounts[id] ?? 0;
-    if (!visible.has(id) || count >= (POLICY_BUILD_CAPS[id] ?? 1)) {continue;}
+    if (!visible.has(id) || count >= buildCap(engine, id, scope)) {continue;}
 
     const cost = nextCost(engine, id);
     const paperCost = cost.paper ?? 0;
@@ -306,18 +335,34 @@ function paperPricedBuildingPending(engine: GameEngine): boolean {
   return false;
 }
 
+/** The dearest paper bill among the pending paper-priced buildings (0 if none). */
+function pendingPaperCost(engine: GameEngine, scope: Scope): number {
+  const state = engine.getState();
+  const visible = new Set(state.unlockedBuildings);
+  let dearest = 0;
+
+  for (const id of POLICY_BUILD_ORDER) {
+    const count = state.buildingCounts[id] ?? 0;
+    if (!visible.has(id) || count >= buildCap(engine, id, scope)) {continue;}
+
+    dearest = Math.max(dearest, nextCost(engine, id).paper ?? 0);
+  }
+
+  return dearest;
+}
+
 /**
  * Whether a discourse-priced building (the observatory) is visible but
  * not yet built. The scribe gate uses this to step aside so discourse
  * banks for the observatory's cost.
  */
-function discoursePricedBuildingPending(engine: GameEngine): boolean {
+function discoursePricedBuildingPending(engine: GameEngine, scope: Scope): boolean {
   const state = engine.getState();
   const visible = new Set(state.unlockedBuildings);
 
   for (const id of POLICY_BUILD_ORDER) {
     const count = state.buildingCounts[id] ?? 0;
-    if (!visible.has(id) || count >= (POLICY_BUILD_CAPS[id] ?? 1)) {continue;}
+    if (!visible.has(id) || count >= buildCap(engine, id, scope)) {continue;}
 
     const cost = nextCost(engine, id);
     const discourseCost = cost.discourse ?? 0;
@@ -350,6 +395,11 @@ function marketStep(engine: GameEngine, scope: Scope = 'firstRebirth'): void {
   // research storage it needs. A player sells the dearer alloys instead.
   const CONSTRUCTION_MATERIALS = new Set(['wood', 'stone']);
 
+  // The monument scope banks the Forge's bill instead of selling it.
+  const monumentBill = new Set<string>(
+    scope === 'monument' ? Object.keys(engine.getMonumentCopyCost(MONUMENT_MILESTONE_ID)) : [],
+  );
+
   // A material whose reinforcement is still pending is also held back:
   // the market would otherwise sell the stock as surplus (it crosses the
   // 80%-of-cap threshold before it reaches the 135-unit material cost),
@@ -362,6 +412,7 @@ function marketStep(engine: GameEngine, scope: Scope = 'firstRebirth'): void {
     // Only capped resources have a cap to overflow.
     if (!CAPPED_RESOURCES.includes(resource as CappedResource)) {continue;}
     if (CONSTRUCTION_MATERIALS.has(resource)) {continue;}
+    if (monumentBill.has(resource)) {continue;}
     if (heldForReinforcement.has(resource as 'bronze' | 'iron')) {continue;}
 
     const have = engine.getState().resources[resource];
@@ -487,9 +538,14 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
   // the playwrights (or, in the iron age, the philosophers).
   const done = new Set(engine.getState().researchedTechnologies);
   const ceiling = SCOPE_CEILING[scope];
+  // Monuments costs more research than the cap holds until the Observatory
+  // raises it, so until then it is not a tech worth keeping the librarians
+  // (and their paper draw) on for: the Observatory's manuscript needs the paper.
+  const observatoryBuilt = (state.buildingCounts['observatory'] ?? 0) > 0;
   const anyResearchableLeft = Object.values(TECHNOLOGIES).some(
     (t) => !done.has(t.id)
-      && !OUT_OF_POLICY_TECHS.has(t.id)
+      && !isOutOfPolicy(t.id, scope)
+      && !(t.id === 'monuments' && !observatoryBuilt)
       && t.prereqs.every((p) => done.has(p))
       && PERIOD_INDEX(t.period) <= ceiling,
   );
@@ -500,13 +556,18 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
   // paper consumer) step aside so the paper banks for it — see
   // PAPER_RESERVE. The chief boosts research, not paper, so it is not
   // gated.
-  const paperPending = paperPricedBuildingPending(engine);
+  const paperPending = paperPricedBuildingPending(engine, scope);
+  // The monument scope's raised research caps price libraries and academias
+  // above the flat reserve, so it banks to the dearest pending paper bill.
+  const paperReserve = scope === 'monument'
+    ? Math.max(PAPER_RESERVE, pendingPaperCost(engine, scope))
+    : PAPER_RESERVE;
 
   // Whether a discourse-priced building (the observatory) is visible but
   // not yet built. While one is, the scribes (the other discourse
   // consumer) step aside so discourse banks for it — the same pattern as
   // the librarian/paper gate.
-  const discoursePending = discoursePricedBuildingPending(engine);
+  const discoursePending = discoursePricedBuildingPending(engine, scope);
 
   // The forge reserve rises while a reinforcement tech is unresearched
   // and reachable: the forge's upkeep would otherwise drain the material
@@ -515,21 +576,25 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
   const bronzeReserve = Math.max(BRONZE_RESERVE, forgeMaterialReserve(engine, 'bronze', scope));
   const ironReserve = Math.max(IRON_RESERVE, forgeMaterialReserve(engine, 'iron', scope));
 
-  const priority = scope === 'classicalAge' ? CLASSICAL_JOB_PRIORITY : POLICY_JOB_PRIORITY;
+  const monumentBuilding = scope === 'monument' && engine.isMonumentAvailable(MONUMENT_MILESTONE_ID);
+  const priority = isClassicalScope(scope) ? CLASSICAL_JOB_PRIORITY : POLICY_JOB_PRIORITY;
   for (const { jobId, cap: wanted } of priority) {
     const live = engine.getState();
     const job = live.jobs[jobId];
 
     if (!job) {continue;}
+    // Once the Forge is being built, its bill needs the bronze and iron the
+    // smiths' upkeep would drain, and the tools are already forged.
+    if (monumentBuilding && (jobId === 'brazier_tender' || jobId === 'blacksmith')) {continue;}
     if (jobId === 'brazier_tender' && live.resources.bronze < bronzeReserve) {continue;}
     if (jobId === 'blacksmith' && live.resources.iron < ironReserve) {continue;}
-    if (jobId === 'librarian' && paperPending && live.resources.paper < PAPER_RESERVE) {continue;}
+    if (jobId === 'librarian' && paperPending && live.resources.paper < paperReserve) {continue;}
 
     // Scribes (manuscript producers) are paper consumers too, and they
     // compete with the libraries, academias, scriptoriums and drama
     // guilds for paper. While a paper-priced building is pending and
     // paper is below the reserve, they step aside so paper banks.
-    if (jobId === 'scribe' && paperPending && live.resources.paper < PAPER_RESERVE) {continue;}
+    if (jobId === 'scribe' && paperPending && live.resources.paper < paperReserve) {continue;}
 
     // Scribes step aside while the observatory (discourse-priced) is
     // pending: the scribes consume discourse faster than philosophers
@@ -550,8 +615,8 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
     // research needs; otherwise the paper cap is split across consumers
     // and academia never affords. The classical age needs more plays
     // (the 2nd academia costs 68 scaled), so the threshold rises.
-    const playsFloor = scope === 'classicalAge' ? 80 : 50;
-    if (jobId === 'playwright' && (scope === 'ironAge' || scope === 'classicalAge') && live.resources.plays >= playsFloor) {
+    const playsFloor = isClassicalScope(scope) ? 80 : 50;
+    if (jobId === 'playwright' && (scope === 'ironAge' || isClassicalScope(scope)) && live.resources.plays >= playsFloor) {
       continue;
     }
 
@@ -600,6 +665,18 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
   }
 }
 
+/** Keep the first monument's build on while it is available and unfinished. */
+function monumentStep(engine: GameEngine): void {
+  const id = MONUMENT_MILESTONE_ID;
+
+  if (!engine.isMonumentAvailable(id)) {return;}
+  if (engine.getMonumentCompleted(id) > 0) {return;}
+  if (!engine.isMonumentBuilding(id)) {engine.setMonumentBuilding(id, true);}
+}
+
+/** The monument the `monument` scope builds. */
+export const MONUMENT_MILESTONE_ID = 'temple_of_the_grand_forge';
+
 /**
  * One policy step, taken every growth interval (25 ticks).
  *
@@ -636,7 +713,7 @@ export function policyStep(engine: GameEngine, scope: Scope = 'firstRebirth'): v
   for (const id of POLICY_BUILD_ORDER) {
     const count = state.buildingCounts[id] ?? 0;
 
-    if (!visible.has(id) || count >= (POLICY_BUILD_CAPS[id] ?? 1)) {continue;}
+    if (!visible.has(id) || count >= buildCap(engine, id, scope)) {continue;}
 
     const cost = nextCost(engine, id);
 
@@ -657,6 +734,10 @@ export function policyStep(engine: GameEngine, scope: Scope = 'firstRebirth'): v
 
   // 5. Market.
   marketStep(engine, scope);
+
+  // 6. Monuments: once available, keep the Forge's build toggled on (it
+  // turns itself off when a copy completes, and when storage cannot hold a step).
+  if (scope === 'monument') {monumentStep(engine);}
 }
 
 // ------------------------------------------------------------- simulator
@@ -728,7 +809,7 @@ export function simulate(
  * perWorker values (0.25 bronze, 0.35 iron).
  */
 export const BANDS = {
-  /** ~p75: 6-8 min across ten seeds (range 5.9-7.8). Tight band; the
+  /** ~p75: ~7.7 min across ten seeds (range 6.6-7.8). Tight band; the
    *  entry techs are cheap and fast, so the floor is the few minutes it
    *  takes to build a library and bank the first research. */
   bronzeAgeEntry: { min: 3, max: 12 },
@@ -737,18 +818,18 @@ export const BANDS = {
    *  late-bronze exploration and theater chains open up. (bronze_reinforcement,
    *  a storage upgrade, is excluded — see BRONZE_AGE_TECHS.)
    *
-   *  ~p75: 12-18 min across ten seeds (range 12.1-18.1). The tools share the
+   *  ~p75: ~19 min across ten seeds (range 16.6-21.0). The tools share the
    *  bronzesmith, so the spread tracks how fast bronze banks against the
    *  forge's upkeep and the bronze-priced buildings; the 3.5x smith cost
    *  scaling keeps the policy at one bronzesmith, so a second copy is never
    *  the lever. */
   bronzeAgeComplete: { min: 10, max: 28 },
-  /** ~p75: 23-31 min across ten seeds (range 22.9-30.8). Village discovery
+  /** ~p75: ~29 min across ten seeds (range 25.8-31.5). Village discovery
    *  is gated by the exploration chain (exploration + bronze_machete, both
    *  late-bronze) and the bronzesmith staying lit, so it lands well after
    *  the bronze tool suite. */
   firstVillageDiscovered: { min: 20, max: 38 },
-  /** ~p75: 23-31 min across ten seeds (range 22.9-30.8). The first village
+  /** ~p75: ~29 min across ten seeds (range 25.8-31.5). The first village
    *  is discovered and goes friendly on the same policy step on every seed
    *  measured, so this band mirrors firstVillageDiscovered. The two are kept
    *  as separate milestones because the policy could diverge (a slower
@@ -756,7 +837,7 @@ export const BANDS = {
   firstVillageFriendly: { min: 20, max: 38 },
   /** The iron suite — philosophy plus every iron tool tech — researched.
    *
-   * ~p75: 33-41 min across ten seeds (range 32.8-41.0). The band is padded
+   * ~p75: ~39 min across ten seeds (range 35.4-41.5). The band is padded
    * wide (30-50) because the iron chain is the most policy-sensitive
    * milestone: it threads population growth, research storage, paper
    * throughput and the iron forge reserve all at once, and a small change
@@ -783,12 +864,26 @@ export const BANDS = {
    *  raising the playwright step-aside floor from 50 to 80 for the
    *  classical scope.
    *
-   *  ~p75: ~60.5 min across ten seeds (range 59.1-61.4). The spread is
-   *  tight (2.3 min) because the milestone is dominated by the research
-   *  cap ramp, which is deterministic once the 2nd academia lands. The
-   *  band is padded to 55-75 to absorb birth-roll variance in population
-   *  growth (which gates housing and thus workforce size). */
-  classicalAgeComplete: { min: 55, max: 75 },
+   *  ~p75: ~66.5 min across ten seeds (range 64.2-72.3, one seed lands
+   *  late at 72.3). The milestone is dominated by the research cap ramp,
+   *  which is deterministic once the 2nd academia lands. The band is
+   *  padded to 55-80 to absorb birth-roll variance in population growth
+   *  (which gates housing and thus workforce size). */
+  classicalAgeComplete: { min: 55, max: 80 },
+  /** The first Temple of the Grand Forge finished. The `monument` scope plays
+   *  on from the Observatory: village 2 is discovered on the way (granting
+   *  Faith Instinct, which Monuments research needs), the research cap is
+   *  raised past Monuments' 5000 with more libraries, and once the Forge is
+   *  available the smiths and the market stand down so the bronze, iron,
+   *  concrete and glass bank into its 1% steps.
+   *
+   *  ~p75: ~158.7 min across ten seeds (range 156.6-160.0). Very tight: the
+   *  last ~50 min are the 100 steps, throttled by the slowest bill input
+   *  (iron, bronze, concrete and glass income all land within a few percent
+   *  of each other), which is flow-limited and not birth-roll sensitive. The
+   *  variable part is when Monuments research lands (~105 min), gated by the
+   *  paper that the extra libraries cost. Padded to 140-185. */
+  firstMonument: { min: 140, max: 185 },
 } as const;
 
 /**

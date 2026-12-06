@@ -1,9 +1,6 @@
 # Tech Debt
 
 
-rb stat rolls include the original population of 5, not just net change in lives over RB
-
-
 Known issues and planned work that is deliberately not done yet.
 
 ## Saves need a browser with the Compression Streams API

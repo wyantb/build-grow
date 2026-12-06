@@ -2149,6 +2149,7 @@ class GameEngine {
           description: template.description,
           stats: { ...template.baseStats },
           count: 0,
+          startingCount: 0,
         };
       }
     }
@@ -2188,7 +2189,9 @@ class GameEngine {
 
       if (entry) {
         speciesStats[speciesId] = entry.stats;
-        speciesCounts[speciesId] = entry.count;
+        // The lives the village began with do not roll; only the people it
+        // bred do.
+        speciesCounts[speciesId] = Math.max(0, entry.count - entry.startingCount);
       } else {
         const template = SPECIES.find((s) => s.id === speciesId);
 
@@ -2312,6 +2315,7 @@ class GameEngine {
             description: template.description,
             stats: { ...template.stats },
             count: 0,
+            startingCount: 0,
           };
         }
       }
@@ -2347,6 +2351,7 @@ class GameEngine {
       }
 
       entry.count = count;
+      entry.startingCount = count;
     }
 
     // Staff the jobs by species quality, then load the world.

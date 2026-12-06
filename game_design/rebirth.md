@@ -61,9 +61,11 @@ intelligence, wisdom, charisma and mana efficiency.
   pass on nothing.
 - **Only better genes are chosen.** A stat never goes down. The player
   picks the best of their population, not an average of it.
-- **The population gets one roll each.** A population of twenty has twenty
-  chances at each stat, and the best of those twenty is what the species
-  ends up with. A larger population is more likely to improve.
+- **The people the village bred get one roll each.** A village that grew
+  by twenty has twenty chances at each stat, and the best of those twenty is
+  what the species ends up with. A larger population is more likely to
+  improve. The lives the village started with do not roll, so a species
+  that bred nobody does not roll at all.
 - **Mana efficiency does not improve.** It is shown in the table, but a
   rebirth never raises it.
 

@@ -152,7 +152,11 @@ export const serializeState = (state: WorldState): SavePayload => {
   const species: SavePayload['species'] = {};
 
   for (const [speciesId, entry] of Object.entries(state.species)) {
-    species[speciesId] = { stats: { ...entry.stats }, count: entry.count };
+    species[speciesId] = {
+      stats: { ...entry.stats },
+      count: entry.count,
+      startingCount: entry.startingCount,
+    };
   }
 
   const buildings: SavePayload['buildings'] = {};
@@ -325,6 +329,10 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
   // The species roster comes from the save, because the stats decide what
   // the population produces. A save written before the roster existed keeps
   // the stats a new game starts with.
+  const startingLives = Object.fromEntries(
+    Object.values(state.species).map((entry) => [entry.id, entry.startingCount]),
+  );
+
   for (const [speciesId, savedSpecies] of Object.entries(payload.species ?? {})) {
     const catalogSpecies = getSpecies(speciesId);
 
@@ -334,12 +342,20 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
       continue;
     }
 
+    const count = savedSpecies.count ?? 0;
+
     state.species[speciesId] = {
       id: catalogSpecies.id,
       name: catalogSpecies.name,
       description: catalogSpecies.description,
       stats: { ...savedSpecies.stats },
-      count: savedSpecies.count ?? 0,
+      count,
+      // A save without the record: humans began with the starting lives,
+      // and any other species arrived by later choice.
+      startingCount: Math.min(
+        count,
+        savedSpecies.startingCount ?? (startingLives[speciesId] ?? 0),
+      ),
     };
   }
 

@@ -27,14 +27,17 @@ export const STORIES = {
   },
   village1: {
     id: 'story-village-1',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     text: 'Cool, some natives. You should say hi',
   },
   village2: {
     id: 'story-village-2',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     text: 'These peoples...worship the leviathon? What a terrifying possibility.',
   },
   observatoryBuilt: {
     id: 'story-observatory-built',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     text: 'The Observatory stands. Through its lenses the sky opens up. You can see cool stuff. Cool.',
   },
   monumentFirstProgress: {

@@ -199,12 +199,17 @@ describe('gating', () => {
     expect(after.canResearch('coal_mining')).toBe(true);
   });
 
-  it('steel_production comes after Coal Mining and needs the Inspiring Faith skill', () => {
-    const noCoal = new GameEngine(createTestWorld({ skills: ['inspiring_faith'] }));
+  it('steel_production comes after Coal Mining and needs both Inspiring Faith and Steel', () => {
+    const skills = ['inspiring_faith', 'steel'];
+    const noCoal = new GameEngine(createTestWorld({ skills }));
     expect(noCoal.canResearch('steel_production')).toBe(false);
     const noSkill = new GameEngine(createTestWorld({ researchedTechs: ['coal_mining'] }));
     expect(noSkill.canResearch('steel_production')).toBe(false);
-    const ready = new GameEngine(createTestWorld({ researchedTechs: ['coal_mining'], skills: ['inspiring_faith'] }));
+    for (const only of skills) {
+      const partial = new GameEngine(createTestWorld({ researchedTechs: ['coal_mining'], skills: [only] }));
+      expect(partial.canResearch('steel_production')).toBe(false);
+    }
+    const ready = new GameEngine(createTestWorld({ researchedTechs: ['coal_mining'], skills }));
     expect(ready.canResearch('steel_production')).toBe(true);
   });
 

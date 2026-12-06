@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createInitialState } from '../../types/worldState.js';
-import { simulate, BANDS, BRONZE_AGE_TECHS, IRON_AGE_TECHS, policyStep } from './pacingSim.js';
+import { simulate, BANDS, BRONZE_AGE_TECHS, IRON_AGE_TECHS, MONUMENT_MILESTONE_ID, policyStep } from './pacingSim.js';
 import { TICKS_PER_SECOND } from '../ticks.js';
 
 /**
@@ -97,6 +97,20 @@ describe('pacing simulator', () => {
     expect(result!.minutes).toBeGreaterThanOrEqual(BANDS.classicalAgeComplete.min);
     expect(result!.minutes).toBeLessThanOrEqual(BANDS.classicalAgeComplete.max);
   });
+
+  it('finishes the first Temple of the Grand Forge within the band', () => {
+    // Needs the Faith Instinct skill (village 2 discovered) to research
+    // Monuments, then the Forge's whole bill banked into its 100 steps.
+    const result = simulate(
+      (engine) => engine.getMonumentCompleted(MONUMENT_MILESTONE_ID) > 0,
+      BANDS.firstMonument.max * TICKS_PER_MINUTE,
+      'monument',
+    );
+
+    expect(result, 'first monument finished').not.toBeNull();
+    expect(result!.minutes).toBeGreaterThanOrEqual(BANDS.firstMonument.min);
+    expect(result!.minutes).toBeLessThanOrEqual(BANDS.firstMonument.max);
+  }, 60_000);
 
   it('purchases both shed reinforcements during the iron-age run', () => {
     // The reinforcements are the most valuable storage upgrades in their

@@ -103,6 +103,13 @@ export const SavePayloadSchema = z.object({
      * this, so it is optional and defaults to none.
      */
     count: z.number().optional(),
+    /**
+     * How many of this species the world began with.
+     *
+     * A save written before the world tracked this does not have it, so it
+     * is optional; the load falls back to the lives a village starts with.
+     */
+    startingCount: z.number().optional(),
   })).optional(),
   buildings: z.record(z.string(), SavedBuildingSchema),
   buildingCounts: z.record(z.string(), z.number()),

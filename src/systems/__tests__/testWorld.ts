@@ -139,6 +139,7 @@ export function createTestWorld(overrides: WorldOverrides = {}): WorldState {
       description: species.description,
       stats: { ...NEUTRAL_STATS },
       count: 0,
+      startingCount: 0,
     };
   }
 

@@ -433,6 +433,7 @@ export const TECHNOLOGIES = {
   coal_mining: makeTech({
     id: 'coal_mining',
     name: 'Coal Mining',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'The monument builders unearth seams of black, combustible rock beneath the hills — fuel that burns hot enough to threaten iron itself.',
     researchCost: 4500,
     prereqs: ['monuments'],
@@ -443,11 +444,11 @@ export const TECHNOLOGIES = {
     id: 'steel_production',
     name: 'Steel Production',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Fold coal into iron in the great forges, and steel is born. The first step of the proto-steel craft; the monument-faithful carry its secrets from life to life.',
+    description: 'Fold coal into iron in the great forges, and steel is born. The first step of the proto-steel craft; you carry its secrets from life to life, and your people have faith in you.',
     researchCost: 6000,
     prereqs: ['coal_mining'],
     period: 'proto_steel',
-    requiresSkills: ['inspiring_faith'],
+    requiresSkills: ['inspiring_faith', 'steel'],
   }),
 };
 

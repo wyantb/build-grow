@@ -99,6 +99,13 @@ export const SpeciesSchema = z.object({
    * whole species, employed or not.
    */
   count: z.number(),
+  /**
+   * How many of this species the world began with.
+   *
+   * These are the lives the village started with, not people the village
+   * bred, so they do not count toward the rebirth stat rolls.
+   */
+  startingCount: z.number(),
 });
 
 export type Species = z.infer<typeof SpeciesSchema>;
@@ -554,6 +561,7 @@ export const createInitialState = (): WorldState => {
         description: species.description,
         stats: { ...species.baseStats },
         count: 0,
+        startingCount: 0,
       }]),
     ),
     unlockedBuildings: ['hut', 'lumberjack', 'quarry', 'farm', 'shed'],
@@ -629,6 +637,7 @@ export const createInitialState = (): WorldState => {
   const startingSpecies = initialState.species[DEFAULT_SPECIES_ID];
   if (startingSpecies) {
     startingSpecies.count = startingPopulation;
+    startingSpecies.startingCount = startingPopulation;
   }
 
   // Population is derived from the species roster, so set it last.
