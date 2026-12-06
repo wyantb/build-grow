@@ -14,8 +14,8 @@ new capabilities.
   — has no entry in the building → job mapping. See `game_design/jobs.md`.
 - **Buildings have escalating costs.** Each additional building of the same
   type costs 1.35× more by default. A building may override the rate with
-  `scaleFactor`: the smith forges (Bronzesmith, Blacksmith) declare
-  `scaleFactor: 3.5` because their boost sits on a single worker, so a
+  `scaleFactor`: the smith forges (Bronzesmith, Blacksmith, Steelsmith) declare
+  `scaleFactor: 3.75` because their boost sits on a single worker, so a
   second copy adds nothing but upkeep and should be a deliberate, expensive
   choice rather than the default.
 - **Buildings are built instantly.** If the player can pay the cost, the
@@ -23,7 +23,8 @@ new capabilities.
   no construction state.
 - **Buildings are permanent** once built.
 - **A new game starts with no huts.** The City Center houses the starting
-  5 people; every hut is built by the player and houses 2. See
+  5 people; every hut is built by the player and houses 2. Urban Rowhomes renames it
+  Rowhome, raises that to 3 and adds 2 clay to a hut's base cost, before scaling. See
   `game_design/population.md`.
 
 ## Building Catalog
@@ -36,7 +37,7 @@ See src/data/buildings.ts
 |----------|----------|
 | Residential Block | Hut, Insula |
 | Rural District | Lumberjack Post, Quarry, Farm, Copper Mine, Tin Mine, Iron Mine, Coal Mine, Limestone Quarry, Sand Quarry |
-| Factory District | Copper Kiln, Bronzesmith, Pottery Studio, Paper Mill, Iron Smelter, Blacksmith, Concrete Mixer, Glassworks |
+| Factory District | Copper Kiln, Bronzesmith, Pottery Studio, Paper Mill, Iron Smelter, Blacksmith, Concrete Mixer, Glassworks, Steel Furnace, Steelsmith |
 | Research District | Estate, Library, Theatre, Academia, Scriptorium, Drama Guild, Observatory |
 | Commercial Core | Market, Caravanserai |
 | Storage | Shed, Grain Silo |
@@ -100,3 +101,22 @@ The Observatory's astronomer job has no gate beyond the Observatory's capacity
 slot: the Observatory can be built as soon as Astronomy is researched, and the
 astronomer can be staffed at once.
 See `game_design/jobs.md`.
+
+## The Steel chain (Steel Age)
+
+Two buildings arrive with Steel Production and its tool techs (see
+`game_design/technology.md`). Both are built from concrete and iron
+ingots alone, sized against the ~2.1k storage and ~5/s production of each
+that a late save holds; raw materials are no longer part of the bill.
+
+| Building | Category | Cost | Requires tech | Job slot |
+|----------|----------|------|---------------|----------|
+| Steel Furnace | Factory District | 550 concrete, 600 iron | Steel Production | steelworker (1) |
+| Steelsmith | Factory District | 600 concrete, 650 iron | any steel tool tech | steelsmith (1) |
+
+- **Steel Furnace** starts from the Bessemer Converter, the first process
+  that made steel at scale. It stores no steel; the City Center holds it. Copies escalate at the default 1.35x.
+- **Steelsmith** is the third tool forge, with the smiths' `scaleFactor`
+  of 3.75.
+- Both sit behind the first finished monument: Steel Production needs the
+  Inspiring Faith skill, and every other steel tech has it as a prereq.

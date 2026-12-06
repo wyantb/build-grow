@@ -394,6 +394,42 @@ export const JOBS: Record<string, JobCatalogEntry> = {
       },
     },
   },
+  steelworker: {
+    id: 'steelworker',
+    name: 'Steelworker',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Blows iron and coal into steel in the Bessemer Converter. Consumes 0.3 iron + 0.25 coal, produces 0.25 steel per tick.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'bessemer_converter',
+    // 0.25 steel/tick → 1.25/s, the iron smelter's pace
+    production: { steel: 0.25 },
+    consumption: { iron: 0.3, coal: 0.25 },
+  },
+  steelsmith: {
+    id: 'steelsmith',
+    name: 'Steelsmith',
+    description: 'Works steel into tools sturdier than iron, for a variety of workers. This is an ongoing effort as tools are continually broken and replaced.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'steelsmith',
+    production: {},
+    consumption: { steel: 0.4 },
+    boosts: {
+      perWorker: 0.45,
+      byTech: {
+        steel_hoe: { farmer: 0.25 },
+        steel_axe: { lumberjack: 0.25 },
+        steel_chisel: { quarrier: 0.25 },
+        // coal miner's already fine; we'll model as the baseline assumption for that job was solid already
+        steel_pick: { copper_miner: 0.25, tin_miner: 0.25, iron_miner: 0.25, lime_miner: 0.25, sand_miner: 0.25 },
+        steel_machete: { explorer: 0.45 },
+        steel_mixer: { concrete_mixer_job: 0.45 },
+        steel_kiln: { ceramist: 0.45 },
+        steel_press: { paper_maker: 0.45 },
+      },
+    },
+  },
 };
 
 type JobsDetails = typeof JOBS;
@@ -439,6 +475,8 @@ export const JOB_STATS: JobStatsCompleteMap = {
   philosopher: { primary: 'wisdom', secondary: 'charisma' },
   scribe: { primary: 'dexterity', secondary: 'intelligence' },
   dramaturge: { primary: 'charisma', secondary: 'intelligence' },
+  steelworker: { primary: 'wisdom', secondary: 'strength' },
+  steelsmith: null,
 };
 
 /**

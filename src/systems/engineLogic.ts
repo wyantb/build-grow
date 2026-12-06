@@ -9,7 +9,7 @@
  * by passing `this.state`. The store passes its reactive `state` proxy.
  */
 
-import { BUILDING_TYPES, type BuildingType } from '../data/buildings.js';
+import { BUILDING_TYPES, type BuildingType, getBuildingDisplayName } from '../data/buildings.js';
 import { getTechnology } from '../data/technologies.js';
 import {
   getMonumentCostMultiplier,
@@ -512,9 +512,13 @@ export function getHousingBreakdownState(
 
   const hutCount = state.buildingCounts['hut'] ?? 0;
   if (hutCount > 0) {
+    const hut = BUILDING_TYPES.find((t) => t.id === 'hut');
+    const perHutUpgrade = (hut?.housingBonusUpgrades ?? [])
+      .filter((u) => isTechnologyResearchedState(state, u.requiresTech))
+      .reduce((sum, u) => sum + u.housing, 0);
     entries.push({
-      label: `${BUILDING_TYPES.find((t) => t.id === 'hut')?.name ?? 'Hut'} (${hutCount})`,
-      value: getCapacityFromHuts(hutCount),
+      label: `${hut ? getBuildingDisplayName(hut, new Set(state.researchedTechnologies)) : 'Hut'} (${hutCount})`,
+      value: getCapacityFromHuts(hutCount) + hutCount * perHutUpgrade,
     });
   }
 
@@ -594,6 +598,7 @@ export function getMaxStorageState(
     bronze: 'bronze_alloy',
     iron_ore: 'iron_mining',
     iron: 'iron_smelting',
+    steel: 'steel_production',
     lime: 'masonry',
     concrete: 'masonry',
     sand: 'glassblowing',
@@ -643,6 +648,7 @@ export function getStorageBreakdownState(
     bronze: 'bronze_alloy',
     iron_ore: 'iron_mining',
     iron: 'iron_smelting',
+    steel: 'steel_production',
     lime: 'masonry',
     concrete: 'masonry',
     sand: 'glassblowing',

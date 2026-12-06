@@ -28,7 +28,7 @@ export const TECH_PERIODS = {
   late_bronze: { name: 'Late Bronze Age', order: 2 },
   iron: { name: 'Iron Age', order: 3 },
   classical: { name: 'Classical Age', order: 4 },
-  proto_steel: { name: 'Proto-Steel Age', order: 5 },
+  steel: { name: 'Steel Age', order: 5 },
 } as const;
 
 export type PeriodId = keyof typeof TECH_PERIODS;
@@ -433,22 +433,94 @@ export const TECHNOLOGIES = {
   coal_mining: makeTech({
     id: 'coal_mining',
     name: 'Coal Mining',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'The monument builders unearth seams of black, combustible rock beneath the hills — fuel that burns hot enough to threaten iron itself.',
+    description: 'With your preparations to build great monuments complete, you seek out more efficient sources of high heat; coal would fit the bill.',
     researchCost: 4500,
     prereqs: ['monuments'],
-    period: 'proto_steel',
+    period: 'steel',
     requiresSkills: ['inspiring_faith'],
   }),
   steel_production: makeTech({
     id: 'steel_production',
     name: 'Steel Production',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Fold coal into iron in the great forges, and steel is born. The first step of the proto-steel craft; you carry its secrets from life to life, and your people have faith in you.',
-    researchCost: 6000,
+    description: 'With the Bessemer Converter and the steelworker, you can improve yet more your peoples processes. After affirming your will, they have no resistance to building these technologies.',
+    researchCost: 9500,
     prereqs: ['coal_mining'],
-    period: 'proto_steel',
+    period: 'steel',
     requiresSkills: ['inspiring_faith', 'steel'],
+  }),
+  steel_hoe: makeTech({
+    id: 'steel_hoe',
+    name: 'Steel Hoe',
+    description: 'Steel-edged hoes turn the soil faster than iron. Requires a steelsmith.',
+    researchCost: 10000,
+    prereqs: ['steel_production', 'iron_hoe'],
+    period: 'steel',
+  }),
+  steel_axe: makeTech({
+    id: 'steel_axe',
+    name: 'Steel Axe',
+    description: 'Steel axes fell trees faster than iron. Requires a steelsmith.',
+    researchCost: 10250,
+    prereqs: ['steel_production', 'iron_axe'],
+    period: 'steel',
+  }),
+  steel_chisel: makeTech({
+    id: 'steel_chisel',
+    name: 'Steel Chisel',
+    description: 'Steel chisels carve stone faster than iron. Requires a steelsmith.',
+    researchCost: 10500,
+    prereqs: ['steel_production', 'iron_chisel'],
+    period: 'steel',
+  }),
+  steel_pick: makeTech({
+    id: 'steel_pick',
+    name: 'Steel Pick',
+    description: 'Steel picks bite deeper into copper, tin, iron, lime and sand. Requires a steelsmith.',
+    researchCost: 11000,
+    prereqs: ['steel_production', 'iron_pick'],
+    period: 'steel',
+  }),
+  steel_machete: makeTech({
+    id: 'steel_machete',
+    name: 'Steel Machete',
+    description: 'Steel machetes cut explorers a faster path through the wild. Requires a steelsmith.',
+    researchCost: 11500,
+    prereqs: ['steel_production', 'iron_machete'],
+    period: 'steel',
+  }),
+  steel_kiln: makeTech({
+    id: 'steel_kiln',
+    name: 'Steel Clay Kiln',
+    description: 'Steel-banded kilns fire clay at hotter, more controlled temperatures, for more productivity. Requires a steelsmith to maintain the kilns in good order.',
+    researchCost: 12750,
+    prereqs: ['steel_production', 'iron_kiln'],
+    period: 'steel',
+  }),
+  steel_mixer: makeTech({
+    id: 'steel_mixer',
+    name: 'Steel Mixer',
+    description: 'Steel-bladed mixers set concrete faster than old methods. Requires a steelsmith to maintain the mixer blades.',
+    researchCost: 12500,
+    prereqs: ['steel_production', 'masonry'],
+    period: 'steel',
+  }),
+  steel_press: makeTech({
+    id: 'steel_press',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    name: 'Steel Press',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Steel-geared presses turn pulp into paper faster still. Requires a steelsmith.',
+    researchCost: 13000,
+    prereqs: ['steel_production', 'iron_press'],
+    period: 'steel',
+  }),
+  urban_rowhomes: makeTech({
+    id: 'urban_rowhomes',
+    name: 'Urban Rowhomes',
+    description: 'Replace your old basic huts with improved, more spacious rowhomes in the growing urban core.',
+    researchCost: 15000,
+    prereqs: ['monuments', 'steel_production'],
+    period: 'steel',
   }),
 };
 

@@ -629,6 +629,8 @@ export const createInitialState = (): WorldState => {
         bronze: 150,
         iron_ore: 400,
         iron: 150,
+        coal: 150,
+        steel: 150,
         lime: 300,
         sand: 400,
         concrete: 150,

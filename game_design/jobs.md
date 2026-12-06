@@ -62,6 +62,8 @@ See src/data/jobs.ts
 | Sand Quarry | Sand Miner (+1 capacity) |
 | Glassworks | Glassblower (+1 capacity) |
 | Observatory | Astronomer (+1 capacity) |
+| Steel Furnace | Steelworker (+1 capacity) |
+| Steelsmith | Steelsmith (+1 capacity) |
 
 Not every building appears in this table. A building that grants no job slot
 is listed in `game_design/buildings.md` instead. The Caravanserai is one of
@@ -85,3 +87,21 @@ Three jobs arrive with the Glass / Observatory chain (see
   improved by metal tools.
 - **Astronomer** needs only the capacity slot the Observatory provides. It produces a large amount of geo_knowledge (10/s) plus
   research, reflecting star-chart surveying.
+
+## Steel Age jobs
+
+| Job | Building | Production | Consumption | Stats (primary/secondary) |
+|-----|----------|------------|-------------|---------------------------|
+| Steelworker | Steel Furnace | 0.25 steel/tick | 0.3 iron + 0.25 coal/tick | wisdom / strength |
+| Steelsmith | Steelsmith | — (boost) | 0.4 steel/tick | none |
+
+- **Steelworker** is a converter in the iron smelter's mold: it turns iron
+  ingots and coal into steel at 1.25/s per worker. Steel's `baseFactor`
+  clears the 1.5x manufactured-value floor in `catalogValueInvariants`.
+- **Steelsmith** is the third tool forge. Each of its boosts is set per job,
+  all at 0.45, and they
+  multiply with the bronzesmith's and blacksmith's, like theirs with each
+  other. `steel_pick` covers the copper, tin, iron, lime and sand
+  miners; `steel_mixer` the concrete mixer; `steel_kiln` the
+  ceramist; `steel_press` the paper maker. It does not open the explorer gate: the bronzesmith or
+  blacksmith still does.

@@ -325,6 +325,15 @@ const ResourcePanel: Component<{ activeTab: () => VillageTab }> = (props) => {
                   <div class="tooltip-storage-line">{entry[1].name}: {entry[1].count}</div>
                 )}
               </For>
+              <div class="tooltip-divider" />
+              <div class="tooltip-storage-header">Housing</div>
+              <For each={gameState.getHousingBreakdown()}>
+                {(entry) => (
+                  <div class="tooltip-storage-line">
+                    +{formatExact(entry.value)} from {entry.label.toLowerCase()}
+                  </div>
+                )}
+              </For>
             </div>
           )}
           placement="right"

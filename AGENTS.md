@@ -15,7 +15,7 @@ before modifying the systems it describes:
 | Monuments | `game_design/monuments.md` | Monuments built 1% at a time in the City Center, the cost curve, the influence sink, Faith Power milestones, skills, the WI boost lock |
 | Rebirth | `game_design/rebirth.md` | The rebirth gate (a finished monument, Spring day 14), the rebirth view, the gene roll, the prestige ledger, Faith Power, World Influence |
 | Resources | `game_design/resources.md` | Capped resources, job-based production, species consumption, resource lifetimes across rebirth, sand/glass/World Influence |
-| Technology | `game_design/technology.md` | Per-person research generation, research storage, period tags (incl. Classical/Proto-Steel), the Glass/Observatory chain |
+| Technology | `game_design/technology.md` | Per-person research generation, research storage, period tags (incl. Classical/Steel), the Glass/Observatory chain |
 
 When implementing or refactoring features that touch buildings, jobs, markets etc read
 the matching doc first and keep the implementation consistent with it. If the
@@ -245,7 +245,7 @@ reachable but lands at a new time.
   simply absent from the map.
 - **The smiths front-load their boost onto a single worker, and their cost
   reflects it.** A second bronzesmith/blacksmith adds nothing but upkeep, so
-  both forges declare `scaleFactor: 3.5` — a second copy costs 3.5× the base
+  both forges declare `scaleFactor: 3.75` — a second copy costs 3.75× the base
   (vs the 1.35× every other building uses), making a second forge a
   deliberate, expensive choice. `BuildingType.scaleFactor` is the per-building
   override; `getScaledCost(cost, count, factor)` defaults to

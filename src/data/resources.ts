@@ -193,7 +193,7 @@ export const RESOURCES = {
     unlocksTech: 'iron_mining',
   }),
   /**
-   * Coal, a proto-steel-age fuel.
+   * Coal, a steel-age fuel.
    *
    * Dug by coal miners at the coal mine. Its `unlocksTech` (`coal_mining`)
    * gates the resource's visibility the same way iron's does.
@@ -260,6 +260,19 @@ export const RESOURCES = {
     tier: 2,
     production: 'iron_caster',
     unlocksTech: 'iron_smelting',
+  }),
+  /** Made from iron ingots and coal; a steel-age metal. */
+  steel: makeResource({
+    capped: true,
+    name: 'Steel Ingot',
+    description: 'Iron refined with coal into a harder, tougher metal. The basis for sturdy, precise tools.',
+    baseFactor: 24,
+    baseRarity: 6,
+    tradeable: true,
+    category: 'manufactured',
+    tier: 3,
+    production: 'steelworker',
+    unlocksTech: 'steel_production',
   }),
   /** Mined from limestone quarries; the raw material for concrete. */
   lime: makeResource({

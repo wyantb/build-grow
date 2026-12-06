@@ -32,6 +32,10 @@ Some resources represent raw materials - wood, stone, copper, tin, iron, etc.
 Many more resources represent manufactured products - clay (fired stone "earth"),
 bronze (allowed of copper and tin), cement, etc.
 
+Steel (a tier 3 manufactured resource) is made from iron ingots and coal. The
+City Center holds 150 of it (the Steel Furnace stores none), and it is locked
+behind Steel Production. The City Center also holds 150 coal.
+
 INVARIANT: generally speaking, every manufactured resource should have a higher
 resource "base factor" (influences market value) and "rarity" (influences amount
 traded per tick; units traded per tick = the universal base 0.5 / rarity).

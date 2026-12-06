@@ -9,7 +9,8 @@ house them, and they grow when there is room for another one.
   starting 5 people, and there are no starting huts. More pop housing will
   need to be built for new pops to be born, to populate new jobs.
 - **One hut houses 2 people.** The City Center's housing comes on top of
-  the huts.
+  the huts. With Urban Rowhomes researched, a hut is called a
+  Rowhome and houses 3.
 - **Every hut counts.** A building is finished the moment it is paid for, so
   a new hut adds its capacity straight away.
 - **The population never exceeds the capacity.** A birth needs somewhere to

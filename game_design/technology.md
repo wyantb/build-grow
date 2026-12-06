@@ -85,14 +85,21 @@ Monuments is gated by a **skill** (Faith Instinct, earned by discovering
 village 2) as well as prereqs, and shows in a locked style until then;
 see "Skill gates" below. Finishing a monument opens the first rebirth.
 
-### Proto-Steel Age (~4500-6000+)
-*Vibe:* the post-monument frontier. Coal and the first steel techs. These
-are researched in later lives: they need the skills a finished monument
-(Inspiring Faith) and a Faith buy (Steel) grant, so the player has
-rebirthed at least once. Steel Production is still a placeholder with no
-effect.
-*Assumes:* a completed monument, and for the steel line, the Foundation -
-Steel buy.
+### Steel Age (~4500-12500)
+*Vibe:* the post-monument frontier. Coal, then steel and the steelsmith's
+tool split. These are researched in later lives: they need the skills a
+finished monument (Inspiring Faith) and a Faith buy (Steel) grant, so the
+player has rebirthed at least once.
+Steel Production (9500) unlocks the Steel Furnace and the steelworker.
+The steel tool techs follow, 10000 to 12500: `steel_hoe`→farmer,
+`steel_axe`→lumberjack, `steel_chisel`→quarrier, `steel_pick`→copper, tin,
+iron, lime and sand miners, `steel_machete`→explorer, plus
+cross-era boosts: `steel_kiln`→ceramist, `steel_mixer`→concrete mixer and
+`steel_press`→paper maker. Each needs a steelsmith; the rate is set per job, all at 0.45.
+Urban Rowhomes (15000, needs Monuments and Steel Production) turns every
+hut into a Rowhome: 1 more housing each, and 2 clay on the base cost.
+*Assumes:* a completed monument, concrete and iron ingots in the thousands,
+and for the steel line, the Foundation - Steel buy.
 
 Later eras (oil and gas, space, anything mana-related) are planned in
 `rebirth.md` and `game_plan.md` but not built; each will get a section here
@@ -101,9 +108,10 @@ when its first tech lands.
 ## Patterns
 
 - **Tool-tech splits.** Each metal tier splits its tools into per-job
-  techs that the matching forge (bronzesmith, blacksmith) turns into a
+  techs that the matching forge (bronzesmith, blacksmith, steelsmith) turns into a
   per-worker boost on the jobs those techs name. Iron also reaches two eras
-  back (kiln, press). When a new metal tier lands, extend the same split.
+  back (kiln, press), and steel reaches back to the kiln, press and concrete
+  mixer. When a new metal tier lands, extend the same split.
 - **Building reinforcement.** Some metal techs instantly expand every
   existing shed and make new sheds cost that metal. Their research cost is
   tuned near the city center's cap for the tier's metal.

@@ -68,6 +68,11 @@ export interface BuildingType {
    */
   housingRequiresTech?: TechnologyId;
   /**
+   * Extra housing each copy provides once `requiresTech` is researched, on
+   * top of its base housing.
+   */
+  housingBonusUpgrades?: Array<{ housing: number; requiresTech: TechnologyId }>;
+  /**
    * Extra job capacity each copy of this building grants on top of the +1
    * it already provides its mapped job.
    *
@@ -111,14 +116,16 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'hut',
     name: 'Hut',
-    description: 'Basic housing for your population; provides 2 base pop capacity.',
+    description: 'Basic housing for your population; provides additional pop capacity.',
     cost: { wood: 20, stone: 10 },
+    costUpgrades: [{ requiresTech: 'urban_rowhomes', cost: { clay: 2 } }],
+    housingBonusUpgrades: [{ requiresTech: 'urban_rowhomes', housing: 1 }],
     category: 'Residential Block',
   },
   {
     id: 'insula',
     name: 'Insula',
-    description: 'A multi-story concrete-and-clay apartment block. Requires concrete to build, and plays to inspire the people. Provides 4 base pop capacity.',
+    description: 'A multi-story concrete-and-clay apartment block. Requires concrete to build, and plays to inspire the people. Provides additional pop capacity.',
     cost: { wood: 50, stone: 150, clay: 90, plays: 10, concrete: 20 },
     requiresTechs: ['urbanism'],
     housingBonus: 4,
@@ -350,6 +357,23 @@ export const BUILDING_TYPES: BuildingType[] = [
     cost: { wood: 100, stone: 120, clay: 40 },
     requiresTechs: ['masonry'],
     category: 'Factory District',
+  },
+  {
+    id: 'bessemer_converter',
+    name: 'Steel Furnace',
+    description: 'Starting with the Bessemer Converter, we make a great tilting vessel that blasts air through molten iron and coal to make steel. Provides work for steelworkers.',
+    cost: { concrete: 550, iron: 600 },
+    requiresTechs: ['steel_production'],
+    category: 'Factory District',
+  },
+  {
+    id: 'steelsmith',
+    name: 'Steelsmith',
+    description: 'A forge tended by a Steelsmith, who works steel into sturdy, precise tools. Each active smith boosts matching tool-tech jobs.',
+    cost: { concrete: 600, iron: 650 },
+    requiresTechs: { or: ['steel_hoe', 'steel_axe', 'steel_chisel', 'steel_pick', 'steel_kiln', 'steel_mixer', 'steel_press', 'steel_machete'] },
+    category: 'Factory District',
+    scaleFactor: 3.75,
   },
   {
     id: 'academia',
@@ -586,13 +610,16 @@ export function getEffectiveJobBonus(
  * The display name of a building, reflecting the highest reinforcement
  * tier whose tech is researched. A shed becomes a Bronze Shed once
  * bronze reinforcement is researched, and an Iron Shed once iron
- * reinforcement lands on top. Buildings without `storageBonusUpgrades`
- * return their catalog name unchanged.
+ * reinforcement lands on top. A hut becomes a Rowhome with Urban
+ * Rowhomes. Every other building returns its catalog name unchanged.
  */
 export function getBuildingDisplayName(
   type: BuildingType,
   researchedTechs: Set<string>,
 ): string {
+  if (type.id === 'hut' && researchedTechs.has('urban_rowhomes')) {
+    return 'Rowhome';
+  }
   if (!type.storageBonusUpgrades || type.storageBonusUpgrades.length === 0) {
     return type.name;
   }
