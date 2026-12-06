@@ -12,6 +12,7 @@ import {
 import { SAVE_STORAGE_KEY } from '../../systems/saveSystem.js';
 import brianIronPayload from '../debugStates/brianIron.json';
 import brianNearMonu1Payload from '../debugStates/brianNearMonu1.json';
+import brianMonuDone1Payload from '../debugStates/brianMonuDone1.json';
 
 /**
  * Every debug state must load to a WorldState the schema accepts.
@@ -53,6 +54,13 @@ describe('debug states load to a schema-valid WorldState', () => {
     expect(state.researchedTechnologies).toContain('astronomy');
     expect(state.jobs['chief']?.workers).toBeGreaterThan(0);
     expect(state.jobs['philosopher']?.workers).toBeGreaterThan(0);
+  });
+
+  it('the brianMonuDone1 debug state carries a finished first monument', () => {
+    const state = loadDebugStatePayload(brianMonuDone1Payload as unknown as Parameters<typeof loadDebugStatePayload>[0]);
+
+    expect(WorldStateSchema.safeParse(state).success).toBe(true);
+    expect(state.monuments['temple_of_the_grand_forge']?.completed).toBeGreaterThanOrEqual(1);
   });
 });
 

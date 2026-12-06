@@ -48,9 +48,9 @@ describe('the glass production chain', () => {
 
     engine.runTicks(1);
 
-    // sand_miner: +0.9 sand; glassblower: -0.8 sand, +0.3 glass
-    expect(engine.getState().resources.sand).toBeCloseTo(0.1, 5);
-    expect(engine.getState().resources.glass).toBeCloseTo(0.3, 5);
+    // sand_miner: +0.9 sand; glassblower: -0.45 sand, +0.15 glass
+    expect(engine.getState().resources.sand).toBeCloseTo(0.45, 5);
+    expect(engine.getState().resources.glass).toBeCloseTo(0.15, 5);
   });
 });
 

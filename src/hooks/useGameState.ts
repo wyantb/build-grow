@@ -293,6 +293,7 @@ export const useGameState = () => {
           state.monuments[id] = { ...monument };
         }
       }
+      state.prestige.faithPower = engineState.prestige.faithPower;
       syncArray(state.prestige.skills, engineState.prestige.skills);
 
       // Village status, leaf by leaf so Diplomacy reacts to a discovery.
@@ -383,6 +384,7 @@ export const useGameState = () => {
       for (const [id, monument] of Object.entries(engineState.monuments)) {
         state.monuments[id] = { ...monument };
       }
+      state.prestige.faithPower = engineState.prestige.faithPower;
       syncArray(state.prestige.skills, engineState.prestige.skills);
 
       state.exploration.villages = engineState.exploration.villages.map((v) => ({ ...v }));
@@ -578,7 +580,7 @@ export const useGameState = () => {
   // ---------------------------------------------------------------------------
 
   /** Banked, unspent Faith Power. */
-  const getFaithPower = (): number => gameEngine.getFaithPower();
+  const getFaithPower = (): number => state.prestige.faithPower;
 
   /** Faith Power a rebirth from this world would earn. */
   const getFaithPowerGained = (): number => gameEngine.getFaithPowerGained();

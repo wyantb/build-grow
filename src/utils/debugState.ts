@@ -9,6 +9,7 @@ import type { SavePayload } from '../types/saveFile.js';
 import { DEBUG } from './debug.js';
 import brianIronPayload from './debugStates/brianIron.json';
 import brianNearMonu1Payload from './debugStates/brianNearMonu1.json';
+import brianMonuDone1Payload from './debugStates/brianMonuDone1.json';
 
 /**
  * Named debug presets selectable via `?debugState=<name>`.
@@ -20,7 +21,7 @@ import brianNearMonu1Payload from './debugStates/brianNearMonu1.json';
  * path so the catalog merge, species rebuild, and story-log defaults all
  * apply.
  */
-export const DEBUG_PRESETS = ['grantAll', 'brianIron', 'brianNearMonu1'] as const;
+export const DEBUG_PRESETS = ['grantAll', 'brianIron', 'brianNearMonu1', 'brianMonuDone1'] as const;
 export type DebugPreset = (typeof DEBUG_PRESETS)[number];
 
 /**
@@ -123,6 +124,8 @@ export function _resetDebugTakeoverForTests(): void {
  * * brianIron — an Iron-Age period save loaded from debugStates/brianIron.json.
  * * brianNearMonu1 — a late first-rebirth save loaded from
  *   debugStates/brianNearMonu1.json.
+ * * brianMonuDone1 — a save with the first monument finished, loaded from
+ *   debugStates/brianMonuDone1.json.
  */
 export function buildDebugState(preset: DebugPreset): WorldState {
   switch (preset) {
@@ -132,6 +135,8 @@ export function buildDebugState(preset: DebugPreset): WorldState {
       return loadDebugStatePayload(brianIronPayload as unknown as SavePayload);
     case 'brianNearMonu1':
       return loadDebugStatePayload(brianNearMonu1Payload as unknown as SavePayload);
+    case 'brianMonuDone1':
+      return loadDebugStatePayload(brianMonuDone1Payload as unknown as SavePayload);
   }
 }
 
