@@ -720,13 +720,31 @@ export const useGameState = () => {
   const getCityVaultEligibleResources = (): readonly CappedResource[] =>
     gameEngine.getCityVaultEligibleResources();
 
+  // Trade partners come from village status and Faith purchases, which the
+  // engine reads from its own state. Read the mirrored leaves so a befriended
+  // village or a new Faith buy re-runs the getters.
+  const trackTradePartners = (): void => {
+    for (const village of state.exploration.villages) {
+      void village.status;
+    }
+    for (const key of Object.keys(state.prestige.purchases)) {
+      void state.prestige.purchases[key];
+    }
+  };
+
   /** Whether a resource has a trade partner (friendly village or Faith buy). */
-  const hasTradePartner = (resource: ResourceEnum): boolean =>
-    gameEngine.hasTradePartner(resource);
+  const hasTradePartner = (resource: ResourceEnum): boolean => {
+    trackTradePartners();
+
+    return gameEngine.hasTradePartner(resource);
+  };
 
   /** The resources tradable at market right now (catalog-tradable + partner). */
-  const getTradableResources = (): readonly ResourceEnum[] =>
-    gameEngine.getTradableResources();
+  const getTradableResources = (): readonly ResourceEnum[] => {
+    trackTradePartners();
+
+    return gameEngine.getTradableResources();
+  };
 
   /** How many Trade Partner buys the player owns for one resource (0 or 1). */
   const getTradePartnerCount = (resource: ResourceEnum): number => {
