@@ -76,6 +76,14 @@ export interface Technology {
    * appears. Skills are permanent (see `data/skills.ts`).
    */
   requiresSkills?: string[];
+  /**
+   * When set, the tech is shown (disabled, in a distinct style) while the
+   * avatar lacks a required skill, instead of being hidden, and this text is
+   * the warning in its tooltip. For a skill earned by discovering something
+   * in the world: the player should know something is out there to find.
+   * Prerequisite techs must still be researched for it to show.
+   */
+  skillLockedNote?: string;
 }
 
 /**
@@ -414,11 +422,12 @@ export const TECHNOLOGIES = {
   monuments: makeTech({
     id: 'monuments',
     name: 'Monuments',
-    description: 'Your people will now labor on grand works, having faith in you. Unlocks monuments, built a percent at a time in the City Center. Needs the Inspiring Faith skill, earned by discovering the second village.',
+    description: 'Raise grand works to the faith your people may come to have in you. Unlocks monuments, built a percent at a time in the City Center. Needs the Faith Instinct skill, earned by discovering the second village.',
     researchCost: 5000,
     prereqs: ['astronomy'],
     period: 'classical',
-    requiresSkills: ['inspiring_faith'],
+    requiresSkills: ['faith_instinct'],
+    skillLockedNote: 'You need to explore and discover something; your people are stuck, and refusing to do more complex work.',
   }),
   coal_mining: makeTech({
     id: 'coal_mining',
@@ -427,6 +436,16 @@ export const TECHNOLOGIES = {
     researchCost: 4500,
     prereqs: ['monuments'],
     period: 'proto_steel',
+    requiresSkills: ['inspiring_faith'],
+  }),
+  steel_production: makeTech({
+    id: 'steel_production',
+    name: 'Steel Production',
+    description: 'Fold coal into iron in the great forges, and steel is born. The first step of the proto-steel craft; the monument-faithful carry its secrets from life to life.',
+    researchCost: 6000,
+    prereqs: ['coal_mining'],
+    period: 'proto_steel',
+    requiresSkills: ['inspiring_faith'],
   }),
 };
 

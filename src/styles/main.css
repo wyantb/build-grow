@@ -2618,6 +2618,24 @@ body.light-mode .research-btn:disabled {
   border-color: #ccc;
 }
 
+/* Blocked by something still to discover (not an ordinary unmet prereq):
+   flat diagonal hatch (an SVG pattern, not a gradient) and a dashed warning
+   border. */
+.research-btn-undiscovered:disabled {
+  background-color: #1e1e1e;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M-1 1l2-2M0 8l8-8M7 9l2-2' stroke='%23444' stroke-width='1.5'/%3E%3C/svg%3E");
+  color: #d0d0d0;
+  border: 1px dashed #d4a017;
+  cursor: not-allowed;
+}
+
+body.light-mode .research-btn-undiscovered:disabled {
+  background-color: #f0f0f0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M-1 1l2-2M0 8l8-8M7 9l2-2' stroke='%23c8c8c8' stroke-width='1.5'/%3E%3C/svg%3E");
+  color: #333;
+  border-color: #8a6500;
+}
+
 .research-btn-done {
   background-color: #1a3a1a !important;
   color: #6fbf73 !important;

@@ -86,6 +86,12 @@ const renderCategoryPills = (jobId: string): JSX.Element => {
 };
 
 /**
+ * Jobs whose headline output is not the first entry of their production
+ * table. The astronomer is a map-maker; its research is a side effect.
+ */
+const HEADLINE_RESOURCE: Record<string, string> = { astronomer: 'geo_knowledge' };
+
+/**
  * Build the tooltip content for a job row.
  *
  * Shows the job description, the average stats of its workers (with a
@@ -211,8 +217,14 @@ const getJobTooltip = (
     : 1;
 
   // Find the resource this job produces (first non-zero entry).
-  const producedResource = Object.entries(job.production)
-    .find(([, rate]) => rate > 0);
+  // The first resource in the job's production table is the headline unless
+  // the job names one (HEADLINE_RESOURCE); the others are side products,
+  // shown as "Also" lines.
+  const producedEntries = Object.entries(job.production).filter(([, rate]) => rate > 0);
+  const headlineKey = HEADLINE_RESOURCE[jobId];
+  const producedResource = producedEntries.find(([key]) => key === headlineKey)
+    ?? producedEntries[0];
+  const sideProduced = producedEntries.filter(([key]) => key !== producedResource?.[0]);
 
   // Resources this job consumes each tick, in catalog order, with their
   // display names. Consumption is a flat per-worker cost (not stat-scaled),
@@ -283,6 +295,16 @@ const getJobTooltip = (
     ? producedResource[1] * primaryFactor * secondaryFactor
       * boosts.tool * boosts.faith * boosts.worldInfluence
     : 0;
+  // Each side product gets one line with the same stat factors and the
+  // engine's boosts for that resource.
+  const sideLines = sideProduced.map(([key, rate]) => {
+    const b = engine.getJobProductionBoosts(jobId, key as ResourceEnum);
+
+    return {
+      name: RESOURCES[key as ResourceEnum]?.name ?? key,
+      perTick: rate * primaryFactor * secondaryFactor * b.tool * b.faith * b.worldInfluence,
+    };
+  });
 
   return (
     <div class="tooltip-job">
@@ -306,7 +328,7 @@ const getJobTooltip = (
         <>
           <div class="tooltip-stat">Net productivity (per worker):</div>
           <div class="tooltip-stat">
-            {`${perSecond(producedResource[1])} ${producedResource[0]}/sec`}
+            {`${perSecond(producedResource[1])} ${RESOURCES[producedResource[0] as ResourceEnum]?.name ?? producedResource[0]}/sec`}
           </div>
           {jobStats?.primary && (
             <div class="tooltip-stat">
@@ -336,6 +358,13 @@ const getJobTooltip = (
           <div class="tooltip-stat">
             {`= ${perSecond(netPerWorker)}/sec`}
           </div>
+          <For each={sideLines}>
+            {(line) => (
+              <div class="tooltip-stat">
+                {`Also: +${perSecond(line.perTick)} ${line.name}/sec`}
+              </div>
+            )}
+          </For>
         </>
       )}
       {consumedResources.length > 0 && (

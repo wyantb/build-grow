@@ -475,8 +475,8 @@ describe('Rebirth reset of exploration state', () => {
 
 describe('Village-2 discovery skill and friendly unlocks', () => {
   // Hephaestia (village-2) is found by geo-knowledge alone. Discovering it
-  // grants the inspiring_faith skill (permanent); befriending it grants the
-  // astronomer job. coal_mining is no longer a village grant.
+  // grants the faith_instinct skill (permanent). Befriending it unlocks
+  // nothing; the astronomer is always workable once the Observatory stands.
 
   const baseWorld = {
     population: 4,
@@ -501,14 +501,15 @@ describe('Village-2 discovery skill and friendly unlocks', () => {
     expect(villages[1]!.status).toBe('discovered');
   });
 
-  it('grants the inspiring_faith skill on discovery, not on friendship', () => {
+  it('grants the faith_instinct skill on discovery, not on friendship', () => {
     const engine = new GameEngine(createTestWorld(baseWorld), noCacheRng);
-    expect(engine.hasSkill('inspiring_faith')).toBe(false);
+    expect(engine.hasSkill('faith_instinct')).toBe(false);
 
     engine.runTicks(1);
 
     expect(engine.getVillages()[1]!.status).toBe('discovered');
-    expect(engine.hasSkill('inspiring_faith')).toBe(true);
+    expect(engine.hasSkill('faith_instinct')).toBe(true);
+    expect(engine.hasSkill('inspiring_faith')).toBe(false);
   });
 
   it('keeps the skill across a rebirth', () => {
@@ -522,61 +523,26 @@ describe('Village-2 discovery skill and friendly unlocks', () => {
       noCacheRng,
     );
     engine.runTicks(1);
-    expect(engine.hasSkill('inspiring_faith')).toBe(true);
+    expect(engine.hasSkill('faith_instinct')).toBe(true);
 
     expect(engine.beginRebirth()).toBe(true);
     expect(engine.confirmRebirth()).toBe(true);
 
     expect(engine.getVillages().every((v) => v.status === 'undiscovered')).toBe(true);
-    expect(engine.hasSkill('inspiring_faith')).toBe(true);
+    expect(engine.hasSkill('faith_instinct')).toBe(true);
   });
 
-  it('grants the astronomer job when it turns friendly', () => {
-    const engine = new GameEngine(
-      createTestWorld({
-        ...baseWorld,
-        buildings: ['observatory'],
-      }),
-      noCacheRng,
-    );
-
-    // Seed: village-1 already friendly (so the first-friendly gift does
-    // not muddy the assertions), village-2 discovered, influence over the
-    // 40000 friendly threshold.
-    const villages = engine.getVillages();
-    villages[0]!.status = 'friendly';
-    villages[1]!.status = 'discovered';
-    engine.getState().resources.cultural_influence = 40001;
-
-    // Before the tick: the astronomer job is hidden (Observatory is built
-    // but the village is not yet friendly).
-    const counts = engine.getState().buildingCounts;
-    const unlockedBefore = new Set(engine.getState().unlockedJobs);
-    expect(isJobAvailable('astronomer', counts, unlockedBefore)).toBe(false);
-
-    engine.runTicks(1);
-
-    // After the tick: village-2 is friendly and the astronomer job is now
-    // available. coal_mining is researched after Monuments, never granted.
-    expect(engine.getVillages()[1]!.status).toBe('friendly');
-    const unlockedAfter = new Set(engine.getState().unlockedJobs);
-    expect(unlockedAfter.has('astronomer')).toBe(true);
-    expect(isJobAvailable('astronomer', counts, unlockedAfter)).toBe(true);
-    expect(engine.getState().researchedTechnologies).not.toContain('coal_mining');
-  });
-
-  it('keeps the astronomer hidden with the Observatory built but no friendly village-2', () => {
+  it('leaves the astronomer workable with the Observatory built, whatever the villages say', () => {
     const engine = new GameEngine(
       createTestWorld({ ...baseWorld, buildings: ['observatory'] }),
       noCacheRng,
     );
     engine.runTicks(1);
 
-    // Observatory stands, village-2 is discovered but not friendly.
     const counts = engine.getState().buildingCounts;
     const unlocked = new Set(engine.getState().unlockedJobs);
     expect(engine.getVillages()[1]!.status).toBe('discovered');
-    expect(isJobAvailable('astronomer', counts, unlocked)).toBe(false);
+    expect(isJobAvailable('astronomer', counts, unlocked)).toBe(true);
   });
 
   it('revokes the granted job and a researched tech on rebirth (per-world unlocks)', () => {

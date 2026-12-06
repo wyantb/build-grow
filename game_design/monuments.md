@@ -8,13 +8,14 @@ is what opens the rebirth (see `rebirth.md`).
 ## Unlocking
 
 - **The skill.** *Discovering* village 2 (not befriending it) grants the
-  avatar the `inspiring_faith` skill. Lore: your people refuse to work on
-  advanced things unless they have faith in you. Skills are permanent (see
-  "Skills" below).
+  avatar the `faith_instinct` skill. Lore: meeting this people makes you
+  wonder whether faith is real in this universe, and whether it is good to be
+  king. Skills are permanent (see "Skills" below).
 - **The tech.** `monuments` needs the skill **and** `astronomy`. Village 2 no
   longer needs the Observatory building: astronomy grants the geo-knowledge
   that reveals it. Techs that used to sit "after the Observatory" now sit after
-  `monuments` (today: `coal_mining`, no longer a village grant).
+  `monuments` (today: `coal_mining`, which also needs the `inspiring_faith`
+  skill; see "Skills").
 - **The monument.** Each monument lists `requiresTechs` (the Temple of the
   Grand Forge needs `monuments`). Available monuments show in the City Center.
 
@@ -61,17 +62,18 @@ lives in `src/data/story.ts`.
 
 ## World Influence boosts
 
-Each monument type themes one influence (the Forge: production) and sits in a
-slot (1-5; the Forge is slot 1; every slot uses log10 for now). It reads the **latest rebirth's snapshot** of
-its own influence, `WI`, and unlocks two effects as copies finish:
+Each monument type themes one influence (the Forge: production). It reads the
+**latest rebirth's snapshot** of that influence, `WI`, and unlocks two effects
+as copies finish:
 
 - **1st finished copy: the accrual multiplier.** Overflow that becomes new
   influence, **of every type**, is multiplied by `clamp≥1(log10(WI))`. It is
   flat: more copies add nothing. A monument reads its own influence but its
   effect is universal.
-- **2nd finished copy: the production boost.** Each slot adds
-  `1 + (copies − 1) × (clamp≥1(1 + log10(WI) / 100) − 1)`. Copy 2 gives one step, copy 3 two, and so on. The slots
-  multiply into the one boost on raw and manufactured rates.
+- **2nd finished copy: the production boost.** Each monument type adds
+  `1 + (copies − 1) × (clamp≥1(1 + log10(WI) / 100) − 1)`. Copy 2 gives one
+  step, copy 3 two, and so on. The types multiply into the one boost on raw
+  and manufactured rates.
 
 With no copy, no history, or `WI ≤ 10` a term is 1. Both effects are 1 in the
 first life: they read prior rebirths. The City Center shows the live values in
@@ -79,15 +81,19 @@ the info (i) icon beside the temple's name, along with its flavor text. The
 resources panel shows one `WI(1)` row (the latest snapshots summed) once a
 rebirth has happened, with the per-type breakdown in its tooltip.
 
-Open: higher slots read the latest snapshot too (a deeper look-back is not
-designed yet); only the Forge exists today.
+Open: later monuments will read the latest snapshot of their own influence too
+(a deeper look-back is not designed yet); only the Forge exists today.
 
 ## Skills
 
 `src/data/skills.ts` is the catalog (`id`, `name`, `description`). The save
 holds `prestige.skills: string[]`, which survives rebirth. The rebirth view's
-Avatar tab lists the known skills. Village 2's discovery is the first
-grant; a village names its skill with `grantsSkill`.
+Avatar tab lists the known skills. Village 2's discovery grants
+`faith_instinct`; a village names its skill with `grantsSkill`. The **first
+finished copy** of a monument grants the skill it names with `grantsSkill`
+(the Forge: `inspiring_faith`, which gates `coal_mining`). A save that earned
+`inspiring_faith` from village 2 in the old scheme keeps it, and is granted
+`faith_instinct` on its next tick if village 2 was discovered.
 
 ## Catalog
 

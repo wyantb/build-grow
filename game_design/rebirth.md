@@ -87,7 +87,7 @@ the tick; it is a ledger. It holds:
   births' snapshots, most-recent first. A first-ever rebirth has empty rings.
 - `rebirthCount` — display only; not a gate.
 - `skills` — skill ids the avatar knows. Permanent; a village's discovery can
-  grant one (village 2 grants `inspiring_faith`).
+  grant one (village 2 grants `faith_instinct`; the first monument grants `inspiring_faith`).
 
 The per-run influence resources (`cultural_influence`,
 `production_influence`, `scientific_influence`, and the derived
@@ -210,8 +210,8 @@ influence (the Forge reads `production_influence`), `WI`.
    rates. Unlocked by a monument type's **second** finished copy:
 
    ```
-   slotTerm(i)     = 1 + (copies(i) − 1) × (clamp≥1(1 + log10(WI(i)) / 100) − 1)
-   productionBoost = Π slotTerm(i)        log10 in every slot
+   monumentTerm(i) = 1 + (copies(i) − 1) × (clamp≥1(1 + log10(WI(i)) / 100) − 1)
+   productionBoost = Π monumentTerm(i)
    ```
 
 2. **Influence accrual multiplier** — applied every tick to the overflow that
@@ -219,7 +219,7 @@ influence (the Forge reads `production_influence`), `WI`.
    **first** finished copy, and flat after that:
 
    ```
-   accrualMultiplier = Π clamp≥1( log10(WI(i)) )   over unlocked slots
+   accrualMultiplier = Π clamp≥1( log10(WI(i)) )   over unlocked monuments
    ```
 
    It is universal: it scales every influence's overflow accrual (production
@@ -231,7 +231,7 @@ copies → ×1.
 Both clamp to `≥1` so a fresh player is never penalized.
 
 **Villages do not gate on World Influence.** Village friendly-promotion
-stays on `cultural_influence` (village-2 at 40000). World Influence drives
+stays on `cultural_influence` (village-2 at 400000). World Influence drives
 the accrual multiplier and the production boost, not village thresholds.
 See `game_design/market.md` for village diplomacy.
 

@@ -313,11 +313,10 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   astronomer: {
     id: 'astronomer',
     name: 'Astronomer',
-    description: 'Charts the sky from the Observatory, generating research and a large amount of map knowledge. Unlocked by befriending the second village — the Observatory can be built first, but only a friendly outsider knows the star charts to read.',
+    description: 'Charts the sky from the Observatory, generating research and a large amount of map knowledge. Works from the Observatory.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'observatory',
-    requiresVillageUnlock: true,
     // 0.15 research/tick → 0.75/s; 2.0 geo_knowledge/tick → 10/s
     production: { research: 0.15, geo_knowledge: 2.0 },
     consumption: { discourse: 0.4 },

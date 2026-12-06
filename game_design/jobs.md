@@ -61,7 +61,7 @@ See src/data/jobs.ts
 | Market | Merchant (+1 capacity) |
 | Sand Quarry | Sand Miner (+1 capacity) |
 | Glassworks | Glassblower (+1 capacity) |
-| Observatory | Astronomer (+1 capacity, village-gated) |
+| Observatory | Astronomer (+1 capacity) |
 
 Not every building appears in this table. A building that grants no job slot
 is listed in `game_design/buildings.md` instead. The Caravanserai is one of
@@ -83,9 +83,7 @@ Three jobs arrive with the Glass / Observatory chain (see
   iron pick when a blacksmith is staffed — like the lime miner.
 - **Glassblower** is fine handwork (dexterity/intelligence) and is **not**
   improved by metal tools.
-- **Astronomer** is the first **village-gated job**: it carries
-  `requiresVillageUnlock`. The Observatory provides the capacity slot, but
-  the job cannot be staffed until village-2 (Hephaestia) turns friendly and
-  adds `astronomer` to `unlockedJobs`. The astronomer produces a large
-  amount of geo_knowledge (10/s) plus research, reflecting star-chart
-  surveying.
+- **Astronomer** is always workable once the Observatory provides the
+  capacity slot. It produces a large amount of geo_knowledge (10/s) plus
+  research, reflecting star-chart surveying. (The `requiresVillageUnlock`
+  job flag still exists for a future village-gated job; nothing uses it now.)

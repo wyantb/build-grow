@@ -16,8 +16,8 @@ import {
   getMonumentType,
   MONUMENT_STEPS,
   MONUMENTS,
-  WI_ACCRUAL_LOG_BASES,
-  WI_PRODUCTION_LOG_BASES,
+  WI_ACCRUAL_LOG_BASE,
+  WI_PRODUCTION_LOG_BASE,
   type InfluenceKey,
 } from '../data/monuments.js';
 import type { Resource } from '../types/worldState.js';
@@ -278,7 +278,6 @@ export interface WiSlotEffect {
   monumentId: string;
   name: string;
   influenceType: InfluenceKey;
-  slot: number;
   copies: number;
   wi: number;
   accrualBase: number;
@@ -303,8 +302,8 @@ export function getWiSlotEffects(state: WorldState): WiSlotEffect[] {
   return MONUMENTS.map((type) => {
     const copies = getMonumentCompleted(state, type.id);
     const wi = getLatestInfluenceSnapshot(state, type.influenceType);
-    const accrualBase = WI_ACCRUAL_LOG_BASES[type.wiSlot - 1] ?? 0;
-    const productionBase = WI_PRODUCTION_LOG_BASES[type.wiSlot - 1] ?? 0;
+    const accrualBase = WI_ACCRUAL_LOG_BASE;
+    const productionBase = WI_PRODUCTION_LOG_BASE;
     const accrualUnlocked = copies >= 1;
     const productionUnlocked = copies >= 2;
     const productionStepFactor = clampGe1(1 + logBase(wi, productionBase) / 100);
@@ -313,7 +312,6 @@ export function getWiSlotEffects(state: WorldState): WiSlotEffect[] {
       monumentId: type.id,
       name: type.name,
       influenceType: type.influenceType,
-      slot: type.wiSlot,
       copies,
       wi,
       accrualBase,

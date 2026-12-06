@@ -8,11 +8,11 @@ export type InfluenceKey = typeof INFLUENCE_KEYS[number];
 /** Rebirths of history kept per influence type, most recent first. */
 export const INFLUENCE_HISTORY_DEPTH = 5;
 
-/** Accrual-multiplier log base per monument slot (slot 1 is index 0). */
-export const WI_ACCRUAL_LOG_BASES = [10, 10, 10, 10, 10] as const;
+/** Log base of the accrual multiplier (the first finished copy). */
+export const WI_ACCRUAL_LOG_BASE = 10;
 
-/** Production-boost log base per monument slot (slot 1 is index 0). */
-export const WI_PRODUCTION_LOG_BASES = [10, 10, 10, 10, 10] as const;
+/** Log base of the production boost (the second finished copy). */
+export const WI_PRODUCTION_LOG_BASE = 10;
 
 /**
  * Monuments: huge, slowly built structures that live in the City Center.
@@ -41,16 +41,13 @@ export interface MonumentType {
   jobSlots?: Record<string, number>;
   /**
    * The influence this monument themes: its sink, and the one history it
-   * reads. Its effects are universal: they apply to every influence.
-   */
-  influenceType: InfluenceKey;
-  /**
-   * The monument's slot (1-5). It picks the log bases: slot N uses
-   * `WI_ACCRUAL_LOG_BASES[N-1]` and `WI_PRODUCTION_LOG_BASES[N-1]`. The first
-   * finished copy unlocks the accrual multiplier; the second unlocks the
+   * reads. Its effects are universal: they apply to every influence. The
+   * first finished copy unlocks the accrual multiplier; the second unlocks the
    * production boost (see `getWiSlotEffects`).
    */
-  wiSlot: 1 | 2 | 3 | 4 | 5;
+  influenceType: InfluenceKey;
+  /** A skill the avatar earns when the first copy of this monument finishes. */
+  grantsSkill?: string;
   /** Story fired the first time *any* progress is bought, first ever. */
   firstBuildStoryTriggerId?: string;
   /** Story fired the first time a copy completes, first ever. */
@@ -112,7 +109,7 @@ export const MONUMENTS: MonumentType[] = [
     },
     jobSlots: { bronze_caster: 2, iron_caster: 2 },
     influenceType: 'production_influence',
-    wiSlot: 1,
+    grantsSkill: 'inspiring_faith',
     firstBuildStoryTriggerId: STORIES.monumentFirstProgress.id,
     firstCompleteStoryTriggerId: STORIES.monumentFirstComplete.id,
   },

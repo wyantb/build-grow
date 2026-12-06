@@ -14,7 +14,7 @@ const richWorld = (extra: Parameters<typeof createTestWorld>[0] = {}) => {
   const world = createTestWorld({
     // The bill's resources only have storage once their techs are known.
     researchedTechs: ['monuments', 'masonry', 'glassblowing', 'iron_smelting', 'bronze_alloy'],
-    skills: ['inspiring_faith'],
+    skills: ['faith_instinct'],
     ...extra,
   });
   // Plenty of everything, including the influence sink and storage room.
@@ -97,6 +97,7 @@ describe('building a monument', () => {
     engine.runTicks(1);
     expect(engine.hasStoryEntry(STORIES.monumentFirstProgress.id)).toBe(true);
     expect(engine.hasStoryEntry(STORIES.monumentFirstComplete.id)).toBe(false);
+    expect(engine.hasSkill('inspiring_faith')).toBe(false);
 
     engine.runTicks(MONUMENT_STEPS - 1);
 
@@ -105,6 +106,7 @@ describe('building a monument', () => {
     expect(engine.isMonumentBuilding(FORGE)).toBe(false);
     expect(engine.getFaithPower()).toBe(1);
     expect(engine.hasStoryEntry(STORIES.monumentFirstComplete.id)).toBe(true);
+    expect(engine.hasSkill('inspiring_faith')).toBe(true);
   });
 
   it('does not re-fire the stories or the Faith Power for the 2nd copy, and costs more', () => {
@@ -177,22 +179,33 @@ describe('what a finished copy grants', () => {
 });
 
 describe('gating', () => {
-  it('Monuments research needs the skill and astronomy', () => {
+  it('Monuments research needs the Faith Instinct skill and astronomy', () => {
     const noSkill = new GameEngine(createTestWorld({ researchedTechs: ['astronomy'] }));
     expect(noSkill.canResearch('monuments')).toBe(false);
 
-    const noAstro = new GameEngine(createTestWorld({ skills: ['inspiring_faith'] }));
+    const noAstro = new GameEngine(createTestWorld({ skills: ['faith_instinct'] }));
     expect(noAstro.canResearch('monuments')).toBe(false);
 
-    const ready = new GameEngine(createTestWorld({ researchedTechs: ['astronomy'], skills: ['inspiring_faith'] }));
+    const ready = new GameEngine(createTestWorld({ researchedTechs: ['astronomy'], skills: ['faith_instinct'] }));
     expect(ready.canResearch('monuments')).toBe(true);
   });
 
-  it('coal_mining comes after Monuments', () => {
+  it('coal_mining comes after Monuments and needs the Inspiring Faith skill', () => {
     const before = new GameEngine(createTestWorld({}));
     expect(before.canResearch('coal_mining')).toBe(false);
-    const after = new GameEngine(createTestWorld({ researchedTechs: ['monuments'] }));
+    const noSkill = new GameEngine(createTestWorld({ researchedTechs: ['monuments'] }));
+    expect(noSkill.canResearch('coal_mining')).toBe(false);
+    const after = new GameEngine(createTestWorld({ researchedTechs: ['monuments'], skills: ['inspiring_faith'] }));
     expect(after.canResearch('coal_mining')).toBe(true);
+  });
+
+  it('steel_production comes after Coal Mining and needs the Inspiring Faith skill', () => {
+    const noCoal = new GameEngine(createTestWorld({ skills: ['inspiring_faith'] }));
+    expect(noCoal.canResearch('steel_production')).toBe(false);
+    const noSkill = new GameEngine(createTestWorld({ researchedTechs: ['coal_mining'] }));
+    expect(noSkill.canResearch('steel_production')).toBe(false);
+    const ready = new GameEngine(createTestWorld({ researchedTechs: ['coal_mining'], skills: ['inspiring_faith'] }));
+    expect(ready.canResearch('steel_production')).toBe(true);
   });
 
   it('the rebirth gate needs a finished copy, not progress', () => {
@@ -213,7 +226,7 @@ describe('persistence', () => {
     expect(engine.confirmRebirth()).toBe(true);
 
     expect(engine.getMonumentCompleted(FORGE)).toBe(0);
-    expect(engine.getSkills()).toContain('inspiring_faith');
+    expect(engine.getSkills()).toContain('faith_instinct');
     expect(engine.getFaithPower()).toBeGreaterThanOrEqual(3);
   });
 
@@ -223,7 +236,7 @@ describe('persistence', () => {
     const loaded = deserializePayload(serializeState(world));
 
     expect(loaded.monuments[FORGE]).toEqual({ completed: 2, progress: 37, building: true });
-    expect(loaded.prestige.skills).toEqual(['inspiring_faith']);
+    expect(loaded.prestige.skills).toEqual(['faith_instinct']);
   });
 
   it('loads an old save with no monuments or skills', () => {

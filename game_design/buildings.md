@@ -83,7 +83,7 @@ gate. Each is gated by a Classical tech (see `game_design/technology.md`).
 |----------|----------|------|---------------|----------|
 | Sand Quarry | Rural District | 120 wood, 100 stone | Glassblowing | sand_miner (1) |
 | Glassworks | Factory District | 40 wood, 150 stone, 10 concrete, 30 iron | Glassblowing | glassblower (1) |
-| Observatory | Research District | 150 stone, 40 iron, 30 concrete, 40 glass, 3 manuscript, 5 discourse | Astronomy | astronomer (1, village-gated) |
+| Observatory | Research District | 150 stone, 40 iron, 30 concrete, 40 glass, 3 manuscript, 5 discourse | Astronomy | astronomer (1) |
 
 - **Sand Quarry** mirrors the Limestone Quarry: a Rural District mine for
   a bulk raw material (sand, baseFactor 1.75).
@@ -96,8 +96,6 @@ gate. Each is gated by a Classical tech (see `game_design/technology.md`).
   (via Astronomy); the rebirth itself now needs a finished monument (see
   `game_design/monuments.md`). It no longer gates village 2's discovery.
 
-The Observatory's astronomer job slot is **village-gated**: the
-Observatory can be built as soon as Astronomy is researched, but the
-astronomer cannot be staffed until village-2 (Hephaestia) turns friendly
-and grants the `astronomer` job unlock. The building grants the capacity;
-the village grants the job. See `game_design/jobs.md`.
+The Observatory's astronomer job is always workable: the Observatory can be
+built as soon as Astronomy is researched and the astronomer staffed at once.
+See `game_design/jobs.md`.

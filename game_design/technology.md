@@ -118,17 +118,24 @@ sit in earlier periods, so the invariant keeps the chapter ordered.
 | Tech | Prereqs | Research cost | Unlocks |
 |------|---------|--------------:|---------|
 | Glassblowing | masonry | 1500 | Sand Quarry, Glassworks, glassblower (and the sand/glass resources) |
-| Astronomy | masonry, manuscript_binding | 4000 | Observatory, astronomer (village-gated); village-2 discovery; grants 350 geo-knowledge |
-| Monuments | astronomy, **skill** `inspiring_faith` | 5000 | Monuments (see `monuments.md`); the first-rebirth gate; coal_mining |
+| Astronomy | masonry, manuscript_binding | 4000 | Observatory, astronomer; village-2 discovery; grants 350 geo-knowledge |
+| Monuments | astronomy, **skill** `faith_instinct` | 5000 | Monuments (see `monuments.md`); the first-rebirth gate; coal_mining |
 | Dramatic Culture | drama_guild | 2200 | boosts the scribe and paper maker (the dramaturge's craft spreads through the scriptorium and paper mill) |
 
 Astronomy is the **classical capstone**: the most expensive Classical tech
 before Monuments. `monuments` is gated by a **skill** as well as a prereq: a
-tech's `requiresSkills` hides it until the avatar knows the skill (earned by
+tech's `requiresSkills` hides it until the avatar knows the skill (Faith Instinct, earned by
 discovering village 2) and blocks its research. Finishing a monument is the
 rebirth prerequisite (see `game_design/rebirth.md`). Glassblowing sits between manuscript_binding
 and patronage_system in cost — a mid-Classical tech that opens the
 material chain Astronomy needs (the Observatory's bill includes glass).
 
-The `coal_mining` tech is `proto_steel` and is researched after `monuments`
-(it was once granted by befriending village 2; it no longer is).
+The `coal_mining` tech is `proto_steel` and is researched after `monuments`,
+behind the `inspiring_faith` skill that finishing the first monument grants.
+`steel_production` (6000 research, after `coal_mining`, same skill) is the first
+steel tech: a placeholder gate with no effect yet (proposal; tune freely).
+
+A tech may set `skillLockedNote`: it then shows in the Research panel before
+its skill is earned, disabled in a hatched, dashed-border style (a `?` marks
+it), with the note as a warning in its tooltip. `monuments` does this: until
+village 2 is discovered, "you need to explore and discover something".

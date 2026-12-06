@@ -62,16 +62,17 @@ const ResearchPanel: Component = () => {
       // Debug override: ignore every visibility/prereq rule and force the
       // full catalog to render.
       if (showAll) {return true;}
-      // Hide techs the avatar lacks the skill for.
-      for (const skill of t.requiresSkills ?? []) {
-        if (!gameState.hasSkill(skill)) {
-          return false;
-        }
-      }
       // Hide techs whose prerequisites have not all been researched.
       for (const prereq of t.prereqs ?? []) {
         if (!researched(prereq)) {
           return false;
+        }
+      }
+      // Hide techs the avatar lacks the skill for, unless the tech wants to
+      // be shown as blocked by something still to discover.
+      for (const skill of t.requiresSkills ?? []) {
+        if (!gameState.hasSkill(skill)) {
+          return t.skillLockedNote !== undefined;
         }
       }
 
@@ -133,6 +134,9 @@ const ResearchPanel: Component = () => {
                 {(tech) => {
                   const isResearched = () => researched(tech().id);
                   const prereqsMet = () => canResearchTech(tech().id);
+                  // Shown, but blocked by a skill the avatar has yet to earn.
+                  const skillBlocked = () => tech().skillLockedNote !== undefined
+                    && (tech().requiresSkills ?? []).some((skill) => !gameState.hasSkill(skill));
                   const affordable = () => canAffordTech(tech().id);
 
                   const cost = (): Partial<Resource> => ({
@@ -164,6 +168,9 @@ const ResearchPanel: Component = () => {
                       content={
                         <div class="tooltip-research">
                           <div class="tooltip-description">{tech().description}</div>
+                          <Show when={skillBlocked()}>
+                            <div class="tooltip-requirement">{tech().skillLockedNote}</div>
+                          </Show>
                           <div class="tooltip-divider" />
                           <div class="tooltip-costs">
                             <Show when={tech().researchCost > 0}>
@@ -175,7 +182,7 @@ const ResearchPanel: Component = () => {
                               )}
                             </For>
                           </div>
-                          <Show when={!isResearched() && incomeTime()}>
+                          <Show when={!isResearched() && !skillBlocked() && incomeTime()}>
                             <div class="tooltip-divider" />
                             <div class="tooltip-time">To buy at current income: {incomeTime()}</div>
                             <div class="tooltip-available">Available in: {availableTime()}</div>
@@ -185,13 +192,16 @@ const ResearchPanel: Component = () => {
                       placement="top"
                     >
                       <button
-                        class={`research-btn ${isResearched() ? 'research-btn-done' : !affordable() ? 'research-btn-unaffordable' : ''}`}
+                        class={`research-btn ${isResearched() ? 'research-btn-done' : skillBlocked() ? 'research-btn-undiscovered' : !affordable() ? 'research-btn-unaffordable' : ''}`}
                         disabled={isResearched() || !prereqsMet() || !affordable()}
                         onClick={() => doResearchTech(tech().id)}
                       >
                         <span class="research-name">{tech().name}</span>
                         <Show when={isResearched()}>
                           <span class="research-status">✓</span>
+                        </Show>
+                        <Show when={skillBlocked()}>
+                          <span class="research-status">?</span>
                         </Show>
                       </button>
                     </Tooltip>

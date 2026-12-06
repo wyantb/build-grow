@@ -3,7 +3,7 @@ import GameEngine, { REBIRTH_SPRING_DAY_TIME, SCIENTIFIC_INFLUENCE_FACTOR, RAW_I
 import { createTestWorld } from './testWorld.js';
 import { DEFAULT_SPECIES_ID, NEUTRAL_STATS, SPECIES } from '../../data/species.js';
 import { RESOURCES } from '../../data/resources.js';
-import { WI_ACCRUAL_LOG_BASES, WI_PRODUCTION_LOG_BASES } from '../../data/monuments.js';
+import { WI_ACCRUAL_LOG_BASE, WI_PRODUCTION_LOG_BASE } from '../../data/monuments.js';
 
 const HUMAN_BASE_STATS = SPECIES.find((s) => s.id === DEFAULT_SPECIES_ID)!.baseStats;
 
@@ -161,7 +161,6 @@ describe('World Influence — slot effects', () => {
     expect(effect).toMatchObject({
       monumentId: FORGE,
       influenceType: PROD,
-      slot: 1,
       copies: 2,
       wi: 10000,
       accrualBase: 10,
@@ -174,9 +173,9 @@ describe('World Influence — slot effects', () => {
     expect(effect?.productionTerm).toBeCloseTo(1.04);
   });
 
-  it('uses log10 in every slot', () => {
-    expect(WI_ACCRUAL_LOG_BASES).toEqual([10, 10, 10, 10, 10]);
-    expect(WI_PRODUCTION_LOG_BASES).toEqual([10, 10, 10, 10, 10]);
+  it('uses log10 for both effects', () => {
+    expect(WI_ACCRUAL_LOG_BASE).toBe(10);
+    expect(WI_PRODUCTION_LOG_BASE).toBe(10);
   });
 });
 

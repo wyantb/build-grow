@@ -60,9 +60,9 @@ export const VILLAGE_PARTNERED_RESOURCES: readonly ResourceEnum[] = [
  *
  * The second village is found by geo-knowledge alone (astronomy grants the
  * geo-knowledge to reach it). *Discovering* it grants the avatar the
- * `inspiring_faith` skill, which opens Monuments research; *befriending* it
- * grants the astronomer job so the Observatory can be staffed. `coal_mining`
- * is no longer a village grant: it is researched after Monuments.
+ * `faith_instinct` skill, which opens Monuments research. Befriending it
+ * unlocks nothing yet. `coal_mining` is researched after Monuments, behind
+ * the `inspiring_faith` skill a finished monument grants.
  */
 const VILLAGE_DEFS: ReadonlyArray<{
   id: string;
@@ -79,10 +79,9 @@ const VILLAGE_DEFS: ReadonlyArray<{
     name: 'Hephaestia',
     discoveryThreshold: 350,
     friendlyThreshold: 400000,
-    unlocks: { jobs: ['astronomer'] },
-    // Merely discovering this village shows the avatar that its people will
-    // work on grand things: the first skill, and the key to Monuments.
-    grantsSkill: 'inspiring_faith',
+    // Merely discovering this village makes the avatar wonder whether faith
+    // is real: the first skill, and the key to Monuments research.
+    grantsSkill: 'faith_instinct',
   },
   // { id: 'village-3', name: 'Far Haven', discoveryThreshold: 1200, friendlyThreshold: 1550 },
 ];

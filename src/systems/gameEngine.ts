@@ -2894,6 +2894,7 @@ class GameEngine {
         this.recalculateJobCapacities();
         this.balanceWorkers();
         this.fireStoryOnce(type.firstCompleteStoryTriggerId);
+        if (type.grantsSkill) {this.grantSkill(type.grantsSkill);}
       }
     }
   }

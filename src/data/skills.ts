@@ -13,10 +13,15 @@ export interface Skill {
 }
 
 export const SKILLS = {
+  faith_instinct: {
+    id: 'faith_instinct',
+    name: 'Faith Instinct',
+    description: 'Discovering this people leads you to consider - is faith real, in this universe? You...wonder. Is it good to be king? Opens Monuments research.',
+  },
   inspiring_faith: {
     id: 'inspiring_faith',
     name: 'Inspiring Faith',
-    description: 'Your people refuse to labor on grand works unless they have faith in you. Having been seen by a distant village, you now carry enough of it.',
+    description: 'Your people have raised a monument to you, and their faith in you is no longer in doubt. Earned by finishing your first monument. Later techs, from coal mining on, ask for it.',
   },
   steel: {
     id: 'steel',
