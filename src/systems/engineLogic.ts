@@ -478,10 +478,25 @@ export function canAffordResearchState(
   return true;
 }
 
-/** The people the huts, the city center, and any tech-gated housing can hold. */
-export function getPopulationCapacityState(state: WorldState): number {
-  let housing = state.cityCenter.housing
-    + getCapacityFromHuts(state.buildingCounts['hut'] ?? 0);
+/**
+ * Every housing source and the people it holds: the city center first, then
+ * huts, then each building with a housing bonus whose tech gate (if any) is
+ * met. Sources holding nothing are left out. The population cap is the sum.
+ */
+export function getHousingBreakdownState(
+  state: WorldState,
+): Array<{ label: string; value: number }> {
+  const entries: Array<{ label: string; value: number }> = [
+    { label: 'City Housing', value: state.cityCenter.housing },
+  ];
+
+  const hutCount = state.buildingCounts['hut'] ?? 0;
+  if (hutCount > 0) {
+    entries.push({
+      label: `${BUILDING_TYPES.find((t) => t.id === 'hut')?.name ?? 'Hut'} (${hutCount})`,
+      value: getCapacityFromHuts(hutCount),
+    });
+  }
 
   for (const type of BUILDING_TYPES) {
     if (!type.housingBonus) {continue;}
@@ -491,10 +506,15 @@ export function getPopulationCapacityState(state: WorldState): number {
         && !isTechnologyResearchedState(state, type.housingRequiresTech)) {
       continue;
     }
-    housing += count * type.housingBonus;
+    entries.push({ label: `${type.name} (${count})`, value: count * type.housingBonus });
   }
 
-  return housing;
+  return entries;
+}
+
+/** The people the city center, huts, and any other housing can hold. */
+export function getPopulationCapacityState(state: WorldState): number {
+  return getHousingBreakdownState(state).reduce((sum, e) => sum + e.value, 0);
 }
 
 /**

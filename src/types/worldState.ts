@@ -375,6 +375,11 @@ export type StoryLogEntry = z.infer<typeof StoryLogEntrySchema>;
 export const StorySettingsSchema = z.object({
   /** How many rebirth entries to keep at most. Default 100. */
   maxRebirthEntries: z.number(),
+  /**
+   * Story ids whose hint the player dismissed. A soft delete: the hint stays
+   * in the catalog and "restore all" empties this list. Missing = none.
+   */
+  dismissedHints: z.array(z.string()).optional(),
 });
 
 export type StorySettings = z.infer<typeof StorySettingsSchema>;

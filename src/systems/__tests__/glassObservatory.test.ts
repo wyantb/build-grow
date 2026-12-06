@@ -136,6 +136,23 @@ describe('the observatory', () => {
     expect(count()).toBe(1);
   });
 
+  it('fires the first-rebirth beat once ever, on confirming a rebirth', () => {
+    const world = createTestWorld({
+      researchedTechs: ['astronomy'],
+      resources: { stone: 150, iron: 40, concrete: 30, glass: 40, manuscript: 3, discourse: 5 },
+      monuments: { temple_of_the_grand_forge: 1 },
+      gameTime: REBIRTH_SPRING_DAY_TIME,
+    });
+    const engine = new GameEngine(world);
+
+    expect(engine.beginRebirth()).toBe(true);
+    expect(engine.hasStoryEntry(STORIES.firstRebirth.id)).toBe(false);
+    expect(engine.confirmRebirth()).toBe(true);
+    expect(engine.hasStoryEntry(STORIES.firstRebirth.id)).toBe(true);
+
+    expect(engine.getStoryLog().filter((e) => e.id === STORIES.firstRebirth.id)).toHaveLength(1);
+  });
+
   it('produces research and geo_knowledge from an astronomer', () => {
     // The astronomer adds +0.15 research and +2.0 geo_knowledge per tick on
     // top of whatever the population already generates, so compare against

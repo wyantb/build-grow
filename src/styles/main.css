@@ -1928,6 +1928,25 @@ body.light-mode .story-entry-hint {
   color: #3b82f6;
 }
 
+.story-entry-hintbox {
+  color: #888;
+}
+
+.story-hint-close {
+  background: none;
+  border: none;
+  color: #888;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  margin-left: 6px;
+  padding: 0 4px;
+}
+
+.story-hint-close:hover {
+  color: #4d9de0;
+}
+
 .story-stats-text {
   font-size: 0.9rem;
   white-space: pre-line;

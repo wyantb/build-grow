@@ -343,6 +343,16 @@ const SettingsPanel: Component = () => {
           </div>
         </Show>
 
+        <div class="settings-actions">
+          <button
+            class="settings-button"
+            type="button"
+            onClick={() => gameState.restoreStoryHints()}
+          >
+            Restore all hints
+          </button>
+        </div>
+
         <p class="settings-help">
           Trimming keeps the 10 most recent rebirth entries and all story entries, discarding
           older rebirth records. Lowering the cap takes effect immediately.

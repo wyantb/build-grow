@@ -3,6 +3,7 @@ import GameEngine, { REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
 import { createTestWorld } from './testWorld.js';
 import { DEFAULT_SPECIES_ID } from '../../data/species.js';
+import { STORIES, getStoryHint } from '../../data/story.js';
 import type { WorldState } from '../../types/worldState.js';
 
 /**
@@ -168,7 +169,7 @@ describe('rebirth entry recording', () => {
     engine.confirmRebirth();
 
     // The same entry survives the rebirth onto the new world.
-    expect(engine.getStoryLog()[0]!.id).toBe(beginEntry!.id);
+    expect(engine.hasStoryEntry(beginEntry!.id)).toBe(true);
   });
 
   it('keeps the rebirth entry above the intro', () => {
@@ -258,7 +259,7 @@ describe('rebirth entry recording', () => {
     engine.beginRebirth();
     engine.confirmRebirth();
 
-    const firstRebirth = engine.getStoryLog()[0];
+    const firstRebirth = engine.getStoryLog().find((e) => e.type === 'rebirth');
     expect(firstRebirth!.stats?.gameDays).toBe(13);
     expect(firstRebirth!.stats?.cumulativeGameDays).toBe(13);
 
@@ -272,7 +273,7 @@ describe('rebirth entry recording', () => {
     engine.beginRebirth();
     engine.confirmRebirth();
 
-    const secondRebirth = engine.getStoryLog()[0];
+    const secondRebirth = engine.getStoryLog().find((e) => e.type === 'rebirth');
     expect(secondRebirth!.stats?.gameDays).toBe(13);
     expect(secondRebirth!.stats?.cumulativeGameDays).toBe(26);
   });
@@ -471,5 +472,35 @@ describe('story entry read state', () => {
     const restored = deserializePayload(payload);
 
     expect(restored.storyLog.every((e) => e.read === undefined)).toBe(true);
+  });
+});
+
+describe('story hints', () => {
+  it('dismisses a hint as a soft delete and restores them all', () => {
+    const engine = engineFromWorld(createTestWorld());
+    const id = STORIES.firstRebirth.id;
+
+    expect(getStoryHint(id)).toBeDefined();
+    expect(engine.isStoryHintDismissed(id)).toBe(false);
+
+    engine.dismissStoryHint(id);
+    engine.dismissStoryHint(id);
+    expect(engine.isStoryHintDismissed(id)).toBe(true);
+    expect(engine.getStorySettings().dismissedHints).toEqual([id]);
+
+    engine.restoreStoryHints();
+    expect(engine.isStoryHintDismissed(id)).toBe(false);
+  });
+
+  it('survives a rebirth', () => {
+    const world = createTestWorld({ population: 5, maxPopulation: 50 });
+    satisfyRebirthGate(world);
+    const engine = engineFromWorld(world);
+    const id = STORIES.firstRebirth.id;
+
+    engine.dismissStoryHint(id);
+    engine.beginRebirth();
+    engine.confirmRebirth();
+    expect(engine.isStoryHintDismissed(id)).toBe(true);
   });
 });

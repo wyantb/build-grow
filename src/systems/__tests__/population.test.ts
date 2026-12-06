@@ -287,3 +287,16 @@ describe('population through a save', () => {
     expect(getPopulationCapacity(restored.buildingCounts['hut'] ?? 0)).toBe(0);
   });
 });
+
+describe('housing breakdown', () => {
+  it('lists every housing source and sums to the population cap', () => {
+    const engine = new GameEngine(createTestWorld({
+      buildings: ['hut', 'hut', 'insula', 'insula', 'insula', 'farm'],
+      researchedTechs: ['farm_houses'],
+    }));
+    const breakdown = engine.getHousingBreakdown();
+
+    expect(breakdown.length).toBe(4);
+    expect(breakdown.reduce((sum, e) => sum + e.value, 0)).toBe(engine.getPopulationCapacity());
+  });
+});

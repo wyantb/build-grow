@@ -4,7 +4,6 @@ import { getGameState } from '../../hooks/useGameState.js';
 import { formatNumber } from '../../utils/formatNumber.js';
 import Tooltip from '../ui/Tooltip.js';
 import Dialog from '../ui/Dialog.js';
-import { POPULATION_PER_HUT } from '../../systems/population.js';
 import { CAPPED_RESOURCES, RESOURCES } from '../../data/resources.js';
 import type { ResourceEnum } from '../../data/resources.js';
 import type { Resource } from '../../types/worldState.js';
@@ -170,7 +169,6 @@ const CityCenterPanel: Component = () => {
   const [activeDialog, setActiveDialog] = createSignal<ActiveDialog>(null);
 
   const popCapacity = createMemo(() => gameState.getPopulationCapacity());
-  const hutCount = createMemo(() => gameState.getBuildingCounts()['hut'] ?? 0);
   const cityHousing = createMemo(() => gameState.state.cityCenter.housing);
 
   const openDialog = (dialog: ActiveDialog) => setActiveDialog(dialog);
@@ -258,16 +256,14 @@ const CityCenterPanel: Component = () => {
       >
         <div class="dialog-total">Total: {popCapacity()} population</div>
         <div class="dialog-divider" />
-        <div class="dialog-row">
-          <span class="dialog-label">City Housing</span>
-          <span class="dialog-value">{cityHousing()}</span>
-        </div>
-        <Show when={hutCount() > 0}>
-          <div class="dialog-row">
-            <span class="dialog-label">Huts ({hutCount()})</span>
-            <span class="dialog-value">{hutCount() * POPULATION_PER_HUT}</span>
-          </div>
-        </Show>
+        <For each={gameState.getHousingBreakdown()}>
+          {(entry) => (
+            <div class="dialog-row">
+              <span class="dialog-label">{entry.label}</span>
+              <span class="dialog-value">{entry.value}</span>
+            </div>
+          )}
+        </For>
       </Dialog>
 
       {/* Storage Breakdown Dialog — all capped resources */}

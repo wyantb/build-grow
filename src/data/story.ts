@@ -14,6 +14,12 @@ export interface StoryBeat {
   /** Stable id, deduped against the surviving story log. */
   id: string;
   text: string;
+  /**
+   * Optional second blob of text, shown two newlines under the beat in the
+   * story view. The player can dismiss it (a soft delete kept in
+   * `storySettings.dismissedHints`) and restore every hint from Settings.
+   */
+  hint?: string;
 }
 
 export const STORIES = {
@@ -53,7 +59,16 @@ export const STORIES = {
     id: 'story-monument-first-complete',
     text: 'story-monument-first-complete',
   },
+  firstRebirth: {
+    // TODO BRIAN lands back on the same world, likely with an elf and a few upgrades
+    id: 'story-first-rebirth',
+    text: 'story-first-rebirth',
+  },
 } as const satisfies Record<string, StoryBeat>;
+
+/** The hint text of a catalog beat, or undefined when it has none. */
+export const getStoryHint = (storyId: string): string | undefined =>
+  (Object.values(STORIES) as readonly StoryBeat[]).find((b) => b.id === storyId)?.hint;
 
 /** Text for the rebirth log entry. */
 export const rebirthStoryText = (

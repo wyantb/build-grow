@@ -2,6 +2,7 @@ import { For, Show, createSignal, createMemo, onSettled } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
 import type { StoryLogEntry } from '../../types/worldState.js';
+import { getStoryHint } from '../../data/story.js';
 import { formatCalendarDateLong } from '../../systems/calendar.js';
 import Dialog from '../ui/Dialog.js';
 
@@ -82,6 +83,22 @@ const StoryView: Component<StoryViewProps> = (props) => {
             }}
           >
             <div class="story-entry-text">{entry.text}</div>
+            <Show when={entry.type === 'story' && getStoryHint(entry.id) && !gameState.isStoryHintDismissed(entry.id)}>
+              <div class="story-entry-text story-entry-hintbox">
+                {'\n\n'}{getStoryHint(entry.id)}
+                <button
+                  class="story-hint-close"
+                  type="button"
+                  aria-label="Dismiss hint"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    gameState.dismissStoryHint(entry.id);
+                  }}
+                >
+                  ×
+                </button>
+              </div>
+            </Show>
             <div class="story-entry-date">{formatCalendarDateLong(entry.gameTime)}</div>
             <Show when={entry.type === 'rebirth'}>
               <span class="story-entry-hint" aria-hidden="true">Tap for stats</span>

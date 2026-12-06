@@ -221,6 +221,14 @@
   },
   "storyLog": [
     {
+      "id": "story-first-rebirth",
+      "type": "story",
+      "text": "story-first-rebirth",
+      "gameTime": 0,
+      "autoShow": true,
+      "read": true
+    },
+    {
       "id": "74797741-f419-472b-999c-de62f0f242da",
       "type": "rebirth",
       "rebirthType": "observatory",

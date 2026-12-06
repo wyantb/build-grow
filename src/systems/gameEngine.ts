@@ -66,6 +66,7 @@ import {
   canResearchState as canResearchFn,
   canAffordResearchState as canAffordResearchFn,
   getPopulationCapacityState,
+  getHousingBreakdownState,
   getMaxStorageState,
   getStorageBreakdownState,
   meetsTechReqs,
@@ -1285,6 +1286,11 @@ class GameEngine {
    * Buildings that declare a housingBonus add their per-copy amount when
    * the relevant tech is researched.
    */
+  /** Each housing source and the people it holds; sums to the population cap. */
+  getHousingBreakdown(): Array<{ label: string; value: number }> {
+    return getHousingBreakdownState(this.state);
+  }
+
   getPopulationCapacity(): number {
     return getPopulationCapacityState(this.state);
   }
@@ -2468,6 +2474,10 @@ class GameEngine {
 
     console.info('The world was reborn. The people carry better genes.');
 
+    // The first rebirth ever lands the player back on the same world; the
+    // beat fires once, deduped against the surviving log.
+    this.fireStoryOnce(STORIES.firstRebirth.id);
+
     return true;
   }
 
@@ -2651,6 +2661,30 @@ class GameEngine {
    */
   getStorySettings(): StorySettings {
     return this.state.storySettings;
+  }
+
+  /** Whether the player dismissed the hint of the story beat with this id. */
+  isStoryHintDismissed(storyId: string): boolean {
+    return (this.state.storySettings.dismissedHints ?? []).includes(storyId);
+  }
+
+  /** Dismiss one story hint (a soft delete; `restoreStoryHints` undoes it). */
+  dismissStoryHint(storyId: string): void {
+    if (this.isStoryHintDismissed(storyId)) {return;}
+
+    this.state.storySettings = {
+      ...this.state.storySettings,
+      dismissedHints: [...(this.state.storySettings.dismissedHints ?? []), storyId],
+    };
+    this.notify();
+  }
+
+  /** Bring every dismissed story hint back. */
+  restoreStoryHints(): void {
+    if ((this.state.storySettings.dismissedHints ?? []).length === 0) {return;}
+
+    this.state.storySettings = { ...this.state.storySettings, dismissedHints: [] };
+    this.notify();
   }
 
   /**

@@ -24,6 +24,7 @@ import {
   canResearchState,
   canAffordResearchState,
   getPopulationCapacityState,
+  getHousingBreakdownState,
   getMaxStorageState,
   getStorageBreakdownState,
   isMarketBuiltState,
@@ -328,6 +329,7 @@ export const useGameState = () => {
       }
 
       state.storySettings.maxRebirthEntries = engineState.storySettings.maxRebirthEntries;
+      syncArray(state.storySettings.dismissedHints ??= [], engineState.storySettings.dismissedHints ?? []);
       state.peakPopulation = engineState.peakPopulation;
       state.cumulativeGameDays = engineState.cumulativeGameDays;
     });
@@ -901,6 +903,20 @@ export const useGameState = () => {
     mirrorEngineState();
   };
 
+  /** Whether a story hint is dismissed. Reads the reactive store. */
+  const isStoryHintDismissed = (storyId: string): boolean =>
+    (state.storySettings.dismissedHints ?? []).includes(storyId);
+
+  const dismissStoryHint = (storyId: string) => {
+    gameEngine.dismissStoryHint(storyId);
+    mirrorEngineState();
+  };
+
+  const restoreStoryHints = () => {
+    gameEngine.restoreStoryHints();
+    mirrorEngineState();
+  };
+
   /** Trim the rebirth entries to the last `keepCount`, keeping all others. */
   const trimRebirthLog = (keepCount: number) => {
     gameEngine.trimRebirthLog(keepCount);
@@ -1069,6 +1085,9 @@ export const useGameState = () => {
    * Reads from the reactive store so the figure stays reactive.
    */
   const getPopulationCapacity = (): number => getPopulationCapacityState(state);
+
+  const getHousingBreakdown = (): Array<{ label: string; value: number }> =>
+    getHousingBreakdownState(state);
 
   const getMaxStorage = (resource: CappedResource): number =>
     getMaxStorageState(state, resource);
@@ -1251,6 +1270,7 @@ export const useGameState = () => {
     getResources,
     getPopulation,
     getPopulationCapacity,
+    getHousingBreakdown,
     getMaxStorage,
     getStorageBreakdown,
     getResourceBreakdown,
@@ -1331,6 +1351,9 @@ export const useGameState = () => {
     markAllStoryRead,
     hasUnreadStory,
     setStorySettings,
+    isStoryHintDismissed,
+    dismissStoryHint,
+    restoreStoryHints,
     trimRebirthLog,
     setDefaultJob,
     getAvailableWorkers,

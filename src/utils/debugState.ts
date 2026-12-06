@@ -9,6 +9,7 @@ import brianNearMonu1Payload from './debugStates/brianNearMonu1.json';
 import brianMonuDone1Payload from './debugStates/brianMonuDone1.json';
 import brianRebirth1Payload from './debugStates/brianRebirth1.json';
 import brianBirth2Payload from './debugStates/brianBirth2.json';
+import brianMidMonu2Payload from './debugStates/brianMidMonu2.json';
 
 /**
  * Named debug presets selectable via `?debugState=<name>`.
@@ -20,7 +21,7 @@ import brianBirth2Payload from './debugStates/brianBirth2.json';
  * path so the catalog merge, species rebuild, and story-log defaults all
  * apply.
  */
-export const DEBUG_PRESETS = ['freshGame', 'brianIron', 'brianNearMonu1', 'brianMonuDone1', 'brianRebirth1', 'brianBirth2'] as const;
+export const DEBUG_PRESETS = ['freshGame', 'brianIron', 'brianNearMonu1', 'brianMonuDone1', 'brianRebirth1', 'brianBirth2', 'brianMidMonu2'] as const;
 export type DebugPreset = (typeof DEBUG_PRESETS)[number];
 
 /**
@@ -131,6 +132,9 @@ export function _resetDebugTakeoverForTests(): void {
  * * brianBirth2 — the start of the second birth (an elf, Foundation
  *   Productivity, improved human stats, a fixed `rebirthSpeciesSeed`), loaded
  *   from debugStates/brianBirth2.json.
+ * * brianMidMonu2 — mid-way through the second monument (the Temple of the
+ *   Grand Forge, 19%) in the second life, with fixed `rebirthSpeciesSeed` and
+ *   `discoverySeed`, loaded from debugStates/brianMidMonu2.json.
  */
 export function buildDebugState(preset: DebugPreset): WorldState {
   switch (preset) {
@@ -146,6 +150,8 @@ export function buildDebugState(preset: DebugPreset): WorldState {
       return loadDebugStatePayload(brianRebirth1Payload as unknown as SavePayload);
     case 'brianBirth2':
       return loadDebugStatePayload(brianBirth2Payload as unknown as SavePayload);
+    case 'brianMidMonu2':
+      return loadDebugStatePayload(brianMidMonu2Payload as unknown as SavePayload);
   }
 }
 
