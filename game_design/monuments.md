@@ -30,6 +30,9 @@ is what opens the rebirth (see `rebirth.md`).
   and can be paused by hand at any time; progress is kept.
 - Progress on an unfinished copy grants **nothing**. Bonuses apply only to
   finished copies.
+- Every finished copy of every monument also houses 5 people
+  (`MONUMENT_HOUSING`), counted in the population cap and the housing
+  breakdown.
 - Monument progress is per-world: it resets with the world on rebirth.
 
 ## Cost

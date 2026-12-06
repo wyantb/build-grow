@@ -14,6 +14,7 @@ import {
 } from '../population.js';
 import { getGameState, resetGameState } from '../../hooks/useGameState.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
+import { MONUMENT_HOUSING } from '../../data/monuments.js';
 import { createTestWorld } from './testWorld.js';
 
 /**
@@ -298,5 +299,18 @@ describe('housing breakdown', () => {
 
     expect(breakdown.length).toBe(4);
     expect(breakdown.reduce((sum, e) => sum + e.value, 0)).toBe(engine.getPopulationCapacity());
+  });
+
+  it('houses MONUMENT_HOUSING people per finished monument copy', () => {
+    const before = new GameEngine(createTestWorld({})).getPopulationCapacity();
+    const engine = new GameEngine(createTestWorld({
+      monuments: { temple_of_the_grand_forge: 2 }
+    }));
+    const monumentEntries = engine.getHousingBreakdown()
+      .filter((e) => e.label.startsWith('Temple of the Grand Forge'));
+
+    expect(monumentEntries).toHaveLength(1);
+    expect(monumentEntries[0]!.value).toBe(2 * MONUMENT_HOUSING);
+    expect(engine.getPopulationCapacity()).toBe(before + 2 * MONUMENT_HOUSING);
   });
 });

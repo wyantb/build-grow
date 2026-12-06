@@ -116,6 +116,9 @@ seconds of expected time, and going from 10 to 20 takes about 200.
   can make every roll succeed or fail. Without one, the roll and the
   newborn's species draw from the world's `rebirthSpeciesSeed` (see
   `rebirth.md`, "The seeds").
+- **Every finished monument copy houses 5 people** (`MONUMENT_HOUSING`),
+  whichever monument it is. Each monument type with a finished copy is a row
+  in the housing breakdown.
 - The capacity is derived from the building counts, so it is not saved. A
   save holds the population and the huts, and the capacity follows from
   them plus the City Center's housing.

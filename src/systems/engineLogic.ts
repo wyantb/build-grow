@@ -15,6 +15,7 @@ import {
   getMonumentCostMultiplier,
   getMonumentType,
   MONUMENT_STEPS,
+  MONUMENT_HOUSING,
   MONUMENTS,
   WI_ACCRUAL_LOG_BASE,
   WI_CAP_BONUS_UNLOCK_COPIES,
@@ -507,6 +508,12 @@ export function getHousingBreakdownState(
       continue;
     }
     entries.push({ label: `${type.name} (${count})`, value: count * type.housingBonus });
+  }
+
+  for (const type of MONUMENTS) {
+    const copies = getMonumentCompleted(state, type.id);
+    if (copies === 0) {continue;}
+    entries.push({ label: `${type.name} (${copies})`, value: copies * MONUMENT_HOUSING });
   }
 
   return entries;

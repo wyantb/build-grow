@@ -83,6 +83,9 @@ export const getMonumentCostMultiplier = (copyIndex: number): number => {
   return 2 * b;
 };
 
+/** Housing each finished copy of any monument adds to the population cap. */
+export const MONUMENT_HOUSING = 5;
+
 /** A copy is built in this many equal steps. */
 export const MONUMENT_STEPS = 100;
 
