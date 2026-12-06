@@ -52,7 +52,7 @@ describe('Faith Power earning', () => {
     expect(engine.getFaithPowerGained()).toBe(0);
   });
 
-  it('banks the earned Faith Power at confirmRebirth', () => {
+  it('does not bank the earned Faith Power a second time at confirmRebirth', () => {
     const engine = worldWithFaith(5);
     engine.beginRebirth();
     expect(engine.getState().pendingRebirth?.faithPowerGained).toBe(1);
@@ -60,11 +60,11 @@ describe('Faith Power earning', () => {
     expect(engine.getFaithPower()).toBe(6);
   });
 
-  it('does not bank Faith Power before the rebirth is confirmed', () => {
+  it('banks the earned Faith Power as soon as the rebirth begins, spendable before confirming', () => {
     const engine = worldWithFaith(5);
     engine.beginRebirth();
-    // beginRebirth records the gain but does not bank it.
-    expect(engine.getFaithPower()).toBe(5);
+    expect(engine.getFaithPower()).toBe(6);
+    expect(engine.getState().pendingRebirth?.faithPowerGained).toBe(1);
   });
 });
 
@@ -272,7 +272,8 @@ describe('Lineage', () => {
     const rolled = engine.getState().pendingRebirth!.after[DEFAULT_SPECIES_ID]!.strength;
     const cost = engine.getLineageCost(DEFAULT_SPECIES_ID, 'strength');
     expect(engine.purchaseLineage(DEFAULT_SPECIES_ID, 'strength')).toBe(true);
-    expect(engine.getFaithPower()).toBe(20 - cost);
+    // The rebirth's own earned Faith Power (1 village) is already banked.
+    expect(engine.getFaithPower()).toBe(21 - cost);
 
     // The current world's stat is unchanged by the buy.
     expect(engine.getState().species[DEFAULT_SPECIES_ID]!.stats.strength).toBe(before);
@@ -331,5 +332,18 @@ describe('Faith buys persist across a rebirth and re-apply', () => {
     for (const r of CAPPED_RESOURCES as readonly CappedResource[]) {
       expect(eligible).toContain(r);
     }
+  });
+});
+
+describe('Faith buys that grant skills', () => {
+  it('Foundation - Steel costs 1 FP and grants the steel skill once', () => {
+    const engine = worldWithFaith(2);
+    expect(FAITH_BUYS.foundation_steel.name).toBe('Foundation - Steel');
+    expect(FAITH_BUYS.foundation_steel.cost).toBe(1);
+    expect(FAITH_BUYS.foundation_storage.name).toBe('Foundation Storage');
+    expect(engine.hasSkill('steel')).toBe(false);
+    expect(engine.purchaseFaithBuy('foundation_steel')).toBe(true);
+    expect(engine.hasSkill('steel')).toBe(true);
+    expect(engine.getState().prestige.skills.filter((s) => s === 'steel')).toHaveLength(1);
   });
 });

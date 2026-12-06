@@ -181,24 +181,34 @@ const RebirthView: Component = () => {
       <div class="tab-content">
         <div class={`tab-pane ${activeTab() === 'avatar' ? 'active' : ''}`} id="rebirth-avatar-tab">
           <h2>Avatar</h2>
-          <p class="rebirth-blob">This is You!</p>
-          <h3>Skills</h3>
-          <Show
-            when={gameState.getSkills().length > 0}
-            fallback={<p class="rebirth-blob">No skills yet.</p>}
-          >
-            <ul class="skill-list">
-              <For each={gameState.getSkills()}>
-                {(skillId) => (
-                  <li class="skill-item">
-                    <strong>{getSkill(skillId)?.name ?? skillId}</strong>
-                    <span class="skill-description"> — {getSkill(skillId)?.description}</span>
-                  </li>
-                )}
-              </For>
-            </ul>
-          </Show>
-          <StoryView embedded />
+          <div class="avatar-layout">
+            <aside class="avatar-column">
+              <p class="rebirth-blob">This is You!</p>
+              <h3>Skills</h3>
+              <Show
+                when={gameState.getSkills().length > 0}
+                fallback={<p class="rebirth-blob">No skills yet.</p>}
+              >
+                <div class="skill-pills">
+                  <For each={gameState.getSkills()}>
+                    {(skillId) => (
+                      <Tooltip
+                        content={<div class="tooltip-description">{getSkill(skillId)?.description}</div>}
+                        placement="right"
+                      >
+                        <button class="skill-pill" type="button">
+                          {getSkill(skillId)?.name ?? skillId}
+                        </button>
+                      </Tooltip>
+                    )}
+                  </For>
+                </div>
+              </Show>
+            </aside>
+            <div class="avatar-main">
+              <StoryView embedded />
+            </div>
+          </div>
         </div>
 
         <div class={`tab-pane ${activeTab() === 'species' ? 'active' : ''}`} id="rebirth-species-tab">

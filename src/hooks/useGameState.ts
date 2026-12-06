@@ -597,11 +597,26 @@ export const useGameState = () => {
   /** Depth-2 ring of prior births' World Influence snapshots, most-recent first. */
   const getInfluenceHistory = (): number[] => gameEngine.getInfluenceHistory();
 
+  // The Faith ledger's counts and costs come from the engine, which the
+  // store cannot observe. Every buy spends Faith Power, which is mirrored, so
+  // reading it here makes each getter re-run after a purchase.
+  const trackFaithLedger = (): void => {
+    void state.prestige.faithPower;
+  };
+
   /** How many of a simple Faith buy the player owns. */
-  const getFaithBuyCount = (id: SimpleFaithBuyId): number => gameEngine.getFaithBuyCount(id);
+  const getFaithBuyCount = (id: SimpleFaithBuyId): number => {
+    trackFaithLedger();
+
+    return gameEngine.getFaithBuyCount(id);
+  };
 
   /** Whether a simple Faith buy is affordable (and not a maxed one-time). */
-  const canAffordFaithBuy = (id: SimpleFaithBuyId): boolean => gameEngine.canAffordFaithBuy(id);
+  const canAffordFaithBuy = (id: SimpleFaithBuyId): boolean => {
+    trackFaithLedger();
+
+    return gameEngine.canAffordFaithBuy(id);
+  };
 
   /** Buy a simple Faith upgrade. Mirrors the ledger after. */
   const purchaseFaithBuy = (id: SimpleFaithBuyId): boolean => {
@@ -614,16 +629,25 @@ export const useGameState = () => {
   };
 
   /** How many City Vault buys the player owns for one resource. */
-  const getCityVaultCount = (resource: CappedResource): number =>
-    gameEngine.getCityVaultCount(resource);
+  const getCityVaultCount = (resource: CappedResource): number => {
+    trackFaithLedger();
+
+    return gameEngine.getCityVaultCount(resource);
+  };
 
   /** The Faith Power cost of the next City Vault buy for one resource. */
-  const getCityVaultCost = (resource: CappedResource): number =>
-    gameEngine.getCityVaultCost(resource);
+  const getCityVaultCost = (resource: CappedResource): number => {
+    trackFaithLedger();
+
+    return gameEngine.getCityVaultCost(resource);
+  };
 
   /** Whether the next City Vault buy for a resource is affordable. */
-  const canAffordCityVault = (resource: CappedResource): boolean =>
-    gameEngine.canAffordCityVault(resource);
+  const canAffordCityVault = (resource: CappedResource): boolean => {
+    trackFaithLedger();
+
+    return gameEngine.canAffordCityVault(resource);
+  };
 
   /** Buy a City Vault for one resource. Mirrors the ledger after. */
   const purchaseCityVault = (resource: CappedResource): boolean => {
@@ -648,16 +672,25 @@ export const useGameState = () => {
     gameEngine.getTradableResources();
 
   /** How many Trade Partner buys the player owns for one resource (0 or 1). */
-  const getTradePartnerCount = (resource: ResourceEnum): number =>
-    gameEngine.getTradePartnerCount(resource);
+  const getTradePartnerCount = (resource: ResourceEnum): number => {
+    trackFaithLedger();
+
+    return gameEngine.getTradePartnerCount(resource);
+  };
 
   /** The Faith Power cost to guarantee a trade partner for one resource. */
-  const getTradePartnerCost = (resource: ResourceEnum): number =>
-    gameEngine.getTradePartnerCost(resource);
+  const getTradePartnerCost = (resource: ResourceEnum): number => {
+    trackFaithLedger();
+
+    return gameEngine.getTradePartnerCost(resource);
+  };
 
   /** Whether the Trade Partner buy for one resource is affordable. */
-  const canAffordTradePartner = (resource: ResourceEnum): boolean =>
-    gameEngine.canAffordTradePartner(resource);
+  const canAffordTradePartner = (resource: ResourceEnum): boolean => {
+    trackFaithLedger();
+
+    return gameEngine.canAffordTradePartner(resource);
+  };
 
   /** Buy a trade partner for one resource. Mirrors the ledger after. */
   const purchaseTradePartner = (resource: ResourceEnum): boolean => {
@@ -674,16 +707,25 @@ export const useGameState = () => {
     gameEngine.getTradePartnerEligibleResources();
 
   /** How many Extra Trade Routes Faith buys the player owns. */
-  const getExtraTradeRoutesCount = (): number =>
-    gameEngine.getExtraTradeRoutesCount();
+  const getExtraTradeRoutesCount = (): number => {
+    trackFaithLedger();
+
+    return gameEngine.getExtraTradeRoutesCount();
+  };
 
   /** The Faith Power cost of the next Extra Trade Routes buy. */
-  const getExtraTradeRoutesCost = (): number =>
-    gameEngine.getExtraTradeRoutesCost();
+  const getExtraTradeRoutesCost = (): number => {
+    trackFaithLedger();
+
+    return gameEngine.getExtraTradeRoutesCost();
+  };
 
   /** Whether the next Extra Trade Routes buy is affordable. */
-  const canAffordExtraTradeRoutes = (): boolean =>
-    gameEngine.canAffordExtraTradeRoutes();
+  const canAffordExtraTradeRoutes = (): boolean => {
+    trackFaithLedger();
+
+    return gameEngine.canAffordExtraTradeRoutes();
+  };
 
   /** Buy an Extra Trade Route. Mirrors the ledger after. */
   const purchaseExtraTradeRoutes = (): boolean => {
@@ -696,16 +738,25 @@ export const useGameState = () => {
   };
 
   /** How many Lineage buys the player owns for one species+stat. */
-  const getLineageCount = (speciesId: string, stat: StatName): number =>
-    gameEngine.getLineageCount(speciesId, stat);
+  const getLineageCount = (speciesId: string, stat: StatName): number => {
+    trackFaithLedger();
+
+    return gameEngine.getLineageCount(speciesId, stat);
+  };
 
   /** The Faith Power cost of the next Lineage buy for a species+stat. */
-  const getLineageCost = (speciesId: string, stat: StatName): number =>
-    gameEngine.getLineageCost(speciesId, stat);
+  const getLineageCost = (speciesId: string, stat: StatName): number => {
+    trackFaithLedger();
+
+    return gameEngine.getLineageCost(speciesId, stat);
+  };
 
   /** Whether the next Lineage buy for a species+stat is affordable. */
-  const canAffordLineage = (speciesId: string, stat: StatName): boolean =>
-    gameEngine.canAffordLineage(speciesId, stat);
+  const canAffordLineage = (speciesId: string, stat: StatName): boolean => {
+    trackFaithLedger();
+
+    return gameEngine.canAffordLineage(speciesId, stat);
+  };
 
   /** Buy a Lineage upgrade for a species+stat. Mirrors the ledger after. */
   const purchaseLineage = (speciesId: string, stat: StatName): boolean => {

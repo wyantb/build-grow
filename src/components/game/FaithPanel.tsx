@@ -1,7 +1,7 @@
-import { For, createMemo, createSignal } from 'solid-js';
+import { For, Show, createMemo, createSignal } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
-import { FAITH_BUYS, SIMPLE_FAITH_BUY_IDS, type SimpleFaithBuyId } from '../../data/faithBuys.js';
+import { FAITH_BUYS, LINEAGE_STAT_GAIN, SIMPLE_FAITH_BUY_IDS, type SimpleFaithBuyId } from '../../data/faithBuys.js';
 import { RESOURCES, type CappedResource, type ResourceEnum } from '../../data/resources.js';
 import { SPECIES, STAT_NAMES, STAT_LABELS, type StatName } from '../../data/species.js';
 import Tooltip from '../ui/Tooltip.js';
@@ -33,6 +33,17 @@ const FaithPanel: Component = () => {
     lineageSpecies()[0]?.id ?? 'human',
   );
 
+  // Mana-related lineage and the trade options stay hidden until the avatar
+  // has learned the matching skill (nothing grants them yet).
+  const hasManaKnowledge = createMemo(() => gameState.hasSkill('mana_knowledge'));
+  const hasMerchantExpertise = createMemo(() => gameState.hasSkill('merchant_expertise'));
+  const lineageStats = createMemo(() =>
+    STAT_NAMES.filter((stat) => stat !== 'manaSensitivity' || hasManaKnowledge()),
+  );
+
+  // Finished one-time upgrades are tucked away unless the player asks.
+  const [showCompleted, setShowCompleted] = createSignal(false);
+
   const cityVaultResources = createMemo(() => gameState.getCityVaultEligibleResources());
 
   const tradePartnerResources = createMemo(() => gameState.getTradePartnerEligibleResources());
@@ -56,6 +67,14 @@ const FaithPanel: Component = () => {
       {/* Simple one-time and repeatable % buys. */}
       <section class="faith-section">
         <h3>Upgrades</h3>
+        <label class="faith-show-completed">
+          <input
+            type="checkbox"
+            checked={showCompleted()}
+            onChange={(e) => setShowCompleted(e.currentTarget.checked)}
+          />
+          Show completed
+        </label>
         <div class="faith-buy-list">
           <For each={SIMPLE_FAITH_BUY_IDS}>
             {(id) => {
@@ -65,6 +84,7 @@ const FaithPanel: Component = () => {
               const maxed = createMemo(() => !entry.repeatable && owned() > 0);
 
               return (
+                <Show when={!maxed() || showCompleted()}>
                 <div class="faith-buy-row">
                   <div class="faith-buy-info">
                     <span class="faith-buy-name">{entry.name}</span>
@@ -81,6 +101,7 @@ const FaithPanel: Component = () => {
                     {entry.cost} FP
                   </button>
                 </div>
+                </Show>
               );
             }}
           </For>
@@ -91,7 +112,7 @@ const FaithPanel: Component = () => {
       <section class="faith-section">
         <h3>Lineage</h3>
         <p class="rebirth-hint">
-          +2 to a species stat. Cost rises by 100-point band; Mana Efficiency is 5x.
+          +2 to a species stat. Cost rises by 100-point band.{hasManaKnowledge() ? ' Mana Efficiency is 5x.' : ''}
         </p>
         <div class="lineage-species-tabs">
           <For each={lineageSpecies()}>
@@ -107,7 +128,7 @@ const FaithPanel: Component = () => {
           </For>
         </div>
         <div class="faith-buy-list">
-          <For each={STAT_NAMES}>
+          <For each={lineageStats()}>
             {(stat) => {
               const cost = createMemo(() =>
                 gameState.getLineageCost(lineageSpeciesId(), stat as StatName),
@@ -119,10 +140,23 @@ const FaithPanel: Component = () => {
                 gameState.canAffordLineage(lineageSpeciesId(), stat as StatName),
               );
 
+              // What the stat will be in the next world, before and after one
+              // more buy: the rolled value (or the live one) plus the Lineage
+              // gains already owned.
+              const current = createMemo(() => {
+                const pending = gameState.getPendingRebirth();
+                const rolled = pending?.after[lineageSpeciesId()]?.[stat as StatName];
+                const base = rolled ?? gameState.state.species[lineageSpeciesId()]?.stats[stat as StatName] ?? 0;
+
+                return base + owned() * LINEAGE_STAT_GAIN;
+              });
+
               return (
                 <div class="faith-buy-row">
                   <div class="faith-buy-info">
-                    <span class="faith-buy-name">{STAT_LABELS[stat]}</span>
+                    <span class="faith-buy-name">
+                      {STAT_LABELS[stat]} ({current()} → {current() + LINEAGE_STAT_GAIN})
+                    </span>
                     {owned() > 0 && <span class="faith-buy-owned">Owned: {owned()}</span>}
                   </div>
                   <button
@@ -184,6 +218,7 @@ const FaithPanel: Component = () => {
         </div>
       </section>
 
+      <Show when={hasMerchantExpertise()}>
       {/* Trade Partner: guarantee one resource is tradable at market. */}
       <section class="faith-section">
         <h3>Trade Partners</h3>
@@ -266,6 +301,7 @@ const FaithPanel: Component = () => {
           );
         })()}
       </section>
+      </Show>
     </div>
   );
 };

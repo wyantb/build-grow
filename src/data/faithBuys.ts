@@ -23,6 +23,7 @@ import { RESOURCES } from './resources.js';
 import type { StatName } from './species.js';
 
 export type SimpleFaithBuyId =
+  | 'foundation_steel'
   | 'foundation_storage'
   | 'foundation_productivity'
   | 'hoarding'
@@ -32,6 +33,7 @@ export type SimpleFaithBuyId =
 
 /** Every simple (non-parameterized) buy id. */
 export const SIMPLE_FAITH_BUY_IDS: readonly SimpleFaithBuyId[] = [
+  'foundation_steel',
   'foundation_storage',
   'foundation_productivity',
   'hoarding',
@@ -49,9 +51,19 @@ export interface FaithBuyEntry {
   cost: number;
   /** Whether the buy may be owned more than once. */
   repeatable: boolean;
+  /** A skill the avatar gains the first time this buy is purchased. */
+  grantsSkill?: string;
 }
 
 export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
+  foundation_steel: {
+    id: 'foundation_steel',
+    name: 'Foundation - Steel',
+    description: 'Grants the Steel skill. One-time.',
+    cost: 1,
+    repeatable: false,
+    grantsSkill: 'steel',
+  },
   foundation_storage: {
     id: 'foundation_storage',
     name: 'Foundation Storage',

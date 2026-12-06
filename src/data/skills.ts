@@ -18,6 +18,21 @@ export const SKILLS = {
     name: 'Inspiring Faith',
     description: 'Your people refuse to labor on grand works unless they have faith in you. Having been seen by a distant village, you now carry enough of it.',
   },
+  steel: {
+    id: 'steel',
+    name: 'Steel',
+    description: 'You carry the secret of steel into every life. Later techs past coal mining will ask for it.',
+  },
+  mana_knowledge: {
+    id: 'mana_knowledge',
+    name: 'Mana Knowledge',
+    description: 'You understand how mana moves through a people. Opens the mana-related Faith upgrades.',
+  },
+  merchant_expertise: {
+    id: 'merchant_expertise',
+    name: 'Merchant Expertise',
+    description: 'You know how trade is done between peoples. Opens Trade Partners and Extra Trade Routes in the Faith tab.',
+  },
 } as const satisfies Record<string, Skill>;
 
 export type SkillId = keyof typeof SKILLS;

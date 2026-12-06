@@ -111,6 +111,7 @@ Faith Power, presented in the rebirth view's Faith tab. Buys apply to the
 
 | Buy | Cost | Repeatable | Effect |
 |-----|-----:|------------|--------|
+| Foundation - Steel | 1 | once | Grants the Steel skill (later post-coal-mining techs will require it) |
 | Foundation Storage | 1 | once | +25% to non-research and research storage caps |
 | Foundation Productivity | 1 | once | +10% to raw and manufactured production |
 | Hoarding | 3 | forever | +5% non-research storage cap per buy |

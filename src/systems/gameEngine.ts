@@ -1356,6 +1356,7 @@ class GameEngine {
     }
     this.state.prestige.faithPower -= entry.cost;
     this.state.prestige.purchases[id] = (this.state.prestige.purchases[id] ?? 0) + 1;
+    if (entry.grantsSkill) {this.grantSkill(entry.grantsSkill);}
     this.notify();
 
     return true;
@@ -2213,6 +2214,12 @@ class GameEngine {
       influenceSnapshot: getWorldInfluenceState(this.state),
     };
 
+    // The Faith Power this rebirth earns is banked now, not at confirm: the
+    // rebirth is irreversible, and the player spends it in this very view
+    // before confirming. `faithPowerGained` stays on the pending rebirth for
+    // the Faith tab's "earned this rebirth" note.
+    this.state.prestige.faithPower += this.state.pendingRebirth.faithPowerGained;
+
     // A rebirth is functionally done the moment the player enters the
     // rebirth view: the world they are leaving is set aside. Record its
     // story entry now, so the history already reflects the rebirth while
@@ -2358,11 +2365,10 @@ class GameEngine {
     // wholesale. The World Influence snapshot taken at beginRebirth is
     // pushed onto the front of the depth-2 history ring so it becomes
     // WI(1) for the next world.
-    const gained = this.state.pendingRebirth?.faithPowerGained ?? 0;
     const snapshot = this.state.pendingRebirth?.influenceSnapshot ?? 0;
     const nextHistory = snapshot > 0 ? [snapshot, ...this.state.prestige.influenceHistory].slice(0, 2) : [...this.state.prestige.influenceHistory];
     next.prestige = {
-      faithPower: this.state.prestige.faithPower + gained,
+      faithPower: this.state.prestige.faithPower,
       purchases: { ...this.state.prestige.purchases },
       influenceHistory: nextHistory,
       rebirthCount: this.state.prestige.rebirthCount + 1,
