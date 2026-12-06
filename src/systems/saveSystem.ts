@@ -9,7 +9,7 @@ import type { SaveEnvelope, SavePayload } from '../types/saveFile.js';
 import { JOBS, normalizeJobOrder } from '../data/jobs.js';
 import { fillResource, EMPTY_RESOURCE_BASE } from '../data/resources.js';
 import { getBuildingType } from '../data/buildings.js';
-import { getMonumentType } from '../data/monuments.js';
+import { ensureMonumentEntries, getMonumentType } from '../data/monuments.js';
 import { getSpecies } from '../data/species.js';
 import type { Stats } from '../data/species.js';
 import { GAME_VERSION, isVersionCompatible } from './gameVersion.js';
@@ -404,6 +404,7 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
       state.monuments[id] = { ...saved };
     }
   }
+  ensureMonumentEntries(state.monuments);
 
   // Village status is restored from the save, matched by id against the
   // fresh villages a new game creates. A save written before villages were

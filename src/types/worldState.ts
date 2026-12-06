@@ -6,6 +6,7 @@ import { GAME_VERSION } from '../systems/gameVersion.js';
 import { EMPTY_RESOURCE_BASE, RESOURCES, fillResource } from '../data/resources.js';
 import { createInitialVillages } from '../data/villages.js';
 import { STORIES } from '../data/story.js';
+import { MONUMENTS } from '../data/monuments.js';
 import type { ResourceEnum } from '../data/resources.js';
 
 /**
@@ -394,6 +395,8 @@ export const MonumentProgressSchema = z.object({
   progress: z.number(),
   /** Whether the build is toggled on. */
   building: z.boolean(),
+  /** Game time (seconds) of the last 1% bought, for the status line. */
+  lastStepTime: z.number().optional(),
 });
 
 export type MonumentProgress = z.infer<typeof MonumentProgressSchema>;
@@ -606,7 +609,7 @@ export const createInitialState = (): WorldState => {
       rebirthCount: 0,
       skills: [],
     },
-    monuments: {},
+    monuments: Object.fromEntries(MONUMENTS.map((m) => [m.id, { completed: 0, progress: 0, building: false }])),
   };
 
   // The roster counts the whole population, which is all of one species

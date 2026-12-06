@@ -307,8 +307,8 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     canDefault: false,
     buildingId: 'glassworks',
     // 0.3 glass/tick → 1.5/s; 0.8 sand/tick → ~2.7 sand per glass
-    production: { glass: 0.3 },
-    consumption: { sand: 0.8 },
+    production: { glass: 0.15 },
+    consumption: { sand: 0.45 },
   },
   astronomer: {
     id: 'astronomer',

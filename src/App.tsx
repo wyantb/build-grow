@@ -188,6 +188,7 @@ const VillageView: Component<{
   // Tab-badge counts. Each reads the engine-derived mirror so the badge
   // updates reactively as resources, workers, or research change.
   const buildableCount = createMemo(() => gameState.getBuildableBuildingCount());
+  const monumentCounts = createMemo(() => gameState.getMonumentCounts());
   const idleCount = createMemo(() => gameState.getUnlimitedJobWorkerCount());
   const researchCounts = createMemo(() => gameState.getResearchableTechCount());
 
@@ -248,7 +249,12 @@ const VillageView: Component<{
             label="City Center"
             active={props.activeTab() === 'citycenter'}
             onClick={() => props.setActiveTab('citycenter')}
-            tooltip="Housing, storage and library at the heart of the village."
+            tooltip={monumentCounts().startable > 0
+              ? `${monumentCounts().building} of ${monumentCounts().startable} monument${monumentCounts().startable === 1 ? '' : 's'} currently being built (toggled on)`
+              : 'Housing, storage and library at the heart of the village.'}
+            badge={monumentCounts().startable > 0
+              ? <TabBadge value={`${monumentCounts().building} / ${monumentCounts().startable}`} />
+              : undefined}
           />
           <TabButton
             label="Market"

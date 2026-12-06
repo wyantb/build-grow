@@ -178,8 +178,11 @@ export const useGameState = () => {
   const debugState = debugPreset ? buildDebugState(debugPreset) : undefined;
   const gameEngine = new GameEngine(debugState);
 
-  // Create the main game state store
-  const [state, setState] = createStore<WorldState>(debugState ?? createInitialState());
+  // Create the main game state store. A debug world is cloned: the engine
+  // mutates its own copy, and a store wrapping the very same object would
+  // see those writes without a notification (the mirror's identity check then
+  // skips them), freezing the UI.
+  const [state, setState] = createStore<WorldState>(debugState ? structuredClone(debugState) : createInitialState());
 
   // Resource rates - to be updated by the game loop
   const [resourceRates, setResourceRates] = createSignal<Resource>(EMPTY_RESOURCE_BASE);
@@ -285,6 +288,7 @@ export const useGameState = () => {
           mirrored.completed = monument.completed;
           mirrored.progress = monument.progress;
           mirrored.building = monument.building;
+          mirrored.lastStepTime = monument.lastStepTime;
         } else {
           state.monuments[id] = { ...monument };
         }
@@ -1077,6 +1081,27 @@ export const useGameState = () => {
     return gameEngine.getUnlimitedJobWorkerCount();
   });
 
+  /** Seconds of game time since the last 1% was bought, or null if never. */
+  const getMonumentLastStepAgo = (id: string): number | null => {
+    const last = state.monuments[id]?.lastStepTime;
+
+    return last === undefined ? null : Math.max(0, state.gameTime - last);
+  };
+
+  /** Monuments toggled on, and monuments with the storage to start. */
+  const getMonumentCounts = createMemo(() => {
+    for (const id of Object.keys(state.buildingCounts)) {
+      void state.buildingCounts[id];
+    }
+    for (const id of Object.keys(state.monuments)) {
+      void state.monuments[id]?.building;
+      void state.monuments[id]?.completed;
+    }
+    void state.researchedTechnologies.length;
+
+    return gameEngine.getMonumentCounts();
+  });
+
   const getResearchableTechCount = createMemo(
     (): { researchable: number; visible: number } => {
       // Research points, the researched set, and any material-cost
@@ -1125,6 +1150,8 @@ export const useGameState = () => {
     hasStorageForMonumentStep,
     setMonumentBuilding,
     getBuildableBuildingCount,
+    getMonumentCounts,
+    getMonumentLastStepAgo,
     getUnlimitedJobWorkerCount,
     getResearchableTechCount,
     buildBuilding,

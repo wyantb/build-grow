@@ -28,6 +28,7 @@ import { getCalendarDate, SECONDS_PER_DAY } from './calendar.js';
 import { rebirthStoryText, STORIES } from '../data/story.js';
 import { getSkill } from '../data/skills.js';
 import {
+  ensureMonumentEntries,
   getMonumentType,
   monumentGrantsFaith,
   MONUMENT_STEPS,
@@ -245,6 +246,7 @@ class GameEngine {
 
   constructor(initialState?: WorldState, random: () => number = Math.random) {
     this.state = initialState ?? createInitialState();
+    ensureMonumentEntries(this.state.monuments);
     this.marketSystem = new MarketSystem(this.state);
     this.explorationSystem = new ExplorationSystem(this.state, random);
     this.random = random;
@@ -344,6 +346,7 @@ class GameEngine {
    */
   loadState(state: WorldState): void {
     this.state = state;
+    ensureMonumentEntries(this.state.monuments);
     this.state.jobOrder = normalizeJobOrder(this.state.jobOrder);
     this.marketSystem = new MarketSystem(this.state);
     this.explorationSystem = new ExplorationSystem(this.state, this.random);
@@ -2815,6 +2818,24 @@ class GameEngine {
   }
 
   /**
+   * Monument counts for the City Center tab badge: how many are toggled on,
+   * and how many the player has the storage to start (a toggled-on one counts
+   * as startable, so the first never exceeds the second).
+   */
+  getMonumentCounts(): { building: number; startable: number } {
+    let building = 0;
+    let startable = 0;
+    for (const type of MONUMENTS) {
+      if (!this.isMonumentAvailable(type.id)) {continue;}
+      const on = this.isMonumentBuilding(type.id);
+      if (on) {building += 1;}
+      if (on || this.hasStorageForMonumentStep(type.id)) {startable += 1;}
+    }
+
+    return { building, startable };
+  }
+
+  /**
    * Buy one 1% step of every monument whose build is on and whose stock
    * covers the step. A finished copy grants Faith Power at the 1st, 5th,
    * 10th... completion of its type, turns the toggle off, and the next copy
@@ -2832,6 +2853,7 @@ class GameEngine {
 
       const firstStep = entry.progress === 0 && entry.completed === 0;
       entry.progress += 1;
+      entry.lastStepTime = this.state.gameTime;
 
       if (firstStep) {
         this.fireStoryOnce(type.firstBuildStoryTriggerId);

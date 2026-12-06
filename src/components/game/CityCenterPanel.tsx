@@ -7,6 +7,8 @@ import Dialog from '../ui/Dialog.js';
 import { POPULATION_PER_HUT } from '../../systems/population.js';
 import { CAPPED_RESOURCES, RESOURCES } from '../../data/resources.js';
 import type { ResourceEnum } from '../../data/resources.js';
+import type { Resource } from '../../types/worldState.js';
+import { timeToIncome, timeToAvailable, formatTime } from '../../utils/formatTimeToAfford.js';
 import { MONUMENTS, MONUMENT_STEPS, getMonumentType } from '../../data/monuments.js';
 
 /** A shared dialog that is currently open. */
@@ -26,6 +28,33 @@ const MonumentGroup: Component<{ id: string }> = (props) => {
   const hasStorage = createMemo(() => gameState.hasStorageForMonumentStep(props.id));
   const cost = createMemo(() => Object.entries(gameState.getMonumentCopyCost(props.id)) as Array<[ResourceEnum, number]>);
 
+  const resources = createMemo(() => gameState.getResources());
+  const rates = createMemo(() => gameState.getResourceRates());
+  const stepCostRecord = createMemo(() => {
+    const out: Partial<Record<ResourceEnum, number>> = {};
+    for (const [key, amount] of cost()) {
+      out[key] = amount / MONUMENT_STEPS;
+    }
+
+    return out as Partial<Resource>;
+  });
+  const stepCost = createMemo(() => Object.entries(stepCostRecord()) as Array<[ResourceEnum, number]>);
+
+  const affordableNow = createMemo(() => {
+    for (const [key, amount] of stepCost()) {
+      if (resources()[key] < amount) {return false;}
+    }
+
+    return true;
+  });
+  const statusText = () => {
+    if (!building()) {return 'Paused';}
+    if (affordableNow()) {return 'Building';}
+    const ago = gameState.getMonumentLastStepAgo(props.id);
+
+    return `Waiting for resources (last 1% build: ${ago === null ? 'none yet' : (ago < 1 ? 'just now' : `${formatTime(ago)} ago`)})`;
+  };
+
   const toggle = () => {
     gameState.setMonumentBuilding(props.id, !building());
   };
@@ -37,10 +66,6 @@ const MonumentGroup: Component<{ id: string }> = (props) => {
         <div class="monument-description">{type().description}</div>
         <div class="monument-status">
           <span>Built: {completed()}</span>
-          <span>Next copy: {progress()}% / {MONUMENT_STEPS}%</span>
-        </div>
-        <div class="monument-progress" role="progressbar" aria-valuemin={0} aria-valuemax={MONUMENT_STEPS} aria-valuenow={progress()}>
-          <div class="monument-progress-fill" style={{ width: `${progress()}%` }} />
         </div>
         <div class="monument-cost">
           <For each={cost()}>
@@ -57,10 +82,24 @@ const MonumentGroup: Component<{ id: string }> = (props) => {
               <div class="tooltip-description">
                 {building()
                   ? 'Building: each time the stock covers a 1% step, it is bought. Click to pause.'
-                  : hasStorage()
-                    ? 'Click to start building. Each 1% step is bought as soon as the stock covers it.'
-                    : 'Storage is too small to hold a 1% step of this bill. Build more storage first.'}
+                  : 'Click to start building. Each 1% step is bought as soon as the stock covers it.'}
               </div>
+              <div class="tooltip-divider" />
+              <div class="tooltip-costs">
+                <For each={stepCost()}>
+                  {([key, amount]) => (
+                    <span class={`cost ${resources()[key] >= amount ? '' : 'cost-unaffordable'}`}>
+                      {formatNumber(amount)} {RESOURCES[key].name}
+                    </span>
+                  )}
+                </For>
+              </div>
+              <div class="tooltip-divider" />
+              <div class="tooltip-time">To buy 1% at current income: {formatTime(timeToIncome(stepCostRecord(), rates()) ?? 0)}</div>
+              <div class="tooltip-available">1% progress available in: {formatTime(timeToAvailable(stepCostRecord(), rates(), resources()) ?? 0)}</div>
+              <Show when={!hasStorage()}>
+                <div class="tooltip-requirement">Insufficient storage to build</div>
+              </Show>
             </div>
           }
           placement="top"
@@ -70,8 +109,16 @@ const MonumentGroup: Component<{ id: string }> = (props) => {
             disabled={!building() && !hasStorage()}
             onClick={toggle}
           >
-            <span class="city-source-name">{building() ? 'Building' : 'Paused'}</span>
-            <span class="city-source-value">{building() ? 'Click to pause' : 'Click to build'}</span>
+            <span
+              class="monument-toggle-fill"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={MONUMENT_STEPS}
+              aria-valuenow={progress()}
+              style={{ width: `${progress()}%` }}
+            />
+            <span class="city-source-name monument-toggle-text">{statusText()}</span>
+            <span class="city-source-value monument-toggle-text">{progress()}% · {building() ? 'click to pause' : 'click to build'}</span>
           </button>
         </Tooltip>
       </section>

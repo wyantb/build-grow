@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
-import { getMonumentCostMultiplier, getMonumentType, monumentGrantsFaith, MONUMENT_STEPS } from '../../data/monuments.js';
+import { MONUMENTS, getMonumentCostMultiplier, getMonumentType, monumentGrantsFaith, MONUMENT_STEPS } from '../../data/monuments.js';
 import { STORIES } from '../../data/story.js';
 import { serializeState, deserializePayload } from '../saveSystem.js';
 import { REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
@@ -13,7 +13,7 @@ const forge = getMonumentType(FORGE)!;
 const richWorld = (extra: Parameters<typeof createTestWorld>[0] = {}) => {
   const world = createTestWorld({
     // The bill's resources only have storage once their techs are known.
-    researchedTechs: ['monuments', 'masonry', 'glassblowing', 'iron_smelting'],
+    researchedTechs: ['monuments', 'masonry', 'glassblowing', 'iron_smelting', 'bronze_alloy'],
     skills: ['inspiring_faith'],
     ...extra,
   });
@@ -21,10 +21,12 @@ const richWorld = (extra: Parameters<typeof createTestWorld>[0] = {}) => {
   world.resources.concrete = 1e6;
   world.resources.iron = 1e6;
   world.resources.glass = 1e6;
+  world.resources.bronze = 1e6;
   world.resources.production_influence = 1e9;
   world.cityCenter.storage.concrete = 1e6;
   world.cityCenter.storage.iron = 1e6;
   world.cityCenter.storage.glass = 1e6;
+  world.cityCenter.storage.bronze = 1e6;
 
   return world;
 };
@@ -230,7 +232,49 @@ describe('persistence', () => {
     if (payload.prestige) {delete (payload.prestige as { skills?: unknown }).skills;}
     const loaded = deserializePayload(payload);
 
-    expect(loaded.monuments).toEqual({});
+    expect(loaded.monuments[FORGE]).toEqual({ completed: 0, progress: 0, building: false });
     expect(loaded.prestige.skills).toEqual([]);
+  });
+});
+
+describe('first monument bill sizing', () => {
+  it('keeps a 1% glass chunk at or under 35', () => {
+    const forge = MONUMENTS.find((m) => m.id === FORGE)!;
+    expect((forge.baseCost.glass ?? 0) / MONUMENT_STEPS).toBeLessThanOrEqual(35);
+  });
+
+  it('includes bronze in the bill', () => {
+    const forge = MONUMENTS.find((m) => m.id === FORGE)!;
+    expect(forge.baseCost.bronze ?? 0).toBeGreaterThan(0);
+  });
+});
+
+describe('toggling without resources, and the tab counts', () => {
+  it('flips on with storage but no stock, waits, then records the last step time', () => {
+    const world = richWorld();
+    world.resources.concrete = 0;
+    const engine = new GameEngine(world);
+
+    expect(engine.setMonumentBuilding(FORGE, true)).toBe(true);
+    engine.runTicks(5);
+    expect(engine.isMonumentBuilding(FORGE)).toBe(true);
+    expect(engine.getMonumentProgress(FORGE)).toBe(0);
+    expect(engine.getState().monuments[FORGE]!.lastStepTime).toBeUndefined();
+
+    engine.getState().resources.concrete = 1e6;
+    engine.runTicks(1);
+    expect(engine.getMonumentProgress(FORGE)).toBe(1);
+    expect(engine.getState().monuments[FORGE]!.lastStepTime).toBeGreaterThan(0);
+  });
+
+  it('counts startable and building monuments', () => {
+    const engine = new GameEngine(richWorld());
+    expect(engine.getMonumentCounts()).toEqual({ building: 0, startable: 1 });
+    engine.setMonumentBuilding(FORGE, true);
+    expect(engine.getMonumentCounts()).toEqual({ building: 1, startable: 1 });
+
+    const small = richWorld();
+    small.cityCenter.storage.concrete = 1;
+    expect(new GameEngine(small).getMonumentCounts()).toEqual({ building: 0, startable: 0 });
   });
 });

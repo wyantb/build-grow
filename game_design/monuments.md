@@ -92,7 +92,8 @@ Production influence sink. Per finished copy:
 - +2 `bronze_caster` and +2 `iron_caster` job slots, on top of the kilns and
   smelters.
 
-Base bill (the first copy): 4000 concrete, 3000 iron, 2000 glass, 35000
-production influence.
+Base bill (the first copy): 4100 concrete, 4800 iron, 4800 bronze, 1600 glass,
+75000 production influence (sized from about 25 minutes of net income in a played-out
+save). A 1% chunk of glass stays at or under 35 (16 for copy 0).
 
 More monuments are planned, at minimum one themed per influence.

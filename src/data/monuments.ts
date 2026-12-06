@@ -70,16 +70,15 @@ export const MONUMENTS: MonumentType[] = [
     name: 'Temple of the Grand Forge',
     description: 'A vast temple to metal and the hands that shape it. Each finished copy deepens the production boost your past lives earned, adds research and raw-material storage, and houses more casters.',
     requiresTechs: ['monuments'],
-    // TODO update for new numbers
-    // Sized from ~25 minutes of net income in a stronger/more dedicated save
-    // than brianNearMonu1's predecessor (concrete ~1.8/s, iron ~1.2/s, glass ~1.1/s,
-    // production influence ~21/s there).
+    // Sized from ~25 minutes of net income in a save played out until most
+    // resources were capped (concrete ~2.7/s, iron ~3.2/s, bronze ~3.2/s,
+    // glass ~1.1/s).
     baseCost: {
-      concrete: 4000,
-      iron: 3000,
-      // TODO add bronze
-      glass: 2000,
-      production_influence: 35000,
+      concrete: 4100,
+      iron: 4800,
+      bronze: 4800,
+      glass: 1600,
+      production_influence: 75000,
     },
     storageBonus: {
       research: 1250,
@@ -102,3 +101,17 @@ export const MONUMENTS: MonumentType[] = [
 const monumentsById = new Map(MONUMENTS.map((m) => [m.id, m]));
 
 export const getMonumentType = (id: string): MonumentType | undefined => monumentsById.get(id);
+
+/**
+ * Give every catalog monument an entry in a world's progress record. The UI
+ * reads `state.monuments[id]` by key, and a Solid store does not notify a
+ * reader of a key that did not exist when it was read, so each entry must be
+ * present from the first mirror on.
+ */
+export function ensureMonumentEntries(
+  monuments: Record<string, { completed: number; progress: number; building: boolean; lastStepTime?: number | undefined }>,
+): void {
+  for (const type of MONUMENTS) {
+    monuments[type.id] ??= { completed: 0, progress: 0, building: false };
+  }
+}
