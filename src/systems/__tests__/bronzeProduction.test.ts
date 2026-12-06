@@ -77,14 +77,14 @@ describe('the bronze production chain', () => {
     expect(after - before).toBeCloseTo(2.25, 5);
   });
 
-  it('bronze_caster benefits from constitution stat', () => {
+  it('bronze_caster benefits from wisdom stat', () => {
     const engine = new GameEngine(createTestWorld({
       buildings: ['copper_kiln'],
       unlockedBuildings: ['copper_kiln'],
       researchedTechs: ['mining', 'bronze_alloy'],
       workers: { bronze_caster: 1 },
       species: {
-        human: { constitution: 120 },
+        human: { wisdom: 120 },
       },
       jobSpecies: { bronze_caster: { human: 1 } },
       resources: { copper: 100, tin: 100, bronze: 0 },
@@ -94,7 +94,7 @@ describe('the bronze production chain', () => {
     engine.runTicks(10);
     const after = engine.getState().resources.bronze;
 
-    // Constitution 120 => +20% rate. Base 0.25/tick => 2.5 * 1.2 = 3.0
+    // Wisdom 120 => +20% rate. Base 0.25/tick => 2.5 * 1.2 = 3.0
     expect(after - before).toBeCloseTo(3.0, 5);
   });
 });

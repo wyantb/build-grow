@@ -124,7 +124,7 @@ describe('a job staffed by one species', () => {
       population: 4,
       workers: { unemployed: 3 },
       buildings: ['lumberjack'],
-      species: { human: { strength: 80, intelligence: 90 } },
+      species: { human: { strength: 80, dexterity: 90 } },
     }));
 
     engine.assignWorkers('lumberjack', 1);
@@ -145,7 +145,7 @@ describe('a job staffed by one species', () => {
       population: 4,
       workers: { unemployed: 3 },
       buildings: ['lumberjack'],
-      species: { human: { strength: 130, intelligence: 85 } },
+      species: { human: { strength: 130, dexterity: 85 } },
     }));
 
     engine.assignWorkers('lumberjack', 1);
@@ -166,7 +166,7 @@ describe('a job staffed by one species', () => {
       population: 4,
       workers: { unemployed: 3 },
       buildings: ['lumberjack'],
-      species: { human: { strength: 5, intelligence: 5 } },
+      species: { human: { strength: 5, dexterity: 5 } },
     }));
 
     engine.assignWorkers('lumberjack', 1);
@@ -182,12 +182,12 @@ describe('a job staffed by one species', () => {
 });
 
 describe('the worked examples from the design', () => {
-  it('gives a lumberjack with 80 strength and 90 intelligence a 0.8 x 0.95 rate', () => {
+  it('gives a lumberjack with 80 strength and 90 dexterity a 0.8 x 0.95 rate', () => {
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { unemployed: 3 },
       buildings: ['lumberjack'],
-      species: { human: { strength: 80, intelligence: 90 } },
+      species: { human: { strength: 80, dexterity: 90 } },
     }));
 
     engine.assignWorkers('lumberjack', 1);
@@ -198,12 +198,12 @@ describe('the worked examples from the design', () => {
     expect(rate / base).toBeCloseTo(0.8 * 0.95, 10);
   });
 
-  it('gives a lumberjack with 130 strength and 85 intelligence a 1.3 x 0.925 rate', () => {
+  it('gives a lumberjack with 130 strength and 85 dexterity a 1.3 x 0.925 rate', () => {
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { unemployed: 3 },
       buildings: ['lumberjack'],
-      species: { human: { strength: 130, intelligence: 85 } },
+      species: { human: { strength: 130, dexterity: 85 } },
     }));
 
     engine.assignWorkers('lumberjack', 1);
@@ -216,8 +216,8 @@ describe('the worked examples from the design', () => {
 });
 
 describe('a job with the stats of the design', () => {
-  it('gives the lumberjack strength and intelligence', () => {
-    expect(JOB_STATS['lumberjack']).toEqual({ primary: 'strength', secondary: 'intelligence' });
+  it('gives the lumberjack strength and dexterity', () => {
+    expect(JOB_STATS['lumberjack']).toEqual({ primary: 'strength', secondary: 'dexterity' });
   });
 
   it('gives the quarrier strength and constitution', () => {
@@ -314,8 +314,8 @@ describe('a job staffed by more than one species', () => {
       workers: { lumberjack: 2, unemployed: 2 },
       buildings: ['lumberjack', 'lumberjack'],
       species: {
-        human: { strength: 80, intelligence: 100 },
-        elf: { strength: 120, intelligence: 100 },
+        human: { strength: 80, dexterity: 100 },
+        elf: { strength: 120, dexterity: 100 },
       },
       jobSpecies: { lumberjack: { human: 1, elf: 1 }, unemployed: { human: 1, elf: 1 } },
     }));
@@ -333,8 +333,8 @@ describe('a job staffed by more than one species', () => {
       workers: { lumberjack: 2, unemployed: 2 },
       buildings: ['lumberjack', 'lumberjack'],
       species: {
-        human: { strength: 100, intelligence: 100 },
-        elf: { strength: 60, intelligence: 100 },
+        human: { strength: 100, dexterity: 100 },
+        elf: { strength: 60, dexterity: 100 },
       },
       jobSpecies: { lumberjack: { human: 1, elf: 1 }, unemployed: { human: 1, elf: 1 } },
     }));
@@ -420,7 +420,7 @@ describe('the rate the engine reports', () => {
       population: 5,
       workers: { unemployed: 4 },
       buildings: ['lumberjack'],
-      species: { human: { strength: 80, intelligence: 90 } },
+      species: { human: { strength: 80, dexterity: 90 } },
     }));
 
     engine.assignWorkers('lumberjack', 1);
@@ -482,8 +482,8 @@ describe('the rate the engine reports', () => {
       workers: { unemployed: 5 },
       buildings: ['lumberjack', 'lumberjack'],
       species: {
-        human: { strength: 80, intelligence: 100 },
-        elf: { strength: 120, intelligence: 100 },
+        human: { strength: 80, dexterity: 100 },
+        elf: { strength: 120, dexterity: 100 },
       },
       jobSpecies: { unemployed: { human: 3, elf: 2 } },
     }));
