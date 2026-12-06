@@ -2,9 +2,11 @@ import { For, Show, createSignal, createMemo, onSettled } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
 import type { StoryLogEntry } from '../../types/worldState.js';
-import { getStoryHint } from '../../data/story.js';
+import { getStoryHint, SKILL_ENTRY_ID_PREFIX } from '../../data/story.js';
 import { formatCalendarDateLong } from '../../systems/calendar.js';
+import { getSkill } from '../../data/skills.js';
 import Dialog from '../ui/Dialog.js';
+import Tooltip from '../ui/Tooltip.js';
 
 /**
  * The story history view.
@@ -82,7 +84,16 @@ const StoryView: Component<StoryViewProps> = (props) => {
               }
             }}
           >
-            <div class="story-entry-text">{entry.text}</div>
+            <Show
+              when={entry.type === 'skill' && getSkill(entry.id.slice(SKILL_ENTRY_ID_PREFIX.length))}
+              fallback={<div class="story-entry-text">{entry.text}</div>}
+            >
+              {(skill) => (
+                <Tooltip content={skill().description} placement="top">
+                  <div class="story-entry-text" tabindex={0}>{entry.text}</div>
+                </Tooltip>
+              )}
+            </Show>
             <Show when={entry.type === 'story' && getStoryHint(entry.id) && !gameState.isStoryHintDismissed(entry.id)}>
               <div class="story-entry-text story-entry-hintbox">
                 {'\n\n'}{getStoryHint(entry.id)}
