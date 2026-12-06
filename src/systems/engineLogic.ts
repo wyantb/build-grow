@@ -17,7 +17,9 @@ import {
   MONUMENT_STEPS,
   MONUMENTS,
   WI_ACCRUAL_LOG_BASE,
+  WI_CAP_BONUS_UNLOCK_COPIES,
   WI_PRODUCTION_LOG_BASE,
+  WI_PRODUCTION_UNLOCK_COPIES,
   type InfluenceKey,
 } from '../data/monuments.js';
 import type { Resource } from '../types/worldState.js';
@@ -252,9 +254,12 @@ export function getResourceCategory(resource: string): ResourceCategory | undefi
 // its own influence and drives two multipliers:
 //   - accrualMultiplier: scales how fast overflow becomes new influence
 //     (of every type; unlocked by the monument's first finished copy).
+//   - capBonus: a flat influence add per second for each resource of the
+//     monument's own influence type that overflows its cap (unlocked by the
+//     second finished copy; needs no history).
 //   - productionBoost: a terminal multiplier on raw + manufactured net rates
-//     (unlocked by the second finished copy).
-// Both clamp to >= 1 so a fresh player (no history) is never penalized.
+//     (unlocked by the third finished copy).
+// The two history-driven multipliers clamp to >= 1 so a fresh player (no history) is never penalized.
 // ---------------------------------------------------------------------------
 
 /**
@@ -274,7 +279,8 @@ export function getWorldInfluenceState(state: WorldState): number {
  * What one monument type's slot contributes, from the latest rebirth's
  * snapshot of its influence. `wi` is that snapshot (0 with no history).
  * The first finished copy unlocks the accrual multiplier; the second unlocks
- * the production boost, which then grows with each further copy.
+ * the cap bonus; the third unlocks the production boost, which then grows with
+ * each further copy.
  */
 export interface WiSlotEffect {
   monumentId: string;
@@ -286,11 +292,14 @@ export interface WiSlotEffect {
   accrualUnlocked: boolean;
   /** `clamp>=1(log_base(wi))`: the accrual multiplier this slot grants (1 while locked). */
   accrualFactor: number;
+  capBonusUnlocked: boolean;
+  /** Finished copies that multiply `log10(cap)` in the cap bonus (0 while locked). */
+  capBonusCopies: number;
   productionBase: number;
   productionUnlocked: boolean;
   /** `clamp>=1(1 + log_base(wi)/100)`: the bonus one boost step grants. */
   productionStepFactor: number;
-  /** `1 + (copies - 1) x (stepFactor - 1)`: this slot's production term (1 while locked). */
+  /** `1 + (copies - 2) x (stepFactor - 1)`: this slot's production term (1 while locked). */
   productionTerm: number;
 }
 
@@ -307,7 +316,8 @@ export function getWiSlotEffects(state: WorldState): WiSlotEffect[] {
     const accrualBase = WI_ACCRUAL_LOG_BASE;
     const productionBase = WI_PRODUCTION_LOG_BASE;
     const accrualUnlocked = copies >= 1;
-    const productionUnlocked = copies >= 2;
+    const capBonusUnlocked = copies >= WI_CAP_BONUS_UNLOCK_COPIES;
+    const productionUnlocked = copies >= WI_PRODUCTION_UNLOCK_COPIES;
     const productionStepFactor = clampGe1(1 + logBase(wi, productionBase) / 100);
 
     return {
@@ -319,10 +329,14 @@ export function getWiSlotEffects(state: WorldState): WiSlotEffect[] {
       accrualBase,
       accrualUnlocked,
       accrualFactor: accrualUnlocked ? clampGe1(logBase(wi, accrualBase)) : 1,
+      capBonusUnlocked,
+      capBonusCopies: capBonusUnlocked ? copies : 0,
       productionBase,
       productionUnlocked,
       productionStepFactor,
-      productionTerm: productionUnlocked ? 1 + (copies - 1) * (productionStepFactor - 1) : 1,
+      productionTerm: productionUnlocked
+        ? 1 + (copies - WI_PRODUCTION_UNLOCK_COPIES + 1) * (productionStepFactor - 1)
+        : 1,
     };
   });
 }
@@ -330,10 +344,30 @@ export function getWiSlotEffects(state: WorldState): WiSlotEffect[] {
 /**
  * The production boost from prior births' influence, as a terminal multiplier
  * on raw + manufactured net rates: the product of every slot's production
- * term. A world with fewer than two copies of a monument, or no history, is x1.
+ * term. A world with fewer than three copies of a monument, or no history, is x1.
  */
 export function getProductionBoostState(state: WorldState): number {
   return getWiSlotEffects(state).reduce((boost, effect) => boost * effect.productionTerm, 1);
+}
+
+/**
+ * The cap bonus, in influence per second, for one overflowing resource whose
+ * overflow feeds `influenceType`: each monument type of that influence with a
+ * second finished copy adds `copies x log10(cap)`. It is a flat add on the
+ * pre-multiplier gain and needs no rebirth history. 0 while no monument of
+ * the type has unlocked it, or when the cap is 1 or less.
+ */
+export function getCapInfluenceBonusPerSecond(
+  state: WorldState,
+  influenceType: InfluenceKey,
+  cap: number,
+): number {
+  if (cap <= 1) {return 0;}
+  const copies = getWiSlotEffects(state)
+    .filter((effect) => effect.influenceType === influenceType)
+    .reduce((sum, effect) => sum + effect.capBonusCopies, 0);
+
+  return copies * Math.log10(cap);
 }
 
 /**

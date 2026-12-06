@@ -32,6 +32,7 @@ import {
   getMonumentType,
   INFLUENCE_HISTORY_DEPTH,
   INFLUENCE_KEYS,
+  type InfluenceKey,
   monumentGrantsFaith,
   MONUMENT_STEPS,
   MONUMENTS,
@@ -74,6 +75,7 @@ import {
   canAffordFaithBuyState,
   getWorldInfluenceState,
   getProductionBoostState,
+  getCapInfluenceBonusPerSecond,
   getWiSlotEffects,
   type WiSlotEffect,
   getInfluenceAccrualMultiplierState,
@@ -1597,8 +1599,10 @@ class GameEngine {
    * produced this tick and now sits above its cap, the amount the clamp is
    * about to discard becomes influence: `overflow × baseFactor` of
    * `production_influence` for raw/manufactured resources, and
-   * `overflow × 2` of `scientific_influence` for research. Each is scaled
-   * by the influence accrual multiplier (from prior births' history).
+   * `overflow × 2` of `scientific_influence` for research. Each overflowing
+   * resource also adds the monuments' cap bonus (a flat add per second, see
+   * `getCapInfluenceBonusPerSecond`). The sum is scaled by the influence
+   * accrual multiplier (from prior births' history).
    *
    * World Influence itself is *not* accrued here: it is a derived value, the
    * live sum of cultural + production + scientific influence (see
@@ -1622,7 +1626,8 @@ class GameEngine {
       // Only raw materials, manufactured goods, and research generate
       // influence from overflow. Metaphysical/abstract resources do not.
       if (key === 'research') {
-        scientificGained += overflow * SCIENTIFIC_INFLUENCE_FACTOR;
+        scientificGained += overflow * SCIENTIFIC_INFLUENCE_FACTOR
+          + this.capBonusPerTick('scientific_influence', cap);
       } else if (entry.productionInfluence) {
         // A resource that co-produces influence (plays → cultural, discourse
         // → cultural + scientific, manuscript → scientific) already pays out
@@ -1630,9 +1635,11 @@ class GameEngine {
         // influence, or it would be counted twice.
         continue;
       } else if (category === 'rawMaterial') {
-        productionGained += overflow * (entry.baseFactor / RAW_INFLUENCE_MOD);
+        productionGained += overflow * (entry.baseFactor / RAW_INFLUENCE_MOD)
+          + this.capBonusPerTick('production_influence', cap);
       } else if (category === 'manufactured') {
-        productionGained += overflow * entry.baseFactor;
+        productionGained += overflow * entry.baseFactor
+          + this.capBonusPerTick('production_influence', cap);
       }
     }
 
@@ -1642,6 +1649,15 @@ class GameEngine {
     if (scientificGained > 0) {
       this.state.resources.scientific_influence += scientificGained * accrualMult;
     }
+  }
+
+  /**
+   * The monuments' cap bonus for one overflowing resource, per tick: the
+   * per-second bonus spread over a second of ticks, before the accrual
+   * multiplier. See `getCapInfluenceBonusPerSecond`.
+   */
+  private capBonusPerTick(influenceType: InfluenceKey, cap: number): number {
+    return getCapInfluenceBonusPerSecond(this.state, influenceType, cap) / TICKS_PER_SECOND;
   }
 
   /**
@@ -3614,9 +3630,9 @@ class GameEngine {
    *   (the same derivation as the tick's `applyProductionInfluence`).
    * - `production_influence`: one entry per capped raw-material or
    *   manufactured resource that is being produced this tick and sits above
-   *   its cap, valued at `overflow × baseFactor × accrualMultiplier`.
+   *   its cap, valued at `(overflow × baseFactor + capBonus) × accrualMultiplier`.
    * - `scientific_influence`: a single entry for research overflow, valued
-   *   at `overflow × SCIENTIFIC_INFLUENCE_FACTOR × accrualMultiplier`.
+   *   at `(overflow × SCIENTIFIC_INFLUENCE_FACTOR + capBonus) × accrualMultiplier`.
    *
    * The overflow-based entries project the post-production stock
    * (`state + netPerTickProduction`) to recover the overflow the tick sees
@@ -3819,7 +3835,8 @@ class GameEngine {
 
       const entry: ResourceEntry = RESOURCES[key];
       if (key === 'research') {
-        const gained = overflow * SCIENTIFIC_INFLUENCE_FACTOR;
+        const gained = overflow * SCIENTIFIC_INFLUENCE_FACTOR
+          + this.capBonusPerTick('scientific_influence', cap);
         scientificGain += gained;
         scientificEntries = [{ label: 'Research', value: gained * accrualMult * this.ticksPerSecond() }];
       } else if (entry.productionInfluence) {
@@ -3827,7 +3844,8 @@ class GameEngine {
         continue;
       } else if (entry.category === 'rawMaterial' || entry.category === 'manufactured') {
         const rawMod = entry.category === 'rawMaterial' ? RAW_INFLUENCE_MOD : 1;
-        const gained = overflow * entry.baseFactor / rawMod;
+        const gained = overflow * entry.baseFactor / rawMod
+          + this.capBonusPerTick('production_influence', cap);
         productionGain += gained;
         productionEntries.push({
           label: entry.name,

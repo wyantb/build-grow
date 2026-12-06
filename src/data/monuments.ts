@@ -11,8 +11,14 @@ export const INFLUENCE_HISTORY_DEPTH = 5;
 /** Log base of the accrual multiplier (the first finished copy). */
 export const WI_ACCRUAL_LOG_BASE = 10;
 
-/** Log base of the production boost (the second finished copy). */
+/** Log base of the production boost (the third finished copy). */
 export const WI_PRODUCTION_LOG_BASE = 10;
+
+/** Finished copies of a monument type before its cap bonus unlocks. */
+export const WI_CAP_BONUS_UNLOCK_COPIES = 2;
+
+/** Finished copies of a monument type before its production boost unlocks. */
+export const WI_PRODUCTION_UNLOCK_COPIES = 3;
 
 /**
  * Monuments: huge, slowly built structures that live in the City Center.
@@ -41,9 +47,9 @@ export interface MonumentType {
   jobSlots?: Record<string, number>;
   /**
    * The influence this monument themes: its sink, and the one history it
-   * reads. Its effects are universal: they apply to every influence. The
-   * first finished copy unlocks the accrual multiplier; the second unlocks the
-   * production boost (see `getWiSlotEffects`).
+   * reads. The first finished copy unlocks the accrual multiplier (universal);
+   * the second unlocks the cap bonus (influence of its own type only); the
+   * third unlocks the production boost (universal). See `getWiSlotEffects`.
    */
   influenceType: InfluenceKey;
   /** A skill the avatar earns when the first copy of this monument finishes. */

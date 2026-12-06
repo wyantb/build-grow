@@ -187,8 +187,8 @@ each rebirth and accumulate tick by tick:
   `discourse` feeds half of its influence, at `1 unit per baseFactor`
   produced.
 
-The accrual (`production_influence` and `scientific_influence`) is
-multiplied by an **accrual multiplier** (below) before it is added.
+The accrual (`production_influence` and `scientific_influence`), cap bonus
+included, is multiplied by an **accrual multiplier** (below) before it is added.
 Co-produced influence (the cultural share and the scientific share from
 discourse and manuscripts) arrives at the realized production rate, not from
 overflow, so it is not scaled by the accrual multiplier.
@@ -212,15 +212,19 @@ resets.
 The current birth's influence does **not** boost the current birth —
 the multipliers below read the history ring, not the live value.
 
-**The two log multipliers.** Both are unlocked and computed per monument
+**The log multipliers.** Both are unlocked and computed per monument
 type (see `monuments.md`): a monument reads the latest snapshot of its own
-influence (the Forge reads `production_influence`), `WI`.
+influence (the Forge reads `production_influence`), `WI`. A third effect, the
+**cap bonus**, needs no history: a monument type's second finished copy adds
+`copies × log10(cap)` influence per second for each capped resource feeding its
+influence type, added to the overflow gain before the accrual multiplier
+(see `monuments.md`).
 
 1. **Production boost** — applied every tick to raw and manufactured net
-   rates. Unlocked by a monument type's **second** finished copy:
+   rates. Unlocked by a monument type's **third** finished copy:
 
    ```
-   monumentTerm(i) = 1 + (copies(i) − 1) × (clamp≥1(1 + log10(WI(i)) / 100) − 1)
+   monumentTerm(i) = 1 + (copies(i) − 2) × (clamp≥1(1 + log10(WI(i)) / 100) − 1)
    productionBoost = Π monumentTerm(i)
    ```
 
@@ -238,7 +242,7 @@ influence (the Forge reads `production_influence`), `WI`.
 A first-ever rebirth (no history) or a world without the matching monument
 copies → ×1.
 
-Both clamp to `≥1` so a fresh player is never penalized.
+Both multipliers clamp to `≥1` so a fresh player is never penalized.
 
 **Villages do not gate on World Influence.** Village friendly-promotion
 stays on `cultural_influence` (village-2 at 400000). World Influence drives

@@ -81,8 +81,13 @@ const MonumentGroup: Component<{ id: string }> = (props) => {
                         Accrual (1st temple): all influence gain x{formatNumber(e().accrualFactor)}
                         {' '}(log{e().accrualBase} of last rebirth){e().accrualUnlocked ? '' : ' — locked'}
                       </div>
+                      {/* TODO BRIAN */}
+                      <div class={e().capBonusUnlocked ? '' : 'tooltip-requirement'}>
+                        Capped storage (2nd temple): each capped resource adds temples x log10(cap) influence per second (now {e().capBonusCopies} x)
+                        {e().capBonusUnlocked ? '' : ' — locked'}
+                      </div>
                       <div class={e().productionUnlocked ? '' : 'tooltip-requirement'}>
-                        Production (2nd temple): x{formatNumber(e().productionStepFactor)} per step, now x{formatNumber(e().productionTerm)}
+                        Production (3rd temple): x{formatNumber(e().productionStepFactor)} per step, now x{formatNumber(e().productionTerm)}
                         {' '}(1 + log{e().productionBase}/100){e().productionUnlocked ? '' : ' — locked'}
                       </div>
                       <div class="tooltip-available">

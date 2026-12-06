@@ -62,24 +62,33 @@ lives in `src/data/story.ts`.
 
 ## World Influence boosts
 
-Each monument type themes one influence (the Forge: production). It reads the
-**latest rebirth's snapshot** of that influence, `WI`, and unlocks two effects
-as copies finish:
+Each monument type themes one influence (the Forge: production). Three effects
+unlock as copies finish:
 
-- **1st finished copy: the accrual multiplier.** Overflow that becomes new
+- **1st finished copy: the accrual multiplier.** It reads the **latest rebirth's
+  snapshot** of the monument's influence, `WI`. Overflow that becomes new
   influence, **of every type**, is multiplied by `clamp≥1(log10(WI))`. It is
   flat: more copies add nothing. A monument reads its own influence but its
   effect is universal.
-- **2nd finished copy: the production boost.** Each monument type adds
-  `1 + (copies − 1) × (clamp≥1(1 + log10(WI) / 100) − 1)`. Copy 2 gives one
-  step, copy 3 two, and so on. The types multiply into the one boost on raw
+- **2nd finished copy: the cap bonus.** Each resource whose overflow feeds the
+  monument's influence type and is **capped** (overflowing its cap this tick)
+  adds `copies × log10(cap)` influence **per second**, before the accrual
+  multiplier. It is a flat add, needs no rebirth history, and counts only
+  copies of monuments that read the influence the resource feeds (the Forge
+  counts for raw and manufactured resources; research feeds scientific
+  influence, which a future monument would theme). A resource that is not
+  capped adds nothing. A higher storage cap raises the bonus, logarithmically.
+- **3rd finished copy: the production boost.** Each monument type adds
+  `1 + (copies − 2) × (clamp≥1(1 + log10(WI) / 100) − 1)`. Copy 3 gives one
+  step, copy 4 two, and so on. The types multiply into the one boost on raw
   and manufactured rates.
 
-With no copy, no history, or `WI ≤ 10` a term is 1. Both effects are 1 in the
-first life: they read prior rebirths. The City Center shows the live values in
-the info (i) icon beside the temple's name, along with its flavor text. The
-resources panel shows one `WI(1)` row (the latest snapshots summed) once a
-rebirth has happened, with the per-type breakdown in its tooltip.
+With no copy, no history, or `WI ≤ 10` the two history-driven terms are 1.
+They read prior rebirths, so they are 1 in the first life; the cap bonus works
+from the first life. The City Center shows the live values in the info (i)
+icon beside the temple's name, along with its flavor text. The resources panel
+shows one `WI(1)` row (the latest snapshots summed) once a rebirth has
+happened, with the per-type breakdown in its tooltip.
 
 Open: later monuments will read the latest snapshot of their own influence too
 (a deeper look-back is not designed yet); only the Forge exists today.
@@ -100,7 +109,7 @@ discovered village 2 is granted `faith_instinct` on its next tick.
 
 Production influence sink. Per finished copy:
 
-- 1st copy: production influence accrual multiplier; 2nd and later: one more production boost step (see above).
+- 1st copy: production influence accrual multiplier; 2nd: the cap bonus; 3rd and later: one more production boost step (see above).
 - +1250 research cap.
 - +1250 storage for wood, stone, food, copper, tin and iron ore.
 - +2 `bronze_caster` and +2 `iron_caster` job slots, on top of the kilns and
