@@ -118,7 +118,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     name: 'Hut',
     description: 'Basic housing for your population; provides additional pop capacity.',
     cost: { wood: 20, stone: 10 },
-    costUpgrades: [{ requiresTech: 'urban_rowhomes', cost: { clay: 2 } }],
+    costUpgrades: [{ requiresTech: 'urban_rowhomes', cost: { clay: 5 } }],
     housingBonusUpgrades: [{ requiresTech: 'urban_rowhomes', housing: 1 }],
     category: 'Residential Block',
   },
