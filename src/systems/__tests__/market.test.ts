@@ -26,6 +26,7 @@ const marketWorld = (overrides: Parameters<typeof createTestWorld>[0] = {}) => c
 
 describe('Market availability', () => {
   it('has no market and no merchants before a market is built', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { merchant: 1 },
@@ -36,6 +37,7 @@ describe('Market availability', () => {
   });
 
   it('becomes available once a market is built', () => {
+    expect.assertions(2);
     const engine = new GameEngine(marketWorld());
 
     expect(engine.isMarketBuilt()).toBe(true);
@@ -43,6 +45,7 @@ describe('Market availability', () => {
   });
 
   it('reports no merchants when a market exists but none are assigned', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { unemployed: 4 },
@@ -54,6 +57,7 @@ describe('Market availability', () => {
   });
 
   it('does not trade while no market is built', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { merchant: 1 },
@@ -71,6 +75,7 @@ describe('Market availability', () => {
 
 describe('Market allocation', () => {
   it('refuses a new order when every merchant trade is taken', () => {
+    expect.assertions(3);
     const engine = new GameEngine(marketWorld());
 
     expect(engine.setMarketAllocation('buy', 'wood', 1)).toBe(true);
@@ -79,6 +84,7 @@ describe('Market allocation', () => {
   });
 
   it('accepts a new order up to the merchant count', () => {
+    expect.assertions(2);
     const engine = new GameEngine(marketWorld());
 
     expect(engine.setMarketAllocation('buy', 'wood', 1)).toBe(true);
@@ -86,6 +92,7 @@ describe('Market allocation', () => {
   });
 
   it('needs an extra merchant to raise the quantity of an existing order', () => {
+    expect.assertions(3);
     const engine = new GameEngine(marketWorld());
 
     // One merchant carries one trade, so a single unit is all it can offer.
@@ -95,6 +102,7 @@ describe('Market allocation', () => {
   });
 
   it('raises the quantity of an existing order when a trade is free', () => {
+    expect.assertions(4);
     const engine = new GameEngine(marketWorld({
       workers: { merchant: 2 },
     }));
@@ -106,6 +114,7 @@ describe('Market allocation', () => {
   });
 
   it('counts buy and sell trades together', () => {
+    expect.assertions(3);
     const engine = new GameEngine(marketWorld());
 
     expect(engine.setMarketAllocation('buy', 'wood', 1)).toBe(true);
@@ -114,6 +123,7 @@ describe('Market allocation', () => {
   });
 
   it('raises an order by a step of five', () => {
+    expect.assertions(3);
     const engine = new GameEngine(marketWorld({
       workers: { merchant: 5 },
     }));
@@ -124,6 +134,7 @@ describe('Market allocation', () => {
   });
 
   it('raises an order by a step of one on top of a larger order', () => {
+    expect.assertions(3);
     const engine = new GameEngine(marketWorld({
       workers: { merchant: 6 },
     }));
@@ -134,6 +145,7 @@ describe('Market allocation', () => {
   });
 
   it('refuses a step of five when fewer trades are free', () => {
+    expect.assertions(3);
     const engine = new GameEngine(marketWorld({
       workers: { merchant: 4 },
     }));
@@ -144,6 +156,7 @@ describe('Market allocation', () => {
   });
 
   it('releases an order when the quantity drops to zero', () => {
+    expect.assertions(4);
     const engine = new GameEngine(marketWorld({
       workers: { merchant: 2 },
     }));
@@ -155,6 +168,7 @@ describe('Market allocation', () => {
   });
 
   it('refuses a negative or non-finite allocation', () => {
+    expect.assertions(3);
     const engine = new GameEngine(marketWorld());
 
     expect(engine.setMarketAllocation('buy', 'wood', -1)).toBe(false);
@@ -163,6 +177,7 @@ describe('Market allocation', () => {
   });
 
   it('rejects gold as a tradable resource', () => {
+    expect.assertions(3);
     const engine = new GameEngine(marketWorld());
 
     expect(engine.setMarketAllocation('buy', 'gold' as never, 1)).toBe(false);
@@ -171,6 +186,7 @@ describe('Market allocation', () => {
   });
 
   it('drops a sale from the bottom-most resource when a merchant is removed', () => {
+    expect.assertions(2);
     const engine = new GameEngine(marketWorld({
       workers: { merchant: 2 },
     }));
@@ -184,6 +200,7 @@ describe('Market allocation', () => {
   });
 
   it('takes one trade off a sale when a merchant is removed', () => {
+    expect.assertions(1);
     const engine = new GameEngine(marketWorld({
       workers: { merchant: 3 },
     }));
@@ -196,6 +213,7 @@ describe('Market allocation', () => {
   });
 
   it('drops a buy when a merchant is removed and no sales remain', () => {
+    expect.assertions(2);
     const engine = new GameEngine(marketWorld({
       workers: { merchant: 2 },
     }));
@@ -212,6 +230,7 @@ describe('Market allocation', () => {
 
 describe('Caravanserai trade capacity', () => {
   it('gives each merchant one extra trade per caravanserai', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       population: 6,
       workers: { merchant: 3 },
@@ -225,6 +244,7 @@ describe('Caravanserai trade capacity', () => {
   });
 
   it('leaves the capacity unchanged without a caravanserai', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       population: 6,
       workers: { merchant: 3 },
@@ -236,6 +256,7 @@ describe('Caravanserai trade capacity', () => {
   });
 
   it('gives one merchant more capacity per caravanserai', () => {
+    expect.assertions(2);
     const one = new GameEngine(createTestWorld({
       population: 2,
       workers: { merchant: 1 },
@@ -255,6 +276,7 @@ describe('Caravanserai trade capacity', () => {
   });
 
   it('scales the capacity with the merchant count', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 6,
       workers: { merchant: 5 },
@@ -266,6 +288,7 @@ describe('Caravanserai trade capacity', () => {
   });
 
   it('has no capacity without merchants, however many caravanserai there are', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       population: 6,
       workers: { unemployed: 6 },
@@ -277,6 +300,7 @@ describe('Caravanserai trade capacity', () => {
   });
 
   it('lets a caravanserai carry an order that the merchants could not', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       population: 2,
       workers: { merchant: 1 },
@@ -291,6 +315,7 @@ describe('Caravanserai trade capacity', () => {
   });
 
   it('refuses an order beyond the capacity the caravanserai provide', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       population: 2,
       workers: { merchant: 1 },
@@ -304,6 +329,7 @@ describe('Caravanserai trade capacity', () => {
   });
 
   it('gives the extra capacity to the sell side as well', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       population: 2,
       workers: { merchant: 1 },
@@ -316,6 +342,7 @@ describe('Caravanserai trade capacity', () => {
   });
 
   it('trims orders that a removed merchant can no longer carry', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       population: 2,
       workers: { merchant: 1 },
@@ -336,6 +363,7 @@ describe('Caravanserai trade capacity', () => {
 
 describe('Market order direction', () => {
   it('cancels the sale when the same resource is bought', () => {
+    expect.assertions(3);
     const engine = new GameEngine(marketWorld({
       workers: { merchant: 2 },
     }));
@@ -349,6 +377,7 @@ describe('Market order direction', () => {
   });
 
   it('cancels the buy when the same resource is sold', () => {
+    expect.assertions(3);
     const engine = new GameEngine(marketWorld({
       workers: { merchant: 2 },
     }));
@@ -361,6 +390,7 @@ describe('Market order direction', () => {
   });
 
   it('frees the trade the cancelled order held', () => {
+    expect.assertions(3);
     const engine = new GameEngine(marketWorld());
     engine.setMarketAllocation('sell', 'wood', 1);
     expect(engine.getFreeMarketTrades()).toBe(0);
@@ -373,6 +403,7 @@ describe('Market order direction', () => {
   });
 
   it('frees every trade a cancelled multi-unit order held', () => {
+    expect.assertions(4);
     const engine = new GameEngine(marketWorld({
       workers: { merchant: 3 },
     }));
@@ -388,6 +419,7 @@ describe('Market order direction', () => {
   });
 
   it('leaves the orders for other resources alone', () => {
+    expect.assertions(2);
     const engine = new GameEngine(marketWorld({
       workers: { merchant: 3 },
     }));
@@ -401,6 +433,7 @@ describe('Market order direction', () => {
   });
 
   it('clears the buy and the sell order for a resource', () => {
+    expect.assertions(4);
     const engine = new GameEngine(marketWorld({
       workers: { merchant: 2 },
     }));
@@ -415,6 +448,7 @@ describe('Market order direction', () => {
   });
 
   it('rejects clearing a resource that cannot be traded', () => {
+    expect.assertions(1);
     const engine = new GameEngine(marketWorld());
 
     expect(engine.clearMarketAllocation('gold' as never)).toBe(false);
@@ -423,6 +457,7 @@ describe('Market order direction', () => {
 
 describe('Market settlement', () => {
   it('sells resources for gold every tick', () => {
+    expect.assertions(2);
     const engine = new GameEngine(marketWorld({
       workers: { merchant: 2 },
       resources: { wood: 100 },
@@ -438,6 +473,7 @@ describe('Market settlement', () => {
   });
 
   it('buys resources with gold every tick', () => {
+    expect.assertions(2);
     const engine = new GameEngine(marketWorld({
       resources: { gold: 100 },
       marketBuys: { stone: 1 },
@@ -451,6 +487,7 @@ describe('Market settlement', () => {
   });
 
   it('settles sales before buys so a sale can fund a buy', () => {
+    expect.assertions(2);
     const engine = new GameEngine(marketWorld({
       workers: { merchant: 2 },
       resources: { wood: 100, gold: 0 },
@@ -470,6 +507,7 @@ describe('Market settlement', () => {
   });
 
   it('skips a buy when there is not enough gold', () => {
+    expect.assertions(2);
     const engine = new GameEngine(marketWorld({
       resources: { gold: 0 },
       marketBuys: { stone: 1 },
@@ -482,6 +520,7 @@ describe('Market settlement', () => {
   });
 
   it('sells only what is available', () => {
+    expect.assertions(2);
     const engine = new GameEngine(marketWorld({
       workers: { merchant: 5 },
       resources: { wood: 1 },
@@ -497,6 +536,7 @@ describe('Market settlement', () => {
 
 describe('Market rates', () => {
   it('includes a buy order in the resource and gold rates', () => {
+    expect.assertions(4);
     const engine = new GameEngine(marketWorld({
       resources: { gold: 100 },
       marketBuys: { wood: 1 },
@@ -511,6 +551,7 @@ describe('Market rates', () => {
   });
 
   it('includes a sell order in the resource and gold rates', () => {
+    expect.assertions(4);
     const engine = new GameEngine(marketWorld({
       resources: { wood: 100 },
       marketSells: { wood: 1 },
@@ -525,6 +566,7 @@ describe('Market rates', () => {
   });
 
   it('omits a buy order that cannot be paid for', () => {
+    expect.assertions(4);
     const engine = new GameEngine(marketWorld({
       workers: { merchant: 2 },
       resources: { gold: 0 },
@@ -538,6 +580,7 @@ describe('Market rates', () => {
   });
 
   it('counts only the part of a buy order that the gold covers', () => {
+    expect.assertions(2);
     const engine = new GameEngine(marketWorld({
       workers: { merchant: 2 },
       resources: { gold: getBuyPrice('wood') },
@@ -550,6 +593,7 @@ describe('Market rates', () => {
   });
 
   it('omits a sell order that has nothing to sell', () => {
+    expect.assertions(2);
     const engine = new GameEngine(marketWorld({
       workers: { merchant: 3 },
       resources: { wood: 0 },
@@ -561,6 +605,7 @@ describe('Market rates', () => {
   });
 
   it('reports no market flow without a market', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { merchant: 1 },
@@ -574,10 +619,12 @@ describe('Market rates', () => {
 
 describe('Market units per trade', () => {
   it('carries half a unit of a rarity-1 resource per position per tick', () => {
+    expect.assertions(1);
     expect(UNITS_PER_TRADE_PER_TICK).toBe(0.5);
   });
 
   it('divides the units by the resource\'s rarity', () => {
+    expect.assertions(1);
     const engine = new GameEngine(marketWorld({
       resources: { bronze: 100 },
       marketSells: { bronze: 1 },
@@ -592,6 +639,7 @@ describe('Market units per trade', () => {
   });
 
   it('trades half a unit for a single position', () => {
+    expect.assertions(1);
     const engine = new GameEngine(marketWorld({
       resources: { wood: 100 },
       marketSells: { wood: 1 },
@@ -603,6 +651,7 @@ describe('Market units per trade', () => {
   });
 
   it('trades one unit for two positions', () => {
+    expect.assertions(1);
     const engine = new GameEngine(marketWorld({
       workers: { merchant: 2 },
       resources: { wood: 100 },
@@ -617,6 +666,7 @@ describe('Market units per trade', () => {
 
 describe('Market gold rate per second', () => {
   it('reports the market gold rate per second', () => {
+    expect.assertions(1);
     const engine = new GameEngine(marketWorld({
       resources: { wood: 100 },
       marketSells: { wood: 1 },
@@ -628,6 +678,7 @@ describe('Market gold rate per second', () => {
   });
 
   it('reports the market gold rate per second as a negative for a buy', () => {
+    expect.assertions(1);
     const engine = new GameEngine(marketWorld({
       resources: { gold: 100 },
       marketBuys: { wood: 1 },
@@ -639,6 +690,7 @@ describe('Market gold rate per second', () => {
   });
 
   it('holds no job production in the market rate', () => {
+    expect.assertions(2);
     // A lumberjack makes wood but no gold, so the market gold rate stays at
     // zero even though the world has a working job.
     const engine = new GameEngine(marketWorld({
@@ -651,6 +703,7 @@ describe('Market gold rate per second', () => {
   });
 
   it('reports no market flow without a market', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { merchant: 1 },
@@ -663,6 +716,7 @@ describe('Market gold rate per second', () => {
 
 describe('Market flow per second', () => {
   it('reports the units bought per second', () => {
+    expect.assertions(2);
     const engine = new GameEngine(marketWorld({
       resources: { gold: 100 },
       marketBuys: { wood: 1 },
@@ -674,6 +728,7 @@ describe('Market flow per second', () => {
   });
 
   it('reports the units sold per second', () => {
+    expect.assertions(2);
     const engine = new GameEngine(marketWorld({
       resources: { wood: 100 },
       marketSells: { wood: 1 },
@@ -685,6 +740,7 @@ describe('Market flow per second', () => {
   });
 
   it('leaves out a buy that cannot be paid for', () => {
+    expect.assertions(1);
     const engine = new GameEngine(marketWorld({
       resources: { gold: 0 },
       marketBuys: { wood: 1 },
@@ -704,6 +760,7 @@ describe('Market shared positions', () => {
   });
 
   it('refuses a sell once buys use every position', () => {
+    expect.assertions(2);
     const engine = new GameEngine(world());
 
     expect(engine.setMarketAllocation('buy', 'stone', 2)).toBe(true);
@@ -711,6 +768,7 @@ describe('Market shared positions', () => {
   });
 
   it('flips a full order from sell to buy', () => {
+    expect.assertions(1);
     const engine = new GameEngine(world());
     engine.setMarketAllocation('sell', 'wood', 2);
 
@@ -718,6 +776,7 @@ describe('Market shared positions', () => {
   });
 
   it('drops the bottom-most order when a removed merchant leaves too many', () => {
+    expect.assertions(1);
     const engine = new GameEngine(world());
     engine.setMarketAllocation('buy', 'stone', 1);
     engine.setMarketAllocation('sell', 'wood', 1);
@@ -729,6 +788,7 @@ describe('Market shared positions', () => {
   });
 
   it('trims a world that arrives over capacity', () => {
+    expect.assertions(2);
     const state = world({ marketBuys: { stone: 2 }, marketSells: { wood: 2 } });
 
     const engine = new GameEngine(state);

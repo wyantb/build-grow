@@ -12,6 +12,7 @@ describe('farm_houses technology', () => {
   });
 
   it('gives each farm a second farmer slot once researched', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       buildings: ['farm', 'farm'],
       resources: { research: 350 },
@@ -27,6 +28,7 @@ describe('farm_houses technology', () => {
   });
 
   it('does not grant the extra farmer slot before the tech is researched', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['farm', 'farm', 'farm'],
     }));
@@ -35,6 +37,7 @@ describe('farm_houses technology', () => {
   });
 
   it('newly built farms get the extra farmer slot immediately when the tech is already researched', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       researchedTechs: ['farm_houses'],
     }));
@@ -47,6 +50,7 @@ describe('farm_houses technology', () => {
   });
 
   it('adds housing for each farm once researched', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       buildings: ['farm', 'farm'],
       researchedTechs: ['bronze_alloy'],
@@ -65,6 +69,7 @@ describe('farm_houses technology', () => {
   });
 
   it('housing does not apply before the tech is researched', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['farm', 'farm'],
     }));
@@ -75,6 +80,7 @@ describe('farm_houses technology', () => {
   });
 
   it('newly built farms get housing immediately when tech is already researched', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       researchedTechs: ['bronze_alloy', 'farm_houses'],
     }));
@@ -90,6 +96,7 @@ describe('farm_houses technology', () => {
 
 describe('jobBonusUpgrades (array form)', () => {
   it('getEffectiveJobBonus sums every researched upgrade and ignores unresearched ones', async () => {
+    expect.assertions(2);
     const { getEffectiveJobBonus, getBuildingType } = await import('../../data/buildings.js');
 
     const farm = getBuildingType('farm')!;
@@ -102,6 +109,7 @@ describe('jobBonusUpgrades (array form)', () => {
   });
 
   it('the farm still grants one extra farmer slot per copy after the migration', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['farm', 'farm'],
       researchedTechs: ['farm_houses'],

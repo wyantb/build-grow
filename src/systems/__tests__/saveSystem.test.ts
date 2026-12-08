@@ -60,6 +60,7 @@ afterEach(() => {
 
 describe('serializeState', () => {
   it('keeps the values that change while the game runs', () => {
+    expect.assertions(8);
     const world = createTestWorld({
       population: 12,
       resources: { wood: 300, stone: 100, food: 50, gold: 25, research: 0, clay: 0, copper: 0, tin: 0, bronze: 0, paper: 0 },
@@ -82,6 +83,7 @@ describe('serializeState', () => {
   });
 
   it('leaves out the catalog values that never change', () => {
+    expect.assertions(2);
     const world = createTestWorld({ buildings: ['hut'] });
     const payload = serializeState(world);
     const building = Object.values(payload.buildings)[0];
@@ -98,6 +100,7 @@ describe('serializeState', () => {
 
 describe('deserializePayload', () => {
   it('rebuilds the world from a payload', () => {
+    expect.assertions(5);
     const world = createTestWorld({
       population: 12,
       resources: { ...EMPTY_RESOURCE_BASE, wood: 300, stone: 100, food: 50, gold: 25 },
@@ -116,6 +119,7 @@ describe('deserializePayload', () => {
   });
 
   it('takes the catalog values back from the game data', () => {
+    expect.assertions(2);
     const world = createTestWorld({ buildings: ['hut'] });
     const restored = deserializePayload(serializeState(world));
     const building = restored.buildings['hut-0'];
@@ -125,6 +129,7 @@ describe('deserializePayload', () => {
   });
 
   it('keeps the species of a job through a round trip', () => {
+    expect.assertions(2);
     const world = createTestWorld({
       population: 5,
       workers: { lumberjack: 2, unemployed: 3 },
@@ -139,6 +144,7 @@ describe('deserializePayload', () => {
   });
 
   it('keeps the stats of the species through a round trip', () => {
+    expect.assertions(2);
     const world = createTestWorld({
       species: { human: { strength: 80, manaSensitivity: 5 } },
     });
@@ -150,6 +156,7 @@ describe('deserializePayload', () => {
   });
 
   it('takes the name of a species from the catalog', () => {
+    expect.assertions(1);
     const world = createTestWorld({});
     const restored = deserializePayload(serializeState(world));
 
@@ -157,6 +164,7 @@ describe('deserializePayload', () => {
   });
 
   it('keeps the stats a new game starts with when a save has none', () => {
+    expect.assertions(2);
     const world = createTestWorld({});
     const payload = serializeState(world);
 
@@ -169,6 +177,7 @@ describe('deserializePayload', () => {
   });
 
   it('skips a species the catalog no longer knows about', () => {
+    expect.assertions(2);
     const world = createTestWorld({});
     const payload = serializeState(world);
 
@@ -191,6 +200,7 @@ describe('deserializePayload', () => {
   });
 
   it('skips a job or building the catalog no longer knows about', () => {
+    expect.assertions(2);
     const world = createTestWorld({ buildings: ['hut'] });
     const payload = serializeState(world);
 
@@ -204,6 +214,7 @@ describe('deserializePayload', () => {
   });
 
   it('unlocks a building that was added after the save was written', () => {
+    expect.assertions(2);
     const world = createTestWorld({ buildings: ['hut'] });
     const payload = serializeState(world);
 
@@ -218,6 +229,7 @@ describe('deserializePayload', () => {
   });
 
   it('keeps the unlocks a save lists that a new game does not', () => {
+    expect.assertions(1);
     const world = createTestWorld({ buildings: ['hut'] });
     const payload = serializeState(world);
 
@@ -231,6 +243,7 @@ describe('deserializePayload', () => {
 
 describe('save and load round trip', () => {
   it('keeps every part of the world through a round trip', async () => {
+    expect.assertions(10);
     const engine = new GameEngine(createTestWorld({
       population: 40,
       resources: { ...EMPTY_RESOURCE_BASE, wood: 1234, stone: 567, food: 890, gold: 321 },
@@ -270,6 +283,7 @@ describe('save and load round trip', () => {
   });
 
   it('saves the world through local storage and reads it back', async () => {
+    expect.assertions(5);
     const engine = new GameEngine(createTestWorld({ population: 9 }));
     const envelope = createEnvelope(serializeState(engine.getState()));
 
@@ -291,6 +305,7 @@ describe('save and load round trip', () => {
   });
 
   it('reports that there is no save when the browser has none', async () => {
+    expect.assertions(2);
     const result = await readLocalSave();
 
     expect(result.ok).toBe(false);
@@ -303,6 +318,7 @@ describe('save and load round trip', () => {
   });
 
   it('rejects a stored value that is not a save', async () => {
+    expect.assertions(2);
     storage.setItem(SAVE_STORAGE_KEY, 'something else');
 
     const result = await readLocalSave();
@@ -317,6 +333,7 @@ describe('save and load round trip', () => {
   });
 
   it('rejects a damaged save instead of throwing', async () => {
+    expect.assertions(2);
     storage.setItem(SAVE_STORAGE_KEY, 'BG1:not-real-compressed-data');
 
     const result = await readLocalSave();
@@ -331,6 +348,7 @@ describe('save and load round trip', () => {
   });
 
   it('reports a browser that cannot compress instead of failing silently', async () => {
+    expect.assertions(2);
     const original = globalThis.CompressionStream;
 
     // A browser without the Compression Streams API cannot write a save.
@@ -352,6 +370,7 @@ describe('save and load round trip', () => {
   });
 
   it('deletes the save', async () => {
+    expect.assertions(1);
     await writeLocalSave(createEnvelope(serializeState(createTestWorld())));
     clearLocalSave();
 
@@ -361,6 +380,7 @@ describe('save and load round trip', () => {
 
 describe('version handling', () => {
   it('records the game version and the save format version', () => {
+    expect.assertions(3);
     const envelope = createEnvelope(serializeState(createTestWorld()));
 
     expect(envelope.format).toBe(SAVE_FORMAT);
@@ -369,6 +389,7 @@ describe('version handling', () => {
   });
 
   it('keeps the game version inside the payload as well', () => {
+    expect.assertions(2);
     const payload = serializeState(createTestWorld());
 
     expect(payload.version).toBe(GAME_VERSION);
@@ -379,6 +400,7 @@ describe('version handling', () => {
   });
 
   it('warns when the save came from a different game version', () => {
+    expect.assertions(3);
     const envelope = createEnvelope(serializeState(createTestWorld()));
 
     // A different minor version of the same major, so the save is compatible
@@ -401,6 +423,7 @@ describe('version handling', () => {
   });
 
   it('refuses a save from a different major version', () => {
+    expect.assertions(3);
     const envelope = createEnvelope(serializeState(createTestWorld()));
 
     // A major version the game is not on, whatever that happens to be.
@@ -422,6 +445,7 @@ describe('version handling', () => {
   });
 
   it('refuses a save written in a newer save format', () => {
+    expect.assertions(2);
     const envelope = createEnvelope(serializeState(createTestWorld()));
 
     envelope.saveVersion = SAVE_VERSION + 1;
@@ -438,6 +462,7 @@ describe('version handling', () => {
   });
 
   it('treats a different major version as incompatible', () => {
+    expect.assertions(4);
     const [major, minor] = GAME_VERSION.split('.');
 
     // The same major version is compatible, whatever the minor version is.
@@ -448,6 +473,7 @@ describe('version handling', () => {
   });
 
   it('still loads a save written before the payload carried a version', () => {
+    expect.assertions(2);
     const envelope = createEnvelope(serializeState(createTestWorld()));
 
     // A save from before the payload had a version field of its own.
@@ -465,6 +491,7 @@ describe('version handling', () => {
   });
 
   it('loads a save written before world_influence existed, filling it to zero', () => {
+    expect.assertions(3);
     const envelope = createEnvelope(serializeState(createTestWorld()));
 
     // A save from before the world_influence resource existed: the key is
@@ -491,6 +518,7 @@ describe('version handling', () => {
 
 describe('file export and import', () => {
   it('reads back a gzipped save file', async () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       population: 17,
       buildings: ['hut', 'farm'],
@@ -513,6 +541,7 @@ describe('file export and import', () => {
   });
 
   it('reads back a plain JSON save file', async () => {
+    expect.assertions(2);
     const envelope = createEnvelope(serializeState(createTestWorld({ population: 3 })));
     const file = new File([JSON.stringify(envelope)], 'save.json');
     const result = await readEnvelopeFromFile(file);
@@ -527,6 +556,7 @@ describe('file export and import', () => {
   });
 
   it('reports a file that is not a save', async () => {
+    expect.assertions(2);
     const file = new File(['just some text'], 'save.json.gz');
     const result = await readEnvelopeFromFile(file);
 
@@ -540,6 +570,7 @@ describe('file export and import', () => {
   });
 
   it('names the exported file after the save time', async () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld());
     const envelope = createEnvelope(serializeState(engine.getState()));
 

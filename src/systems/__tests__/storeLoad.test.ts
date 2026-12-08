@@ -13,6 +13,7 @@ afterEach(() => {
 
 describe('the store after a load', () => {
   it('shows the loaded world, not the one it replaced', () => {
+    expect.assertions(3);
     const gameState = getGameState();
 
     // Build and finish a hut, then save.
@@ -39,6 +40,7 @@ describe('the store after a load', () => {
   });
 
   it('drops a building the loaded world does not have', () => {
+    expect.assertions(2);
     const gameState = getGameState();
 
     gameState.buildBuilding('hut');
@@ -63,6 +65,7 @@ describe('the store after a load', () => {
   });
 
   it('puts the game clock back to where the save was taken', () => {
+    expect.assertions(2);
     const gameState = getGameState();
 
     gameState.buildBuilding('hut');
@@ -85,6 +88,7 @@ describe('the store after a load', () => {
 
 describe('the store unlocked lists', () => {
   it('keeps the unlocked buildings of the loaded world', () => {
+    expect.assertions(1);
     const gameState = getGameState();
 
     gameState.gameEngine.loadState(createTestWorld({
@@ -97,6 +101,7 @@ describe('the store unlocked lists', () => {
   });
 
   it('keeps the same array when a load does not change the unlocks', () => {
+    expect.assertions(1);
     const gameState = getGameState();
     const before = gameState.state.unlockedBuildings;
 
@@ -107,6 +112,7 @@ describe('the store unlocked lists', () => {
   });
 
   it('adds an unlocked building the loaded world has', () => {
+    expect.assertions(1);
     const gameState = getGameState();
 
     gameState.gameEngine.loadState(createTestWorld({
@@ -124,6 +130,7 @@ describe('the store unlocked lists', () => {
   });
 
   it('drops an unlocked building the loaded world does not have', () => {
+    expect.assertions(1);
     const gameState = getGameState();
 
     gameState.gameEngine.loadState(createTestWorld({
@@ -142,6 +149,7 @@ describe('the store unlocked lists', () => {
 
 describe('the store trade capacity', () => {
   it('counts the caravanserai into the capacity it reports', () => {
+    expect.assertions(2);
     const gameState = getGameState();
 
     gameState.gameEngine.loadState(createTestWorld({
@@ -156,6 +164,7 @@ describe('the store trade capacity', () => {
   });
 
   it('reports the capacity of the merchants alone without a caravanserai', () => {
+    expect.assertions(2);
     const gameState = getGameState();
 
     gameState.gameEngine.loadState(createTestWorld({

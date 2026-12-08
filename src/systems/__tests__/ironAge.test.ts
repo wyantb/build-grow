@@ -13,6 +13,7 @@ import { createTestWorld } from './testWorld.js';
  */
 describe('the iron mining chain', () => {
   it('an iron miner produces iron ore', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['iron_mine'],
       unlockedBuildings: ['iron_mine'],
@@ -26,6 +27,7 @@ describe('the iron mining chain', () => {
   });
 
   it('an iron smelter consumes iron ore to produce iron', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       buildings: ['iron_smelter'],
       unlockedBuildings: ['iron_smelter'],
@@ -41,6 +43,7 @@ describe('the iron mining chain', () => {
   });
 
   it('a smelter with no iron ore produces nothing', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['iron_smelter'],
       unlockedBuildings: ['iron_smelter'],
@@ -54,6 +57,7 @@ describe('the iron mining chain', () => {
   });
 
   it('iron ore and iron are not tradable before their techs', () => {
+    expect.assertions(2);
     // The cap is 0 until the tech is researched, so the resource is
     // effectively locked. The engine still lists the job's rate as 0
     // when the building is absent.
@@ -66,6 +70,7 @@ describe('the iron mining chain', () => {
   });
 
   it('iron ore and iron storage unlock with their techs', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       researchedTechs: ['iron_mining', 'iron_smelting'],
     }));
@@ -77,6 +82,7 @@ describe('the iron mining chain', () => {
 
 describe('the blacksmith tool boost', () => {
   it('a staffed blacksmith boosts a tool job by 35% per worker', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['blacksmith', 'copper_mine'],
       unlockedBuildings: ['blacksmith', 'copper_mine'],
@@ -93,6 +99,7 @@ describe('the blacksmith tool boost', () => {
   });
 
   it('a blacksmith with no iron grants no boost', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['blacksmith', 'copper_mine'],
       unlockedBuildings: ['blacksmith', 'copper_mine'],
@@ -106,6 +113,7 @@ describe('the blacksmith tool boost', () => {
   });
 
   it('a blacksmith grants no boost without the matching iron tool tech', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['blacksmith', 'copper_mine'],
       unlockedBuildings: ['blacksmith', 'copper_mine'],
@@ -119,6 +127,7 @@ describe('the blacksmith tool boost', () => {
   });
 
   it('iron tools compound multiplicatively with bronze tools', () => {
+    expect.assertions(1);
     // The core invariant of the iron tier: one bronzesmith (25%) and one
     // blacksmith (35%) multiply, not add. A copper miner at base 0.25
     // therefore yields 0.25 × 1.25 × 1.35 = 0.421875.
@@ -135,6 +144,7 @@ describe('the blacksmith tool boost', () => {
   });
 
   it('two blacksmiths stack additively within the granter', () => {
+    expect.assertions(1);
     // Within one granter type, workers add: two blacksmiths → 1.70×.
     // Combined with one bronzesmith (1.25×) → 1.25 × 1.70 = 2.125×.
     const engine = new GameEngine(createTestWorld({
@@ -150,6 +160,7 @@ describe('the blacksmith tool boost', () => {
   });
 
   it('a blacksmith with iron_pick boosts the iron miner', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['blacksmith', 'iron_mine'],
       unlockedBuildings: ['blacksmith', 'iron_mine'],
@@ -164,6 +175,7 @@ describe('the blacksmith tool boost', () => {
   });
 
   it('iron_pick does not boost the bronzesmith-only jobs (farmer)', () => {
+    expect.assertions(1);
     // iron_pick covers copper_miner, tin_miner, iron_miner — not farmer.
     // Farmer gets iron_hoe. A blacksmith with only iron_pick must not boost
     // a farmer, so the farmer's food rate is the same with or without one.
@@ -184,6 +196,7 @@ describe('the blacksmith tool boost', () => {
   });
 
   it('iron_kiln boosts the ceramist', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['blacksmith', 'pottery_studio'],
       unlockedBuildings: ['blacksmith', 'pottery_studio'],
@@ -203,6 +216,7 @@ describe('the blacksmith tool boost', () => {
   });
 
   it('iron_press boosts the paper maker', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['blacksmith', 'paper_mill'],
       unlockedBuildings: ['blacksmith', 'paper_mill'],
@@ -224,6 +238,7 @@ describe('the blacksmith tool boost', () => {
 
 describe('the explorer gate', () => {
   it('a blacksmith with iron_machete opens the explorer gate', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['blacksmith', 'explorers_guild'],
       unlockedBuildings: ['blacksmith', 'explorers_guild'],
@@ -237,6 +252,7 @@ describe('the explorer gate', () => {
   });
 
   it('a blacksmith without iron_machete does not open the gate', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['blacksmith', 'explorers_guild'],
       unlockedBuildings: ['blacksmith', 'explorers_guild'],
@@ -251,6 +267,7 @@ describe('the explorer gate', () => {
   });
 
   it('a starved blacksmith does not open the gate', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['blacksmith', 'explorers_guild'],
       unlockedBuildings: ['blacksmith', 'explorers_guild'],
@@ -267,6 +284,7 @@ describe('the explorer gate', () => {
 
 describe('the academia and philosopher chain', () => {
   it('a philosopher produces research directly', () => {
+    expect.assertions(3);
     // The philosopher's direct research is its marginal contribution
     // over the population's natural research, so compare two worlds
     // that differ only in whether a philosopher is staffed.
@@ -293,6 +311,7 @@ describe('the academia and philosopher chain', () => {
   });
 
   it('a philosopher with no paper or clay produces nothing', () => {
+    expect.assertions(1);
     const base = new GameEngine(createTestWorld({
       buildings: ['academia'],
       unlockedBuildings: ['academia'],
@@ -313,6 +332,7 @@ describe('the academia and philosopher chain', () => {
   });
 
   it('the academia building adds research storage', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['academia'],
       unlockedBuildings: ['academia'],
@@ -324,6 +344,7 @@ describe('the academia and philosopher chain', () => {
   });
 
   it('each philosopher adds 250 research storage', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['academia'],
       unlockedBuildings: ['academia'],
@@ -337,6 +358,7 @@ describe('the academia and philosopher chain', () => {
   });
 
   it('philosopher research storage stacks with librarian research storage', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['academia', 'library'],
       unlockedBuildings: ['academia', 'library'],

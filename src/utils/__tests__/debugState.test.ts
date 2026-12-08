@@ -29,6 +29,7 @@ import brianBirth2Payload from '../debugStates/brianBirth2.json';
  */
 describe('debug states load to a schema-valid WorldState', () => {
   it.each(DEBUG_PRESETS)('preset %s builds a schema-valid WorldState', (preset) => {
+    expect.assertions(1);
     const state = buildDebugState(preset);
 
     const result = WorldStateSchema.safeParse(state);
@@ -40,6 +41,7 @@ describe('debug states load to a schema-valid WorldState', () => {
   });
 
   it('the brianIron debug state carries its Iron-Age progress', () => {
+    expect.assertions(2);
     // A smoke check that the period save actually loaded, not just that some
     // state parsed: the save had researched iron_smelting and held iron.
     const state = loadDebugStatePayload(brianIronPayload as unknown as Parameters<typeof loadDebugStatePayload>[0]);
@@ -49,6 +51,7 @@ describe('debug states load to a schema-valid WorldState', () => {
   });
 
   it('the brianNearMonu1 debug state carries its late first-rebirth progress', () => {
+    expect.assertions(3);
     // A smoke check: the save was a late first-rebirth run that had reached
     // astronomy (the Observatory chain) and staffed chiefs and philosophers.
     const state = loadDebugStatePayload(brianNearMonu1Payload as unknown as Parameters<typeof loadDebugStatePayload>[0]);
@@ -59,6 +62,7 @@ describe('debug states load to a schema-valid WorldState', () => {
   });
 
   it('the brianMonuDone1 debug state carries a finished first monument', () => {
+    expect.assertions(2);
     const state = loadDebugStatePayload(brianMonuDone1Payload as unknown as Parameters<typeof loadDebugStatePayload>[0]);
 
     expect(WorldStateSchema.safeParse(state).success).toBe(true);
@@ -66,6 +70,7 @@ describe('debug states load to a schema-valid WorldState', () => {
   });
 
   it('the brianBirth2 debug state loads with an elf, Foundation Productivity and a fixed seed', () => {
+    expect.assertions(4);
     const state = loadDebugStatePayload(brianBirth2Payload as unknown as Parameters<typeof loadDebugStatePayload>[0]);
 
     expect(WorldStateSchema.safeParse(state).success).toBe(true);
@@ -75,6 +80,7 @@ describe('debug states load to a schema-valid WorldState', () => {
   });
 
   it('the brianRebirth1 debug state loads and carries a finished first monument', () => {
+    expect.assertions(2);
     const state = loadDebugStatePayload(brianRebirth1Payload as unknown as Parameters<typeof loadDebugStatePayload>[0]);
 
     expect(WorldStateSchema.safeParse(state).success).toBe(true);
@@ -169,6 +175,7 @@ describe('debug-state takeover', () => {
   });
 
   it('clears the saved game when a preset takes over', () => {
+    expect.assertions(2);
     storage.setItem(SAVE_STORAGE_KEY, 'BG1:a-stale-save');
     stubWindow('http://localhost:3000/?debugState=brianIron');
 
@@ -179,6 +186,7 @@ describe('debug-state takeover', () => {
   });
 
   it('strips the debugState param from the URL via replaceState', () => {
+    expect.assertions(2);
     stubWindow('http://localhost:3000/?debugState=brianIron');
 
     consumeDebugTakeover();
@@ -189,6 +197,7 @@ describe('debug-state takeover', () => {
   });
 
   it('is a one-shot: a second call does not clear a save made since', () => {
+    expect.assertions(3);
     stubWindow('http://localhost:3000/?debugState=brianIron');
 
     expect(consumeDebugTakeover()).toBe('brianIron');
@@ -203,6 +212,7 @@ describe('debug-state takeover', () => {
   });
 
   it('returns null and leaves the save alone when there is no param', () => {
+    expect.assertions(3);
     storage.setItem(SAVE_STORAGE_KEY, 'BG1:a-real-save');
     stubWindow('http://localhost:3000/');
 
@@ -212,6 +222,7 @@ describe('debug-state takeover', () => {
   });
 
   it('reports the consumed preset after the URL was stripped', () => {
+    expect.assertions(2);
     stubWindow('http://localhost:3000/?debugState=brianIron');
 
     consumeDebugTakeover();
@@ -223,6 +234,7 @@ describe('debug-state takeover', () => {
   });
 
   it('refuses an unknown preset and leaves the save alone', () => {
+    expect.assertions(2);
     storage.setItem(SAVE_STORAGE_KEY, 'BG1:a-real-save');
     stubWindow('http://localhost:3000/?debugState=nope');
 

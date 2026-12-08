@@ -17,6 +17,7 @@ const TICKS_PER_MINUTE = TICKS_PER_SECOND * 60;
 
 describe('pacing simulator', () => {
   it('reaches the Bronze Age entry techs within the band', () => {
+    expect.assertions(3);
     const result = simulate(
       (engine) => engine.isTechnologyResearched('bronze_alloy'),
       BANDS.bronzeAgeEntry.max * TICKS_PER_MINUTE,
@@ -28,6 +29,7 @@ describe('pacing simulator', () => {
   });
 
   it('researches the full bronze tool suite within the band', () => {
+    expect.assertions(3);
     // The bronze age complete: mining, writing, the alloy, the bronze shed
     // reinforcement, and the four bronze tools (hoe/axe/chisel/pick) the
     // bronzesmith forges — everything before the late-bronze exploration
@@ -43,6 +45,7 @@ describe('pacing simulator', () => {
   });
 
   it('discovers the first village within the band', () => {
+    expect.assertions(3);
     const result = simulate(
       (engine) => engine.getVillages().some((v) => v.status !== 'undiscovered'),
       BANDS.firstVillageDiscovered.max * TICKS_PER_MINUTE,
@@ -54,6 +57,7 @@ describe('pacing simulator', () => {
   });
 
   it('promotes the first village to friendly within the band', () => {
+    expect.assertions(3);
     const result = simulate(
       (engine) => engine.getVillages().some((v) => v.status === 'friendly'),
       BANDS.firstVillageFriendly.max * TICKS_PER_MINUTE,
@@ -65,6 +69,7 @@ describe('pacing simulator', () => {
   });
 
   it('researches the full iron suite (philosophy + every iron tool) within the band', () => {
+    expect.assertions(3);
     const result = simulate(
       (engine) => IRON_AGE_TECHS.every((id) => engine.isTechnologyResearched(id)),
       BANDS.ironAgeComplete.max * TICKS_PER_MINUTE,
@@ -77,6 +82,7 @@ describe('pacing simulator', () => {
   });
 
   it('researches astronomy and builds the Observatory within the band', () => {
+    expect.assertions(3);
     const result = simulate(
       (engine) =>
         engine.isTechnologyResearched('astronomy')
@@ -91,6 +97,7 @@ describe('pacing simulator', () => {
   });
 
   it.each(BIRTH_2_SEEDS)('reaches the classical age on the second birth within the band (seed %s)', (seed) => {
+    expect.assertions(3);
     // The brianBirth2 world: an elf in the species list, Foundation
     // Productivity and improved human stats, with the births drawn from the
     // fixed seed so the elf's growth is reproducible.
@@ -111,6 +118,7 @@ describe('pacing simulator', () => {
   }, 60_000);
 
   it('is faster on the second birth than the first, by at least the productivity buy', () => {
+    expect.assertions(3);
     // Like-for-like: the same milestone and policy, five seeds each. The +10%
     // Foundation Productivity alone should make the second birth ~10% faster
     // (research is not boosted, so a little less is fine); the elf and the
@@ -138,6 +146,7 @@ describe('pacing simulator', () => {
   }, 120_000);
 
   it('finishes the first Temple of the Grand Forge within the band', () => {
+    expect.assertions(3);
     // Needs the Faith Instinct skill (village 2 discovered) to research
     // Monuments, then the Forge's whole bill banked into its 100 steps.
     const result = simulate(
@@ -152,6 +161,7 @@ describe('pacing simulator', () => {
   }, 60_000);
 
   it('purchases both shed reinforcements during the iron-age run', () => {
+    expect.assertions(3);
     // The reinforcements are the most valuable storage upgrades in their
     // era; a policy that skips them stalls on storage ceilings (the
     // academia paper deadlock, in particular). The canonical policy

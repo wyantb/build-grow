@@ -11,6 +11,7 @@ const noCacheRng = () => 0.999;
 
 describe('Explorer bronzesmith gate', () => {
   it('stays closed when no bronzesmith is staffed', () => {
+    expect.assertions(1);
     const engine = new GameEngine(
       createTestWorld({
         population: 4,
@@ -25,6 +26,7 @@ describe('Explorer bronzesmith gate', () => {
   });
 
   it('stays closed when the bronzesmith is staffed but cannot afford bronze', () => {
+    expect.assertions(1);
     const engine = new GameEngine(
       createTestWorld({
         population: 4,
@@ -40,6 +42,7 @@ describe('Explorer bronzesmith gate', () => {
   });
 
   it('opens when a bronzesmith is staffed and can afford its bronze', () => {
+    expect.assertions(1);
     const engine = new GameEngine(
       createTestWorld({
         population: 4,
@@ -54,6 +57,7 @@ describe('Explorer bronzesmith gate', () => {
   });
 
   it('produces no geo-knowledge while the gate is closed', () => {
+    expect.assertions(1);
     const engine = new GameEngine(
       createTestWorld({
         population: 4,
@@ -71,6 +75,7 @@ describe('Explorer bronzesmith gate', () => {
   });
 
   it('produces geo-knowledge while the gate is open', () => {
+    expect.assertions(1);
     const engine = new GameEngine(
       createTestWorld({
         population: 4,
@@ -89,6 +94,7 @@ describe('Explorer bronzesmith gate', () => {
   });
 
   it('produces on a tick where the bronzesmith works, even when bronze was short at tick start', () => {
+    expect.assertions(3);
     // Reproduces an ordering bug: the explorer gate was sampled once at the
     // start of the tick from the start-of-tick bronze stock, while the
     // bronzesmith's own affordability is checked mid-loop against the
@@ -136,6 +142,7 @@ describe('Explorer bronzesmith gate', () => {
 
 describe('Cultural influence generation', () => {
   it('generates cultural influence at plays.baseFactor × per-tick plays production', () => {
+    expect.assertions(1);
     const engine = new GameEngine(
       createTestWorld({
         population: 4,
@@ -155,6 +162,7 @@ describe('Cultural influence generation', () => {
   });
 
   it('produces no cultural influence when the playwright cannot afford paper', () => {
+    expect.assertions(1);
     const engine = new GameEngine(
       createTestWorld({
         population: 4,
@@ -174,6 +182,7 @@ describe('Cultural influence generation', () => {
 
 describe('Village discovery and promotion', () => {
   it('discovers the first village at 50 geo-knowledge', () => {
+    expect.assertions(3);
     const engine = new GameEngine(
       createTestWorld({
         population: 4,
@@ -196,6 +205,7 @@ describe('Village discovery and promotion', () => {
   });
 
   it('promotes the first discovered village to friendly at its influence threshold', () => {
+    expect.assertions(2);
     const engine = new GameEngine(
       createTestWorld({
         population: 4,
@@ -216,6 +226,7 @@ describe('Village discovery and promotion', () => {
   });
 
   it('grants a one-time production gift on the first friendly promotion', () => {
+    expect.assertions(1);
     // A lumberjack produces wood so the gift has something to grant.
     const engine = new GameEngine(
       createTestWorld({
@@ -240,6 +251,7 @@ describe('Village discovery and promotion', () => {
   });
 
   it('does not grant the gift again on later ticks', () => {
+    expect.assertions(3);
     // There is a single village, so there is no second promotion. The
     // rule this guards is that the gift is one-time: it fires on the
     // promotion tick and never again after.
@@ -272,6 +284,7 @@ describe('Village discovery and promotion', () => {
 
 describe('Explorer cache find', () => {
   it('rolls a cache when the RNG lands under the chance', () => {
+    expect.assertions(1);
     // RNG sequence: first call is the cache chance roll (returns 0.0 → hit),
     // second picks the resource index (0 → first CACHE_RESOURCE), and the
     // producing-rate lookup needs a producing job.
@@ -300,6 +313,7 @@ describe('Explorer cache find', () => {
   });
 
   it('finds no cache while the explorer gate is closed', () => {
+    expect.assertions(1);
     const rng = () => 0.0;
 
     const engine = new GameEngine(
@@ -322,6 +336,7 @@ describe('Explorer cache find', () => {
 
 describe('Explorer cache find chance is boosted by stats and smiths', () => {
   it('is the base chance with neutral stats and no smithing tools', () => {
+    expect.assertions(1);
     // No bronzesmith staffed, so no tool boost; default species has neutral
     // stats, so the stat factor is 1. The effective chance equals the base.
     const engine = new GameEngine(
@@ -337,6 +352,7 @@ describe('Explorer cache find chance is boosted by stats and smiths', () => {
   });
 
   it('rises with the bronzesmith tool boost once bronze tools are made', () => {
+    expect.assertions(1);
     // One bronzesmith with bronze_machete researched and bronze to spare
     // grants the bronze_machete tool boost: 1 + 1×0.25 = 1.25. With neutral
     // stats the factor stays 1, so the chance is base × 1.25.
@@ -355,6 +371,7 @@ describe('Explorer cache find chance is boosted by stats and smiths', () => {
   });
 
   it('rises further with high-wisdom explorers', () => {
+    expect.assertions(1);
     // The explorer's primary stat is wisdom. A species with 150 wisdom gives
     // a primary factor of 1.5 (weight 1), so the chance is base × 1.5 with
     // no smithing tools.
@@ -374,6 +391,7 @@ describe('Explorer cache find chance is boosted by stats and smiths', () => {
   });
 
   it('compounds the stat factor and the tool boost', () => {
+    expect.assertions(1);
     // 150 wisdom (×1.5) and a bronzesmith tool boost (×1.25): the chance is
     // base × 1.5 × 1.25.
     const engine = new GameEngine(
@@ -393,6 +411,7 @@ describe('Explorer cache find chance is boosted by stats and smiths', () => {
   });
 
   it('finds a cache a boosted chance would roll that the base would not', () => {
+    expect.assertions(1);
     // RNG returns 0.00105 on the chance roll: above the base 0.001 (no find
     // unboosted) but below the boosted 0.00125 (base × 1.25). The second call
     // picks the resource index (0 → the first cache resource). A lumberjack
@@ -421,6 +440,7 @@ describe('Explorer cache find chance is boosted by stats and smiths', () => {
   });
 
   it('returns 0 when no explorer is staffed', () => {
+    expect.assertions(1);
     const engine = new GameEngine(
       createTestWorld({
         population: 4,
@@ -437,6 +457,7 @@ describe('Explorer cache find chance is boosted by stats and smiths', () => {
 
 describe('Rebirth reset of exploration state', () => {
   it('resets geo-knowledge, villages, and friendly status on rebirth', () => {
+    expect.assertions(8);
     const engine = new GameEngine(
       createTestWorld({
         population: 4,
@@ -489,6 +510,7 @@ describe('Village-2 discovery skill and friendly unlocks', () => {
   };
 
   it('is discovered past its geo-knowledge threshold without an Observatory', () => {
+    expect.assertions(2);
     const engine = new GameEngine(
       createTestWorld({ ...baseWorld, workers: { brazier_tender: 1, explorer: 2 } }),
       noCacheRng,
@@ -501,6 +523,7 @@ describe('Village-2 discovery skill and friendly unlocks', () => {
   });
 
   it('grants the faith_instinct skill on discovery, not on friendship', () => {
+    expect.assertions(4);
     const engine = new GameEngine(createTestWorld(baseWorld), noCacheRng);
     expect(engine.hasSkill('faith_instinct')).toBe(false);
 
@@ -512,6 +535,7 @@ describe('Village-2 discovery skill and friendly unlocks', () => {
   });
 
   it('keeps the skill across a rebirth', () => {
+    expect.assertions(5);
     const engine = new GameEngine(
       createTestWorld({
         ...baseWorld,
@@ -532,6 +556,7 @@ describe('Village-2 discovery skill and friendly unlocks', () => {
   });
 
   it('leaves the astronomer workable with the Observatory built, whatever the villages say', () => {
+    expect.assertions(2);
     const engine = new GameEngine(
       createTestWorld({ ...baseWorld, buildings: ['observatory'] }),
       noCacheRng,
@@ -544,6 +569,7 @@ describe('Village-2 discovery skill and friendly unlocks', () => {
   });
 
   it('revokes a granted tech on rebirth (per-world unlocks)', () => {
+    expect.assertions(5);
     const engine = new GameEngine(
       createTestWorld({
         ...baseWorld,

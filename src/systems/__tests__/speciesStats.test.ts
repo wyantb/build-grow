@@ -19,15 +19,18 @@ const stats = (overrides: Partial<Stats>): Stats => ({ ...NEUTRAL_STATS, ...over
 
 describe('the stat factor', () => {
   it('treats a stat of 100 as neither a bonus nor a malus', () => {
+    expect.assertions(1);
     expect(getStatFactor(100)).toBe(1);
   });
 
   it('reads a stat below the average as a malus and one above it as a bonus', () => {
+    expect.assertions(2);
     expect(getStatFactor(80)).toBeCloseTo(0.8, 10);
     expect(getStatFactor(130)).toBeCloseTo(1.3, 10);
   });
 
   it('halves the departure from the average at half weight', () => {
+    expect.assertions(2);
     // A 10% malus is a 5% malus when it counts half.
     expect(getWeightedStatFactor(90, 0.5)).toBeCloseTo(0.95, 10);
 
@@ -36,6 +39,7 @@ describe('the stat factor', () => {
   });
 
   it('leaves the average alone at any weight', () => {
+    expect.assertions(2);
     expect(getWeightedStatFactor(100, 1)).toBe(1);
     expect(getWeightedStatFactor(100, 0.5)).toBe(1);
   });
@@ -43,6 +47,7 @@ describe('the stat factor', () => {
 
 describe('the job factor', () => {
   it('counts the primary stat fully and the secondary stat half', () => {
+    expect.assertions(1);
     const factor = getJobFactor(
       { primary: 'strength', secondary: 'intelligence' },
       stats({ strength: 80, intelligence: 90 }),
@@ -53,6 +58,7 @@ describe('the job factor', () => {
   });
 
   it('multiplies a primary bonus and a secondary malus', () => {
+    expect.assertions(1);
     const factor = getJobFactor(
       { primary: 'strength', secondary: 'intelligence' },
       stats({ strength: 130, intelligence: 85 }),
@@ -63,10 +69,12 @@ describe('the job factor', () => {
   });
 
   it('leaves a job with no stats of its own alone', () => {
+    expect.assertions(1);
     expect(getJobFactor({}, stats({ strength: 5 }))).toBe(1);
   });
 
   it('leaves a job alone when every stat is the average', () => {
+    expect.assertions(1);
     const factor = getJobFactor(JOB_STATS['lumberjack']!, NEUTRAL_STATS);
 
     expect(factor).toBe(1);
@@ -75,6 +83,7 @@ describe('the job factor', () => {
 
 describe('the average stats of a job', () => {
   it('averages the stats of a mixed job over its people', () => {
+    expect.assertions(1);
     const elf = stats({ strength: 120 });
     const human = stats({ strength: 80 });
 
@@ -87,6 +96,7 @@ describe('the average stats of a job', () => {
   });
 
   it('weighs each person the same, whatever their species', () => {
+    expect.assertions(1);
     const elf = stats({ strength: 200 });
     const human = stats({ strength: 0 });
 
@@ -100,6 +110,7 @@ describe('the average stats of a job', () => {
   });
 
   it('gives a job with nobody in it the average stats', () => {
+    expect.assertions(1);
     const average = getAverageStats({}, () => NEUTRAL_STATS);
 
     expect(average).toEqual(NEUTRAL_STATS);
@@ -108,6 +119,7 @@ describe('the average stats of a job', () => {
 
 describe('a job staffed by one species', () => {
   it('produces wood at the base rate when the stats are the average', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { unemployed: 3 },
@@ -120,6 +132,7 @@ describe('a job staffed by one species', () => {
   });
 
   it('scales the production of a resource over a batch of ticks', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { unemployed: 3 },
@@ -141,6 +154,7 @@ describe('a job staffed by one species', () => {
   });
 
   it('scales the production up when the stats are above the average', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { unemployed: 3 },
@@ -162,6 +176,7 @@ describe('a job staffed by one species', () => {
   });
 
   it('leaves the consumption of the species alone', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { unemployed: 3 },
@@ -183,6 +198,7 @@ describe('a job staffed by one species', () => {
 
 describe('the worked examples from the design', () => {
   it('gives a lumberjack with 80 strength and 90 dexterity a 0.8 x 0.95 rate', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { unemployed: 3 },
@@ -199,6 +215,7 @@ describe('the worked examples from the design', () => {
   });
 
   it('gives a lumberjack with 130 strength and 85 dexterity a 1.3 x 0.925 rate', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { unemployed: 3 },
@@ -217,27 +234,33 @@ describe('the worked examples from the design', () => {
 
 describe('a job with the stats of the design', () => {
   it('gives the lumberjack strength and dexterity', () => {
+    expect.assertions(1);
     expect(JOB_STATS['lumberjack']).toEqual({ primary: 'strength', secondary: 'dexterity' });
   });
 
   it('gives the quarrier strength and constitution', () => {
+    expect.assertions(1);
     expect(JOB_STATS['quarrier']).toEqual({ primary: 'strength', secondary: 'constitution' });
   });
 
   it('gives the farmer constitution and wisdom', () => {
+    expect.assertions(1);
     expect(JOB_STATS['farmer']).toEqual({ primary: 'constitution', secondary: 'wisdom' });
   });
 
   it('gives the settler intelligence and charisma', () => {
+    expect.assertions(1);
     expect(JOB_STATS['settler']).toEqual({ primary: 'intelligence', secondary: 'charisma' });
   });
 
   it('gives no job any stats when it has none of its own', () => {
+    expect.assertions(2);
     expect(JOB_STATS['merchant']).toBeNull();
     expect(JOB_STATS['unemployed']).toBeNull();
   });
 
   it('scales a quarry with the stats of its own job', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { unemployed: 3 },
@@ -256,6 +279,7 @@ describe('a job with the stats of the design', () => {
   });
 
   it('scales a farmer with the stats of its own job', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { unemployed: 3 },
@@ -276,6 +300,7 @@ describe('a job with the stats of the design', () => {
   });
 
   it('scales a settler with the stats of its own job', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { unemployed: 3 },
@@ -293,6 +318,7 @@ describe('a job with the stats of the design', () => {
   });
 
   it('leaves a merchant alone, whatever its stats are', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { unemployed: 3 },
@@ -309,6 +335,7 @@ describe('a job with the stats of the design', () => {
 
 describe('a job staffed by more than one species', () => {
   it('averages the stats of the species working it', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { lumberjack: 2, unemployed: 2 },
@@ -328,6 +355,7 @@ describe('a job staffed by more than one species', () => {
   });
 
   it('works at the rate of the weaker species when one is much worse', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { lumberjack: 2, unemployed: 2 },
@@ -350,6 +378,7 @@ describe('a job staffed by more than one species', () => {
 
 describe('the species of a job', () => {
   it('records who works a job', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { unemployed: 3 },
@@ -362,6 +391,7 @@ describe('the species of a job', () => {
   });
 
   it('counts the people who leave a job', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { unemployed: 3 },
@@ -376,6 +406,7 @@ describe('the species of a job', () => {
   });
 
   it('moves the people who leave a job to the default job', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { unemployed: 3 },
@@ -389,6 +420,7 @@ describe('the species of a job', () => {
   });
 
   it('counts every worker of a job', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       population: 7,
       workers: { unemployed: 5 },
@@ -402,6 +434,7 @@ describe('the species of a job', () => {
   });
 
   it('counts the workers of a job that has more than one species', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       population: 5,
       workers: { lumberjack: 2, unemployed: 3 },
@@ -416,6 +449,7 @@ describe('the species of a job', () => {
 
 describe('the rate the engine reports', () => {
   it('matches the wood gained over a batch of ticks', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 5,
       workers: { unemployed: 4 },
@@ -436,6 +470,7 @@ describe('the rate the engine reports', () => {
   });
 
   it('matches the food gained over a batch of ticks', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 5,
       workers: { unemployed: 4 },
@@ -457,6 +492,7 @@ describe('the rate the engine reports', () => {
   });
 
   it('matches the stone gained over a batch of ticks', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 5,
       workers: { unemployed: 4 },
@@ -477,6 +513,7 @@ describe('the rate the engine reports', () => {
   });
 
   it('matches the wood gained over a batch of ticks for a mixed job', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 5,
       workers: { unemployed: 5 },
@@ -504,6 +541,7 @@ describe('the rate the engine reports', () => {
 
 describe('the bookkeeping of the species', () => {
   it('adds up to the worker count of the job', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 8,
       workers: { unemployed: 7 },
@@ -521,6 +559,7 @@ describe('the bookkeeping of the species', () => {
   });
 
   it('adds up to the worker count after a removal', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 8,
       workers: { unemployed: 7 },
@@ -539,6 +578,7 @@ describe('the bookkeeping of the species', () => {
   });
 
   it('keeps the population the same when workers move between jobs', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       population: 6,
       workers: { unemployed: 5 },
@@ -556,6 +596,7 @@ describe('the bookkeeping of the species', () => {
   });
 
   it('does not assign more workers of a species than the world has', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 6,
       workers: { unemployed: 5 },
@@ -573,6 +614,7 @@ describe('the bookkeeping of the species', () => {
   });
 
   it('assigns nobody when the world has nobody of that species', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       population: 6,
       workers: { unemployed: 5 },
@@ -589,12 +631,14 @@ describe('the bookkeeping of the species', () => {
 
 describe('the roster of species', () => {
   it('counts the whole population of a new world', () => {
+    expect.assertions(1);
     const engine = new GameEngine();
 
     expect(engine.getState().species[DEFAULT_SPECIES_ID]?.count).toBe(5);
   });
 
   it('counts a child as a member of the species', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { unemployed: 4 },
@@ -608,6 +652,7 @@ describe('the roster of species', () => {
   });
 
   it('adds up to the population of the world', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 6,
       workers: { unemployed: 4, lumberjack: 2 },
@@ -623,6 +668,7 @@ describe('the roster of species', () => {
 
 describe('the species of a new world', () => {
   it('starts with humans who are good at everything but magic', () => {
+    expect.assertions(7);
     const engine = new GameEngine();
 
     const human = engine.getState().species[DEFAULT_SPECIES_ID];
@@ -637,6 +683,7 @@ describe('the species of a new world', () => {
   });
 
   it('starts with the whole population in the default job', () => {
+    expect.assertions(1);
     const engine = new GameEngine();
 
     expect(engine.getState().jobs['unemployed']?.species).toEqual({ human: 5 });

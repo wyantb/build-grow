@@ -4,6 +4,7 @@ import { createTestWorld } from './testWorld.js';
 
 describe('the librarian research chain', () => {
   it('a paper maker produces paper from wood', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       buildings: ['paper_mill'],
       unlockedBuildings: ['paper_mill'],
@@ -36,6 +37,7 @@ describe('the librarian research chain', () => {
   });
 
   it('two librarians give a 10% research boost', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 3,
       buildings: ['library', 'library'],
@@ -51,6 +53,7 @@ describe('the librarian research chain', () => {
   });
 
   it('each librarian adds +100 research storage capacity', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['library', 'library', 'library'],
       unlockedBuildings: ['library'],
@@ -63,6 +66,7 @@ describe('the librarian research chain', () => {
   });
 
   it('librarian storage bonus persists across ticks', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       population: 2,
       maxPopulation: 2,
@@ -85,6 +89,7 @@ describe('the librarian research chain', () => {
   });
 
   it('a librarian skips its turn without enough paper', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['library'],
       unlockedBuildings: ['library'],
@@ -100,6 +105,7 @@ describe('the librarian research chain', () => {
   });
 
   it('a librarian without paper grants no research boost', () => {
+    expect.assertions(3);
     // Two worlds, identical except one has paper and one does not. The
     // librarian's boost is gated on canAfford: without paper it is inactive,
     // so the research rate matches a world with no librarian at all.
@@ -140,6 +146,7 @@ describe('the librarian research chain', () => {
   });
 
   it('research is capped at the storage limit even with many ticks of production', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       population: 5,
       maxPopulation: 5,

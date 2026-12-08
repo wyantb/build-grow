@@ -29,16 +29,19 @@ const neverBirths = () => 1;
 
 describe('population capacity', () => {
   it('houses two people in a hut', () => {
+    expect.assertions(3);
     expect(POPULATION_PER_HUT).toBe(2);
     expect(getPopulationCapacity(1)).toBe(2);
     expect(getPopulationCapacity(3)).toBe(6);
   });
 
   it('houses nobody without a hut', () => {
+    expect.assertions(1);
     expect(getPopulationCapacity(0)).toBe(0);
   });
 
   it('starts a new game with city center housing and room for five', () => {
+    expect.assertions(5);
     const engine = new GameEngine();
 
     // No starting hut — the city center provides the housing.
@@ -50,6 +53,7 @@ describe('population capacity', () => {
   });
 
   it('counts a new hut from the moment it is paid for', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       population: 5,
       resources: { wood: 100 },
@@ -66,6 +70,7 @@ describe('population capacity', () => {
 
 describe('population growth', () => {
   it('does not grow past the capacity of the huts', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 7,
       buildings: ['hut'],
@@ -78,6 +83,7 @@ describe('population growth', () => {
   });
 
   it('grows when there is room in the huts', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 6,
       buildings: ['hut'],
@@ -90,6 +96,7 @@ describe('population growth', () => {
   });
 
   it('grows by one person per check, not by more', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 8,
       buildings: ['hut', 'hut'],
@@ -102,6 +109,7 @@ describe('population growth', () => {
   });
 
   it('only rolls on the growth interval', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       population: 6,
       buildings: ['hut'],
@@ -118,6 +126,7 @@ describe('population growth', () => {
   });
 
   it('never grows when the roll fails', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 6,
       buildings: ['hut'],
@@ -129,6 +138,7 @@ describe('population growth', () => {
   });
 
   it('puts a new person in the default job', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       population: 6,
       workers: { unemployed: 6 },
@@ -142,6 +152,7 @@ describe('population growth', () => {
   });
 
   it('does not run the roll before the first interval', () => {
+    expect.assertions(2);
     let rolls = 0;
 
     const engine = new GameEngine(createTestWorld({
@@ -167,12 +178,14 @@ describe('population growth', () => {
 
 describe('the growth rate', () => {
   it('takes twenty seconds on average at the starting population', () => {
+    expect.assertions(3);
     expect(MIN_BIRTH_CHANCE).toBe(0.25);
     expect(GROWTH_INTERVAL_SECONDS).toBe(5);
     expect(getMeanGrowthSeconds(5)).toBeCloseTo(20, 10);
   });
 
   it('grows faster as the population grows', () => {
+    expect.assertions(3);
     // The rate is flat inside a step, so it only rises at a step boundary.
     expect(getBirthChance(40)).toBeGreaterThan(getBirthChance(39));
     expect(getBirthChance(80)).toBeGreaterThan(getBirthChance(79));
@@ -180,6 +193,7 @@ describe('the growth rate', () => {
   });
 
   it('stays at the minimum until the population reaches a step', () => {
+    expect.assertions(4);
     expect(getBirthChance(1)).toBeCloseTo(MIN_BIRTH_CHANCE, 10);
     expect(getBirthChance(5)).toBeCloseTo(MIN_BIRTH_CHANCE, 10);
     expect(getBirthChance(39)).toBeCloseTo(MIN_BIRTH_CHANCE, 10);
@@ -189,6 +203,7 @@ describe('the growth rate', () => {
   });
 
   it('adds one bonus for every step of forty people', () => {
+    expect.assertions(6);
     expect(POPULATION_PER_BONUS).toBe(40);
 
     expect(getBirthChance(40)).toBeCloseTo(0.26, 10);
@@ -199,11 +214,13 @@ describe('the growth rate', () => {
   });
 
   it('holds the rate steady between two steps', () => {
+    expect.assertions(2);
     expect(getBirthChance(40)).toBe(getBirthChance(79));
     expect(getBirthChance(80)).toBe(getBirthChance(119));
   });
 
   it('caps at one birth per interval', () => {
+    expect.assertions(5);
     expect(MAX_BIRTH_CHANCE).toBe(1);
     expect(getBirthChance(3000)).toBe(1);
     expect(getBirthChance(3001)).toBe(1);
@@ -212,6 +229,7 @@ describe('the growth rate', () => {
   });
 
   it('reaches the cap at the population the bonus fills it', () => {
+    expect.assertions(3);
     // The minimum plus 75 bonuses of 1% is 100%.
     const capPopulation = POPULATION_PER_BONUS * Math.round(
       (MAX_BIRTH_CHANCE - MIN_BIRTH_CHANCE) / BIRTH_CHANCE_BONUS,
@@ -223,11 +241,13 @@ describe('the growth rate', () => {
   });
 
   it('grows no slower as the population shrinks', () => {
+    expect.assertions(2);
     expect(getBirthChance(1)).toBeGreaterThanOrEqual(0);
     expect(getBirthChance(0)).toBe(0);
   });
 
   it('never grows faster than one person per interval', () => {
+    expect.assertions(5);
     for (const population of [1, 40, 400, 3000, 100000]) {
       expect(getBirthChance(population)).toBeLessThanOrEqual(MAX_BIRTH_CHANCE);
     }
@@ -236,6 +256,7 @@ describe('the growth rate', () => {
 
 describe('the store', () => {
   it('reports the capacity of the huts to the resources panel', () => {
+    expect.assertions(2);
     resetGameState();
 
     const gameState = getGameState();
@@ -248,6 +269,7 @@ describe('the store', () => {
   });
 
   it('grows the capacity when a hut is finished', () => {
+    expect.assertions(1);
     resetGameState();
 
     const gameState = getGameState();
@@ -265,6 +287,7 @@ describe('the store', () => {
 
 describe('population through a save', () => {
   it('keeps the population and the capacity through a round trip', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       population: 9,
       buildings: ['hut', 'hut'],
@@ -278,6 +301,7 @@ describe('population through a save', () => {
   });
 
   it('does not give a saved world the hut a new game starts with', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       population: 3,
     }));
@@ -291,6 +315,7 @@ describe('population through a save', () => {
 
 describe('housing breakdown', () => {
   it('lists every housing source and sums to the population cap', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       buildings: ['hut', 'hut', 'insula', 'insula', 'insula', 'farm'],
       researchedTechs: ['farm_houses'],
@@ -302,6 +327,7 @@ describe('housing breakdown', () => {
   });
 
   it('houses MONUMENT_HOUSING people per finished monument copy', () => {
+    expect.assertions(3);
     const before = new GameEngine(createTestWorld({})).getPopulationCapacity();
     const engine = new GameEngine(createTestWorld({
       monuments: { temple_of_the_grand_forge: 2 },

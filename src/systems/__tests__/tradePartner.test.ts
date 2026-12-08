@@ -24,6 +24,7 @@ const marketWithVillage = (
 
 describe('Trade partners — village gating', () => {
   it('marks wood/stone/food tradable with one friendly village', () => {
+    expect.assertions(3);
     const engine = marketWithVillage();
     expect(engine.hasTradePartner('wood')).toBe(true);
     expect(engine.hasTradePartner('stone')).toBe(true);
@@ -31,6 +32,7 @@ describe('Trade partners — village gating', () => {
   });
 
   it('marks copper/tin/bronze/clay/paper NOT tradable with only village 1', () => {
+    expect.assertions(3);
     const engine = marketWithVillage();
     expect(engine.hasTradePartner('copper')).toBe(false);
     expect(engine.hasTradePartner('bronze')).toBe(false);
@@ -38,6 +40,7 @@ describe('Trade partners — village gating', () => {
   });
 
   it('marks the village-2 set tradable with two friendly villages', () => {
+    expect.assertions(5);
     const engine = marketWithVillage({ friendlyVillages: 2 });
     for (const resource of ['copper', 'tin', 'bronze', 'clay', 'paper'] as const) {
       expect(engine.hasTradePartner(resource)).toBe(true);
@@ -45,6 +48,7 @@ describe('Trade partners — village gating', () => {
   });
 
   it('reports no trade partner for any resource with no friendly villages', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['market'],
       workers: { merchant: 1 },
@@ -53,6 +57,7 @@ describe('Trade partners — village gating', () => {
   });
 
   it('lists only the village-1 set as tradable with one friendly village', () => {
+    expect.assertions(1);
     const engine = marketWithVillage();
     const tradable = engine.getTradableResources();
     expect(tradable).toEqual(['food', 'wood', 'stone']);
@@ -61,6 +66,7 @@ describe('Trade partners — village gating', () => {
 
 describe('Trade partners — market gating', () => {
   it('refuses to allocate a resource without a trade partner', () => {
+    expect.assertions(2);
     const engine = marketWithVillage();
     // copper has no partner with only village 1
     expect(engine.setMarketAllocation('buy', 'copper', 1)).toBe(false);
@@ -68,12 +74,14 @@ describe('Trade partners — market gating', () => {
   });
 
   it('allows allocating a resource once its village turns friendly', () => {
+    expect.assertions(2);
     const engine = marketWithVillage({ friendlyVillages: 2 });
     expect(engine.setMarketAllocation('buy', 'copper', 1)).toBe(true);
     expect(engine.getMarketOrders().buys['copper']).toBe(1);
   });
 
   it('does not settle a sale for a resource that lost its trade partner', () => {
+    expect.assertions(3);
     // One village: wood is tradable. Sell wood, then drop to zero villages.
     const engine = marketWithVillage({ resources: { wood: 400 } });
     expect(engine.setMarketAllocation('sell', 'wood', 1)).toBe(true);
@@ -92,6 +100,7 @@ describe('Trade partners — market gating', () => {
   });
 
   it('frees the trade slot a non-tradable resource held', () => {
+    expect.assertions(3);
     // One merchant = 1 trade slot. Allocate wood (tradable), then mark the
     // village unfriendly: wood no longer counts toward used trades, so a new
     // allocation to a still-tradable resource should fit.
@@ -125,6 +134,7 @@ describe('Trade partners — Faith Power buy', () => {
   };
 
   it('costs ceil(baseFactor) * 2 per resource', () => {
+    expect.assertions(38);
     for (const resource of TRADE_PARTNER_ELIGIBLE_RESOURCES) {
       const expected = Math.ceil(RESOURCES[resource].baseFactor) * 2;
       expect(tradePartnerCost(resource)).toBe(expected);
@@ -133,11 +143,13 @@ describe('Trade partners — Faith Power buy', () => {
   });
 
   it('reports unaffordable without enough Faith Power', () => {
+    expect.assertions(1);
     const engine = worldWithFaith(0);
     expect(engine.canAffordTradePartner('copper')).toBe(false);
   });
 
   it('guarantees tradability once bought, with no friendly village', () => {
+    expect.assertions(5);
     const cost = tradePartnerCost('copper');
     const engine = worldWithFaith(cost);
     expect(engine.canAffordTradePartner('copper')).toBe(true);
@@ -149,6 +161,7 @@ describe('Trade partners — Faith Power buy', () => {
   });
 
   it('deducts Faith Power and records the purchase', () => {
+    expect.assertions(4);
     const cost = tradePartnerCost('bronze');
     const engine = worldWithFaith(cost + 5);
     const faithBefore = engine.getState().prestige.faithPower;
@@ -159,6 +172,7 @@ describe('Trade partners — Faith Power buy', () => {
   });
 
   it('is one-time per resource: a second buy is refused', () => {
+    expect.assertions(3);
     const cost = tradePartnerCost('copper');
     const engine = worldWithFaith(cost * 10);
     expect(engine.purchaseTradePartner('copper')).toBe(true);
@@ -167,12 +181,14 @@ describe('Trade partners — Faith Power buy', () => {
   });
 
   it('refuses the buy when Faith Power is short', () => {
+    expect.assertions(2);
     const engine = worldWithFaith(tradePartnerCost('copper') - 1);
     expect(engine.purchaseTradePartner('copper')).toBe(false);
     expect(engine.hasTradePartner('copper')).toBe(false);
   });
 
   it('lets a bought trade partner open the resource at market', () => {
+    expect.assertions(3);
     const engine = worldWithFaith(tradePartnerCost('copper'));
     expect(engine.setMarketAllocation('buy', 'copper', 1)).toBe(false);
     expect(engine.purchaseTradePartner('copper')).toBe(true);
@@ -180,6 +196,7 @@ describe('Trade partners — Faith Power buy', () => {
   });
 
   it('targets only catalog-tradable resources', () => {
+    expect.assertions(38);
     for (const resource of TRADE_PARTNER_ELIGIBLE_RESOURCES) {
       expect(RESOURCES[resource].tradeable).toBe(true);
       expect(MARKET_RESOURCES.includes(resource as (typeof MARKET_RESOURCES)[number])).toBe(true);
@@ -196,6 +213,7 @@ describe('Extra Trade Routes — Faith Power buy', () => {
   };
 
   it('costs 5 * 2^(owned+1), scaling steeply', () => {
+    expect.assertions(4);
     expect(extraTradeRoutesCost(0)).toBe(10);
     expect(extraTradeRoutesCost(1)).toBe(20);
     expect(extraTradeRoutesCost(2)).toBe(40);
@@ -203,12 +221,14 @@ describe('Extra Trade Routes — Faith Power buy', () => {
   });
 
   it('starts at zero owned and is unaffordable without Faith Power', () => {
+    expect.assertions(2);
     const engine = worldWithFaith(0);
     expect(engine.getExtraTradeRoutesCount()).toBe(0);
     expect(engine.canAffordExtraTradeRoutes()).toBe(false);
   });
 
   it('raises the market/caravanserai copy cap by one per buy', () => {
+    expect.assertions(7);
     // One friendly village + one market built = cap reached (remaining 0).
     const engine = new GameEngine(createTestWorld({
       buildings: ['market'],
@@ -229,6 +249,7 @@ describe('Extra Trade Routes — Faith Power buy', () => {
   });
 
   it('deducts Faith Power and records the purchase', () => {
+    expect.assertions(3);
     const engine = worldWithFaith(extraTradeRoutesCost(0) + 7);
     const faithBefore = engine.getState().prestige.faithPower;
     expect(engine.purchaseExtraTradeRoutes()).toBe(true);
@@ -237,6 +258,7 @@ describe('Extra Trade Routes — Faith Power buy', () => {
   });
 
   it('scales the next cost after each buy', () => {
+    expect.assertions(6);
     const engine = worldWithFaith(extraTradeRoutesCost(0) + extraTradeRoutesCost(1));
     expect(engine.getExtraTradeRoutesCost()).toBe(extraTradeRoutesCost(0));
     expect(engine.purchaseExtraTradeRoutes()).toBe(true);
@@ -247,6 +269,7 @@ describe('Extra Trade Routes — Faith Power buy', () => {
   });
 
   it('refuses the buy when Faith Power is short', () => {
+    expect.assertions(2);
     const engine = worldWithFaith(extraTradeRoutesCost(0) - 1);
     expect(engine.purchaseExtraTradeRoutes()).toBe(false);
     expect(engine.getExtraTradeRoutesCount()).toBe(0);
@@ -255,6 +278,7 @@ describe('Extra Trade Routes — Faith Power buy', () => {
 
 describe('Trade partners — save round-trip', () => {
   it('preserves village status (and thus tradable resources) across save/load', async () => {
+    expect.assertions(3);
     const { serializeState, deserializePayload } = await import('../saveSystem.js');
     const engine = marketWithVillage({ friendlyVillages: 2 });
     expect(engine.hasTradePartner('copper')).toBe(true);
@@ -267,6 +291,7 @@ describe('Trade partners — save round-trip', () => {
   });
 
   it('preserves a bought trade partner across save/load', async () => {
+    expect.assertions(3);
     const { serializeState, deserializePayload } = await import('../saveSystem.js');
     const engine = new GameEngine(createTestWorld({}));
     engine.getState().prestige.faithPower = tradePartnerCost('copper');

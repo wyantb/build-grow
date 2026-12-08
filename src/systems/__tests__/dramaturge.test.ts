@@ -17,6 +17,7 @@ const baseTechs = ['writing', 'drama', 'philosophy', 'clay_making', 'patronage_s
  */
 describe('the drama guild line', () => {
   it('drama_guild and dramatic_culture are classical techs', () => {
+    expect.assertions(4);
     expect(TECHNOLOGIES.drama_guild.period).toBe('classical');
     expect(TECHNOLOGIES.drama_guild.prereqs).toEqual(expect.arrayContaining(['drama', 'manuscript_binding']));
     expect(TECHNOLOGIES.dramatic_culture.period).toBe('classical');
@@ -24,6 +25,7 @@ describe('the drama guild line', () => {
   });
 
   it('the drama guild requires drama_guild tech and grants one dramaturge slot', () => {
+    expect.assertions(3);
     const type = getBuildingType('drama_guild');
     expect(type).toBeDefined();
     expect(type!.requiresTechs).toEqual(['drama_guild']);
@@ -38,6 +40,7 @@ describe('the drama guild line', () => {
   });
 
   it('a dramaturge produces cultural influence from plays and manuscripts', () => {
+    expect.assertions(1);
     const base = new GameEngine(createTestWorld({
       buildings: ['drama_guild'],
       unlockedBuildings: ['drama_guild'],
@@ -59,6 +62,7 @@ describe('the drama guild line', () => {
   });
 
   it('a dramaturge with no plays produces nothing', () => {
+    expect.assertions(1);
     const base = new GameEngine(createTestWorld({
       buildings: ['drama_guild'],
       unlockedBuildings: ['drama_guild'],
@@ -77,6 +81,7 @@ describe('the drama guild line', () => {
   });
 
   it('drama_guild boosts playwright productivity', () => {
+    expect.assertions(1);
     // The dramaturge consumes plays, which would muddy the plays rate.
     // Isolate the boost by holding the dramaturge staffed in both worlds
     // and varying only whether drama_guild is researched. The consumption
@@ -105,6 +110,7 @@ describe('the drama guild line', () => {
   });
 
   it('dramatic_culture boosts scribe and paper_maker productivity', () => {
+    expect.assertions(2);
     // Hold dramaturge staffed in both worlds; vary only dramatic_culture.
     const before = new GameEngine(createTestWorld({
       buildings: ['scriptorium', 'paper_mill', 'drama_guild'],
@@ -132,6 +138,7 @@ describe('the drama guild line', () => {
   });
 
   it('dramatic_culture is not researchable before drama_guild', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       researchedTechs: baseTechs,
       resources: { research: 5000 },

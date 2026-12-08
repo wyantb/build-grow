@@ -29,6 +29,7 @@ describe('shed reinforcement techs', () => {
   });
 
   it('a tech\'s period is never earlier than its prereqs\' (reinforcement techs)', () => {
+    expect.assertions(2);
     const order = (id: string) =>
       TECHNOLOGIES[id as keyof typeof TECHNOLOGIES].period;
 
@@ -39,6 +40,7 @@ describe('shed reinforcement techs', () => {
 
 describe('shed storage upgrades', () => {
   it('a bare shed stores only wood, stone and clay', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       buildings: ['shed', 'shed'],
       researchedTechs: ['clay_making'],
@@ -53,6 +55,7 @@ describe('shed storage upgrades', () => {
   });
 
   it('bronze_reinforcement adds copper, tin, paper and bronze caps to every shed', () => {
+    expect.assertions(4);
     const engine = new GameEngine(createTestWorld({
       buildings: ['shed', 'shed'],
       // bronze_alloy gates the bronze/copper/tin tech gates;
@@ -68,6 +71,7 @@ describe('shed storage upgrades', () => {
   });
 
   it('bronze_reinforcement expands wood, stone and clay caps too', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       buildings: ['shed', 'shed'],
       researchedTechs: ['clay_making', 'bronze_alloy', 'mining', 'bronze_reinforcement'],
@@ -80,6 +84,7 @@ describe('shed storage upgrades', () => {
   });
 
   it('existing sheds upgrade instantly when the tech is researched', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       buildings: ['shed', 'shed'],
       resources: { research: 300, bronze: 135 },
@@ -95,6 +100,7 @@ describe('shed storage upgrades', () => {
   });
 
   it('iron_reinforcement adds iron ore and iron caps on top of bronze', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       buildings: ['shed'],
       // iron_mining gates iron_ore; iron_smelting gates iron;
@@ -114,6 +120,7 @@ describe('shed storage upgrades', () => {
   });
 
   it('the ceramist multiplier applies to the full reinforced bonus', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['shed'],
       researchedTechs: ['clay_making', 'bronze_alloy', 'mining', 'bronze_reinforcement'],
@@ -126,6 +133,7 @@ describe('shed storage upgrades', () => {
   });
 
   it('the storage breakdown includes the reinforced bonus', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       buildings: ['shed'],
       researchedTechs: ['bronze_alloy', 'mining', 'bronze_reinforcement'],
@@ -139,6 +147,7 @@ describe('shed storage upgrades', () => {
   });
 
   it('ceramists do not inflate non-shed buildings storage (cap matches breakdown)', () => {
+    expect.assertions(3);
     // The ceramist multiplier applies to sheds only, never to other
     // buildings' storage bonuses (theatres plays, library research, ...),
     // and the cap must agree with the per-building breakdown.
@@ -162,6 +171,7 @@ describe('shed storage upgrades', () => {
 
 describe('shed build cost upgrades', () => {
   it('a bare shed costs only wood and stone', () => {
+    expect.assertions(4);
     const type = getBuildingType('shed')!;
     const cost = getBuildingScaledCost(type, 0, new Set());
 
@@ -172,6 +182,7 @@ describe('shed build cost upgrades', () => {
   });
 
   it('after bronze_reinforcement, a new shed costs bronze too', () => {
+    expect.assertions(3);
     const type = getBuildingType('shed')!;
     const cost = getBuildingScaledCost(type, 0, new Set(['bronze_reinforcement']));
 
@@ -181,6 +192,7 @@ describe('shed build cost upgrades', () => {
   });
 
   it('after iron_reinforcement, a new shed costs iron too (on top of bronze)', () => {
+    expect.assertions(2);
     const type = getBuildingType('shed')!;
     const cost = getBuildingScaledCost(
       type,
@@ -193,6 +205,7 @@ describe('shed build cost upgrades', () => {
   });
 
   it('the tech-gated bronze cost scales with building count', () => {
+    expect.assertions(1);
     const type = getBuildingType('shed')!;
     const cost = getBuildingScaledCost(type, 2, new Set(['bronze_reinforcement']));
 
@@ -201,6 +214,7 @@ describe('shed build cost upgrades', () => {
   });
 
   it('the engine charges the tech-gated cost when building a shed', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       researchedTechs: ['bronze_reinforcement'],
       // Enough wood/stone but not enough bronze for the bronze-gated cost.
@@ -215,6 +229,7 @@ describe('shed build cost upgrades', () => {
   });
 
   it('the engine does not charge bronze before bronze_reinforcement', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       resources: { wood: 1000, stone: 1000, bronze: 0 },
     }));
@@ -225,17 +240,20 @@ describe('shed build cost upgrades', () => {
 
 describe('shed display name', () => {
   it('returns "Shed" with no reinforcement techs', () => {
+    expect.assertions(1);
     const type = getBuildingType('shed')!;
     expect(getBuildingDisplayName(type, new Set())).toBe('Shed');
   });
 
   it('returns "Bronze Shed" after bronze_reinforcement', () => {
+    expect.assertions(1);
     const type = getBuildingType('shed')!;
     expect(getBuildingDisplayName(type, new Set(['bronze_reinforcement'])))
       .toBe('Bronze Shed');
   });
 
   it('returns "Iron Shed" after iron_reinforcement (highest tier wins)', () => {
+    expect.assertions(1);
     const type = getBuildingType('shed')!;
     expect(
       getBuildingDisplayName(
@@ -246,6 +264,7 @@ describe('shed display name', () => {
   });
 
   it('returns the catalog name for buildings without upgrades', () => {
+    expect.assertions(1);
     const type = getBuildingType('hut')!;
     expect(getBuildingDisplayName(type, new Set(['bronze_reinforcement'])))
       .toBe('Hut');
@@ -254,6 +273,7 @@ describe('shed display name', () => {
 
 describe('effective storage bonus helper', () => {
   it('merges base and upgrade bonuses', () => {
+    expect.assertions(6);
     const type = getBuildingType('shed')!;
     const bonus = getEffectiveStorageBonus(
       type,
@@ -271,6 +291,7 @@ describe('effective storage bonus helper', () => {
 
 describe('tech material cost', () => {
   it('bronze_reinforcement is unaffordable without the bronze ingots', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       resources: { research: 300, bronze: 134 },
       researchedTechs: ['bronze_alloy'],
@@ -280,6 +301,7 @@ describe('tech material cost', () => {
   });
 
   it('bronze_reinforcement is affordable with research and bronze', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       resources: { research: 300, bronze: 135 },
       researchedTechs: ['bronze_alloy'],
@@ -289,6 +311,7 @@ describe('tech material cost', () => {
   });
 
   it('researching bronze_reinforcement deducts the bronze material cost', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       resources: { research: 300, bronze: 200 },
       researchedTechs: ['bronze_alloy'],
@@ -300,6 +323,7 @@ describe('tech material cost', () => {
   });
 
   it('researching bronze_reinforcement fails (no deduction) without enough bronze', () => {
+    expect.assertions(4);
     const engine = new GameEngine(createTestWorld({
       resources: { research: 300, bronze: 134 },
       researchedTechs: ['bronze_alloy'],
@@ -313,6 +337,7 @@ describe('tech material cost', () => {
   });
 
   it('iron_reinforcement deducts iron and research together', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       resources: { research: 1100, iron: 200 },
       researchedTechs: ['iron_smelting'],
@@ -324,6 +349,7 @@ describe('tech material cost', () => {
   });
 
   it('iron_reinforcement is unaffordable without the iron ingots', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       resources: { research: 1100, iron: 134 },
       researchedTechs: ['iron_smelting'],
@@ -333,6 +359,7 @@ describe('tech material cost', () => {
   });
 
   it('a tech with no materialCost is unaffected by the material check', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       resources: { research: 40 },
     }));
@@ -349,6 +376,7 @@ describe('shed building cap', () => {
   }));
 
   it('caps at 10 before any reinforcement tech', () => {
+    expect.assertions(14);
     const engine = fund();
 
     expect(engine.getBuildingCap('shed')).toBe(10);
@@ -364,6 +392,7 @@ describe('shed building cap', () => {
   });
 
   it('bronze_reinforcement raises the cap to 15', () => {
+    expect.assertions(9);
     const engine = fund();
     // Fill the base cap first.
     for (let i = 0; i < 10; i++) {
@@ -384,6 +413,7 @@ describe('shed building cap', () => {
   });
 
   it('iron_reinforcement raises the cap to 20', () => {
+    expect.assertions(8);
     const engine = fund();
     for (let i = 0; i < 10; i++) {
       engine.addBuilding('shed');
@@ -405,6 +435,7 @@ describe('shed building cap', () => {
   });
 
   it('a building with no cap returns Infinity and is never blocked', () => {
+    expect.assertions(2);
     const engine = fund();
 
     expect(engine.getBuildingCap('hut')).toBe(Number.POSITIVE_INFINITY);
@@ -414,6 +445,7 @@ describe('shed building cap', () => {
 
 describe('reinforced_concrete_shed (third reinforcement tier)', () => {
   it('has classical-period prereqs iron_reinforcement and urbanism', () => {
+    expect.assertions(3);
     const tech = TECHNOLOGIES.reinforced_concrete_shed;
     expect(tech).toBeDefined();
     expect(tech.prereqs).toEqual(['iron_reinforcement', 'urbanism']);
@@ -421,6 +453,7 @@ describe('reinforced_concrete_shed (third reinforcement tier)', () => {
   });
 
   it('has a mid-late classical research cost and a concrete material cost', () => {
+    expect.assertions(3);
     const tech = TECHNOLOGIES.reinforced_concrete_shed;
     // Mid-late classical sits in the 2500-3000 band (patronize_paper_makers
     // is 2500, patronize_academia 3000); a deliberate spend, not a trivial one.
@@ -430,6 +463,7 @@ describe('reinforced_concrete_shed (third reinforcement tier)', () => {
   });
 
   it('its period is never earlier than its prereqs\'', () => {
+    expect.assertions(3);
     // iron_reinforcement is iron (order 3); urbanism is classical (order 4).
     // reinforced_concrete_shed is classical, so neither prereq is later.
     expect(TECHNOLOGIES.iron_reinforcement.period).toBe('iron');
@@ -438,6 +472,7 @@ describe('reinforced_concrete_shed (third reinforcement tier)', () => {
   });
 
   it('adds concrete and glass storage, plus ~50 of everything existing, to every shed', () => {
+    expect.assertions(4);
     const engine = new GameEngine(createTestWorld({
       buildings: ['shed'],
       researchedTechs: [
@@ -458,6 +493,7 @@ describe('reinforced_concrete_shed (third reinforcement tier)', () => {
   });
 
   it('existing sheds upgrade instantly when the tech is researched', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       buildings: ['shed', 'shed'],
       resources: { research: 3000, concrete: 100 },
@@ -473,6 +509,7 @@ describe('reinforced_concrete_shed (third reinforcement tier)', () => {
   });
 
   it('charges a concrete cost on top of bronze and iron when building a new shed', () => {
+    expect.assertions(3);
     const type = getBuildingType('shed')!;
     const cost = getBuildingScaledCost(
       type,
@@ -486,6 +523,7 @@ describe('reinforced_concrete_shed (third reinforcement tier)', () => {
   });
 
   it('the engine charges the concrete-gated cost when building a shed', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       researchedTechs: ['bronze_reinforcement', 'iron_reinforcement', 'reinforced_concrete_shed'],
       // Enough wood/stone/bronze/iron but one short of the concrete cost.
@@ -500,6 +538,7 @@ describe('reinforced_concrete_shed (third reinforcement tier)', () => {
   });
 
   it('raises the cap to 25', () => {
+    expect.assertions(9);
     // The scaled cost climbs 1.35× per copy, so the 25th shed costs far more
     // than the 20th; fund every gated resource generously.
     const engine = new GameEngine(createTestWorld({
@@ -525,6 +564,7 @@ describe('reinforced_concrete_shed (third reinforcement tier)', () => {
   });
 
   it('the display name becomes "Reinforced Shed" (highest tier wins)', () => {
+    expect.assertions(1);
     const type = getBuildingType('shed')!;
     expect(
       getBuildingDisplayName(
@@ -535,6 +575,7 @@ describe('reinforced_concrete_shed (third reinforcement tier)', () => {
   });
 
   it('researching the tech deducts the concrete material cost', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       resources: { research: 3000, concrete: 100 },
       researchedTechs: ['iron_reinforcement', 'urbanism'],
@@ -546,6 +587,7 @@ describe('reinforced_concrete_shed (third reinforcement tier)', () => {
   });
 
   it('is unaffordable without the concrete material cost', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       resources: { research: 3000, concrete: 49 },
       researchedTechs: ['iron_reinforcement', 'urbanism'],

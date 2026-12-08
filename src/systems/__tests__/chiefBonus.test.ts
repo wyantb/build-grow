@@ -4,6 +4,7 @@ import { createTestWorld } from './testWorld.js';
 
 describe('chief research', () => {
   it('one chief doubles total natural research', () => {
+    expect.assertions(3);
     const totalPop = 5;
 
     // Baseline: all 5 are farmers, no chief
@@ -39,6 +40,7 @@ describe('chief research', () => {
   });
 
   it('chief research scales with wisdom (primary) and charisma (secondary)', () => {
+    expect.assertions(1);
     const totalPop = 5;
 
     // 4 farmers + 1 chief with high stats
@@ -59,6 +61,7 @@ describe('chief research', () => {
   });
 
   it('does not amplify the philosopher direct research output', () => {
+    expect.assertions(2);
     // The chief adds research equal to the natural population research only.
     // A philosopher's direct production (1.35/tick) must not feed the chief's
     // bonus, so the rate is natural + chief(natural) + philosopher, with no

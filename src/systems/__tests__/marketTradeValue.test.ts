@@ -12,6 +12,7 @@ import { MARKET_RESOURCES, getUnitsPerTrade, getBuyPrice, getSellPrice } from '.
  */
 describe('market trade value snapshot', () => {
   it('lists the units and gold of one trade position per tick', () => {
+    expect.assertions(1);
     const nameWidth = Math.max(...MARKET_RESOURCES.map((key) => key.length), 'resource'.length);
     const colWidth = 14;
     const row = (name: string, cells: string[]): string =>

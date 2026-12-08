@@ -18,12 +18,14 @@ const normalizedDefaultOrder = ['lumberjack', 'quarrier', 'farmer', 'merchant', 
 
 describe('the priority order of the jobs', () => {
   it('starts with the normalized catalog order', () => {
+    expect.assertions(1);
     const engine = new GameEngine();
 
     expect(engine.getState().jobOrder).toEqual(normalizedDefaultOrder);
   });
 
   it('holds every job exactly once', () => {
+    expect.assertions(1);
     const engine = new GameEngine();
 
     expect([...engine.getState().jobOrder].sort()).toEqual(
@@ -32,6 +34,7 @@ describe('the priority order of the jobs', () => {
   });
 
   it('moves a job up when asked', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['lumberjack', 'quarry'],
       jobOrder: normalizedDefaultOrder,
@@ -43,6 +46,7 @@ describe('the priority order of the jobs', () => {
   });
 
   it('moves a job down when asked', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['lumberjack', 'quarry'],
       jobOrder: normalizedDefaultOrder,
@@ -54,6 +58,7 @@ describe('the priority order of the jobs', () => {
   });
 
   it('keeps every job in the order after a move', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['lumberjack', 'quarry'],
       jobOrder: normalizedDefaultOrder,
@@ -67,6 +72,7 @@ describe('the priority order of the jobs', () => {
   });
 
   it('does not move a defaultable job up', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       jobOrder: normalizedDefaultOrder,
     }));
@@ -75,6 +81,7 @@ describe('the priority order of the jobs', () => {
   });
 
   it('does not move a job past a defaultable job down', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['market'],
       jobOrder: normalizedDefaultOrder,
@@ -85,6 +92,7 @@ describe('the priority order of the jobs', () => {
   });
 
   it('does not move the first job up', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       buildings: ['lumberjack'],
       jobOrder: normalizedDefaultOrder,
@@ -95,6 +103,7 @@ describe('the priority order of the jobs', () => {
   });
 
   it('does not move the last job down', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       jobOrder: normalizedDefaultOrder,
     }));
@@ -103,12 +112,14 @@ describe('the priority order of the jobs', () => {
   });
 
   it('does not move a job the world does not have', () => {
+    expect.assertions(1);
     const engine = new GameEngine();
 
     expect(engine.moveJob('dragon', -1)).toBe(false);
   });
 
   it('moves a job past one that is not on screen', () => {
+    expect.assertions(2);
     // The lumberjack is not available, so it is not on screen. The farmer
     // moves past the quarrier to the top of what the player can see.
     const engine = new GameEngine(createTestWorld({
@@ -124,6 +135,7 @@ describe('the priority order of the jobs', () => {
   });
 
   it('tells the player when a job cannot move', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       buildings: ['quarry', 'farm'],
       jobOrder: ['lumberjack', 'quarrier', 'farmer', 'merchant', 'ceramist', 'chief', 'copper_miner', 'tin_miner', 'bronze_caster', 'settler', 'unemployed'],
@@ -139,6 +151,7 @@ describe('the priority order of the jobs', () => {
 
 describe('moving a job to a place', () => {
   it('moves a job down to the place it is dropped on', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       buildings: ['lumberjack', 'quarry'],
       jobOrder: normalizedDefaultOrder,
@@ -150,6 +163,7 @@ describe('moving a job to a place', () => {
   });
 
   it('moves a job up to the place it is dropped on', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       buildings: ['lumberjack', 'quarry'],
       jobOrder: normalizedDefaultOrder,
@@ -161,6 +175,7 @@ describe('moving a job to a place', () => {
   });
 
   it('moves a job to the end of what the player sees', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       buildings: ['lumberjack', 'quarry'],
       jobOrder: normalizedDefaultOrder,
@@ -172,6 +187,7 @@ describe('moving a job to a place', () => {
   });
 
   it('keeps every job in the order after a move', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['lumberjack', 'quarry'],
       jobOrder: normalizedDefaultOrder,
@@ -185,6 +201,7 @@ describe('moving a job to a place', () => {
   });
 
   it('does not move a job to the place it already has', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       buildings: ['lumberjack', 'quarry'],
       jobOrder: normalizedDefaultOrder,
@@ -195,6 +212,7 @@ describe('moving a job to a place', () => {
   });
 
   it('does not move a job to a place that is not there', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       buildings: ['lumberjack', 'quarry'],
       jobOrder: normalizedDefaultOrder,
@@ -206,12 +224,14 @@ describe('moving a job to a place', () => {
   });
 
   it('does not move a job the world does not have', () => {
+    expect.assertions(1);
     const engine = new GameEngine();
 
     expect(engine.reorderJob('dragon', 0)).toBe(false);
   });
 
   it('counts the places among the jobs on screen', () => {
+    expect.assertions(2);
     // The lumberjack is not available, so it is not on screen. The farmer
     // moves to the place of the quarrier, the first job on screen.
     const engine = new GameEngine(createTestWorld({
@@ -227,6 +247,7 @@ describe('moving a job to a place', () => {
   });
 
   it('leaves a job that is not on screen where it was', () => {
+    expect.assertions(1);
     // The lumberjack is not on screen, so the move does not change its place
     // in the full order.
     const engine = new GameEngine(createTestWorld({
@@ -247,16 +268,19 @@ describe('moving a job to a place', () => {
 
 describe('which jobs the player sees', () => {
   it('hides a job whose building has not been built', () => {
+    expect.assertions(2);
     expect(isJobAvailable('lumberjack', {})).toBe(false);
     expect(isJobAvailable('lumberjack', { lumberjack: 1 })).toBe(true);
   });
 
   it('always shows a job that has no building', () => {
+    expect.assertions(2);
     expect(isJobAvailable('unemployed', {})).toBe(true);
     expect(isJobAvailable('settler', {})).toBe(true);
   });
 
   it('shows the available jobs in the priority order', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['lumberjack', 'farm'],
       jobOrder: ['farmer', 'lumberjack', 'quarrier', 'merchant', 'ceramist', 'chief', 'copper_miner', 'tin_miner', 'bronze_caster', 'settler', 'unemployed'],
@@ -268,6 +292,7 @@ describe('which jobs the player sees', () => {
 
 describe('the priority order through a save', () => {
   it('keeps the order through a round trip', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['lumberjack', 'farm'],
       jobOrder: ['farmer', 'lumberjack', 'quarrier', 'merchant', 'ceramist', 'chief', 'copper_miner', 'tin_miner', 'bronze_caster', 'paper_maker', 'librarian', 'brazier_tender', 'explorer', 'playwright', 'iron_miner', 'iron_caster', 'coal_miner', 'lime_miner', 'concrete_mixer_job', 'sand_miner', 'glassblower', 'astronomer', 'blacksmith', 'philosopher', 'scribe', 'dramaturge', 'steelworker', 'salon_host', 'artist', 'sculptor', 'researcher', 'research_assistant', 'steelsmith', 'settler', 'unemployed'],
@@ -316,6 +341,7 @@ describe('the priority order through a save', () => {
   });
 
   it('keeps the order after a move', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       buildings: ['lumberjack', 'farm'],
       jobOrder: ['farmer', 'lumberjack', 'quarrier', 'merchant', 'ceramist', 'chief', 'copper_miner', 'tin_miner', 'bronze_caster', 'settler', 'unemployed'],
@@ -330,6 +356,7 @@ describe('the priority order through a save', () => {
   });
 
   it('keeps the order after a drag', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['lumberjack', 'farm'],
       jobOrder: ['farmer', 'lumberjack', 'quarrier', 'merchant', 'ceramist', 'chief', 'copper_miner', 'tin_miner', 'bronze_caster', 'settler', 'unemployed'],
@@ -348,6 +375,7 @@ describe('the priority order through a save', () => {
   });
 
   it('uses the starting order for a save that has none', () => {
+    expect.assertions(1);
     const engine = new GameEngine();
     const payload = serializeState(engine.getState());
 
@@ -359,6 +387,7 @@ describe('the priority order through a save', () => {
   });
 
   it('drops a job the game does not know about', () => {
+    expect.assertions(2);
     const engine = new GameEngine();
     const payload = serializeState(engine.getState());
 
@@ -371,6 +400,7 @@ describe('the priority order through a save', () => {
   });
 
   it('puts a job the save forgot back at the end', () => {
+    expect.assertions(2);
     const engine = new GameEngine();
     const payload = serializeState(engine.getState());
 

@@ -5,6 +5,7 @@ import { STALL_WARNING_SECONDS, TICKS_PER_SECOND } from '../gameEngine.js';
 
 describe('production stalls', () => {
   it('flags a resource the instant a tick cannot supply it', () => {
+    expect.assertions(6);
     const engine = new GameEngine(createTestWorld({
       buildings: ['pottery_studio'],
       unlockedBuildings: ['pottery_studio'],
@@ -31,6 +32,7 @@ describe('production stalls', () => {
   });
 
   it('lingers after the inputs arrive, then clears once the window expires', () => {
+    expect.assertions(4);
     const engine = new GameEngine(createTestWorld({
       buildings: ['pottery_studio'],
       unlockedBuildings: ['pottery_studio'],
@@ -58,6 +60,7 @@ describe('production stalls', () => {
   });
 
   it('a recovered stall that recurs within the window keeps the episode alive', () => {
+    expect.assertions(4);
     const engine = new GameEngine(createTestWorld({
       buildings: ['pottery_studio'],
       unlockedBuildings: ['pottery_studio'],
@@ -83,6 +86,7 @@ describe('production stalls', () => {
   });
 
   it('the stall outlives ticks but not loads', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       buildings: ['pottery_studio'],
       unlockedBuildings: ['pottery_studio'],
@@ -106,6 +110,7 @@ describe('production stalls', () => {
   });
 
   it('a resource another producer still makes is not output-stalled', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       buildings: ['pottery_studio', 'copper_mine'],
       unlockedBuildings: ['pottery_studio', 'copper_mine'],
@@ -124,6 +129,7 @@ describe('production stalls', () => {
   });
 
   it('a pure consumer without inputs flags the input as an input stall', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       buildings: ['library'],
       unlockedBuildings: ['library'],
@@ -143,6 +149,7 @@ describe('production stalls', () => {
   });
 
   it('an unstaffed job stalls nothing', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['pottery_studio'],
       unlockedBuildings: ['pottery_studio'],
@@ -155,6 +162,7 @@ describe('production stalls', () => {
   });
 
   it('natural research keeps the research resource out of the stalls', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       population: 5,
       buildings: ['paper_mill'],
@@ -175,10 +183,12 @@ describe('production stalls', () => {
   });
 
   it('the warning window is five seconds', () => {
+    expect.assertions(1);
     expect(STALL_WARNING_SECONDS).toBe(5);
   });
 
   it('flags a consumed resource as an input stall when a consumer is starved', () => {
+    expect.assertions(4);
     // A bronze caster with no copper supply: copper is chronically short.
     const engine = new GameEngine(createTestWorld({
       buildings: ['copper_kiln'],
@@ -198,6 +208,7 @@ describe('production stalls', () => {
   });
 
   it('an input stall takes priority over an output stall on the same resource', () => {
+    expect.assertions(1);
     // The bronze caster consumes copper and produces bronze. With no
     // copper supply, copper is an input stall; bronze is an output stall.
     // A resource is only ever one kind at a time, and copper (produced by
@@ -218,6 +229,7 @@ describe('production stalls', () => {
   });
 
   it('flags the explorer as a gate stall when no bronzesmith is producing tools', () => {
+    expect.assertions(3);
     // Explorers are staffed but the bronzesmith gate is closed: no
     // bronzesmith is staffed, so no tools are produced. The explorer is
     // blocked by the gate, not by its own inputs (it consumes nothing).
@@ -237,6 +249,7 @@ describe('production stalls', () => {
   });
 
   it('the explorer gate stall clears once a bronzesmith starts producing tools', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { explorer: 2 },

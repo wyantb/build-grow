@@ -7,6 +7,7 @@ import { isResourceRevealedByVillageState } from '../engineLogic.js';
 
 describe('the victorian age', () => {
   it('holds the culture and research branch', () => {
+    expect.assertions(1);
     const ids = Object.values(TECHNOLOGIES).filter((t) => t.period === 'victorian').map((t) => t.id);
     expect(ids.sort()).toEqual(
       ['learned_society', 'painting', 'research_lab', 'salon', 'salon_theatre', 'sculpture', 'urban_rowhomes'],
@@ -16,6 +17,7 @@ describe('the victorian age', () => {
 
 describe('coffee', () => {
   it('is revealed and tradable only once village 2 is friendly', () => {
+    expect.assertions(4);
     const one = new GameEngine(createTestWorld({ friendlyVillages: 1 }));
     expect(isResourceRevealedByVillageState(one.getState(), 'coffee')).toBe(false);
     expect(one.hasTradePartner('coffee')).toBe(false);
@@ -35,6 +37,7 @@ describe('research lab', () => {
   });
 
   it('cannot outnumber the academias', () => {
+    expect.assertions(4);
     const none = new GameEngine(world(0));
     expect(none.addBuilding('research_lab')).toBe(false);
 
@@ -45,6 +48,7 @@ describe('research lab', () => {
   });
 
   it('research assistants boost philosophers and researchers', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       workers: { research_assistant: 2, philosopher: 1, researcher: 1 },
       researchedTechs: ['research_lab'],
@@ -60,6 +64,7 @@ describe('research lab', () => {
 
 describe('salon of the theatre', () => {
   it('adds a second playwright slot to every theatre', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       buildings: ['theatre', 'theatre'],
       researchedTechs: ['drama', 'monuments', 'salon'],

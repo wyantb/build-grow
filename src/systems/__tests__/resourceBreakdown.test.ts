@@ -16,6 +16,7 @@ const sum = (entries: Array<{ value: number }>): number =>
 
 describe('getResourceBreakdown', () => {
   it('lists a single job as the producer of wood', () => {
+    expect.assertions(5);
     const engine = new GameEngine(createTestWorld({
       buildings: ['lumberjack'],
       unlockedBuildings: ['lumberjack'],
@@ -33,6 +34,7 @@ describe('getResourceBreakdown', () => {
   });
 
   it('breaks down bronze into caster production and tender consumption', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       buildings: ['copper_mine', 'tin_mine', 'copper_kiln', 'brazier'],
       unlockedBuildings: ['copper_mine', 'tin_mine', 'copper_kiln', 'brazier'],
@@ -51,6 +53,7 @@ describe('getResourceBreakdown', () => {
   });
 
   it('lists each species as a food consumer', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       population: 5,
       workers: { lumberjack: 1 },
@@ -69,6 +72,7 @@ describe('getResourceBreakdown', () => {
   });
 
   it('aggregates research base, chief bonus, and librarian multiplier', () => {
+    expect.assertions(7);
     const engine = new GameEngine(createTestWorld({
       population: 5,
       buildings: ['estate', 'library'],
@@ -98,6 +102,7 @@ describe('getResourceBreakdown', () => {
   });
 
   it('the breakdown sums to the resource rate for wood', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['lumberjack'],
       unlockedBuildings: ['lumberjack'],
@@ -112,6 +117,7 @@ describe('getResourceBreakdown', () => {
   });
 
   it('the breakdown sums to the resource rate for food', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 5,
       buildings: ['farm'],
@@ -126,6 +132,7 @@ describe('getResourceBreakdown', () => {
   });
 
   it('the breakdown (producers × multipliers) matches the research rate', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 5,
       buildings: ['estate', 'library'],
@@ -145,6 +152,7 @@ describe('getResourceBreakdown', () => {
   });
 
   it('the breakdown matches the research rate with a philosopher present', () => {
+    expect.assertions(2);
     // The chief must not amplify the philosopher's direct output, and the
     // librarian multiplies the whole research yield (natural + chief +
     // philosopher). The breakdown's (producers × multipliers) must still
@@ -173,6 +181,7 @@ describe('getResourceBreakdown', () => {
   });
 
   it('gold has no breakdown', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       buildings: ['market'],
       unlockedBuildings: ['market'],
@@ -189,6 +198,7 @@ describe('getResourceBreakdown', () => {
   });
 
   it('a job that cannot afford its consumption contributes nothing', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       buildings: ['copper_mine', 'copper_kiln'],
       unlockedBuildings: ['copper_mine', 'copper_kiln'],
@@ -224,6 +234,7 @@ describe('market orders in the breakdown', () => {
   const stone = getUnitsPerTrade('stone') * TICKS_PER_SECOND;
 
   it('lists a sale as consumption and a purchase as production', () => {
+    expect.assertions(2);
     const world = engine();
 
     expect(sum(world.getResourceBreakdown('wood').consumers)).toBeCloseTo(wood, 5);
@@ -231,6 +242,7 @@ describe('market orders in the breakdown', () => {
   });
 
   it('splits gold into sales and purchases that add up to its rate', () => {
+    expect.assertions(3);
     const world = engine();
     const { producers, consumers } = world.getResourceBreakdown('gold');
 

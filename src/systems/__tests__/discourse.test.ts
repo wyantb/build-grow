@@ -12,6 +12,7 @@ import { RESOURCES } from '../../data/resources.js';
  */
 describe('discourse', () => {
   it('is a capped, philosophy-gated manufactured resource', () => {
+    expect.assertions(4);
     const r = RESOURCES.discourse;
     expect(r.capped).toBe(true);
     expect(r.category).toBe('manufactured');
@@ -20,6 +21,7 @@ describe('discourse', () => {
   });
 
   it('has no storage before philosophy is researched', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       researchedTechs: [],
     }));
@@ -28,6 +30,7 @@ describe('discourse', () => {
   });
 
   it('gains city-center base storage once philosophy is researched', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       researchedTechs: ['writing', 'drama', 'philosophy'],
     }));
@@ -36,6 +39,7 @@ describe('discourse', () => {
   });
 
   it('is produced by a philosopher alongside research', () => {
+    expect.assertions(2);
     // Compare two engines that differ only in whether a philosopher is
     // staffed, so the philosopher's marginal contribution is isolated
     // from the city center's base research income.
@@ -66,6 +70,7 @@ describe('discourse', () => {
   });
 
   it('accumulates over ticks up to its cap', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['academia'],
       unlockedBuildings: ['academia'],

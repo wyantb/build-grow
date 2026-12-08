@@ -34,6 +34,7 @@ const worldWithFaith = (faith: number): GameEngine => {
 
 describe('Faith Power earning', () => {
   it('earn the friendly-village count, gated on Spring day 14', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['observatory'],
       monuments: { temple_of_the_grand_forge: 1 },
@@ -46,6 +47,7 @@ describe('Faith Power earning', () => {
   });
 
   it('earns nothing before the Spring-day-14 gate', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['observatory'],
       monuments: { temple_of_the_grand_forge: 1 },
@@ -58,6 +60,7 @@ describe('Faith Power earning', () => {
   });
 
   it('does not bank the earned Faith Power a second time at confirmRebirth', () => {
+    expect.assertions(2);
     const engine = worldWithFaith(5);
     engine.beginRebirth();
     expect(engine.getState().pendingRebirth?.faithPowerGained).toBe(1);
@@ -66,6 +69,7 @@ describe('Faith Power earning', () => {
   });
 
   it('banks the earned Faith Power as soon as the rebirth begins, spendable before confirming', () => {
+    expect.assertions(2);
     const engine = worldWithFaith(5);
     engine.beginRebirth();
     expect(engine.getFaithPower()).toBe(6);
@@ -75,6 +79,7 @@ describe('Faith Power earning', () => {
 
 describe('simple Faith buys', () => {
   it('deducts the flat cost and records the purchase', () => {
+    expect.assertions(3);
     const engine = worldWithFaith(FAITH_BUYS.hoarding.cost);
     expect(engine.purchaseFaithBuy('hoarding')).toBe(true);
     expect(engine.getFaithPower()).toBe(0);
@@ -82,6 +87,7 @@ describe('simple Faith buys', () => {
   });
 
   it('refuses a buy the player cannot afford', () => {
+    expect.assertions(3);
     const engine = worldWithFaith(FAITH_BUYS.hoarding.cost - 1);
     expect(engine.purchaseFaithBuy('hoarding')).toBe(false);
     expect(engine.getFaithPower()).toBe(FAITH_BUYS.hoarding.cost - 1);
@@ -89,6 +95,7 @@ describe('simple Faith buys', () => {
   });
 
   it('a one-time buy cannot be bought twice', () => {
+    expect.assertions(4);
     const engine = worldWithFaith(FAITH_BUYS.foundation_storage.cost * 3);
     expect(engine.purchaseFaithBuy('foundation_storage')).toBe(true);
     expect(engine.canAffordFaithBuy('foundation_storage')).toBe(false);
@@ -98,6 +105,7 @@ describe('simple Faith buys', () => {
   });
 
   it('repeatable % buys are flat-cost-forever', () => {
+    expect.assertions(9);
     const engine = worldWithFaith(FAITH_BUYS.yield.cost * 4);
     for (let i = 1; i <= 4; i++) {
       expect(engine.purchaseFaithBuy('yield')).toBe(true);
@@ -108,6 +116,7 @@ describe('simple Faith buys', () => {
   });
 
   it('reports affordability for one-time buys that are already owned', () => {
+    expect.assertions(1);
     const engine = worldWithFaith(FAITH_BUYS.foundation_storage.cost);
     engine.purchaseFaithBuy('foundation_storage');
     expect(engine.canAffordFaithBuy('foundation_storage')).toBe(false);
@@ -116,6 +125,7 @@ describe('simple Faith buys', () => {
 
 describe('Faith storage buys', () => {
   it('Foundation Storage adds 25% to non-research caps only', () => {
+    expect.assertions(2);
     const engine = worldWithFaith(1);
     const beforeWood = engine.getMaxStorage('wood');
     const beforeResearch = engine.getMaxStorage('research');
@@ -125,6 +135,7 @@ describe('Faith storage buys', () => {
   });
 
   it('Foundation Research Cap costs 3 FP and adds 25% to the research cap only', () => {
+    expect.assertions(4);
     expect(FAITH_BUYS.foundation_research_cap.cost).toBe(3);
     const engine = worldWithFaith(3);
     const beforeWood = engine.getMaxStorage('wood');
@@ -135,6 +146,7 @@ describe('Faith storage buys', () => {
   });
 
   it('Hoarding adds 5% non-research storage per buy, flat and linear', () => {
+    expect.assertions(3);
     const engine = worldWithFaith(FAITH_BUYS.hoarding.cost * 3);
     const before = engine.getMaxStorage('wood');
     engine.purchaseFaithBuy('hoarding');
@@ -147,6 +159,7 @@ describe('Faith storage buys', () => {
   });
 
   it('Scholarship adds 5% research storage per buy and does not touch wood', () => {
+    expect.assertions(2);
     const engine = worldWithFaith(FAITH_BUYS.scholarship.cost);
     const beforeResearch = engine.getMaxStorage('research');
     const beforeWood = engine.getMaxStorage('wood');
@@ -158,6 +171,7 @@ describe('Faith storage buys', () => {
 
 describe('Faith productivity buys', () => {
   it('Foundation Productivity boosts raw and manufactured production', () => {
+    expect.assertions(1);
     const engine = worldWithFaith(1);
     const before = engine.getTickRates().wood;
     engine.purchaseFaithBuy('foundation_productivity');
@@ -165,6 +179,7 @@ describe('Faith productivity buys', () => {
   });
 
   it('Yield boosts raw production but not research', () => {
+    expect.assertions(2);
     const engine = worldWithFaith(FAITH_BUYS.yield.cost);
     const beforeWood = engine.getTickRates().wood;
     const beforeResearch = engine.getTickRates().research;
@@ -174,6 +189,7 @@ describe('Faith productivity buys', () => {
   });
 
   it('Craftsmanship boosts manufactured production but not raw', () => {
+    expect.assertions(1);
     const engine = worldWithFaith(FAITH_BUYS.craftsmanship.cost);
     const beforeBronze = engine.getTickRates().bronze;
     const beforeWood = engine.getTickRates().wood;
@@ -187,6 +203,7 @@ describe('Faith productivity buys', () => {
   });
 
   it('productivity buys apply to the actual tick flow, not just the rate', () => {
+    expect.assertions(1);
     // A lumberjack produces wood; with +10% (foundation), 1 tick yields 10% more.
     const base = new GameEngine(createTestWorld({
       workers: { lumberjack: 1 },
@@ -209,6 +226,7 @@ describe('Faith productivity buys', () => {
 
 describe('City Vault', () => {
   it('adds flat storage to one resource, derived from purchases', () => {
+    expect.assertions(2);
     const engine = worldWithFaith(cityVaultCost(0));
     const before = engine.getMaxStorage('wood');
     engine.purchaseCityVault('wood');
@@ -217,6 +235,7 @@ describe('City Vault', () => {
   });
 
   it('costs 3 x 2^(n+1) for the n-th buy of a resource', () => {
+    expect.assertions(4);
     expect(cityVaultCost(0)).toBe(6);
     expect(cityVaultCost(1)).toBe(12);
     expect(cityVaultCost(2)).toBe(24);
@@ -224,6 +243,7 @@ describe('City Vault', () => {
   });
 
   it('tracks each resource independently', () => {
+    expect.assertions(3);
     const engine = worldWithFaith(cityVaultCost(0) * 2);
     engine.purchaseCityVault('wood');
     engine.purchaseCityVault('stone');
@@ -235,6 +255,7 @@ describe('City Vault', () => {
   });
 
   it('re-applies the addend every world (survives rebirth)', () => {
+    expect.assertions(3);
     const engine = worldWithFaith(cityVaultCost(0));
     engine.purchaseCityVault('wood');
     expect(engine.getCityVaultCount('wood')).toBe(1);
@@ -248,6 +269,7 @@ describe('City Vault', () => {
   });
 
   it('refuses an unaffordable buy', () => {
+    expect.assertions(2);
     const engine = worldWithFaith(cityVaultCost(0) - 1);
     expect(engine.purchaseCityVault('wood')).toBe(false);
     expect(engine.getCityVaultCount('wood')).toBe(0);
@@ -256,11 +278,13 @@ describe('City Vault', () => {
 
 describe('Lineage', () => {
   it('costs 2 FP for a stat under 100, 5x for manaSensitivity', () => {
+    expect.assertions(2);
     expect(lineageCost('strength', 80)).toBe(2);
     expect(lineageCost('manaSensitivity', 5)).toBe(5 * 2);
   });
 
   it('rises by band: 100-199 costs 3, 200-299 costs 4', () => {
+    expect.assertions(5);
     expect(lineageCost('strength', 100)).toBe(3);
     expect(lineageCost('strength', 199)).toBe(3);
     expect(lineageCost('strength', 200)).toBe(4);
@@ -269,6 +293,7 @@ describe('Lineage', () => {
   });
 
   it('the cost band tracks the post-purchase stat value', () => {
+    expect.assertions(3);
     const engine = worldWithFaith(20);
     const baseStat = engine.getState().species[DEFAULT_SPECIES_ID]!.stats.strength;
     expect(engine.getLineageCost(DEFAULT_SPECIES_ID, 'strength'))
@@ -280,6 +305,7 @@ describe('Lineage', () => {
   });
 
   it('applies the gain to the next world at confirmRebirth, on top of the roll', () => {
+    expect.assertions(4);
     const engine = worldWithFaith(20);
     const before = engine.getState().species[DEFAULT_SPECIES_ID]!.stats.strength;
     engine.beginRebirth();
@@ -300,12 +326,14 @@ describe('Lineage', () => {
   });
 
   it('refuses a Lineage buy for an unknown species', () => {
+    expect.assertions(1);
     const engine = worldWithFaith(20);
     engine.beginRebirth();
     expect(engine.purchaseLineage('nobody', 'strength')).toBe(false);
   });
 
   it('manaSensitivity is 5x the core-stat cost', () => {
+    expect.assertions(1);
     const engine = worldWithFaith(50);
     const strengthCost = engine.getLineageCost(DEFAULT_SPECIES_ID, 'strength');
     const manaCost = engine.getLineageCost(DEFAULT_SPECIES_ID, 'manaSensitivity');
@@ -313,6 +341,7 @@ describe('Lineage', () => {
   });
 
   it('every core stat is buyable', () => {
+    expect.assertions(14);
     const engine = worldWithFaith(200);
     engine.beginRebirth();
     for (const stat of STAT_NAMES) {
@@ -326,6 +355,7 @@ describe('Lineage', () => {
 
 describe('Faith buys persist across a rebirth and re-apply', () => {
   it('storage and productivity purchases survive and keep working', () => {
+    expect.assertions(3);
     const engine = worldWithFaith(FAITH_BUYS.foundation_storage.cost + FAITH_BUYS.yield.cost);
     engine.purchaseFaithBuy('foundation_storage');
     engine.purchaseFaithBuy('yield');
@@ -341,6 +371,7 @@ describe('Faith buys persist across a rebirth and re-apply', () => {
   });
 
   it('every capped resource is a valid City Vault target', () => {
+    expect.assertions(24);
     const engine = worldWithFaith(0);
     const eligible = engine.getCityVaultEligibleResources();
     expect(eligible.length).toBe(CAPPED_RESOURCES.length);
@@ -352,6 +383,7 @@ describe('Faith buys persist across a rebirth and re-apply', () => {
 
 describe('Faith buys that grant skills', () => {
   it('Foundation - Steel costs 1 FP and grants the steel skill once', () => {
+    expect.assertions(7);
     const engine = worldWithFaith(2);
     expect(FAITH_BUYS.foundation_steel.name).toBe('Foundation - Steel');
     expect(FAITH_BUYS.foundation_steel.cost).toBe(1);
@@ -363,6 +395,7 @@ describe('Faith buys that grant skills', () => {
   });
 
   it('logs a skill entry once, tagged with the rebirth number', () => {
+    expect.assertions(3);
     const engine = worldWithFaith(2);
     engine.purchaseFaithBuy('foundation_steel');
     const entries = engine.getStoryLog().filter((e) => e.type === 'skill');
@@ -374,6 +407,7 @@ describe('Faith buys that grant skills', () => {
 
 describe('Faith purchases to date', () => {
   it('lists each owned buy with its count, lineage included', () => {
+    expect.assertions(3);
     const engine = worldWithFaith(100);
     expect(engine.getFaithPurchases()).toEqual([]);
 
@@ -392,6 +426,7 @@ describe('Forge Devotion buy', () => {
   const COSTS = [devotionCost(FORGE, 0), devotionCost(FORGE, 1)] as const;
 
   it('has two levels with rising costs, from the monument data', () => {
+    expect.assertions(7);
     const engine = worldWithFaith(100);
     expect(devotionMaxLevel(FORGE)).toBe(2);
     expect(engine.getDevotionLevel(FORGE)).toBe(0);
@@ -403,6 +438,7 @@ describe('Forge Devotion buy', () => {
   });
 
   it('deducts the Faith Power cost and records the purchase under its own key', () => {
+    expect.assertions(3);
     const engine = worldWithFaith(100);
     engine.purchaseDevotion(FORGE);
     engine.purchaseDevotion(FORGE);
@@ -412,6 +448,7 @@ describe('Forge Devotion buy', () => {
   });
 
   it('refuses a purchase it cannot afford', () => {
+    expect.assertions(4);
     const engine = worldWithFaith(COSTS[0] - 1);
     expect(engine.canAffordDevotion(FORGE)).toBe(false);
     expect(engine.purchaseDevotion(FORGE)).toBe(false);
@@ -420,6 +457,7 @@ describe('Forge Devotion buy', () => {
   });
 
   it('cannot be bought a third time, even with Faith Power to spare', () => {
+    expect.assertions(4);
     const engine = worldWithFaith(1000);
     engine.purchaseDevotion(FORGE);
     engine.purchaseDevotion(FORGE);
@@ -431,6 +469,7 @@ describe('Forge Devotion buy', () => {
   });
 
   it('cannot be bought for a monument without a Devotion', () => {
+    expect.assertions(3);
     const engine = worldWithFaith(1000);
     expect(engine.canAffordDevotion('no_such_monument')).toBe(false);
     expect(engine.purchaseDevotion('no_such_monument')).toBe(false);

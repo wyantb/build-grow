@@ -11,6 +11,7 @@ afterEach(() => {
 
 describe('story unread store signal', () => {
   it('is unread when the log has unflagged entries', () => {
+    expect.assertions(1);
     const gameState = getGameState();
 
     // The fresh engine has the intro entry with no `read` field.
@@ -18,6 +19,7 @@ describe('story unread store signal', () => {
   });
 
   it('clears after markAllStoryRead', () => {
+    expect.assertions(2);
     const gameState = getGameState();
 
     expect(gameState.hasUnreadStory()).toBe(true);
@@ -31,6 +33,7 @@ describe('story unread store signal', () => {
   });
 
   it('is unread again after a new entry is added and mirrored', () => {
+    expect.assertions(2);
     const gameState = getGameState();
 
     gameState.markAllStoryRead();

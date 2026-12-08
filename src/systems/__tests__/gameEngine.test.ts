@@ -7,6 +7,7 @@ const TICKS_PER_SECOND = 5;
 
 describe('GameEngine resource rates', () => {
   it('reports the net per-tick and per-second food rate for one farmer', () => {
+    expect.assertions(2);
     // 4 population: 3 unemployed, 1 farmer.
     // Each human eats 0.025/tick, so 4 humans = 0.1 consumption.
     // Farmer produces 0.08/tick at neutral stats.
@@ -23,6 +24,7 @@ describe('GameEngine resource rates', () => {
   });
 
   it('nets unemployed workers to species consumption', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { unemployed: 4 },
@@ -35,6 +37,7 @@ describe('GameEngine resource rates', () => {
   });
 
   it('multiplies the per-tick rate by the tick frequency to get the per-second rate', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { unemployed: 3 },
@@ -49,6 +52,7 @@ describe('GameEngine resource rates', () => {
   });
 
   it('keeps the rate stable when a one-off cost is paid', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { unemployed: 3 },
@@ -66,6 +70,7 @@ describe('GameEngine resource rates', () => {
   });
 
   it('reports species consumption and research when no job is staffed', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({ population: 4 }));
 
     // 4 humans each eat 0.025/tick and produce 0.02 research/tick.
@@ -76,6 +81,7 @@ describe('GameEngine resource rates', () => {
 
 describe('GameEngine research accumulation', () => {
   it('accumulates research over a batch of ticks', () => {
+    expect.assertions(3);
     let seed = 46;
     const rng = () => {
       seed = (seed * 1664525 + 1013904223) & 0xffffffff;
@@ -103,6 +109,7 @@ describe('GameEngine research accumulation', () => {
 
 describe('GameEngine batch ticking', () => {
   it('applies the same food growth over a batch of ticks as over a single tick loop', () => {
+    expect.assertions(2);
     let seed = 46;
     const rng = () => {
       seed = (seed * 1664525 + 1013904223) & 0xffffffff;
@@ -131,6 +138,7 @@ describe('GameEngine batch ticking', () => {
   });
 
   it('matches the single-tick path tick for tick', () => {
+    expect.assertions(2);
     // Both engines get independent RNGs seeded identically so they see the
     // same birth rolls.
     const makeRng = () => {
@@ -169,6 +177,7 @@ describe('GameEngine batch ticking', () => {
   });
 
   it('advances game time by the number of ticks processed', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({ population: 4, workers: { unemployed: 4 } }));
 
     engine.runTicks(100);
@@ -178,6 +187,7 @@ describe('GameEngine batch ticking', () => {
   });
 
   it('notifies subscribers once for a batch, not once per tick', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({ population: 4, workers: { unemployed: 4 } }));
 
     let notifications = 0;
@@ -197,6 +207,7 @@ describe('GameEngine batch ticking', () => {
   });
 
   it('ignores a non-positive or non-finite tick count', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({ population: 4, workers: { unemployed: 4 } }));
 
     engine.runTicks(0);
@@ -209,6 +220,7 @@ describe('GameEngine batch ticking', () => {
   });
 
   it('builds a building the moment it is paid for', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { unemployed: 4 },
@@ -222,6 +234,7 @@ describe('GameEngine batch ticking', () => {
   });
 
   it('applies a building effect straight away', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { unemployed: 4 },
@@ -238,6 +251,7 @@ describe('GameEngine batch ticking', () => {
 
 describe('debugAddResources', () => {
   it('fills every capped resource up to its current storage cap', () => {
+    expect.assertions(11);
     // No techs researched, so tech-gated resources (clay, copper, tin, bronze,
     // iron_ore, iron, paper, plays) have a cap of 0 and are left untouched.
     // The ungated capped resources — wood, stone, food, research — fill to
@@ -266,6 +280,7 @@ describe('debugAddResources', () => {
   });
 
   it('does not overfill or reduce a resource already above its cap', () => {
+    expect.assertions(2);
     // Food starts above its 500 cap; the fill sets it back down to the cap,
     // since the cheat writes the cap directly rather than adding to it.
     const engine = new GameEngine(createTestWorld({
@@ -281,6 +296,7 @@ describe('debugAddResources', () => {
   });
 
   it('leaves uncapped resources untouched (except the debug gold grant)', () => {
+    expect.assertions(3);
     // geo_knowledge and cultural_influence are uncapped, so the fill
     // loop never touches them. Gold is uncapped too, but the debug
     // shortcut also grants 2000 gold so the player can spend.
@@ -298,6 +314,7 @@ describe('debugAddResources', () => {
   });
 
   it('fills tech-gated capped resources once their gate tech is researched', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { unemployed: 4 },
@@ -314,6 +331,7 @@ describe('debugAddResources', () => {
 
 describe('CAPPED_RESOURCES catalog consistency', () => {
   it('lists exactly the resources whose catalog entry has capped: true', () => {
+    expect.assertions(1);
     const expected = (Object.entries(RESOURCES) as [string, { capped: boolean }][])
       .filter(([, r]) => r.capped)
       .map(([key]) => key);

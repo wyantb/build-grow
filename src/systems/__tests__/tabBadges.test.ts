@@ -16,11 +16,13 @@ import type { TechnologyEntry } from '../../data/technologies.js';
 
 describe('getBuildableBuildingCount', () => {
   it('counts every unlocked building whose next copy is affordable', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld());
     expect(engine.getBuildableBuildingCount()).toBe(5);
   });
 
   it('drops a building once its next copy cannot be afforded', () => {
+    expect.assertions(1);
     // 50 wood / 35 stone affords the first copy of all five unlocked
     // buildings. With one shed already up, the shed's *next* copy costs
     // 68 wood / 48 stone (1.35x), so it drops out and the count falls to 4.
@@ -36,6 +38,7 @@ describe('getBuildableBuildingCount', () => {
   });
 
   it('ignores buildings the player has not unlocked', () => {
+    expect.assertions(1);
     // A fresh world with no resources: nothing is affordable.
     const engine = new GameEngine(
       createTestWorld({ resources: { wood: 0, stone: 0, food: 0 } }),
@@ -44,6 +47,7 @@ describe('getBuildableBuildingCount', () => {
   });
 
   it('excludes a village-gated building when no friendly village leaves room', () => {
+    expect.assertions(1);
     // Market is unlocked (trading researched) but gated on friendly
     // villages; with none, it can never count even when affordable.
     const engine = new GameEngine(
@@ -58,6 +62,7 @@ describe('getBuildableBuildingCount', () => {
   });
 
   it('counts a village-gated building when a friendly village leaves room', () => {
+    expect.assertions(1);
     const engine = new GameEngine(
       createTestWorld({
         unlockedBuildings: ['market'],
@@ -72,11 +77,13 @@ describe('getBuildableBuildingCount', () => {
 
 describe('getUnlimitedJobWorkerCount', () => {
   it('is zero when no one is in the unlimited jobs', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({ population: 5 }));
     expect(engine.getUnlimitedJobWorkerCount()).toBe(0);
   });
 
   it('sums the workers across both settler and unemployed', () => {
+    expect.assertions(1);
     const engine = new GameEngine(
       createTestWorld({
         population: 10,
@@ -87,6 +94,7 @@ describe('getUnlimitedJobWorkerCount', () => {
   });
 
   it('ignores workers in capacity-limited jobs', () => {
+    expect.assertions(1);
     const engine = new GameEngine(
       createTestWorld({
         population: 10,
@@ -100,6 +108,7 @@ describe('getUnlimitedJobWorkerCount', () => {
 
 describe('getResearchableTechCount', () => {
   it('reports the no-prereq techs as visible, affordable only with research points', () => {
+    expect.assertions(2);
     // No research points: all no-prereq techs are visible, none
     // affordable. A grantedOnly tech (coal_mining, granted by a village)
     // is never visible in the panel, so it is excluded from the count.
@@ -114,6 +123,7 @@ describe('getResearchableTechCount', () => {
   });
 
   it('counts a tech researchable when its prereqs are met and it is affordable', () => {
+    expect.assertions(2);
     // clay_making (40 research, no prereqs) is the cheapest no-prereq tech.
     const engine = new GameEngine(createTestWorld({ resources: { research: 40 } }));
     const { researchable, visible } = engine.getResearchableTechCount();
@@ -123,6 +133,7 @@ describe('getResearchableTechCount', () => {
   });
 
   it('hides a tech whose prerequisites are not all researched', () => {
+    expect.assertions(1);
     // grain_silo needs clay_making; with nothing researched it is not
     // visible, so it does not appear in either count.
     const engine = new GameEngine(createTestWorld({ resources: { research: 9999 } }));

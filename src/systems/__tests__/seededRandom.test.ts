@@ -6,6 +6,7 @@ import { createTestWorld } from './testWorld.js';
 
 describe('seeded random', () => {
   it('makes readable seeds of the right shape', () => {
+    expect.assertions(3);
     const seed = createRandomSeed();
 
     expect(seed).toHaveLength(SEED_LENGTH);
@@ -14,6 +15,7 @@ describe('seeded random', () => {
   });
 
   it('gives the same sequence for the same seed', () => {
+    expect.assertions(1);
     const a = new GameRandom('k3x9m2q7w4zb');
     const b = new GameRandom('k3x9m2q7w4zb');
 
@@ -21,6 +23,7 @@ describe('seeded random', () => {
   });
 
   it('keeps floats in [0, 1)', () => {
+    expect.assertions(400);
     const random = new GameRandom('k3x9m2q7w4zb');
 
     for (let i = 0; i < 200; i++) {
@@ -32,6 +35,7 @@ describe('seeded random', () => {
   });
 
   it('advances the seed on every draw, and the same start replays the same draws', () => {
+    expect.assertions(3);
     const run = (): { values: number[]; seed: string } => {
       const holder = { rebirthSpeciesSeed: 'k3x9m2q7w4zb', discoverySeed: 'a1b2c3d4e5f6' };
       const draw = createSeededSource(() => holder, 'rebirthSpeciesSeed');
@@ -48,6 +52,7 @@ describe('seeded random', () => {
   });
 
   it('fixes when and what species are born for a given seed', () => {
+    expect.assertions(3);
     const born = (seed: string): { species: Record<string, number>; seed: string } => {
       const world = createTestWorld({ population: 10, maxPopulation: 80 });
       world.species = {
@@ -76,12 +81,14 @@ describe('seeded random', () => {
   });
 
   it('starts every new world with a seed', () => {
+    expect.assertions(1);
     expect(isValidSeed(createInitialState().rebirthSpeciesSeed)).toBe(true);
   });
 });
 
 describe('worker assignment across species', () => {
   it('fills a job from several species when one cannot cover the request', () => {
+    expect.assertions(1);
     const world = createTestWorld({ population: 10, maxPopulation: 10, buildings: ['quarry', 'quarry', 'quarry', 'quarry'] });
     world.species = {
       human: { ...world.species['human']!, count: 9 },

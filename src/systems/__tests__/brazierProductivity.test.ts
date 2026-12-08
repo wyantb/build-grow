@@ -5,6 +5,7 @@ import { getBuildingType, getBuildingScaledCost, COST_SCALE_FACTOR } from '../..
 
 describe('the brazier productivity chain', () => {
   it('a staffed tender boosts a job with bronze tools', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['brazier', 'copper_mine'],
       unlockedBuildings: ['brazier', 'copper_mine'],
@@ -19,6 +20,7 @@ describe('the brazier productivity chain', () => {
   });
 
   it('two active tenders give a larger boost', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['brazier', 'brazier', 'copper_mine'],
       unlockedBuildings: ['brazier', 'copper_mine'],
@@ -33,6 +35,7 @@ describe('the brazier productivity chain', () => {
   });
 
   it('a brazier with no tender grants no boost', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['brazier', 'copper_mine'],
       unlockedBuildings: ['brazier', 'copper_mine'],
@@ -47,6 +50,7 @@ describe('the brazier productivity chain', () => {
   });
 
   it('a tender grants no boost without the matching bronze tool tech', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['brazier', 'copper_mine'],
       unlockedBuildings: ['brazier', 'copper_mine'],
@@ -61,6 +65,7 @@ describe('the brazier productivity chain', () => {
   });
 
   it('a tender that cannot afford bronze grants no boost and burns nothing', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       buildings: ['brazier', 'copper_mine'],
       unlockedBuildings: ['brazier', 'copper_mine'],
@@ -77,6 +82,7 @@ describe('the brazier productivity chain', () => {
   });
 
   it('a tender consumes bronze per tick', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['brazier'],
       unlockedBuildings: ['brazier'],
@@ -91,6 +97,7 @@ describe('the brazier productivity chain', () => {
   });
 
   it('tender boost stacks with stat bonuses', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['brazier', 'copper_mine'],
       unlockedBuildings: ['brazier', 'copper_mine'],
@@ -109,6 +116,7 @@ describe('the brazier productivity chain', () => {
   });
 
   it('the boost holds across a batch of ticks while bronze lasts', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       buildings: ['brazier', 'copper_mine'],
       unlockedBuildings: ['brazier', 'copper_mine'],
@@ -133,6 +141,7 @@ describe('the brazier productivity chain', () => {
   });
 
   it('the boost stops once the tender runs out of bronze', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       buildings: ['brazier', 'copper_mine'],
       unlockedBuildings: ['brazier', 'copper_mine'],
@@ -176,6 +185,7 @@ describe('the brazier building unlock', () => {
   });
 
   it('the brazier stays locked while only the tool techs\' prereqs are researched', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       researchedTechs: [...toolPrereqs],
       resources: { research: 1000 },
@@ -196,6 +206,7 @@ describe('smith building cost scaling', () => {
   // 1.35× every other building uses) to make a second forge a deliberate,
   // expensive choice rather than the default.
   it('the bronzesmith escalates at 3.75× per copy, not the default 1.35×', () => {
+    expect.assertions(4);
     const type = getBuildingType('brazier');
     if (!type) {
       throw new Error('The bronzesmith is missing from the catalog.');
@@ -215,6 +226,7 @@ describe('smith building cost scaling', () => {
   });
 
   it('the blacksmith escalates at 3.75× per copy', () => {
+    expect.assertions(3);
     const type = getBuildingType('blacksmith');
     if (!type) {
       throw new Error('The blacksmith is missing from the catalog.');
@@ -229,6 +241,7 @@ describe('smith building cost scaling', () => {
   });
 
   it('buildings without a scaleFactor override still use the default 1.35×', () => {
+    expect.assertions(2);
     const hut = getBuildingType('hut');
     if (!hut) {
       throw new Error('The hut is missing from the catalog.');

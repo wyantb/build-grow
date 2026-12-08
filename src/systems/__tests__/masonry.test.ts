@@ -19,6 +19,7 @@ describe('the masonry chain', () => {
   });
 
   it('a lime miner produces lime, and iron_pick boosts it through a blacksmith', () => {
+    expect.assertions(1);
     const base = new GameEngine(createTestWorld({
       buildings: ['limestone_quarry'],
       unlockedBuildings: ['limestone_quarry'],
@@ -32,6 +33,7 @@ describe('the masonry chain', () => {
   });
 
   it('an iron pick with a staffed blacksmith boosts the lime miner', () => {
+    expect.assertions(1);
     const withoutPick = new GameEngine(createTestWorld({
       buildings: ['limestone_quarry', 'blacksmith'],
       unlockedBuildings: ['limestone_quarry', 'blacksmith'],
@@ -53,6 +55,7 @@ describe('the masonry chain', () => {
   });
 
   it('a concrete mixer consumes lime and stone to produce concrete', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       buildings: ['concrete_mixer'],
       unlockedBuildings: ['concrete_mixer'],
@@ -69,6 +72,7 @@ describe('the masonry chain', () => {
   });
 
   it('the concrete mixer is not boosted by iron tools', () => {
+    expect.assertions(1);
     const withoutPick = new GameEngine(createTestWorld({
       buildings: ['concrete_mixer', 'blacksmith'],
       unlockedBuildings: ['concrete_mixer', 'blacksmith'],
@@ -90,6 +94,7 @@ describe('the masonry chain', () => {
   });
 
   it('lime and concrete have no storage before masonry is researched', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       researchedTechs: [],
     }));
@@ -99,6 +104,7 @@ describe('the masonry chain', () => {
   });
 
   it('lime and concrete gain city-center storage once masonry is researched', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       researchedTechs: ['masonry'],
     }));
@@ -108,6 +114,7 @@ describe('the masonry chain', () => {
   });
 
   it('the limestone quarry and concrete mixer cost what the catalog says', () => {
+    expect.assertions(2);
     const quarry = getBuildingType('limestone_quarry')!;
     const mixer = getBuildingType('concrete_mixer')!;
 

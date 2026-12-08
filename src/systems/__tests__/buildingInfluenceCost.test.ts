@@ -27,6 +27,7 @@ const influenceCost = (cost: Partial<Record<string, number>>): number =>
 
 describe('building effective influence cost snapshot', () => {
   it('lists each building\'s effective influence cost at the Nth copy', () => {
+    expect.assertions(1);
     // One row per building, in BUILDING_TYPES order, with padded columns so
     // the snapshot reads as a table. Boosters stop after BOOSTER_MAX_COPIES.
     const nameWidth = Math.max(...BUILDING_TYPES.map((type) => type.id.length), 'building'.length);

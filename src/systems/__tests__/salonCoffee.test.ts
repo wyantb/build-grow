@@ -12,11 +12,13 @@ import { getBuyPrice, getSellPrice, getUnitsPerTrade } from '../../data/market.j
  */
 describe('salon host coffee', () => {
   it('is half of what one buy position carries', () => {
+    expect.assertions(2);
     expect(getUnitsPerTrade('coffee')).toBeCloseTo(0.1);
     expect(JOBS['salon_host']!.consumption.coffee).toBeCloseTo(0.05);
   });
 
   it('prices one coffee buy position at 4 bronze sell positions', () => {
+    expect.assertions(1);
     const buy = getUnitsPerTrade('coffee') * getBuyPrice('coffee');
     const bronzeSale = getUnitsPerTrade('bronze') * getSellPrice('bronze');
 
@@ -24,6 +26,7 @@ describe('salon host coffee', () => {
   });
 
   it('keeps two hosts supplied on 5 positions: 1 coffee buy and 4 bronze sells', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       population: 7,
       buildings: ['market', 'market', 'market', 'market', 'market'],
@@ -51,18 +54,22 @@ describe('coffee in the resources panel', () => {
     isResourceRevealedByVillageState(createTestWorld(overrides), 'coffee');
 
   it('is hidden before any route to it', () => {
+    expect.assertions(1);
     expect(revealed({ friendlyVillages: 1 })).toBe(false);
   });
 
   it('is revealed by the Salon tech', () => {
+    expect.assertions(1);
     expect(revealed({ researchedTechs: ['salon'] })).toBe(true);
   });
 
   it('is revealed by a friendly village 2', () => {
+    expect.assertions(1);
     expect(revealed({ friendlyVillages: 2 })).toBe(true);
   });
 
   it('is revealed by the Trade Partner Faith buy', () => {
+    expect.assertions(1);
     const state = createTestWorld();
     state.prestige.purchases[tradePartnerBuyKey('coffee')] = 1;
 
@@ -70,6 +77,7 @@ describe('coffee in the resources panel', () => {
   });
 
   it('has 100 City Center storage', () => {
+    expect.assertions(1);
     expect(new GameEngine(createTestWorld()).getMaxStorage('coffee')).toBe(100);
   });
 });

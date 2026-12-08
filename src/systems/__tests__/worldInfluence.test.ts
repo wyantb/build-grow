@@ -22,11 +22,13 @@ const rebirthableWorld = (): GameEngine =>
 
 describe('World Influence — derived value', () => {
   it('starts at zero', () => {
+    expect.assertions(1);
     const engine = rebirthableWorld();
     expect(engine.getWorldInfluence()).toBe(0);
   });
 
   it('is the live sum of cultural + production + scientific influence', () => {
+    expect.assertions(1);
     const engine = rebirthableWorld();
     const r = engine.getState().resources;
     r.cultural_influence = 10;
@@ -51,46 +53,55 @@ const forgeEngine = (copies: number, productionHistory: number[] = [10000], devo
 
 describe('World Influence — production boost', () => {
   it('is x1 with no rebirth history (first-ever rebirth)', () => {
+    expect.assertions(1);
     const engine = rebirthableWorld();
     expect(engine.getProductionBoost()).toBe(1);
   });
 
   it('is x1 when the prior birth had influence <= 10 (log10 <= 1)', () => {
+    expect.assertions(1);
     expect(forgeEngine(2, [1]).getProductionBoost()).toBe(1);
   });
 
   it('is locked behind the second finished copy', () => {
+    expect.assertions(2);
     expect(forgeEngine(0).getProductionBoost()).toBe(1);
     expect(forgeEngine(1).getProductionBoost()).toBe(1);
   });
 
   it('ignores another monument\'s Devotion', () => {
+    expect.assertions(1);
     const engine = forgeEngine(2, [10000], 0);
     engine.getState().prestige.purchases[devotionBuyKey('some_other_monument')] = 2;
     expect(engine.getProductionBoost()).toBe(1);
   });
 
   it('is locked behind Forge Devotion level 1, however many copies stand', () => {
+    expect.assertions(3);
     expect(forgeEngine(2, [10000], 0).getProductionBoost()).toBe(1);
     expect(forgeEngine(5, [10000], 0).getProductionBoost()).toBe(1);
     expect(forgeEngine(2, [10000], 1).getProductionBoost()).toBeCloseTo(1.04);
   });
 
   it('the second copy grants one step: 1 + log10(WI)/100 from the latest production snapshot', () => {
+    expect.assertions(1);
     // 10000 -> log10 = 4 -> 1 + 4/100 = 1.04
     expect(forgeEngine(2).getProductionBoost()).toBeCloseTo(1.04);
   });
 
   it('adds one more step per copy after the second, like the smiths', () => {
+    expect.assertions(2);
     expect(forgeEngine(3).getProductionBoost()).toBeCloseTo(1 + 2 * 0.04);
     expect(forgeEngine(4).getProductionBoost()).toBeCloseTo(1 + 3 * 0.04);
   });
 
   it('reads only the latest snapshot, not older ones', () => {
+    expect.assertions(1);
     expect(forgeEngine(2, [10000, 1e9]).getProductionBoost()).toBeCloseTo(1.04);
   });
 
   it('reads only the monument\'s own influence type', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({ monuments: { [FORGE]: 3 } }));
     engine.getState().prestige.purchases[devotionBuyKey(FORGE)] = 2;
     engine.getState().prestige.influenceHistory = { cultural_influence: [1e9], scientific_influence: [1e9] };
@@ -98,6 +109,7 @@ describe('World Influence — production boost', () => {
   });
 
   it('boosts raw and manufactured production in the tick loop', () => {
+    expect.assertions(1);
     const base = new GameEngine(createTestWorld({
       workers: { lumberjack: 1 },
       species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
@@ -121,6 +133,7 @@ describe('World Influence — production boost', () => {
   });
 
   it('does not boost research (metaphysical) production', () => {
+    expect.assertions(1);
     const base = new GameEngine(createTestWorld({
       population: 5,
       maxPopulation: 5,
@@ -147,29 +160,35 @@ describe('World Influence — production boost', () => {
 
 describe('World Influence — accrual multiplier', () => {
   it('is x1 with no rebirth history', () => {
+    expect.assertions(1);
     expect(rebirthableWorld().getInfluenceAccrualMultiplier()).toBe(1);
   });
 
   it('is locked (x1) until the first copy is finished', () => {
+    expect.assertions(1);
     expect(forgeEngine(0).getInfluenceAccrualMultiplier()).toBe(1);
   });
 
   it('the first copy grants log10 of the latest production snapshot', () => {
+    expect.assertions(1);
     // WI = 1000 -> log10 = 3
     expect(forgeEngine(1, [1000]).getInfluenceAccrualMultiplier()).toBeCloseTo(3);
   });
 
   it('does not grow with more copies', () => {
+    expect.assertions(1);
     expect(forgeEngine(3, [1000]).getInfluenceAccrualMultiplier()).toBeCloseTo(3);
   });
 
   it('reads only its own type but applies to every type: other snapshots do not matter', () => {
+    expect.assertions(1);
     const engine = forgeEngine(1, [1000]);
     engine.getState().prestige.influenceHistory = { [PROD]: [1000], scientific_influence: [1e9] };
     expect(engine.getInfluenceAccrualMultiplier()).toBeCloseTo(3);
   });
 
   it('clamps to >= 1 so a low-influence birth does not reduce accrual', () => {
+    expect.assertions(1);
     expect(forgeEngine(1, [1]).getInfluenceAccrualMultiplier()).toBe(1);
   });
 });
@@ -199,32 +218,38 @@ describe('World Influence — cap bonus', () => {
   };
 
   it('is locked behind the third finished copy', () => {
+    expect.assertions(2);
     expect(gain(woodWorld(1))).toBeCloseTo(woodOverflowInfluence);
     expect(gain(woodWorld(2))).toBeCloseTo(woodOverflowInfluence);
   });
 
   it('is locked behind Forge Devotion level 2, however many copies stand', () => {
+    expect.assertions(2);
     expect(gain(woodWorld(4, undefined, 0))).toBeCloseTo(woodOverflowInfluence);
     expect(gain(woodWorld(4, undefined, 1))).toBeCloseTo(woodOverflowInfluence);
   });
 
   it('the third copy adds copies x log10(cap) per second for a capped resource', () => {
+    expect.assertions(1);
     const engine = woodWorld(3);
     expect(gain(engine)).toBeCloseTo(woodOverflowInfluence + perTickBonus(engine, 3));
   });
 
   it('grows with the copy count', () => {
+    expect.assertions(1);
     const engine = woodWorld(4);
     expect(gain(engine)).toBeCloseTo(woodOverflowInfluence + perTickBonus(engine, 4));
   });
 
   it('needs no rebirth history', () => {
+    expect.assertions(2);
     expect(forgeEngine(3, []).getInfluenceAccrualMultiplier()).toBe(1);
     const engine = woodWorld(3);
     expect(gain(engine)).toBeGreaterThan(woodOverflowInfluence);
   });
 
   it('stacks multiplicatively with the accrual multiplier', () => {
+    expect.assertions(2);
     const engine = woodWorld(3, [100000]); // accrual x5
     expect(engine.getInfluenceAccrualMultiplier()).toBeCloseTo(5);
     // The unlocked production boost also lifts the overflow that accrues.
@@ -233,12 +258,14 @@ describe('World Influence — cap bonus', () => {
   });
 
   it('pays nothing for a resource that is not capped', () => {
+    expect.assertions(1);
     const engine = woodWorld(3);
     engine.getState().resources.wood = 0;
     expect(gain(engine)).toBe(0);
   });
 
   it('only counts copies of a monument that reads the influence it feeds', () => {
+    expect.assertions(1);
     // The Forge reads production influence, so research (scientific) is untouched.
     const engine = new GameEngine(createTestWorld({
       population: 5,
@@ -257,6 +284,7 @@ describe('World Influence — cap bonus', () => {
   });
 
   it('the rate panel agrees with the realized flow', () => {
+    expect.assertions(1);
     const engine = woodWorld(3, [100000]);
     const perSecond = engine.getResourceRates().production_influence;
     const realized = gain(engine) * TICKS_PER_SECOND;
@@ -266,6 +294,7 @@ describe('World Influence — cap bonus', () => {
 
 describe('World Influence — slot effects', () => {
   it('reports each slot with its log bases, unlocks and terms', () => {
+    expect.assertions(4);
     const [effect] = forgeEngine(3, [10000]).getWiSlotEffects();
     expect(effect).toMatchObject({
       monumentId: FORGE,
@@ -286,6 +315,7 @@ describe('World Influence — slot effects', () => {
   });
 
   it('uses log10 for both effects', () => {
+    expect.assertions(2);
     expect(WI_ACCRUAL_LOG_BASE).toBe(10);
     expect(WI_PRODUCTION_LOG_BASE).toBe(10);
   });
@@ -293,6 +323,7 @@ describe('World Influence — slot effects', () => {
 
 describe('World Influence — accrual from overflow', () => {
   it('converts saturated raw-material overflow into production influence', () => {
+    expect.assertions(3);
     // A lumberjack producing wood past the wood cap accrues production
     // influence: overflow * wood.baseFactor * accrualMult. With no history
     // the accrual multiplier is x1. World Influence (the derived sum) rises
@@ -317,6 +348,7 @@ describe('World Influence — accrual from overflow', () => {
   });
 
   it('does not accrue from a resource that was not produced this tick', () => {
+    expect.assertions(3);
     // Wood sitting above a lowered cap, but no lumberjack working: no
     // production, so no influence accrues (the excess is just clamped away).
     const engine = new GameEngine(createTestWorld({
@@ -334,6 +366,7 @@ describe('World Influence — accrual from overflow', () => {
   });
 
   it('converts saturated research overflow into scientific influence at the SCIENTIFIC_INFLUENCE_FACTOR rate', () => {
+    expect.assertions(2);
     // Research is generated per-person. Park the research store at its cap
     // (200) with a population that generates research this tick; the
     // overflow becomes scientific influence at SCIENTIFIC_INFLUENCE_FACTOR per unit.
@@ -358,6 +391,7 @@ describe('World Influence — accrual from overflow', () => {
   });
 
   it('scales production-influence accrual by the Forge\'s accrual multiplier', () => {
+    expect.assertions(4);
     // One Forge copy: accrual x log10(WI). No production boost yet (needs
     // a second copy), so the overflow is the plain wood rate.
     const engine = new GameEngine(createTestWorld({
@@ -382,6 +416,7 @@ describe('World Influence — accrual from overflow', () => {
   });
 
   it('scales scientific accrual too: the effect is universal', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 5,
       maxPopulation: 5,
@@ -401,6 +436,7 @@ describe('World Influence — accrual from overflow', () => {
 
 describe('World Influence — history snapshot at rebirth', () => {
   it('snapshots each influence into its own ring at confirmRebirth', () => {
+    expect.assertions(4);
     const engine = rebirthableWorld();
     const r = engine.getState().resources;
     r.cultural_influence = 1000;
@@ -426,6 +462,7 @@ describe('World Influence — history snapshot at rebirth', () => {
   });
 
   it('keeps the five most recent snapshots per type (ring depth 5)', () => {
+    expect.assertions(2);
     // Each rebirth produces a fresh world, so the test builds a fresh
     // rebirthable engine per rebirth and carries the ledger across, the
     // same way a save/reload does.
@@ -448,6 +485,7 @@ describe('World Influence — history snapshot at rebirth', () => {
   });
 
   it('the current birth does not boost the current birth (boost reads history, not live)', () => {
+    expect.assertions(1);
     const engine = rebirthableWorld();
     // A huge live derived influence, but no history yet.
     engine.getState().resources.production_influence = 999999;
@@ -458,6 +496,7 @@ describe('World Influence — history snapshot at rebirth', () => {
 
 describe('World Influence — rate path agreement', () => {
   it('getTickRates applies the production boost so the rate panel matches the flow', () => {
+    expect.assertions(1);
     const base = new GameEngine(createTestWorld({
       workers: { lumberjack: 1 },
       species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
@@ -476,6 +515,7 @@ describe('World Influence — rate path agreement', () => {
   });
 
   it('the production_influence rate accounts for species food consumption', () => {
+    expect.assertions(4);
     // Food is at its cap and farmers produce it, so without species
     // consumption the rate panel would project a food overflow and report
     // production influence accruing. But a large population eats the
@@ -510,6 +550,7 @@ describe('World Influence — rate path agreement', () => {
   });
 
   it('the production_influence rate still reports food overflow when consumption is absent', () => {
+    expect.assertions(2);
     // The mirror case: food at the cap, farmers producing, but a population
     // small enough that consumption does not eat the surplus. The rate panel
     // must report the overflow-based production influence, and it must agree
@@ -541,6 +582,7 @@ describe('World Influence — rate path agreement', () => {
 
 describe('World Influence — no double dipping on co-produced influence', () => {
   it('plays overflow yields no production influence (it already pays cultural influence)', () => {
+    expect.assertions(4);
     const world = createTestWorld({
       population: 4,
       workers: { playwright: 2 },
@@ -565,6 +607,7 @@ describe('World Influence — no double dipping on co-produced influence', () =>
 
 describe('World Influence — discourse and manuscript co-production', () => {
   it('discourse splits its influence half cultural, half scientific', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       workers: { philosopher: 1 },
       resources: { paper: 1000, clay: 1000, discourse: 0 },
@@ -581,6 +624,7 @@ describe('World Influence — discourse and manuscript co-production', () => {
   });
 
   it('manuscript feeds scientific influence only', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       workers: { scribe: 1 },
       resources: { paper: 1000, discourse: 1000, manuscript: 0 },
@@ -594,6 +638,7 @@ describe('World Influence — discourse and manuscript co-production', () => {
   });
 
   it('the accrual multiplier scales cultural and scientific co-production, rate, tick and breakdown', () => {
+    expect.assertions(6);
     const make = (monuments: Record<string, number>): GameEngine => {
       const engine = new GameEngine(createTestWorld({
         workers: { philosopher: 1 },
@@ -624,6 +669,7 @@ describe('World Influence — discourse and manuscript co-production', () => {
   });
 
   it('breakdown entries sum to the displayed rates from net output, with discourse halved', () => {
+    expect.assertions(6);
     const engine = new GameEngine(createTestWorld({
       workers: { playwright: 2, dramaturge: 1, philosopher: 1 },
       resources: { paper: 1000, clay: 1000, manuscript: 1000, plays: 1000 },
@@ -649,6 +695,7 @@ describe('World Influence — discourse and manuscript co-production', () => {
   });
 
   it('direct job production of influence takes the accrual multiplier in tick, rate and breakdown', () => {
+    expect.assertions(5);
     const make = (monuments: Record<string, number>): GameEngine => {
       const engine = new GameEngine(createTestWorld({
         workers: { dramaturge: 1 },
@@ -675,6 +722,7 @@ describe('World Influence — discourse and manuscript co-production', () => {
   });
 
   it('the tick realizes the same split the rate shows, and the breakdown lists the share', () => {
+    expect.assertions(4);
     const engine = new GameEngine(createTestWorld({
       workers: { philosopher: 1 },
       resources: { paper: 1000, clay: 1000 },
@@ -691,6 +739,7 @@ describe('World Influence — discourse and manuscript co-production', () => {
   });
 
   it('discourse and manuscript overflow yield no production influence', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       workers: { scribe: 1 },
       resources: { paper: 1000, discourse: 1000, manuscript: 0 },

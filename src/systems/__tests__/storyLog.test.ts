@@ -57,6 +57,7 @@ const engineFromWorld = (world: WorldState): GameEngine => new GameEngine(world)
 
 describe('the initial story log', () => {
   it('starts with the multiverse intro entry', () => {
+    expect.assertions(4);
     const engine = new GameEngine();
     const log = engine.getStoryLog();
 
@@ -67,6 +68,7 @@ describe('the initial story log', () => {
   });
 
   it('reports the latest entry id', () => {
+    expect.assertions(1);
     const engine = new GameEngine();
 
     expect(engine.getLatestStoryEntryId()).toBe('story-intro');
@@ -75,6 +77,7 @@ describe('the initial story log', () => {
 
 describe('addStoryEntry', () => {
   it('prepends a new entry so the newest is first', () => {
+    expect.assertions(3);
     const engine = new GameEngine();
 
     const entry = engine.addStoryEntry({
@@ -91,6 +94,7 @@ describe('addStoryEntry', () => {
   });
 
   it('assigns a unique id when none is given', () => {
+    expect.assertions(2);
     const engine = new GameEngine();
 
     const a = engine.addStoryEntry({ type: 'story', text: 'a', gameTime: 1 });
@@ -101,6 +105,7 @@ describe('addStoryEntry', () => {
   });
 
   it('keeps an explicit id', () => {
+    expect.assertions(1);
     const engine = new GameEngine();
 
     engine.addStoryEntry({
@@ -114,6 +119,7 @@ describe('addStoryEntry', () => {
   });
 
   it('preserves autoShow and rebirthType when provided', () => {
+    expect.assertions(2);
     const engine = new GameEngine();
 
     const entry = engine.addStoryEntry({
@@ -131,6 +137,7 @@ describe('addStoryEntry', () => {
 
 describe('rebirth entry recording', () => {
   it('records a rebirth entry on beginRebirth, before confirm', () => {
+    expect.assertions(4);
     const engine = worldReadyForRebirth();
 
     engine.beginRebirth();
@@ -145,6 +152,7 @@ describe('rebirth entry recording', () => {
   });
 
   it('the begin entry is permanent (no cancel path)', () => {
+    expect.assertions(3);
     const world = createTestWorld({ population: 5, maxPopulation: 50 });
     satisfyRebirthGate(world);
     // satisfyRebirthGate sets gameTime to the Spring-day-14 threshold
@@ -161,6 +169,7 @@ describe('rebirth entry recording', () => {
   });
 
   it('confirming keeps the entry recorded at begin', () => {
+    expect.assertions(1);
     const engine = worldReadyForRebirth();
 
     engine.beginRebirth();
@@ -173,6 +182,7 @@ describe('rebirth entry recording', () => {
   });
 
   it('keeps the rebirth entry above the intro', () => {
+    expect.assertions(2);
     const engine = worldReadyForRebirth();
 
     engine.beginRebirth();
@@ -184,6 +194,7 @@ describe('rebirth entry recording', () => {
   });
 
   it('snapshots the final and peak population', () => {
+    expect.assertions(2);
     const world = createTestWorld({ population: 12, maxPopulation: 50 });
     world.species[DEFAULT_SPECIES_ID]!.count = 12;
     world.population = 12;
@@ -199,6 +210,7 @@ describe('rebirth entry recording', () => {
   });
 
   it('records the species life-weighted average of summed stats', () => {
+    expect.assertions(2);
     // Two humans (each stat 100, total 700) and one elf (each stat 100 too
     // in a test world): (700*2 + 700*1) / 3 = 700.
     const world = createTestWorld({ population: 3, maxPopulation: 50 });
@@ -234,6 +246,7 @@ describe('rebirth entry recording', () => {
   });
 
   it('lists the species in the village and in the entry text', () => {
+    expect.assertions(2);
     const world = createTestWorld({ population: 5, maxPopulation: 50 });
     world.species['human']!.count = 3;
     world.species['elf']!.count = 2;
@@ -251,6 +264,7 @@ describe('rebirth entry recording', () => {
   });
 
   it('accumulates cumulative game-days across runs', () => {
+    expect.assertions(4);
     // Each run reaches the Spring-day-14 rebirth threshold (780s = 13 days).
     const firstWorld = createTestWorld({ population: 5, maxPopulation: 50 });
     satisfyRebirthGate(firstWorld);
@@ -279,6 +293,7 @@ describe('rebirth entry recording', () => {
   });
 
   it('resets peak population to the new world\'s population', () => {
+    expect.assertions(1);
     const world = createTestWorld({ population: 30, maxPopulation: 50 });
     world.species[DEFAULT_SPECIES_ID]!.count = 30;
     world.population = 30;
@@ -296,6 +311,7 @@ describe('rebirth entry recording', () => {
 
 describe('peak population tracking', () => {
   it('raises the high-water mark when the population grows', () => {
+    expect.assertions(2);
     const world = createTestWorld({ population: 5, maxPopulation: 100 });
     const engine = engineFromWorld(world);
 
@@ -314,6 +330,7 @@ describe('peak population tracking', () => {
 
 describe('rebirth log trimming', () => {
   it('trims rebirth entries to the cap, keeping all story entries', () => {
+    expect.assertions(2);
     const engine = worldReadyForRebirth();
     // Lower the cap so the trim is exercised.
     engine.setStorySettings({ maxRebirthEntries: 2 });
@@ -333,6 +350,7 @@ describe('rebirth log trimming', () => {
   });
 
   it('trimRebirthLog drops older rebirth entries directly', () => {
+    expect.assertions(2);
     const engine = worldReadyForRebirth();
     engine.setStorySettings({ maxRebirthEntries: 100 });
 
@@ -350,6 +368,7 @@ describe('rebirth log trimming', () => {
   });
 
   it('lowering the cap trims immediately', () => {
+    expect.assertions(1);
     const engine = worldReadyForRebirth();
 
     for (let i = 0; i < 5; i++) {
@@ -366,6 +385,7 @@ describe('rebirth log trimming', () => {
 
 describe('story log save round-trip', () => {
   it('preserves the story log and settings across serialize/deserialize', () => {
+    expect.assertions(4);
     const engine = worldReadyForRebirth();
     engine.setStorySettings({ maxRebirthEntries: 25 });
     engine.addStoryEntry({ type: 'story', text: 'A milestone.', gameTime: 50 });
@@ -386,6 +406,7 @@ describe('story log save round-trip', () => {
   });
 
   it('defaults the story settings when the save predates them', () => {
+    expect.assertions(2);
     const engine = new GameEngine();
     const payload = serializeState(engine.getState());
 
@@ -402,6 +423,7 @@ describe('story log save round-trip', () => {
 
 describe('story entry read state', () => {
   it('new entries are unread by default', () => {
+    expect.assertions(2);
     const engine = new GameEngine();
 
     // The intro entry has no `read` field, so it reads as unread.
@@ -410,6 +432,7 @@ describe('story entry read state', () => {
   });
 
   it('a freshly added entry is unread', () => {
+    expect.assertions(1);
     const engine = new GameEngine();
 
     const entry = engine.addStoryEntry({ type: 'story', text: 'new', gameTime: 1 });
@@ -418,6 +441,7 @@ describe('story entry read state', () => {
   });
 
   it('markAllStoryRead sets read on every entry', () => {
+    expect.assertions(1);
     const engine = new GameEngine();
     engine.addStoryEntry({ type: 'story', text: 'second', gameTime: 5 });
 
@@ -427,6 +451,7 @@ describe('story entry read state', () => {
   });
 
   it('markAllStoryRead is a no-op when every entry is already read', () => {
+    expect.assertions(2);
     const engine = new GameEngine();
     engine.markAllStoryRead();
     const logIdsBefore = engine.getStoryLog().map((e) => e.id);
@@ -439,6 +464,7 @@ describe('story entry read state', () => {
   });
 
   it('a newly added entry after markAllStoryRead is unread again', () => {
+    expect.assertions(2);
     const engine = new GameEngine();
     engine.markAllStoryRead();
 
@@ -450,6 +476,7 @@ describe('story entry read state', () => {
   });
 
   it('the read flag survives a save round-trip', () => {
+    expect.assertions(1);
     const engine = new GameEngine();
     engine.addStoryEntry({ type: 'story', text: 'seen', gameTime: 3 });
     engine.markAllStoryRead();
@@ -461,6 +488,7 @@ describe('story entry read state', () => {
   });
 
   it('an old save without read fields loads every entry unread', () => {
+    expect.assertions(1);
     const engine = new GameEngine();
     const payload = serializeState(engine.getState());
 
@@ -477,6 +505,7 @@ describe('story entry read state', () => {
 
 describe('story hints', () => {
   it('dismisses a hint as a soft delete and restores them all', () => {
+    expect.assertions(5);
     const engine = engineFromWorld(createTestWorld());
     const id = STORIES.firstRebirth.id;
 
@@ -493,6 +522,7 @@ describe('story hints', () => {
   });
 
   it('survives a rebirth', () => {
+    expect.assertions(1);
     const world = createTestWorld({ population: 5, maxPopulation: 50 });
     satisfyRebirthGate(world);
     const engine = engineFromWorld(world);

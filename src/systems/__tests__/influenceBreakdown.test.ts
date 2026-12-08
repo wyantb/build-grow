@@ -9,6 +9,7 @@ const tps = 5;
 
 describe('getInfluenceBreakdown — cultural influence', () => {
   it('lists each productionInfluence source valued at grossProduction × baseFactor', () => {
+    expect.assertions(4);
     // A playwright produces plays (0.15/tick, neutral stats). Plays carry
     // the productionInfluence flag → cultural_influence at 1 per baseFactor.
     // Stock paper so the playwright can afford its 0.2 paper/tick.
@@ -28,6 +29,7 @@ describe('getInfluenceBreakdown — cultural influence', () => {
   });
 
   it('returns nothing when the producing job cannot afford its consumption', () => {
+    expect.assertions(1);
     // Playwright with no paper: stalled, so no plays produced, no influence.
     const engine = new GameEngine(createTestWorld({
       workers: { playwright: 1 },
@@ -41,6 +43,7 @@ describe('getInfluenceBreakdown — cultural influence', () => {
 
 describe('getInfluenceBreakdown — production influence', () => {
   it('returns an entry when a produced resource sits exactly at its cap', () => {
+    expect.assertions(3);
     // A lumberjack producing wood, with wood exactly at the cap (750). The
     // tick accrues influence from the production that overflows the cap, so
     // the breakdown projects the post-production stock (750 + 1.0) and
@@ -60,6 +63,7 @@ describe('getInfluenceBreakdown — production influence', () => {
   });
 
   it('values the contribution at the projected post-production overflow', () => {
+    expect.assertions(3);
     // Wood parked above the cap (800 vs 750) with a lumberjack producing it.
     // The breakdown projects the post-production stock: the live overflow
     // (50) plus this tick's production (1.0), × baseFactor × tps.
@@ -79,6 +83,7 @@ describe('getInfluenceBreakdown — production influence', () => {
   });
 
   it('excludes a resource that is not being produced this tick', () => {
+    expect.assertions(1);
     // Wood above the cap, but no lumberjack working → not in producedAny.
     const engine = new GameEngine(createTestWorld({
       workers: {},
@@ -92,6 +97,7 @@ describe('getInfluenceBreakdown — production influence', () => {
 
 describe('getInfluenceBreakdown — scientific influence', () => {
   it('values research overflow at the projected post-production overflow', () => {
+    expect.assertions(4);
     // Research parked above its cap (200) with a population generating it.
     // The breakdown projects the post-production stock: the live overflow
     // (50) plus this tick's natural research (5 × baseResearch), × factor × tps.
@@ -114,6 +120,7 @@ describe('getInfluenceBreakdown — scientific influence', () => {
   });
 
   it('returns nothing when research is not being produced', () => {
+    expect.assertions(1);
     // No population → no research generation → not in producedAny.
     const engine = new GameEngine(createTestWorld({
       population: 0,
@@ -128,6 +135,7 @@ describe('getInfluenceBreakdown — scientific influence', () => {
 
 describe('getInfluenceBreakdown — derived world_influence returns nothing', () => {
   it('returns [] for world_influence (derived, not accrued)', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       workers: { lumberjack: 1 },
       resources: { wood: 800 },
@@ -138,6 +146,7 @@ describe('getInfluenceBreakdown — derived world_influence returns nothing', ()
   });
 
   it('returns [] for a non-influence resource', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       workers: { lumberjack: 1 },
       species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },

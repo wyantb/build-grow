@@ -20,17 +20,20 @@ describe('technology grant field', () => {
   });
 
   it('a tech without a grant has no grant field', () => {
+    expect.assertions(2);
     expect(getTechnology('masonry')!.grant).toBeUndefined();
     expect(getTechnology('bronze_reinforcement')!.grant).toBeUndefined();
   });
 
   it('coal_mining (grantedOnly) carries no grant — its unlock path is the village', () => {
+    expect.assertions(1);
     expect(getTechnology('coal_mining')!.grant).toBeUndefined();
   });
 });
 
 describe('researching astronomy grants geo-knowledge', () => {
   it('credits 350 geo-knowledge the instant astronomy is researched', () => {
+    expect.assertions(3);
     const engine = new GameEngine(
       createTestWorld({
         population: 4,
@@ -46,6 +49,7 @@ describe('researching astronomy grants geo-knowledge', () => {
   });
 
   it('does not credit the grant when research is refused (cannot afford)', () => {
+    expect.assertions(2);
     const engine = new GameEngine(
       createTestWorld({
         population: 4,
@@ -60,6 +64,7 @@ describe('researching astronomy grants geo-knowledge', () => {
   });
 
   it('does not credit the grant when prereqs are not met', () => {
+    expect.assertions(2);
     const engine = new GameEngine(
       createTestWorld({
         population: 4,
@@ -74,6 +79,7 @@ describe('researching astronomy grants geo-knowledge', () => {
   });
 
   it('clamps a capped grant resource to its storage cap', () => {
+    expect.assertions(2);
     // Construct a tech-less grant path by researching clay_making, which
     // has no grant — so instead exercise the clamp indirectly: a capped
     // resource (research) is not granted by any tech, but geo-knowledge is
@@ -95,6 +101,7 @@ describe('researching astronomy grants geo-knowledge', () => {
 
 describe('astronomy discovery story (once ever, across rebirths)', () => {
   it('fires the first time astronomy is researched', () => {
+    expect.assertions(4);
     const engine = new GameEngine(
       createTestWorld({
         population: 4,
@@ -114,6 +121,7 @@ describe('astronomy discovery story (once ever, across rebirths)', () => {
   });
 
   it('does not fire again when astronomy is re-researched after a rebirth', () => {
+    expect.assertions(3);
     // Start with astronomy already researched and its story already in the
     // log (simulating a prior rebirth that researched it). Re-researching
     // in a fresh world must not add a second entry.
@@ -137,6 +145,7 @@ describe('astronomy discovery story (once ever, across rebirths)', () => {
   });
 
   it('survives a rebirth so a later rebirth does not re-fire it', () => {
+    expect.assertions(5);
     // First life: research astronomy, fire the story, then rebirth. Rebirth
     // needs an Observatory, a friendly village, and Spring day 14.
     const engine = new GameEngine(
@@ -189,6 +198,7 @@ describe('village first-discovery stories (once ever, across rebirths)', () => {
   };
 
   it('fires the village-1 story on the first discovery', () => {
+    expect.assertions(4);
     const engine = new GameEngine(createTestWorld(baseWorld), noCacheRng);
     expect(engine.hasStoryEntry(STORIES.village1.id)).toBe(false);
 
@@ -201,6 +211,7 @@ describe('village first-discovery stories (once ever, across rebirths)', () => {
   });
 
   it('fires the village-2 story on discovery, without an Observatory', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld(baseWorld), noCacheRng);
     engine.runTicks(1);
     expect(engine.hasStoryEntry(STORIES.village2.id)).toBe(true);
@@ -210,6 +221,7 @@ describe('village first-discovery stories (once ever, across rebirths)', () => {
   });
 
   it('does not re-fire the village-1 story on a later rebirth', () => {
+    expect.assertions(5);
     // village-1 discovers at geo-knowledge 50 and goes friendly at
     // cultural-influence 50, both crossed here, so one tick both fires
     // the discovery story and satisfies the rebirth's friendly-village
@@ -250,6 +262,7 @@ describe('village first-discovery stories (once ever, across rebirths)', () => {
 
 describe('astronomy story sequences before the village-2 story', () => {
   it('the astronomy story is in the log before the village-2 story', () => {
+    expect.assertions(6);
     // village-2 needs the Observatory, which needs astronomy. So the only
     // way to reach village-2 is to research astronomy first. The astronomy
     // story is pushed at research time; the village-2 story at discovery

@@ -67,15 +67,18 @@ const defaultStats = (engine: GameEngine): Stats =>
 
 describe('a stat roll', () => {
   it('gives the biggest improvement for the smallest roll', () => {
+    expect.assertions(2);
     expect(rollStatIncrease(constantRandom(0))).toBe(4);
     expect(rollStatIncrease(constantRandom(THREE_POINT_ROLL))).toBe(3);
   });
 
   it('gives no improvement for a roll past the last chance', () => {
+    expect.assertions(1);
     expect(rollStatIncrease(constantRandom(0.999999))).toBe(0);
   });
 
   it('reads the chances in order, from the rarest to the commonest', () => {
+    expect.assertions(4);
     // Just inside the three point chance.
     expect(rollStatIncrease(constantRandom(THREE_POINT_CHANCE - 0.0001))).toBe(3);
 
@@ -92,6 +95,7 @@ describe('a stat roll', () => {
 
 describe('the improvement a population passes on', () => {
   it('takes the best roll, not the last one', () => {
+    expect.assertions(1);
     // A three point roll first, then nothing. The best of the two is three.
     const increase = getBestStatIncrease(2, fixedRandom([THREE_POINT_ROLL, 0.99]));
 
@@ -99,14 +103,17 @@ describe('the improvement a population passes on', () => {
   });
 
   it('is nothing when nobody passes on anything', () => {
+    expect.assertions(1);
     expect(getBestStatIncrease(20, constantRandom(0.99))).toBe(0);
   });
 
   it('is nothing for a population of no one', () => {
+    expect.assertions(1);
     expect(getBestStatIncrease(0, constantRandom(0))).toBe(0);
   });
 
   it('grows with the size of the population', () => {
+    expect.assertions(2);
     // A three point roll in every population, but fewer people means fewer
     // chances to get it.
     const one = getBestStatIncrease(1, fixedRandom([0.99, THREE_POINT_ROLL]));
@@ -119,6 +126,7 @@ describe('the improvement a population passes on', () => {
 
 describe('the stats after a rebirth', () => {
   it('raises each core stat by the best roll of the population', () => {
+    expect.assertions(6);
     // Six stats, each rolled twice: once for nothing, once for three points.
     const rolls = Array.from({ length: 6 }, () => [0.99, THREE_POINT_ROLL]).flat();
     const next = getRebirthStats(NEUTRAL_STATS, 2, fixedRandom(rolls));
@@ -132,6 +140,7 @@ describe('the stats after a rebirth', () => {
   });
 
   it('never raises mana sensitivity', () => {
+    expect.assertions(2);
     // Every roll gives three points, so every core stat goes up by three.
     const next = getRebirthStats(NEUTRAL_STATS, 5, constantRandom(THREE_POINT_ROLL));
 
@@ -140,6 +149,7 @@ describe('the stats after a rebirth', () => {
   });
 
   it('never lowers a stat', () => {
+    expect.assertions(7);
     const next = getRebirthStats(NEUTRAL_STATS, 50, constantRandom(0.99));
 
     for (const name of Object.keys(NEUTRAL_STATS) as (keyof Stats)[]) {
@@ -150,6 +160,7 @@ describe('the stats after a rebirth', () => {
 
 describe('the rebirth gate', () => {
   it('is closed without a completed monument', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       researchedTechs: ['astronomy'],
       friendlyVillages: 1,
@@ -161,6 +172,7 @@ describe('the rebirth gate', () => {
   });
 
   it('is closed before Spring day 14', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       researchedTechs: ['astronomy'],
       buildings: ['observatory'],
@@ -174,6 +186,7 @@ describe('the rebirth gate', () => {
   });
 
   it('is closed with a monument still under construction', () => {
+    expect.assertions(1);
     const world = createTestWorld({ gameTime: REBIRTH_SPRING_DAY_TIME, friendlyVillages: 1 });
     world.monuments['temple_of_the_grand_forge'] = { completed: 0, progress: 99, building: true };
     const engine = new GameEngine(world);
@@ -182,6 +195,7 @@ describe('the rebirth gate', () => {
   });
 
   it('does not need a friendly village', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       monuments: { temple_of_the_grand_forge: 1 },
       friendlyVillages: 0,
@@ -192,6 +206,7 @@ describe('the rebirth gate', () => {
   });
 
   it('opens once a monument is complete and Spring day 14 is reached', () => {
+    expect.assertions(2);
     const engine = worldReadyForRebirth();
 
     expect(engine.canRebirth()).toBe(true);
@@ -201,6 +216,7 @@ describe('the rebirth gate', () => {
 
 describe('starting a rebirth', () => {
   it('holds the stats before and the stats after', () => {
+    expect.assertions(3);
     const engine = worldReadyForRebirth();
 
     engine.beginRebirth();
@@ -213,6 +229,7 @@ describe('starting a rebirth', () => {
   });
 
   it('does not roll again when it is already pending', () => {
+    expect.assertions(2);
     const engine = worldReadyForRebirth();
 
     engine.beginRebirth();
@@ -224,6 +241,7 @@ describe('starting a rebirth', () => {
   });
 
   it('leaves the world alone until it is confirmed', () => {
+    expect.assertions(3);
     const engine = worldReadyForRebirth();
 
     engine.beginRebirth();
@@ -240,6 +258,7 @@ describe('starting a rebirth', () => {
 
 describe('confirming a rebirth', () => {
   it('starts a new world with the same population and no hut', () => {
+    expect.assertions(4);
     const engine = worldReadyForRebirth();
 
     engine.beginRebirth();
@@ -255,6 +274,7 @@ describe('confirming a rebirth', () => {
   });
 
   it('gives the population the stats the rebirth promised', () => {
+    expect.assertions(2);
     const engine = worldReadyForRebirth();
 
     engine.beginRebirth();
@@ -268,6 +288,7 @@ describe('confirming a rebirth', () => {
   });
 
   it('leaves no pending rebirth behind', () => {
+    expect.assertions(1);
     const engine = worldReadyForRebirth();
 
     engine.beginRebirth();
@@ -277,12 +298,14 @@ describe('confirming a rebirth', () => {
   });
 
   it('does nothing when no rebirth is pending', () => {
+    expect.assertions(1);
     const engine = worldReadyForRebirth();
 
     expect(engine.confirmRebirth()).toBe(false);
   });
 
   it('leaves the world with the raised stats when it is unlucky', () => {
+    expect.assertions(1);
     // Every roll gives nothing, so the population ends up where it started.
     const engine = new GameEngine(
       createTestWorld({
@@ -305,6 +328,7 @@ describe('confirming a rebirth', () => {
 
 describe('saving a pending rebirth', () => {
   it('keeps the stats the player was shown', () => {
+    expect.assertions(2);
     const engine = worldReadyForRebirth();
 
     engine.beginRebirth();
@@ -319,6 +343,7 @@ describe('saving a pending rebirth', () => {
   });
 
   it('has no pending rebirth in a world that was not reborn', () => {
+    expect.assertions(1);
     const engine = new GameEngine();
 
     const loaded = deserializePayload(serializeState(engine.getState()));
@@ -329,6 +354,7 @@ describe('saving a pending rebirth', () => {
 
 describe('a pending rebirth that crosses a reload', () => {
   it('gives the player the same numbers after a reload', () => {
+    expect.assertions(2);
     const engine = worldReadyForRebirth();
 
     engine.beginRebirth();
@@ -349,6 +375,7 @@ describe('a pending rebirth that crosses a reload', () => {
   });
 
   it('drops a species the catalog does not know about', () => {
+    expect.assertions(2);
     const engine = worldReadyForRebirth();
 
     engine.beginRebirth();
@@ -367,6 +394,7 @@ describe('a pending rebirth that crosses a reload', () => {
 
 describe('a multi-race rebirth', () => {
   it('grants the chosen species even when they are not in createInitialState', () => {
+    expect.assertions(5);
     const engine = worldReadyForRebirth();
 
     // Seed the pool and add an elf to the species roster so beginRebirth
@@ -398,6 +426,7 @@ describe('a multi-race rebirth', () => {
   });
 
   it('carries the improved stats to a species added from the composition', () => {
+    expect.assertions(3);
     const engine = worldReadyForRebirth();
 
     // Seed the pool so the elf is available.
@@ -428,6 +457,7 @@ describe('a multi-race rebirth', () => {
   });
 
   it('survives a save / reload so the elf is available on the next rebirth', () => {
+    expect.assertions(6);
     const engine = worldReadyForRebirth();
 
     // First rebirth: confirm it and verify the pool grows.
@@ -471,6 +501,7 @@ describe('a multi-race rebirth', () => {
   });
 
   it('populates the species roster so the population is the sum of species', () => {
+    expect.assertions(5);
     const engine = worldReadyForRebirth();
 
     engine.getState().rebirthPool = { human: 4, elf: 1 };
@@ -506,6 +537,7 @@ describe('a multi-race rebirth', () => {
   });
 
   it('derives population from species after a save and reload', () => {
+    expect.assertions(3);
     const engine = worldReadyForRebirth();
 
     engine.getState().rebirthPool = { human: 3, elf: 2 };
@@ -539,6 +571,7 @@ describe('a multi-race rebirth', () => {
 
 describe('job order after a rebirth', () => {
   it('carries the preferred order into the new world', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       researchedTechs: ['astronomy'],
       buildings: ['lumberjack', 'quarry', 'farm', 'observatory'],
@@ -571,6 +604,7 @@ describe('job order after a rebirth', () => {
   });
 
   it('applies later reorderings instead of the old order', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       researchedTechs: ['astronomy'],
       buildings: ['lumberjack', 'quarry', 'farm', 'observatory'],
@@ -609,6 +643,7 @@ describe('job order after a rebirth', () => {
 
 describe('prestige ledger across a rebirth', () => {
   it('carries faithPower, purchases, influenceHistory, and rebirthCount onto the new world', () => {
+    expect.assertions(4);
     const engine = worldReadyForRebirth();
     const prestige = engine.getState().prestige;
     prestige.faithPower = 7;
@@ -629,6 +664,7 @@ describe('prestige ledger across a rebirth', () => {
   });
 
   it('starts a fresh world with zeroed prestige', () => {
+    expect.assertions(4);
     const engine = new GameEngine();
     const prestige = engine.getState().prestige;
     expect(prestige.faithPower).toBe(0);
@@ -638,6 +674,7 @@ describe('prestige ledger across a rebirth', () => {
   });
 
   it('survives a save and load round-trip', () => {
+    expect.assertions(4);
     const engine = worldReadyForRebirth();
     const prestige = engine.getState().prestige;
     prestige.faithPower = 4;
@@ -655,6 +692,7 @@ describe('prestige ledger across a rebirth', () => {
   });
 
   it('loads an old save (no prestige field) with zeroed prestige', () => {
+    expect.assertions(4);
     const engine = worldReadyForRebirth();
     const payload = serializeState(engine.getState());
     // Simulate a v2 save written before prestige existed.
@@ -689,12 +727,14 @@ describe('the lives a village starts with', () => {
   };
 
   it('do not roll for a better stat', () => {
+    expect.assertions(1);
     const pending = rebirthWith(5, 5).getState().pendingRebirth!;
 
     expect(pending.after[DEFAULT_SPECIES_ID]).toEqual(pending.before[DEFAULT_SPECIES_ID]);
   });
 
   it('leave the people the village bred to roll', () => {
+    expect.assertions(1);
     const pending = rebirthWith(6, 5).getState().pendingRebirth!;
 
     expect(pending.after[DEFAULT_SPECIES_ID]!.strength)
@@ -702,6 +742,7 @@ describe('the lives a village starts with', () => {
   });
 
   it('default for an old save to the lives a village starts with', () => {
+    expect.assertions(1);
     const payload = serializeState(createTestWorld({}));
     delete payload.species![DEFAULT_SPECIES_ID]!.startingCount;
     payload.species![DEFAULT_SPECIES_ID]!.count = 8;
@@ -714,6 +755,7 @@ describe('the lives a village starts with', () => {
 
 describe('the first village friendlyBoost', () => {
   it('names a story beat that exists and boosts the rebirth pool with elves', () => {
+    expect.assertions(2);
     const [first] = createInitialVillages();
 
     expect(first?.friendlyBoost?.rebirthSpecies).toEqual({ elf: 1 });
@@ -721,6 +763,7 @@ describe('the first village friendlyBoost', () => {
   });
 
   it('puts an elf in the pool and on the rebirth screen when the village is friendly', () => {
+    expect.assertions(2);
     const engine = worldReadyForRebirth();
 
     engine.beginRebirth();
@@ -730,6 +773,7 @@ describe('the first village friendlyBoost', () => {
   });
 
   it('keeps the elf out of the pool while the village is not friendly', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       monuments: { temple_of_the_grand_forge: 1 },
       friendlyVillages: 0,

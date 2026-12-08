@@ -4,6 +4,7 @@ import { createTestWorld } from './testWorld.js';
 
 describe('the bronze production chain', () => {
   it('produces copper and tin with 1 miner each over 100 ticks', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       buildings: ['copper_mine', 'tin_mine'],
       unlockedBuildings: ['copper_mine', 'tin_mine'],
@@ -22,6 +23,7 @@ describe('the bronze production chain', () => {
   });
 
   it('produces bronze when a caster is staffed', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['copper_mine', 'tin_mine', 'copper_kiln'],
       unlockedBuildings: ['copper_mine', 'tin_mine', 'copper_kiln'],
@@ -37,6 +39,7 @@ describe('the bronze production chain', () => {
   });
 
   it('mining jobs benefit from strength stat', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['copper_mine'],
       unlockedBuildings: ['copper_mine'],
@@ -58,6 +61,7 @@ describe('the bronze production chain', () => {
   });
 
   it('tin_miner benefits from dexterity stat', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['tin_mine'],
       unlockedBuildings: ['tin_mine'],
@@ -78,6 +82,7 @@ describe('the bronze production chain', () => {
   });
 
   it('bronze_caster benefits from wisdom stat', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['copper_kiln'],
       unlockedBuildings: ['copper_kiln'],

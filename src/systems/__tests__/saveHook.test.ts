@@ -64,6 +64,7 @@ afterEach(() => {
  */
 describe('saving and loading through the game', () => {
   it('puts the world back to where the save was taken', async () => {
+    expect.assertions(5);
     const gameState = getGameState();
     const { saveNow, loadNow } = useSaveActions();
 
@@ -93,6 +94,7 @@ describe('saving and loading through the game', () => {
   });
 
   it('reports that it saved and that it loaded', async () => {
+    expect.assertions(2);
     const gameState = getGameState();
     const { saveStatus, saveNow, loadNow } = useSaveActions();
 
@@ -110,6 +112,7 @@ describe('saving and loading through the game', () => {
   });
 
   it('keeps a building that was built while the game was running', async () => {
+    expect.assertions(3);
     const gameState = getGameState();
     const { saveNow, loadNow } = useSaveActions();
 
@@ -131,6 +134,7 @@ describe('saving and loading through the game', () => {
   });
 
   it('drops a building that the saved world does not have', async () => {
+    expect.assertions(2);
     const gameState = getGameState();
     const { saveNow, loadNow } = useSaveActions();
 
@@ -157,6 +161,7 @@ describe('saving and loading through the game', () => {
   });
 
   it('writes the loaded world on the next autosave', async () => {
+    expect.assertions(6);
     const gameState = getGameState();
     const { saveNow, loadNow } = useSaveActions();
 
@@ -199,6 +204,7 @@ describe('saving and loading through the game', () => {
   });
 
   it('leaves the engine, the store and the saved file agreeing', async () => {
+    expect.assertions(5);
     const gameState = getGameState();
     const { saveNow, loadNow } = useSaveActions();
 
@@ -240,6 +246,7 @@ describe('saving and loading through the game', () => {
   });
 
   it('runs a save and a load one after the other, never both at once', async () => {
+    expect.assertions(3);
     const gameState = getGameState();
     const { saveNow, loadNow } = useSaveActions();
 
@@ -280,6 +287,7 @@ describe('saving and loading through the game', () => {
   });
 
   it('runs a load that was asked for first before the save behind it', async () => {
+    expect.assertions(3);
     const gameState = getGameState();
     const { saveNow, loadNow } = useSaveActions();
 
@@ -316,6 +324,7 @@ describe('saving and loading through the game', () => {
   });
 
   it('reports that it is busy while a save or a load runs', async () => {
+    expect.assertions(3);
     const { busy, saveNow } = useSaveActions();
 
     expect(busy()).toBe(false);
@@ -330,6 +339,7 @@ describe('saving and loading through the game', () => {
   });
 
   it('throws the world away on a hard reset', async () => {
+    expect.assertions(5);
     const gameState = getGameState();
     const { saveNow, hardReset } = useSaveActions();
 
@@ -353,6 +363,7 @@ describe('saving and loading through the game', () => {
   });
 
   it('keeps the saved game through a hard reset, so it can be loaded back', async () => {
+    expect.assertions(3);
     const gameState = getGameState();
     const { saveNow, loadNow, hardReset } = useSaveActions();
 
@@ -375,6 +386,7 @@ describe('saving and loading through the game', () => {
   });
 
   it('holds the autosave off after a hard reset', async () => {
+    expect.assertions(2);
     const gameState = getGameState();
     const { saveNow, hardReset, autosaveSuspended } = useSaveActions();
 
@@ -396,6 +408,7 @@ describe('saving and loading through the game', () => {
   });
 
   it('saves, resets and loads back a world with a building', async () => {
+    expect.assertions(3);
     const gameState = getGameState();
     const { saveNow, loadNow, hardReset } = useSaveActions();
 
@@ -417,6 +430,7 @@ describe('saving and loading through the game', () => {
   });
 
   it('writes the save to the browser', async () => {
+    expect.assertions(2);
     const gameState = getGameState();
     const { saveNow } = useSaveActions();
 
@@ -433,6 +447,7 @@ describe('saving and loading through the game', () => {
   });
 
   it('reports an error when there is no save to load', async () => {
+    expect.assertions(2);
     const { saveStatus, loadNow } = useSaveActions();
 
     const result = await loadNow();
@@ -442,6 +457,7 @@ describe('saving and loading through the game', () => {
   });
 
   it('replaces the world with the game in a file', async () => {
+    expect.assertions(4);
     const gameState = getGameState();
     const { importFromFile } = useSaveActions();
 
@@ -472,6 +488,7 @@ describe('saving and loading through the game', () => {
   });
 
   it('refuses a file that is not a save and leaves the world alone', async () => {
+    expect.assertions(3);
     const gameState = getGameState();
     const { importFromFile, saveStatus } = useSaveActions();
 

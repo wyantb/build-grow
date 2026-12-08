@@ -5,6 +5,7 @@ import { createTestWorld } from './testWorld.js';
 
 describe('GameEngine.loadState', () => {
   it('replaces the world with the loaded one', () => {
+    expect.assertions(4);
     const engine = new GameEngine(createTestWorld({ population: 5 }));
 
     const loaded = createTestWorld({
@@ -25,6 +26,7 @@ describe('GameEngine.loadState', () => {
   });
 
   it('drops the buildings the loaded world does not have', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({ buildings: ['hut', 'hut', 'farm'] }));
 
     expect(Object.keys(engine.getState().buildings)).toHaveLength(3);
@@ -38,6 +40,7 @@ describe('GameEngine.loadState', () => {
   });
 
   it('recalculates job capacity from the loaded buildings', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({ buildings: ['lumberjack', 'lumberjack'] }));
 
     expect(engine.getState().jobs['lumberjack']?.capacity).toBe(2);
@@ -50,6 +53,7 @@ describe('GameEngine.loadState', () => {
   });
 
   it('keeps the market system writing to the loaded state', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       buildings: ['market'],
       workers: { merchant: 2 },
@@ -80,6 +84,7 @@ describe('GameEngine.loadState', () => {
   });
 
   it('does not build on top of the buildings it loaded', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({ buildings: ['hut'] }));
 
     const loaded = createTestWorld({ buildings: ['hut', 'hut'] });
@@ -95,6 +100,7 @@ describe('GameEngine.loadState', () => {
   });
 
   it('notifies its subscribers so the store can be updated', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld());
     let notifications = 0;
 

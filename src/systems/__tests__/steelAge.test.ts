@@ -25,6 +25,7 @@ const STEEL_TOOL_TECHS = [
 
 describe('the steel tech line', () => {
   it('starts at 9500 research and the steelsmith tools top out at 12750', () => {
+    expect.assertions(3);
     expect(TECHNOLOGIES.steel_production.researchCost).toBe(9500);
     const costs = STEEL_TOOL_TECHS.map((id) => TECHNOLOGIES[id].researchCost);
     expect(Math.min(...costs)).toBeGreaterThan(9500);
@@ -32,6 +33,7 @@ describe('the steel tech line', () => {
   });
 
   it('steel production needs the first monument (Inspiring Faith) and every tool tech sits behind it', () => {
+    expect.assertions(9);
     expect(TECHNOLOGIES.steel_production.requiresSkills).toContain('inspiring_faith');
     for (const id of STEEL_TOOL_TECHS) {
       expect(TECHNOLOGIES[id].prereqs, id).toContain('steel_production');
@@ -41,6 +43,7 @@ describe('the steel tech line', () => {
 
 describe('steel buildings', () => {
   it('cost concrete and iron ingots and no raw materials', () => {
+    expect.assertions(6);
     for (const id of ['bessemer_converter', 'steelsmith']) {
       const type = getBuildingType(id)!;
       expect(Object.keys(type.cost).sort(), id).toEqual(['concrete', 'iron']);
@@ -52,6 +55,7 @@ describe('steel buildings', () => {
   });
 
   it('the furnace is behind steel production; the City Center stores the steel', () => {
+    expect.assertions(3);
     const type = getBuildingType('bessemer_converter')!;
     expect(type.requiresTechs).toEqual(['steel_production']);
     expect(type.storageBonus?.steel).toBeUndefined();
@@ -60,6 +64,7 @@ describe('steel buildings', () => {
   });
 
   it('the steelsmith is revealed by any steel tool tech', () => {
+    expect.assertions(1);
     const type = getBuildingType('steelsmith')!;
     expect(type.requiresTechs).toEqual({ or: [...STEEL_TOOL_TECHS] });
   });
@@ -67,6 +72,7 @@ describe('steel buildings', () => {
 
 describe('the steelworker', () => {
   it('consumes iron and coal to produce steel', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       buildings: ['bessemer_converter'],
       unlockedBuildings: ['bessemer_converter'],
@@ -83,6 +89,7 @@ describe('the steelworker', () => {
   });
 
   it('produces nothing without coal', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['bessemer_converter'],
       unlockedBuildings: ['bessemer_converter'],
@@ -95,6 +102,7 @@ describe('the steelworker', () => {
   });
 
   it('steel is a manufactured resource worth more than the iron and coal it eats', () => {
+    expect.assertions(2);
     expect(RESOURCES.steel.category).toBe('manufactured');
     expect(RESOURCES.steel.baseFactor).toBeGreaterThan(RESOURCES.iron.baseFactor);
   });
@@ -115,16 +123,19 @@ describe('the steelsmith tool boost', () => {
     }));
 
   it('boosts a tool job when the matching tech is researched', () => {
+    expect.assertions(1);
     const engine = mine(100, ['steel_pick', 'iron_mining']);
     expect(engine.getTickRates().iron_ore).toBeCloseTo(minerRate * (1 + pickRate), 5);
   });
 
   it('a steelsmith with no steel grants no boost', () => {
+    expect.assertions(1);
     const engine = mine(0, ['steel_pick', 'iron_mining']);
     expect(engine.getTickRates().iron_ore).toBeCloseTo(minerRate, 5);
   });
 
   it('multiplies with the blacksmith rather than adding', () => {
+    expect.assertions(1);
     const engine = mine(100, ['steel_pick', 'iron_pick', 'iron_mining'], { blacksmith: 1 });
     const ironPerWorker = JOBS['blacksmith']!.boosts!.perWorker;
     expect(engine.getTickRates().iron_ore).toBeCloseTo(minerRate * (1 + pickRate) * (1 + ironPerWorker), 5);
@@ -142,16 +153,19 @@ describe('urban rowhomes', () => {
     getBuildingBaseCost(getBuildingType('hut')!, new Set(researchedTechs));
 
   it('each hut houses one more person once researched', () => {
+    expect.assertions(1);
     expect(hutHousing(world(['urban_rowhomes']))).toBe(hutHousing(world([])) + 2);
   });
 
   it('renames the hut to Rowhome once researched', () => {
+    expect.assertions(2);
     const hut = getBuildingType('hut')!;
     expect(getBuildingDisplayName(hut, new Set())).toBe('Hut');
     expect(getBuildingDisplayName(hut, new Set(['urban_rowhomes']))).toBe('Rowhome');
   });
 
   it('adds 5 clay to the hut base cost once researched', () => {
+    expect.assertions(2);
     expect(hutCost([]).clay).toBeUndefined();
     expect(hutCost(['urban_rowhomes']).clay).toBe(5);
   });

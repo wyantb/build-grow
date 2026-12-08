@@ -24,6 +24,7 @@ describe('the patronage line', () => {
   });
 
   it('each patronize tech gates on patronage_system and sits in the classical period', () => {
+    expect.assertions(6);
     for (const id of ['patronize_paper_makers', 'patronize_library', 'patronize_academia']) {
       const tech = TECHNOLOGIES[id as keyof typeof TECHNOLOGIES];
       expect(tech.period).toBe('classical');
@@ -32,6 +33,7 @@ describe('the patronage line', () => {
   });
 
   it('patronize_paper_makers adds a second paper_maker slot per paper mill', () => {
+    expect.assertions(3);
     const without = new GameEngine(createTestWorld({
       buildings: ['paper_mill', 'paper_mill'],
       unlockedBuildings: ['paper_mill'],
@@ -50,6 +52,7 @@ describe('the patronage line', () => {
   });
 
   it('patronize_library adds 100 research storage per library', () => {
+    expect.assertions(3);
     const without = new GameEngine(createTestWorld({
       buildings: ['library', 'library'],
       unlockedBuildings: ['library'],
@@ -67,6 +70,7 @@ describe('the patronage line', () => {
   });
 
   it('patronize_academia adds 250 research storage per academia', () => {
+    expect.assertions(3);
     const without = new GameEngine(createTestWorld({
       buildings: ['academia'],
       unlockedBuildings: ['academia'],
@@ -85,6 +89,7 @@ describe('the patronage line', () => {
   });
 
   it('the patronize techs are not researchable before patronage_system', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       researchedTechs: [...urbanismPrereqs, 'urbanism'],
       resources: { research: 5000 },

@@ -16,6 +16,7 @@ const baseTechs = ['writing', 'drama', 'philosophy', 'clay_making', 'patronage_s
  */
 describe('the manuscript chain', () => {
   it('manuscript_binding is a classical tech gated behind patronage_system', () => {
+    expect.assertions(3);
     const tech = TECHNOLOGIES.manuscript_binding;
     expect(tech).toBeDefined();
     expect(tech.period).toBe('classical');
@@ -23,6 +24,7 @@ describe('the manuscript chain', () => {
   });
 
   it('manuscript is a capped, manuscript_binding-gated manufactured resource', () => {
+    expect.assertions(4);
     const r = RESOURCES.manuscript;
     expect(r.capped).toBe(true);
     expect(r.category).toBe('manufactured');
@@ -31,6 +33,7 @@ describe('the manuscript chain', () => {
   });
 
   it('the scriptorium requires manuscript_binding and grants one scribe slot', () => {
+    expect.assertions(3);
     const type = getBuildingType('scriptorium');
     expect(type).toBeDefined();
     expect(type!.requiresTechs).toEqual(['manuscript_binding']);
@@ -45,6 +48,7 @@ describe('the manuscript chain', () => {
   });
 
   it('a scribe produces manuscripts from discourse and paper', () => {
+    expect.assertions(3);
     const base = new GameEngine(createTestWorld({
       buildings: ['scriptorium'],
       unlockedBuildings: ['scriptorium'],
@@ -67,6 +71,7 @@ describe('the manuscript chain', () => {
   });
 
   it('a scribe with no discourse produces nothing', () => {
+    expect.assertions(1);
     const base = new GameEngine(createTestWorld({
       buildings: ['scriptorium'],
       unlockedBuildings: ['scriptorium'],
@@ -86,6 +91,7 @@ describe('the manuscript chain', () => {
   });
 
   it('is not researchable before patronage_system', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       researchedTechs: ['writing', 'drama', 'philosophy'],
       resources: { research: 5000 },

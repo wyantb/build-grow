@@ -4,6 +4,7 @@ import { createTestWorld } from './testWorld.js';
 
 describe('getGranterBreakdown', () => {
   it('returns null for a non-granter job and a resource-mode granter', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       buildings: ['library'],
       researchedTechs: ['writing'],
@@ -17,6 +18,7 @@ describe('getGranterBreakdown', () => {
   });
 
   it('reports no entries when the granter has no workers', () => {
+    expect.assertions(4);
     const engine = new GameEngine(createTestWorld({
       buildings: ['brazier'],
       researchedTechs: ['bronze_pick', 'mining'],
@@ -32,6 +34,7 @@ describe('getGranterBreakdown', () => {
   });
 
   it('lists each improved job with its boost for an active bronzesmith', () => {
+    expect.assertions(8);
     const engine = new GameEngine(createTestWorld({
       buildings: ['brazier'],
       researchedTechs: ['bronze_hoe', 'bronze_axe', 'bronze_pick', 'mining'],
@@ -54,6 +57,7 @@ describe('getGranterBreakdown', () => {
   });
 
   it('omits techs the player has not researched', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['brazier'],
       // bronze_hoe only; bronze_axe/bronze_pick unresearched.
@@ -67,6 +71,7 @@ describe('getGranterBreakdown', () => {
   });
 
   it('is starved (and grants nothing) when it cannot afford its consumption', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       buildings: ['brazier'],
       researchedTechs: ['bronze_pick', 'mining'],
@@ -82,6 +87,7 @@ describe('getGranterBreakdown', () => {
   });
 
   it('uses the per-target rate override for the dramaturge', () => {
+    expect.assertions(5);
     const engine = new GameEngine(createTestWorld({
       buildings: ['drama_guild'],
       researchedTechs: ['drama_guild', 'dramatic_culture'],
@@ -104,6 +110,7 @@ describe('getGranterBreakdown', () => {
   });
 
   it('a blacksmith boosts iron-age miners and the two-eras-back jobs', () => {
+    expect.assertions(5);
     const engine = new GameEngine(createTestWorld({
       buildings: ['blacksmith'],
       researchedTechs: ['iron_pick', 'iron_kiln', 'iron_press', 'mining', 'iron_mining'],

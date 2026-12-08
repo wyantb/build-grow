@@ -11,6 +11,7 @@ import { createTestWorld } from './testWorld.js';
  */
 describe('a building in the save', () => {
   it('keeps the building and its count through a save and load', () => {
+    expect.assertions(4);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { unemployed: 4 },
@@ -31,6 +32,7 @@ describe('a building in the save', () => {
   });
 
   it('counts the building as finished straight away', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { unemployed: 4 },
@@ -45,6 +47,7 @@ describe('a building in the save', () => {
   });
 
   it('keeps several buildings at once', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { unemployed: 4 },
@@ -65,6 +68,7 @@ describe('a building in the save', () => {
   });
 
   it('drops a building the loaded world does not have', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { unemployed: 4 },

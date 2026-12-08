@@ -19,6 +19,7 @@ describe('urbanism and the insula', () => {
   });
 
   it('the insula costs concrete, plays, stone, clay and wood', () => {
+    expect.assertions(3);
     const insula = getBuildingType('insula')!;
     expect(insula.cost).toEqual({ wood: 50, stone: 150, clay: 90, plays: 10, concrete: 20 });
     expect(insula.housingBonus).toBe(4);
@@ -26,6 +27,7 @@ describe('urbanism and the insula', () => {
   });
 
   it('an insula adds four housing once built', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['insula'],
       unlockedBuildings: ['insula'],
@@ -38,6 +40,7 @@ describe('urbanism and the insula', () => {
   });
 
   it('the insula is unlocked by researching urbanism, not before', () => {
+    expect.assertions(2);
     // urbanism's prereqs: farm_houses, iron_chisel, philosophy (which needs
     // writing + drama). masonry is its own line; give both so the insula's
     // concrete cost is also reachable.

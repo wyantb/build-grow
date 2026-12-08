@@ -11,6 +11,7 @@ import { createTestWorld } from './testWorld.js';
  */
 describe('the coal mining chain', () => {
   it('a coal miner produces coal', () => {
+    expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['coal_mine'],
       unlockedBuildings: ['coal_mine'],
@@ -23,12 +24,14 @@ describe('the coal mining chain', () => {
   });
 
   it('the coal mine is gated by the coal_mining tech', () => {
+    expect.assertions(1);
     const mine = BUILDING_TYPES.find((b) => b.id === 'coal_mine')!;
 
     expect(mine.requiresTechs).toEqual(['coal_mining']);
   });
 
   it('the Temple of the Grand Forge stores coal', () => {
+    expect.assertions(1);
     const forge = getMonumentType('temple_of_the_grand_forge')!;
 
     expect(forge.storageBonus?.coal).toBeGreaterThan(0);

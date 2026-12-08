@@ -41,6 +41,7 @@ const consumedValue = (job: typeof JOBS[string]): number => valueOf(job.consumpt
 
 describe('catalog value invariants', () => {
   it('a manufactured-good job produces at least 1.5× its consumed value', () => {
+    expect.assertions(1);
     const failures: string[] = [];
 
     for (const [id, job] of Object.entries(JOBS)) {
@@ -60,6 +61,7 @@ describe('catalog value invariants', () => {
   });
 
   it('a cultural-influence-only job produces at least 1.75× its consumed value', () => {
+    expect.assertions(1);
     const failures: string[] = [];
 
     for (const [id, job] of Object.entries(JOBS)) {
@@ -83,6 +85,7 @@ describe('catalog value invariants', () => {
   });
 
   it('the dramaturge produces cultural_influence at least 2× its consumed value', () => {
+    expect.assertions(1);
     // The baseFactor convention (see tech_debt.md) sets the dramaturge's
     // rate at the consumed value doubled, since influence is a terminal,
     // rebirth-carried resource. That is a floor: a job may be overvalued,

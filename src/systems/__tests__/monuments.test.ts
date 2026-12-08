@@ -33,11 +33,13 @@ const richWorld = (extra: Parameters<typeof createTestWorld>[0] = {}) => {
 
 describe('monument cost curve', () => {
   it('is fib*2 with a cheaper first copy', () => {
+    expect.assertions(1);
     const got = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(getMonumentCostMultiplier);
     expect(got).toEqual([1, 4, 6, 10, 16, 26, 42, 68, 110]);
   });
 
   it('multiplies every line of the bill, influence sink included', () => {
+    expect.assertions(6);
     const engine = new GameEngine(richWorld({ monuments: { [FORGE]: 1 } }));
     const cost = engine.getMonumentCopyCost(FORGE);
     for (const [key, amount] of Object.entries(forge.baseCost)) {
@@ -49,6 +51,7 @@ describe('monument cost curve', () => {
 
 describe('Faith Power milestones', () => {
   it('fires at the 1st, 5th, 10th, 15th... copy of a type', () => {
+    expect.assertions(1);
     const hits = Array.from({ length: 21 }, (_, i) => i).filter(monumentGrantsFaith);
     expect(hits).toEqual([1, 5, 10, 15, 20]);
   });
@@ -56,6 +59,7 @@ describe('Faith Power milestones', () => {
 
 describe('building a monument', () => {
   it('buys 1% a tick and deducts the full 1% bill, influence included', () => {
+    expect.assertions(7);
     const engine = new GameEngine(richWorld());
     expect(engine.setMonumentBuilding(FORGE, true)).toBe(true);
 
@@ -71,6 +75,7 @@ describe('building a monument', () => {
   });
 
   it('waits, without losing progress, when the stock is short', () => {
+    expect.assertions(2);
     const world = richWorld();
     world.resources.production_influence = 0;
     const engine = new GameEngine(world);
@@ -81,6 +86,7 @@ describe('building a monument', () => {
   });
 
   it('gives no bonus for unfinished progress', () => {
+    expect.assertions(2);
     const engine = new GameEngine(richWorld());
     const storageBefore = engine.getMaxStorage('wood');
     engine.setMonumentBuilding(FORGE, true);
@@ -90,6 +96,7 @@ describe('building a monument', () => {
   });
 
   it('completes at 100%: toggles off, grants Faith Power, and fires the stories once', () => {
+    expect.assertions(10);
     const engine = new GameEngine(richWorld());
     engine.setMonumentBuilding(FORGE, true);
     expect(engine.hasStoryEntry(STORIES.monumentFirstProgress.id)).toBe(false);
@@ -110,6 +117,7 @@ describe('building a monument', () => {
   });
 
   it('does not re-fire the stories or the Faith Power for the 2nd copy, and costs more', () => {
+    expect.assertions(3);
     const engine = new GameEngine(richWorld({ monuments: { [FORGE]: 1 } }));
     const before = engine.getMonumentStepCost(FORGE).concrete!;
     engine.setMonumentBuilding(FORGE, true);
@@ -121,6 +129,7 @@ describe('building a monument', () => {
   });
 
   it('refuses to toggle on without the Monuments tech or without storage for a step', () => {
+    expect.assertions(3);
     const noTech = new GameEngine(createTestWorld({ skills: ['inspiring_faith'] }));
     expect(noTech.setMonumentBuilding(FORGE, true)).toBe(false);
 
@@ -132,6 +141,7 @@ describe('building a monument', () => {
   });
 
   it('can be toggled off and on again, keeping progress', () => {
+    expect.assertions(2);
     const engine = new GameEngine(richWorld());
     engine.setMonumentBuilding(FORGE, true);
     engine.runTicks(10);
@@ -146,6 +156,7 @@ describe('building a monument', () => {
 
 describe('what a finished copy grants', () => {
   it('adds 2500 research and the listed raw storage per copy', () => {
+    expect.assertions(5);
     const base = new GameEngine(createTestWorld({}));
     const built = new GameEngine(createTestWorld({ monuments: { [FORGE]: 2 } }));
     expect(built.getMaxStorage('research') - base.getMaxStorage('research')).toBeCloseTo(2 * 2500);
@@ -157,6 +168,7 @@ describe('what a finished copy grants', () => {
   });
 
   it('adds 2 bronze caster and 2 iron caster slots per copy on top of the kilns and smelters', () => {
+    expect.assertions(2);
     const none = new GameEngine(createTestWorld({ buildings: ['copper_kiln', 'iron_smelter'] }));
     const two = new GameEngine(createTestWorld({
       buildings: ['copper_kiln', 'iron_smelter'],
@@ -167,6 +179,7 @@ describe('what a finished copy grants', () => {
   });
 
   it('applies the slots the moment a copy finishes, and does not double count on a recalc', () => {
+    expect.assertions(2);
     const engine = new GameEngine(richWorld({ buildings: ['copper_kiln'] }));
     const base = engine.getState().jobs['bronze_caster']!.capacity;
     engine.setMonumentBuilding(FORGE, true);
@@ -180,6 +193,7 @@ describe('what a finished copy grants', () => {
 
 describe('gating', () => {
   it('Monuments research needs the Faith Instinct skill and astronomy', () => {
+    expect.assertions(3);
     const noSkill = new GameEngine(createTestWorld({ researchedTechs: ['astronomy'] }));
     expect(noSkill.canResearch('monuments')).toBe(false);
 
@@ -191,6 +205,7 @@ describe('gating', () => {
   });
 
   it('coal_mining comes after Monuments and needs the Inspiring Faith skill', () => {
+    expect.assertions(3);
     const before = new GameEngine(createTestWorld({}));
     expect(before.canResearch('coal_mining')).toBe(false);
     const noSkill = new GameEngine(createTestWorld({ researchedTechs: ['monuments'] }));
@@ -200,6 +215,7 @@ describe('gating', () => {
   });
 
   it('steel_production comes after Coal Mining and needs both Inspiring Faith and Steel', () => {
+    expect.assertions(5);
     const skills = ['inspiring_faith', 'steel'];
     const noCoal = new GameEngine(createTestWorld({ skills }));
     expect(noCoal.canResearch('steel_production')).toBe(false);
@@ -214,6 +230,7 @@ describe('gating', () => {
   });
 
   it('the rebirth gate needs a finished copy, not progress', () => {
+    expect.assertions(1);
     const world = createTestWorld({ gameTime: REBIRTH_SPRING_DAY_TIME });
     world.monuments[FORGE] = { completed: 0, progress: 99, building: false };
     expect(new GameEngine(world).canRebirth()).toBe(false);
@@ -222,6 +239,7 @@ describe('gating', () => {
 
 describe('persistence', () => {
   it('resets monuments with the world but keeps skills and Faith Power', () => {
+    expect.assertions(5);
     const engine = new GameEngine(richWorld({
       monuments: { [FORGE]: 1 },
       gameTime: REBIRTH_SPRING_DAY_TIME,
@@ -236,6 +254,7 @@ describe('persistence', () => {
   });
 
   it('round-trips monument progress and skills through the save payload', () => {
+    expect.assertions(2);
     const world = richWorld({ monuments: { [FORGE]: 2 } });
     world.monuments[FORGE] = { completed: 2, progress: 37, building: true };
     const loaded = deserializePayload(serializeState(world));
@@ -245,6 +264,7 @@ describe('persistence', () => {
   });
 
   it('loads an old save with no monuments or skills', () => {
+    expect.assertions(2);
     const payload = serializeState(createTestWorld({}));
     delete (payload as { monuments?: unknown }).monuments;
     if (payload.prestige) {delete (payload.prestige as { skills?: unknown }).skills;}
@@ -257,11 +277,13 @@ describe('persistence', () => {
 
 describe('first monument bill sizing', () => {
   it('keeps a 1% glass chunk at or under 35', () => {
+    expect.assertions(1);
     const forge = MONUMENTS.find((m) => m.id === FORGE)!;
     expect((forge.baseCost.glass ?? 0) / MONUMENT_STEPS).toBeLessThanOrEqual(35);
   });
 
   it('includes bronze in the bill', () => {
+    expect.assertions(1);
     const forge = MONUMENTS.find((m) => m.id === FORGE)!;
     expect(forge.baseCost.bronze ?? 0).toBeGreaterThan(0);
   });
@@ -269,6 +291,7 @@ describe('first monument bill sizing', () => {
 
 describe('toggling without resources, and the tab counts', () => {
   it('flips on with storage but no stock, waits, then records the last step time', () => {
+    expect.assertions(6);
     const world = richWorld();
     world.resources.concrete = 0;
     const engine = new GameEngine(world);
@@ -286,6 +309,7 @@ describe('toggling without resources, and the tab counts', () => {
   });
 
   it('counts startable and building monuments', () => {
+    expect.assertions(3);
     const engine = new GameEngine(richWorld());
     expect(engine.getMonumentCounts()).toEqual({ building: 0, startable: 1 });
     engine.setMonumentBuilding(FORGE, true);

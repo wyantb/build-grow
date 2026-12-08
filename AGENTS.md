@@ -416,6 +416,10 @@ Anything with a rule, a rate, a capacity, or a settlement order belongs in
   is present.
 
 Writing engine tests:
+- **Every test case starts with `expect.assertions(n)`**, where `n` is the
+  exact number of assertions the case runs, loop iterations included. It is
+  the first statement of each `it`/`test` body, `it.each` included. A case
+  whose count follows a catalog needs `n` updated when the catalog changes.
 - The engine takes an optional `WorldState` in its constructor, so a test
   can start from an exact world. `createTestWorld` in
   `src/systems/__tests__/testWorld.ts` builds one from a small set of

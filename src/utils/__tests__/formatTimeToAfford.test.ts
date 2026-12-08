@@ -9,32 +9,39 @@ const res = (partial: Partial<Resource>): Resource => fillResource(partial);
 
 describe('timeToFull', () => {
   it('returns undefined when storage is already full', () => {
+    expect.assertions(1);
     expect(timeToFull(500, 500, 25)).toBeUndefined();
   });
 
   it('returns undefined when storage is overfull', () => {
+    expect.assertions(1);
     expect(timeToFull(600, 500, 25)).toBeUndefined();
   });
 
   it('returns undefined when rate is zero', () => {
+    expect.assertions(1);
     expect(timeToFull(200, 500, 0)).toBe(Infinity);
   });
 
   it('returns Infinity when rate is negative', () => {
+    expect.assertions(1);
     expect(timeToFull(200, 500, -5)).toBe(Infinity);
   });
 
   it('calculates correct time at positive rate', () => {
+    expect.assertions(1);
     // 200/500 at 25/s → 300 remaining / 25 = 12s
     expect(timeToFull(200, 500, 25)).toBe(12);
   });
 
   it('handles fractional time', () => {
+    expect.assertions(1);
     // 490/500 at 3/s → 10/3 ≈ 3.333
     expect(timeToFull(490, 500, 3)).toBeCloseTo(10 / 3, 5);
   });
 
   it('handles large storage gaps', () => {
+    expect.assertions(1);
     // 0/10000 at 5/s → 2000s
     expect(timeToFull(0, 10000, 5)).toBe(2000);
   });
@@ -42,10 +49,12 @@ describe('timeToFull', () => {
 
 describe('timeToIncome', () => {
   it('returns undefined when the cost is zero', () => {
+    expect.assertions(1);
     expect(timeToIncome(res({}), zeroRates)).toBeUndefined();
   });
 
   it('returns total cost divided by rate for a single resource', () => {
+    expect.assertions(1);
     const cost: Resource = res({ wood: 100 });
     const rates: Resource = res({ wood: 5 });
 
@@ -53,6 +62,7 @@ describe('timeToIncome', () => {
   });
 
   it('returns the slowest resource when multiple are needed', () => {
+    expect.assertions(1);
     // wood: 100 / 10 = 10s, stone: 200 / 5 = 40s → slowest = 40s
     const cost: Resource = res({ wood: 100, stone: 200 });
     const rates: Resource = res({ wood: 10, stone: 5 });
@@ -61,6 +71,7 @@ describe('timeToIncome', () => {
   });
 
   it('returns Infinity when a needed resource is not produced', () => {
+    expect.assertions(1);
     const cost: Resource = res({ wood: 100, stone: 50 });
     const rates: Resource = res({ wood: 10 });
 
@@ -68,6 +79,7 @@ describe('timeToIncome', () => {
   });
 
   it('ignores player resources (income-only calculation)', () => {
+    expect.assertions(1);
     const cost: Resource = res({ wood: 100 });
     const rates: Resource = res({ wood: 5 });
 
@@ -78,6 +90,7 @@ describe('timeToIncome', () => {
 
 describe('timeToAvailable', () => {
   it('returns undefined when the player already has enough', () => {
+    expect.assertions(1);
     const cost: Resource = res({ wood: 50 });
     const resources: Resource = res({ wood: 100 });
 
@@ -85,6 +98,7 @@ describe('timeToAvailable', () => {
   });
 
   it('returns deficit divided by rate for a single resource', () => {
+    expect.assertions(1);
     const cost: Resource = res({ wood: 100 });
     const resources: Resource = res({ wood: 40 });
     const rates: Resource = res({ wood: 5 });
@@ -93,6 +107,7 @@ describe('timeToAvailable', () => {
   });
 
   it('returns Infinity when deficit exists and rate is zero', () => {
+    expect.assertions(1);
     const cost: Resource = res({ wood: 100 });
     const resources: Resource = res({ wood: 40 });
 
@@ -100,6 +115,7 @@ describe('timeToAvailable', () => {
   });
 
   it('skips resources already in stock and returns slowest deficit', () => {
+    expect.assertions(1);
     // Need 100 wood (have 100 → skip), need 200 stone (have 50, deficit 150, rate 5 → 30s)
     const cost: Resource = res({ wood: 100, stone: 200 });
     const resources: Resource = res({ wood: 100, stone: 50 });
@@ -111,33 +127,39 @@ describe('timeToAvailable', () => {
 
 describe('formatTime', () => {
   it('says "now" for zero or negative', () => {
+    expect.assertions(2);
     expect(formatTime(0)).toBe('now');
     expect(formatTime(-5)).toBe('now');
   });
 
   it('says "never" for Infinity', () => {
+    expect.assertions(1);
     expect(formatTime(Infinity)).toBe('never');
   });
 
   it('rounds up whole seconds below 60', () => {
+    expect.assertions(3);
     expect(formatTime(1)).toBe('1s');
     expect(formatTime(5.1)).toBe('6s');
     expect(formatTime(59)).toBe('59s');
   });
 
   it('shows minutes with one decimal for 60–3600s', () => {
+    expect.assertions(3);
     expect(formatTime(60)).toBe('1.0 min');
     expect(formatTime(90)).toBe('1.5 min');
     expect(formatTime(3599)).toBe('60.0 min');
   });
 
   it('shows hours with one decimal for 3600–86400s', () => {
+    expect.assertions(3);
     expect(formatTime(3600)).toBe('1.0 h');
     expect(formatTime(8640)).toBe('2.4 h');
     expect(formatTime(86400)).toBe('24.0 h');
   });
 
   it('caps at 24+ h above 86400s', () => {
+    expect.assertions(1);
     expect(formatTime(86401)).toBe('24+ h');
   });
 });

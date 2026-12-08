@@ -5,6 +5,7 @@ import { getBuildingType, getScaledCost, COST_SCALE_FACTOR } from '../../data/bu
 
 describe('Caravanserai building', () => {
   it('costs wood, stone, clay, paper, and bronze', () => {
+    expect.assertions(2);
     const type = getBuildingType('caravanserai');
 
     expect(type).toBeDefined();
@@ -12,6 +13,7 @@ describe('Caravanserai building', () => {
   });
 
   it('scales its cost the same way as every other building', () => {
+    expect.assertions(6);
     const type = getBuildingType('caravanserai');
 
     if (!type) {
@@ -30,6 +32,7 @@ describe('Caravanserai building', () => {
   });
 
   it('takes the resources when it is built', () => {
+    expect.assertions(6);
     const engine = new GameEngine(createTestWorld({
       resources: { wood: 300, stone: 300, clay: 40, paper: 40, bronze: 15 },
       friendlyVillages: 1,
@@ -47,6 +50,7 @@ describe('Caravanserai building', () => {
   });
 
   it('is refused when the resources do not cover it', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       resources: { wood: 299, stone: 300, clay: 40, paper: 40, bronze: 15 },
       friendlyVillages: 1,
@@ -57,6 +61,7 @@ describe('Caravanserai building', () => {
   });
 
   it('is refused when no village is friendly, even with the resources', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       resources: { wood: 300, stone: 300, clay: 40, paper: 40, bronze: 15 },
       friendlyVillages: 0,
@@ -67,6 +72,7 @@ describe('Caravanserai building', () => {
   });
 
   it('grants no job slots of its own', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       resources: { wood: 5000, stone: 5000, clay: 500, paper: 500, bronze: 500 },
@@ -87,6 +93,7 @@ describe('Caravanserai building', () => {
   });
 
   it('raises the trade capacity once it is finished', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { merchant: 2 },
