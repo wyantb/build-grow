@@ -140,7 +140,6 @@ export const MONUMENTS: MonumentType[] = [
     },
     jobSlots: { bronze_caster: 2, iron_caster: 2 },
     influenceType: 'production_influence',
-    // TODO BRIAN: placeholder name and costs.
     devotion: { name: 'Forge Devotion', costs: [3, 6] },
     grantsSkill: 'inspiring_faith',
     firstBuildStoryTriggerId: STORIES.monumentFirstProgress.id,

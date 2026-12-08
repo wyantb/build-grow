@@ -423,8 +423,7 @@ export const TECHNOLOGIES = {
   monuments: makeTech({
     id: 'monuments',
     name: 'Monuments',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Raise grand works to the faith your people may come to have in you. Unlocks monuments, built a percent at a time in the City Center. Needs the Faith Instinct skill, earned by discovering the second village.',
+    description: 'Build grand monuments and temples as an expression of your power and people\'s skills. Unlocks monuments, built progressively from the City Center.',
     researchCost: 5000,
     prereqs: ['astronomy'],
     period: 'classical',
@@ -465,12 +464,19 @@ export const TECHNOLOGIES = {
     prereqs: ['steel_production', 'iron_press'],
     period: 'steel',
   }),
-  // TODO tweak more steel upwards - hoe and press is the base, helping quickly support more culture/research
+  steel_machete: makeTech({
+    id: 'steel_machete',
+    name: 'Steel Machete',
+    description: 'Steel machetes cut explorers a faster path through the wild. Requires a steelsmith.',
+    researchCost: 10500,
+    prereqs: ['steel_production', 'iron_machete'],
+    period: 'steel',
+  }),
   steel_axe: makeTech({
     id: 'steel_axe',
     name: 'Steel Axe',
     description: 'Steel axes fell trees faster than iron. Requires a steelsmith.',
-    researchCost: 10250,
+    researchCost: 11500,
     prereqs: ['steel_production', 'iron_axe'],
     period: 'steel',
   }),
@@ -478,7 +484,7 @@ export const TECHNOLOGIES = {
     id: 'steel_chisel',
     name: 'Steel Chisel',
     description: 'Steel chisels carve stone faster than iron. Requires a steelsmith.',
-    researchCost: 10500,
+    researchCost: 12500,
     prereqs: ['steel_production', 'iron_chisel'],
     period: 'steel',
   }),
@@ -486,23 +492,15 @@ export const TECHNOLOGIES = {
     id: 'steel_pick',
     name: 'Steel Pick',
     description: 'Steel picks bite deeper into copper, tin, iron, lime and sand. Requires a steelsmith.',
-    researchCost: 11000,
+    researchCost: 13500,
     prereqs: ['steel_production', 'iron_pick'],
-    period: 'steel',
-  }),
-  steel_machete: makeTech({
-    id: 'steel_machete',
-    name: 'Steel Machete',
-    description: 'Steel machetes cut explorers a faster path through the wild. Requires a steelsmith.',
-    researchCost: 11500,
-    prereqs: ['steel_production', 'iron_machete'],
     period: 'steel',
   }),
   steel_kiln: makeTech({
     id: 'steel_kiln',
     name: 'Steel Clay Kiln',
     description: 'Steel-banded kilns fire clay at hotter, more controlled temperatures, for more productivity. Requires a steelsmith to maintain the kilns in good order.',
-    researchCost: 12750,
+    researchCost: 16500,
     prereqs: ['steel_production', 'iron_kiln'],
     period: 'steel',
   }),
@@ -510,7 +508,7 @@ export const TECHNOLOGIES = {
     id: 'steel_mixer',
     name: 'Steel Mixer',
     description: 'Steel-bladed mixers set concrete faster than old methods. Requires a steelsmith to maintain the mixer blades.',
-    researchCost: 12500,
+    researchCost: 18500,
     prereqs: ['steel_production', 'masonry'],
     period: 'steel',
   }),
@@ -520,31 +518,24 @@ export const TECHNOLOGIES = {
     description: 'Open your parlors to wit and argument, fuelled by exotic beany stimulants. Unlocks the Salon and its host.',
     researchCost: 9500,
     prereqs: ['monuments'],
+    requiresSkills: ['inspiring_faith'],
     period: 'victorian',
   }),
   learned_society: makeTech({
     // rb2 brian threshold: comfortably hit 15.38k w/ this; started at 12.15k
     id: 'learned_society',
     name: 'Learned Society',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Scholars band together to fund and share their studies. Unlocks the Research Club and the researcher.',
-    researchCost: 10750,
+    description: 'Some of your people have taken to styling themselves as gentlemen scholars, generalists of the Victorian age studying all around them. The best have formed their own research clubs, where research efforts are focused towards ever more ends.',
+    researchCost: 11250,
     prereqs: ['monuments'],
-    period: 'victorian',
-  }),
-  salon_theatre: makeTech({
-    id: 'salon_theatre',
-    name: 'Theatre Audience',
-    description: 'With salons encouraging a flourishing of ideas, theaters find a greater audience, and can employ more playwrights.',
-    researchCost: 12000,
-    prereqs: ['salon'],
+    requiresSkills: ['inspiring_faith'],
     period: 'victorian',
   }),
   painting: makeTech({
     id: 'painting',
     name: 'Painting',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Patrons of the salons commission great canvases. Unlocks the Painter Studio and the artist.',
+    description: 'With a freshly revitalized culture, your people are ready to create their own art. Some have expressed an interest in finer pieces of painting.',
     researchCost: 13750,
     prereqs: ['salon'],
     period: 'victorian',
@@ -552,15 +543,31 @@ export const TECHNOLOGIES = {
   sculpture: makeTech({
     id: 'sculpture',
     name: 'Sculpture',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Patrons of the salons commission figures in fired clay. Unlocks the Sculpture Studio and the sculptor.',
+    description: 'With a freshly revitalized culture, your people are ready to create their own art. Some have expressed an interest in works of sculpture.',
     researchCost: 13700,
     prereqs: ['salon'],
     period: 'victorian',
   }),
+  salon_theatre: makeTech({
+    id: 'salon_theatre',
+    name: 'Theatre Audience',
+    description: 'With salons encouraging a flourishing of ideas, theaters find a greater audience, and can employ more playwrights.',
+    researchCost: 17500,
+    prereqs: ['salon'],
+    period: 'victorian',
+  }),
+  urban_rowhomes: makeTech({
+    id: 'urban_rowhomes',
+    name: 'Urban Rowhomes',
+    description: 'Replace your old basic huts with improved, more spacious rowhomes in the growing urban core.',
+    researchCost: 18000,
+    prereqs: ['monuments', 'steel_production'],
+    requiresSkills: ['inspiring_faith'],
+    period: 'victorian',
+  }),
   research_lab: makeTech({
     // rb2 brian threshold: hit 23.6k w/ this; started at 15.38k
-    //  (17 lib, 7 academy, 2 observatory, 8 research club, 7 research lab)
+    //  (17 lib, 7 academy, 2 observatory, 8 research club, 7 research lab; only 1/17 librarian)
     //  (observatory glass limited; lab academy; research club uncapped)
     //  (academy can get another due to painter/sculptor studio boost)
     //  (product inf and culture inf can both be primaried; with a passably natural allocation to both I got +1.6ish k)
@@ -568,16 +575,8 @@ export const TECHNOLOGIES = {
     id: 'research_lab',
     name: 'Research Lab',
     description: 'Research labs - bastions of research, built near academies to encourage cross-polination of ideas. Research assistants will find work here.',
-    researchCost: 15000,
+    researchCost: 21000,
     prereqs: ['learned_society'],
-    period: 'victorian',
-  }),
-  urban_rowhomes: makeTech({
-    id: 'urban_rowhomes',
-    name: 'Urban Rowhomes',
-    description: 'Replace your old basic huts with improved, more spacious rowhomes in the growing urban core.',
-    researchCost: 15000,
-    prereqs: ['monuments', 'steel_production'],
     period: 'victorian',
   }),
 };
