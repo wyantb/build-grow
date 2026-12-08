@@ -54,19 +54,22 @@ outside of allocating orders.
   position. One merchant can support one trade position, so "buy 1 wood per
   tick" uses one merchant's capacity. To have both "buy 1 wood per tick" and
   "sell 1 stone per tick" requires two merchants.
-- **A trade position carries half a unit per tick.** The quantity on an order
-  counts trade positions, not units, and each position carries
-  `UNITS_PER_TRADE_PER_TICK` units, which is 0.5. So one position trades half
-  a unit per tick and two positions trade a whole unit. The scale is
-  arbitrary; only the ratio between the positions matters.
+- **A rarer resource moves more slowly.** The quantity on an order counts
+  trade positions, not units, and each position carries
+  `UNITS_PER_TRADE_PER_TICK / baseRarity` units per tick
+  (`getUnitsPerTrade`). The base is 0.5, so a position trades 0.5 wood
+  (rarity 1) or 0.1 bronze (rarity 5) per tick.
 - **The total quantity across all orders cannot exceed the capacity the
   merchants provide.** With 2 merchants you may hold at most 2 total units
   of orders, spread across any resources and directions. For example, you
   could have "buy 1 wood" and "sell 1 stone" (2 total trades), but not
   "buy 1 wood", "sell 1 stone", and "sell 1 iron" (3 total trades).
+- **The engine and the Market panel both enforce the shared limit.** The
+  engine refuses an order that would take buys plus sells over the capacity,
+  and the panel disables the matching button.
 - **Raising the quantity of an existing order needs a free trade**, exactly
   as opening a new one does. With one merchant, a single "buy 1 wood" order
-  uses that merchant's only buy trade. Raising it to 2 wood needs a second
+  uses that merchant's only trade. Raising it to 2 wood needs a second
   merchant.
 - **Setting a quantity to zero releases the order** and frees its trades.
 - **A resource is bought or sold per tick, never both.** Placing an order in
@@ -75,13 +78,13 @@ outside of allocating orders.
   wood; the sale is cancelled. The trade the cancelled order held is freed.
 - **Removing a merchant removes its trade positions.** The capacity is
   `merchants × (1 + caravanserai)`, so each merchant removed takes
-  `1 + caravanserai` positions with it. The trade position is taken from the
-  bottom-most resource that holds one, regardless of whether it's a buy or
-  sell:
-    1. Take one trade position off the **bottom-most** resource that holds one.
-       The order is dropped entirely when its last trade position goes.
+  `1 + caravanserai` positions with it. While the orders exceed the capacity,
+  one position at a time comes off the **bottom-most** resource that holds
+  one, whether it is a buy or a sell. The order is dropped when its last
+  position goes.
 - **"Bottom-most"** means the last resource in `MARKET_RESOURCES` order
-  (currently: wood, stone, food — so food is the bottom-most).
+  (the catalog order, so coffee is the bottom-most).
+- **A loaded world is trimmed the same way**, as soon as it loads.
 - **Removing workers from the Merchant job trims the trades immediately**,
   so the UI never shows orders that no merchant can carry.
 
@@ -112,7 +115,7 @@ jobs panels:
 | Column | Content |
 |--------|---------|
 | Name | The resource name |
-| Current Buy Price | The buy price in gold, e.g. `0.75g` |
+| Current Buy Price | The buy price in gold per unit, followed on the same line by what one position moves per second and the gold that takes, e.g. for wood `0.68g (2.50/s at 1.69g/s)`. The tooltip gives the same for selling |
 | Sell / Buy Count | The sell and buy allocation controls |
 
 Above the table, the UI shows "Trades Maintained: X/Y" where X is the total
@@ -159,6 +162,10 @@ appear in this figure.
   the tick frequency before it is shown, so it reads in the same unit as
   the rates in the resources panel.
 
+The resource tooltip in the resources panel lists the market among a
+resource's sources: purchases as production and sales as consumption. Gold's
+tooltip lists sales as production and purchases as consumption.
+
 ## Catalog
 
 See `src/data/market.ts`.
@@ -173,5 +180,5 @@ See `src/data/market.ts`.
 |----------|-------|---------|
 | `TRADES_PER_MERCHANT` | 1 | Trade positions a merchant provides |
 | `TRADES_PER_CARAVANSERAI` | 1 | Extra positions a caravanserai gives each merchant |
-| `UNITS_PER_TRADE_PER_TICK` | 0.5 | Units a single position carries per tick |
+| `UNITS_PER_TRADE_PER_TICK` | 0.5 | Units a position carries per tick at rarity 1; divided by `baseRarity` |
 </content>

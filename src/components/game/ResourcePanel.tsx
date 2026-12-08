@@ -292,6 +292,7 @@ const useResourceVisible = (key: ResourceEnum): (() => boolean) => {
   };
 
   return () => revealed()
+    && gameState.isResourceRevealedByVillage(key)
     && (requiresSkills ?? []).every((skill) => gameState.hasSkill(skill));
 };
 

@@ -54,6 +54,14 @@ export interface ResourceEntry {
    */
   revealedBySkills?: readonly string[];
   /**
+   * A village id. The resource is hidden until that village is friendly, the
+   * `revealedByTech` tech is researched, or the player holds the Trade Partner
+   * Faith buy for it.
+   */
+  revealedByVillage?: string;
+  /** A tech id that also reveals a `revealedByVillage` resource. */
+  revealedByTech?: string;
+  /**
    * When set, producing this resource also generates the named influence
    * resource: one unit of influence per baseFactor of this resource
    * produced. The generic tick logic reads this flag, so a job that
@@ -209,6 +217,30 @@ export const RESOURCES = {
     production: 'coal_miner',
     unlocksTech: 'coal_mining',
   }),
+  /** Mined from limestone quarries; the raw material for concrete. */
+  lime: makeResource({
+    capped: true,
+    name: 'Lime',
+    description: 'Limestone cut from deep quarries and burned to quicklime. The raw material for concrete.',
+    baseFactor: 2.75,
+    baseRarity: 3,
+    tradeable: true,
+    category: 'rawMaterial',
+    production: 'lime_miner',
+    unlocksTech: 'masonry',
+  }),
+  /** Mined from sand quarries; the raw material for glass. */
+  sand: makeResource({
+    capped: true,
+    name: 'Sand',
+    description: 'Silica-rich sand dug from pits. The raw material for glass.',
+    baseFactor: 1.75,
+    baseRarity: 2,
+    tradeable: true,
+    category: 'rawMaterial',
+    production: 'sand_miner',
+    unlocksTech: 'glassblowing',
+  }),
   /** Shaped by ceramists from stone; used for pottery and other wares. */
   clay: makeResource({
     capped: true,
@@ -228,7 +260,7 @@ export const RESOURCES = {
     name: 'Paper',
     description: 'Sheets pressed from processed wood pulp. The foundation of literacy and a strong organizing tool for knowledge.',
     baseFactor: 2.25,
-    baseRarity: 3,
+    baseRarity: 1.5,
     tradeable: true,
     category: 'manufactured',
     tier: 1,
@@ -273,30 +305,6 @@ export const RESOURCES = {
     tier: 3,
     production: 'steelworker',
     unlocksTech: 'steel_production',
-  }),
-  /** Mined from limestone quarries; the raw material for concrete. */
-  lime: makeResource({
-    capped: true,
-    name: 'Lime',
-    description: 'Limestone cut from deep quarries and burned to quicklime. The raw material for concrete.',
-    baseFactor: 2.75,
-    baseRarity: 3,
-    tradeable: true,
-    category: 'rawMaterial',
-    production: 'lime_miner',
-    unlocksTech: 'masonry',
-  }),
-  /** Mined from sand quarries; the raw material for glass. */
-  sand: makeResource({
-    capped: true,
-    name: 'Sand',
-    description: 'Silica-rich sand dug from pits. The raw material for glass.',
-    baseFactor: 1.75,
-    baseRarity: 2,
-    tradeable: true,
-    category: 'rawMaterial',
-    production: 'sand_miner',
-    unlocksTech: 'glassblowing',
   }),
   /** Mixed from lime and stone; a building material that sets like rock. */
   concrete: makeResource({
@@ -352,7 +360,7 @@ export const RESOURCES = {
     description: 'The recorded debates of philosophers. The raw material the Scriptorium binds into manuscripts.',
     baseFactor: 12,
     baseRarity: 6,
-    tradeable: true,
+    tradeable: false,
     category: 'manufactured',
     tier: 3,
     production: 'philosopher',
@@ -378,6 +386,50 @@ export const RESOURCES = {
     production: 'scribe',
     unlocksTech: 'manuscript_binding',
     productionInfluence: 'scientific_influence',
+  }),
+  /** Bought from the second village; no job grows it. */
+  coffee: makeResource({
+    capped: true,
+    name: 'Coffee',
+    description: 'Roasted beans from far away; reproducing the conditions for them will be difficult. Regardless, you don\'t know why, but people like it and it fuels late night conversations like nothing else.',
+    baseFactor: 16.5,
+    baseRarity: 5,
+    tradeable: true,
+    category: 'rawMaterial',
+    production: null,
+    unlocksTech: null,
+    revealedByVillage: 'village-2',
+    revealedByTech: 'salon',
+  }),
+  painting: makeResource({
+    capped: true,
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    name: 'Painting',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Canvases that carry your culture far beyond the village.',
+    baseFactor: 80,
+    baseRarity: 8,
+    tradeable: false,
+    category: 'manufactured',
+    tier: 4,
+    production: 'artist',
+    unlocksTech: 'painting',
+    productionInfluence: 'cultural_influence',
+  }),
+  sculpture: makeResource({
+    capped: true,
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    name: 'Sculpture',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Figures in fired clay that carry your culture far beyond the village.',
+    baseFactor: 110,
+    baseRarity: 8,
+    tradeable: false,
+    category: 'manufactured',
+    tier: 4,
+    production: 'sculptor',
+    unlocksTech: 'sculpture',
+    productionInfluence: 'cultural_influence',
   }),
   /** Accumulated by explorers; measures how much of the world is known. */
   geo_knowledge: makeResource({

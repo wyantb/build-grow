@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { RESOURCES } from '../../data/resources.js';
 import GameEngine, { TICKS_PER_SECOND } from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 import {
@@ -90,7 +91,7 @@ describe('Market allocation', () => {
     // One merchant carries one trade, so a single unit is all it can offer.
     expect(engine.setMarketAllocation('buy', 'wood', 2)).toBe(false);
     expect(engine.getMarketOrders().buys['wood']).toBeUndefined();
-    expect(engine.getFreeMarketTrades('buy')).toBe(1);
+    expect(engine.getFreeMarketTrades()).toBe(1);
   });
 
   it('raises the quantity of an existing order when a trade is free', () => {
@@ -101,17 +102,15 @@ describe('Market allocation', () => {
     expect(engine.setMarketAllocation('buy', 'wood', 1)).toBe(true);
     expect(engine.setMarketAllocation('buy', 'wood', 2)).toBe(true);
     expect(engine.getMarketOrders().buys['wood']).toBe(2);
-    expect(engine.getFreeMarketTrades('buy')).toBe(0);
+    expect(engine.getFreeMarketTrades()).toBe(0);
   });
 
-  it('counts buy and sell trades separately', () => {
+  it('counts buy and sell trades together', () => {
     const engine = new GameEngine(marketWorld());
 
-    // One buy trade and one sell trade, both within the single merchant.
     expect(engine.setMarketAllocation('buy', 'wood', 1)).toBe(true);
-    expect(engine.setMarketAllocation('sell', 'stone', 1)).toBe(true);
-    expect(engine.getFreeMarketTrades('buy')).toBe(0);
-    expect(engine.getFreeMarketTrades('sell')).toBe(0);
+    expect(engine.setMarketAllocation('sell', 'stone', 1)).toBe(false);
+    expect(engine.getFreeMarketTrades()).toBe(0);
   });
 
   it('raises an order by a step of five', () => {
@@ -121,7 +120,7 @@ describe('Market allocation', () => {
 
     expect(engine.setMarketAllocation('sell', 'wood', 5)).toBe(true);
     expect(engine.getMarketOrders().sells['wood']).toBe(5);
-    expect(engine.getFreeMarketTrades('sell')).toBe(0);
+    expect(engine.getFreeMarketTrades()).toBe(0);
   });
 
   it('raises an order by a step of one on top of a larger order', () => {
@@ -141,7 +140,7 @@ describe('Market allocation', () => {
 
     expect(engine.setMarketAllocation('sell', 'wood', 5)).toBe(false);
     expect(engine.getMarketOrders().sells['wood']).toBeUndefined();
-    expect(engine.getFreeMarketTrades('sell')).toBe(4);
+    expect(engine.getFreeMarketTrades()).toBe(4);
   });
 
   it('releases an order when the quantity drops to zero', () => {
@@ -152,7 +151,7 @@ describe('Market allocation', () => {
     expect(engine.setMarketAllocation('buy', 'wood', 2)).toBe(true);
     expect(engine.setMarketAllocation('buy', 'wood', 0)).toBe(true);
     expect(engine.getMarketOrders().buys['wood']).toBeUndefined();
-    expect(engine.getFreeMarketTrades('buy')).toBe(2);
+    expect(engine.getFreeMarketTrades()).toBe(2);
   });
 
   it('refuses a negative or non-finite allocation', () => {
@@ -288,7 +287,7 @@ describe('Caravanserai trade capacity', () => {
     // One merchant alone carries one trade; the caravanserai makes room for two.
     expect(engine.setMarketAllocation('buy', 'wood', 2)).toBe(true);
     expect(engine.getMarketOrders().buys['wood']).toBe(2);
-    expect(engine.getFreeMarketTrades('buy')).toBe(0);
+    expect(engine.getFreeMarketTrades()).toBe(0);
   });
 
   it('refuses an order beyond the capacity the caravanserai provide', () => {
@@ -301,7 +300,7 @@ describe('Caravanserai trade capacity', () => {
 
     expect(engine.setMarketAllocation('buy', 'wood', 3)).toBe(false);
     expect(engine.getMarketOrders().buys['wood']).toBeUndefined();
-    expect(engine.getFreeMarketTrades('buy')).toBe(2);
+    expect(engine.getFreeMarketTrades()).toBe(2);
   });
 
   it('gives the extra capacity to the sell side as well', () => {
@@ -313,7 +312,7 @@ describe('Caravanserai trade capacity', () => {
     }));
 
     expect(engine.setMarketAllocation('sell', 'stone', 2)).toBe(true);
-    expect(engine.getFreeMarketTrades('sell')).toBe(0);
+    expect(engine.getFreeMarketTrades()).toBe(0);
   });
 
   it('trims orders that a removed merchant can no longer carry', () => {
@@ -364,13 +363,13 @@ describe('Market order direction', () => {
   it('frees the trade the cancelled order held', () => {
     const engine = new GameEngine(marketWorld());
     engine.setMarketAllocation('sell', 'wood', 1);
-    expect(engine.getFreeMarketTrades('sell')).toBe(0);
+    expect(engine.getFreeMarketTrades()).toBe(0);
 
     engine.setMarketAllocation('buy', 'wood', 1);
 
-    // The sale gave up its trade, so the merchant can sell again.
-    expect(engine.getFreeMarketTrades('sell')).toBe(1);
-    expect(engine.getFreeMarketTrades('buy')).toBe(0);
+    // The buy took over the one position the sale held.
+    expect(engine.getMarketOrders().sells['wood']).toBeUndefined();
+    expect(engine.getFreeMarketTrades()).toBe(0);
   });
 
   it('frees every trade a cancelled multi-unit order held', () => {
@@ -378,12 +377,12 @@ describe('Market order direction', () => {
       workers: { merchant: 3 },
     }));
     engine.setMarketAllocation('sell', 'wood', 3);
-    expect(engine.getFreeMarketTrades('sell')).toBe(0);
+    expect(engine.getFreeMarketTrades()).toBe(0);
 
     engine.setMarketAllocation('buy', 'wood', 1);
 
     // The whole sale gave up its three trades.
-    expect(engine.getFreeMarketTrades('sell')).toBe(3);
+    expect(engine.getFreeMarketTrades()).toBe(2);
     expect(engine.getMarketOrders().sells['wood']).toBeUndefined();
     expect(engine.getMarketOrders().buys['wood']).toBe(1);
   });
@@ -412,7 +411,7 @@ describe('Market order direction', () => {
 
     expect(engine.getMarketOrders().buys['wood']).toBeUndefined();
     expect(engine.getMarketOrders().sells['stone']).toBe(1);
-    expect(engine.getFreeMarketTrades('buy')).toBe(2);
+    expect(engine.getFreeMarketTrades()).toBe(1);
   });
 
   it('rejects clearing a resource that cannot be traded', () => {
@@ -453,6 +452,7 @@ describe('Market settlement', () => {
 
   it('settles sales before buys so a sale can fund a buy', () => {
     const engine = new GameEngine(marketWorld({
+      workers: { merchant: 2 },
       resources: { wood: 100, gold: 0 },
       marketSells: { wood: 1 },
       marketBuys: { stone: 1 },
@@ -573,8 +573,22 @@ describe('Market rates', () => {
 });
 
 describe('Market units per trade', () => {
-  it('carries half a unit per trade position per tick', () => {
+  it('carries half a unit of a rarity-1 resource per position per tick', () => {
     expect(UNITS_PER_TRADE_PER_TICK).toBe(0.5);
+  });
+
+  it('divides the units by the resource\'s rarity', () => {
+    const engine = new GameEngine(marketWorld({
+      resources: { bronze: 100 },
+      marketSells: { bronze: 1 },
+      researchedTechs: ['bronze_alloy'],
+      friendlyVillages: 2,
+    }));
+
+    engine.runTicks(1);
+
+    expect(engine.getState().resources.bronze)
+      .toBeCloseTo(100 - UNITS_PER_TRADE_PER_TICK / RESOURCES.bronze.baseRarity, 10);
   });
 
   it('trades half a unit for a single position', () => {
@@ -677,5 +691,50 @@ describe('Market flow per second', () => {
     }));
 
     expect(engine.getMarketFlow().bought.wood).toBeUndefined();
+  });
+});
+
+describe('Market shared positions', () => {
+  const world = (overrides: Parameters<typeof createTestWorld>[0] = {}) => createTestWorld({
+    population: 4,
+    buildings: ['market', 'market'],
+    friendlyVillages: 1,
+    workers: { merchant: 2 },
+    ...overrides,
+  });
+
+  it('refuses a sell once buys use every position', () => {
+    const engine = new GameEngine(world());
+
+    expect(engine.setMarketAllocation('buy', 'stone', 2)).toBe(true);
+    expect(engine.setMarketAllocation('sell', 'wood', 1)).toBe(false);
+  });
+
+  it('flips a full order from sell to buy', () => {
+    const engine = new GameEngine(world());
+    engine.setMarketAllocation('sell', 'wood', 2);
+
+    expect(engine.setMarketAllocation('buy', 'wood', 2)).toBe(true);
+  });
+
+  it('drops the bottom-most order when a removed merchant leaves too many', () => {
+    const engine = new GameEngine(world());
+    engine.setMarketAllocation('buy', 'stone', 1);
+    engine.setMarketAllocation('sell', 'wood', 1);
+
+    engine.assignWorkers('merchant', -1);
+
+    // Stone sits below wood in the market.
+    expect(engine.getMarketOrders()).toEqual({ buys: {}, sells: { wood: 1 } });
+  });
+
+  it('trims a world that arrives over capacity', () => {
+    const state = world({ marketBuys: { stone: 2 }, marketSells: { wood: 2 } });
+
+    const engine = new GameEngine(state);
+    expect(engine.getMarketOrders()).toEqual({ buys: {}, sells: { wood: 2 } });
+
+    engine.loadState(world({ marketBuys: { stone: 2 }, marketSells: { wood: 1 } }));
+    expect(engine.getMarketOrders()).toEqual({ buys: { stone: 1 }, sells: { wood: 1 } });
   });
 });

@@ -1,6 +1,8 @@
 # Tech / Job / Building Brainstorm
 
-Status: brainstorm, not a decided design. Nothing here is in the catalogs.
+Status: brainstorm, not a decided design. Nothing here is in the catalogs;
+built ideas (Salon, Learned Society, Research Lab, Painting, Sculpture) are
+described in the other design docs.
 Tiers are rough research-cost guesses; all numbers are placeholders.
 
 ## Goal
@@ -18,13 +20,12 @@ physical resources, and avoid niche product chains.
 | 1 | Mathematics | ~1.5-2k | Counting House or school; Mathematician (consumes paper) | research; prereq for later science |
 | 2 | Printing Press | ~6k | Printer turns paper + discourse into more manuscripts | boosts Scribes and Librarians; gate for Learned Society |
 | 3 | University | ~5k | In-place Academia upgrade; Scholar (consumes discourse) | research, research cap |
-| 4 | Learned Society (no "Royal") | ~7.5k | Fellow job; needs Printing + Philosophy; high `scaleFactor` | scientific influence, research per worker |
-| 5 | Research guilds | ~8k | 2-3 guilds, each boosting a family of research or jobs per worker (like smiths boost tools) | research; many science jobs, no new materials |
-| 6 | Medicine | ~3-4k | Apothecary / Infirmary; Physician | birth chance (population) |
-| 7 | Sanitation | ~5-6k | Bathhouse, Aqueduct, Sewers | housing capacity multiplier |
-| 8 | Cartography | ~3k | Cartographer turns geo_knowledge into scientific influence | gives geo_knowledge a lasting sink |
+| 4 | Research guilds | ~8k | 2-3 guilds, each boosting a family of research or jobs per worker (like smiths boost tools) | research; many science jobs, no new materials |
+| 5 | Medicine | ~3-4k | Apothecary / Infirmary; Physician | birth chance (population) |
+| 6 | Sanitation | ~5-6k | Bathhouse, Aqueduct, Sewers | housing capacity multiplier |
+| 7 | Cartography | ~3k | Cartographer turns geo_knowledge into scientific influence | gives geo_knowledge a lasting sink |
 
-Suggested starting chain: Mathematics, Printing, University, Learned Society.
+Suggested starting chain: Mathematics, Printing, University.
 It carries the 4.5k-9.5k stretch and gates the guilds.
 
 ### Housing (density, not new products)
@@ -49,8 +50,6 @@ It carries the 4.5k-9.5k stretch and gates the guilds.
 - **Storyteller's Circle (~400).** Bard produces discourse plus a little
   cultural influence. Cheap early discourse source. Risk: overlaps the
   early Theatre.
-- **Coffeehouse / Salon (~6k).** Host produces discourse in volume.
-  Reasonable if discourse supply needs a second source; otherwise skip.
 - **Optics (~4.5k).** Lens Grinder using glass, as an Observatory upgrade.
   Uses an existing chain only.
 - **Botanical Garden (~8k).** Botanist consumes food for scientific
@@ -61,9 +60,8 @@ It carries the 4.5k-9.5k stretch and gates the guilds.
 ## Rejected, and why
 
 - **Opera House, novels, Museum, Crystal Palace/Exhibition:** pure-culture
-  duplicates of the Theatre, or they need niche products (statues,
-  chandeliers). The game at most assumes such things exist indirectly.
-- **Sculptor / statues:** introduces a new product chain for one consumer.
+  duplicates of the Theatre, or they need niche products
+  (chandeliers). The game at most assumes such things exist indirectly.
 - **Music / Odeon:** another cultural-influence building beside the Theatre
   with no new job role.
 - **Law courts:** touches the excluded civics/government scope.

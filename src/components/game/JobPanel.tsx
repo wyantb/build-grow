@@ -115,11 +115,14 @@ const getJobTooltip = (
   const hasWorkers = Object.values(species).some((c) => c > 0);
 
   // Smiths (brazier_tender, blacksmith) and the dramaturge are `byTech`
-  // granters: they lift other jobs' productivity rather than producing a
-  // resource themselves, so the stats/net-productivity tooltip does not
-  // fit. Show the boosts they are currently granting to the jobs they
-  // improve instead.
-  const isByTechGranter = Boolean(JOBS[jobId]?.boosts?.byTech);
+  // granters: they lift other jobs' productivity rather than producing
+  // goods, so the stats/net-productivity tooltip does not fit. Show the
+  // boosts they are currently granting to the jobs they improve instead. A
+  // granter that also produces goods (the research assistant) keeps the
+  // production tooltip and lists its boosts under it.
+  const producesGoods = Object.keys(JOBS[jobId]?.production ?? {})
+    .some((key) => RESOURCES[key as keyof typeof RESOURCES]?.category !== 'influence');
+  const isByTechGranter = Boolean(JOBS[jobId]?.boosts?.byTech) && !producesGoods;
   if (isByTechGranter) {
     const breakdown = engine.getGranterBreakdown(jobId);
 
@@ -290,6 +293,7 @@ const getJobTooltip = (
     ? engine.getJobProductionBoosts(jobId, producedResource[0] as ResourceEnum)
     : { tool: 1, faith: 1, worldInfluence: 1 };
   const resourceBoost = engine.getJobResourceBoost(jobId);
+  const granted = JOBS[jobId]?.boosts?.byTech ? engine.getGranterBreakdown(jobId) : null;
   const perSecond = (perTick: number): string => (perTick * TICKS_PER_SECOND).toFixed(2);
   const netPerWorker = producedResource
     ? producedResource[1] * primaryFactor * secondaryFactor
@@ -376,6 +380,17 @@ const getJobTooltip = (
               <div class="tooltip-stat">
                 {`${perSecond(entry.rate)} ${entry.name}/sec`}
               </div>
+            )}
+          </For>
+        </>
+      )}
+      {granted && granted.entries.length > 0 && (
+        <>
+          <div class="tooltip-divider" />
+          <div class="tooltip-stat">Boosts granted:</div>
+          <For each={granted.entries}>
+            {(entry) => (
+              <div class="tooltip-stat">{`${entry.jobName}: ×${(1 + entry.boost).toFixed(2)}`}</div>
             )}
           </For>
         </>
@@ -500,7 +515,8 @@ const JobPanel: Component = () => {
       if (!isJobFilterableResource(key)) {return false;}
       const techId = RESOURCES[key].unlocksTech;
 
-      return !techId || gameState.isTechnologyResearched(techId);
+      return (!techId || gameState.isTechnologyResearched(techId))
+        && gameState.isResourceRevealedByVillage(key);
     }),
   );
 

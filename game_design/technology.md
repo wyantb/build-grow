@@ -38,7 +38,9 @@ the research cap of that era can hold, so raising the cap is the real gate.
 
 Every tech carries a `period` naming its era, ordered by `TECH_PERIODS`. A
 tech's period is never earlier than any prereq's period (enforced by a
-Vitest invariant), so each period is a chapter of the game. The Research
+Vitest invariant), so each period is a chapter of the game.
+Eras may overlap for the player: nothing gates a period on finishing the one
+before it. The Research
 panel groups buttons under period headers, and the pacing simulator
 (`AGENTS.md`, "Pacing sim model") uses the tags to measure chapter length.
 
@@ -85,7 +87,7 @@ Monuments is gated by a **skill** (Faith Instinct, earned by discovering
 village 2) as well as prereqs, and shows in a locked style until then;
 see "Skill gates" below. Finishing a monument opens the first rebirth.
 
-### Steel Age (~4500-12500)
+### Steel Age (~4500-12750)
 *Vibe:* the post-monument frontier. Coal, then steel and the steelsmith's
 tool split. These are researched in later lives: they need the skills a
 finished monument (Inspiring Faith) and a Faith buy (Steel) grant, so the
@@ -96,10 +98,28 @@ The steel tool techs follow, 10000 to 12500: `steel_hoe`→farmer,
 iron, lime and sand miners, `steel_machete`→explorer, plus
 cross-era boosts: `steel_kiln`→ceramist, `steel_mixer`→concrete mixer and
 `steel_press`→paper maker. Each needs a steelsmith; the rate is set per job, all at 0.45.
-Urban Rowhomes (15000, needs Monuments and Steel Production) turns every
-hut into a Rowhome: 1 more housing each, and 2 clay on the base cost.
 *Assumes:* a completed monument, concrete and iron ingots in the thousands,
 and for the steel line, the Foundation - Steel buy.
+
+### Victorian Age (~9500-15000)
+*Vibe:* parlors, societies and laboratories: the culture and research side of
+the post-monument world. It runs alongside the Steel Age, and the player
+works through both at once: the avatar shepherds the people in whichever
+direction it prefers. These techs follow Monuments. Only Urban Rowhomes needs the
+steel line to research.
+- `salon` (9500): the Salon and its host, who drinks imported coffee and
+  produces discourse in volume.
+- `salon_theatre` (12000, needs Salon): a second playwright slot per theatre.
+- `painting` (13750) and `sculpture` (13700), both after Salon: the Painter
+  Studio and Sculpture Studio, whose works are pure cultural influence.
+- `learned_society` (10750): the Research Club and the researcher.
+- `research_lab` (15000, needs Learned Society): the Research Lab and the
+  research assistant. The lab is built partly from steel, so building one
+  needs the steel line.
+- `urban_rowhomes` (15000, needs Monuments and Steel Production) turns every
+  hut into a Rowhome: 1 more housing each, and 5 clay on the base cost.
+*Assumes:* a finished set of classical chains, a friendly Hephaestia for
+coffee, and a deep discourse supply.
 
 Later eras (oil and gas, space, anything mana-related) are planned in
 `rebirth.md` and `game_plan.md` but not built; each will get a section here

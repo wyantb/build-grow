@@ -7,7 +7,9 @@ import {
   MARKET_RESOURCE_INFO,
   getBuyPrice,
   getSellPrice,
+  getUnitsPerTrade,
 } from '../../data/market.js';
+import { TICKS_PER_SECOND } from '../../systems/ticks.js';
 import type { MarketResource } from '../../data/market.js';
 
 /** The steps offered on the sell side of a row, in the order they are shown. */
@@ -21,6 +23,13 @@ const BUY_STEPS = [
   { step: 1, label: '+' },
   { step: 5, label: '++' },
 ] as const;
+
+/** What one trade position moves per second, and the gold that takes. */
+const positionRate = (resource: MarketResource, price: number): string => {
+  const units = getUnitsPerTrade(resource) * TICKS_PER_SECOND;
+
+  return `(${formatNumber(units)}/s at ${formatNumber(units * price)}g/s)`;
+};
 
 const MarketPanel: Component = () => {
   const gameState = getGameState();
@@ -221,10 +230,12 @@ const MarketPanel: Component = () => {
               </Tooltip>
 
               <Tooltip
-                content={`Sells at ${formatNumber(getSellPrice(resource))}g per unit.`}
+                content={`Sells at ${formatNumber(getSellPrice(resource))}g per unit ${positionRate(resource, getSellPrice(resource))}.`}
                 placement="right"
               >
-                <span class="market-price">{formatNumber(getBuyPrice(resource))}g</span>
+                <span class="market-price">
+                  {formatNumber(getBuyPrice(resource))}g {positionRate(resource, getBuyPrice(resource))}
+                </span>
               </Tooltip>
 
               <div class="market-actions">
@@ -281,9 +292,10 @@ const MarketPanel: Component = () => {
         </For>
       </div>
 
+      {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
       <p class="market-note">
-        Merchants buy and sell every tick. Each trade position carries half a unit
-        per tick. A resource is bought or sold, never both, so a buy cancels
+        Merchants buy and sell every tick. A trade position carries half a unit
+        of a common good per tick, and less of a rarer one. A resource is bought or sold, never both, so a buy cancels
         the matching sale.
       </p>
     </div>

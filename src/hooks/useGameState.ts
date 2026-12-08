@@ -21,6 +21,7 @@ import { buildDebugState, consumeDebugTakeover } from '../utils/debugState.js';
 import {
   canRebirthState,
   isTechnologyResearchedState,
+  isResourceRevealedByVillageState,
   canResearchState,
   canAffordResearchState,
   getPopulationCapacityState,
@@ -1056,15 +1057,25 @@ export const useGameState = () => {
    * techs researched. Infinity means no cap. Used to gate builds and to
    * surface the limit in the building tooltip.
    */
-  const getBuildingCap = (buildingId: string): number =>
-    gameEngine.getBuildingCap(buildingId);
+  const getBuildingCap = (buildingId: string): number => {
+    // The engine reads its own state, so subscribe to what the cap follows.
+    void state.researchedTechnologies.length;
+    const source = getBuildingType(buildingId)?.maxBuildingsFromBuilding;
+    if (source) {void state.buildingCounts[source];}
+
+    return gameEngine.getBuildingCap(buildingId);
+  };
 
   /**
    * How many more of a capped building the player may build. Zero means
    * the button stays disabled; a non-capped building returns Infinity.
    */
-  const getBuildingBuildRemaining = (buildingId: string): number =>
-    gameEngine.getBuildingBuildRemaining(buildingId);
+  const getBuildingBuildRemaining = (buildingId: string): number => {
+    void getBuildingCap(buildingId);
+    void state.buildingCounts[buildingId];
+
+    return gameEngine.getBuildingBuildRemaining(buildingId);
+  };
 
   /**
    * Total trade positions the merchants can carry per tick.
@@ -1075,13 +1086,13 @@ export const useGameState = () => {
     getMarketTradeCapacityState(state);
 
   /**
-   * Trades still free for `action`.
+   * Trades still free, across buys and sells.
    *
    * Every unit of an order occupies one of the merchants' trades, so the
    * quantity in use is what counts against the merchant capacity.
    */
-  const getFreeMarketTrades = (action: MarketAction): number => {
-    return getFreeTradesState(state, action);
+  const getFreeMarketTrades = (): number => {
+    return getFreeTradesState(state);
   };
 
   /**
@@ -1179,6 +1190,9 @@ export const useGameState = () => {
 
   /** Whether the avatar knows a skill. Reads the reactive store. */
   const hasSkill = (skillId: string): boolean => state.prestige.skills.includes(skillId);
+
+  const isResourceRevealedByVillage = (resource: ResourceEnum): boolean =>
+    isResourceRevealedByVillageState(state, resource);
 
   /** Skill ids the avatar knows, for the rebirth view's Avatar tab. */
   const getSkills = (): string[] => state.prestige.skills;
@@ -1361,6 +1375,7 @@ export const useGameState = () => {
     purchaseCityVault,
     getCityVaultEligibleResources,
     hasTradePartner,
+    isResourceRevealedByVillage,
     getTradableResources,
     getTradePartnerCount,
     getTradePartnerCost,

@@ -34,7 +34,7 @@ const VILLAGE_TRADE_PARTNERS: ReadonlyArray<{
   resources: readonly ResourceEnum[];
 }> = [
   { villageId: 'village-1', resources: ['wood', 'stone', 'food'] },
-  { villageId: 'village-2', resources: ['copper', 'tin', 'bronze', 'clay', 'paper'] },
+  { villageId: 'village-2', resources: ['copper', 'tin', 'bronze', 'clay', 'paper', 'coffee'] },
 ];
 
 /**
@@ -69,7 +69,7 @@ export const VILLAGE_PARTNERED_RESOURCES: readonly ResourceEnum[] = [
  * The second village is found by geo-knowledge alone (astronomy grants the
  * geo-knowledge to reach it). *Discovering* it grants the avatar the
  * `faith_instinct` skill, which opens Monuments research. Befriending it
- * unlocks nothing yet. `coal_mining` is researched after Monuments, behind
+ * opens its trade, including coffee. `coal_mining` is researched after Monuments, behind
  * the `inspiring_faith` skill a finished monument grants.
  */
 const VILLAGE_DEFS: ReadonlyArray<{

@@ -29,6 +29,7 @@ export const TECH_PERIODS = {
   iron: { name: 'Iron Age', order: 3 },
   classical: { name: 'Classical Age', order: 4 },
   steel: { name: 'Steel Age', order: 5 },
+  victorian: { name: 'Victorian Age', order: 6 },
 } as const;
 
 export type PeriodId = keyof typeof TECH_PERIODS;
@@ -456,6 +457,15 @@ export const TECHNOLOGIES = {
     prereqs: ['steel_production', 'iron_hoe'],
     period: 'steel',
   }),
+  steel_press: makeTech({
+    id: 'steel_press',
+    name: 'Steel Press',
+    description: 'Steel-geared presses function more reliably, and support more weight to press out moisture. Requires a steelsmith to keep in working order.',
+    researchCost: 10500,
+    prereqs: ['steel_production', 'iron_press'],
+    period: 'steel',
+  }),
+  // TODO tweak more steel upwards - hoe and press is the base, helping quickly support more culture/research
   steel_axe: makeTech({
     id: 'steel_axe',
     name: 'Steel Axe',
@@ -504,15 +514,63 @@ export const TECHNOLOGIES = {
     prereqs: ['steel_production', 'masonry'],
     period: 'steel',
   }),
-  steel_press: makeTech({
-    id: 'steel_press',
+  salon: makeTech({
+    id: 'salon',
+    name: 'Salon',
+    description: 'Open your parlors to wit and argument, fuelled by exotic beany stimulants. Unlocks the Salon and its host.',
+    researchCost: 9500,
+    prereqs: ['monuments'],
+    period: 'victorian',
+  }),
+  learned_society: makeTech({
+    // rb2 brian threshold: comfortably hit 15.38k w/ this; started at 12.15k
+    id: 'learned_society',
+    name: 'Learned Society',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    name: 'Steel Press',
+    description: 'Scholars band together to fund and share their studies. Unlocks the Research Club and the researcher.',
+    researchCost: 10750,
+    prereqs: ['monuments'],
+    period: 'victorian',
+  }),
+  salon_theatre: makeTech({
+    id: 'salon_theatre',
+    name: 'Theatre Audience',
+    description: 'With salons encouraging a flourishing of ideas, theaters find a greater audience, and can employ more playwrights.',
+    researchCost: 12000,
+    prereqs: ['salon'],
+    period: 'victorian',
+  }),
+  painting: makeTech({
+    id: 'painting',
+    name: 'Painting',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Steel-geared presses turn pulp into paper faster still. Requires a steelsmith.',
-    researchCost: 13000,
-    prereqs: ['steel_production', 'iron_press'],
-    period: 'steel',
+    description: 'Patrons of the salons commission great canvases. Unlocks the Painter Studio and the artist.',
+    researchCost: 13750,
+    prereqs: ['salon'],
+    period: 'victorian',
+  }),
+  sculpture: makeTech({
+    id: 'sculpture',
+    name: 'Sculpture',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Patrons of the salons commission figures in fired clay. Unlocks the Sculpture Studio and the sculptor.',
+    researchCost: 13700,
+    prereqs: ['salon'],
+    period: 'victorian',
+  }),
+  research_lab: makeTech({
+    // rb2 brian threshold: hit 23.6k w/ this; started at 15.38k
+    //  (17 lib, 7 academy, 2 observatory, 8 research club, 7 research lab)
+    //  (observatory glass limited; lab academy; research club uncapped)
+    //  (academy can get another due to painter/sculptor studio boost)
+    //  (product inf and culture inf can both be primaried; with a passably natural allocation to both I got +1.6ish k)
+    // also good research/s; bump some research costs for steel/victorian line
+    id: 'research_lab',
+    name: 'Research Lab',
+    description: 'Research labs - bastions of research, built near academies to encourage cross-polination of ideas. Research assistants will find work here.',
+    researchCost: 15000,
+    prereqs: ['learned_society'],
+    period: 'victorian',
   }),
   urban_rowhomes: makeTech({
     id: 'urban_rowhomes',
@@ -520,7 +578,7 @@ export const TECHNOLOGIES = {
     description: 'Replace your old basic huts with improved, more spacious rowhomes in the growing urban core.',
     researchCost: 15000,
     prereqs: ['monuments', 'steel_production'],
-    period: 'steel',
+    period: 'victorian',
   }),
 };
 

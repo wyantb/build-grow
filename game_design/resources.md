@@ -134,3 +134,23 @@ Two resources arrive with the Glassblowing tech (Classical era):
 Both are capped and tradeable. Glass sits between concrete and discourse
 in value — a precious classical material. See `game_design/buildings.md`
 and `game_design/jobs.md` for the buildings and jobs.
+
+## Coffee, paintings and sculptures (Victorian Age)
+
+| Resource | Source | baseFactor | City Center storage | Tradeable |
+|----------|--------|-----------:|--------------------:|-----------|
+| Coffee | bought from Hephaestia (village 2); no job produces it | 16.5 | 100 | yes |
+| Painting | artist | 80 | 10 | no |
+| Sculpture | sculptor | 110 | 10 | no |
+
+- **Coffee** declares `revealedByVillage` and `revealedByTech`: it is hidden
+  until village 2 is friendly or Salon is researched, either one. A Trade
+  Partner Faith buy for coffee reveals it too. Trade in it opens only with a
+  friendly village 2 or the Faith buy. Its rarity is 5, bronze's.
+- **Coffee's price** is set so that one coffee buy position (0.1 coffee/tick,
+  2.475 gold/tick) costs what 4 bronze sell positions earn. A Salon Host
+  drinks 0.05 coffee/tick, half a position, so one position feeds two hosts
+  and each host costs 1.238 gold/tick.
+- **Painting** and **Sculpture** have no consumer. Producing them yields
+  cultural influence (`productionInfluence`), like plays.
+

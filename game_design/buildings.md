@@ -24,7 +24,7 @@ new capabilities.
 - **Buildings are permanent** once built.
 - **A new game starts with no huts.** The City Center houses the starting
   5 people; every hut is built by the player and houses 2. Urban Rowhomes renames it
-  Rowhome, raises that to 3 and adds 2 clay to a hut's base cost, before scaling. See
+  Rowhome, raises that to 3 and adds 5 clay to a hut's base cost, before scaling. See
   `game_design/population.md`.
 
 ## Building Catalog
@@ -38,7 +38,8 @@ See src/data/buildings.ts
 | Residential Block | Hut, Insula |
 | Rural District | Lumberjack Post, Quarry, Farm, Copper Mine, Tin Mine, Iron Mine, Coal Mine, Limestone Quarry, Sand Quarry |
 | Factory District | Copper Kiln, Bronzesmith, Pottery Studio, Paper Mill, Iron Smelter, Blacksmith, Concrete Mixer, Glassworks, Steel Furnace, Steelsmith |
-| Research District | Estate, Library, Theatre, Academia, Scriptorium, Drama Guild, Observatory |
+| Research District | Estate, Library, Academia, Scriptorium, Observatory, Research Club, Research Lab |
+| Cultural District | Theatre, Drama Guild, Salon, Painter Studio, Sculpture Studio |
 | Commercial Core | Market, Caravanserai |
 | Storage | Shed, Grain Silo |
 
@@ -66,7 +67,7 @@ storing wood, stone and clay. Three reinforcement techs expand it:
 The display name progresses: **Shed** → **Bronze Shed** → **Iron Shed** →
 **Reinforced Shed**, reflecting the highest tier whose tech is researched.
 
-The Shed is the only building with a copy cap. Only 10 may stand before
+The Shed is the only building with a tech-raised copy cap. Only 10 may stand before
 any reinforcement tech; Bronze Reinforcement raises the cap to 15, Iron
 Reinforcement to 20, and Reinforced Concrete Shed to 25. The cap is a
 hard limit, not a cost gate: the build button is disabled at the limit
@@ -120,3 +121,19 @@ that a late save holds; raw materials are no longer part of the bill.
   of 3.75.
 - Both sit behind the first finished monument: Steel Production needs the
   Inspiring Faith skill, and every other steel tech has it as a prereq.
+
+## Victorian Age buildings
+
+| Building | Cost | Requires tech | Job slot | Per copy |
+|----------|------|---------------|----------|----------|
+| Salon | 300 wood, 300 stone, 200 clay, 30 glass, 50 plays | Salon | salon_host (1) | +20 coffee, +50 discourse storage |
+| Painter Studio | 400 wood, 250 stone, 20 glass, 150 paper | Painting | artist (1) | +5 painting, +12 plays storage, 1 housing |
+| Sculpture Studio | 250 wood, 500 stone, 250 clay, 40 concrete | Sculpture | sculptor (1) | +5 sculpture, +12 plays storage, 1 housing |
+| Research Club | 400 wood, 500 stone, 40 glass, 300 paper, 10 manuscript | Learned Society | researcher (1) | +500 research, +25 discourse storage |
+| Research Lab | 20 steel, 60 glass, 150 concrete, 2500 research | Research Lab | research_assistant (1) | +1000 research storage |
+
+A building may be limited by another building's count
+(`maxBuildingsFromBuilding`): there can never be more Research Labs than
+Academias.
+
+The Salon of the Theatre tech gives every Theatre a second playwright slot.

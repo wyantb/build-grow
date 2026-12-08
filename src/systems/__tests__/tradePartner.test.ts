@@ -97,7 +97,7 @@ describe('Trade partners — market gating', () => {
     // allocation to a still-tradable resource should fit.
     const engine = marketWithVillage({ resources: { wood: 0, food: 10 } });
     expect(engine.setMarketAllocation('sell', 'wood', 1)).toBe(true);
-    expect(engine.getFreeMarketTrades('sell')).toBe(0);
+    expect(engine.getFreeMarketTrades()).toBe(0);
 
     engine.getState().exploration.villages.forEach((v) => { v.status = 'undiscovered'; });
     // wood no longer counts; food has no partner either now, so the slot is

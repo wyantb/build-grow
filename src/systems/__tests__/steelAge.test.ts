@@ -24,11 +24,11 @@ const STEEL_TOOL_TECHS = [
 ] as const;
 
 describe('the steel tech line', () => {
-  it('starts at 9500 research and the steelsmith tools top out at 12500', () => {
+  it('starts at 9500 research and the steelsmith tools top out at 12750', () => {
     expect(TECHNOLOGIES.steel_production.researchCost).toBe(9500);
     const costs = STEEL_TOOL_TECHS.map((id) => TECHNOLOGIES[id].researchCost);
     expect(Math.min(...costs)).toBeGreaterThan(9500);
-    expect(Math.max(...costs)).toBe(13000);
+    expect(Math.max(...costs)).toBe(12750);
   });
 
   it('steel production needs the first monument (Inspiring Faith) and every tool tech sits behind it', () => {
@@ -151,8 +151,8 @@ describe('urban rowhomes', () => {
     expect(getBuildingDisplayName(hut, new Set(['urban_rowhomes']))).toBe('Rowhome');
   });
 
-  it('adds 2 clay to the hut base cost once researched', () => {
+  it('adds 5 clay to the hut base cost once researched', () => {
     expect(hutCost([]).clay).toBeUndefined();
-    expect(hutCost(['urban_rowhomes']).clay).toBe(2);
+    expect(hutCost(['urban_rowhomes']).clay).toBe(5);
   });
 });

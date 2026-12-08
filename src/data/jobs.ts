@@ -1,5 +1,6 @@
 import type { Job, ResourceOptional } from '../types/worldState.js';
 import { RESOURCES, type ResourceEnum } from './resources.js';
+import { getUnitsPerTrade } from './market.js';
 import type { BuildingId } from './buildings.js';
 import type { JobStats } from '../systems/stats.js';
 
@@ -406,6 +407,71 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     production: { steel: 0.25 },
     consumption: { iron: 0.3, coal: 0.25 },
   },
+  salon_host: {
+    id: 'salon_host',
+    name: 'Salon Host',
+    description: 'Keeps the parlors open, the exotic teases flowing, and the guests mixing. Produces a great deal of discourse.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'salon',
+    production: { discourse: 1.2 },
+    // Half of what one trade position carries.
+    consumption: { coffee: getUnitsPerTrade('coffee') / 2 },
+  },
+  artist: {
+    id: 'artist',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    name: 'Artist',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Turns paper and the drama of the stage into paintings.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'painter_studio',
+    production: { painting: 0.1 },
+    consumption: { paper: 0.4, plays: 0.15 },
+  },
+  sculptor: {
+    id: 'sculptor',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    name: 'Sculptor',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Shapes clay into scenes from the stage.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'sculpture_studio',
+    production: { sculpture: 0.1 },
+    consumption: { clay: 0.6, plays: 0.15 },
+  },
+  researcher: {
+    id: 'researcher',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    name: 'Researcher',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Turns a flood of discourse into serious research.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'research_club',
+    production: { research: 8 },
+    consumption: { discourse: 1.0 },
+  },
+  research_assistant: {
+    id: 'research_assistant',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    name: 'Research Assistant',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Records results and keeps the laboratory in order, helping philosophers and researchers get more done.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'research_lab',
+    production: { research: 0.8, discourse: 0.15 },
+    consumption: { paper: 0.5 },
+    boosts: {
+      perWorker: 0.1,
+      byTech: {
+        research_lab: ['philosopher', 'researcher'],
+      },
+    },
+  },
   steelsmith: {
     id: 'steelsmith',
     name: 'Steelsmith',
@@ -414,7 +480,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     canDefault: false,
     buildingId: 'steelsmith',
     production: {},
-    consumption: { steel: 0.4 },
+    consumption: { steel: 0.42 },
     boosts: {
       perWorker: 0.45,
       byTech: {
@@ -477,6 +543,11 @@ export const JOB_STATS: JobStatsCompleteMap = {
   dramaturge: { primary: 'charisma', secondary: 'intelligence' },
   steelworker: { primary: 'wisdom', secondary: 'strength' },
   steelsmith: null,
+  salon_host: { primary: 'charisma', secondary: 'wisdom' },
+  artist: { primary: 'dexterity', secondary: 'charisma' },
+  sculptor: { primary: 'dexterity', secondary: 'strength' },
+  researcher: { primary: 'intelligence', secondary: 'wisdom' },
+  research_assistant: { primary: 'intelligence', secondary: 'dexterity' },
 };
 
 /**

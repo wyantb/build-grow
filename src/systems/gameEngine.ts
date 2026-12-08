@@ -1,3 +1,4 @@
+import { getBuyPrice, getSellPrice } from '../data/market.js';
 import { createInitialState } from '../types/worldState.js';
 import type { WorldState, Resource, Stats, Job, PendingRebirth, StoryLogEntry, StorySettings } from '../types/worldState.js';
 import { getBuildingType, getBuildingScaledCost, getBuildingCap, getEffectiveJobBonus, BUILDING_TYPES } from '../data/buildings.js';
@@ -290,6 +291,9 @@ class GameEngine {
 
     // Recalculate job capacities from existing completed buildings
     this.recalculateJobCapacities();
+
+    // A world may arrive with more orders than its merchants can carry.
+    this.marketSystem.trimAllocationsToMerchants();
   }
 
   // Recalculate job capacities from completed building counts
@@ -386,6 +390,7 @@ class GameEngine {
 
     this.buildingInstanceCounter = {};
     this.recalculateJobCapacities();
+    this.marketSystem.trimAllocationsToMerchants();
 
     // The new world's stalls have not started yet.
     this.stallSinceTick = {};
@@ -3177,7 +3182,7 @@ class GameEngine {
       return Number.POSITIVE_INFINITY;
     }
 
-    return getBuildingCap(type, new Set(this.state.researchedTechnologies));
+    return getBuildingCap(type, new Set(this.state.researchedTechnologies), this.state.buildingCounts);
   }
 
   /**
@@ -3353,7 +3358,7 @@ class GameEngine {
     return { activeWorkers: workers, starved: false, entries };
   }
 
-  /** Total trade positions the merchants can carry per tick, in each direction. */
+  /** Total trade positions the merchants can carry per tick. */
   getTradeCapacity(): number {
     return this.marketSystem.getTradeCapacity();
   }
@@ -3405,8 +3410,8 @@ class GameEngine {
   /**
    * Allocate `count` units of `resource` to be bought or sold per tick.
    *
-   * Every unit occupies one of the merchants' trades, so the total quantity
-   * for an action is capped at the capacity the merchant count provides.
+   * Every unit occupies one of the merchants' trades, so buys and sells
+   * together are capped at the capacity the merchants provide.
    */
   setMarketAllocation(action: MarketAction, resource: MarketResource, count: number): boolean {
     const allocated = this.marketSystem.setAllocation(action, resource, count);
@@ -3418,9 +3423,9 @@ class GameEngine {
     return allocated;
   }
 
-  /** Trades still free for `action`. */
-  getFreeMarketTrades(action: MarketAction): number {
-    return this.marketSystem.getFreeTrades(action);
+  /** Trades still free, across buys and sells. */
+  getFreeMarketTrades(): number {
+    return this.marketSystem.getFreeTrades();
   }
 
   /**
@@ -3626,12 +3631,13 @@ class GameEngine {
    *   consumers are summed. Research is the only resource with these today
    *   (the librarian bonus); the list is generic so more can be added.
    *
-   * Gold has no job-based source and is skipped (the market handles it).
+   * Market orders add a purchases producer and a sales consumer; gold's
+   * entries come from the market alone.
    */
   getResourceBreakdown(resource: ResourceEnum): ResourceBreakdown {
-    // Gold is traded, not produced by jobs. The market panel covers it.
+    // Gold comes only from the market: sales earn it, purchases spend it.
     if (resource === 'gold') {
-      return { producers: [], consumers: [], multipliers: [] };
+      return this.getGoldBreakdown();
     }
 
     const tps = this.ticksPerSecond();
@@ -3733,7 +3739,38 @@ class GameEngine {
       }
     }
 
+    // Market orders: only what actually settles, as in the rate.
+    if (MARKET_RESOURCES.includes(resource)) {
+      const flow = this.marketSystem.getFlow(tps);
+      const bought = flow.bought[resource];
+      const sold = flow.sold[resource];
+      // TODO BRIAN: Claude-written copy, needs a flavor pass.
+      if (bought) {producers.push({ label: 'Market purchases', value: bought });}
+      // TODO BRIAN: Claude-written copy, needs a flavor pass.
+      if (sold) {consumers.push({ label: 'Market sales', value: sold });}
+    }
+
     return { producers, consumers, multipliers };
+  }
+
+  /** Gold per second earned by the sales and spent on the purchases. */
+  private getGoldBreakdown(): ResourceBreakdown {
+    const flow = this.marketSystem.getFlow(this.ticksPerSecond());
+    let earned = 0;
+    let spent = 0;
+
+    for (const resource of MARKET_RESOURCES) {
+      earned += (flow.sold[resource] ?? 0) * getSellPrice(resource);
+      spent += (flow.bought[resource] ?? 0) * getBuyPrice(resource);
+    }
+
+    return {
+      // TODO BRIAN: Claude-written copy, needs a flavor pass.
+      producers: earned > 0 ? [{ label: 'Market sales', value: earned }] : [],
+      // TODO BRIAN: Claude-written copy, needs a flavor pass.
+      consumers: spent > 0 ? [{ label: 'Market purchases', value: spent }] : [],
+      multipliers: [],
+    };
   }
 
   /**

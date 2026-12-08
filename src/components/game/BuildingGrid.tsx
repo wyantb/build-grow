@@ -5,6 +5,7 @@ import Tooltip from '../ui/Tooltip.js';
 import {
   BUILDING_CATEGORY_ORDER,
   getBuildingScaledCost,
+  getBuildingType,
   getBuildingDisplayName,
   getEffectiveStorageBonus,
   buildingRelevantToResource,
@@ -172,7 +173,9 @@ const BuildingGrid: Component = () => {
                                 <div class="tooltip-divider" />
                                 <div class="tooltip-requirement">
                                   {capBlocked()
-                                    ? `Building limit reached. Research a reinforcement tech to raise it.`
+                                    ? (type().maxBuildingsFromBuilding
+                                      ? `Building limit reached. Build another ${getBuildingType(type().maxBuildingsFromBuilding!)?.name} to raise it.`
+                                      : `Building limit reached. Research a reinforcement tech to raise it.`)
                                     : `Building limit: ${count()} / ${gameState.getBuildingCap(type().id)} (${capRemaining()} more can be built).`}
                                 </div>
                               </Show>

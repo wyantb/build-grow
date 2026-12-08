@@ -1,7 +1,7 @@
 import type { Resource, WorldState } from '../types/worldState.js';
 import {
   MARKET_RESOURCES,
-  UNITS_PER_TRADE_PER_TICK,
+  getUnitsPerTrade,
   getBuyPrice,
   getSellPrice,
 } from '../data/market.js';
@@ -114,14 +114,14 @@ class MarketSystem {
     return getUsedTradesState(this.state, action);
   }
 
-  /** Total trades per tick the merchants can carry, in each direction. */
+  /** Total trades per tick the merchants can carry, shared by buys and sells. */
   getTradeCapacity(): number {
     return getMarketTradeCapacityState(this.state);
   }
 
-  /** Trades still free for `action`. */
-  getFreeTrades(action: MarketAction): number {
-    return getFreeTradesState(this.state, action);
+  /** Trades still free, across buys and sells. */
+  getFreeTrades(): number {
+    return getFreeTradesState(this.state);
   }
 
   /** The current per-tick orders. */
@@ -135,12 +135,12 @@ class MarketSystem {
   /**
    * Allocate `count` units of `resource` to be bought or sold per tick.
    *
-   * Every unit of an order occupies one trade, so the total quantity for an
-   * action may never exceed the capacity the merchants provide. Raising the
-   * quantity of an existing order therefore needs a free trade just as
-   * opening a new one does. When no trade is available the allocation is
-   * refused rather than silently trimmed, so the UI can tell the player why
-   * nothing happened.
+   * Every unit of an order occupies one trade, and buys and sells share the
+   * positions the merchants provide, so the combined quantity may never
+   * exceed the capacity. Raising the quantity of an existing order therefore
+   * needs a free trade just as opening a new one does. When no trade is
+   * available the allocation is refused rather than silently trimmed, so the
+   * UI can tell the player why nothing happened.
    *
    * The capacity the merchants provide grows with the caravanserai, so an
    * order that was refused can become acceptable once one is finished.
@@ -166,8 +166,11 @@ class MarketSystem {
     }
 
     // The allocation needs `count - current` more trades than it holds now.
-    const extra = count - current;
-    if (extra > this.getFreeTrades(action)) {return false;}
+    // The opposite order for this resource is released, so its trades count
+    // towards the ones needed.
+    const opposite = this.state.market[ALLOCATION_KEY[action === 'buy' ? 'sell' : 'buy']][resource] ?? 0;
+    const extra = count - current - opposite;
+    if (extra > this.getFreeTrades()) {return false;}
 
     allocations[resource] = count;
 
@@ -204,46 +207,42 @@ class MarketSystem {
   }
 
   /**
-   * Free the trades held by merchants that are no longer assigned.
+   * Free the trades the merchants can no longer carry.
    *
-   * Sales are trimmed first, then buys. Within a direction the trade comes
-   * off the bottom-most resource that holds one, so the last resource in
-   * `MARKET_RESOURCES` order goes first.
+   * While the buys and sells together exceed the capacity, one trade comes
+   * off the bottom-most resource that holds one, whichever its direction.
    */
   trimAllocationsToMerchants(): void {
     const capacity = this.getTradeCapacity();
 
-    while (this.getUsedTrades('sell') > capacity) {
-      this.removeBottomMostTrade('sell');
-    }
-
-    while (this.getUsedTrades('buy') > capacity) {
-      this.removeBottomMostTrade('buy');
+    while (this.getUsedTrades('sell') + this.getUsedTrades('buy') > capacity) {
+      this.removeBottomMostTrade();
     }
   }
 
   /**
-   * Take one trade off the bottom-most resource that holds one.
+   * Take one trade off the bottom-most resource that holds one, its sale
+   * before its buy. Resources without a trade partner hold no position.
    *
    * The order is dropped entirely once its last trade is removed.
    */
-  private removeBottomMostTrade(action: MarketAction): void {
-    const allocations = this.state.market[ALLOCATION_KEY[action]];
-
+  private removeBottomMostTrade(): void {
     for (let i = MARKET_RESOURCES.length - 1; i >= 0; i--) {
       const resource = MARKET_RESOURCES[i];
-      if (!resource) {continue;}
+      if (!resource || !hasTradePartnerState(this.state, resource)) {continue;}
 
-      const count = allocations[resource] ?? 0;
-      if (count <= 0) {continue;}
+      for (const allocations of [this.state.market.sells, this.state.market.buys]) {
+        const count = allocations[resource] ?? 0;
+        if (count <= 0) {continue;}
 
-      if (count === 1) {
-        delete allocations[resource];
-      } else {
-        allocations[resource] = count - 1;
+        if (count === 1) {
+          delete allocations[resource];
+        } else {
+          allocations[resource] = count - 1;
+        }
+
+        return;
       }
-
-      return;
     }
   }
 
@@ -254,7 +253,7 @@ class MarketSystem {
    * `processTrades`, so the rates the UI shows always match what settles.
    *
    * An order holds a number of trade positions, and each position carries
-   * `UNITS_PER_TRADE_PER_TICK` units, so the quantity actually traded is
+   * `getUnitsPerTrade(resource)` units, so the quantity actually traded is
    * the number of positions times that.
    */
   planTrades(): TradePlan {
@@ -272,7 +271,7 @@ class MarketSystem {
       if (sellCount <= 0) {continue;}
 
       // A sale is limited by what the player actually has.
-      const wanted = sellCount * UNITS_PER_TRADE_PER_TICK;
+      const wanted = sellCount * getUnitsPerTrade(resource);
       const sold = Math.min(wanted, this.state.resources[resource]);
       if (sold <= 0) {continue;}
 
@@ -288,7 +287,7 @@ class MarketSystem {
       if (buyCount <= 0) {continue;}
 
       const price = getBuyPrice(resource);
-      const wanted = buyCount * UNITS_PER_TRADE_PER_TICK;
+      const wanted = buyCount * getUnitsPerTrade(resource);
       const affordable = Math.min(wanted, gold / price);
       if (affordable <= 0) {continue;}
 

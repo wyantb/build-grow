@@ -3,6 +3,8 @@ import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 import { JOBS } from '../../data/jobs.js';
 import { SPECIES } from '../../data/species.js';
+import { getBuyPrice, getSellPrice, getUnitsPerTrade } from '../../data/market.js';
+import { TICKS_PER_SECOND } from '../ticks.js';
 
 // The bronzesmith burns bronze per its catalog consumption (0.5/tick); the
 // engine rate is that × 5 ticks/sec.
@@ -205,5 +207,35 @@ describe('getResourceBreakdown', () => {
     expect(bronze.producers).toHaveLength(0);
     expect(copper.consumers).toHaveLength(0);
     expect(tin.consumers).toHaveLength(0);
+  });
+});
+
+describe('market orders in the breakdown', () => {
+  const engine = () => new GameEngine(createTestWorld({
+    population: 3,
+    buildings: ['market', 'market'],
+    friendlyVillages: 1,
+    workers: { merchant: 2 },
+    resources: { wood: 100, gold: 100 },
+    marketSells: { wood: 1 },
+    marketBuys: { stone: 1 },
+  }));
+  const wood = getUnitsPerTrade('wood') * TICKS_PER_SECOND;
+  const stone = getUnitsPerTrade('stone') * TICKS_PER_SECOND;
+
+  it('lists a sale as consumption and a purchase as production', () => {
+    const world = engine();
+
+    expect(sum(world.getResourceBreakdown('wood').consumers)).toBeCloseTo(wood, 5);
+    expect(sum(world.getResourceBreakdown('stone').producers)).toBeCloseTo(stone, 5);
+  });
+
+  it('splits gold into sales and purchases that add up to its rate', () => {
+    const world = engine();
+    const { producers, consumers } = world.getResourceBreakdown('gold');
+
+    expect(sum(producers)).toBeCloseTo(wood * getSellPrice('wood'), 5);
+    expect(sum(consumers)).toBeCloseTo(stone * getBuyPrice('stone'), 5);
+    expect(sum(producers) - sum(consumers)).toBeCloseTo(world.getResourceRates().gold, 5);
   });
 });

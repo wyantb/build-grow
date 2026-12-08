@@ -26,7 +26,7 @@ import {
   type InfluenceKey,
 } from '../data/monuments.js';
 import type { Resource } from '../types/worldState.js';
-import type { CappedResource, ResourceCategory, ResourceEnum } from '../data/resources.js';
+import type { CappedResource, ResourceCategory, ResourceEntry, ResourceEnum } from '../data/resources.js';
 import { RESOURCES } from '../data/resources.js';
 import {
   CITY_VAULT_FLAT_STORAGE,
@@ -606,6 +606,8 @@ export function getMaxStorageState(
     plays: 'drama',
     discourse: 'philosophy',
     manuscript: 'manuscript_binding',
+    painting: 'painting',
+    sculpture: 'sculpture',
   };
   if (techGate[resource] && !isTechnologyResearchedState(state, techGate[resource]!)) {
     return 0;
@@ -656,6 +658,8 @@ export function getStorageBreakdownState(
     plays: 'drama',
     discourse: 'philosophy',
     manuscript: 'manuscript_binding',
+    painting: 'painting',
+    sculpture: 'sculpture',
   };
   if (techGate[resource] && !isTechnologyResearchedState(state, techGate[resource]!)) {
     return [];
@@ -742,6 +746,20 @@ export function hasTradePartnerState(state: WorldState, resource: ResourceEnum):
 }
 
 /**
+ * Whether a resource's village gate is open: it has none, its village is
+ * friendly, its `revealedByTech` is researched, or the Trade Partner Faith buy
+ * guarantees a supply of it.
+ */
+export function isResourceRevealedByVillageState(state: WorldState, resource: ResourceEnum): boolean {
+  const { revealedByVillage, revealedByTech } = RESOURCES[resource] as ResourceEntry;
+  if (!revealedByVillage) {return true;}
+  if (revealedByTech && isTechnologyResearchedState(state, revealedByTech)) {return true;}
+  if ((state.prestige.purchases[tradePartnerBuyKey(resource)] ?? 0) > 0) {return true;}
+
+  return state.exploration.villages.some((v) => v.id === revealedByVillage && v.status === 'friendly');
+}
+
+/**
  * The resources tradable at market right now: catalog-tradable AND with a
  * trade partner. This is the authoritative list the market trades and the
  * UI lists; `MARKET_RESOURCES` is the physical-commodity ceiling.
@@ -794,7 +812,7 @@ export function getCaravanseraiCountState(state: WorldState): number {
 }
 
 /**
- * Total trades per tick the merchants can carry, in each direction.
+ * Total trades per tick the merchants can carry, shared by buys and sells.
  */
 export function getMarketTradeCapacityState(state: WorldState): number {
   return getTradeCapacity(
@@ -827,11 +845,10 @@ export function getUsedTradesState(
 }
 
 /**
- * Trades still free for `action`.
+ * Trades still free. Buys and sells draw on the same positions.
  */
-export function getFreeTradesState(
-  state: WorldState,
-  action: MarketAction,
-): number {
-  return Math.max(0, getMarketTradeCapacityState(state) - getUsedTradesState(state, action));
+export function getFreeTradesState(state: WorldState): number {
+  const used = getUsedTradesState(state, 'buy') + getUsedTradesState(state, 'sell');
+
+  return Math.max(0, getMarketTradeCapacityState(state) - used);
 }

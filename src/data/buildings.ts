@@ -110,6 +110,11 @@ export interface BuildingType {
    * 15, iron reinforcement to 20.
    */
   maxBuildingUpgrades?: Array<{ max: number; requiresTech: TechnologyId }>;
+  /**
+   * A building type id: this building may never have more copies than that
+   * one. Absent means no such limit.
+   */
+  maxBuildingsFromBuilding?: string;
 }
 
 export const BUILDING_TYPES: BuildingType[] = [
@@ -306,6 +311,9 @@ export const BUILDING_TYPES: BuildingType[] = [
     cost: { wood: 80, stone: 150, clay: 80, paper: 15, bronze: 5 },
     storageBonus: { plays: 10 },
     requiresTechs: ['drama'],
+    jobBonusUpgrades: [
+      { jobBonus: 1, requiresTech: 'salon_theatre' },
+    ],
     category: 'Cultural District',
   },
   {
@@ -431,6 +439,62 @@ export const BUILDING_TYPES: BuildingType[] = [
     storageBonus: { research: 500 },
     category: 'Research District',
     scaleFactor: 3.75,
+  },
+  {
+    id: 'salon',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    name: 'Salon',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'A parlor of coffee and conversation. Provides work for a salon host.',
+    cost: { wood: 300, stone: 300, clay: 200, glass: 30, plays: 50 },
+    requiresTechs: ['salon'],
+    storageBonus: { coffee: 20, discourse: 50 },
+    category: 'Cultural District',
+  },
+  {
+    id: 'painter_studio',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    name: 'Painter Studio',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'A bright studio with a bed in the loft. Provides work for an artist, and houses one person.',
+    cost: { wood: 400, stone: 250, glass: 20, paper: 150 },
+    requiresTechs: ['painting'],
+    storageBonus: { painting: 5, plays: 12 },
+    housingBonus: 1,
+    category: 'Cultural District',
+  },
+  {
+    id: 'sculpture_studio',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    name: 'Sculpture Studio',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'A sturdy workshop with a room above it. Provides work for a sculptor, and houses one person.',
+    cost: { wood: 250, stone: 500, clay: 250, concrete: 40 },
+    requiresTechs: ['sculpture'],
+    storageBonus: { sculpture: 5, plays: 12 },
+    housingBonus: 1,
+    category: 'Cultural District',
+  },
+  {
+    id: 'research_club',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    name: 'Research Club',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Rooms where a learned society meets. Provides work for a researcher. Also adds research cap.',
+    cost: { wood: 400, stone: 500, glass: 40, paper: 300, manuscript: 10 },
+    requiresTechs: ['learned_society'],
+    storageBonus: { research: 500, discourse: 25 },
+    category: 'Research District',
+  },
+  {
+    id: 'research_lab',
+    name: 'Research Lab',
+    description: 'A lab, colocated with an academy for ideas to cross-pollinate and flourish. Provides work for a research assistant, and adds research cap.',
+    cost: { steel: 20, glass: 60, concrete: 150, research: 2500 },
+    requiresTechs: ['research_lab'],
+    storageBonus: { research: 1000 },
+    maxBuildingsFromBuilding: 'academia',
+    category: 'Research District',
   },
 ];
 
@@ -559,7 +623,8 @@ export function getEffectiveStorageBonus(
  * The maximum number of copies of a building that may exist, given the
  * techs researched. The base `maxBuildings` cap is raised by any
  * `maxBuildingUpgrades` whose tech is researched, taking the highest
- * applicable cap. Returns `Infinity` when the building has no cap.
+ * applicable cap. `maxBuildingsFromBuilding` further limits the cap to the
+ * count of that building. Returns `Infinity` when the building has no cap.
  *
  * The engine refuses a build past this cap; the UI shows it in the
  * tooltip and disables the button at the limit.
@@ -567,9 +632,14 @@ export function getEffectiveStorageBonus(
 export function getBuildingCap(
   type: BuildingType,
   researchedTechs: Set<string>,
+  buildingCounts: Record<string, number> = {},
 ): number {
+  const buildingLimit = type.maxBuildingsFromBuilding === undefined
+    ? Number.POSITIVE_INFINITY
+    : buildingCounts[type.maxBuildingsFromBuilding] ?? 0;
+
   if (type.maxBuildings === undefined) {
-    return Number.POSITIVE_INFINITY;
+    return buildingLimit;
   }
 
   let cap = type.maxBuildings;
@@ -583,7 +653,7 @@ export function getBuildingCap(
     }
   }
 
-  return cap;
+  return Math.min(cap, buildingLimit);
 }
 
 /**

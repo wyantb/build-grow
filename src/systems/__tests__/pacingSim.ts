@@ -4,7 +4,7 @@ import type { Resource, ResourceOptional, WorldState } from '../../types/worldSt
 import { TICKS_PER_SECOND } from '../ticks.js';
 import { TECHNOLOGIES, TECH_PERIODS, type PeriodId, type TechnologyEntry, type TechnologyId } from '../../data/technologies.js';
 import { BUILDING_TYPES, getBuildingScaledCost } from '../../data/buildings.js';
-import { MARKET_RESOURCES, getSellPrice, type MarketResource } from '../../data/market.js';
+import { MARKET_RESOURCES, getSellPrice, getUnitsPerTrade, type MarketResource } from '../../data/market.js';
 import { CAPPED_RESOURCES, type CappedResource } from '../../data/resources.js';
 
 /**
@@ -449,7 +449,7 @@ function marketStep(engine: GameEngine, scope: Scope = 'firstRebirth'): void {
     // a trade position is scarce, so a real player sells what pays.
     if (have < cap * 0.8) {continue;}
 
-    const value = getSellPrice(resource);
+    const value = getSellPrice(resource) * getUnitsPerTrade(resource);
 
     if (value > bestValue) {
       bestValue = value;
