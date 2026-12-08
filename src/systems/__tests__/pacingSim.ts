@@ -190,12 +190,10 @@ const IRON_RESERVE = 12;
 
 /**
  * The paper stock the policy keeps banked while a paper-priced building
- * (library, academia) is still pending. Librarians consume paper as fast
- * as paper makers produce it, so with all librarians staffed the stock
- * flatlines at zero and the next library or academia — which raise the
- * research cap the iron suite needs — can never be paid for. Holding the
- * librarians off until the stock clears the highest pending paper cost
- * lets the paper bank first, the same pattern as the bronze/iron reserves.
+ * (library, academia) is still pending. Scribes consume paper as fast as
+ * paper makers produce it, so holding them off until the stock clears the
+ * reserve lets the paper bank first, the same pattern as the bronze/iron
+ * reserves.
  */
 const PAPER_RESERVE = 300;
 
@@ -313,8 +311,7 @@ function costWeight(cost: ResourceOptional): number {
 /**
  * Whether a paper-priced building in the build order is still pending:
  * visible, under its cap, but its paper cost is not yet met. The
- * librarian gate (see PAPER_RESERVE) uses this to decide when to step
- * aside so paper banks for the next library or academia.
+ * scribe gate (see PAPER_RESERVE) and the paper makers use this.
  */
 function paperPricedBuildingPending(engine: GameEngine, scope: Scope): boolean {
   const state = engine.getState();
@@ -532,6 +529,44 @@ const CLASSICAL_JOB_PRIORITY: Array<{ jobId: string; cap: number }> = [
  */
 const FOOD_RATE_FLOOR = 0.5;
 
+/** The buildings that raise the research cap on their own, priced in paper. */
+const RESEARCH_BUILDINGS = ['library', 'academia'] as const;
+
+/**
+ * Whether a library or academia is still to be had: visible, under its cap,
+ * its paper bill within what storage holds but not yet banked. Raising the
+ * cap with buildings comes first, and librarians would eat the paper that
+ * pays for them.
+ */
+function researchBuildingSaving(engine: GameEngine, scope: Scope): boolean {
+  const state = engine.getState();
+
+  return RESEARCH_BUILDINGS.some((id) => {
+    if (!state.unlockedBuildings.includes(id)) {return false;}
+    if ((state.buildingCounts[id] ?? 0) >= buildCap(engine, id, scope)) {return false;}
+
+    const paper = nextCost(engine, id).paper ?? 0;
+
+    return paper <= engine.getMaxStorage('paper') && state.resources.paper < paper;
+  });
+}
+
+/**
+ * The research cap the librarians have to reach, or 0 when none are needed:
+ * the cheapest researchable tech, only while every researchable tech costs
+ * more than the cap holds without them. Buying that tech drops the target, so
+ * the next step sends the librarians home. Call with no librarians staffed.
+ */
+function librarianTarget(engine: GameEngine, scope: Scope): number {
+  const costs = researchCandidates(engine, scope).map((t) => t.researchCost);
+
+  if (costs.length === 0) {return 0;}
+
+  const cheapest = Math.min(...costs);
+
+  return cheapest > engine.getMaxStorage('research') ? cheapest : 0;
+}
+
 /**
  * Re-staff the whole workforce in priority order.
  *
@@ -572,10 +607,8 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
   const allTechsDone = !anyResearchableLeft;
 
   // Whether a paper-priced building is still pending: visible, under its
-  // cap, but not yet paid for. While one is, the librarians (the other
-  // paper consumer) step aside so the paper banks for it — see
-  // PAPER_RESERVE. The chief boosts research, not paper, so it is not
-  // gated.
+  // cap, but not yet paid for. While one is, the scribes step aside so the
+  // paper banks for it — see PAPER_RESERVE.
   const paperPending = paperPricedBuildingPending(engine, scope);
   // The monument scope's raised research caps price libraries and academias
   // above the flat reserve, so it banks to the dearest pending paper bill.
@@ -586,7 +619,7 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
   // Whether a discourse-priced building (the observatory) is visible but
   // not yet built. While one is, the scribes (the other discourse
   // consumer) step aside so discourse banks for it — the same pattern as
-  // the librarian/paper gate.
+  // the paper gate.
   const discoursePending = discoursePricedBuildingPending(engine, scope);
 
   // The forge reserve rises while a reinforcement tech is unresearched
@@ -602,6 +635,8 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
 
   const monumentBuilding = scope === 'monument' && engine.isMonumentAvailable(MONUMENT_MILESTONE_ID);
   const priority = isClassicalScope(scope) ? CLASSICAL_JOB_PRIORITY : POLICY_JOB_PRIORITY;
+  // Everyone is on the default job here, so this is the cap with no librarians.
+  const researchTarget = librarianTarget(engine, scope);
   for (const { jobId, cap: wanted } of priority) {
     const live = engine.getState();
     const job = live.jobs[jobId];
@@ -612,7 +647,29 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
     if (monumentBuilding && (jobId === 'brazier_tender' || jobId === 'blacksmith')) {continue;}
     if (jobId === 'brazier_tender' && live.resources.bronze < bronzeReserve) {continue;}
     if (jobId === 'blacksmith' && live.resources.iron < ironReserve) {continue;}
-    if (jobId === 'librarian' && paperPending && live.resources.paper < paperReserve) {continue;}
+    if (jobId === 'librarian') {
+      if (researchBuildingSaving(engine, scope)) {continue;}
+
+      // One at a time, only as many as lift the cap to the target.
+      while (
+        engine.getMaxStorage('research') < researchTarget
+        && live.jobs[jobId]!.workers < live.jobs[jobId]!.capacity
+      ) {
+        // assignWorkers succeeds even when nobody is free to move.
+        const before = live.jobs[jobId]!.workers;
+        engine.assignWorkers(jobId, 1);
+
+        if (live.jobs[jobId]!.workers === before) {break;}
+      }
+
+      // Short of the target they buy nothing, so their paper is better spent
+      // elsewhere (the Observatory's manuscript, which lifts the cap).
+      if (engine.getMaxStorage('research') < researchTarget) {
+        engine.assignWorkers(jobId, -live.jobs[jobId]!.workers);
+      }
+
+      continue;
+    }
 
     // Scribes (manuscript producers) are paper consumers too, and they
     // compete with the libraries, academias, scriptoriums and drama
@@ -629,7 +686,8 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
     // paper-priced building is pending: the iron chain needs the workers
     // more than the capped paper stock needs another producer. A thin
     // margin keeps the philosopher (a paper consumer) fed.
-    if (jobId === 'paper_maker' && !paperPending && live.resources.paper >= 50) {
+    const paperWanted = researchTarget > 0 && live.resources.paper < engine.getMaxStorage('paper');
+    if (jobId === 'paper_maker' && !paperPending && !paperWanted && live.resources.paper >= 50) {
       continue;
     }
 
@@ -644,7 +702,7 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
       continue;
     }
 
-    const cap = (jobId === 'librarian' || jobId === 'chief') && allTechsDone
+    const cap = jobId === 'chief' && allTechsDone
       ? 0
       : wanted;
 

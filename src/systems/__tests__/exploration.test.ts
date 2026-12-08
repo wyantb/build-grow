@@ -225,6 +225,41 @@ describe('Village discovery and promotion', () => {
     expect(engine.getFriendlyVillageCount()).toBe(1);
   });
 
+  it('promotes a discovered village on scientific influence alone', () => {
+    expect.assertions(2);
+    const engine = new GameEngine(
+      createTestWorld({
+        population: 4,
+        resources: { cultural_influence: 0, scientific_influence: 50 },
+      }),
+      noCacheRng,
+    );
+
+    engine.getVillages()[0]!.status = 'discovered';
+
+    engine.runTicks(1);
+
+    expect(engine.getVillages()[0]!.status).toBe('friendly');
+    expect(engine.getFriendlyVillageCount()).toBe(1);
+  });
+
+  it('does not add cultural and scientific influence together', () => {
+    expect.assertions(1);
+    const engine = new GameEngine(
+      createTestWorld({
+        population: 4,
+        resources: { cultural_influence: 30, scientific_influence: 30 },
+      }),
+      noCacheRng,
+    );
+
+    engine.getVillages()[0]!.status = 'discovered';
+
+    engine.runTicks(1);
+
+    expect(engine.getVillages()[0]!.status).toBe('discovered');
+  });
+
   it('grants a one-time production gift on the first friendly promotion', () => {
     expect.assertions(1);
     // A lumberjack produces wood so the gift has something to grant.

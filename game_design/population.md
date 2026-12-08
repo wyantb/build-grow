@@ -15,7 +15,7 @@ house them, and they grow when there is room for another one.
   a new hut adds its capacity straight away.
 - **The population never exceeds the capacity.** A birth needs somewhere to
   live. When the huts are full, the world stops rolling for births entirely.
-- **The world rolls for a birth every 25 ticks**, which is every 5 seconds.
+- **The world rolls for a birth every 25 ticks**, which is every 5 seconds (every 20 ticks, 4 seconds, once Medicine is researched).
   Each roll either produces one person or produces nothing.
 - **A new person joins the default job**, which is where the unassigned
   people live.

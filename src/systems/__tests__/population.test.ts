@@ -4,6 +4,8 @@ import {
   BIRTH_CHANCE_BONUS,
   GROWTH_INTERVAL_SECONDS,
   GROWTH_INTERVAL_TICKS,
+  MEDICINE_GROWTH_INTERVAL_TICKS,
+  MEDICINE_RESEARCH_MULTIPLIER,
   MAX_BIRTH_CHANCE,
   MIN_BIRTH_CHANCE,
   POPULATION_PER_BONUS,
@@ -173,6 +175,43 @@ describe('population growth', () => {
     // The engine calls the random function twice: once to decide if a birth
     // happens, and once to pick the species of the newborn.
     expect(rolls).toBe(2);
+  });
+});
+
+describe('Medicine', () => {
+  it('rolls for births every four seconds instead of five', () => {
+    expect.assertions(2);
+    const engine = new GameEngine(createTestWorld({
+      population: 6,
+      buildings: ['hut'],
+      researchedTechs: ['medicine'],
+    }), alwaysBirths);
+
+    engine.runTicks(MEDICINE_GROWTH_INTERVAL_TICKS - 1);
+
+    expect(engine.getPopulation()).toBe(6);
+
+    engine.runTicks(1);
+
+    expect(engine.getPopulation()).toBe(7);
+  });
+
+  it('raises each person\'s research by 10%', () => {
+    expect.assertions(1);
+    const plain = new GameEngine(createTestWorld({ population: 5 }), neverBirths);
+    const healed = new GameEngine(
+      createTestWorld({ population: 5, researchedTechs: ['medicine'] }),
+      neverBirths,
+    );
+    const before = [plain.getState().resources.research, healed.getState().resources.research];
+
+    plain.runTicks(1);
+    healed.runTicks(1);
+
+    const plainGain = plain.getState().resources.research - before[0]!;
+    const healedGain = healed.getState().resources.research - before[1]!;
+
+    expect(healedGain / plainGain).toBeCloseTo(MEDICINE_RESEARCH_MULTIPLIER, 6);
   });
 });
 

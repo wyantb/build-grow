@@ -3,7 +3,7 @@ import { TECHNOLOGIES, TECH_PERIODS } from '../../data/technologies.js';
 
 describe('technology period tags', () => {
   it('every technology carries a known period', () => {
-    expect.assertions(58);
+    expect.assertions(59);
     const known = Object.keys(TECH_PERIODS);
 
     for (const tech of Object.values(TECHNOLOGIES)) {
@@ -12,7 +12,7 @@ describe('technology period tags', () => {
   });
 
   it('a tech\'s period is never earlier than any of its prereqs\'', () => {
-    expect.assertions(83);
+    expect.assertions(86);
     const order = (id: string): number => TECH_PERIODS[
       TECHNOLOGIES[id as keyof typeof TECHNOLOGIES].period
     ].order;

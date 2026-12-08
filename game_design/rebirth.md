@@ -179,8 +179,8 @@ each rebirth and accumulate tick by tick:
 - **`cultural_influence`** — co-produced: a resource's `productionInfluence`
   flag yields influence at `1 unit per baseFactor` produced. `plays` (the
   Theatre/Drama Guild chain) feeds it fully; `discourse` feeds it half (the
-  other half goes to scientific influence). It promotes outsider villages to
-  friendly (see `game_design/market.md`).
+  other half goes to scientific influence). Together with scientific
+  influence it promotes outsider villages to friendly (see `game_design/market.md`).
 - **`production_influence`** — accrued every tick, before resources are
   clamped to their caps. When a capped raw-material or manufactured
   resource is still being produced past its cap, the discarded overflow
@@ -257,8 +257,9 @@ copies → ×1.
 
 Both multipliers clamp to `≥1` so a fresh player is never penalized.
 
-**Villages do not gate on World Influence.** Village friendly-promotion
-stays on `cultural_influence` (village-2 at 400000). World Influence drives
+**Villages do not gate on World Influence.** A discovered village turns
+friendly when `cultural_influence` **or** `scientific_influence` reaches its
+threshold (whichever is higher; they do not add; village-2 at 400000). World Influence drives
 the accrual multiplier and the production boost, not village thresholds.
 See `game_design/market.md` for village diplomacy.
 

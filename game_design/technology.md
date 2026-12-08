@@ -101,7 +101,7 @@ cross-era boosts: `steel_kiln`→ceramist, `steel_mixer`→concrete mixer and
 *Assumes:* a completed monument, concrete and iron ingots in the thousands,
 and for the steel line, the Foundation - Steel buy.
 
-### Victorian Age (~9500-15000)
+### Victorian Age (~9500-21000)
 *Vibe:* parlors, societies and laboratories: the culture and research side of
 the post-monument world. It runs alongside the Steel Age, and the player
 works through both at once: the avatar shepherds the people in whichever
@@ -116,6 +116,10 @@ steel line to research.
 - `research_lab` (15000, needs Learned Society): the Research Lab and the
   research assistant. The lab is built partly from steel, so building one
   needs the steel line.
+- `medicine` (21000, needs Research Lab, Theatre Audience and Steel
+  Production): the capstone of production, culture and science. No building
+  or job. Births roll every 4 seconds instead of 5, and each person's base
+  research is 10% higher.
 - `urban_rowhomes` (15000, needs Monuments and Steel Production) turns every
   hut into a Rowhome: 1 more housing each, and 5 clay on the base cost.
 *Assumes:* a finished set of classical chains, a friendly Hephaestia for

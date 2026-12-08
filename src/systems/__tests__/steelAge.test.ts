@@ -24,12 +24,12 @@ const STEEL_TOOL_TECHS = [
 ] as const;
 
 describe('the steel tech line', () => {
-  it('starts at 9500 research and the steelsmith tools top out at 12750', () => {
+  it('starts at 9500 research and the steelsmith tools top out at 18500', () => {
     expect.assertions(3);
     expect(TECHNOLOGIES.steel_production.researchCost).toBe(9500);
     const costs = STEEL_TOOL_TECHS.map((id) => TECHNOLOGIES[id].researchCost);
     expect(Math.min(...costs)).toBeGreaterThan(9500);
-    expect(Math.max(...costs)).toBe(12750);
+    expect(Math.max(...costs)).toBe(18500);
   });
 
   it('steel production needs the first monument (Inspiring Faith) and every tool tech sits behind it', () => {

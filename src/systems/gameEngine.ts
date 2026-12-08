@@ -19,6 +19,8 @@ import ExplorationSystem, { CACHE_CHANCE_PER_TICK } from './explorationSystem.js
 import type { Village } from '../types/worldState.js';
 import {
   GROWTH_INTERVAL_TICKS,
+  MEDICINE_GROWTH_INTERVAL_TICKS,
+  MEDICINE_RESEARCH_MULTIPLIER,
   getBirthChance,
 } from './population.js';
 import { getAverageStats, getJobFactor } from './stats.js';
@@ -710,8 +712,8 @@ class GameEngine {
       this.state.resources.food -= speciesData.foodConsumption * entry.count;
 
       // Every person of this species produces their base research per tick.
-      this.state.resources.research += speciesData.baseResearch * entry.count;
-      naturalResearch += speciesData.baseResearch * entry.count;
+      this.state.resources.research += this.getPersonResearch(speciesData) * entry.count;
+      naturalResearch += this.getPersonResearch(speciesData) * entry.count;
     }
 
     // Natural research is production too: while the population generates
@@ -1238,7 +1240,10 @@ class GameEngine {
    * live, so it only happens when the huts have room.
    */
   private processPopulationGrowth(): void {
-    if (this.state.tick % GROWTH_INTERVAL_TICKS !== 0) {
+    const medicine = this.state.researchedTechnologies.includes('medicine');
+    const interval = medicine ? MEDICINE_GROWTH_INTERVAL_TICKS : GROWTH_INTERVAL_TICKS;
+
+    if (this.state.tick % interval !== 0) {
       return;
     }
 
@@ -1340,6 +1345,16 @@ class GameEngine {
   /** Each housing source and the people it holds; sums to the population cap. */
   getHousingBreakdown(): Array<{ label: string; value: number }> {
     return getHousingBreakdownState(this.state);
+  }
+
+  /**
+   * One person's base research per tick: the species' base, times Medicine's
+   * multiplier once researched.
+   */
+  private getPersonResearch(speciesData: { baseResearch: number }): number {
+    return this.state.researchedTechnologies.includes('medicine')
+      ? speciesData.baseResearch * MEDICINE_RESEARCH_MULTIPLIER
+      : speciesData.baseResearch;
   }
 
   getPopulationCapacity(): number {
@@ -3560,8 +3575,8 @@ class GameEngine {
       if (!speciesData) {continue;}
 
       rates.food -= speciesData.foodConsumption * entry.count;
-      rates.research += speciesData.baseResearch * entry.count;
-      naturalResearch += speciesData.baseResearch * entry.count;
+      rates.research += this.getPersonResearch(speciesData) * entry.count;
+      naturalResearch += this.getPersonResearch(speciesData) * entry.count;
     }
 
     // Chief job: each chief adds research equal to the total natural population
@@ -3706,10 +3721,10 @@ class GameEngine {
         if (entry.count <= 0) {continue;}
         const speciesData = SPECIES.find((s) => s.id === speciesId);
         if (!speciesData) {continue;}
-        naturalPerTick += speciesData.baseResearch * entry.count;
+        naturalPerTick += this.getPersonResearch(speciesData) * entry.count;
         producers.push({
           label: `${speciesData.name} base research (${entry.count})`,
-          value: speciesData.baseResearch * entry.count * tps,
+          value: this.getPersonResearch(speciesData) * entry.count * tps,
         });
       }
 
@@ -3959,7 +3974,7 @@ class GameEngine {
       if (entry.count <= 0) {continue;}
       const speciesData = SPECIES.find((s) => s.id === speciesId);
       if (!speciesData) {continue;}
-      naturalResearch += speciesData.baseResearch * entry.count;
+      naturalResearch += this.getPersonResearch(speciesData) * entry.count;
       netPerTick.food -= speciesData.foodConsumption * entry.count;
     }
     if (naturalResearch > 0) {

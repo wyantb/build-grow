@@ -534,7 +534,6 @@ export const TECHNOLOGIES = {
   painting: makeTech({
     id: 'painting',
     name: 'Painting',
-    description: 'Patrons of the salons commission great canvases. Unlocks the Painter Studio and the artist.',
     description: 'With a freshly revitalized culture, your people are ready to create their own art. Some have expressed an interest in finer pieces of painting.',
     researchCost: 13750,
     prereqs: ['salon'],
@@ -546,6 +545,20 @@ export const TECHNOLOGIES = {
     description: 'With a freshly revitalized culture, your people are ready to create their own art. Some have expressed an interest in works of sculpture.',
     researchCost: 13700,
     prereqs: ['salon'],
+    period: 'victorian',
+  }),
+  research_lab: makeTech({
+    // rb2 brian threshold: hit 23.6k w/ this; started at 15.38k
+    //  (17 lib, 7 academy, 2 observatory, 8 research club, 7 research lab; only 1/17 librarian)
+    //  (observatory glass limited; lab academy; research club uncapped)
+    //  (academy can get another due to painter/sculptor studio boost)
+    //  (product inf and culture inf can both be primaried; with a passably natural allocation to both I got +1.6ish k)
+    // also good research/s; bump some research costs for steel/victorian line
+    id: 'research_lab',
+    name: 'Research Lab',
+    description: 'Research labs - bastions of research, built near academies to encourage cross-polination of ideas. Research assistants will find work here.',
+    researchCost: 15000,
+    prereqs: ['learned_society'],
     period: 'victorian',
   }),
   salon_theatre: makeTech({
@@ -565,18 +578,12 @@ export const TECHNOLOGIES = {
     requiresSkills: ['inspiring_faith'],
     period: 'victorian',
   }),
-  research_lab: makeTech({
-    // rb2 brian threshold: hit 23.6k w/ this; started at 15.38k
-    //  (17 lib, 7 academy, 2 observatory, 8 research club, 7 research lab; only 1/17 librarian)
-    //  (observatory glass limited; lab academy; research club uncapped)
-    //  (academy can get another due to painter/sculptor studio boost)
-    //  (product inf and culture inf can both be primaried; with a passably natural allocation to both I got +1.6ish k)
-    // also good research/s; bump some research costs for steel/victorian line
-    id: 'research_lab',
-    name: 'Research Lab',
-    description: 'Research labs - bastions of research, built near academies to encourage cross-polination of ideas. Research assistants will find work here.',
+  medicine: makeTech({
+    id: 'medicine',
+    name: 'Medicine',
+    description: 'A sign of the times; we know enough to source and make some useful medicines. Your people live healthier lives: births come faster, and every person makes slightly more discoveries.',
     researchCost: 21000,
-    prereqs: ['learned_society'],
+    prereqs: ['research_lab', 'salon_theatre', 'steel_production'],
     period: 'victorian',
   }),
 };

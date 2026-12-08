@@ -21,7 +21,7 @@ physical resources, and avoid niche product chains.
 | 2 | Printing Press | ~6k | Printer turns paper + discourse into more manuscripts | boosts Scribes and Librarians; gate for Learned Society |
 | 3 | University | ~5k | In-place Academia upgrade; Scholar (consumes discourse) | research, research cap |
 | 4 | Research guilds | ~8k | 2-3 guilds, each boosting a family of research or jobs per worker (like smiths boost tools) | research; many science jobs, no new materials |
-| 5 | Medicine | ~3-4k | Apothecary / Infirmary; Physician | birth chance (population) |
+| 5 | Medicine (built, `medicine`, 20k) | ~20k | none; a pure tech after Research Lab, Theatre Audience and Steel Production | births every 4s, +10% per-person research |
 | 6 | Sanitation | ~5-6k | Bathhouse, Aqueduct, Sewers | housing capacity multiplier |
 | 7 | Cartography | ~3k | Cartographer turns geo_knowledge into scientific influence | gives geo_knowledge a lasting sink |
 

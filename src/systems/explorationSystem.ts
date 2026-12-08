@@ -55,10 +55,10 @@ const TICKS_PER_GIFT = 15 * TICKS_PER_SECOND;
  *   afford its metal: a bronzesmith (`brazier_tender`, gated by
  *   `bronze_machete`) or a blacksmith (gated by `iron_machete`). This is a
  *   global gate, not per guild.
- * - Geo-knowledge thresholds discover villages; cultural-influence
- *   thresholds promote them to friendly. Cultural influence itself is
- *   produced in the normal job loop (playwrights and dramaturges), not
- *   here.
+ * - Geo-knowledge thresholds discover villages; a cultural- or
+ *   scientific-influence threshold (whichever is higher counts) promotes
+ *   them to friendly. Both influences are produced in the normal job loop
+ *   and by resource overflow, not here.
  * - While explorers are functioning, each explorer job has a small chance
  *   per tick of finding a resource cache.
  *
@@ -141,8 +141,9 @@ class ExplorationSystem {
   }
 
   /**
-   * Promote discovered villages to friendly when their cultural-influence
-   * threshold is crossed.
+   * Promote discovered villages to friendly when either cultural influence
+   * or scientific influence reaches the village's threshold. The two do not
+   * add together; the larger one is compared.
    *
    * The first village promoted to friendly grants a one-time gift of 15
    * seconds of production of every resource (ignoring consumption), clamped
@@ -157,7 +158,10 @@ class ExplorationSystem {
     perTickRatesByJob: ReadonlyMap<string, Resource>,
   ): { promoted: Village[]; gift: Resource | null } {
     const promoted: Village[] = [];
-    const influence = this.state.resources.cultural_influence;
+    const influence = Math.max(
+      this.state.resources.cultural_influence,
+      this.state.resources.scientific_influence,
+    );
 
     // The gift is "first village to friendly": it fires only when the world
     // starts the tick with zero friendly villages. Capture that before the

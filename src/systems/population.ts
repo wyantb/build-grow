@@ -20,6 +20,17 @@ export const POPULATION_PER_HUT = 2;
 export const GROWTH_INTERVAL_TICKS = 25;
 
 /**
+ * How often the world rolls for a birth once Medicine is researched, in
+ * ticks: every 4 seconds instead of every 5.
+ */
+export const MEDICINE_GROWTH_INTERVAL_TICKS = 20;
+
+/**
+ * What Medicine multiplies each person's base research by.
+ */
+export const MEDICINE_RESEARCH_MULTIPLIER = 1.1;
+
+/**
  * The chance of a birth at the smallest populations, per growth interval.
  *
  * With a roll every 5 seconds and a mean wait of 20 seconds, the chance is
