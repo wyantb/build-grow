@@ -184,6 +184,15 @@ empty pills column, keeping the grid aligned.
 Every pill is keyboard-reachable via its `Tooltip` wrapper, which names the
 category and (for manufactured) the tier.
 
+**Capped resources.** In the resource panel, a capped resource that is at
+its storage cap shows `CAP @ <cap>` in the amount column instead of `X / X`,
+and its rate/s text is muted grey and struck through rather than green or red (the income
+no longer adds to storage). `CAP` is a `pill pill-capped`: a soft purple tint with purple
+text, a deliberate exception to the white-text-on-dark-fill pill rule. The rate tooltip's first line then reads "Capped; contributing to
+influence instead." in place of "Changes by X per second." Below
+the cap the amount reads `X / <cap>` with no pill and the rate keeps its usual
+color.
+
 ## Resource focus
 
 Hovering a resource row in the resource panel **focuses** that resource,

@@ -5,7 +5,7 @@ import { getGameState } from '../../hooks/useGameState.js';
 import { formatExact, formatNumber } from '../../utils/formatNumber.js';
 import { timeToFull, formatTime } from '../../utils/formatTimeToAfford.js';
 import Tooltip from '../ui/Tooltip.js';
-import { StorageFullIcon, WarningIcon } from '../ui/icons.js';
+import { WarningIcon } from '../ui/icons.js';
 import { RESOURCES, RAW_MATERIAL_RESOURCES, MANUFACTURED_RESOURCES, METAPHYSICAL_RESOURCES, INFLUENCE_RESOURCES } from '../../data/resources.js';
 import type { ResourceEnum, ResourceEntry, CappedResource } from '../../data/resources.js';
 import { focusResource, clearResourceFocus, isResourceFocusable } from '../../hooks/useResourceFocus.js';
@@ -95,16 +95,23 @@ const ResourceRow = (props: {
     const cap = gameState.getMaxStorage(props.row.cappedKey);
     const isFull = resourceAmount >= cap;
 
-    return (
-      <>
-        {formatNumber(resourceAmount)} / {formatNumber(cap)}
-        <Show when={isFull}>
-          <span class="resource-capacity-icon">
-            <StorageFullIcon title="Storage full" />
-          </span>
-        </Show>
-      </>
-    );
+    if (isFull) {
+      return (
+        <>
+          <span class="pill pill-capped">CAP</span> @ {formatNumber(cap)}
+        </>
+      );
+    }
+
+    return <>{formatNumber(resourceAmount)} / {formatNumber(cap)}</>;
+  };
+
+  // A resource sitting at its storage cap shows its rate muted: the income
+  // is going to waste.
+  const isAtCap = (): boolean => {
+    const key = props.row.cappedKey;
+
+    return key !== undefined && amount() >= gameState.getMaxStorage(key);
   };
 
   const amountTooltip = (): JSX.Element => {
@@ -136,7 +143,9 @@ const ResourceRow = (props: {
   const rateTooltip = (): JSX.Element => {
     const rate = props.rates()[props.row.key];
     const parts: JSX.Element[] = [
-      <div>Changes by {formatNumber(rate)} per second.</div>,
+      isAtCap()
+        ? <div>Capped; contributing to influence instead.</div>
+        : <div>Changes by {formatNumber(rate)} per second.</div>,
     ];
 
     const breakdown = gameState.getResourceBreakdown(props.row.key);
@@ -255,6 +264,7 @@ const ResourceRow = (props: {
           'resource-rate': true,
           'positive': props.rates()[props.row.key] > 0,
           'negative': props.rates()[props.row.key] < 0,
+          'resource-rate-capped': isAtCap(),
         }}>
           {props.rates()[props.row.key] === 0
             ? '-'

@@ -806,11 +806,6 @@ body.light-mode .solid-resource-divider {
   border-radius: 2px;
 }
 
-.resource-capacity-icon {
-  margin-left: 4px;
-  vertical-align: middle;
-}
-
 /* The warning icon on a stalled resource's rate. */
 .resource-stall-icon {
   margin-left: 3px;
@@ -841,6 +836,15 @@ body.light-mode .resource-rate.positive {
 
 body.light-mode .resource-rate.negative {
   color: #cc0000;
+}
+
+.resource-rate.resource-rate-capped {
+  color: #808080;
+  text-decoration: line-through;
+}
+
+body.light-mode .resource-rate.resource-rate-capped {
+  color: #6b6b6b;
 }
 
 .building-item, .job-item {
@@ -1100,6 +1104,18 @@ body.light-mode .pill-raw {
 
 body.light-mode .pill-scientific {
   background-color: #4a3f96;
+}
+
+/* Capped resource: a soft purple tint with purple text. A deliberate exception
+ * to the white-on-dark-fill rule above. */
+.pill-capped {
+  background-color: #2e2850;
+  color: #b8aef0;
+}
+
+body.light-mode .pill-capped {
+  background-color: #e4e0f7;
+  color: #4a3f96;
 }
 
 .pill-boost {
