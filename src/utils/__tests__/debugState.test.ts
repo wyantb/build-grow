@@ -15,6 +15,7 @@ import brianNearMonu1Payload from '../debugStates/brianNearMonu1.json';
 import brianMonuDone1Payload from '../debugStates/brianMonuDone1.json';
 import brianRebirth1Payload from '../debugStates/brianRebirth1.json';
 import brianBirth2Payload from '../debugStates/brianBirth2.json';
+import brian2VictorianDonePayload from '../debugStates/brian2VictorianDone.json';
 
 /**
  * Every debug state must load to a WorldState the schema accepts.
@@ -77,6 +78,15 @@ describe('debug states load to a schema-valid WorldState', () => {
     expect(state.species['elf']?.count).toBe(1);
     expect(state.prestige.purchases['foundation_productivity']).toBe(1);
     expect(state.rebirthSpeciesSeed).toBe((brianBirth2Payload as { rebirthSpeciesSeed: string }).rebirthSpeciesSeed);
+  });
+
+  it('the brian2VictorianDone debug state carries Medicine in the second life', () => {
+    expect.assertions(3);
+    const state = loadDebugStatePayload(brian2VictorianDonePayload as unknown as Parameters<typeof loadDebugStatePayload>[0]);
+
+    expect(state.researchedTechnologies).toContain('medicine');
+    expect(state.prestige.rebirthCount).toBe(1);
+    expect(state.monuments['temple_of_the_grand_forge']?.completed).toBe(1);
   });
 
   it('the brianRebirth1 debug state loads and carries a finished first monument', () => {

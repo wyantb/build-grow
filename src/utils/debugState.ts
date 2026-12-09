@@ -11,6 +11,7 @@ import brianRebirth1Payload from './debugStates/brianRebirth1.json';
 import brianBirth2Payload from './debugStates/brianBirth2.json';
 import brianMidMonu2Payload from './debugStates/brianMidMonu2.json';
 import brianRb2Monu2Payload from './debugStates/brianRb2Monu2.json';
+import brian2VictorianDonePayload from './debugStates/brian2VictorianDone.json';
 
 /**
  * Named debug presets selectable via `?debugState=<name>`.
@@ -22,7 +23,7 @@ import brianRb2Monu2Payload from './debugStates/brianRb2Monu2.json';
  * path so the catalog merge, species rebuild, and story-log defaults all
  * apply.
  */
-export const DEBUG_PRESETS = ['freshGame', 'brianIron', 'brianNearMonu1', 'brianMonuDone1', 'brianRebirth1', 'brianBirth2', 'brianMidMonu2', 'brianRb2Monu2'] as const;
+export const DEBUG_PRESETS = ['freshGame', 'brianIron', 'brianNearMonu1', 'brianMonuDone1', 'brianRebirth1', 'brianBirth2', 'brianMidMonu2', 'brianRb2Monu2', 'brian2VictorianDone'] as const;
 export type DebugPreset = (typeof DEBUG_PRESETS)[number];
 
 /**
@@ -139,6 +140,9 @@ export function _resetDebugTakeoverForTests(): void {
  * * brianRb2Monu2 — the second monument (the Temple of the Grand Forge) finished
  *   in the second life, with fixed `rebirthSpeciesSeed` and `discoverySeed`,
  *   loaded from debugStates/brianRb2Monu2.json.
+ * * brian2VictorianDone — the second life with Medicine researched and the Temple of
+ *   the Grand Forge finished, with fixed `rebirthSpeciesSeed` and `discoverySeed`,
+ *   loaded from debugStates/brian2VictorianDone.json.
  */
 export function buildDebugState(preset: DebugPreset): WorldState {
   switch (preset) {
@@ -158,6 +162,8 @@ export function buildDebugState(preset: DebugPreset): WorldState {
       return loadDebugStatePayload(brianMidMonu2Payload as unknown as SavePayload);
     case 'brianRb2Monu2':
       return loadDebugStatePayload(brianRb2Monu2Payload as unknown as SavePayload);
+    case 'brian2VictorianDone':
+      return loadDebugStatePayload(brian2VictorianDonePayload as unknown as SavePayload);
   }
 }
 
