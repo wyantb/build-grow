@@ -130,12 +130,24 @@ Base bill (the first copy): 4100 concrete, 4800 iron, 4800 bronze, 1600 glass,
 75000 production influence (sized from about 25 minutes of net income in a played-out
 save). A 1% chunk of glass stays at or under 35 (16 for copy 0).
 
+### Monument of the Unknown
+
+Scientific influence sink. Per finished copy: the same World Influence slots
+as the Forge (its Devotion is Unknown Devotion), reading scientific
+influence; +2500 research cap.
+
+Base bill (the first copy): 54000 clay, 10700 concrete, 2900 glass, 400000
+research, 5000 manuscript, 85000 scientific influence. Sized from about 20
+minutes of net income in the `brian2VictorianDone` debug state, with manuscript
+at an assumed 4.52/s. It is meant to compete with research spending and the
+other sinks. Placeholder: the research_lab tech gate, the storage bonus and the
+Devotion costs.
+
 More monuments are planned, at minimum one themed per influence.
 
 ### Later/planned
 
 of the Muse, for culture
-of the Unknown, for science
 of the Arcane, for mana (challenge chain)
 of the Trader, for commerce (challenge chain)
 ?of the Warrior, for military? (evil uni challenge chain, or leviathon battle)

@@ -145,6 +145,32 @@ export const MONUMENTS: MonumentType[] = [
     firstBuildStoryTriggerId: STORIES.monumentFirstProgress.id,
     firstCompleteStoryTriggerId: STORIES.monumentFirstComplete.id,
   },
+  {
+    id: 'monument_of_the_unknown',
+    name: 'Monument of the Unknown',
+    description: 'Dedicated to the investigation of the unknown, the curious, the unexpected. Inspires your people to yet again redouble their efforts towards all your works.',
+    requiresTechs: ['research_lab'],
+    // Sized from ~20 minutes of net income in the brian2VictorianDone debug
+    // state (clay ~44.9/s, concrete ~8.9/s, glass ~2.5/s, research ~393/s),
+    // with manuscript at an assumed 4.52/s and a scientific influence sink
+    // set a little above the Forge's.
+    baseCost: {
+      clay: 54000,
+      concrete: 10700,
+      glass: 2900,
+      research: 400000,
+      manuscript: 5000,
+      scientific_influence: 85000,
+    },
+    storageBonus: {
+      research: 2500,
+      glass: 500,
+      discourse: 1000,
+      manuscript: 350,
+    },
+    influenceType: 'scientific_influence',
+    devotion: { name: 'Scientific Devotion', costs: [7, 10] },
+  },
 ];
 
 const monumentsById = new Map(MONUMENTS.map((m) => [m.id, m]));
