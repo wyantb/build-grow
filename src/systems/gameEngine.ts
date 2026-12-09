@@ -112,6 +112,9 @@ export { TICKS_PER_SECOND };
 /** Raw material doesn't contribute to production influence as much as staffed jobs */
 export const RAW_INFLUENCE_MOD = 3;
 
+/** The rebirth count of the second life: one rebirth done. */
+const SECOND_LIFE_REBIRTH_COUNT = 1;
+
 /**
  * Generate a unique id for a story log entry.
  *
@@ -845,6 +848,9 @@ class GameEngine {
       this.applyVillageUnlocks(village);
       if (village.friendlyGrantsSkill) {this.grantSkill(village.friendlyGrantsSkill);}
       this.fireStoryOnce(village.friendlyStoryId);
+      if (this.state.prestige.rebirthCount === SECOND_LIFE_REBIRTH_COUNT) {
+        this.fireStoryOnce(village.secondLifeFriendlyStoryId);
+      }
     }
 
     if (gift) {
@@ -3223,6 +3229,14 @@ class GameEngine {
     const existing = this.state.buildingCounts[buildingId] ?? 0;
 
     return Math.max(0, cap - existing);
+  }
+
+  /**
+   * The influence compared against a village's `friendlyThreshold`: the
+   * larger of cultural and scientific influence, never their sum.
+   */
+  getFriendlyInfluence(): number {
+    return this.explorationSystem.getFriendlyInfluence();
   }
 
   /** Every village on the map, in discovery order. */

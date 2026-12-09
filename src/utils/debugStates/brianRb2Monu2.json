@@ -1116,6 +1116,15 @@
   "discoverySeed": "r9iwt2wmu21l",
   "storyLog": [
     {
+      "id": "story-village-1-friendly-second-life",
+      "type": "story",
+      "text": "(Riverrun) story-village-1-friendly-second-life",
+      "gameTime": 3498.399999999009,
+      "rebirthNumber": 1,
+      "autoShow": true,
+      "read": true
+    },
+    {
       "id": "story-first-rebirth",
       "type": "story",
       "text": "You have done it. Every dictator, every president, every capitalist in your old world would be envious of you now. You've exercised this great power, from the faith your people put in you. You don't know how you know, but you know your people will work more smoothly for your works, now.\n\nAnd your other projects have worked out excellently. Whatever these elves are, however they are, you've successfully used their DNA; your people are not just human anymore. These elves seem strong and skilled; you should prioritize key jobs going to them instead of your own.",

@@ -258,6 +258,7 @@ export const VillageSchema = z.object({
    * friendly.
    */
   friendlyStoryId: z.string().optional(),
+  secondLifeFriendlyStoryId: z.string().optional(),
   /**
    * Permanent bonuses earned while this village is friendly. They are read
    * when a rebirth begins, so a village that was friendly when the world

@@ -216,6 +216,24 @@ describe('Cultural influence generation', () => {
   });
 });
 
+describe('Friendly influence', () => {
+  it.each([
+    { cultural: 30, scientific: 20, expected: 30 },
+    { cultural: 10, scientific: 45, expected: 45 },
+  ])('is the larger of cultural $cultural and scientific $scientific, not the sum', ({ cultural, scientific, expected }) => {
+    expect.assertions(1);
+    const engine = new GameEngine(
+      createTestWorld({
+        population: 4,
+        resources: { cultural_influence: cultural, scientific_influence: scientific },
+      }),
+      noCacheRng,
+    );
+
+    expect(engine.getFriendlyInfluence()).toBe(expected);
+  });
+});
+
 describe('Village discovery and promotion', () => {
   it('discovers the first village at 50 geo-knowledge', () => {
     expect.assertions(3);
@@ -238,6 +256,30 @@ describe('Village discovery and promotion', () => {
     // thresholds (Hephaestia's 350 is the nearest), so they stay undiscovered.
     expect(villages).toHaveLength(3);
     expect(villages.slice(1).every((v) => v.status === 'undiscovered')).toBe(true);
+  });
+
+  it.each([
+    { rebirthCount: 0, fires: false },
+    { rebirthCount: 1, fires: true },
+    { rebirthCount: 2, fires: false },
+  ])('fires the village-1 second-life beat only in life two (rebirths: $rebirthCount)', ({ rebirthCount, fires }) => {
+    expect.assertions(2);
+    const engine = new GameEngine(
+      createTestWorld({
+        population: 4,
+        workers: { playwright: 1 },
+        resources: { paper: 1000, cultural_influence: 49.5 },
+        researchedTechs: ['writing', 'drama'],
+      }),
+      noCacheRng,
+    );
+
+    engine.getState().prestige.rebirthCount = rebirthCount;
+    engine.getVillages()[0]!.status = 'discovered';
+    engine.runTicks(1);
+
+    expect(engine.getVillages()[0]!.status).toBe('friendly');
+    expect(engine.hasStoryEntry(STORIES.village1FriendlySecondLife.id)).toBe(fires);
   });
 
   it('promotes the first discovered village to friendly at its influence threshold', () => {

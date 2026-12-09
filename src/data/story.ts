@@ -36,6 +36,11 @@ export const STORIES = {
     id: 'story-village-1-friendly',
     text: '(Riverrun) Your people, as simple as their plays are, have impressed these elves; you feel...empowered, somehow. Ignoring that, you start trading with them. You also take the opportunity, in the chaos of these initial celebrations, to collect some elvish DNA samples. You expect you might be able to clone them, later, if you can adapt enough of it to your existing vats.\n\n"Nice prize you\'ve got there, son". An old man remarks to you. You send him a quick, suspicious look. You meant to grab the hair, and dust - gold mines of DNA - in private. "No harm meant, good sir. We are looking forward to seeing your gifts in our world." You stand confused - we? Who is we? Who\'s watching? Uneasy, you look away for just a second, and the old man is gone.\n\nTroubling.',
   },
+  village1FriendlySecondLife: {
+    // TODO BRIAN
+    id: 'story-village-1-friendly-second-life',
+    text: '(Riverrun) story-village-1-friendly-second-life',
+  },
   astronomy: {
     id: 'story-astronomy',
     text: 'Finally, you\'re getting somewhere on this poor planet. Your people know enough to build an observatory; with that and paper, you think you might be able to find _when_ you are, by comparing to the constellations you recall.',

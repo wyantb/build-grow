@@ -104,7 +104,8 @@ The first three are true accrued resources; `world_influence` is derived:
   `cultural_influence` at `1 unit per baseFactor` of net plays produced
   (production minus consumption, summed over jobs), scaled by the accrual
   multiplier.
-  It promotes villages to friendly when its amount crosses a village's
+  It promotes villages to friendly when its amount (or scientific
+  influence, whichever is larger; they do not add) crosses a village's
   `friendlyThreshold`, and it is a component of World Influence.
 - **Production Influence** accrues every tick from overflow — when a
   capped raw-material or manufactured resource is still produced past

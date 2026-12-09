@@ -51,7 +51,9 @@ Five tabs:
   begins while the village is friendly. A village's `discoveryStoryId` fires
   its story beat once ever when it is first discovered, and its
   `friendlyStoryId` fires one once ever when it turns friendly (every village
-  has both).
+  has both). A village may also carry a `secondLifeFriendlyStoryId`, fired
+  once ever when it turns friendly while exactly one rebirth is done (the
+  first village has one).
 - **Settings.** Save/load and reset controls, available mid-rebirth.
 
 The stats shown are all seven: strength, dexterity, constitution,

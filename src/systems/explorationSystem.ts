@@ -147,6 +147,17 @@ class ExplorationSystem {
   }
 
   /**
+   * The influence a village's `friendlyThreshold` is compared against: the
+   * larger of cultural and scientific influence. They do not add together.
+   */
+  getFriendlyInfluence(): number {
+    return Math.max(
+      this.state.resources.cultural_influence,
+      this.state.resources.scientific_influence,
+    );
+  }
+
+  /**
    * Promote discovered villages to friendly when either cultural influence
    * or scientific influence reaches the village's threshold. The two do not
    * add together; the larger one is compared.
@@ -164,10 +175,7 @@ class ExplorationSystem {
     perTickRatesByJob: ReadonlyMap<string, Resource>,
   ): { promoted: Village[]; gift: Resource | null } {
     const promoted: Village[] = [];
-    const influence = Math.max(
-      this.state.resources.cultural_influence,
-      this.state.resources.scientific_influence,
-    );
+    const influence = this.getFriendlyInfluence();
 
     // The gift is "first village to friendly": it fires only when the world
     // starts the tick with zero friendly villages. Capture that before the

@@ -1401,6 +1401,15 @@
   "discoverySeed": "yblxi4c4spxg",
   "storyLog": [
     {
+      "id": "story-village-1-friendly-second-life",
+      "type": "story",
+      "text": "(Riverrun) story-village-1-friendly-second-life",
+      "gameTime": 4980.399999997661,
+      "rebirthNumber": 1,
+      "autoShow": true,
+      "read": true
+    },
+    {
       "id": "story-village-2-friendly",
       "type": "story",
       "text": "(Hephaestia) story-village-2-friendly",

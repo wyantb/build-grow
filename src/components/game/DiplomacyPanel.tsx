@@ -1,7 +1,7 @@
 import { For, createMemo, Show } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
-import Tooltip from '../ui/Tooltip.js';
+import { formatNumber } from '../../utils/formatNumber.js';
 import { RESOURCES } from '../../data/resources.js';
 import { getVillageTradeResources } from '../../data/villages.js';
 import type { Village } from '../../types/worldState.js';
@@ -66,7 +66,9 @@ const DiplomacyPanel: Component = () => {
                     <Show when={tradeResources.length > 0}>
                       <div class="village-trades">
                         <span class="village-trades-label">
-                          {friendly ? 'Opens to trade:' : 'Will open to trade when friendly:'}
+                          {friendly
+                            ? 'Opens to trade:'
+                            : `Will open to trade when friendly (at ${formatNumber(village.friendlyThreshold)} cultural or scientific influence):`}
                         </span>
                         <span class="village-trades-list">
                           {tradeResources.map((r) => RESOURCES[r]?.name ?? r).join(', ')}
@@ -74,14 +76,6 @@ const DiplomacyPanel: Component = () => {
                       </div>
                     </Show>
 
-                    <Show when={!friendly && village.status === 'discovered'}>
-                      <Tooltip
-                        content="Befriend this village by accumulating cultural influence to open its trade."
-                        placement="top"
-                      >
-                        <p class="village-note">Befriend to unlock trade and raise building caps.</p>
-                      </Tooltip>
-                    </Show>
                   </div>
                 );
               }}

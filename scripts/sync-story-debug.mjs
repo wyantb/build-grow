@@ -10,7 +10,8 @@
  *
  * The conditions come from the village catalog (`src/data/villages.ts`): a
  * village that is discovered or friendly is owed its `discoveryStoryId`, and a
- * friendly one its `friendlyStoryId` as well. Each beat is looked up in
+ * friendly one its `friendlyStoryId` as well (and its `secondLifeFriendlyStoryId`
+ * when the world has done exactly one rebirth). Each beat is looked up in
  * `src/data/story.ts`. A missing entry is added at the top of the log, marked
  * read so it does not pop up. An entry already in the log has its text
  * refreshed from `story.ts` (or `skills.ts` for a skill-gain entry) by matching
@@ -66,6 +67,10 @@ function owedBeats(state) {
       if (def.discoveryStoryId) {owed.push(def.discoveryStoryId);}
     }
     if (status === 'friendly' && def.friendlyStoryId) {owed.push(def.friendlyStoryId);}
+    // Only a world still in its second life can be owed the second-life beat.
+    if (status === 'friendly' && def.secondLifeFriendlyStoryId && state.prestige?.rebirthCount === 1) {
+      owed.push(def.secondLifeFriendlyStoryId);
+    }
   }
 
   return owed;

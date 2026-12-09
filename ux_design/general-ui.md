@@ -263,6 +263,13 @@ list:
 A section with nothing to list is left out. The Jobs tab's own resource
 `<select>` filter is separate state and is not affected by the resource tab.
 
+## Diplomacy tab
+
+A discovered (not yet friendly) village's trade line reads "Will open to
+trade when friendly (at N cultural or scientific influence):" followed by
+the resources. N is the village's `friendlyThreshold`; the larger of the
+two influences is compared, never their sum.
+
 ## Tooltips
 
 `src/components/ui/Tooltip.tsx` is the **only** tooltip implementation.

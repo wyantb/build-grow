@@ -87,6 +87,8 @@ const VILLAGE_DEFS: ReadonlyArray<{
   friendlyGrantsSkill?: string;
   discoveryStoryId?: string;
   friendlyStoryId?: string;
+  /** A beat fired once ever when the village turns friendly in the second life (one rebirth done). */
+  secondLifeFriendlyStoryId?: string;
   friendlyBoost?: VillageFriendlyBoost;
 }> = [
   {
@@ -96,6 +98,7 @@ const VILLAGE_DEFS: ReadonlyArray<{
     friendlyThreshold: 50,
     discoveryStoryId: STORIES.village1.id,
     friendlyStoryId: STORIES.village1Friendly.id,
+    secondLifeFriendlyStoryId: STORIES.village1FriendlySecondLife.id,
     // Befriending the first village makes its elves available on the rebirth
     // screen: one per rebirth.
     friendlyBoost: { rebirthSpecies: { elf: 1 } },
