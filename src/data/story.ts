@@ -37,9 +37,8 @@ export const STORIES = {
     text: '(Riverrun) Your people, as simple as their plays are, have impressed these elves; you feel...empowered, somehow. Ignoring that, you start trading with them. You also take the opportunity, in the chaos of these initial celebrations, to collect some elvish DNA samples. You expect you might be able to clone them, later, if you can adapt enough of it to your existing vats.\n\n"Nice prize you\'ve got there, son". An old man remarks to you. You send him a quick, suspicious look. You meant to grab the hair, and dust - gold mines of DNA - in private. "No harm meant, good sir. We are looking forward to seeing your gifts in our world." You stand confused - we? Who is we? Who\'s watching? Uneasy, you look away for just a second, and the old man is gone.\n\nTroubling.',
   },
   village1FriendlySecondLife: {
-    // TODO BRIAN
     id: 'story-village-1-friendly-second-life',
-    text: '(Riverrun) story-village-1-friendly-second-life',
+    text: '(Riverrun) A little more prepared for a confusing encounter, you collected more DNA from the same village of elves your people impressed early in the prior timeline. But - no old man, no young woman, no one out of place that suspects a thing.\n\nSomehow...also frustrating. Your job, your essence, your pride is being able to discover new information. Make sense of the confusing. Tame the wild. But here, with these people, you have means of gaining knowledge. Frustrating.',
   },
   astronomy: {
     id: 'story-astronomy',
@@ -68,19 +67,16 @@ export const STORIES = {
     hint: 'HINT: befriending each village gains you more faith power. The cost to befriend village 2 is more easily reachable after you re-build the Temple of the Grand Forge, with a prior-rebirth World Influence (WI(1)) in the tank.',
   },
   village2Friendly: {
-    // TODO BRIAN
     id: 'story-village-2-friendly',
-    text: '(Hephaestia) story-village-2-friendly',
+    text: '(Hephaestia) Productive traders, these people are - it seems like the coffee they source could be an amusing commodity for your people. You consider tasking several of your merchants to obtaining a steady supply of it. If only they had tea...',
   },
   village3: {
-    // TODO BRIAN
     id: 'story-village-3',
-    text: '(Ásgarth) story-village-3',
+    text: '(Ásgarth) These elves seem immediately aware of your status as a being of some instictive power, endowed from your people\'s trust. It seems it will take more effort to earn their trust. You expect it\'s worth it - they seem yet more organized, disciplined, intelligent...and you see odd flashes of light in the distance. They have great capabilities they\'re clearly not sharing with strangers.',
   },
   village3Friendly: {
-    // TODO BRIAN
     id: 'story-village-3-friendly',
-    text: '(Ásgarth) story-village-3-friendly',
+    text: '(Ásgarth) Finally. With a second monument in place - a nexus of science after your own heart - your people\'s works are all the more appealing. They agree to interchange ideas, and share a few "parlor tricks".\n\nAnd oh, what parlor tricks - there\'s latent energy, they call it mana, infusing the aether. You can barely sense it, but your own elves seem to have some natural skill in manipulating it, when guided and pressed to do so. Your mind whirls with ideas - perhaps if you go back in time yet again, you could work this mana in from the very start of your society.',
   },
 } as const satisfies Record<string, StoryBeat>;
 
