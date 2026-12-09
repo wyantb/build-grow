@@ -29,12 +29,12 @@ export const STORIES = {
   },
   village1: {
     id: 'story-village-1',
-    text: 'You find some poor peoples, living a simple agrarian life near your village. They have sharp ears, tall, with a proud bearing, like the elves in stories you read during your childhood. Odd. Impossible? There should\'ve been some sign of these people in the archaelogical record, or still living, or... Regardless, it seems to you like they\'re oddly productive at farming; perhaps you could trade with them for some surplus. Barter is simple enough even if you can\'t meaningfully communicate yet.',
+    text: '(Riverrun) You find some poor peoples, living a simple agrarian life near your village. They have sharp ears, tall, with a proud bearing, like the elves in stories you read during your childhood. Odd. Impossible? There should\'ve been some sign of these people in the archaelogical record, or still living, or... Regardless, it seems to you like they\'re oddly productive at farming; perhaps you could trade with them for some surplus. Barter is simple enough even if you can\'t meaningfully communicate yet.',
     hint: 'HINT: initially, villages can be befriended by producing cultural influence via plays (or later cultural products). The first cultural influence landmark is not steep; the cost is worth the benefit.',
   },
   village1Friendly: {
     id: 'story-village-1-friendly',
-    text: 'Your people, as simple as their plays are, have impressed these elves; you feel...empowered, somehow. Ignoring that, you start trading with them. You also take the opportunity, in the chaos of these initial celebrations, to collect some elvish DNA samples. You expect you might be able to clone them, later, if you can adapt enough of it to your existing vats.\n\n"Nice prize you\'ve got there, son". An old man remarks to you. You send him a quick, suspicious look. You meant to grab the hair, and dust - gold mines of DNA - in private. "No harm meant, good sir. We are looking forward to seeing your gifts in our world." You stand confused - we? Who is we? Who\'s watching? Uneasy, you look away for just a second, and the old man is gone.\n\nTroubling.',
+    text: '(Riverrun) Your people, as simple as their plays are, have impressed these elves; you feel...empowered, somehow. Ignoring that, you start trading with them. You also take the opportunity, in the chaos of these initial celebrations, to collect some elvish DNA samples. You expect you might be able to clone them, later, if you can adapt enough of it to your existing vats.\n\n"Nice prize you\'ve got there, son". An old man remarks to you. You send him a quick, suspicious look. You meant to grab the hair, and dust - gold mines of DNA - in private. "No harm meant, good sir. We are looking forward to seeing your gifts in our world." You stand confused - we? Who is we? Who\'s watching? Uneasy, you look away for just a second, and the old man is gone.\n\nTroubling.',
   },
   astronomy: {
     id: 'story-astronomy',
@@ -42,7 +42,7 @@ export const STORIES = {
   },
   village2: {
     id: 'story-village-2',
-    text: 'These peoples...you find more of the sharp-eared "elves". But these are richer, more numerous, more developed. And they have a great monument in the center of town; none of your people are allowed access, but you can tell they hold great reverence for it. Surely it\'s a superstitution, but...maybe...no. You have work to do, you must carry on.',
+    text: '(Hephaestia) These peoples...you find more of the sharp-eared "elves". But these are richer, more numerous, more developed. And they have a great monument in the center of town; none of your people are allowed access, but you can tell they hold great reverence for it. Surely it\'s a superstitution, but...maybe...no. You have work to do, you must carry on.',
     hint: 'HINT: the cultural influence to make village2 friendly is designed to be impractical to generate in your first rebirth. You do you, but I expect you\'ll be bored if you sit around that long as the content is designed to rebirth sooner than that.',
   },
   observatoryBuilt: {
@@ -65,17 +65,17 @@ export const STORIES = {
   village2Friendly: {
     // TODO BRIAN
     id: 'story-village-2-friendly',
-    text: 'story-village-2-friendly',
+    text: '(Hephaestia) story-village-2-friendly',
   },
   village3: {
     // TODO BRIAN
     id: 'story-village-3',
-    text: 'story-village-3',
+    text: '(Ásgarth) story-village-3',
   },
   village3Friendly: {
     // TODO BRIAN
     id: 'story-village-3-friendly',
-    text: 'story-village-3-friendly',
+    text: '(Ásgarth) story-village-3-friendly',
   },
 } as const satisfies Record<string, StoryBeat>;
 

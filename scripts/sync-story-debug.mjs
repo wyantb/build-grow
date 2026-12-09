@@ -1,49 +1,135 @@
 #!/usr/bin/env node
 /**
- * Re-inject story copy into every debug state.
+ * Sync story entries in saved worlds with the game data: backfill beats a world has earned but never logged, and refresh the text of entries it has.
  *
- * Usage: npm run sync:story-debug
+ * Usage: npm run sync:story-debug [-- <file> ...]
  *
- * Loops over `src/utils/debugStates/*.json` and, for each story-log entry
- * whose id matches a beat in `src/data/story.ts`, replaces its text with the
- * catalog text. A skill-gain entry (`skill-gained-<id>`) gets its
- * "Gained skill: <name>" line from `src/data/skills.ts`. Entries with any
- * other id (rebirth entries) are left alone. It does not add or remove
- * entries, so run it after editing story or skill copy.
+ * With no arguments it covers every `src/utils/debugStates/*.json` and every
+ * `*.json.gz` save in the repo root. A `.json.gz` is a save envelope: it is
+ * gunzipped, patched, and gzipped again with the envelope intact.
+ *
+ * The conditions come from the village catalog (`src/data/villages.ts`): a
+ * village that is discovered or friendly is owed its `discoveryStoryId`, and a
+ * friendly one its `friendlyStoryId` as well. Each beat is looked up in
+ * `src/data/story.ts`. A missing entry is added at the top of the log, marked
+ * read so it does not pop up. An entry already in the log has its text
+ * refreshed from `story.ts` (or `skills.ts` for a skill-gain entry) by matching
+ * id; its read state and timestamps are kept. A second run changes nothing.
  */
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
-import { dirname, resolve, join } from 'node:path';
+import { dirname, resolve, join, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { registerHooks } from 'node:module';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const dir = join(root, 'src/utils/debugStates');
+const debugDir = join(root, 'src/utils/debugStates');
 
-const { STORIES, SKILL_ENTRY_ID_PREFIX } = await import(join(root, 'src/data/story.ts'));
+// The sources import each other with `.js` extensions that name `.ts` files
+// (moduleResolution node16). Node does not map those, so a resolve hook does.
+registerHooks({
+  resolve(specifier, context, next) {
+    if (specifier.startsWith('.') && specifier.endsWith('.js')) {
+      try {
+        return next(specifier.replace(/\.js$/, '.ts'), context);
+      } catch {
+        // Fall through to the specifier as written.
+      }
+    }
+
+    return next(specifier, context);
+  },
+});
+
+const { STORIES } = await import(join(root, 'src/data/story.ts'));
+const { createInitialVillages } = await import(join(root, 'src/data/villages.ts'));
+
+const { SKILL_ENTRY_ID_PREFIX } = await import(join(root, 'src/data/story.ts'));
 const { SKILLS } = await import(join(root, 'src/data/skills.ts'));
 
+const beatById = new Map(Object.values(STORIES).map((beat) => [beat.id, beat]));
 const textById = new Map(Object.values(STORIES).map((beat) => [beat.id, beat.text]));
+
 for (const skill of Object.values(SKILLS)) {
   textById.set(`${SKILL_ENTRY_ID_PREFIX}${skill.id}`, `Gained skill: ${skill.name}`);
 }
 
-for (const file of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
-  const path = join(dir, file);
-  const raw = readFileSync(path, 'utf8');
-  const state = JSON.parse(raw);
-  let changed = 0;
+/** The [villageId, storyId] pairs a world's village statuses entitle it to, oldest beat first. */
+function owedBeats(state) {
+  const owed = [];
+  const statusById = new Map((state.exploration?.villages ?? []).map((v) => [v.id, v.status]));
 
-  for (const entry of state.storyLog ?? []) {
+  for (const def of createInitialVillages()) {
+    const status = statusById.get(def.id);
+
+    if (status === 'discovered' || status === 'friendly') {
+      if (def.discoveryStoryId) {owed.push(def.discoveryStoryId);}
+    }
+    if (status === 'friendly' && def.friendlyStoryId) {owed.push(def.friendlyStoryId);}
+  }
+
+  return owed;
+}
+
+/** Add missing beats and refresh stale text in `state.storyLog` in place; returns the change notes. */
+function backfill(state) {
+  const log = state.storyLog ?? [];
+  const added = [];
+
+  for (const entry of log) {
     const text = textById.get(entry.id);
 
     if (text !== undefined && entry.text !== text) {
       entry.text = text;
-      changed++;
+      added.push(`refreshed ${entry.id}`);
     }
   }
+  const have = new Set(log.map((e) => e.id));
 
-  if (changed > 0) {
-    writeFileSync(path, JSON.stringify(state, null, 2) + (raw.endsWith('\n') ? '\n' : ''));
+  for (const id of owedBeats(state)) {
+    const beat = beatById.get(id);
+
+    if (!beat || have.has(id)) {continue;}
+    // Newest first, like the engine: later beats sit above earlier ones.
+    log.unshift({
+      id: beat.id,
+      type: 'story',
+      text: beat.text,
+      gameTime: state.gameTime ?? 0,
+      rebirthNumber: state.prestige?.rebirthCount ?? 0,
+      autoShow: true,
+      read: true,
+    });
+    have.add(id);
+    added.push(`added ${id}`);
   }
+  state.storyLog = log;
 
-  console.info(`${file}: ${changed} entr${changed === 1 ? 'y' : 'ies'} updated`);
+  return added;
+}
+
+const args = process.argv.slice(2).map((p) => resolve(root, p));
+const files = args.length > 0
+  ? args
+  : [
+    ...readdirSync(debugDir).filter((f) => f.endsWith('.json')).sort().map((f) => join(debugDir, f)),
+    ...readdirSync(root).filter((f) => f.endsWith('.json.gz')).sort().map((f) => join(root, f)),
+  ];
+
+for (const path of files) {
+  const bytes = readFileSync(path);
+  const gz = bytes.length > 2 && bytes[0] === 0x1f && bytes[1] === 0x8b;
+  const doc = JSON.parse((gz ? gunzipSync(bytes) : bytes).toString('utf8'));
+  // A save envelope wraps the payload in `state`; a debug state is bare.
+  const state = doc.state ?? doc;
+  const added = backfill(state);
+
+  if (added.length > 0) {
+    if (gz) {
+      writeFileSync(path, gzipSync(JSON.stringify(doc)));
+    } else {
+      writeFileSync(path, `${JSON.stringify(doc, null, 2)}\n`);
+    }
+  }
+  console.info(`${basename(path)}: ${added.length > 0 ? added.join(', ') : 'nothing to add'}`);
 }
