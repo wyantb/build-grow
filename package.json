@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "sync:story-debug": "node scripts/sync-story-debug.mjs",
+    "backfill:story-debug": "node scripts/backfill-story-debug.mjs",
     "deploy": "node scripts/deploy.mjs",
     "preview": "vite preview",
     "clean": "rm -rf dist node_modules/.vite node_modules/.cache .vitepress/dist || true",

@@ -1036,7 +1036,7 @@
     {
       "id": "story-first-rebirth",
       "type": "story",
-      "text": "story-first-rebirth",
+      "text": "You have done it. Every dictator, every president, every capitalist in your old world would be envious of you now. You've exercised this great power, from the faith your people put in you. You don't know how you know, but you know your people will work more smoothly for your works, now.\n\nAnd your other projects have worked out excellently. Whatever these elves are, however they are, you've successfully used their DNA; your people are not just human anymore. These elves seem strong and skilled; you should prioritize key jobs going to them instead of your own.",
       "gameTime": 0,
       "autoShow": true,
       "read": true,
@@ -1072,7 +1072,7 @@
     {
       "id": "story-monument-first-complete",
       "type": "story",
-      "text": "story-monument-first-complete",
+      "text": "The structure is complete. You don't often come out of your lab, _your_ domain, to be amongst your people as they do their work, but today calls for it. You begin the inspection - windows functional; motifs appropriate; forges ventilated; all appears to be in order.\n\nThere's one final alignment to perform, as the star shining on this world aligns - focusing the glass apex onto a dais of your most beautiful pottery, loosely encased in bars worked of bronze and iron. The light strikes, and...\n\nYou feel a rush. You...have never felt anything like this before. Never with your old lovers. Never from a eureka moment. Your people look upon you, stars in their eyes, as you throw out your arms and scream - this energy is...amazing. You feel you could do anything. You feel...you need to work with this energy in your lab. Minutes have been passed, and you're coming down from the high, but it must mean something. This, you know to the deepest core of your being. You must work with this. You also consider - you've seen no sign of the old man, the young woman, but you feel they must be watching anyway. You don't trust them. But your time machine is charged by now; perhaps, just perhaps, we could sneak right under their eyes if we begin again with this new energy.",
       "gameTime": 5861.39999999686,
       "autoShow": true,
       "read": true,
@@ -1089,7 +1089,7 @@
     {
       "id": "story-monument-first-progress",
       "type": "story",
-      "text": "story-monument-first-progress",
+      "text": "You have organized your people to begin construction on a great work; you believe it will inspire them to greater works. This will take some time and significant effort, but you hope the effect is worth it.",
       "gameTime": 3588.3999999989273,
       "autoShow": true,
       "read": true,
