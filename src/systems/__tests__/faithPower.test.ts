@@ -10,7 +10,13 @@ import {
   devotionCost,
   devotionMaxLevel,
   faithPurchaseName,
+  SMITH_PERKS,
+  SMITH_PERK_MAX_LEVEL,
+  smithPerkBuyKey,
+  smithPerkCost,
 } from '../../data/faithBuys.js';
+import { JOBS } from '../../data/jobs.js';
+import { getTechnology } from '../../data/technologies.js';
 import { DEFAULT_SPECIES_ID, SPECIES, STAT_NAMES } from '../../data/species.js';
 import { CAPPED_RESOURCES, type CappedResource } from '../../data/resources.js';
 import { createTestWorld } from './testWorld.js';
@@ -474,5 +480,108 @@ describe('Forge Devotion buy', () => {
     expect(engine.canAffordDevotion('no_such_monument')).toBe(false);
     expect(engine.purchaseDevotion('no_such_monument')).toBe(false);
     expect(engine.getState().prestige.faithPower).toBe(1000);
+  });
+});
+
+describe('Smith perk buys', () => {
+  const BRONZE = 'brazier_tender';
+  const smithWorld = (faith: number, techs: string[], workers: number): GameEngine => {
+    const engine = new GameEngine(createTestWorld({
+      buildings: ['brazier'],
+      researchedTechs: techs,
+      workers: { [BRONZE]: workers },
+      resources: { bronze: 100 },
+    }));
+    engine.getState().prestige.faithPower = faith;
+
+    return engine;
+  };
+
+  it('prices level 2 above level 1, and a maxed perk at nothing', () => {
+    expect.assertions(SMITH_PERKS.length * 2);
+    for (const perk of SMITH_PERKS) {
+      expect(smithPerkCost(perk.smithJobId, 0)).toBeLessThan(smithPerkCost(perk.smithJobId, 1));
+      expect(smithPerkCost(perk.smithJobId, SMITH_PERK_MAX_LEVEL)).toBe(0);
+    }
+  });
+
+  it('buys level 1 then level 2, deducting each cost and recording the ledger key', () => {
+    expect.assertions(6);
+    const engine = smithWorld(100, [], 1);
+    expect(engine.purchaseSmithPerk(BRONZE)).toBe(true);
+    expect(engine.getSmithPerkLevel(BRONZE)).toBe(1);
+    expect(engine.purchaseSmithPerk(BRONZE)).toBe(true);
+    expect(engine.getState().prestige.faithPower).toBe(100 - smithPerkCost(BRONZE, 0) - smithPerkCost(BRONZE, 1));
+    expect(engine.getState().prestige.purchases[smithPerkBuyKey(BRONZE)]).toBe(2);
+    expect(faithPurchaseName(smithPerkBuyKey(BRONZE))).toBe('Bronzesmith Perk');
+  });
+
+  it('grants the perk skill only at level 2', () => {
+    expect.assertions(3);
+    const engine = smithWorld(100, [], 1);
+    const skillId = SMITH_PERKS[0]!.skillId;
+    engine.purchaseSmithPerk(BRONZE);
+    expect(engine.hasSkill(skillId)).toBe(false);
+    engine.purchaseSmithPerk(BRONZE);
+    expect(engine.hasSkill(skillId)).toBe(true);
+    expect(engine.purchaseSmithPerk(BRONZE)).toBe(false);
+  });
+
+  it('refuses an unaffordable buy, a maxed perk and a job with no perk', () => {
+    expect.assertions(5);
+    const poor = smithWorld(smithPerkCost(BRONZE, 0) - 1, [], 1);
+    expect(poor.canAffordSmithPerk(BRONZE)).toBe(false);
+    expect(poor.purchaseSmithPerk(BRONZE)).toBe(false);
+    const rich = smithWorld(1000, [], 1);
+    rich.purchaseSmithPerk(BRONZE);
+    rich.purchaseSmithPerk(BRONZE);
+    expect(rich.canAffordSmithPerk(BRONZE)).toBe(false);
+    expect(rich.purchaseSmithPerk(BRONZE)).toBe(false);
+    expect(rich.purchaseSmithPerk('farmer')).toBe(false);
+  });
+
+  it('adds the workers\' improvements before level 1 and multiplies them after', () => {
+    expect.assertions(2);
+    const rate = JOBS[BRONZE]!.boosts!.perWorker;
+    const engine = smithWorld(100, ['bronze_hoe'], 3);
+    const boostOf = (): number => engine.getGranterBreakdown(BRONZE)!.entries.find((e) => e.jobId === 'farmer')!.boost;
+    expect(boostOf()).toBeCloseTo(3 * rate, 10);
+    engine.purchaseSmithPerk(BRONZE);
+    expect(boostOf()).toBeCloseTo((1 + rate) ** 3 - 1, 10);
+  });
+
+  it('opens each line\'s caster tech only after level 2', () => {
+    expect.assertions(SMITH_PERKS.length * 3);
+    for (const perk of SMITH_PERKS) {
+      const tech = getTechnology(perk.techId)!;
+      const engine = new GameEngine(createTestWorld({ researchedTechs: tech.prereqs }));
+      engine.getState().prestige.faithPower = 100;
+      expect(engine.canResearch(perk.techId)).toBe(false);
+      engine.purchaseSmithPerk(perk.smithJobId);
+      expect(engine.canResearch(perk.techId)).toBe(false);
+      engine.purchaseSmithPerk(perk.smithJobId);
+      expect(engine.canResearch(perk.techId)).toBe(true);
+    }
+  });
+
+  it('boosts the caster once the perk tech is researched, and not before', () => {
+    expect.assertions(SMITH_PERKS.length * 2);
+    for (const perk of SMITH_PERKS) {
+      const withoutTech = new GameEngine(createTestWorld({
+        buildings: [JOBS[perk.smithJobId]!.buildingId!],
+        workers: { [perk.smithJobId]: 1 },
+        resources: { bronze: 100, iron: 100, steel: 100 },
+      }));
+      const withTech = new GameEngine(createTestWorld({
+        buildings: [JOBS[perk.smithJobId]!.buildingId!],
+        researchedTechs: [perk.techId],
+        workers: { [perk.smithJobId]: 1 },
+        resources: { bronze: 100, iron: 100, steel: 100 },
+      }));
+      const casterBoost = (e: GameEngine): number | undefined =>
+        e.getGranterBreakdown(perk.smithJobId)!.entries.find((entry) => entry.jobId === perk.casterJobId)?.boost;
+      expect(casterBoost(withoutTech)).toBeUndefined();
+      expect(casterBoost(withTech)).toBeGreaterThan(0);
+    }
   });
 });

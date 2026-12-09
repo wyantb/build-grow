@@ -12,9 +12,10 @@
  *    Craftsmanship) are keyed by a plain `id`. The repeatable % buys are
  *    flat-cost-forever (per Brian): the cost never rises with the count
  *    owned.
- *  - **Parameterized buys** (Lineage, City Vault) are keyed by an
- *    `id` carrying a parameter — `lineage:<species>:<stat>` and
- *    `city_vault:<resource>` — so the flat `purchases` ledger can track how
+ *  - **Parameterized buys** (Lineage, City Vault, Devotion, smith perks)
+ *    are keyed by an `id` carrying a parameter — `lineage:<species>:<stat>`,
+ *    `city_vault:<resource>`, `devotion:<monument>` and
+ *    `smith_perk:<job>` — so the flat `purchases` ledger can track how
  *    many of each specific buy a player owns. Their cost curves depend on
  *    the parameter and the count already owned.
  */
@@ -201,6 +202,71 @@ export const devotionCost = (monumentId: string, level: number): number =>
   getMonumentType(monumentId)?.devotion?.costs[level] ?? 0;
 
 /**
+ * One smith perk: a tool-forging job and the caster job it can later boost.
+ * Each line has a two-step Faith buy, bought in order:
+ *  - level 1 makes the smith's per-worker tool improvement compound
+ *    (`(1 + rate)^workers` instead of `1 + workers × rate`);
+ *  - level 2 grants `skillId`, which opens a tech (`techId`) in future
+ *    worlds; researching it applies the smith's boost to `casterJobId`.
+ */
+export interface SmithPerk {
+  /** The tool-forging job (bronzesmith, blacksmith, steelsmith). */
+  smithJobId: string;
+  /** The metal-making job the level-2 tech lets the smith boost. */
+  casterJobId: string;
+  /** The line's display name. */
+  name: string;
+  /** The skill the level-2 buy grants; the line's caster tech requires it. */
+  skillId: string;
+  /** The tech the level-2 skill opens. */
+  techId: string;
+  /** Faith Power cost of level 1, then level 2. */
+  costs: readonly [number, number];
+}
+
+/** Every smith perk, in era order. */
+export const SMITH_PERKS: readonly SmithPerk[] = [
+  {
+    smithJobId: 'brazier_tender',
+    casterJobId: 'bronze_caster',
+    name: 'Bronzesmith',
+    skillId: 'bronze_forging',
+    techId: 'bronze_crucible',
+    costs: [3, 6],
+  },
+  {
+    smithJobId: 'blacksmith',
+    casterJobId: 'iron_caster',
+    name: 'Blacksmith',
+    skillId: 'iron_forging',
+    techId: 'iron_bellows',
+    costs: [5, 8],
+  },
+  {
+    smithJobId: 'steelsmith',
+    casterJobId: 'steelworker',
+    name: 'Steelsmith',
+    skillId: 'steel_forging',
+    techId: 'steel_converter_lining',
+    costs: [6, 10],
+  },
+];
+
+/** The top level of every smith perk. */
+export const SMITH_PERK_MAX_LEVEL = 2;
+
+/** Encode a smith perk buy key: `smith_perk:<smithJobId>`. The level is its purchase count. */
+export const smithPerkBuyKey = (smithJobId: string): string => `smith_perk:${smithJobId}`;
+
+/** The smith perk for a smith job id, if it has one. */
+export const getSmithPerk = (smithJobId: string): SmithPerk | undefined =>
+  SMITH_PERKS.find((line) => line.smithJobId === smithJobId);
+
+/** The Faith Power cost of a smith perk's next level at `level` owned (0 when maxed out). */
+export const smithPerkCost = (smithJobId: string, level: number): number =>
+  getSmithPerk(smithJobId)?.costs[level] ?? 0;
+
+/**
  * The capped resources a City Vault buy may target. Every capped resource
  * the catalog knows about is eligible; gold is uncapped so it is excluded
  * by the `capped` flag rather than a hand-written list.
@@ -250,6 +316,9 @@ export const faithPurchaseName = (key: string): string => {
   }
   if (kind === 'devotion' && first) {
     return devotionName(first) || key;
+  }
+  if (kind === 'smith_perk' && first) {
+    return `${getSmithPerk(first)?.name ?? first} Perk`;
   }
 
   return FAITH_BUYS[key as SimpleFaithBuyId]?.name ?? key;

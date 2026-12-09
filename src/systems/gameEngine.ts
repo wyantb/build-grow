@@ -55,6 +55,9 @@ import {
   EXTRA_TRADE_ROUTES_BUY_ID,
   devotionBuyKey,
   devotionMaxLevel,
+  getSmithPerk,
+  SMITH_PERK_MAX_LEVEL,
+  smithPerkBuyKey,
   TRADE_PARTNER_ELIGIBLE_RESOURCES,
   CITY_VAULT_FLAT_STORAGE,
   CITY_VAULT_ELIGIBLE_RESOURCES,
@@ -91,6 +94,8 @@ import {
   getExtraTradeRoutesCostState,
   getDevotionLevelState,
   getDevotionCostState,
+  getSmithPerkLevelState,
+  getSmithPerkCostState,
   getExtraTradeRouteCapState,
   getMonumentCompleted,
   getMonumentProgress,
@@ -1018,7 +1023,10 @@ class GameEngine {
    * Boosts stack in two layers:
    *  - Within one granter, the contributions of its workers and matching
    *    techs sum additively: two bronzesmiths each at perWorker 0.10 give
-   *    `1 + 2×0.10 = 1.20`.
+   *    `1 + 2×0.10 = 1.20`. A granter whose smith perk is at level 1 or
+   *    more compounds instead: each worker multiplies by its rate, so two
+   *    such bronzesmiths give `1.10 × 1.10 = 1.21`, and each matching tech
+   *    multiplies in the same way.
    *  - Across granters, the per-granter factors multiply: one bronzesmith
    *    (1.10) and one blacksmith (1.10) give `1.10 × 1.10 = 1.21`, so iron
    *    tools compound on bronze tools rather than merely adding to them.
@@ -1042,18 +1050,25 @@ class GameEngine {
       if (!byTech) {continue;}
 
       const perWorker = JOBS[granterId]?.boosts?.perWorker ?? 0;
+      const compounding = getSmithPerkLevelState(this.state, granterId) >= 1;
       // Sum this granter's matching-tech contributions (additive within the
-      // granter), then fold the total into the running product.
+      // granter), then fold the total into the running product. A
+      // compounding granter multiplies each contribution in directly.
       let granterBoost = 0;
       for (const [tech, targets] of Object.entries(byTech)) {
         if (!unlockedTechs.has(tech)) {continue;}
 
+        let rate: number | undefined;
         if (Array.isArray(targets)) {
-          if (!targets.includes(jobId)) {continue;}
-          granterBoost += activeWorkers * perWorker;
+          rate = targets.includes(jobId) ? perWorker : undefined;
         } else {
-          const rate = targets[jobId];
-          if (rate === undefined) {continue;}
+          rate = targets[jobId];
+        }
+        if (rate === undefined) {continue;}
+
+        if (compounding) {
+          multiplier *= (1 + rate) ** activeWorkers;
+        } else {
           granterBoost += activeWorkers * rate;
         }
       }
@@ -1650,6 +1665,44 @@ class GameEngine {
     this.state.prestige.faithPower -= this.getDevotionCost(monumentId);
     const key = devotionBuyKey(monumentId);
     this.state.prestige.purchases[key] = (this.state.prestige.purchases[key] ?? 0) + 1;
+    this.notify();
+
+    return true;
+  }
+
+  /** A smith perk's level owned (0 to its top level; 0 for a job with no line). */
+  getSmithPerkLevel(smithJobId: string): number {
+    return getSmithPerkLevelState(this.state, smithJobId);
+  }
+
+  /** The Faith Power cost of a smith perk's next level (0 when maxed out). */
+  getSmithPerkCost(smithJobId: string): number {
+    return getSmithPerkCostState(this.state, smithJobId);
+  }
+
+  /** Whether a smith perk's next level can be bought: the line exists, is not maxed out, and is affordable. */
+  canAffordSmithPerk(smithJobId: string): boolean {
+    return getSmithPerk(smithJobId) !== undefined
+      && this.getSmithPerkLevel(smithJobId) < SMITH_PERK_MAX_LEVEL
+      && this.state.prestige.faithPower >= this.getSmithPerkCost(smithJobId);
+  }
+
+  /**
+   * Buy a smith perk's next level. Level 1 makes the smith's tool boost
+   * compound per worker; level 2 grants the line's skill, which opens its
+   * caster tech. Returns false when the job has no line, the line is maxed
+   * out, or the level is not affordable.
+   */
+  purchaseSmithPerk(smithJobId: string): boolean {
+    const line = getSmithPerk(smithJobId);
+    if (!line || !this.canAffordSmithPerk(smithJobId)) {
+      return false;
+    }
+    this.state.prestige.faithPower -= this.getSmithPerkCost(smithJobId);
+    const key = smithPerkBuyKey(smithJobId);
+    const level = (this.state.prestige.purchases[key] ?? 0) + 1;
+    this.state.prestige.purchases[key] = level;
+    if (level >= SMITH_PERK_MAX_LEVEL) {this.grantSkill(line.skillId);}
     this.notify();
 
     return true;
@@ -3315,11 +3368,13 @@ class GameEngine {
   /**
    * The boosts a `byTech` granter job (the smiths, the dramaturge) is
    * currently granting to the jobs it improves, broken down by researched
-   * tech and target job. Each entry's `boost` is the additive contribution
-   * that granter folds into the target's multiplier this tick —
+   * tech and target job. Each entry's `boost` is the contribution that
+   * granter folds into the target's multiplier this tick —
    * `perWorker × activeWorkers` (or the per-target override rate ×
    * activeWorkers) — so a single bronzesmith with `perWorker` 0.25 reports
-   * `0.25`, meaning the target runs at `×1.25`.
+   * `0.25`, meaning the target runs at `×1.25`. A compounding granter
+   * (smith perk level 1 or more) reports `(1 + rate) ^ activeWorkers - 1`,
+   * so the target still runs at `×(1 + boost)` for that entry.
    *
    * A granter whose workers cannot afford their consumption this tick is
    * *starved*: it grants nothing, and `starved` is set so the tooltip can
@@ -3360,6 +3415,8 @@ class GameEngine {
     }
 
     const perWorker = config.perWorker ?? 0;
+    const compounding = getSmithPerkLevelState(this.state, jobId) >= 1;
+    const boostFor = (rate: number): number => (compounding ? (1 + rate) ** workers - 1 : workers * rate);
     const entries: Array<{ jobId: string; jobName: string; techId: string; techName: string; boost: number }> = [];
 
     for (const [techId, targets] of Object.entries(config.byTech)) {
@@ -3375,7 +3432,7 @@ class GameEngine {
             jobName: target.name,
             techId,
             techName: tech?.name ?? techId,
-            boost: workers * perWorker,
+            boost: boostFor(perWorker),
           });
         }
       } else {
@@ -3387,7 +3444,7 @@ class GameEngine {
             jobName: target.name,
             techId,
             techName: tech?.name ?? techId,
-            boost: workers * rate,
+            boost: boostFor(rate),
           });
         }
       }

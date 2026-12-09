@@ -135,6 +135,7 @@ to date, read-only.
 | Craftsmanship | 3 | forever | +5% manufactured resource productivity per buy |
 | Lineage | varies | per-species-per-stat | +2 to one species stat |
 | City Vault | exponential | per-resource | +200 flat storage to the city center for one resource |
+| Smith Perks (bronze / iron / steel) | 3 then 6 / 5 then 8 / 6 then 10 | 2 steps per smith perk, bought in order | Step 1 makes the smith's tool improvement compound per worker; step 2 opens a tech in future worlds that extends the improvement to the matching caster |
 | Monument Devotion (Forge Devotion) | 3, then 6 | 2 levels, one buy per monument | Level 1 unlocks that monument's production boost, level 2 its cap bonus (with the copies; see `monuments.md`) |
 
 - The repeating % buys (Hoarding, Scholarship, Yield, Craftsmanship) are
@@ -150,6 +151,17 @@ to date, read-only.
   key is `devotion:<monumentId>` and the level is its purchase count, capped at
   the monument's top level, so a third Forge buy is refused. A monument's
   gates read only its own Devotion level from `prestige.purchases`.
+- **Smith Perks** is the faith-buy section (below Monument Devotion) with one
+  two-step buy per smith job; it shows while any line has a step left. The
+  ledger key is `smith_perk:<smithJobId>` and the level is its purchase count,
+  capped at 2. Step 1 makes that smith's per-worker tool improvement compound:
+  with the usual additive rule, `n` workers at rate `r` give `1 + n×r`; with
+  the buy they give `(1 + r)^n`, and each matching researched tech multiplies in
+  the same way. Step 2 grants a skill (`bronze_forging`, `iron_forging`,
+  `steel_forging`) that opens a tech (Bronze Crucible, Iron Bellows, Converter
+  Lining). Researching it adds the matching caster to the smith's `byTech`
+  boost: bronzesmith to Bronze Caster, blacksmith to Iron Smelter, steelsmith to
+  Steelworker, at the smith's own rate.
 - **City Vault** adds `+200` flat storage to the city center for one named
   resource. The *n*-th buy of a given resource costs `3 × 2ⁿ` Faith Power
   (1st: 6, 2nd: 12, 3rd: 24, ...). Different resources track

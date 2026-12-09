@@ -846,6 +846,37 @@ export const useGameState = () => {
     return true;
   };
 
+  /** A smith perk's level owned (0 to its top level). */
+  const getSmithPerkLevel = (smithJobId: string): number => {
+    trackFaithLedger();
+
+    return gameEngine.getSmithPerkLevel(smithJobId);
+  };
+
+  /** The Faith Power cost of a smith perk's next level (0 when maxed out). */
+  const getSmithPerkCost = (smithJobId: string): number => {
+    trackFaithLedger();
+
+    return gameEngine.getSmithPerkCost(smithJobId);
+  };
+
+  /** Whether a smith perk's next level can be bought. */
+  const canAffordSmithPerk = (smithJobId: string): boolean => {
+    trackFaithLedger();
+
+    return gameEngine.canAffordSmithPerk(smithJobId);
+  };
+
+  /** Buy a smith perk's next level. Mirrors the ledger after. */
+  const purchaseSmithPerk = (smithJobId: string): boolean => {
+    if (!gameEngine.purchaseSmithPerk(smithJobId)) {
+      return false;
+    }
+    mirrorEngineState();
+
+    return true;
+  };
+
   /** How many Lineage buys the player owns for one species+stat. */
   const getLineageCount = (speciesId: string, stat: StatName): number => {
     trackFaithLedger();
@@ -1390,6 +1421,10 @@ export const useGameState = () => {
     getDevotionCost,
     canAffordDevotion,
     purchaseDevotion,
+    getSmithPerkLevel,
+    getSmithPerkCost,
+    canAffordSmithPerk,
+    purchaseSmithPerk,
     getLineageCount,
     getLineageCost,
     canAffordLineage,

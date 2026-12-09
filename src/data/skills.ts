@@ -31,6 +31,24 @@ export const SKILLS = {
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'You carry the secret of steel into every life. Later techs past coal mining will ask for it.',
   },
+  bronze_forging: {
+    id: 'bronze_forging',
+    name: 'Bronze Forging',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Your bronzesmiths have learned to share their craft with the casters. Opens the Bronze Crucible tech.',
+  },
+  iron_forging: {
+    id: 'iron_forging',
+    name: 'Iron Forging',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Your blacksmiths have learned to share their craft with the smelters. Opens the Iron Bellows tech.',
+  },
+  steel_forging: {
+    id: 'steel_forging',
+    name: 'Steel Forging',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Your steelsmiths have learned to share their craft with the steelworkers. Opens the Converter Lining tech.',
+  },
   mana_instinct: {
     id: 'mana_instinct',
     name: 'Mana Instinct',

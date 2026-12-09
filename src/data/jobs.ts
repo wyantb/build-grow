@@ -36,7 +36,10 @@ type JobCatalogEntry = Omit<Job, 'workers' | 'species' | 'production' | 'consump
    * this tick, exactly like every other consuming job.
    */
   boosts?: {
-    /** Additive per-worker multiplier granted for each applicable boost. */
+    /**
+     * Per-worker multiplier granted for each applicable boost: additive by
+     * default, compounding once the granter's smith perk Faith buy is owned.
+     */
     perWorker: number;
     /**
      * Mode A: tech id → the job ids that tech's boost applies to. Each
@@ -209,6 +212,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
         bronze_chisel: ['quarrier'],
         bronze_pick: ['copper_miner', 'tin_miner'],
         bronze_machete: ['explorer'],
+        bronze_crucible: ['bronze_caster'],
       },
     },
   },
@@ -345,6 +349,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
         iron_machete: ['explorer'],
         iron_kiln: ['ceramist'],
         iron_press: ['paper_maker'],
+        iron_bellows: ['iron_caster'],
       },
     },
   },
@@ -495,6 +500,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
         steel_mixer: { concrete_mixer_job: 0.45 },
         steel_kiln: { ceramist: 0.45 },
         steel_press: { paper_maker: 0.45 },
+        steel_converter_lining: { steelworker: 0.45 },
       },
     },
   },

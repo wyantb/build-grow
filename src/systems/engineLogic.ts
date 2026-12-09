@@ -37,6 +37,10 @@ import {
   devotionCost,
   devotionMaxLevel,
   FAITH_BUYS,
+  getSmithPerk,
+  SMITH_PERK_MAX_LEVEL,
+  smithPerkBuyKey,
+  smithPerkCost,
   tradePartnerBuyKey,
   type SimpleFaithBuyId,
 } from '../data/faithBuys.js';
@@ -324,6 +328,18 @@ export function getDevotionLevelState(state: WorldState, monumentId: string): nu
 /** The Faith Power cost of a monument's next Devotion level (0 when maxed out). */
 export function getDevotionCostState(state: WorldState, monumentId: string): number {
   return devotionCost(monumentId, getDevotionLevelState(state, monumentId));
+}
+
+/** A smith perk's level owned: the purchases count, capped at the line's top level (0 for a non-smith job). */
+export function getSmithPerkLevelState(state: WorldState, smithJobId: string): number {
+  if (!getSmithPerk(smithJobId)) {return 0;}
+
+  return Math.min(state.prestige.purchases[smithPerkBuyKey(smithJobId)] ?? 0, SMITH_PERK_MAX_LEVEL);
+}
+
+/** The Faith Power cost of a smith perk's next level (0 when maxed out or not a smith perk). */
+export function getSmithPerkCostState(state: WorldState, smithJobId: string): number {
+  return smithPerkCost(smithJobId, getSmithPerkLevelState(state, smithJobId));
 }
 
 /** Every monument slot's effect, in catalog order. */

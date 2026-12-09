@@ -217,6 +217,15 @@ export const TECHNOLOGIES = {
     prereqs: ['exploration'],
     period: 'late_bronze',
   }),
+  bronze_crucible: makeTech({
+    id: 'bronze_crucible',
+    name: '(FP) Bronze Crucible',
+    description: 'Boosted by your knowledge, bronze production is stronger than ever. Bronze-lined crucibles and tongs speed the casters at the kiln. Requires a bronzesmith.',
+    researchCost: 750,
+    prereqs: ['bronze_alloy'],
+    period: 'bronze',
+    requiresSkills: ['bronze_forging'],
+  }),
   trading: makeTech({
     id: 'trading',
     name: 'Trading',
@@ -313,6 +322,15 @@ export const TECHNOLOGIES = {
     researchCost: 1150,
     prereqs: ['iron_smelting', 'paper_making'],
     period: 'iron',
+  }),
+  iron_bellows: makeTech({
+    id: 'iron_bellows',
+    name: '(FP) Iron Bellows',
+    description: 'Boosted by your knowledge, iron ingot production is stronger than ever. Iron-fitted bellows keep the smelters hotter for longer. Requires a blacksmith.',
+    researchCost: 1450,
+    prereqs: ['iron_smelting'],
+    period: 'iron',
+    requiresSkills: ['iron_forging'],
   }),
   philosophy: makeTech({
     id: 'philosophy',
@@ -511,6 +529,15 @@ export const TECHNOLOGIES = {
     researchCost: 18500,
     prereqs: ['steel_production', 'masonry'],
     period: 'steel',
+  }),
+  steel_converter_lining: makeTech({
+    id: 'steel_converter_lining',
+    name: '(FP) Converter Lining',
+    description: 'Boosted by your knowledge, steel production is stronger than ever. Steel-plated linings let the converter run hotter and longer. Requires a steelsmith.',
+    researchCost: 18500,
+    prereqs: ['steel_production'],
+    period: 'steel',
+    requiresSkills: ['steel_forging'],
   }),
   salon: makeTech({
     id: 'salon',
