@@ -508,21 +508,21 @@ export const RESOURCES = {
    *
    * An influence resource that resets each rebirth. Nothing
    * produces it yet; it is visible once the avatar knows both Faith Instinct
-   * and Mana Knowledge.
+   * and Mana Instinct.
    */
   magical_influence: makeResource({
     capped: false,
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     name: 'Magical Influence',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'The pull your people\'s mana exerts on the world around them.',
+    description: 'Influence accrued with the execution of magical works. A component of World Influence.',
+    // for mana itself :sweat-smile:, not influence
+    //description: 'Aristotle is redeemed; this planet has power infused in the Aether. Making use of it is not easy.',
     baseFactor: 0,
     baseRarity: 0,
     tradeable: false,
     category: 'influence',
     production: null,
     unlocksTech: null,
-    requiresSkills: ['faith_instinct', 'mana_knowledge'],
+    requiresSkills: ['faith_instinct', 'mana_instinct'],
   }),
   /**
    * World Influence, the compounding prestige layer (Pillar D).

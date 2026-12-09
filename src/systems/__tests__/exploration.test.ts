@@ -234,10 +234,10 @@ describe('Village discovery and promotion', () => {
 
     const villages = engine.getVillages();
     expect(villages[0]!.status).toBe('discovered');
-    // A second village exists (Hephaestia), but geo-knowledge is far below
-    // its 350 threshold, so it stays undiscovered.
-    expect(villages).toHaveLength(2);
-    expect(villages[1]!.status).toBe('undiscovered');
+    // The later villages exist, but geo-knowledge is far below their
+    // thresholds (Hephaestia's 350 is the nearest), so they stay undiscovered.
+    expect(villages).toHaveLength(3);
+    expect(villages.slice(1).every((v) => v.status === 'undiscovered')).toBe(true);
   });
 
   it('promotes the first discovered village to friendly at its influence threshold', () => {
@@ -605,6 +605,20 @@ describe('Village-2 discovery skill and friendly unlocks', () => {
     expect(engine.hasSkill('inspiring_faith')).toBe(false);
   });
 
+  it('fires its discovery beat on discovery and its friendly beat only once befriended', () => {
+    expect.assertions(4);
+    const engine = new GameEngine(createTestWorld(baseWorld), noCacheRng);
+    engine.runTicks(1);
+    expect(engine.hasStoryEntry(STORIES.village2.id)).toBe(true);
+    expect(engine.hasStoryEntry(STORIES.village2Friendly.id)).toBe(false);
+
+    engine.getState().resources.cultural_influence = 500_000; // past village-2's 400000
+    engine.runTicks(1);
+
+    expect(engine.getVillages()[1]!.status).toBe('friendly');
+    expect(engine.hasStoryEntry(STORIES.village2Friendly.id)).toBe(true);
+  });
+
   it('keeps the skill across a rebirth', () => {
     expect.assertions(5);
     const engine = new GameEngine(
@@ -666,5 +680,98 @@ describe('Village-2 discovery skill and friendly unlocks', () => {
     // is undiscovered again, so they cannot re-grant until re-earned.
     expect(engine.getState().researchedTechnologies).not.toContain('coal_mining');
     expect(engine.getVillages().every((v) => v.status === 'undiscovered')).toBe(true);
+  });
+});
+
+describe('Village-3 story beats and the mana_instinct skill', () => {
+  // Village 3 is found by geo-knowledge alone. Discovering it fires its
+  // discovery beat; befriending it grants the mana_instinct skill and fires
+  // its friendly beat.
+
+  const discoveryWorld = {
+    population: 4,
+    resources: {
+      geo_knowledge: 20000, // past village-3's 10000 discovery threshold
+      cultural_influence: 0,
+    },
+  };
+
+  const friendlyWorld = {
+    population: 4,
+    resources: { cultural_influence: 12_000_000 }, // past village-3's 11M threshold
+  };
+
+  it('fires the discovery beat but grants no skill when discovered', () => {
+    expect.assertions(5);
+    const engine = new GameEngine(createTestWorld(discoveryWorld), noCacheRng);
+    expect(engine.hasStoryEntry(STORIES.village3.id)).toBe(false);
+
+    engine.runTicks(1);
+
+    expect(engine.getVillages()[2]!.status).toBe('discovered');
+    expect(engine.hasStoryEntry(STORIES.village3.id)).toBe(true);
+    expect(engine.hasStoryEntry(STORIES.village3Friendly.id)).toBe(false);
+    expect(engine.hasSkill('mana_instinct')).toBe(false);
+  });
+
+  it('grants mana_instinct and fires the friendly beat when befriended', () => {
+    expect.assertions(4);
+    const engine = new GameEngine(createTestWorld(friendlyWorld), noCacheRng);
+    engine.getVillages()[2]!.status = 'discovered';
+    expect(engine.hasSkill('mana_instinct')).toBe(false);
+
+    engine.runTicks(1);
+
+    expect(engine.getVillages()[2]!.status).toBe('friendly');
+    expect(engine.hasSkill('mana_instinct')).toBe(true);
+    expect(engine.hasStoryEntry(STORIES.village3Friendly.id)).toBe(true);
+  });
+
+  it('stays without the skill while the village is below its friendly threshold', () => {
+    expect.assertions(3);
+    const engine = new GameEngine(
+      createTestWorld({ population: 4, resources: { cultural_influence: 1000 } }),
+      noCacheRng,
+    );
+    engine.getVillages()[2]!.status = 'discovered';
+
+    engine.runTicks(1);
+
+    expect(engine.getVillages()[2]!.status).toBe('discovered');
+    expect(engine.hasSkill('mana_instinct')).toBe(false);
+    expect(engine.hasStoryEntry(STORIES.village3Friendly.id)).toBe(false);
+  });
+
+  it('grants the skill to a loaded world whose village 3 is already friendly', () => {
+    expect.assertions(2);
+    const engine = new GameEngine(
+      createTestWorld({ population: 4, friendlyVillages: 3 }),
+      noCacheRng,
+    );
+    expect(engine.hasSkill('mana_instinct')).toBe(false);
+
+    engine.runTicks(1);
+
+    expect(engine.hasSkill('mana_instinct')).toBe(true);
+  });
+
+  it('keeps the skill across a rebirth', () => {
+    expect.assertions(4);
+    const engine = new GameEngine(
+      createTestWorld({
+        population: 4,
+        monuments: { temple_of_the_grand_forge: 1 },
+        friendlyVillages: 3,
+        gameTime: REBIRTH_SPRING_DAY_TIME,
+      }),
+      noCacheRng,
+    );
+    engine.runTicks(1);
+    expect(engine.hasSkill('mana_instinct')).toBe(true);
+
+    expect(engine.beginRebirth()).toBe(true);
+    expect(engine.confirmRebirth()).toBe(true);
+
+    expect(engine.hasSkill('mana_instinct')).toBe(true);
   });
 });

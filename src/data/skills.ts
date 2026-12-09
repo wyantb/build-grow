@@ -31,6 +31,11 @@ export const SKILLS = {
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'You carry the secret of steel into every life. Later techs past coal mining will ask for it.',
   },
+  mana_instinct: {
+    id: 'mana_instinct',
+    name: 'Mana Instinct',
+    description: 'Mana...There\'s some power infused in the aether, here. You hardly understand how, but your people may be able to work with it. The elves you\'ve been able to clone, at least.',
+  },
   mana_knowledge: {
     id: 'mana_knowledge',
     name: 'Mana Knowledge',

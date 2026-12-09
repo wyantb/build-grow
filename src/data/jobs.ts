@@ -215,7 +215,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   explorer: {
     id: 'explorer',
     name: 'Explorer',
-    description: 'Surveys the world beyond the village. Does not function unless at least one bronzesmith (with bronze tools) or blacksmith (with iron tools) is staffed and can afford its metal; explorers cannot work without tools.',
+    description: 'Surveys the world beyond the village. Does not function unless at least one smith with matching tools is staffed and can afford its upkeep; explorers cannot work without tools.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'explorers_guild',
@@ -456,10 +456,8 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   },
   research_assistant: {
     id: 'research_assistant',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     name: 'Research Assistant',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Records results and keeps the laboratory in order, helping philosophers and researchers get more done.',
+    description: 'Records results, fetches tools, and keeps the laboratory in order. All around, you think, the best kind of gopher. Produces a small amount of research and discourse, but more importantly boosts the effects of other scientific workers.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'research_lab',
@@ -468,7 +466,11 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     boosts: {
       perWorker: 0.1,
       byTech: {
-        research_lab: ['philosopher', 'researcher'],
+        research_lab: {
+          philosopher: 0.1,
+          researcher: 0.1,
+          astronomer: 0.05,
+        },
       },
     },
   },

@@ -50,20 +50,32 @@ export const STORIES = {
     text: 'The Observatory stands tall. As your people begin charting the stars, you put them together, and refuse to accept it. Surely, they\'re misrecording the data? These are no constellations you\'re familiar with. Sure they have yet to disobey any of your orders, but they are acting oddly. So far you have the exact control you expected, from your cloning and inborn training programs. So why...\n\nDays later, your people report a troubling development. "A great beast in the sky", they said. You take a look yourself, and it\'s still far off, but you cannot forget what you see. A leviathon. The harbringer of the end from your own time. From, you\'re slowly coming to realize, your own world. It is here, as well. Why? How? You also think back to that elvish monument. Do they...worship this being? It\'s focused to that section of the sky, now that you can compare. "Proud", hpmh. You suddenly realize - they\'re simpletons seeking shelter in a storm. There must be some way of developing more power and capability on this rock; YOU built that time machine with your drive, your vision, your knowledge. There IS a way.\n\nAfter firming your resolve, you begin to head back to your lab; but there\'s a young woman inside the building with you, hand on the foundation of the telescope. "Marvelous machine; how did you ever come up with such a...\'unique\' concept? Melting sand to focus rays of light into a tight spot." You react quickly, this time; ever since the visit from the old man you\'ve always walked around with a primitive weapon. You grab your spear, and turn back to her - but she, too, is already gone. How did she get in? You are reminded of the old man, making some vague comment and disappearing. Are they connected?\n\nFrustrating. This is the second time you\'ve been surprised here, and you have no recourse you can think of.',
   },
   monumentFirstProgress: {
-    // TODO BRIAN both
     id: 'story-monument-first-progress',
-    text: 'story-monument-first-progress',
+    text: 'You have organized your people to begin construction on a great work; you believe it will inspire them to greater works. This will take some time and significant effort, but you hope the effect is worth it.',
   },
   monumentFirstComplete: {
-    // TODO BRIAN both
     id: 'story-monument-first-complete',
-    text: 'story-monument-first-complete',
+    text: 'The structure is complete. You don\'t often come out of your lab, _your_ domain, to be amongst your people as they do their work, but today calls for it. You begin the inspection - windows functional; motifs appropriate; forges ventilated; all appears to be in order.\n\nThere\'s one final alignment to perform, as the star shining on this world aligns - focusing the glass apex onto a dais of your most beautiful pottery, loosely encased in bars worked of bronze and iron. The light strikes, and...\n\nYou feel a rush. You...have never felt anything like this before. Never with your old lovers. Never from a eureka moment. Your people look upon you, stars in their eyes, as you throw out your arms and scream - this energy is...amazing. You feel you could do anything. You feel...you need to work with this energy in your lab. Minutes have been passed, and you\'re coming down from the high, but it must mean something. This, you know to the deepest core of your being. You must work with this. You also consider - you\'ve seen no sign of the old man, the young woman, but you feel they must be watching anyway. You don\'t trust them. But your time machine is charged by now; perhaps, just perhaps, we could sneak right under their eyes if we begin again with this new energy.',
   },
   firstRebirth: {
-    // TODO BRIAN lands back on the same world, likely with an elf and a few upgrades
     id: 'story-first-rebirth',
-    text: 'story-first-rebirth',
+    text: 'You have done it. Every dictator, every president, every capitalist in your old world would be envious of you now. You\'ve exercised this great power, from the faith your people put in you. You don\'t know how you know, but you know your people will work more smoothly for your works, now.\n\nAnd your other projects have worked out excellently. Whatever these elves are, however they are, you\'ve successfully used their DNA; your people are not just human anymore. These elves seem strong and skilled; you should prioritize key jobs going to them instead of your own.',
     hint: 'HINT: befriending each village gains you more faith power. The cost to befriend village 2 is more easily reachable after you re-build the Temple of the Grand Forge, with a prior-rebirth World Influence (WI(1)) in the tank.',
+  },
+  village2Friendly: {
+    // TODO BRIAN
+    id: 'story-village-2-friendly',
+    text: 'story-village-2-friendly',
+  },
+  village3: {
+    // TODO BRIAN
+    id: 'story-village-3',
+    text: 'story-village-3',
+  },
+  village3Friendly: {
+    // TODO BRIAN
+    id: 'story-village-3-friendly',
+    text: 'story-village-3-friendly',
   },
 } as const satisfies Record<string, StoryBeat>;
 

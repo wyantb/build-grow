@@ -35,6 +35,7 @@ const VILLAGE_TRADE_PARTNERS: ReadonlyArray<{
 }> = [
   { villageId: 'village-1', resources: ['wood', 'stone', 'food'] },
   { villageId: 'village-2', resources: ['copper', 'tin', 'bronze', 'clay', 'paper', 'coffee'] },
+  { villageId: 'village-3', resources: ['discourse'] },
 ];
 
 /**
@@ -71,6 +72,9 @@ export const VILLAGE_PARTNERED_RESOURCES: readonly ResourceEnum[] = [
  * `faith_instinct` skill, which opens Monuments research. Befriending it
  * opens its trade, including coffee. `coal_mining` is researched after Monuments, behind
  * the `inspiring_faith` skill a finished monument grants.
+ *
+ * The third village is found by geo-knowledge alone. *Befriending* it grants
+ * the `mana_instinct` skill.
  */
 const VILLAGE_DEFS: ReadonlyArray<{
   id: string;
@@ -107,7 +111,19 @@ const VILLAGE_DEFS: ReadonlyArray<{
     discoveryStoryId: STORIES.village2.id,
     friendlyStoryId: STORIES.village2Friendly.id,
   },
-  // { id: 'village-3', name: 'Far Haven', discoveryThreshold: 1200, friendlyThreshold: 1550 },
+  {
+    id: 'village-3',
+    name: 'Ásgarth',
+    // assumes a decent chunk of astronomer time put into finding them
+    discoveryThreshold: 10000,
+    friendlyThreshold: 11_000_000,
+    discoveryStoryId: STORIES.village3.id,
+    // Befriending (not merely finding) this village is what teaches the
+    // avatar about mana.
+    friendlyGrantsSkill: 'mana_instinct',
+    friendlyStoryId: STORIES.village3Friendly.id,
+  },
+  // 4: egyptian? Per-Thoth, since Thoth is the god of...Moon, wisdom, knowledge, time, writing, hieroglyphs, science, magic, art, and judgement.
 ];
 
 /**
