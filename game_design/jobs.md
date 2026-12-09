@@ -103,8 +103,9 @@ Three jobs arrive with the Glass / Observatory chain (see
   multiply with the bronzesmith's and blacksmith's, like theirs with each
   other. `steel_pick` covers the copper, tin, iron, lime and sand
   miners; `steel_mixer` the concrete mixer; `steel_kiln` the
-  ceramist; `steel_press` the paper maker. It does not open the explorer gate: the bronzesmith or
-  blacksmith still does.
+  ceramist; `steel_press` the paper maker. With `steel_machete` researched, a staffed steelsmith
+  that can afford its steel also opens the explorer gate, like the bronzesmith
+  and blacksmith.
 
 ## Victorian Age jobs
 

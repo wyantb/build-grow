@@ -109,10 +109,13 @@ Open: later monuments will read the latest snapshot of their own influence too
 `src/data/skills.ts` is the catalog (`id`, `name`, `description`). The save
 holds `prestige.skills: string[]`, which survives rebirth. The rebirth view's
 Avatar tab lists the known skills. Village 2's discovery grants
-`faith_instinct`; a village names its skill with `grantsSkill`. The **first
+`faith_instinct`; a village names the skill it grants on discovery with
+`grantsSkill`. Village 3 grants `mana_instinct` when it turns *friendly*,
+named with `friendlyGrantsSkill`. The **first
 finished copy** of a monument grants the skill it names with `grantsSkill`
 (the Forge: `inspiring_faith`, which gates `coal_mining`). A save that
-discovered village 2 is granted `faith_instinct` on its next tick.
+discovered village 2 is granted `faith_instinct` on its next tick, and one
+with a friendly village 3 is granted `mana_instinct` the same way.
 
 ## Catalog
 

@@ -80,6 +80,8 @@ const VILLAGE_DEFS: ReadonlyArray<{
   requiresBuilding?: string;
   unlocks?: VillageUnlocks;
   grantsSkill?: string;
+  friendlyGrantsSkill?: string;
+  discoveryStoryId?: string;
   friendlyStoryId?: string;
   friendlyBoost?: VillageFriendlyBoost;
 }> = [
@@ -88,6 +90,7 @@ const VILLAGE_DEFS: ReadonlyArray<{
     name: 'Riverrun',
     discoveryThreshold: 50,
     friendlyThreshold: 50,
+    discoveryStoryId: STORIES.village1.id,
     friendlyStoryId: STORIES.village1Friendly.id,
     // Befriending the first village makes its elves available on the rebirth
     // screen: one per rebirth.
@@ -101,6 +104,8 @@ const VILLAGE_DEFS: ReadonlyArray<{
     // Merely discovering this village makes the avatar wonder whether faith
     // is real: the first skill, and the key to Monuments research.
     grantsSkill: 'faith_instinct',
+    discoveryStoryId: STORIES.village2.id,
+    friendlyStoryId: STORIES.village2Friendly.id,
   },
   // { id: 'village-3', name: 'Far Haven', discoveryThreshold: 1200, friendlyThreshold: 1550 },
 ];

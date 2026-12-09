@@ -244,6 +244,16 @@ export const VillageSchema = z.object({
    */
   grantsSkill: z.string().optional(),
   /**
+   * A skill granted to the avatar the first time this village turns
+   * *friendly* (not when it is discovered). Permanent, like `grantsSkill`.
+   */
+  friendlyGrantsSkill: z.string().optional(),
+  /**
+   * The story beat (a `STORIES` id) fired once ever when this village is
+   * first discovered.
+   */
+  discoveryStoryId: z.string().optional(),
+  /**
    * The story beat (a `STORIES` id) fired once ever when this village turns
    * friendly.
    */

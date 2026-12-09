@@ -266,6 +266,14 @@ class GameEngine {
   private ironToolsMadeThisTick: boolean | undefined;
 
   /**
+   * Whether the steelsmith produced tools this tick. The steel-era parallel
+   * of `ironToolsMadeThisTick`: a steelsmith that passes its affordability
+   * check (with `steel_machete` researched) also holds the explorer gate
+   * open. Undefined until the steelsmith is processed.
+   */
+  private steelToolsMadeThisTick: boolean | undefined;
+
+  /**
    * `random` drives the engine's rolls. Births draw from the world's
    * `rebirthSpeciesSeed` (so a seed fixes when and what species are born) and
    * explorer cache finds from its `discoverySeed`, unless a source is
@@ -403,6 +411,7 @@ class GameEngine {
     // The new world's forges have not run yet.
     this.bronzeToolsMadeThisTick = undefined;
     this.ironToolsMadeThisTick = undefined;
+    this.steelToolsMadeThisTick = undefined;
 
     // A load replaces the world, so anything that captured the old one is
     // now stale.
@@ -554,6 +563,7 @@ class GameEngine {
     // processed below.
     this.bronzeToolsMadeThisTick = undefined;
     this.ironToolsMadeThisTick = undefined;
+    this.steelToolsMadeThisTick = undefined;
 
     // Faith Power productivity buys (Foundation Productivity, Yield,
     // Craftsmanship) apply to raw-material and manufactured production only,
@@ -583,8 +593,8 @@ class GameEngine {
       //
       // The gate follows whether a forge actually made tools this tick,
       // recorded at the moment the forge ran (before it drained its metal).
-      // Either forge qualifies: the bronzesmith (bronze_machete) or the
-      // blacksmith (iron_machete). A forge runs earlier than the explorer in
+      // Any forge qualifies: the bronzesmith (bronze_machete), the
+      // blacksmith (iron_machete) or the steelsmith (steel_machete). A forge runs earlier than the explorer in
       // the default job order, so by here at least the bronzesmith's flag is
       // settled and a caster that replenished bronze mid-tick opens the gate
       // on the same tick. If the explorer was reordered ahead of both
@@ -592,7 +602,8 @@ class GameEngine {
       if (job.id === 'explorer') {
         const bronzeGate = this.bronzeToolsMadeThisTick ?? false;
         const ironGate = this.ironToolsMadeThisTick ?? false;
-        const gateOpen = bronzeGate || ironGate || this.explorationSystem.isExplorerGateOpen();
+        const steelGate = this.steelToolsMadeThisTick ?? false;
+        const gateOpen = bronzeGate || ironGate || steelGate || this.explorationSystem.isExplorerGateOpen();
         if (!gateOpen) {
           const blocked = gatedProducers.get('geo_knowledge') ?? [];
           blocked.push(job.name);
@@ -655,6 +666,8 @@ class GameEngine {
           this.bronzeToolsMadeThisTick = false;
         } else if (job.id === 'blacksmith') {
           this.ironToolsMadeThisTick = false;
+        } else if (job.id === 'steelsmith') {
+          this.steelToolsMadeThisTick = false;
         }
         // A stalled job also waits on inputs for whatever it produces; a
         // pure consumer produces nothing, so it stalls no output resource.
@@ -678,6 +691,8 @@ class GameEngine {
         this.bronzeToolsMadeThisTick = true;
       } else if (job.id === 'blacksmith' && unlockedTechs.has('iron_machete')) {
         this.ironToolsMadeThisTick = true;
+      } else if (job.id === 'steelsmith' && unlockedTechs.has('steel_machete')) {
+        this.steelToolsMadeThisTick = true;
       }
       // Record any productivity granter that worked this tick, so the
       // explorer's tool boost can follow the bronzesmith's tick-level state
@@ -773,6 +788,7 @@ class GameEngine {
     // live-stock check only if no forge was processed.
     const cacheGateOpen = (this.bronzeToolsMadeThisTick ?? false)
       || (this.ironToolsMadeThisTick ?? false)
+      || (this.steelToolsMadeThisTick ?? false)
       || this.explorationSystem.isExplorerGateOpen();
     this.processExploration(perTickRatesByJob, cacheChanceByJob, cacheGateOpen);
   }
@@ -806,26 +822,18 @@ class GameEngine {
       // The first time each village is *ever* discovered (across all
       // rebirths) is a one-time story beat, deduped against the surviving
       // story log so a later rebirth that re-discovers it stays silent.
-      const beat = village.id === 'village-1' ? STORIES.village1
-        : village.id === 'village-2' ? STORIES.village2
-          : null;
-      if (beat && !this.hasStoryEntry(beat.id)) {
-        this.addStoryEntry({
-          id: beat.id,
-          type: 'story',
-          text: beat.text,
-          gameTime: this.state.gameTime,
-          autoShow: true,
-        });
-      }
+      this.fireStoryOnce(village.discoveryStoryId);
     }
 
-    // Discovery grants skills. Checked against every found village, not just
-    // the ones found this tick, so a save written before skills existed
-    // catches up on load.
+    // Discovery grants skills, and befriending grants others. Checked against
+    // every village in the matching state, not just the ones that changed this
+    // tick, so a save written before skills existed catches up on load.
     for (const village of this.state.exploration.villages) {
       if (village.status !== 'undiscovered' && village.grantsSkill) {
         this.grantSkill(village.grantsSkill);
+      }
+      if (village.status === 'friendly' && village.friendlyGrantsSkill) {
+        this.grantSkill(village.friendlyGrantsSkill);
       }
     }
 
@@ -835,6 +843,7 @@ class GameEngine {
       // A freshly friendly village grants its per-world unlocks (techs,
       // buildings) the same tick it flips. See applyVillageUnlocks.
       this.applyVillageUnlocks(village);
+      if (village.friendlyGrantsSkill) {this.grantSkill(village.friendlyGrantsSkill);}
       this.fireStoryOnce(village.friendlyStoryId);
     }
 

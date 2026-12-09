@@ -1401,6 +1401,15 @@
   "discoverySeed": "yblxi4c4spxg",
   "storyLog": [
     {
+      "id": "story-village-2-friendly",
+      "type": "story",
+      "text": "story-village-2-friendly",
+      "gameTime": 4980.399999997661,
+      "rebirthNumber": 1,
+      "autoShow": true,
+      "read": true
+    },
+    {
       "id": "story-first-rebirth",
       "type": "story",
       "text": "story-first-rebirth",

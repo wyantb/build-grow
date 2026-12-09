@@ -48,8 +48,10 @@ Five tabs:
   The elf is on offer only once the first village is friendly: a village's
   `friendlyBoost.rebirthSpecies` (`{ elf: 1 }` for the first village) adds
   that many lives of the species to the rebirth pool each time a rebirth
-  begins while the village is friendly. A village's `friendlyStoryId` fires
-  its story beat once ever when it turns friendly.
+  begins while the village is friendly. A village's `discoveryStoryId` fires
+  its story beat once ever when it is first discovered, and its
+  `friendlyStoryId` fires one once ever when it turns friendly (every village
+  has both).
 - **Settings.** Save/load and reset controls, available mid-rebirth.
 
 The stats shown are all seven: strength, dexterity, constitution,
@@ -94,7 +96,8 @@ the tick; it is a ledger. It holds:
   births' snapshots, most-recent first. A first-ever rebirth has empty rings.
 - `rebirthCount` — display only; not a gate.
 - `skills` — skill ids the avatar knows. Permanent; a village's discovery can
-  grant one (village 2 grants `faith_instinct`; the first monument grants `inspiring_faith`).
+  grant one (village 2's discovery grants `faith_instinct`; village 3's
+  friendship grants `mana_instinct`; the first monument grants `inspiring_faith`).
 
 The per-run influence resources (`cultural_influence`,
 `production_influence`, `scientific_influence`, and the derived

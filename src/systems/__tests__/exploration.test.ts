@@ -4,10 +4,46 @@ import { createTestWorld } from './testWorld.js';
 import { RESOURCES } from '../../data/resources.js';
 import { CACHE_CHANCE_PER_TICK } from '../explorationSystem.js';
 import { isJobAvailable } from '../../data/jobs.js';
+import { STORIES } from '../../data/story.js';
 
 // A deterministic RNG that always returns 0.999, so the cache roll (0.1%
 // chance) never fires unless a test forces it with a smaller value.
 const noCacheRng = () => 0.999;
+
+describe('Explorer steelsmith gate', () => {
+  const steelWorld = (steel: number, researchedTechs: string[]) =>
+    new GameEngine(
+      createTestWorld({
+        population: 4,
+        workers: { steelsmith: 1, explorer: 1 },
+        resources: { steel },
+        researchedTechs,
+      }),
+      noCacheRng,
+    );
+
+  it('opens when a steelsmith with steel_machete is staffed and can afford its steel', () => {
+    expect.assertions(1);
+    expect(steelWorld(10, ['exploration', 'steel_machete']).isExplorerGateOpen()).toBe(true);
+  });
+
+  it('stays closed without steel_machete', () => {
+    expect.assertions(1);
+    expect(steelWorld(10, ['exploration']).isExplorerGateOpen()).toBe(false);
+  });
+
+  it('stays closed when the steelsmith cannot afford its steel', () => {
+    expect.assertions(1);
+    expect(steelWorld(0, ['exploration', 'steel_machete']).isExplorerGateOpen()).toBe(false);
+  });
+
+  it('lets explorers produce geo-knowledge', () => {
+    expect.assertions(1);
+    const engine = steelWorld(10, ['exploration', 'steel_machete']);
+    engine.runTicks(1);
+    expect(engine.getState().resources.geo_knowledge).toBeGreaterThan(0);
+  });
+});
 
 describe('Explorer bronzesmith gate', () => {
   it('stays closed when no bronzesmith is staffed', () => {

@@ -53,8 +53,9 @@ const TICKS_PER_GIFT = 15 * TICKS_PER_SECOND;
  * It owns the rules that sit outside the normal job production loop:
  * - Explorers do not function unless a tool forge is staffed and can
  *   afford its metal: a bronzesmith (`brazier_tender`, gated by
- *   `bronze_machete`) or a blacksmith (gated by `iron_machete`). This is a
- *   global gate, not per guild.
+ *   `bronze_machete`), a blacksmith (gated by `iron_machete`) or a
+ *   steelsmith (gated by `steel_machete`). This is a global gate, not per
+ *   guild.
  * - Geo-knowledge thresholds discover villages; a cultural- or
  *   scientific-influence threshold (whichever is higher counts) promotes
  *   them to friendly. Both influences are produced in the normal job loop
@@ -93,8 +94,9 @@ class ExplorationSystem {
    * Whether the explorer gate is open this tick.
    *
    * The gate is global: one staffed, affordable tool forge keeps every
-   * explorer functioning. Either forge qualifies — a bronzesmith (gated by
-   * `bronze_machete`) or a blacksmith (gated by `iron_machete`). "Can
+   * explorer functioning. Any forge qualifies — a bronzesmith (gated by
+   * `bronze_machete`), a blacksmith (gated by `iron_machete`) or a
+   * steelsmith (gated by `steel_machete`). "Can
    * afford" uses the same test the job loop applies — the stock covers the
    * full consumption of all the forge's workers.
    */
@@ -104,6 +106,10 @@ class ExplorationSystem {
       return true;
     }
     if (researched.has('iron_machete') && this.canAffordConsumption('blacksmith')) {
+      return true;
+    }
+
+    if (researched.has('steel_machete') && this.canAffordConsumption('steelsmith')) {
       return true;
     }
 
