@@ -1403,7 +1403,7 @@
     {
       "id": "story-village-1-friendly-second-life",
       "type": "story",
-      "text": "(Riverrun) story-village-1-friendly-second-life",
+      "text": "(Riverrun) A little more prepared for a confusing encounter, you collected more DNA from the same village of elves your people impressed early in the prior timeline. But - no old man, no young woman, no one out of place that suspects a thing.\n\nSomehow...also frustrating. Your job, your essence, your pride is being able to discover new information. Make sense of the confusing. Tame the wild. But here, with these people, you have means of gaining knowledge. Frustrating.",
       "gameTime": 4980.399999997661,
       "rebirthNumber": 1,
       "autoShow": true,
@@ -1412,7 +1412,7 @@
     {
       "id": "story-village-2-friendly",
       "type": "story",
-      "text": "(Hephaestia) story-village-2-friendly",
+      "text": "(Hephaestia) Productive traders, these people are - it seems like the coffee they source could be an amusing commodity for your people. You consider tasking several of your merchants to obtaining a steady supply of it. If only they had tea...",
       "gameTime": 4980.399999997661,
       "rebirthNumber": 1,
       "autoShow": true,
