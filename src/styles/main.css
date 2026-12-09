@@ -515,6 +515,19 @@ body.light-mode .category-heading {
   border-bottom-color: #ccc;
 }
 
+.resource-tab-panel .category-heading:not(:first-child) {
+  margin-top: 16px;
+}
+
+.resource-tab-empty {
+  color: #aaa;
+  font-size: 0.9rem;
+}
+
+body.light-mode .resource-tab-empty {
+  color: #555;
+}
+
 .building-list {
   display: flex;
   flex-wrap: wrap;

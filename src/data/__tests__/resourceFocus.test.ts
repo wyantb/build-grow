@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach } from 'vitest';
-import { JOBS, JOBS_BY_RESOURCE, jobProducesResource, jobUsesResource } from '../jobs.js';
+import { JOBS, JOBS_BY_RESOURCE, jobProducesResource, jobUsesResource, getResourceTabEntries, getAvailableJobIds } from '../jobs.js';
 import {
   BUILDING_TYPES,
   PRODUCER_BUILDINGS_BY_RESOURCE,
@@ -12,9 +12,8 @@ import {
   isJobFilterableResource,
   getJobResourceFilter,
   setJobFilter,
-  toggleJobFilter,
-  clearJobResourceFilter,
 } from '../../hooks/useJobResourceFilter.js';
+import { getResourceTab, openResourceTab, closeResourceTab, toggleResourceTab } from '../../hooks/useResourceTab.js';
 
 const noTechs = new Set<string>();
 
@@ -257,7 +256,7 @@ describe('useJobResourceFilter (Jobs-tab filter signal)', () => {
   // Module-scoped signal: reset before each test so a prior filter does
   // not bleed across.
   beforeEach(() => {
-    clearJobResourceFilter();
+    setJobFilter(null);
   });
 
   it('gold and the influence currencies are not filterable', () => {
@@ -299,37 +298,116 @@ describe('useJobResourceFilter (Jobs-tab filter signal)', () => {
     setJobFilter(null);
     expect(getJobResourceFilter()).toBe(null);
   });
+});
 
-  it('toggleJobFilter sets a fresh resource', () => {
-    expect.assertions(1);
-    toggleJobFilter('wood');
-    expect(getJobResourceFilter()).toBe('wood');
+describe('useResourceTab (resource tab signal)', () => {
+  // Module-scoped signal: reset before each test.
+  beforeEach(() => {
+    closeResourceTab();
   });
 
-  it('toggleJobFilter clears when toggling the active resource', () => {
+  it('has no resource before one is opened', () => {
     expect.assertions(1);
-    setJobFilter('wood');
-    toggleJobFilter('wood');
-    expect(getJobResourceFilter()).toBe(null);
+    expect(getResourceTab()).toBe(null);
   });
 
-  it('toggleJobFilter swaps to a different resource', () => {
+  it('openResourceTab targets a focusable resource', () => {
     expect.assertions(1);
-    setJobFilter('wood');
-    toggleJobFilter('stone');
+    openResourceTab('wood');
+    expect(getResourceTab()).toBe('wood');
+  });
+
+  it('openResourceTab retargets the tab to another resource', () => {
+    expect.assertions(1);
+    openResourceTab('wood');
+    openResourceTab('stone');
+    expect(getResourceTab()).toBe('stone');
+  });
+
+  it('openResourceTab ignores a non-focusable resource', () => {
+    expect.assertions(2);
+    openResourceTab('gold');
+    expect(getResourceTab()).toBe(null);
+    openResourceTab('wood');
+    openResourceTab('cultural_influence');
+    expect(getResourceTab()).toBe('wood');
+  });
+
+  it('closeResourceTab removes the target', () => {
+    expect.assertions(1);
+    openResourceTab('food');
+    closeResourceTab();
+    expect(getResourceTab()).toBe(null);
+  });
+
+  it('toggleResourceTab opens a fresh resource and removes the tab on a second click', () => {
+    expect.assertions(4);
+    expect(toggleResourceTab('wood')).toBe(true);
+    expect(getResourceTab()).toBe('wood');
+    expect(toggleResourceTab('wood')).toBe(false);
+    expect(getResourceTab()).toBe(null);
+  });
+
+  it('toggleResourceTab retargets to a different resource', () => {
+    expect.assertions(2);
+    openResourceTab('wood');
+    expect(toggleResourceTab('stone')).toBe(true);
+    expect(getResourceTab()).toBe('stone');
+  });
+
+  it('toggleResourceTab ignores a non-focusable resource', () => {
+    expect.assertions(2);
+    expect(toggleResourceTab('gold')).toBe(false);
+    expect(getResourceTab()).toBe(null);
+  });
+
+  it('does not touch the Jobs-tab filter', () => {
+    expect.assertions(2);
+    setJobFilter('stone');
+    openResourceTab('wood');
     expect(getJobResourceFilter()).toBe('stone');
+    expect(getResourceTab()).toBe('wood');
+    setJobFilter(null);
+  });
+});
+
+describe('getResourceTabEntries (jobs and the buildings housing them)', () => {
+  const allJobIds = Object.keys(JOBS);
+
+  it('lists exactly the jobs that use the resource, in the order given', () => {
+    expect.assertions(1);
+    const { jobIds } = getResourceTabEntries('wood', allJobIds);
+    expect(jobIds).toEqual(allJobIds.filter((id) => jobUsesResource(id, 'wood')));
   });
 
-  it('toggleJobFilter ignores a non-filterable resource', () => {
+  it('lists the lumberjack post for wood', () => {
     expect.assertions(1);
-    toggleJobFilter('gold');
-    expect(getJobResourceFilter()).toBe(null);
+    const { buildingIds } = getResourceTabEntries('wood', allJobIds);
+    expect(buildingIds.has('lumberjack')).toBe(true);
   });
 
-  it('clearJobResourceFilter resets to null', () => {
+  it('lists the building of a consumer job too', () => {
+    expect.assertions(2);
+    const consumer = allJobIds.find(
+      (id) => !jobProducesResource(id, 'bronze') && jobUsesResource(id, 'bronze'),
+    );
+    expect(consumer).toBeDefined();
+    const { buildingIds } = getResourceTabEntries('bronze', allJobIds);
+    expect(buildingIds.has(JOBS[consumer ?? '']?.buildingId ?? ('' as never))).toBe(true);
+  });
+
+  it('names only buildings that house a listed job', () => {
     expect.assertions(1);
-    setJobFilter('food');
-    clearJobResourceFilter();
-    expect(getJobResourceFilter()).toBe(null);
+    const { jobIds, buildingIds } = getResourceTabEntries('food', allJobIds);
+    const housing = new Set(jobIds.map((id) => JOBS[id]?.buildingId));
+    expect([...buildingIds].every((id) => housing.has(id))).toBe(true);
+  });
+
+  it('leaves out jobs that are not in the visible list', () => {
+    expect.assertions(2);
+    const visible = getAvailableJobIds({}, allJobIds);
+    const { jobIds } = getResourceTabEntries('wood', visible);
+    expect(jobIds.every((id) => visible.includes(id))).toBe(true);
+    expect(getResourceTabEntries('wood', []).jobIds).toEqual([]);
   });
 });

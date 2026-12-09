@@ -48,8 +48,8 @@ gold/interactive rule has a matching `body.light-mode` override.
 
 ## Tabs
 
-The main section is tabbed (Buildings, Jobs, Market, Settings, plus
-Resources on narrow screens). Implementation: `src/components/game/*`
+The main section is tabbed (a resource tab once one exists, Buildings,
+Jobs, Market, Settings, plus Resources on narrow screens). Implementation: `src/components/game/*`
 panels behind a `.tabs` row.
 
 ```css
@@ -236,6 +236,32 @@ Only rendered rows/buttons highlight — a building locked behind tech is not
 visible, so it cannot highlight; a job whose building is unbuilt has no
 row. The highlight is hover-only: touch devices get no focus affordance,
 matching the tooltip behavior.
+
+## Resource tab
+
+Clicking a focusable resource row opens a tab named after the resource and
+jumps to it. The tab is the first in the row, before Buildings, and is
+created on the first click; clicking another resource retargets the same
+tab; clicking the resource the tab shows removes it. It is also cleared
+when a rebirth ends. The target lives in a module-scope
+signal (`src/hooks/useResourceTab.ts`), is UI state only, and is never
+saved. Resources that cannot be focused (gold, the influences) do nothing
+on click. The row of the resource the tab shows carries the filter-active
+ring.
+
+The pane has two sections, each a flat `category-heading` followed by its
+list:
+
+- **Buildings** — a flex-wrapped `.building-list` of `BuildingButton`s (the
+  same button as the Buildings tab, tooltip included) for the unlocked
+  buildings that house the listed jobs. Not grouped by district.
+- **Jobs** — the `JobRow`s (the same row as the Jobs tab) for the visible
+  jobs that produce *or consume* the resource, in the player's job order,
+  without the drag handle and order arrows. `getResourceTabEntries` in
+  `data/jobs.ts` picks both lists.
+
+A section with nothing to list is left out. The Jobs tab's own resource
+`<select>` filter is separate state and is not affected by the resource tab.
 
 ## Tooltips
 

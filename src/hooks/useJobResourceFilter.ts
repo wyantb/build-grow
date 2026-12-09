@@ -7,16 +7,14 @@ import { isResourceFocusable } from './useResourceFocus.js';
  * filter is off.
  *
  * This is pure UI state, not gameplay — not part of the engine, not mirrored
- * from world state, and never saved. It lives at module scope so the Jobs
- * tab (the filter `<select>`) and the resource panel (click-to-filter) share
- * one source of truth, mirroring the `useResourceFocus` / `useSettings`
- * pattern. The Jobs `<select>` writes it; clicking a resource row while the
- * Jobs tab is open writes it (toggling off on a second click); navigating
- * away from the Jobs tab clears it.
+ * from world state, and never saved. It lives at module scope, mirroring the
+ * `useResourceFocus` / `useSettings` pattern, so the filter survives
+ * switching tabs. Only the Jobs `<select>` writes it.
  *
  * Kept separate from the hover `useResourceFocus` signal: hover is a
  * transient highlight, this is a sticky filter that also hides non-matching
- * rows and the reorder controls.
+ * rows and the reorder controls. Kept separate from `useResourceTab` too:
+ * the resource tab has its own target resource.
  */
 
 const [jobResourceFilter, setJobResourceFilter] = createSignal<ResourceEnum | null>(null);
@@ -42,21 +40,4 @@ export const setJobFilter = (key: ResourceEnum | null): void => {
     return;
   }
   setJobResourceFilter(key);
-};
-
-/**
- * Toggle the Jobs filter: set it when a different resource is chosen, clear
- * it when the same resource is chosen again. The resource-panel click uses
- * this so a second click on the active row turns the filter off.
- */
-export const toggleJobFilter = (key: ResourceEnum): void => {
-  if (!isJobFilterableResource(key)) {
-    return;
-  }
-  setJobResourceFilter((prev) => (prev === key ? null : key));
-};
-
-/** Clear the Jobs filter. Used when navigating away from the Jobs tab. */
-export const clearJobResourceFilter = (): void => {
-  setJobResourceFilter(null);
 };

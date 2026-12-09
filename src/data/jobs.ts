@@ -819,3 +819,28 @@ export const jobUsesResource = (jobId: string, key: ResourceEnum): boolean => {
 
   return rate !== undefined && rate > 0;
 };
+
+/**
+ * What the resource tab lists for a resource: the jobs among `jobIds` that
+ * use it, and the buildings that house those jobs.
+ *
+ * `jobIds` is the visible job order, so the result keeps the player's job
+ * order and never names a job whose building is not up yet.
+ */
+export const getResourceTabEntries = (
+  key: ResourceEnum,
+  jobIds: string[],
+): { jobIds: string[]; buildingIds: Set<BuildingId> } => {
+  const matching = jobIds.filter((jobId) => jobUsesResource(jobId, key));
+  const buildingIds = new Set<BuildingId>();
+
+  for (const jobId of matching) {
+    const buildingId = BUILDING_FOR_JOB[jobId];
+
+    if (buildingId) {
+      buildingIds.add(buildingId);
+    }
+  }
+
+  return { jobIds: matching, buildingIds };
+};

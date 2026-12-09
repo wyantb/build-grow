@@ -8,12 +8,8 @@ import Tooltip from '../ui/Tooltip.js';
 import { StorageFullIcon, WarningIcon } from '../ui/icons.js';
 import { RESOURCES, RAW_MATERIAL_RESOURCES, MANUFACTURED_RESOURCES, METAPHYSICAL_RESOURCES, INFLUENCE_RESOURCES } from '../../data/resources.js';
 import type { ResourceEnum, ResourceEntry, CappedResource } from '../../data/resources.js';
-import { focusResource, clearResourceFocus } from '../../hooks/useResourceFocus.js';
-import {
-  getJobResourceFilter,
-  toggleJobFilter,
-  isJobFilterableResource,
-} from '../../hooks/useJobResourceFilter.js';
+import { focusResource, clearResourceFocus, isResourceFocusable } from '../../hooks/useResourceFocus.js';
+import { getResourceTab, toggleResourceTab } from '../../hooks/useResourceTab.js';
 import type { VillageTab } from '../../App.js';
 
 type ResourceRowDef = {
@@ -63,7 +59,7 @@ const INFLUENCE_ROWS: ResourceRowDef[] = INFLUENCE_RESOURCES.map((key) => ({ key
 const ResourceRow = (props: {
   row: ResourceRowDef;
   rates: () => { [K in ResourceEnum]: number };
-  activeTab: () => VillageTab;
+  openTab: (tab: VillageTab) => void;
 }) => {
   const gameState = getGameState();
 
@@ -220,19 +216,19 @@ const ResourceRow = (props: {
     return <>{parts}</>;
   };
 
-  // Clicking a resource row while the Jobs tab is open toggles that
-  // resource as the Jobs-list filter (a second click clears it). Ignored for
-  // non-filterable resources (gold, the influences, research) so a click on
-  // those is a no-op rather than a silent failure.
+  // Clicking a resource row opens the resource tab on that resource and
+  // jumps to it; clicking the shown resource again removes the tab. Ignored for resources with no jobs to list (gold and the
+  // influences), so a click on those is a no-op rather than a silent failure.
   const onRowClick = (): void => {
-    if (props.activeTab() !== 'jobs') {return;}
-    if (!isJobFilterableResource(props.row.key)) {return;}
-    toggleJobFilter(props.row.key);
+    if (!isResourceFocusable(props.row.key)) {return;}
+    if (toggleResourceTab(props.row.key)) {
+      props.openTab('resource');
+    }
   };
 
   const rowClass = (): string => {
     const classes = ['resource-row'];
-    if (getJobResourceFilter() === props.row.key) {
+    if (getResourceTab() === props.row.key) {
       classes.push('resource-row-filter-active');
     }
 
@@ -296,7 +292,7 @@ const useResourceVisible = (key: ResourceEnum): (() => boolean) => {
     && (requiresSkills ?? []).every((skill) => gameState.hasSkill(skill));
 };
 
-const ResourcePanel: Component<{ activeTab: () => VillageTab }> = (props) => {
+const ResourcePanel: Component<{ openTab: (tab: VillageTab) => void }> = (props) => {
   const gameState = getGameState();
 
   const rates = createMemo(() => gameState.getResourceRates());
@@ -349,7 +345,7 @@ const ResourcePanel: Component<{ activeTab: () => VillageTab }> = (props) => {
         {(row) => {
           const isVisible = useResourceVisible(row.key);
 
-          return <Show when={isVisible()}><ResourceRow row={row} rates={rates} activeTab={props.activeTab} /></Show>;
+          return <Show when={isVisible()}><ResourceRow row={row} rates={rates} openTab={props.openTab} /></Show>;
         }}
       </For>
       <div class="solid-resource-divider" />
@@ -362,7 +358,7 @@ const ResourcePanel: Component<{ activeTab: () => VillageTab }> = (props) => {
 
           const isVisible = useResourceVisible(row.key);
 
-          return <Show when={isVisible()}><ResourceRow row={row} rates={rates} activeTab={props.activeTab} /></Show>;
+          return <Show when={isVisible()}><ResourceRow row={row} rates={rates} openTab={props.openTab} /></Show>;
         }}
       </For>
       <Show when={MANUFACTURED_ROWS.length > 0}>
@@ -371,7 +367,7 @@ const ResourcePanel: Component<{ activeTab: () => VillageTab }> = (props) => {
           {(row) => {
             const isVisible = useResourceVisible(row.key);
 
-            return <Show when={isVisible()}><ResourceRow row={row} rates={rates} activeTab={props.activeTab} /></Show>;
+            return <Show when={isVisible()}><ResourceRow row={row} rates={rates} openTab={props.openTab} /></Show>;
           }}
         </For>
       </Show>
@@ -385,7 +381,7 @@ const ResourcePanel: Component<{ activeTab: () => VillageTab }> = (props) => {
 
             const isVisible = useResourceVisible(row.key);
 
-            return <Show when={isVisible()}><ResourceRow row={row} rates={rates} activeTab={props.activeTab} /></Show>;
+            return <Show when={isVisible()}><ResourceRow row={row} rates={rates} openTab={props.openTab} /></Show>;
           }}
         </For>
       </Show>
@@ -395,7 +391,7 @@ const ResourcePanel: Component<{ activeTab: () => VillageTab }> = (props) => {
           {(row) => {
             const isVisible = useResourceVisible(row.key);
 
-            return <Show when={isVisible()}><ResourceRow row={row} rates={rates} activeTab={props.activeTab} /></Show>;
+            return <Show when={isVisible()}><ResourceRow row={row} rates={rates} openTab={props.openTab} /></Show>;
           }}
         </For>
       </Show>
