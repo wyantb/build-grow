@@ -522,7 +522,7 @@ export const RESOURCES = {
     category: 'influence',
     production: null,
     unlocksTech: null,
-    requiresSkills: ['faith_instinct', 'mana_instinct'],
+    requiresSkills: ['faith_instinct', 'mana_knowledge'],
   }),
   /**
    * World Influence, the compounding prestige layer (Pillar D).

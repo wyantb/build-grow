@@ -128,6 +128,18 @@ export const BUILDING_TYPES: BuildingType[] = [
     category: 'Residential Block',
   },
   {
+    id: 'shaman_hut',
+    name: 'Shaman Hut',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'A small hut where a shaman sits with the aether. Provides work for a shaman, who draws mana from the world pool and lends it to one district.',
+    cost: { wood: 10 },
+    requiresTechs: ['shamanist_mana_rituals'],
+    housingBonus: 1,
+    // One hut only; a later tech can raise the limit with maxBuildingUpgrades.
+    maxBuildings: 1,
+    category: 'Residential Block',
+  },
+  {
     id: 'insula',
     name: 'Insula',
     description: 'A multi-story concrete-and-clay apartment block. Requires concrete to build, and plays to inspire the people. Provides additional pop capacity.',

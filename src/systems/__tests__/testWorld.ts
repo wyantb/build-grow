@@ -4,6 +4,7 @@ import type { MarketResource } from '../../data/market.js';
 import { DEFAULT_SPECIES_ID, NEUTRAL_STATS, SPECIES } from '../../data/species.js';
 import { normalizeJobOrder } from '../../data/jobs.js';
 import { EMPTY_RESOURCE_BASE } from '../../data/resources.js';
+import { MANA_PULSE_INTERVAL } from '../../data/mana.js';
 
 export interface WorldOverrides {
   population?: number;
@@ -103,6 +104,9 @@ export function createTestWorld(overrides: WorldOverrides = {}): WorldState {
 
   if (overrides.gameTime !== undefined) {
     state.gameTime = overrides.gameTime;
+    // The pulse clock starts on the last whole interval, so a world that
+    // begins late does not owe the pulses before it.
+    state.lastPulseTime = Math.floor(overrides.gameTime / MANA_PULSE_INTERVAL) * MANA_PULSE_INTERVAL;
   }
 
   for (const job of Object.values(state.jobs)) {

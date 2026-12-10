@@ -12,6 +12,7 @@ import { fillResource, EMPTY_RESOURCE_BASE } from '../data/resources.js';
 import { getBuildingType } from '../data/buildings.js';
 import { ensureMonumentEntries, getMonumentType } from '../data/monuments.js';
 import { getSpecies } from '../data/species.js';
+import { MANA_PULSE_INTERVAL, isAttunementMode, isBoostableDistrict } from '../data/mana.js';
 import type { Stats } from '../data/species.js';
 import { GAME_VERSION, isVersionCompatible } from './gameVersion.js';
 import {
@@ -214,6 +215,11 @@ export const serializeState = (state: WorldState): SavePayload => {
     monuments: Object.fromEntries(
       Object.entries(state.monuments).map(([id, m]) => [id, { ...m }]),
     ),
+    worldMana: state.worldMana,
+    worldManaSeed: state.worldManaSeed,
+    lastPulseTime: state.lastPulseTime,
+    shamanAttunement: { ...state.shamanAttunement },
+    shamanDistrict: state.shamanDistrict,
     // Only each village's status is saved; the rest comes from the village
     // catalog on load. A village the catalog no longer knows about is
     // skipped on load, the same way an unknown job or building is.
@@ -316,6 +322,27 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
   state.discoverySeed = isValidSeed(payload.discoverySeed)
     ? payload.discoverySeed
     : createRandomSeed();
+
+  // A save written before mana existed has no pool: it starts empty with a
+  // fresh seed, and its pulse clock sits on the last whole interval so the
+  // load does not owe a backlog of pulses.
+  state.worldMana = Math.max(0, payload.worldMana ?? 0);
+  state.worldManaSeed = isValidSeed(payload.worldManaSeed)
+    ? payload.worldManaSeed
+    : createRandomSeed();
+  state.lastPulseTime = payload.lastPulseTime
+    ?? Math.floor(payload.gameTime / MANA_PULSE_INTERVAL) * MANA_PULSE_INTERVAL;
+  state.shamanAttunement = {
+    mode: isAttunementMode(payload.shamanAttunement?.mode)
+      ? payload.shamanAttunement.mode
+      : state.shamanAttunement.mode,
+    fallbackDistrict: isBoostableDistrict(payload.shamanAttunement?.fallbackDistrict)
+      ? payload.shamanAttunement.fallbackDistrict
+      : state.shamanAttunement.fallbackDistrict,
+  };
+  state.shamanDistrict = isBoostableDistrict(payload.shamanDistrict)
+    ? payload.shamanDistrict
+    : state.shamanAttunement.fallbackDistrict;
 
   for (const [jobId, saved] of Object.entries(payload.jobs)) {
     const catalogJob = JOBS[jobId];

@@ -123,6 +123,14 @@ The first three are true accrued resources; `world_influence` is derived:
   scientific_influence`. Its per-run amount resets each rebirth; only its
   history snapshots persist. See `game_design/rebirth.md`.
 
+## World mana
+
+The world mana pool is a per-world value kept beside the resources, not a
+catalog resource: it has no cap, no market and no row in the resource list.
+It resets each rebirth and is not a prestige resource. It is shown in the
+Resources header once the avatar knows `mana_instinct`. See
+`game_design/mana.md`.
+
 ## New raw and manufactured resources (Classical Age)
 
 Two resources arrive with the Glassblowing tech (Classical era):

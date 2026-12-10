@@ -54,6 +54,11 @@ exact numbers.
 first tools and storage: clay, silos, paper, a chief, farm houses.
 *Assumes:* nothing; the player has a handful of people and a few huts.
 
+A skill can gate a tech: **Shamanist Mana Rituals** (10 research, Neolithic)
+is hidden until the avatar knows the `shamanism` skill, which the Faith buy
+Foundation - Shamanist Mana Rituals grants. It unlocks the Shaman Hut (see
+`game_design/mana.md`).
+
 ### Bronze Age (~150-600)
 *Vibe:* metal and writing. Mining, writing, bronze alloying, the first
 shed reinforcement, and the **tool splits**: one tech per job that a

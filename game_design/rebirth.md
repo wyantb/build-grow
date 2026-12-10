@@ -129,6 +129,7 @@ to date, read-only.
 | Foundation Storage | 1 | once | +25% to non-research storage caps |
 | Foundation Research Cap | 3 | once | +25% to the research storage cap |
 | Foundation Productivity | 1 | once | +10% to raw and manufactured production |
+| Foundation - Shamanist Mana Rituals | 1 | once | Needs the `mana_instinct` skill to be offered. Grants the `shamanism` skill, which opens the Shamanist Mana Rituals tech (see `mana.md`) |
 | Hoarding | 3 | forever | +5% non-research storage cap per buy |
 | Scholarship | 5 | forever | +5% research storage cap per buy |
 | Yield | 2 | forever | +5% raw material productivity per buy |
@@ -173,12 +174,15 @@ on the cap / net rate, never folded into `getJobFactor`. The stacking
 order for a producing job's net rate is:
 
 ```
-netRate = (base × statFactor × toolBoost × faithProductivity × worldInfluenceBoost)
+netRate = (base × statFactor × toolBoost × faithProductivity × worldInfluenceBoost × shamanBoost)
           − consumption
 ```
 
-where `faithProductivity` and `worldInfluenceBoost` are each `≥1` and
-stack multiplicatively.
+where `faithProductivity`, `worldInfluenceBoost` and `shamanBoost` are each
+`≥1` and stack multiplicatively. `shamanBoost` is 1 unless the job's building
+sits in the district the shamans boost, and it applies to every resource the
+job produces (see `game_design/mana.md`). The world mana pool and the shaman
+settings are per-world: the pool resets at rebirth, the settings carry over.
 
 ## World Influence
 

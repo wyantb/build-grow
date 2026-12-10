@@ -1,0 +1,220 @@
+/**
+ * The mana rules that read the world and change nothing: how much the
+ * shamans pull, what the pull boosts, and which district it boosts. The
+ * engine owns the writes (pulses, decay, capture, the chosen district); the
+ * rates, tooltips and tests read through here. See `game_design/mana.md`.
+ */
+import { MONUMENTS } from '../data/monuments.js';
+import { RESOURCES } from '../data/resources.js';
+import type { ResourceEnum } from '../data/resources.js';
+import {
+  BOOSTABLE_DISTRICTS,
+  JOB_DISTRICT,
+  MANA_BOOST_COEF,
+  MANA_PULL_RATE,
+  RESOURCE_DISTRICTS,
+  SHAMAN_JOB_ID,
+  SHAMAN_SWITCH_MARGIN,
+  getAttunementMode,
+} from '../data/mana.js';
+import type { BoostableDistrict } from '../data/mana.js';
+import type { WorldState } from '../types/worldState.js';
+import { NEUTRAL_STATS } from '../data/species.js';
+import { getAverageStats, getStatFactor } from './stats.js';
+import { getMonumentCopyCostState, getMonumentProgress, isMonumentBuilding } from './engineLogic.js';
+
+/**
+ * The mana the staffed shamans pull from the pool each second: every shaman
+ * takes `MANA_PULL_RATE` of the current pool, scaled by their mana
+ * sensitivity. Never more than the pool holds.
+ */
+export function getManaCapturePerSecond(state: WorldState): number {
+  const job = state.jobs[SHAMAN_JOB_ID];
+
+  if (!job || job.workers <= 0 || state.worldMana <= 0) {return 0;}
+
+  const stats = getAverageStats(job.species, (speciesId) =>
+    state.species[speciesId]?.stats ?? NEUTRAL_STATS);
+  const pull = job.workers * getStatFactor(stats.manaSensitivity) * MANA_PULL_RATE;
+
+  return Math.max(0, pull) * state.worldMana;
+}
+
+/** The production multiplier a given capture rate grants the boosted district. */
+export function getManaBoostFor(capturedPerSecond: number): number {
+  return 1 + MANA_BOOST_COEF * Math.log10(1 + Math.max(0, capturedPerSecond));
+}
+
+/** The production multiplier the shamans give their district right now. */
+export function getShamanBoostState(state: WorldState): number {
+  return getManaBoostFor(getManaCapturePerSecond(state));
+}
+
+/**
+ * The shaman boost on one job's production: the district multiplier when the
+ * job's building sits in the boosted district, 1 for every other job.
+ */
+export function getJobShamanBoostState(state: WorldState, jobId: string): number {
+  if (JOB_DISTRICT[jobId] !== state.shamanDistrict) {return 1;}
+
+  return getShamanBoostState(state);
+}
+
+/**
+ * Which part of a monument's bill each district would produce.
+ *
+ * A bill line is worth `amount × baseFactor`; influence lines (the sink) are
+ * left out. A line's value goes to the district that produces its resource,
+ * split evenly when several do, and is dropped when no boostable district
+ * makes it.
+ */
+export function getBillDistrictValues(
+  bill: Partial<Record<ResourceEnum, number>>,
+): Map<BoostableDistrict, number> {
+  const values = new Map<BoostableDistrict, number>();
+
+  for (const [key, amount] of Object.entries(bill) as [ResourceEnum, number][]) {
+    const entry = RESOURCES[key];
+
+    if (!entry || entry.category === 'influence') {continue;}
+
+    const districts = RESOURCE_DISTRICTS.get(key);
+
+    if (!districts || districts.length === 0) {continue;}
+
+    const share = (amount * entry.baseFactor) / districts.length;
+
+    for (const district of districts) {
+      values.set(district, (values.get(district) ?? 0) + share);
+    }
+  }
+
+  return values;
+}
+
+/** The value of a whole bill: `amount × baseFactor` summed, influence left out. */
+export function getBillValue(bill: Partial<Record<ResourceEnum, number>>): number {
+  let value = 0;
+
+  for (const [key, amount] of Object.entries(bill) as [ResourceEnum, number][]) {
+    const entry = RESOURCES[key];
+
+    if (!entry || entry.category === 'influence') {continue;}
+
+    value += amount * entry.baseFactor;
+  }
+
+  return value;
+}
+
+/**
+ * The monuments the shamans can follow, in catalog order: those with at least
+ * one step paid, whose build is still toggled on. A finished copy resets to
+ * 0%, and a monument the player switched off is ignored.
+ */
+export function getMonumentsBeingBuilt(state: WorldState): string[] {
+  return MONUMENTS
+    .filter((m) => isMonumentBuilding(state, m.id) && getMonumentProgress(state, m.id) >= 1)
+    .map((m) => m.id);
+}
+
+/** A monument's bill for the copy in progress: whole, or what is still unpaid. */
+function getBasisBill(
+  state: WorldState,
+  monumentId: string,
+  basis: 'total' | 'remaining',
+): Partial<Record<ResourceEnum, number>> {
+  const bill = getMonumentCopyCostState(state, monumentId);
+
+  if (basis === 'total') {return bill;}
+
+  const unpaid = 1 - getMonumentProgress(state, monumentId) / 100;
+
+  return Object.fromEntries(
+    Object.entries(bill).map(([key, amount]) => [key, (amount ?? 0) * unpaid]),
+  );
+}
+
+/**
+ * The per-district value the attunement mode follows right now, or null when
+ * no monument is being built (or nothing in the followed bill is produced by
+ * a boostable district).
+ *
+ * `all` adds up the bills of every monument being built; `cheapest` and
+ * `priciest` pick one monument by the value of its bill (read the way the
+ * mode reads it) and ties go to the earliest in the catalog.
+ */
+export function getAttunementValues(state: WorldState): Map<BoostableDistrict, number> | null {
+  const building = getMonumentsBeingBuilt(state);
+
+  if (building.length === 0) {return null;}
+
+  const mode = getAttunementMode(state.shamanAttunement.mode);
+  const values = new Map<BoostableDistrict, number>();
+
+  const addBill = (monumentId: string) => {
+    for (const [district, value] of getBillDistrictValues(getBasisBill(state, monumentId, mode.basis))) {
+      values.set(district, (values.get(district) ?? 0) + value);
+    }
+  };
+
+  if (mode.monuments === 'all') {
+    building.forEach(addBill);
+  } else {
+    let chosen: string | undefined;
+    let chosenValue = 0;
+
+    for (const id of building) {
+      const value = getBillValue(getBasisBill(state, id, mode.basis));
+
+      if (chosen === undefined || (mode.monuments === 'cheapest' ? value < chosenValue : value > chosenValue)) {
+        chosen = id;
+        chosenValue = value;
+      }
+    }
+
+    if (chosen !== undefined) {addBill(chosen);}
+  }
+
+  for (const value of values.values()) {
+    if (value > 0) {return values;}
+  }
+
+  return null;
+}
+
+/**
+ * The district the shamans should boost now.
+ *
+ * With no monument to follow it is the fallback district, at once. Otherwise
+ * it is the district with the largest value, but the boost only leaves its
+ * current district when the new top beats the current one by
+ * `SHAMAN_SWITCH_MARGIN` or more, so two close districts cannot trade the
+ * boost back and forth as the bills shrink.
+ */
+export function resolveShamanDistrict(state: WorldState): BoostableDistrict {
+  const values = getAttunementValues(state);
+
+  if (!values) {return state.shamanAttunement.fallbackDistrict;}
+
+  let top: BoostableDistrict = state.shamanAttunement.fallbackDistrict;
+  let topValue = -1;
+
+  // Ties go to the earlier district in display order.
+  for (const district of BOOSTABLE_DISTRICTS) {
+    const value = values.get(district) ?? 0;
+
+    if (value > topValue) {
+      top = district;
+      topValue = value;
+    }
+  }
+
+  const current = state.shamanDistrict;
+
+  if (top === current) {return current;}
+
+  const currentValue = values.get(current) ?? 0;
+
+  return topValue >= currentValue * (1 + SHAMAN_SWITCH_MARGIN) ? top : current;
+}

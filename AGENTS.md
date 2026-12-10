@@ -14,6 +14,7 @@ before modifying the systems it describes:
 | Population | `game_design/population.md` | Housing capacity, the birth roll, the growth curve |
 | Monuments | `game_design/monuments.md` | Monuments built 1% at a time in the City Center, the cost curve, the influence sink, Faith Power milestones, skills, the WI boost lock |
 | Rebirth | `game_design/rebirth.md` | The rebirth gate (a finished monument, Spring day 14), the rebirth view, the gene roll, the prestige ledger, Faith Power, World Influence |
+| Mana | `game_design/mana.md` | The world mana pool, pulses and decay, shamans, the Faith/tech/building unlock chain, the district boost and how its district is chosen |
 | Resources | `game_design/resources.md` | Capped resources, job-based production, species consumption, resource lifetimes across rebirth, sand/glass/World Influence |
 | Technology | `game_design/technology.md` | Per-person research generation, research storage, period tags (incl. Classical/Steel), the Glass/Observatory chain |
 

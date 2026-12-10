@@ -8,6 +8,13 @@ import { EMPTY_RESOURCE_BASE, RESOURCES, fillResource } from '../data/resources.
 import { createInitialVillages } from '../data/villages.js';
 import { STORIES } from '../data/story.js';
 import { MONUMENTS } from '../data/monuments.js';
+import {
+  defaultShamanAttunement,
+  DEFAULT_FALLBACK_DISTRICT,
+  isAttunementMode,
+  isBoostableDistrict,
+} from '../data/mana.js';
+import type { BoostableDistrict, ShamanAttunementModeId } from '../data/mana.js';
 import type { ResourceEnum } from '../data/resources.js';
 
 /**
@@ -457,6 +464,15 @@ export const MonumentProgressSchema = z.object({
 
 export type MonumentProgress = z.infer<typeof MonumentProgressSchema>;
 
+/**
+ * The player's shaman settings: how the district to boost is chosen, and
+ * which district to boost while no monument is being built.
+ */
+export const ShamanAttunementSchema = z.object({
+  mode: z.custom<ShamanAttunementModeId>(isAttunementMode),
+  fallbackDistrict: z.custom<BoostableDistrict>(isBoostableDistrict),
+});
+
 // Define the main world state schema
 export const WorldStateSchema = z.object({
   version: z.string(),
@@ -562,6 +578,26 @@ export const WorldStateSchema = z.object({
    * time a monument is toggled on. Resets each rebirth.
    */
   monuments: z.record(z.string(), MonumentProgressSchema),
+  /**
+   * The latent mana in the aether around the village: the world mana pool.
+   * Pulses fill it, decay drains it, and staffed shamans pull from it. A
+   * per-world value: it resets each rebirth. See `game_design/mana.md`.
+   */
+  worldMana: z.number(),
+  /**
+   * The seed the mana pulses draw from, in the same shape as
+   * `rebirthSpeciesSeed`. A new world gets a fresh one.
+   */
+  worldManaSeed: z.string(),
+  /** Game time (seconds) of the last mana pulse. */
+  lastPulseTime: z.number(),
+  /** The shaman settings. They carry across rebirth. */
+  shamanAttunement: ShamanAttunementSchema,
+  /**
+   * The district the shamans boost right now. Kept on the world so the
+   * boost only moves when a new top district clears the switch margin.
+   */
+  shamanDistrict: z.custom<BoostableDistrict>(isBoostableDistrict),
 });
 
 export type WorldState = z.infer<typeof WorldStateSchema>;
@@ -686,6 +722,11 @@ export const createInitialState = (): WorldState => {
       skills: [],
     },
     monuments: Object.fromEntries(MONUMENTS.map((m) => [m.id, { completed: 0, progress: 0, building: false }])),
+    worldMana: 0,
+    worldManaSeed: createRandomSeed(),
+    lastPulseTime: 0,
+    shamanAttunement: defaultShamanAttunement(),
+    shamanDistrict: DEFAULT_FALLBACK_DISTRICT,
   };
 
   // The roster counts the whole population, which is all of one species

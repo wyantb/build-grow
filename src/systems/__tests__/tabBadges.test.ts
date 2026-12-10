@@ -110,13 +110,14 @@ describe('getResearchableTechCount', () => {
   it('reports the no-prereq techs as visible, affordable only with research points', () => {
     expect.assertions(2);
     // No research points: all no-prereq techs are visible, none
-    // affordable. A grantedOnly tech (coal_mining, granted by a village)
+    // affordable. A tech behind a skill the avatar lacks stays out of the
+    // count too. A grantedOnly tech (coal_mining, granted by a village)
     // is never visible in the panel, so it is excluded from the count.
     const engine = new GameEngine(createTestWorld({ resources: { research: 0 } }));
     const { researchable, visible } = engine.getResearchableTechCount();
 
     const noPrereqCount = (Object.values(TECHNOLOGIES) as TechnologyEntry[]).filter(
-      (t) => !t.grantedOnly && t.prereqs.length === 0,
+      (t) => !t.grantedOnly && t.prereqs.length === 0 && !t.requiresSkills?.length,
     ).length;
     expect(visible).toBe(noPrereqCount);
     expect(researchable).toBe(0);
@@ -144,7 +145,7 @@ describe('getResearchableTechCount', () => {
     // the reinforcement techs, which need prereqs first). coal_mining is
     // grantedOnly, so it stays out of the visible count.
     expect(visible).toBe(
-      (Object.values(TECHNOLOGIES) as TechnologyEntry[]).filter((t) => !t.grantedOnly && t.prereqs.length === 0).length,
+      (Object.values(TECHNOLOGIES) as TechnologyEntry[]).filter((t) => !t.grantedOnly && t.prereqs.length === 0 && !t.requiresSkills?.length).length,
     );
   });
 });

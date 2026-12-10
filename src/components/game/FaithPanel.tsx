@@ -93,9 +93,11 @@ const FaithPanel: Component = () => {
               const owned = createMemo(() => gameState.getFaithBuyCount(id));
               const affordable = createMemo(() => gameState.canAffordFaithBuy(id));
               const maxed = createMemo(() => !entry.repeatable && owned() > 0);
+              const offered = createMemo(() =>
+                (entry.requiresSkills ?? []).every((skill) => gameState.hasSkill(skill)));
 
               return (
-                <Show when={!maxed() || showCompleted()}>
+                <Show when={offered() && (!maxed() || showCompleted())}>
                 <div class="faith-buy-row">
                   <div class="faith-buy-info">
                     <span class="faith-buy-name">{entry.name}</span>

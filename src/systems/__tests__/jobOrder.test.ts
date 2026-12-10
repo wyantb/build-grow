@@ -14,7 +14,7 @@ const visibleJobs = (engine: GameEngine): string[] =>
   );
 
 // After normalization, defaultable jobs (settler, unemployed) are at the end.
-const normalizedDefaultOrder = ['lumberjack', 'quarrier', 'farmer', 'merchant', 'ceramist', 'chief', 'copper_miner', 'tin_miner', 'bronze_caster', 'paper_maker', 'librarian', 'brazier_tender', 'explorer', 'playwright', 'iron_miner', 'iron_caster', 'coal_miner', 'lime_miner', 'concrete_mixer_job', 'sand_miner', 'glassblower', 'astronomer', 'blacksmith', 'philosopher', 'scribe', 'dramaturge', 'steelworker', 'salon_host', 'artist', 'sculptor', 'researcher', 'research_assistant', 'steelsmith', 'settler', 'unemployed'];
+const normalizedDefaultOrder = ['lumberjack', 'quarrier', 'farmer', 'merchant', 'ceramist', 'chief', 'shaman', 'copper_miner', 'tin_miner', 'bronze_caster', 'paper_maker', 'librarian', 'brazier_tender', 'explorer', 'playwright', 'iron_miner', 'iron_caster', 'coal_miner', 'lime_miner', 'concrete_mixer_job', 'sand_miner', 'glassblower', 'astronomer', 'blacksmith', 'philosopher', 'scribe', 'dramaturge', 'steelworker', 'salon_host', 'artist', 'sculptor', 'researcher', 'research_assistant', 'steelsmith', 'settler', 'unemployed'];
 
 describe('the priority order of the jobs', () => {
   it('starts with the normalized catalog order', () => {
@@ -335,6 +335,7 @@ describe('the priority order through a save', () => {
       'researcher',
       'research_assistant',
       'steelsmith',
+      'shaman',
       'settler',
       'unemployed',
     ]);

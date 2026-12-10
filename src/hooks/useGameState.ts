@@ -17,6 +17,7 @@ import { DEBUG } from '../utils/debug.js';
 import { INFLUENCE_KEYS, MONUMENTS } from '../data/monuments.js';
 import type { InfluenceKey } from '../data/monuments.js';
 import type { WiSlotEffect } from '../systems/engineLogic.js';
+import { getShamanBoostState } from '../systems/manaSystem.js';
 import { buildDebugState, consumeDebugTakeover } from '../utils/debugState.js';
 import {
   canRebirthState,
@@ -333,6 +334,10 @@ export const useGameState = () => {
       syncArray(state.storySettings.dismissedHints ??= [], engineState.storySettings.dismissedHints ?? []);
       state.peakPopulation = engineState.peakPopulation;
       state.cumulativeGameDays = engineState.cumulativeGameDays;
+      state.worldMana = engineState.worldMana;
+      state.shamanDistrict = engineState.shamanDistrict;
+      state.shamanAttunement.mode = engineState.shamanAttunement.mode;
+      state.shamanAttunement.fallbackDistrict = engineState.shamanAttunement.fallbackDistrict;
     });
 
     // The market rates come from the engine's plan for the next tick, so
@@ -419,6 +424,10 @@ export const useGameState = () => {
       state.storySettings = { ...engineState.storySettings };
       state.peakPopulation = engineState.peakPopulation;
       state.cumulativeGameDays = engineState.cumulativeGameDays;
+      state.worldMana = engineState.worldMana;
+      state.shamanDistrict = engineState.shamanDistrict;
+      state.shamanAttunement.mode = engineState.shamanAttunement.mode;
+      state.shamanAttunement.fallbackDistrict = engineState.shamanAttunement.fallbackDistrict;
     });
 
     setMarketTickRates(gameEngine.getMarketTickRates());
@@ -960,6 +969,28 @@ export const useGameState = () => {
     return false;
   };
 
+  /** The latent mana in the world pool. Reads the reactive store. */
+  const getWorldMana = (): number => state.worldMana;
+
+  /**
+   * The district the shamans boost and the multiplier it gets. The rules read
+   * the mirrored store, so the pool, the staffing and the species stats are
+   * all tracked.
+   */
+  const getShamanBoost = (): { district: WorldState['shamanDistrict']; boost: number } => ({
+    district: state.shamanDistrict,
+    boost: getShamanBoostState(state),
+  });
+
+  /** The player's shaman settings. Reads the reactive store. */
+  const getShamanAttunement = () => state.shamanAttunement;
+
+  /** Change the shaman settings. Mirrors the chosen district after. */
+  const setShamanAttunement = (partial: Parameters<typeof gameEngine.setShamanAttunement>[0]) => {
+    gameEngine.setShamanAttunement(partial);
+    mirrorEngineState();
+  };
+
   /** Update the story log settings (e.g. the rebirth-entry cap). */
   const setStorySettings = (partial: Parameters<typeof gameEngine.setStorySettings>[0]) => {
     gameEngine.setStorySettings(partial);
@@ -1436,6 +1467,10 @@ export const useGameState = () => {
     markAllStoryRead,
     hasUnreadStory,
     setStorySettings,
+    getWorldMana,
+    getShamanBoost,
+    getShamanAttunement,
+    setShamanAttunement,
     isStoryHintDismissed,
     dismissStoryHint,
     restoreStoryHints,

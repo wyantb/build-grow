@@ -3,7 +3,7 @@ import { TECHNOLOGIES, TECH_PERIODS } from '../../data/technologies.js';
 
 describe('technology period tags', () => {
   it('every technology carries a known period', () => {
-    expect.assertions(62);
+    expect.assertions(63);
     const known = Object.keys(TECH_PERIODS);
 
     for (const tech of Object.values(TECHNOLOGIES)) {

@@ -1,0 +1,118 @@
+# Mana
+
+Mana is the first fantasy system. The aether around the village holds a
+little latent mana: pulses of it drift in, it fades, and **shamans** draw it
+in. The mana a shaman catches lifts the output of one district.
+
+All tunable numbers live in `src/data/mana.ts`; the rules that read the world
+live in `src/systems/manaSystem.ts`; the per-tick writes live in the engine
+(`processMana`).
+
+## The world mana pool
+
+The pool is a per-world value (`worldMana` on world state). It is not a
+catalog resource and not a prestige resource: it resets to 0 every rebirth.
+It is shown in the Resources header (`Resources • <globe> 140`) once the avatar
+knows the `mana_instinct` skill.
+
+- **Pulses.** Every `MANA_PULSE_INTERVAL` (60 s of game time) a pulse adds
+  `MANA_PULSE_BASE` (60) × a random factor in `[0.5, 1.5]`.
+  `lastPulseTime` holds the game time of the last pulse.
+- **Randomness.** The size comes from the Mersenne twister seeded by
+  `worldManaSeed` (same scheme as `rebirthSpeciesSeed`): read the seed, draw
+  the size, then write the generator's next output back as the new seed. The
+  seed and `lastPulseTime` are saved, so a reload and an offline catch-up draw
+  the same pulses. A catch-up steps through every owed pulse in order.
+- **Decay.** The pool halves every `MANA_HALF_LIFE` (90 s): each tick it is
+  multiplied by `0.5^(tickSeconds / 90)`.
+- **Tick order.** Production reads the pool as the last tick left it. Then the
+  tick adds any due pulse, takes the shamans' pull, and decays what is left.
+- **Visibility.** The pool indicator needs only `mana_instinct`. The
+  `magical_influence` resource stays hidden until the avatar knows
+  `mana_knowledge`.
+- **Seeding.** A new world and a rebirth get a fresh seed and an empty pool. A
+  save written before mana existed loads with an empty pool, a fresh seed, and
+  `lastPulseTime` on the last whole interval, so it owes no backlog.
+
+## Shamans
+
+Every staffed shaman pulls `MANA_PULL_RATE` (0.25%) of the current pool per
+second, multiplied by the stat factor of the shaman's **manaSensitivity**
+(stat ÷ 100; humans carry 5, elves 100). The pull drains the pool: per tick
+`pull = MANA_PULL_RATE × tickSeconds × pool × Σ factor`. In the long run
+`shamans × rate` against the decay rate (ln 2 / half-life) splits the inflow:
+the shamans catch `k / (k + λ)` of it, with `k = shamans × MANA_PULL_RATE` and
+`λ = ln 2 / MANA_HALF_LIFE`. At the current rate one neutral shaman catches
+about 24%, two about 39%, four about 56% and eight about 72%.
+
+The shaman job produces 0.175 research per tick. Its stats are wisdom
+(primary) and intelligence (secondary); mana sensitivity governs only the
+pull. See `jobs.md`.
+
+## Unlock chain
+
+1. The Faith buy **Foundation - Shamanist Mana Rituals** (1 FP, once) is
+   offered only to an avatar with the `mana_instinct` skill (granted when
+   village 3 turns friendly). It grants the `shamanism` skill.
+2. The skill makes the tech **Shamanist Mana Rituals** (10 research) appear.
+3. The tech unlocks the **Shaman Hut** (Residential Block, 10 wood, +1
+   housing, one shaman slot), limited to one copy by `maxBuildings`, the same
+   mechanism the shed uses: a later tech can raise the limit with
+   `maxBuildingUpgrades`.
+
+## The district boost
+
+Mana the shamans capture each second gives a production multiplier:
+
+```
+boost = 1 + MANA_BOOST_COEF × log10(1 + capturedPerSecond)
+```
+
+`capturedPerSecond` is the pull rate above, read from the pool as it stands.
+`MANA_BOOST_COEF` is 1.0 (a placeholder). With no staffed shaman or an empty
+pool the boost is ×1.
+
+The boost is a terminal multiplier on the production of every job whose
+building sits in the **boosted district**, stacked with the other terminal
+multipliers (see `rebirth.md`). Consumption is not boosted. The rates, the
+resource breakdown and the job tooltip all read the same multiplier as the
+tick.
+
+A district is a building category. The boost can land on any category except
+the Residential Block, Storage and the Commercial Core.
+
+## Choosing the district
+
+The Settings tab holds **Shaman attunement** (shown with `mana_instinct`),
+stored on world state and kept across rebirth:
+
+| Option | Follows |
+|--------|---------|
+| Follow all monuments being built (remaining cost) — default | the sum of every monument being built, by remaining bill |
+| Follow the cheapest monument (total cost) | the monument with the smallest whole bill |
+| Follow the cheapest monument (remaining cost) | the monument with the smallest unpaid bill |
+| Follow the most expensive monument (total cost) | the monument with the largest whole bill |
+| Follow the most expensive monument (remaining cost) | the monument with the largest unpaid bill |
+
+In every option the boost goes to the district that would produce the largest
+share of the followed bill. **When no monument is being built, boost:** names
+the district used otherwise (default Factory District).
+
+- **Being built** means at least one step is paid and the copy is unfinished
+  and its build is still toggled on. A monument the player switched off is
+  ignored.
+- **Cost value** is `amount × baseFactor` summed over the bill; influence
+  lines are left out. The remaining bill is the copy's bill times the unpaid
+  fraction.
+- **A resource maps to the district of the job(s) that produce it**, derived
+  from the job and building catalogs (`RESOURCE_DISTRICTS`). A resource made in
+  several districts splits its value evenly; one no boostable district makes
+  counts for nothing.
+- **Ties** between monuments go to the earliest in the catalog; ties between
+  districts to the earlier in category order.
+- **Hysteresis.** The boost only leaves its current district when the new top
+  district's value is at least `SHAMAN_SWITCH_MARGIN` (10%) above the current
+  district's, so near-equal districts do not trade the boost back and forth
+  as the remaining bills shrink. The fallback district applies at once.
+
+The Shaman Hut's tooltip names the boosted district and its multiplier.

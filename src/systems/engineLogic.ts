@@ -424,13 +424,16 @@ function clampGe1(x: number): number {
   return Math.max(1, x);
 }
 
-/** Whether a simple Faith buy is affordable and not maxed (one-time buys). */
+/** Whether a simple Faith buy is offered, affordable and not maxed (one-time buys). */
 export function canAffordFaithBuyState(state: WorldState, id: SimpleFaithBuyId): boolean {
   const entry = FAITH_BUYS[id];
   if (!entry) {
     return false;
   }
   if (!entry.repeatable && faithBuyCount(state, id) > 0) {
+    return false;
+  }
+  if (!hasRequiredSkillsState(state, entry.requiresSkills)) {
     return false;
   }
 

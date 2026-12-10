@@ -64,11 +64,23 @@ See src/data/jobs.ts
 | Observatory | Astronomer (+1 capacity) |
 | Steel Furnace | Steelworker (+1 capacity) |
 | Steelsmith | Steelsmith (+1 capacity) |
+| Shaman Hut | Shaman (+1 capacity) |
 
 Not every building appears in this table. A building that grants no job slot
 is listed in `game_design/buildings.md` instead. The Caravanserai is one of
 them: it adds no worker, but it gives every merchant an extra trade
 position.
+
+## Shaman
+
+| Job | Building | Production | Consumption | Stats (primary/secondary) |
+|-----|----------|------------|-------------|---------------------------|
+| Shaman | Shaman Hut | 0.175 research/tick | — | wisdom / intelligence |
+
+The shaman's main effect is not its research. A staffed shaman pulls mana from
+the world pool, and the mana caught boosts one district's production. The
+pull scales with the shaman's mana sensitivity, not the job stats. See
+`game_design/mana.md`.
 
 ## Classical Age jobs
 

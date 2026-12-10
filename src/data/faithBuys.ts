@@ -30,6 +30,7 @@ export type SimpleFaithBuyId =
   | 'foundation_storage'
   | 'foundation_research_cap'
   | 'foundation_productivity'
+  | 'foundation_shamanism'
   | 'hoarding'
   | 'scholarship'
   | 'yield'
@@ -41,6 +42,7 @@ export const SIMPLE_FAITH_BUY_IDS: readonly SimpleFaithBuyId[] = [
   'foundation_storage',
   'foundation_research_cap',
   'foundation_productivity',
+  'foundation_shamanism',
   'hoarding',
   'scholarship',
   'yield',
@@ -58,6 +60,8 @@ export interface FaithBuyEntry {
   repeatable: boolean;
   /** A skill the avatar gains the first time this buy is purchased. */
   grantsSkill?: string;
+  /** Skills the avatar must know before the buy is offered at all. */
+  requiresSkills?: readonly string[];
 }
 
 export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
@@ -91,6 +95,16 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
     description: '+10% to raw and manufactured resource production. One-time.',
     cost: 1,
     repeatable: false,
+  },
+  foundation_shamanism: {
+    id: 'foundation_shamanism',
+    name: 'Foundation - Shamanist Mana Rituals',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Grants the Shamanist Mana Rituals skill, which opens the tech of the same name. One-time.',
+    cost: 1,
+    repeatable: false,
+    grantsSkill: 'shamanism',
+    requiresSkills: ['mana_instinct'],
   },
   // TODO foundation research; productivity should not boost it
   hoarding: {

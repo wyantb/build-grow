@@ -1,0 +1,145 @@
+/**
+ * Mana: the world mana pool, the shamans who draw on it, and the district
+ * boost that draw grants. See `game_design/mana.md`.
+ *
+ * Every tunable number and every catalog (the attunement modes, the
+ * districts a boost can land on, the resource → district map) lives here; the
+ * per-tick rules live in `systems/manaSystem.ts` and the engine.
+ */
+import type { BuildingCategory } from './buildings.js';
+import { BUILDING_CATEGORY_ORDER, getBuildingType } from './buildings.js';
+import { JOBS } from './jobs.js';
+import type { ResourceEnum } from './resources.js';
+import { RESOURCES } from './resources.js';
+
+/** Seconds of game time between two mana pulses into the world pool. */
+export const MANA_PULSE_INTERVAL = 60;
+
+/** The base size of a pulse, before its random factor. */
+export const MANA_PULSE_BASE = 60;
+
+/** A pulse is the base times a factor drawn from `[1 - spread, 1 + spread]`. */
+export const MANA_PULSE_SPREAD = 0.5;
+
+/** Seconds for the pool to lose half of what it holds. */
+export const MANA_HALF_LIFE = 90;
+
+/** The share of the pool one neutral shaman pulls each second. */
+export const MANA_PULL_RATE = 0.0025;
+
+/**
+ * The strength of the district boost:
+ * `1 + MANA_BOOST_COEF × log10(1 + capturedPerSecond)`.
+ * A placeholder until the boost is balanced.
+ */
+export const MANA_BOOST_COEF = 1.0;
+
+/**
+ * How far ahead a new top district must be of the boosted one before the
+ * boost moves, as a fraction: 0.1 means 10% or more.
+ */
+export const SHAMAN_SWITCH_MARGIN = 0.1;
+
+/** The job whose staffed workers pull mana from the pool. */
+export const SHAMAN_JOB_ID = 'shaman';
+
+/** The categories a shaman boost can never land on. */
+const UNBOOSTABLE_DISTRICTS = ['Residential Block', 'Storage', 'Commercial Core'] as const;
+
+/** A district (building category) the shamans can boost. */
+export type BoostableDistrict = Exclude<BuildingCategory, typeof UNBOOSTABLE_DISTRICTS[number]>;
+
+/** Every district a boost can land on, in display order. */
+export const BOOSTABLE_DISTRICTS: readonly BoostableDistrict[] = BUILDING_CATEGORY_ORDER.filter(
+  (category): category is BoostableDistrict =>
+    !(UNBOOSTABLE_DISTRICTS as readonly BuildingCategory[]).includes(category),
+);
+
+export const isBoostableDistrict = (value: unknown): value is BoostableDistrict =>
+  (BOOSTABLE_DISTRICTS as readonly unknown[]).includes(value);
+
+/** The district the shamans boost when no monument is being built, by default. */
+export const DEFAULT_FALLBACK_DISTRICT: BoostableDistrict = 'Factory District';
+
+/**
+ * How the shamans pick the monument whose bill steers the boost.
+ *
+ *  - `monuments`: every monument being built (`all`), or the cheapest or the
+ *    most expensive one by the value of its bill (`cheapest`, `priciest`).
+ *  - `basis`: the bill is read whole (`total`) or as what is still unpaid
+ *    (`remaining`).
+ */
+export interface ShamanAttunementMode {
+  id: string;
+  label: string;
+  monuments: 'all' | 'cheapest' | 'priciest';
+  basis: 'total' | 'remaining';
+}
+
+export const SHAMAN_ATTUNEMENT_MODES = [
+  { id: 'all_remaining', label: 'Follow all monuments being built (remaining cost)', monuments: 'all', basis: 'remaining' },
+  { id: 'cheapest_total', label: 'Follow the cheapest monument (total cost)', monuments: 'cheapest', basis: 'total' },
+  { id: 'cheapest_remaining', label: 'Follow the cheapest monument (remaining cost)', monuments: 'cheapest', basis: 'remaining' },
+  { id: 'priciest_total', label: 'Follow the most expensive monument (total cost)', monuments: 'priciest', basis: 'total' },
+  { id: 'priciest_remaining', label: 'Follow the most expensive monument (remaining cost)', monuments: 'priciest', basis: 'remaining' },
+] as const satisfies readonly ShamanAttunementMode[];
+
+export type ShamanAttunementModeId = typeof SHAMAN_ATTUNEMENT_MODES[number]['id'];
+
+export const DEFAULT_ATTUNEMENT_MODE: ShamanAttunementModeId = 'all_remaining';
+
+export const isAttunementMode = (value: unknown): value is ShamanAttunementModeId =>
+  SHAMAN_ATTUNEMENT_MODES.some((mode) => mode.id === value);
+
+export const getAttunementMode = (id: string): ShamanAttunementMode =>
+  SHAMAN_ATTUNEMENT_MODES.find((mode) => mode.id === id) ?? SHAMAN_ATTUNEMENT_MODES[0];
+
+/** The player's shaman settings, stored on the world. */
+export interface ShamanAttunement {
+  mode: ShamanAttunementModeId;
+  /** The district boosted while no monument is being built. */
+  fallbackDistrict: BoostableDistrict;
+}
+
+export const defaultShamanAttunement = (): ShamanAttunement => ({
+  mode: DEFAULT_ATTUNEMENT_MODE,
+  fallbackDistrict: DEFAULT_FALLBACK_DISTRICT,
+});
+
+/**
+ * The district of every job: the category of the building that houses it.
+ * Jobs with no building have none.
+ */
+export const JOB_DISTRICT: Readonly<Record<string, BuildingCategory>> = Object.fromEntries(
+  Object.entries(JOBS).flatMap(([jobId, job]) => {
+    const category = job.buildingId ? getBuildingType(job.buildingId)?.category : undefined;
+
+    return category ? [[jobId, category]] : [];
+  }),
+);
+
+/**
+ * The districts that produce each resource, derived from the job catalog: a
+ * resource maps to the category of every building whose job produces it. Only
+ * boostable districts are listed, and a resource no job makes is absent.
+ */
+export const RESOURCE_DISTRICTS: ReadonlyMap<ResourceEnum, readonly BoostableDistrict[]> = (() => {
+  const map = new Map<ResourceEnum, Set<BoostableDistrict>>();
+
+  for (const [jobId, job] of Object.entries(JOBS)) {
+    const district = JOB_DISTRICT[jobId];
+
+    if (!isBoostableDistrict(district)) {continue;}
+
+    for (const key of Object.keys(RESOURCES) as ResourceEnum[]) {
+      if ((job.production[key] ?? 0) <= 0) {continue;}
+
+      const districts = map.get(key) ?? new Set<BoostableDistrict>();
+
+      districts.add(district);
+      map.set(key, districts);
+    }
+  }
+
+  return new Map([...map].map(([key, districts]) => [key, [...districts]]));
+})();

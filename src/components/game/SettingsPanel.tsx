@@ -1,4 +1,4 @@
-import { createMemo, createSignal, Show } from 'solid-js';
+import { For, createMemo, createSignal, Show } from 'solid-js';
 import type { Component } from 'solid-js';
 import {
   DEFAULT_TOOLTIP_DELAY,
@@ -9,6 +9,12 @@ import {
 import { AUTOSAVE_INTERVAL_MS, useSaveActions } from '../../hooks/useSaveSystem.js';
 import { getGameState } from '../../hooks/useGameState.js';
 import { formatDateTime } from '../../utils/formatDateTime.js';
+import {
+  BOOSTABLE_DISTRICTS,
+  SHAMAN_ATTUNEMENT_MODES,
+  isAttunementMode,
+  isBoostableDistrict,
+} from '../../data/mana.js';
 
 const SettingsPanel: Component = () => {
   const { settings, setTooltipDelay, resetSettings, saveOnExit, setSaveOnExit } = useSettings();
@@ -174,6 +180,69 @@ const SettingsPanel: Component = () => {
           </button>
         </div>
       </div>
+
+      <Show when={gameState.hasSkill('mana_instinct')}>
+        <div class="settings-section">
+          <h3>Shaman attunement</h3>
+
+          {/* TODO BRIAN */}
+          <p class="settings-intro">
+            Shamans boost the district that would produce the largest share of the chosen
+            monument's bill.
+          </p>
+
+          <div class="settings-row">
+            <label class="settings-label" for="shaman-attunement-mode">
+              Attunement
+            </label>
+            <select
+              id="shaman-attunement-mode"
+              class="settings-select"
+              value={gameState.getShamanAttunement().mode}
+              onChange={(event) => {
+                const mode = event.currentTarget.value;
+
+                if (isAttunementMode(mode)) {
+                  gameState.setShamanAttunement({ mode });
+                }
+              }}
+            >
+              <For each={SHAMAN_ATTUNEMENT_MODES}>
+                {(mode) => <option value={mode.id}>{mode.label}</option>}
+              </For>
+            </select>
+          </div>
+
+          <div class="settings-row">
+            <label class="settings-label" for="shaman-fallback-district">
+              When no monument is being built, boost:
+            </label>
+            <select
+              id="shaman-fallback-district"
+              class="settings-select"
+              value={gameState.getShamanAttunement().fallbackDistrict}
+              onChange={(event) => {
+                const fallbackDistrict = event.currentTarget.value;
+
+                if (isBoostableDistrict(fallbackDistrict)) {
+                  gameState.setShamanAttunement({ fallbackDistrict });
+                }
+              }}
+            >
+              <For each={BOOSTABLE_DISTRICTS}>
+                {(district) => <option value={district}>{district}</option>}
+              </For>
+            </select>
+          </div>
+
+          {/* TODO BRIAN */}
+          <p class="settings-help">
+            A monument counts as being built once its first step is paid, while its build is
+            switched on. The boost only moves to a new district when that district leads the
+            current one by 10% or more.
+          </p>
+        </div>
+      </Show>
 
       <div class="settings-section">
         <h3>Data</h3>

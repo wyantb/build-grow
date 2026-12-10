@@ -156,6 +156,13 @@ const BuildingButton: Component<{ type: BuildingType }> = (props) => {
                 : `Building limit: ${count()} / ${gameState.getBuildingCap(props.type.id)} (${capRemaining()} more can be built).`}
             </div>
           </Show>
+          <Show when={props.type.id === 'shaman_hut'}>
+            <div class="tooltip-divider" />
+            {/* TODO BRIAN */}
+            <div class="tooltip-stat">
+              {`Boosting: ${gameState.getShamanBoost().district} (×${gameState.getShamanBoost().boost.toFixed(2)})`}
+            </div>
+          </Show>
           <div class="tooltip-divider" />
           <div class="tooltip-time">To buy at current income: {formatTime(timeToIncome(scaledCost(), rates()) ?? 0)}</div>
           <div class="tooltip-available">Available in: {canBuild() ? 'now' : (villageBlocked() ? 'needs a friendly village' : (capBlocked() ? 'at the building limit' : (formatTime(timeToAvailable(scaledCost(), rates(), resources()) ?? 0))))}</div>

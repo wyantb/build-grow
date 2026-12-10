@@ -247,6 +247,10 @@ function forgeMaterialReserve(
   return 0;
 }
 
+/** Whether the avatar knows every skill a tech asks for (the policy never gains skills). */
+const skillsKnown = (engine: GameEngine, tech: TechnologyEntry): boolean =>
+  (tech.requiresSkills ?? []).every((skill) => engine.hasSkill(skill));
+
 /**
  * Research candidates in canonical order: earlier periods first, then
  * cheapest first within a period.
@@ -264,6 +268,7 @@ function researchCandidates(engine: GameEngine, scope: Scope = 'firstRebirth'): 
     .filter((t) => !done.has(t.id))
     .filter((t) => !isOutOfPolicy(t.id, scope))
     .filter((t) => t.prereqs.every((p) => done.has(p)))
+    .filter((t) => skillsKnown(engine, t))
     .filter((t) => PERIOD_INDEX(t.period) <= ceiling)
     .sort((a, b) =>
       PERIOD_INDEX(a.period) - PERIOD_INDEX(b.period)
@@ -602,6 +607,7 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
       && !isOutOfPolicy(t.id, scope)
       && !(t.id === 'monuments' && !observatoryBuilt)
       && t.prereqs.every((p) => done.has(p))
+      && skillsKnown(engine, t)
       && PERIOD_INDEX(t.period) <= ceiling,
   );
   const allTechsDone = !anyResearchableLeft;

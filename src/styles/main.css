@@ -1217,6 +1217,36 @@ body.light-mode .job-filter-select {
   border-color: #aaa;
 }
 
+.mana-pool {
+  color: #4d9de0;
+  font-weight: normal;
+}
+
+.mana-globe {
+  vertical-align: -1px;
+}
+
+.settings-select {
+  max-width: 100%;
+  padding: 5px 8px;
+  border-radius: 3px;
+  border: 1px solid #555;
+  background-color: #333;
+  color: white;
+  font-size: 0.9rem;
+}
+
+body.light-mode .settings-select {
+  border: 1px solid #999;
+  background-color: #eee;
+  color: #333;
+}
+
+.settings-select:focus {
+  outline: 2px solid #4d9de0;
+  outline-offset: 1px;
+}
+
 .job-filter-select:focus {
   outline: none;
   border-color: #4d9de0;

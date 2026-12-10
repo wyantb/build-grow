@@ -137,6 +137,17 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     production: ZERO,
     consumption: ZERO,
   },
+  shaman: {
+    id: 'shaman',
+    name: 'Shaman',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Sits with the aether and draws mana from the world pool. The mana they catch lifts the output of one district. Produces a little research of their own.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'shaman_hut',
+    production: { research: 0.175 },
+    consumption: ZERO,
+  },
   copper_miner: {
     id: 'copper_miner',
     name: 'Copper Miner',
@@ -533,6 +544,7 @@ export const JOB_STATS: JobStatsCompleteMap = {
   unemployed: null,
   merchant: null,
   chief: { primary: 'wisdom', secondary: 'charisma' },
+  shaman: { primary: 'charisma', secondary: 'wisdom' },
   librarian: null,
   explorer: { primary: 'wisdom', secondary: 'constitution' },
   playwright: { primary: 'charisma', secondary: 'intelligence' },

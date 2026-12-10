@@ -37,7 +37,7 @@ describe('seeded random', () => {
   it('advances the seed on every draw, and the same start replays the same draws', () => {
     expect.assertions(3);
     const run = (): { values: number[]; seed: string } => {
-      const holder = { rebirthSpeciesSeed: 'k3x9m2q7w4zb', discoverySeed: 'a1b2c3d4e5f6' };
+      const holder = { rebirthSpeciesSeed: 'k3x9m2q7w4zb', discoverySeed: 'a1b2c3d4e5f6', worldManaSeed: 'm4n5a6s7e8d9' };
       const draw = createSeededSource(() => holder, 'rebirthSpeciesSeed');
       const values = [draw(), draw(), draw()];
 

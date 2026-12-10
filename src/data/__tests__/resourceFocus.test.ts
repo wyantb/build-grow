@@ -66,7 +66,7 @@ describe('JOBS_BY_RESOURCE (producer map)', () => {
   });
 
   it('every entry points at a job with a positive production rate for that resource', () => {
-    expect.assertions(34);
+    expect.assertions(35);
     // The chief is the one exception: its research is engine-computed
     // (from population), not a per-tick production rate, so it is
     // special-cased into the map rather than discovered by the rate scan.

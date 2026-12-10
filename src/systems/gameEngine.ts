@@ -68,6 +68,21 @@ import {
 import type { StatName } from '../data/species.js';
 import { createSeededSource } from './seededRandom.js';
 import {
+  MANA_HALF_LIFE,
+  MANA_PULSE_BASE,
+  MANA_PULSE_INTERVAL,
+  MANA_PULSE_SPREAD,
+  isAttunementMode,
+  isBoostableDistrict,
+} from '../data/mana.js';
+import type { ShamanAttunement } from '../data/mana.js';
+import {
+  getJobShamanBoostState,
+  getManaCapturePerSecond,
+  getShamanBoostState,
+  resolveShamanDistrict,
+} from './manaSystem.js';
+import {
   REBIRTH_SPRING_DAY_TIME as _REBIRTH_SPRING_DAY_TIME,
   canRebirthState as canRebirthFn,
   isTechnologyResearchedState as isTechnologyResearchedFn,
@@ -235,6 +250,8 @@ class GameEngine {
   private birthRandom: () => number;
   /** Source for explorer cache finds. */
   private discoveryRandom: () => number;
+  /** Source for the mana pulse sizes; always drawn from `worldManaSeed`. */
+  private manaRandom: () => number;
 
   /**
    * Stall tracking, kept as a recency window per resource.
@@ -297,6 +314,7 @@ class GameEngine {
     const seeded = options.seededRolls ?? (random === undefined);
     this.birthRandom = seeded ? createSeededSource(() => this.state, 'rebirthSpeciesSeed') : source;
     this.discoveryRandom = seeded ? createSeededSource(() => this.state, 'discoverySeed') : source;
+    this.manaRandom = createSeededSource(() => this.state, 'worldManaSeed');
     this.state = initialState ?? createInitialState();
     ensureMonumentEntries(this.state.monuments);
     this.marketSystem = new MarketSystem(this.state);
@@ -498,6 +516,10 @@ class GameEngine {
     this.marketSystem.processTrades();
     this.clampResources();
 
+    // Mana runs after production, so a tick's boost reads the pool as the
+    // last tick left it, the same state `getTickRates` reads.
+    this.processMana();
+
     // Process population growth
     this.processPopulationGrowth();
   }
@@ -524,6 +546,68 @@ class GameEngine {
       this.stepTick();
     }
 
+    this.notify();
+  }
+
+  /**
+   * One tick of the world mana pool: any pulse that has come due adds mana
+   * (several in a row when a catch-up crosses more than one), the staffed
+   * shamans pull their share, the rest decays, and the boosted district is
+   * re-chosen. Pulse sizes come from the seeded generator in order, so a
+   * reloaded or caught-up world gets the same pulses.
+   */
+  private processMana(): void {
+    const state = this.state;
+    const tickSeconds = this.tickRate / 1000;
+
+    // The epsilon keeps a pulse from slipping a tick when the accumulated
+    // game time lands a hair under the interval.
+    while (state.gameTime - state.lastPulseTime >= MANA_PULSE_INTERVAL - 1e-6) {
+      state.lastPulseTime += MANA_PULSE_INTERVAL;
+      state.worldMana += MANA_PULSE_BASE * (1 - MANA_PULSE_SPREAD + 2 * MANA_PULSE_SPREAD * this.manaRandom());
+    }
+
+    state.worldMana -= Math.min(state.worldMana, getManaCapturePerSecond(state) * tickSeconds);
+    state.worldMana *= Math.pow(0.5, tickSeconds / MANA_HALF_LIFE);
+
+    state.shamanDistrict = resolveShamanDistrict(state);
+  }
+
+  /** The latent mana in the world pool. */
+  getWorldMana(): number {
+    return this.state.worldMana;
+  }
+
+  /** Mana the staffed shamans pull from the pool each second. */
+  getManaCapturePerSecond(): number {
+    return getManaCapturePerSecond(this.state);
+  }
+
+  /** The district the shamans boost and the production multiplier it gets. */
+  getShamanBoost(): { district: ShamanAttunement['fallbackDistrict']; boost: number } {
+    return { district: this.state.shamanDistrict, boost: getShamanBoostState(this.state) };
+  }
+
+  getShamanAttunement(): ShamanAttunement {
+    return { ...this.state.shamanAttunement };
+  }
+
+  /**
+   * Change the shaman settings. A value the catalog does not know is
+   * ignored. The boosted district is re-chosen at once.
+   */
+  setShamanAttunement(partial: Partial<ShamanAttunement>): void {
+    const next = { ...this.state.shamanAttunement };
+
+    if (partial.mode !== undefined && isAttunementMode(partial.mode)) {
+      next.mode = partial.mode;
+    }
+    if (partial.fallbackDistrict !== undefined && isBoostableDistrict(partial.fallbackDistrict)) {
+      next.fallbackDistrict = partial.fallbackDistrict;
+    }
+
+    this.state.shamanAttunement = next;
+    this.state.shamanDistrict = resolveShamanDistrict(this.state);
     this.notify();
   }
 
@@ -637,8 +721,9 @@ class GameEngine {
           CACHE_CHANCE_PER_TICK * factor * explorerToolBoost,
         );
         const jobRates: Resource = { ...EMPTY_RESOURCE_BASE };
+        const districtBoost = getJobShamanBoostState(this.state, job.id);
         for (const key of RESOURCE_DISPLAY_ORDER) {
-          const delta = (job.production[key] * factor * explorerToolBoost * (faithProdMult[key] ?? 1) * (prodBoostMult[key] ?? 1)) * job.workers;
+          const delta = (job.production[key] * factor * explorerToolBoost * (faithProdMult[key] ?? 1) * (prodBoostMult[key] ?? 1) * districtBoost) * job.workers;
           this.state.resources[key] += delta;
           jobRates[key] = delta;
           if (job.production[key] > 0) {
@@ -690,6 +775,7 @@ class GameEngine {
       }
 
       const jobRates: Resource = { ...EMPTY_RESOURCE_BASE };
+      const districtBoost = getJobShamanBoostState(this.state, job.id);
       // A tool forge making tools this tick is a tick-level signal the
       // explorer gate reads; record it here, at the moment the forge passes
       // its affordability check and before it consumes its metal. Each flag
@@ -710,7 +796,7 @@ class GameEngine {
       }
       for (const key of RESOURCE_DISPLAY_ORDER) {
         const delta
-          = (job.production[key] * factor * toolBoost * (faithProdMult[key] ?? 1) * (prodBoostMult[key] ?? 1) - job.consumption[key]) * job.workers;
+          = (job.production[key] * factor * toolBoost * (faithProdMult[key] ?? 1) * (prodBoostMult[key] ?? 1) * districtBoost - job.consumption[key]) * job.workers;
         this.state.resources[key] += delta;
         jobRates[key] = delta;
         if (job.production[key] > 0) {
@@ -2534,8 +2620,11 @@ class GameEngine {
     next.rebirthSpeciesSeed = this.state.rebirthSpeciesSeed;
     next.discoverySeed = this.state.discoverySeed;
 
-    // The player's preferred job order persists into the new world.
+    // The player's preferred job order persists into the new world, and so
+    // do their shaman settings. The mana pool starts empty with a fresh seed.
     next.jobOrder = [...this.state.jobOrder];
+    next.shamanAttunement = { ...this.state.shamanAttunement };
+    next.shamanDistrict = next.shamanAttunement.fallbackDistrict;
 
     // Build the new village's population from the chosen composition.
     const comp = pending.composition;
@@ -3326,6 +3415,7 @@ class GameEngine {
     tool: number;
     faith: number;
     worldInfluence: number;
+    district: number;
   } {
     const category = getResourceCategory(resource);
     const boostable = category === 'rawMaterial' || category === 'manufactured';
@@ -3338,6 +3428,7 @@ class GameEngine {
       ),
       faith: category ? getFaithProductivityMultiplierState(this.state, category) : 1,
       worldInfluence: boostable ? getProductionBoostState(this.state) : 1,
+      district: getJobShamanBoostState(this.state, jobId),
     };
   }
 
@@ -3607,9 +3698,10 @@ class GameEngine {
       if (!canAfford) {continue;}
 
       const jobRates: Resource = { ...EMPTY_RESOURCE_BASE };
+      const districtBoost = getJobShamanBoostState(this.state, job.id);
       for (const key of RESOURCE_DISPLAY_ORDER) {
         const delta
-          = (job.production[key] * factor * toolBoost * (faithProdMult[key] ?? 1) * (prodBoostMult[key] ?? 1) - job.consumption[key]) * job.workers;
+          = (job.production[key] * factor * toolBoost * (faithProdMult[key] ?? 1) * (prodBoostMult[key] ?? 1) * districtBoost - job.consumption[key]) * job.workers;
         rates[key] += delta;
         jobRates[key] = delta;
       }
@@ -3768,7 +3860,7 @@ class GameEngine {
 
       const prodRate = job.production[resource];
       if (prodRate) {
-        const perTick = prodRate * factor * toolBoost * faithMult * worldMult * job.workers;
+        const perTick = prodRate * factor * toolBoost * faithMult * worldMult * getJobShamanBoostState(this.state, job.id) * job.workers;
         if (perTick !== 0) {
           producers.push({ label: JOBS[job.id]?.name ?? job.id, value: perTick * tps });
         }
@@ -3973,9 +4065,10 @@ class GameEngine {
       }
       if (!canAfford) {continue;}
       const jobRates: Resource = { ...EMPTY_RESOURCE_BASE };
+      const districtBoost = getJobShamanBoostState(this.state, job.id);
       for (const key of RESOURCE_DISPLAY_ORDER) {
         jobRates[key]
-          = job.production[key] * factor * toolBoost * (faithProdMult[key] ?? 1) * (prodBoostMult[key] ?? 1) * job.workers;
+          = job.production[key] * factor * toolBoost * (faithProdMult[key] ?? 1) * (prodBoostMult[key] ?? 1) * districtBoost * job.workers;
       }
       perTickRatesByJob.set(job.id, jobRates);
     }

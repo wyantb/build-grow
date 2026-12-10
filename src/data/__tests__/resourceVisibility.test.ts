@@ -9,9 +9,9 @@ describe('resource visibility gates', () => {
     }
   });
 
-  it('gates magical influence behind faith instinct and mana instinct', () => {
+  it('gates magical influence behind faith instinct and mana knowledge', () => {
     expect.assertions(1);
-    expect(RESOURCES.magical_influence.requiresSkills).toEqual(['faith_instinct', 'mana_instinct']);
+    expect(RESOURCES.magical_influence.requiresSkills).toEqual(['faith_instinct', 'mana_knowledge']);
   });
 
   it('reveals maps with the exploration tech', () => {

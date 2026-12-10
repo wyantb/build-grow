@@ -20,6 +20,7 @@ import DiplomacyPanel from './components/game/DiplomacyPanel.js';
 import Tooltip from './components/ui/Tooltip.js';
 import { getResourceTab, closeResourceTab } from './hooks/useResourceTab.js';
 import { RESOURCES } from './data/resources.js';
+import { formatNumber } from './utils/formatNumber.js';
 import ResourceTabPanel from './components/game/ResourceTabPanel.js';
 import type GameEngine from './systems/gameEngine.js';
 import type { GameStateReturnType } from './hooks/useGameState.js';
@@ -212,7 +213,25 @@ const VillageView: Component<{
   return (
     <div class="game-content">
       <div class="panel resources-panel">
-        <h2>Resources</h2>
+        <h2>
+          Resources
+          <Show when={gameState.hasSkill('mana_instinct')}>
+            <Tooltip
+              content="The latent mana in the local aether around your village. Pulses of it drift in, and it fades again; shamans and other mages can make use of it."
+              placement="bottom"
+            >
+              &nbsp;{' •  '}&nbsp;
+              <span class="mana-pool" tabindex="0">
+                <svg class="mana-globe" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+                  <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+                  <ellipse cx="8" cy="8" rx="2.8" ry="6.5" fill="none" stroke="currentColor" stroke-width="1" />
+                  <line x1="1.5" y1="8" x2="14.5" y2="8" stroke="currentColor" stroke-width="1" />
+                </svg>
+                {' '}{formatNumber(gameState.getWorldMana())}
+              </span>
+            </Tooltip>
+          </Show>
+        </h2>
         <div id="resources-display">
           <ResourcePanel openTab={props.setActiveTab} />
         </div>

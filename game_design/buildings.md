@@ -35,13 +35,21 @@ See src/data/buildings.ts
 
 | Category | Buildings |
 |----------|----------|
-| Residential Block | Hut, Insula |
+| Residential Block | Hut, Insula, Shaman Hut |
 | Rural District | Lumberjack Post, Quarry, Farm, Copper Mine, Tin Mine, Iron Mine, Coal Mine, Limestone Quarry, Sand Quarry |
 | Factory District | Copper Kiln, Bronzesmith, Pottery Studio, Paper Mill, Iron Smelter, Blacksmith, Concrete Mixer, Glassworks, Steel Furnace, Steelsmith |
 | Research District | Estate, Library, Academia, Scriptorium, Observatory, Research Club, Research Lab |
 | Cultural District | Theatre, Drama Guild, Salon, Painter Studio, Sculpture Studio |
 | Commercial Core | Market, Caravanserai |
 | Storage | Shed, Grain Silo |
+
+## Shaman Hut
+
+A Residential Block building behind the Shamanist Mana Rituals tech (see
+`game_design/mana.md`). It costs 10 wood, adds 1 housing and one shaman job
+slot, and only one may stand: the cap is `maxBuildings: 1`, the same cap
+mechanism the shed uses, so a later tech can raise it with
+`maxBuildingUpgrades`. Its tooltip names the district the shamans boost.
 
 ## Tech-Gated Upgrades
 
@@ -67,7 +75,7 @@ storing wood, stone and clay. Three reinforcement techs expand it:
 The display name progresses: **Shed** → **Bronze Shed** → **Iron Shed** →
 **Reinforced Shed**, reflecting the highest tier whose tech is researched.
 
-The Shed is the only building with a tech-raised copy cap. Only 10 may stand before
+The Shed is the only building with a tech-raised copy cap today (the Shaman Hut has a fixed cap of one, ready for the same mechanism). Only 10 may stand before
 any reinforcement tech; Bronze Reinforcement raises the cap to 15, Iron
 Reinforcement to 20, and Reinforced Concrete Shed to 25. The cap is a
 hard limit, not a cost gate: the build button is disabled at the limit

@@ -186,6 +186,20 @@ export const SavePayloadSchema = z.object({
    */
   monuments: z.record(z.string(), MonumentProgressSchema).optional(),
   /**
+   * Mana: the pool, the seed its pulses draw from, the game time of the last
+   * pulse, the shaman settings and the boosted district. All optional: a
+   * save written before mana existed gets an empty pool, a fresh seed, the
+   * default settings, and its pulse clock set to the last whole interval.
+   */
+  worldMana: z.number().optional(),
+  worldManaSeed: z.string().optional(),
+  lastPulseTime: z.number().optional(),
+  shamanAttunement: z.object({
+    mode: z.string(),
+    fallbackDistrict: z.string(),
+  }).optional(),
+  shamanDistrict: z.string().optional(),
+  /**
    * Exploration state — the discovery/friendly status of each village.
    *
    * Only each village's `status` is saved; the rest (name, thresholds,

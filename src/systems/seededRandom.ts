@@ -63,7 +63,7 @@ export const isValidSeed = (seed: unknown): seed is string =>
   typeof seed === 'string' && seed.length === SEED_LENGTH && /^[a-z0-9]+$/.test(seed);
 
 /** The world-state fields that hold a seed. */
-export type SeedKey = 'rebirthSpeciesSeed' | 'discoverySeed';
+export type SeedKey = 'rebirthSpeciesSeed' | 'discoverySeed' | 'worldManaSeed';
 
 /**
  * A `() => number` that draws from the seed `holder[key]`, advancing the seed

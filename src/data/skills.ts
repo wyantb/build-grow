@@ -59,6 +59,12 @@ export const SKILLS = {
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'You understand how mana moves through a people. Opens the mana-related Faith upgrades.',
   },
+  shamanism: {
+    id: 'shamanism',
+    name: 'Shamanist Mana Rituals',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Your people have learned to sit with the mana in the aether and draw it in. Opens the Shamanist Mana Rituals tech.',
+  },
   merchant_expertise: {
     id: 'merchant_expertise',
     name: 'Merchant Expertise',
