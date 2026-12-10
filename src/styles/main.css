@@ -1898,6 +1898,21 @@ body.light-mode .dialog-resource-header {
   color: #b8860b;
 }
 
+/* Tips tab: notes in readable paragraphs */
+.tips-view {
+  max-height: 65vh;
+  overflow-y: auto;
+  line-height: 1.5;
+}
+
+.tips-view h3 {
+  margin: 0 0 12px;
+}
+
+.tips-view p {
+  margin: 0 0 12px;
+}
+
 /* Story history */
 .story-scroll {
   max-height: 65vh;

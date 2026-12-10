@@ -102,7 +102,10 @@ Rules:
   A third Purchases tab lists the Faith Power purchases made to date (name
   with a `(n)` level count from the first buy of a repeatable or leveled buy,
   and the buy's description as a tooltip); it is read-only and hidden until
-  the first purchase.
+  the first purchase. A fourth Tips tab, always present, holds free-form strategy
+  notes: a heading and `<p>` paragraphs written directly in
+  `TipsView.tsx`, filling the dialog's width and scrolling past
+  `65vh`.
 
 ## Keyboard shortcuts
 

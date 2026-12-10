@@ -10,6 +10,7 @@ import Dialog from '../ui/Dialog.js';
 import StoryView from './StoryView.js';
 import AvatarSkills from './AvatarSkills.js';
 import FaithPurchases from './FaithPurchases.js';
+import TipsView from './TipsView.js';
 import StoryButtonGlow from './StoryButtonGlow.js';
 import { DEBUG, nextGameSpeed } from '../../utils/debug.js';
 import { DEBUG_PRESETS } from '../../utils/debugState.js';
@@ -127,7 +128,7 @@ const GameHeader: Component = () => {
   const { isPaused, togglePaused } = useSettings();
   // The common dialog behind the person and storybook buttons: `null` is
   // closed, otherwise the tab it opens on.
-  const [dialogTab, setDialogTab] = createSignal<'avatar' | 'story' | 'purchases' | null>(null);
+  const [dialogTab, setDialogTab] = createSignal<'avatar' | 'story' | 'purchases' | 'tips' | null>(null);
   const hasSkills = createMemo(() => gameState.getSkills().length > 0);
   const hasPurchases = createMemo(() => gameState.getFaithPurchases().length > 0);
 
@@ -229,7 +230,7 @@ const GameHeader: Component = () => {
       <Dialog
         open={dialogTab() !== null}
         onClose={() => setDialogTab(null)}
-        title={dialogTab() === 'avatar' ? 'Avatar' : dialogTab() === 'purchases' ? 'Faith Purchases' : 'Story History'}
+        title={dialogTab() === 'avatar' ? 'Avatar' : dialogTab() === 'purchases' ? 'Faith Purchases' : dialogTab() === 'tips' ? 'Tips' : 'Story History'}
         panelId="story-history-dialog"
         >
         <div class="tabs">
@@ -256,6 +257,13 @@ const GameHeader: Component = () => {
               Purchases
             </button>
           </Show>
+          <button
+            class={`tab ${dialogTab() === 'tips' ? 'active' : ''}`}
+            type="button"
+            onClick={() => setDialogTab('tips')}
+          >
+            Tips
+          </button>
         </div>
         <Show when={dialogTab() === 'avatar'}>
           <AvatarSkills />
@@ -265,6 +273,9 @@ const GameHeader: Component = () => {
         </Show>
         <Show when={dialogTab() === 'purchases'}>
           <FaithPurchases />
+        </Show>
+        <Show when={dialogTab() === 'tips'}>
+          <TipsView />
         </Show>
       </Dialog>
     </>
