@@ -147,7 +147,7 @@ export const MONUMENTS: MonumentType[] = [
   },
   {
     id: 'monument_of_the_unknown',
-    name: 'Monument of the Unknown',
+    name: 'Temple of the Unknown',
     description: 'Dedicated to the investigation of the unknown, the curious, the unexpected. Inspires your people to yet again redouble their efforts towards all your works.',
     requiresTechs: ['research_lab'],
     // Sized from ~20 minutes of net income in the brian2VictorianDone debug
