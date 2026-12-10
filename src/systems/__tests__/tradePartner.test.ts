@@ -39,12 +39,19 @@ describe('Trade partners — village gating', () => {
     expect(engine.hasTradePartner('clay')).toBe(false);
   });
 
-  it('marks the village-2 set tradable with two friendly villages', () => {
+  it('marks the village-2 set tradable with two friendly villages, but not paper', () => {
     expect.assertions(5);
     const engine = marketWithVillage({ friendlyVillages: 2 });
-    for (const resource of ['copper', 'tin', 'bronze', 'clay', 'paper'] as const) {
+    for (const resource of ['copper', 'tin', 'bronze', 'clay'] as const) {
       expect(engine.hasTradePartner(resource)).toBe(true);
     }
+    expect(engine.hasTradePartner('paper')).toBe(false);
+  });
+
+  it('marks paper tradable with three friendly villages', () => {
+    expect.assertions(1);
+    const engine = marketWithVillage({ friendlyVillages: 3 });
+    expect(engine.hasTradePartner('paper')).toBe(true);
   });
 
   it('reports no trade partner for any resource with no friendly villages', () => {
