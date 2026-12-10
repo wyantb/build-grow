@@ -3,6 +3,7 @@ import GameEngine, { TICKS_PER_SECOND, REBIRTH_SPRING_DAY_TIME, SCIENTIFIC_INFLU
 import { createTestWorld } from './testWorld.js';
 import { DEFAULT_SPECIES_ID, NEUTRAL_STATS, SPECIES } from '../../data/species.js';
 import { RESOURCES } from '../../data/resources.js';
+import { JOBS } from '../../data/jobs.js';
 import { WI_ACCRUAL_LOG_BASE, WI_PRODUCTION_LOG_BASE } from '../../data/monuments.js';
 import { devotionBuyKey } from '../../data/faithBuys.js';
 
@@ -714,7 +715,10 @@ describe('World Influence — discourse and manuscript co-production', () => {
     const baseRate = base.getResourceRates().cultural_influence;
     const rate = boosted.getResourceRates().cultural_influence;
     expect(rate).toBeCloseTo(baseRate * mult);
-    const entry = boosted.getInfluenceBreakdown('cultural_influence')[0];
+    // The Producing list carries the direct job's output, multiplier included;
+    // Contributions lists only co-produced and overflow sources.
+    const entry = boosted.getResourceBreakdown('cultural_influence').producers
+      .find((e) => e.label === JOBS['dramaturge']!.name);
     boosted.runTicks(1);
     expect(boosted.getState().resources.cultural_influence).toBeCloseTo(rate / 5);
     expect(entry).toBeDefined();
