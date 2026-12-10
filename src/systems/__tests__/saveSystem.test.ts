@@ -241,6 +241,33 @@ describe('deserializePayload', () => {
   });
 });
 
+describe('Faith Power earned counter', () => {
+  it('round-trips the counter', () => {
+    expect.assertions(1);
+    const world = createTestWorld({});
+    world.prestige.faithPowerEarned = 7;
+
+    expect(deserializePayload(serializeState(world)).prestige.faithPowerEarned).toBe(7);
+  });
+
+  it('rebuilds a missing counter from the history entries, never below the banked amount', () => {
+    expect.assertions(2);
+    const world = createTestWorld({});
+    world.prestige.faithPower = 1;
+    world.storyLog = [
+      { id: 'a', type: 'rebirth', text: '', gameTime: 0, stats: { finalPopulation: 1, peakPopulation: 1, gameDays: 1, cumulativeGameDays: 1, faithPowerGained: 2 } },
+      { id: 'b', type: 'rebirth', text: '', gameTime: 0, stats: { finalPopulation: 1, peakPopulation: 1, gameDays: 1, cumulativeGameDays: 1, faithPowerGained: 3 } },
+    ];
+    const payload = serializeState(world);
+    delete payload.prestige!.faithPowerEarned;
+    expect(deserializePayload(payload).prestige.faithPowerEarned).toBe(5);
+
+    payload.storyLog = [];
+    payload.prestige!.faithPower = 4;
+    expect(deserializePayload(payload).prestige.faithPowerEarned).toBe(4);
+  });
+});
+
 describe('save and load round trip', () => {
   it('keeps every part of the world through a round trip', async () => {
     expect.assertions(10);

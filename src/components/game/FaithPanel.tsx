@@ -1,9 +1,7 @@
 import { For, Show, createMemo, createSignal } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
-import { FAITH_BUYS, LINEAGE_STAT_GAIN, DEVOTION_MONUMENT_IDS, devotionMaxLevel, devotionName, SIMPLE_FAITH_BUY_IDS, SMITH_PERKS, SMITH_PERK_MAX_LEVEL, type SimpleFaithBuyId } from '../../data/faithBuys.js';
-import { JOBS } from '../../data/jobs.js';
-import { getTechnology } from '../../data/technologies.js';
+import { FAITH_BUYS, LINEAGE_STAT_GAIN, DEVOTION_MONUMENT_IDS, devotionMaxLevel, devotionName, devotionDescription, smithPerkStepDescription, SIMPLE_FAITH_BUY_IDS, SMITH_PERKS, SMITH_PERK_MAX_LEVEL, type SimpleFaithBuyId } from '../../data/faithBuys.js';
 import { RESOURCES, type CappedResource, type ResourceEnum } from '../../data/resources.js';
 import { SPECIES, STAT_NAMES, STAT_LABELS, type StatName } from '../../data/species.js';
 import Tooltip from '../ui/Tooltip.js';
@@ -141,8 +139,8 @@ const FaithPanel: Component = () => {
               <div class="faith-buy-row">
                 <div class="faith-buy-info">
                   <span class="faith-buy-name">{devotionName(monumentId)}</span>
-                  {/* TODO BRIAN */}
-                  <span class="faith-buy-desc">Level {level()} of {maxLevel}</span>
+                  <span class="faith-buy-desc">{devotionDescription(monumentId)}</span>
+                  <span class="faith-buy-owned">Level {level()} of {maxLevel}</span>
                 </div>
                 <Show
                   when={level() < maxLevel}
@@ -176,7 +174,6 @@ const FaithPanel: Component = () => {
               const level = createMemo(() => gameState.getSmithPerkLevel(line.smithJobId));
               const cost = createMemo(() => gameState.getSmithPerkCost(line.smithJobId));
               const affordable = createMemo(() => gameState.canAffordSmithPerk(line.smithJobId));
-              const casterName = JOBS[line.casterJobId]?.name ?? line.casterJobId;
 
               return (
                 <Show when={level() < SMITH_PERK_MAX_LEVEL}>
@@ -184,9 +181,8 @@ const FaithPanel: Component = () => {
                     <div class="faith-buy-info">
                       <span class="faith-buy-name">{line.name}</span>
                       <span class="faith-buy-desc">
-                        {level() === 0
-                          ? `Step 1 of ${SMITH_PERK_MAX_LEVEL}: each ${line.name}'s tool improvement multiplies instead of adding.`
-                          : `Step 2 of ${SMITH_PERK_MAX_LEVEL}: unlocks ${getTechnology(line.techId)?.name ?? line.techId}, which boosts the ${casterName} like the ${line.name}'s tools.`}
+                        {`Step ${level() + 1} of ${SMITH_PERK_MAX_LEVEL}: `}
+                        {smithPerkStepDescription(line, level() === 0 ? 1 : 2)}
                       </span>
                     </div>
                     <button

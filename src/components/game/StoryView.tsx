@@ -47,11 +47,14 @@ const StoryView: Component<StoryViewProps> = (props) => {
     const s = entry.stats;
 
     const rows: { label: string; value: string | number }[] = [
-      { label: 'Final population', value: s.finalPopulation },
       { label: 'Peak population', value: s.peakPopulation },
       { label: 'Game-days this run', value: s.gameDays },
       { label: 'Cumulative game-days', value: s.cumulativeGameDays },
     ];
+
+    if (s.cumulativeFaithPower !== undefined) {
+      rows.push({ label: 'Faith Power earned (all rebirths)', value: s.cumulativeFaithPower });
+    }
 
     if (s.weightedAvgStatTotal !== undefined) {
       rows.push({

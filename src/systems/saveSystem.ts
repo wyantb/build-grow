@@ -86,6 +86,20 @@ interface Migration {
 const copyInfluenceHistory = (history: Record<string, number[]>): Record<string, number[]> =>
   Object.fromEntries(Object.entries(history).map(([key, ring]) => [key, [...ring]]));
 
+/**
+ * The Faith Power earned so far, for a save written before the counter
+ * existed: the sum of the gains its rebirth entries recorded, and never
+ * less than the Faith Power still banked (which was certainly earned).
+ */
+const estimateFaithPowerEarned = (
+  storyLog: readonly { stats?: { faithPowerGained?: number | undefined } | undefined }[] | undefined,
+  banked: number,
+): number => {
+  const recorded = (storyLog ?? []).reduce((sum, entry) => sum + (entry.stats?.faithPowerGained ?? 0), 0);
+
+  return Math.max(recorded, banked);
+};
+
 const MIGRATIONS: Migration[] = [
   // v2 → v3: add the prestige ledger. Old saves have no prestige, so the
   // migration adds a zeroed one; `deserializePayload`'s default handles the
@@ -101,6 +115,7 @@ const MIGRATIONS: Migration[] = [
         purchases: {},
         influenceHistory: {},
         rebirthCount: 0,
+        faithPowerEarned: 0,
         skills: [],
       },
     }),
@@ -210,6 +225,7 @@ export const serializeState = (state: WorldState): SavePayload => {
       purchases: { ...state.prestige.purchases },
       influenceHistory: copyInfluenceHistory(state.prestige.influenceHistory),
       rebirthCount: state.prestige.rebirthCount,
+      faithPowerEarned: state.prestige.faithPowerEarned ?? 0,
       skills: [...state.prestige.skills],
     },
     monuments: Object.fromEntries(
@@ -450,6 +466,8 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
       purchases: { ...payload.prestige.purchases },
       influenceHistory: copyInfluenceHistory(payload.prestige.influenceHistory),
       rebirthCount: payload.prestige.rebirthCount,
+      faithPowerEarned: payload.prestige.faithPowerEarned
+        ?? estimateFaithPowerEarned(payload.storyLog, payload.prestige.faithPower),
       skills: [...(payload.prestige.skills ?? [])],
     }
     : freshPrestige;

@@ -22,6 +22,8 @@
 import type { CappedResource, ResourceEnum } from './resources.js';
 import { RESOURCES } from './resources.js';
 import { MONUMENTS, getMonumentType } from './monuments.js';
+import { JOBS } from './jobs.js';
+import { getTechnology } from './technologies.js';
 import type { StatName } from './species.js';
 import { SPECIES } from './species.js';
 
@@ -307,8 +309,12 @@ export interface FaithPurchase {
   /** The ledger key (`prestige.purchases`). */
   key: string;
   name: string;
-  /** How many of this buy are owned. */
+  /** How many of this buy are owned (the level, for a leveled buy). */
   count: number;
+  /** What the buy does, for its tooltip. */
+  description: string;
+  /** Whether the buy can be owned more than once, so its count is shown from the first. */
+  repeatable: boolean;
 }
 
 /** The display name of a ledger key. */
@@ -336,4 +342,70 @@ export const faithPurchaseName = (key: string): string => {
   }
 
   return FAITH_BUYS[key as SimpleFaithBuyId]?.name ?? key;
+};
+
+/** What a monument's Devotion buy does. */
+export const devotionDescription = (monumentId: string): string => {
+  const name = getMonumentType(monumentId)?.name ?? 'the monument';
+
+  // TODO BRIAN: Claude-written copy, needs a flavor pass.
+  return `Level 1 unlocks the production boost of ${name} (with a second finished copy). `
+    + 'Level 2 unlocks its capped-storage influence bonus (with a third).';
+};
+
+/** What one step of a smith perk does (step 1 or 2). */
+export const smithPerkStepDescription = (line: SmithPerk, step: 1 | 2): string => {
+  if (step === 1) {
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    return `Each ${line.name}'s tool improvement multiplies per worker instead of adding.`;
+  }
+  const casterName = JOBS[line.casterJobId]?.name ?? line.casterJobId;
+  const techName = getTechnology(line.techId)?.name ?? line.techId;
+
+  // TODO BRIAN: Claude-written copy, needs a flavor pass.
+  return `Unlocks ${techName}, which boosts the ${casterName} like the ${line.name}'s tools.`;
+};
+
+/** What a ledger key's buy does, for the purchases tab's tooltip. */
+export const faithPurchaseDescription = (key: string, count: number): string => {
+  const [kind, first, second] = key.split(':');
+  if (kind === 'lineage') {
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    return `+${LINEAGE_STAT_GAIN} to ${second ?? 'a stat'} for ${SPECIES.find((s) => s.id === first)?.name ?? first} in every future world.`;
+  }
+  if (kind === 'city_vault' && first) {
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    return `+${CITY_VAULT_FLAT_STORAGE} flat storage for ${RESOURCES[first as ResourceEnum]?.name ?? first} in the city center.`;
+  }
+  if (kind === 'trade_partner' && first) {
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    return `${RESOURCES[first as ResourceEnum]?.name ?? first} can be traded at market without a friendly village.`;
+  }
+  if (key === EXTRA_TRADE_ROUTES_BUY_ID) {
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    return 'Raises the copy cap of both the Market and the Caravanserai by one per buy.';
+  }
+  if (kind === 'devotion' && first) {
+    return devotionDescription(first);
+  }
+  if (kind === 'smith_perk' && first) {
+    const line = getSmithPerk(first);
+    if (!line) return '';
+    const steps = [smithPerkStepDescription(line, 1)];
+    if (count >= SMITH_PERK_MAX_LEVEL) steps.push(smithPerkStepDescription(line, 2));
+
+    return steps.join(' ');
+  }
+
+  return FAITH_BUYS[key as SimpleFaithBuyId]?.description ?? '';
+};
+
+/** Whether a ledger key's buy can be owned more than once (its count shows from the first). */
+export const isRepeatableFaithPurchase = (key: string): boolean => {
+  const kind = key.split(':')[0];
+  if (kind === 'trade_partner') return false;
+  if (kind === 'lineage' || kind === 'city_vault' || kind === 'devotion' || kind === 'smith_perk') return true;
+  if (key === EXTRA_TRADE_ROUTES_BUY_ID) return true;
+
+  return FAITH_BUYS[key as SimpleFaithBuyId]?.repeatable ?? false;
 };

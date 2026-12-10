@@ -1538,7 +1538,9 @@
         "weightedAvgStatTotal": 485,
         "speciesInVillage": [
           "Human"
-        ]
+        ],
+        "faithPowerGained": 2,
+        "cumulativeFaithPower": 2
       },
       "read": true
     },
@@ -1658,7 +1660,8 @@
       "inspiring_faith",
       "steel",
       "mana_instinct"
-    ]
+    ],
+    "faithPowerEarned": 2
   },
   "monuments": {
     "temple_of_the_grand_forge": {

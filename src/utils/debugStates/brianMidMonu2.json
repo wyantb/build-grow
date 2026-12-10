@@ -1073,7 +1073,9 @@
         "weightedAvgStatTotal": 485,
         "speciesInVillage": [
           "Human"
-        ]
+        ],
+        "faithPowerGained": 2,
+        "cumulativeFaithPower": 2
       },
       "read": true,
       "rebirthNumber": 1
@@ -1193,7 +1195,8 @@
       "faith_instinct",
       "inspiring_faith",
       "steel"
-    ]
+    ],
+    "faithPowerEarned": 2
   },
   "monuments": {
     "temple_of_the_grand_forge": {

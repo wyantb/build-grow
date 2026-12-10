@@ -63,6 +63,8 @@ import {
   CITY_VAULT_ELIGIBLE_RESOURCES,
   LINEAGE_STAT_GAIN,
   faithPurchaseName,
+  faithPurchaseDescription,
+  isRepeatableFaithPurchase,
   type FaithPurchase,
 } from '../data/faithBuys.js';
 import type { StatName } from '../data/species.js';
@@ -1856,7 +1858,13 @@ class GameEngine {
   getFaithPurchases(): FaithPurchase[] {
     return Object.entries(this.state.prestige.purchases)
       .filter(([, count]) => count > 0)
-      .map(([key, count]) => ({ key, name: faithPurchaseName(key), count }));
+      .map(([key, count]) => ({
+        key,
+        name: faithPurchaseName(key),
+        count,
+        description: faithPurchaseDescription(key, count),
+        repeatable: isRepeatableFaithPurchase(key),
+      }));
   }
 
   /** The stat gain a single Lineage buy grants. */
@@ -2568,6 +2576,8 @@ class GameEngine {
     // before confirming. `faithPowerGained` stays on the pending rebirth for
     // the Faith tab's "earned this rebirth" note.
     this.state.prestige.faithPower += this.state.pendingRebirth.faithPowerGained;
+    this.state.prestige.faithPowerEarned
+      = (this.state.prestige.faithPowerEarned ?? 0) + this.state.pendingRebirth.faithPowerGained;
 
     // A rebirth is functionally done the moment the player enters the
     // rebirth view: the world they are leaving is set aside. Record its
@@ -2735,6 +2745,7 @@ class GameEngine {
       purchases: { ...this.state.prestige.purchases },
       influenceHistory: nextHistory,
       rebirthCount: this.state.prestige.rebirthCount + 1,
+      faithPowerEarned: this.state.prestige.faithPowerEarned ?? 0,
       skills: [...this.state.prestige.skills],
     };
 
@@ -3127,6 +3138,8 @@ class GameEngine {
         peakPopulation,
         gameDays,
         cumulativeGameDays,
+        cumulativeFaithPower: this.state.prestige.faithPowerEarned ?? 0,
+        faithPowerGained: this.state.pendingRebirth?.faithPowerGained ?? 0,
         weightedAvgStatTotal,
         speciesInVillage,
       },
@@ -3271,6 +3284,7 @@ class GameEngine {
         entry.building = false;
         if (monumentGrantsFaith(entry.completed)) {
           this.state.prestige.faithPower += 1;
+          this.state.prestige.faithPowerEarned = (this.state.prestige.faithPowerEarned ?? 0) + 1;
         }
         // Storage and job slots change with a finished copy.
         this.recalculateJobCapacities();

@@ -99,8 +99,9 @@ Rules:
   skills, as in the rebirth view's Avatar column), the storybook opens its
   Story tab. The dialog is twice the default dialog width (capped at 95vw on
   small screens), and story text honors newlines (`white-space: pre-line`).
-  A third Purchases tab lists the Faith Power purchases made to date (name,
-  and a count when bought more than once); it is read-only and hidden until
+  A third Purchases tab lists the Faith Power purchases made to date (name
+  with a `(n)` level count from the first buy of a repeatable or leveled buy,
+  and the buy's description as a tooltip); it is read-only and hidden until
   the first purchase.
 
 ## Keyboard shortcuts

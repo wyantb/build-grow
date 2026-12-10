@@ -97,6 +97,11 @@ the tick; it is a ledger. It holds:
   `production_influence`, `scientific_influence`), a depth-5 ring of prior
   births' snapshots, most-recent first. A first-ever rebirth has empty rings.
 - `rebirthCount` — display only; not a gate.
+- `faithPowerEarned` — Faith Power earned across every rebirth (rebirth gains
+  and monument grants), gross of spending. A display counter; it never resets.
+  A save written before it existed has it rebuilt on load: the sum of the
+  `faithPowerGained` its rebirth story entries recorded, never less than the
+  Faith Power still banked.
 - `skills` — skill ids the avatar knows. Permanent; a village's discovery can
   grant one (village 2's discovery grants `faith_instinct`; village 3's
   friendship grants `mana_instinct`; the first monument grants `inspiring_faith`).
@@ -114,14 +119,18 @@ point-buys, never resets.
 **Earning.** When a rebirth begins (and the world has reached Spring day
 14), `faithPowerGained = friendlyVillageCount`. A birth that befriends
 one village earns 1 Faith Power; a birth that befriends three earns 3.
-The gain is banked onto `prestige.faithPower` when the rebirth is
-confirmed.
+The gain is banked onto `prestige.faithPower` (and counted in
+`prestige.faithPowerEarned`) when the rebirth begins. Monument Faith
+grants count toward `faithPowerEarned` too. Each rebirth's history entry
+snapshots the running total, shown in its stats as "Faith Power earned (all
+rebirths)"; the stats do not show final population.
 
 **Spending — point buys.** A catalog of permanent upgrades purchased with
 Faith Power, presented in the rebirth view's Faith tab. Buys apply to the
 *next* world. Faith Power can only be spent in the rebirth view. Purchases
 are permanent; the avatar/story dialog's Purchases tab lists every one made
-to date, read-only.
+to date, read-only, each with its description as a tooltip and a level count
+`(n)` from the first buy of any repeatable or leveled buy.
 
 | Buy | Cost | Repeatable | Effect |
 |-----|-----:|------------|--------|

@@ -296,7 +296,9 @@
         "speciesInVillage": [
           "Human",
           "Elf"
-        ]
+        ],
+        "faithPowerGained": 5,
+        "cumulativeFaithPower": 7
       },
       "read": true
     },
@@ -376,7 +378,9 @@
         "weightedAvgStatTotal": 485,
         "speciesInVillage": [
           "Human"
-        ]
+        ],
+        "faithPowerGained": 2,
+        "cumulativeFaithPower": 2
       },
       "read": true
     },
@@ -502,7 +506,8 @@
       "steel",
       "mana_instinct",
       "shamanism"
-    ]
+    ],
+    "faithPowerEarned": 7
   },
   "monuments": {
     "temple_of_the_grand_forge": {

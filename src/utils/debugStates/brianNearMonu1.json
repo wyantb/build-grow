@@ -1034,7 +1034,8 @@
     "rebirthCount": 0,
     "skills": [
       "faith_instinct"
-    ]
+    ],
+    "faithPowerEarned": 0
   },
   "monuments": {},
   "exploration": {

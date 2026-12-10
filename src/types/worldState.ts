@@ -332,6 +332,13 @@ export const StoryRebirthStatsSchema = z.object({
   /** Total game-days across every run, including this one. */
   cumulativeGameDays: z.number(),
   /**
+   * Faith Power earned across every rebirth up to and including this one.
+   * Optional: entries written before the counter existed do not carry it.
+   */
+  cumulativeFaithPower: z.number().optional(),
+  /** The Faith Power this rebirth earned. Optional, like the cumulative figure. */
+  faithPowerGained: z.number().optional(),
+  /**
    * The species life-weighted average of the total of all stats.
    *
    * For each species, sum its seven stats; weight that sum by how many
@@ -438,6 +445,12 @@ export const PrestigeSchema = z.object({
   ),
   /** Total rebirths ever. Display only; not a gate. */
   rebirthCount: z.number(),
+  /**
+   * Faith Power earned across every rebirth (rebirth gains and monument
+   * grants), gross of spending. A counter for display; it never resets.
+   * A save written before it existed has it rebuilt on load.
+   */
+  faithPowerEarned: z.number().optional(),
   /**
    * Skill ids the avatar knows (see `data/skills.ts`). Permanent: it never
    * resets. A save written before skills existed defaults to none.
@@ -724,6 +737,7 @@ export const createInitialState = (): WorldState => {
       purchases: {},
       influenceHistory: {},
       rebirthCount: 0,
+      faithPowerEarned: 0,
       skills: [],
     },
     monuments: Object.fromEntries(MONUMENTS.map((m) => [m.id, { completed: 0, progress: 0, building: false }])),

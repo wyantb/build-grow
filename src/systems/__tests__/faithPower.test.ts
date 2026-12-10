@@ -10,6 +10,8 @@ import {
   devotionCost,
   devotionMaxLevel,
   faithPurchaseName,
+  faithPurchaseDescription,
+  isRepeatableFaithPurchase,
   SMITH_PERKS,
   SMITH_PERK_MAX_LEVEL,
   smithPerkBuyKey,
@@ -424,6 +426,47 @@ describe('Faith purchases to date', () => {
     const rows = engine.getFaithPurchases();
     expect(rows.find((r) => r.key === 'hoarding')).toMatchObject({ name: FAITH_BUYS.hoarding.name, count: 2 });
     expect(rows.some((r) => r.key.startsWith('lineage:'))).toBe(true);
+  });
+});
+
+describe('Faith purchase descriptions and repeatability', () => {
+  it('gives every owned buy a description and flags repeatable ones', () => {
+    expect.assertions(8);
+    const engine = worldWithFaith(200);
+    engine.purchaseFaithBuy('foundation_storage');
+    engine.purchaseFaithBuy('craftsmanship');
+    engine.purchaseDevotion('temple_of_the_grand_forge');
+    engine.purchaseSmithPerk(SMITH_PERKS[0]!.smithJobId);
+    engine.purchaseLineage(DEFAULT_SPECIES_ID, STAT_NAMES[0]!);
+
+    const rows = engine.getFaithPurchases();
+    expect(rows).toHaveLength(5);
+    expect(rows.every((r) => r.description.length > 0)).toBe(true);
+    expect(rows.find((r) => r.key === 'foundation_storage')!.repeatable).toBe(false);
+    expect(rows.find((r) => r.key === 'craftsmanship')).toMatchObject({
+      repeatable: true,
+      description: FAITH_BUYS.craftsmanship.description,
+      count: 1,
+    });
+    expect(rows.find((r) => r.key.startsWith('devotion:'))!.repeatable).toBe(true);
+    expect(isRepeatableFaithPurchase(`trade_partner:wood`)).toBe(false);
+    expect(faithPurchaseDescription(`smith_perk:${SMITH_PERKS[0]!.smithJobId}`, 2))
+      .not.toBe(faithPurchaseDescription(`smith_perk:${SMITH_PERKS[0]!.smithJobId}`, 1));
+    expect(faithPurchaseDescription('extra_trade_routes', 1).length).toBeGreaterThan(0);
+  });
+});
+
+describe('Faith Power earned counter', () => {
+  it('counts rebirth gains gross of spending and carries into the history entry', () => {
+    expect.assertions(4);
+    const engine = worldWithFaith(0);
+    expect(engine.getState().prestige.faithPowerEarned).toBe(0);
+    engine.beginRebirth();
+    const gained = engine.getState().pendingRebirth!.faithPowerGained;
+    expect(gained).toBeGreaterThan(0);
+    engine.purchaseFaithBuy('foundation_storage');
+    expect(engine.getState().prestige.faithPowerEarned).toBe(gained);
+    expect(engine.getStoryLog()[0]!.stats?.cumulativeFaithPower).toBe(gained);
   });
 });
 

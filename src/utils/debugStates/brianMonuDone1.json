@@ -1132,7 +1132,8 @@
     "skills": [
       "faith_instinct",
       "inspiring_faith"
-    ]
+    ],
+    "faithPowerEarned": 1
   },
   "monuments": {
     "temple_of_the_grand_forge": {
