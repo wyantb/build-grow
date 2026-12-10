@@ -3,6 +3,7 @@ import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 import { DEFAULT_SPECIES_ID, NEUTRAL_STATS, SPECIES } from '../../data/species.js';
 import { RESOURCES } from '../../data/resources.js';
+import { JOBS } from '../../data/jobs.js';
 import { SCIENTIFIC_INFLUENCE_FACTOR, RAW_INFLUENCE_MOD } from '../gameEngine.js';
 
 const tps = 5;
@@ -153,5 +154,32 @@ describe('getInfluenceBreakdown — derived world_influence returns nothing', ()
     }));
 
     expect(engine.getInfluenceBreakdown('wood')).toEqual([]);
+  });
+});
+
+describe('breakdown of a job that directly produces influence', () => {
+  it('shows the accrual multiplier in the Producing line and not again under Contributions', () => {
+    expect.assertions(4);
+    // One Forge copy reads production_influence history (1000 -> log10 = 3,
+    // the accrual factor); the dramaturge produces cultural_influence directly.
+    const world = createTestWorld({
+      workers: { dramaturge: 1 },
+      resources: { plays: 100, manuscript: 100 },
+      monuments: { temple_of_the_grand_forge: 1 },
+      species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
+    });
+    world.prestige.influenceHistory['production_influence'] = [1000];
+    const engine = new GameEngine(world);
+
+    const dramaturgeJob = JOBS['dramaturge']!;
+    const multiplier = engine.getInfluenceAccrualMultiplier();
+    const producing = engine.getResourceBreakdown('cultural_influence').producers;
+    const dramaturge = producing.find((entry) => entry.label === dramaturgeJob.name);
+    expect(multiplier).toBeGreaterThan(1);
+    expect(dramaturge!.value).toBeCloseTo((dramaturgeJob.production.cultural_influence ?? 0) * multiplier * tps);
+    // The Producing line carries the whole direct rate, so the panel's rate
+    // equals it and the dramaturge is not listed a second time.
+    expect(engine.getTickRates().cultural_influence * tps).toBeCloseTo(dramaturge!.value);
+    expect(engine.getInfluenceBreakdown('cultural_influence').some((entry) => entry.label === dramaturgeJob.name)).toBe(false);
   });
 });

@@ -3742,6 +3742,9 @@ class GameEngine {
     const faithMult = category
       ? getFaithProductivityMultiplierState(this.state, category)
       : 1;
+    // The World Influence boost (raw and manufactured) or the accrual
+    // multiplier (influence), the same per-resource term the tick applies.
+    const worldMult = this.getProductionBoostMultipliers()[resource] ?? 1;
 
     const producers: BreakdownEntry[] = [];
     const consumers: BreakdownEntry[] = [];
@@ -3765,7 +3768,7 @@ class GameEngine {
 
       const prodRate = job.production[resource];
       if (prodRate) {
-        const perTick = prodRate * factor * toolBoost * faithMult * job.workers;
+        const perTick = prodRate * factor * toolBoost * faithMult * worldMult * job.workers;
         if (perTick !== 0) {
           producers.push({ label: JOBS[job.id]?.name ?? job.id, value: perTick * tps });
         }
@@ -3873,7 +3876,8 @@ class GameEngine {
    * units per second. Used by the resource tooltip to show what feeds each
    * component of World Influence.
    *
-   * - Every influence also lists one entry per job that produces it directly.
+   * - Influence a job produces directly is not listed here: the Producing
+   *   list of `getResourceBreakdown` already carries it, accrual multiplier included.
    * - `cultural_influence`: one entry per resource carrying the
    *   `productionInfluence` flag, valued at `netProduction × baseFactor × share × accrualMultiplier`
    *   (the same derivation as the rate path and the tick's `applyProductionInfluence`).
@@ -3921,21 +3925,8 @@ class GameEngine {
         .map((e) => ({ label: RESOURCES[e.source].name, value: e.amount * tps }));
     };
 
-    // Influence a job produces directly: one entry per producing job, already
-    // scaled by the accrual multiplier in the shared production term.
-    const direct = (): BreakdownEntry[] => {
-      const entries: BreakdownEntry[] = [];
-      for (const [jobId, gross] of this.computeGrossRatesByJob()) {
-        const job = this.state.jobs[jobId];
-        if (!job || gross[resource] <= 0) {continue;}
-        entries.push({ label: job.name, value: gross[resource] * tps });
-      }
-
-      return entries;
-    };
-
     if (resource === 'cultural_influence') {
-      return [...coProduced(), ...direct()].sort((a, b) => b.value - a.value);
+      return coProduced().sort((a, b) => b.value - a.value);
     }
 
     // Production / scientific influence: overflow-based. Share the same
@@ -3945,10 +3936,10 @@ class GameEngine {
     const { productionEntries, scientificEntries } = this.computeOverflowAccrual();
 
     if (resource === 'scientific_influence') {
-      return [...scientificEntries, ...coProduced(), ...direct()].sort((a, b) => b.value - a.value);
+      return [...scientificEntries, ...coProduced()].sort((a, b) => b.value - a.value);
     }
 
-    return [...productionEntries, ...direct()].sort((a, b) => b.value - a.value);
+    return [...productionEntries].sort((a, b) => b.value - a.value);
   }
 
   /**

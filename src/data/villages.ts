@@ -119,7 +119,7 @@ const VILLAGE_DEFS: ReadonlyArray<{
     name: 'Ásgarth',
     // assumes a decent chunk of astronomer time put into finding them
     discoveryThreshold: 10000,
-    friendlyThreshold: 11_000_000,
+    friendlyThreshold: 9_500_000,
     discoveryStoryId: STORIES.village3.id,
     // Befriending (not merely finding) this village is what teaches the
     // avatar about mana.
