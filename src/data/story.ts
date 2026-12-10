@@ -46,7 +46,7 @@ export const STORIES = {
   },
   village2: {
     id: 'story-village-2',
-    text: '(Hephaestia) These peoples...you find more of the sharp-eared "elves". But these are richer, more numerous, more developed. And they have a great monument in the center of town; none of your people are allowed access, but you can tell they hold great reverence for it. Surely it\'s a superstitution, but...maybe...no. You have work to do, you must carry on.',
+    text: '(Hephaestia) These peoples...you find more of the sharp-eared "elves". But these are richer, more numerous, more developed. And they have a decent temple in the center of their town; none of your people are allowed access, but you can tell they hold great reverence for it. Surely it\'s a superstitution, but...maybe...no. You have work to do, you must carry on.',
     hint: 'HINT: the cultural influence to make village2 friendly is designed to be impractical to generate in your first rebirth. You do you, but I expect you\'ll be bored if you sit around that long as the content is designed to rebirth sooner than that.',
   },
   observatoryBuilt: {

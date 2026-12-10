@@ -16,8 +16,7 @@ export const SKILLS = {
   faith_instinct: {
     id: 'faith_instinct',
     name: 'Faith Instinct',
-    // TODO BRIAN: only the final sentence ("Opens Monuments research.") is Claude-written.
-    description: 'Discovering this people leads you to consider - is faith real, in this universe? You...wonder. Is it good to be king? Opens Monuments research.',
+    description: 'Discovering the people of Hephaestia and their temple led you to consider - slowly - is faith a provable force, in this universe? You...wonder. Is it good to be king? Opens Monuments research.',
   },
   inspiring_faith: {
     id: 'inspiring_faith',
