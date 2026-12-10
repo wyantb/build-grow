@@ -39,7 +39,7 @@ export const MANA_PULL_RATE = 0.0025;
  * `1 + MANA_BOOST_COEF × log10(1 + capturedPerSecond)`.
  * A placeholder until the boost is balanced.
  */
-export const MANA_BOOST_COEF = 1.0;
+export const MANA_BOOST_COEF = 1.5;
 
 /**
  * How far ahead a new top district must be of the boosted one before the

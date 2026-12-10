@@ -78,7 +78,7 @@ boost = 1 + MANA_BOOST_COEF × log10(1 + capturedPerSecond)
 ```
 
 `capturedPerSecond` is the pull rate above, read from the pool as it stands.
-`MANA_BOOST_COEF` is 1.0 (a placeholder). With no staffed shaman or an empty
+`MANA_BOOST_COEF` is 1.5. With no staffed shaman or an empty
 pool the boost is ×1.
 
 The boost is a terminal multiplier on the production of every job whose
@@ -125,3 +125,9 @@ the district used otherwise (default Factory District).
   as the remaining bills shrink. The fallback district applies at once.
 
 The Shaman Hut's tooltip names the boosted district and its multiplier.
+
+## To do
+
+The boostable districts are coarse. They are meant to be split into finer ones
+(for example Factory District into a Factory and a Smith district for forges,
+casters and smiths), so the boost can be aimed more precisely and isn't OP.
