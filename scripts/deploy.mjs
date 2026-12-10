@@ -52,7 +52,7 @@ function landingIndex(latestVersion, versions) {
     .map((v) => {
       const tag = v === latestVersion ? ' <strong>(latest)</strong>' : '';
 
-      return `<li><a href="${PAGES_SUBPATH}/${v}/index.html">v${v}</a>${tag}</li>`;
+      return `<li><a href="${v}/index.html">v${v}</a>${tag}</li>`;
     })
     .join('\n');
 
@@ -73,7 +73,7 @@ function landingIndex(latestVersion, versions) {
 <body>
   <h1>Build &amp; Grow</h1>
   <p>An incremental civilization game.</p>
-  <p><a class="play" href="${PAGES_SUBPATH}/${latestVersion}/index.html">Play v${latestVersion}</a></p>
+  <p><a class="play" href="${latestVersion}/index.html">Play v${latestVersion}</a></p>
   <h2>All releases</h2>
   <ul>
 ${items}
