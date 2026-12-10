@@ -17,7 +17,16 @@ knows the `mana_instinct` skill.
 
 - **Pulses.** Every `MANA_PULSE_INTERVAL` (60 s of game time) a pulse adds
   `MANA_PULSE_BASE` (60) × a random factor in `[0.5, 1.5]`.
-  `lastPulseTime` holds the game time of the last pulse.
+  `lastPulseTime` holds the game time of the last regular pulse.
+- **First pulse.** A new world also gets one early pulse at
+  `MANA_FIRST_PULSE_TIME` (15 s), drawn like any other pulse, so the pool is
+  not empty for the first minute. It fires only if the avatar knows
+  `mana_instinct` at that moment (the same gate as the pool indicator). It is
+  spent at the mark either way (`firstManaPulseDone`), so gaining the skill
+  later does not bring it back. It does not move the regular grid: the next
+  regular pulse is still at 60 s. A rebirth starts a new world and gets its
+  own first pulse. A save made before the mark fires it once on load; a save
+  made after, and a save written before this existed, never fire it.
 - **Randomness.** The size comes from the Mersenne twister seeded by
   `worldManaSeed` (same scheme as `rebirthSpeciesSeed`): read the seed, draw
   the size, then write the generator's next output back as the new seed. The
@@ -45,7 +54,7 @@ the shamans catch `k / (k + λ)` of it, with `k = shamans × MANA_PULL_RATE` and
 `λ = ln 2 / MANA_HALF_LIFE`. At the current rate one neutral shaman catches
 about 24%, two about 39%, four about 56% and eight about 72%.
 
-The shaman job produces 0.175 research per tick. Its stats are wisdom
+The shaman job produces 0.15 research per tick. Its stats are wisdom
 (primary) and intelligence (secondary); mana sensitivity governs only the
 pull. See `jobs.md`.
 

@@ -75,7 +75,7 @@ position.
 
 | Job | Building | Production | Consumption | Stats (primary/secondary) |
 |-----|----------|------------|-------------|---------------------------|
-| Shaman | Shaman Hut | 0.175 research/tick | — | wisdom / intelligence |
+| Shaman | Shaman Hut | 0.15 research/tick | — | wisdom / intelligence |
 
 The shaman's main effect is not its research. A staffed shaman pulls mana from
 the world pool, and the mana caught boosts one district's production. The

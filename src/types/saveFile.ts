@@ -194,6 +194,8 @@ export const SavePayloadSchema = z.object({
   worldMana: z.number().optional(),
   worldManaSeed: z.string().optional(),
   lastPulseTime: z.number().optional(),
+  /** Whether the early first pulse is spent; a save without it counts as spent. */
+  firstManaPulseDone: z.boolean().optional(),
   shamanAttunement: z.object({
     mode: z.string(),
     fallbackDistrict: z.string(),

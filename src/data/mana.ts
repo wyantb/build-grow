@@ -15,6 +15,13 @@ import { RESOURCES } from './resources.js';
 /** Seconds of game time between two mana pulses into the world pool. */
 export const MANA_PULSE_INTERVAL = 60;
 
+/**
+ * Game time (seconds) of a new world's first, early pulse. It fires once per
+ * world, only for an avatar who knows `mana_instinct`; the regular pulses stay
+ * on their own 60 s grid.
+ */
+export const MANA_FIRST_PULSE_TIME = 15;
+
 /** The base size of a pulse, before its random factor. */
 export const MANA_PULSE_BASE = 60;
 

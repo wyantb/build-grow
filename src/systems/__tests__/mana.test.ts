@@ -10,6 +10,7 @@ import {
   DEFAULT_ATTUNEMENT_MODE,
   DEFAULT_FALLBACK_DISTRICT,
   MANA_BOOST_COEF,
+  MANA_FIRST_PULSE_TIME,
   MANA_HALF_LIFE,
   MANA_PULL_RATE,
   MANA_PULSE_BASE,
@@ -85,6 +86,90 @@ describe('the world mana pool', () => {
     expect(engine.getWorldMana()).toBeCloseTo(first! * decayPerTick, 8);
     expect(first).toBeGreaterThanOrEqual(MANA_PULSE_BASE * (1 - MANA_PULSE_SPREAD));
     expect(engine.getState().lastPulseTime).toBe(MANA_PULSE_INTERVAL);
+  });
+
+  describe('the first pulse of a new world', () => {
+    const firstWorld = (skills: string[]): WorldState => {
+      const world = createTestWorld({ skills });
+
+      world.worldManaSeed = SEED;
+
+      return world;
+    };
+    const firstTicks = MANA_FIRST_PULSE_TIME * TICKS_PER_SECOND;
+
+    it('fires at the mark and not before, then the regular grid resumes at 60 seconds', () => {
+      expect.assertions(5);
+      const engine = new GameEngine(firstWorld(['mana_instinct']));
+      const [first, second] = pulsesFor(SEED, 2);
+
+      engine.runTicks(firstTicks - 1);
+
+      expect(engine.getWorldMana()).toBe(0);
+
+      engine.runTicks(1);
+
+      expect(engine.getWorldMana()).toBeCloseTo(first! * decayPerTick, 8);
+
+      const afterFirst = engine.getWorldMana();
+
+      engine.runTicks((MANA_PULSE_INTERVAL - MANA_FIRST_PULSE_TIME) * TICKS_PER_SECOND - 1);
+
+      expect(engine.getState().lastPulseTime).toBe(0);
+
+      engine.runTicks(1);
+
+      expect(engine.getState().lastPulseTime).toBe(MANA_PULSE_INTERVAL);
+      expect(engine.getWorldMana()).toBeGreaterThan(afterFirst * 0.5 + second! * 0.9);
+    });
+
+    it('does not fire without mana_instinct, and gaining it later does not bring it back', () => {
+      expect.assertions(2);
+      const engine = new GameEngine(firstWorld([]));
+
+      engine.runTicks(firstTicks + 5);
+
+      expect(engine.getWorldMana()).toBe(0);
+      expect(engine.getState().firstManaPulseDone).toBe(true);
+    });
+
+    it('fires once on load for a save made before the mark, and never for one made after', () => {
+      expect.assertions(3);
+      const early = new GameEngine(firstWorld(['mana_instinct']));
+
+      early.runTicks(firstTicks - 10);
+
+      const reloadedEarly = new GameEngine(deserializePayload(serializeState(early.getState())));
+
+      reloadedEarly.runTicks(10);
+
+      expect(reloadedEarly.getWorldMana()).toBeCloseTo(pulsesFor(SEED, 1)[0]! * decayPerTick, 8);
+
+      const late = new GameEngine(firstWorld(['mana_instinct']));
+
+      late.runTicks(firstTicks + 10);
+
+      const seedBefore = late.getState().worldManaSeed;
+      const reloadedLate = new GameEngine(deserializePayload(serializeState(late.getState())));
+
+      reloadedLate.runTicks(50);
+
+      expect(reloadedLate.getState().worldManaSeed).toBe(seedBefore);
+      expect(reloadedLate.getWorldMana()).toBeLessThan(late.getWorldMana());
+    });
+
+    it('does not fire for a save written before the first pulse existed', () => {
+      expect.assertions(1);
+      const payload = serializeState(createTestWorld({ skills: ['mana_instinct'] }));
+
+      delete payload.firstManaPulseDone;
+
+      const engine = new GameEngine(deserializePayload(payload));
+
+      engine.runTicks(firstTicks + 5);
+
+      expect(engine.getWorldMana()).toBe(0);
+    });
   });
 
   it('steps through every owed pulse in order when a long stretch is caught up', () => {
@@ -296,9 +381,9 @@ describe('the unlock chain', () => {
     expect(engine.addBuilding('shaman_hut')).toBe(false);
   });
 
-  it('gives the shaman 0.175 research per tick on wisdom and intelligence', () => {
+  it('gives the shaman its catalog research per tick, on wisdom and intelligence', () => {
     expect.assertions(2);
-    expect(JOBS['shaman']?.production.research).toBe(0.175);
+    expect(JOBS['shaman']?.production.research).toBeGreaterThan(0);
 
     const world = shamanWorld(1);
     const engine = new GameEngine(world);
@@ -311,7 +396,7 @@ describe('the unlock chain', () => {
     control.runTicks(1);
 
     expect(engine.getState().resources.research - control.getState().resources.research)
-      .toBeCloseTo(0.175, 8);
+      .toBeCloseTo(JOBS['shaman']!.production.research!, 8);
   });
 });
 

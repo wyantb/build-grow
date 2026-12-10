@@ -145,7 +145,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'shaman_hut',
-    production: { research: 0.175 },
+    production: { research: 0.15 },
     consumption: ZERO,
   },
   copper_miner: {

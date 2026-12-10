@@ -591,6 +591,11 @@ export const WorldStateSchema = z.object({
   worldManaSeed: z.string(),
   /** Game time (seconds) of the last mana pulse. */
   lastPulseTime: z.number(),
+  /**
+   * Whether the new world's early first pulse has come due (fired, or passed
+   * with the avatar not yet knowing `mana_instinct`).
+   */
+  firstManaPulseDone: z.boolean(),
   /** The shaman settings. They carry across rebirth. */
   shamanAttunement: ShamanAttunementSchema,
   /**
@@ -725,6 +730,7 @@ export const createInitialState = (): WorldState => {
     worldMana: 0,
     worldManaSeed: createRandomSeed(),
     lastPulseTime: 0,
+    firstManaPulseDone: false,
     shamanAttunement: defaultShamanAttunement(),
     shamanDistrict: DEFAULT_FALLBACK_DISTRICT,
   };

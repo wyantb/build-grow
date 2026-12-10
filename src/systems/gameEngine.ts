@@ -68,6 +68,7 @@ import {
 import type { StatName } from '../data/species.js';
 import { createSeededSource } from './seededRandom.js';
 import {
+  MANA_FIRST_PULSE_TIME,
   MANA_HALF_LIFE,
   MANA_PULSE_BASE,
   MANA_PULSE_INTERVAL,
@@ -562,9 +563,20 @@ class GameEngine {
 
     // The epsilon keeps a pulse from slipping a tick when the accumulated
     // game time lands a hair under the interval.
+    const pulse = () => {
+      state.worldMana += MANA_PULSE_BASE * (1 - MANA_PULSE_SPREAD + 2 * MANA_PULSE_SPREAD * this.manaRandom());
+    };
+
+    // A new world's early first pulse. It is spent at the mark whether or not
+    // it fired, so learning the skill later does not bring it back.
+    if (!state.firstManaPulseDone && state.gameTime >= MANA_FIRST_PULSE_TIME - 1e-6) {
+      state.firstManaPulseDone = true;
+      if (this.hasSkill('mana_instinct')) {pulse();}
+    }
+
     while (state.gameTime - state.lastPulseTime >= MANA_PULSE_INTERVAL - 1e-6) {
       state.lastPulseTime += MANA_PULSE_INTERVAL;
-      state.worldMana += MANA_PULSE_BASE * (1 - MANA_PULSE_SPREAD + 2 * MANA_PULSE_SPREAD * this.manaRandom());
+      pulse();
     }
 
     state.worldMana -= Math.min(state.worldMana, getManaCapturePerSecond(state) * tickSeconds);

@@ -218,6 +218,7 @@ export const serializeState = (state: WorldState): SavePayload => {
     worldMana: state.worldMana,
     worldManaSeed: state.worldManaSeed,
     lastPulseTime: state.lastPulseTime,
+    firstManaPulseDone: state.firstManaPulseDone,
     shamanAttunement: { ...state.shamanAttunement },
     shamanDistrict: state.shamanDistrict,
     // Only each village's status is saved; the rest comes from the village
@@ -332,6 +333,7 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
     : createRandomSeed();
   state.lastPulseTime = payload.lastPulseTime
     ?? Math.floor(payload.gameTime / MANA_PULSE_INTERVAL) * MANA_PULSE_INTERVAL;
+  state.firstManaPulseDone = payload.firstManaPulseDone ?? true;
   state.shamanAttunement = {
     mode: isAttunementMode(payload.shamanAttunement?.mode)
       ? payload.shamanAttunement.mode
