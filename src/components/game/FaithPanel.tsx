@@ -38,6 +38,7 @@ const FaithPanel: Component = () => {
   // Mana-related lineage and the trade options stay hidden until the avatar
   // has learned the matching skill (nothing grants them yet).
   const hasManaKnowledge = createMemo(() => gameState.hasSkill('mana_knowledge'));
+  const hasManaInstinct = createMemo(() => gameState.hasSkill('mana_instinct'));
   const hasMerchantExpertise = createMemo(() => gameState.hasSkill('merchant_expertise'));
   const lineageStats = createMemo(() =>
     STAT_NAMES.filter((stat) => stat !== 'manaSensitivity' || hasManaKnowledge()),
@@ -65,6 +66,14 @@ const FaithPanel: Component = () => {
       <p class="rebirth-hint">
         Permanent upgrades that apply to every future world. Spent here, in the rebirth view.
       </p>
+
+      {/* Mana: shown once the avatar has the mana_instinct skill. */}
+      <Show when={hasManaInstinct()}>
+        <section class="faith-section">
+          <h3>Mana</h3>
+          <p>TODO! That's what the mana/fantasy system is, right now. You've hit the end of content for now - 2 monuments, 3 villages to befriend, and the purchasable upgrades you see below. More to come post- 0.2.0</p>
+        </section>
+      </Show>
 
       {/* Simple one-time and repeatable % buys. */}
       <section class="faith-section">
