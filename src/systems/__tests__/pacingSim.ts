@@ -99,6 +99,8 @@ const isOutsideScopeList = (techId: string, scope: Scope): boolean => {
  * chain, then the late-bronze content.
  */
 const POLICY_BUILD_ORDER = [
+  // The Shaman Hut costs 10 wood and its tech 10 research: built the moment it is visible.
+  'shaman_hut',
   'farm',
   'lumberjack',
   'quarry',
@@ -584,6 +586,8 @@ const POLICY_JOB_PRIORITY: Array<{ jobId: string; cap: number }> = [
  * and the specialists (explorer, playwright, chief, scribe, dramaturge).
  */
 const CLASSICAL_JOB_PRIORITY: Array<{ jobId: string; cap: number }> = [
+  // A shaman, once the hut stands, stays staffed for the whole run.
+  { jobId: 'shaman', cap: 1 },
   { jobId: 'lumberjack', cap: Infinity },
   { jobId: 'quarrier', cap: Infinity },
   { jobId: 'ceramist', cap: 3 },
@@ -909,6 +913,12 @@ export const MONUMENT_2_ID = 'monument_of_the_unknown';
 export function policyStep(engine: GameEngine, scope: Scope = 'firstRebirth'): void {
   const state = engine.getState();
 
+  // The victorian scope sets the shamans' fallback district to Metalworks
+  // and leaves everything else to the default auto attunement.
+  if (scope === 'victorian' && engine.getShamanAttunement().fallbackDistrict !== 'Metalworks') {
+    engine.setShamanAttunement({ fallbackDistrict: 'Metalworks' });
+  }
+
   // 1. Research the first affordable tech in canonical order.
   for (const tech of researchCandidates(engine, scope)) {
     if (engine.canAffordResearch(tech.id)) {
@@ -1141,6 +1151,17 @@ export const BANDS = {
    *  rate once the research clubs run on the salons' discourse. Padded to
    *  150-300. */
   victorianCompleteBirth2: { min: 150, max: 300 },
+  /** Victorian complete on the third birth: the same milestone and `victorian`
+   *  scope as Birth 2, from the brian3Rebirth world, which holds the
+   *  `shamanism` skill. The policy researches Shamanist Aether Rituals (10
+   *  research) and builds the Shaman Hut as soon as they are visible, about
+   *  20 seconds in, keeps one shaman staffed all run, sets the fallback
+   *  district to Metalworks, and leaves the attunement mode on its default.
+   *
+   *  ~p75: ~187 min across the five seeds (range 148-194): the Forge lands at
+   *  75-93 min, then Medicine and the Temple of the Unknown follow. Padded to
+   *  120-240. */
+  victorianCompleteBirth3: { min: 120, max: 240 },
 } as const;
 
 /** Five fixed `rebirthSpeciesSeed`s, one per Birth 2 run, so a p75 across

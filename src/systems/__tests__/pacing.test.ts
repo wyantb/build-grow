@@ -5,6 +5,7 @@ import { simulate, seedFromNumber, BANDS, BIRTH_2_SEEDS, BRONZE_AGE_TECHS, IRON_
 import { TICKS_PER_SECOND } from '../ticks.js';
 import { loadDebugStatePayload } from '../../utils/debugState.js';
 import birth2Payload from '../../utils/debugStates/brianBirth2.json';
+import birth3Payload from '../../utils/debugStates/brian3Rebirth.json';
 import type { SavePayload } from '../../types/saveFile.js';
 
 /**
@@ -151,6 +152,32 @@ describe('pacing simulator', () => {
     expect(result, 'both monuments built + medicine researched').not.toBeNull();
     expect(result!.minutes).toBeGreaterThanOrEqual(BANDS.victorianCompleteBirth2.min);
     expect(result!.minutes).toBeLessThanOrEqual(BANDS.victorianCompleteBirth2.max);
+  }, 120_000);
+
+  it.each(BIRTH_2_SEEDS)('reaches Victorian complete on the third birth within the band (seed %s)', (seed) => {
+    expect.assertions(5);
+    // The same milestone from the Loop 3 world, with the shaman up from the start.
+    const world = loadDebugStatePayload({ ...(birth3Payload as unknown as SavePayload), rebirthSpeciesSeed: seed });
+    let shamanStaffed = false;
+    const result = simulate(
+      (engine) => {
+        shamanStaffed ||= (engine.getState().jobs['shaman']?.workers ?? 0) > 0;
+
+        return engine.getMonumentCompleted(MONUMENT_MILESTONE_ID) > 0
+          && engine.getMonumentCompleted(MONUMENT_2_ID) > 0
+          && engine.isTechnologyResearched('medicine');
+      },
+      BANDS.victorianCompleteBirth3.max * TICKS_PER_MINUTE,
+      'victorian',
+      1,
+      world,
+    );
+
+    expect(result, 'both monuments built + medicine researched').not.toBeNull();
+    expect(result!.minutes).toBeGreaterThanOrEqual(BANDS.victorianCompleteBirth3.min);
+    expect(result!.minutes).toBeLessThanOrEqual(BANDS.victorianCompleteBirth3.max);
+    expect(shamanStaffed, 'a shaman was staffed').toBe(true);
+    expect(world.shamanAttunement.fallbackDistrict, 'fallback district').toBe('Metalworks');
   }, 120_000);
 
   it('is faster on the second birth than the first, by at least the productivity buy', () => {
