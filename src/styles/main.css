@@ -1125,6 +1125,15 @@ body.light-mode .job-row {
   min-height: 20px;
 }
 
+/* A pill-sized, invisible slot that holds the aether particles on an aether job's row. */
+.aether-pill {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 18px;
+  pointer-events: none;
+}
+
 /* Category pills — a round, padded label (see ux_design/general-ui.md → Pills).
  *
  * Contrast: every pill uses white text on a fill dark enough to clear WCAG

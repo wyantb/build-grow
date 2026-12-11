@@ -17,6 +17,11 @@ type JobCatalogEntry = Omit<Job, 'workers' | 'species' | 'production' | 'consump
   production: ResourceOptional;
   consumption: ResourceOptional;
   /**
+   * Marks a job tied to the world's aether. Its row shows the aether
+   * particle effect in a pill-sized slot beside the category pills.
+   */
+  aetherTech?: boolean;
+  /**
    * A productivity multiplier this job grants to other jobs, or a rate
    * multiplier it grants to a resource, while it has active workers
    * (workers that can afford their consumption).
@@ -147,6 +152,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     buildingId: 'shaman_hut',
     production: { research: 0.15 },
     consumption: ZERO,
+    aetherTech: true,
   },
   copper_miner: {
     id: 'copper_miner',

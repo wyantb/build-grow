@@ -282,3 +282,8 @@ the default) or out of it (`direction="out"`). The math lives in
   top-left; the parent must be `position: relative` and must not clip overflow,
   so the particles bleed past the corner. The class is generic and works on
   any positioned element.
+- **Job rows.** A job with `aetherTech: true` (see `data/jobs.ts`; the shaman)
+  renders a `.aether-pill` after its category pills: an invisible,
+  `position: relative`, `pointer-events: none` 56×18px slot that takes layout
+  space like a pill. It holds `<AetherParticles direction="in" radius={11}
+  count={20} />`, two thirds of the default radius and half the default count.

@@ -1,4 +1,4 @@
-import { For } from 'solid-js';
+import { For, Show } from 'solid-js';
 import type { Component } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { getGameState } from '../../hooks/useGameState.js';
@@ -16,6 +16,7 @@ import type GameEngine from '../../systems/gameEngine.js';
 import type { Job } from '../../types/worldState.js';
 import { TICKS_PER_SECOND } from '../../systems/ticks.js';
 import Tooltip from '../ui/Tooltip.js';
+import AetherParticles from './AetherParticles.js';
 
 /** The label shown inside a category pill. */
 const PILL_LABELS: Record<JobCategoryPill['category'], string> = {
@@ -75,6 +76,11 @@ const renderCategoryPills = (jobId: string): JSX.Element => {
           </Tooltip>
         )}
       </For>
+      <Show when={JOBS[jobId]?.aetherTech}>
+        <span class="aether-pill">
+          <AetherParticles direction="in" radius={11} count={20} />
+        </span>
+      </Show>
     </div>
   );
 };
