@@ -10,7 +10,7 @@ describe('the victorian age', () => {
     expect.assertions(1);
     const ids = Object.values(TECHNOLOGIES).filter((t) => t.period === 'victorian').map((t) => t.id);
     expect(ids.sort()).toEqual(
-      ['learned_society', 'medicine', 'painting', 'research_lab', 'salon', 'salon_theatre', 'sculpture', 'urban_rowhomes'],
+      ['learned_society', 'medicine', 'painting', 'research_lab', 'salon', 'salon_theatre', 'sculpture', 'shamanist_expansion_2', 'urban_rowhomes'],
     );
   });
 });
