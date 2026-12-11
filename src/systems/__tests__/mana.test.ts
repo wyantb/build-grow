@@ -4,11 +4,13 @@ import { createTestWorld } from './testWorld.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
 import { GameRandom } from '../seededRandom.js';
 import { TICKS_PER_SECOND } from '../ticks.js';
-import { getManaCapturePerSecond, getManaBoostFor, resolveShamanDistrict } from '../manaSystem.js';
+import { getManaCapturePerSecond, getManaBoostFor, isBillLineSatisfied, resolveShamanDistrict } from '../manaSystem.js';
+import { getMaxStorageState } from '../engineLogic.js';
 import {
   BOOSTABLE_DISTRICTS,
   DEFAULT_ATTUNEMENT_MODE,
   DEFAULT_FALLBACK_DISTRICT,
+  JOB_DISTRICT,
   MANA_BOOST_COEF,
   MANA_FIRST_PULSE_TIME,
   MANA_HALF_LIFE,
@@ -16,13 +18,19 @@ import {
   MANA_PULSE_BASE,
   MANA_PULSE_INTERVAL,
   MANA_PULSE_SPREAD,
+  RESOURCE_DISTRICTS,
   SHAMAN_ATTUNEMENT_MODES,
+  SHAMAN_NEAR_CAP_FRACTION,
+  SHAMAN_STEP_STOCK_MULTIPLE,
+  getBuildingDistrict,
+  parseBoostableDistrict,
 } from '../../data/mana.js';
 import { FAITH_BUYS } from '../../data/faithBuys.js';
 import { getTechnology } from '../../data/technologies.js';
-import { getBuildingType } from '../../data/buildings.js';
+import { BUILDING_TYPES, getBuildingType } from '../../data/buildings.js';
 import { JOBS } from '../../data/jobs.js';
-import { MONUMENTS } from '../../data/monuments.js';
+import { MONUMENTS, MONUMENT_STEPS } from '../../data/monuments.js';
+import { RESOURCES } from '../../data/resources.js';
 import { DEFAULT_SPECIES_ID, SPECIES } from '../../data/species.js';
 import type { WorldState } from '../../types/worldState.js';
 
@@ -400,6 +408,69 @@ describe('the unlock chain', () => {
   });
 });
 
+describe('the boostable districts', () => {
+  it('hold the buildings of each finer category', () => {
+    expect.assertions(5);
+    const ids = (category: string) => BUILDING_TYPES.filter((b) => b.category === category).map((b) => b.id).sort();
+
+    expect(ids('Mines')).toEqual(['coal_mine', 'copper_mine', 'iron_mine', 'tin_mine']);
+    expect(ids('Quarries')).toEqual(['limestone_quarry', 'quarry', 'sand_quarry']);
+    expect(ids('Metalworks')).toEqual(['bessemer_converter', 'blacksmith', 'brazier', 'copper_kiln', 'iron_smelter', 'steelsmith']);
+    expect(ids('Kilns & Masonry')).toEqual(['concrete_mixer', 'glassworks']);
+    expect(ids('Crafts')).toEqual(['paper_mill', 'pottery_studio']);
+  });
+
+  it('read a district straight from the building category', () => {
+    expect.assertions(1);
+    const mismatched = BUILDING_TYPES
+      .filter((b) => getBuildingDistrict(b.id) !== undefined && getBuildingDistrict(b.id) !== b.category)
+      .map((b) => b.id);
+
+    expect(mismatched).toEqual([]);
+  });
+
+  it('map the districts of older saves onto their successors', () => {
+    expect.assertions(4);
+    expect(parseBoostableDistrict('Factory District')).toBe('Metalworks');
+    expect(parseBoostableDistrict('Outskirts')).toBe('Mines');
+    expect(parseBoostableDistrict('Crafts')).toBe('Crafts');
+    expect(parseBoostableDistrict('Nowhere')).toBeUndefined();
+  });
+
+  it('never put a building in a district that cannot be boosted, or in an unlisted one', () => {
+    expect.assertions(2);
+    const districts = BUILDING_TYPES.map((b) => getBuildingDistrict(b.id));
+
+    expect(districts.filter((d) => d !== undefined).every((d) => BOOSTABLE_DISTRICTS.includes(d!))).toBe(true);
+    expect(['hut', 'shaman_hut', 'market'].map((id) => getBuildingDistrict(id))).toEqual([
+      undefined, undefined, undefined,
+    ]);
+  });
+
+  it('keep the smiths with the casters they boost', () => {
+    expect.assertions(3);
+    expect(JOB_DISTRICT['blacksmith']).toBe(JOB_DISTRICT['iron_caster']);
+    expect(JOB_DISTRICT['steelsmith']).toBe(JOB_DISTRICT['steelworker']);
+    expect(JOB_DISTRICT['bronze_caster']).toBe(JOB_DISTRICT['iron_caster']);
+  });
+
+  it('separate the metals, the masonry, the crafts, the mines and the quarries', () => {
+    expect.assertions(6);
+    expect(RESOURCE_DISTRICTS.get('bronze')).toEqual([JOB_DISTRICT['bronze_caster']]);
+    expect(RESOURCE_DISTRICTS.get('concrete')).toEqual([JOB_DISTRICT['concrete_mixer_job']]);
+    expect(RESOURCE_DISTRICTS.get('glass')).toEqual(RESOURCE_DISTRICTS.get('concrete'));
+    expect(RESOURCE_DISTRICTS.get('clay')).toEqual(RESOURCE_DISTRICTS.get('paper'));
+    expect(RESOURCE_DISTRICTS.get('copper')).toEqual(RESOURCE_DISTRICTS.get('coal'));
+    expect(new Set([
+      RESOURCE_DISTRICTS.get('bronze')![0],
+      RESOURCE_DISTRICTS.get('concrete')![0],
+      RESOURCE_DISTRICTS.get('clay')![0],
+      RESOURCE_DISTRICTS.get('copper')![0],
+      RESOURCE_DISTRICTS.get('stone')![0],
+    ]).size).toBe(5);
+  });
+});
+
 describe('the district the shamans boost', () => {
   const forge = MONUMENTS.find((m) => m.id === 'temple_of_the_grand_forge')!;
   const unknown = MONUMENTS.find((m) => m.id === 'monument_of_the_unknown')!;
@@ -457,7 +528,7 @@ describe('the district the shamans boost', () => {
 
   it('offers every district except the Residential Block, Storage and Commercial Core', () => {
     expect.assertions(5);
-    expect(BOOSTABLE_DISTRICTS).toHaveLength(5);
+    expect(new Set(BOOSTABLE_DISTRICTS).size).toBe(BOOSTABLE_DISTRICTS.length);
     expect(BOOSTABLE_DISTRICTS).not.toContain('Residential Block');
     expect(BOOSTABLE_DISTRICTS).not.toContain('Storage');
     expect(BOOSTABLE_DISTRICTS).not.toContain('Commercial Core');
@@ -470,18 +541,18 @@ describe('the district the shamans boost', () => {
 
     engine.runTicks(1);
 
-    expect(engine.getShamanAttunement().fallbackDistrict).toBe('Factory District');
-    expect(engine.getShamanBoost().district).toBe('Factory District');
+    expect(engine.getShamanAttunement().fallbackDistrict).toBe(DEFAULT_FALLBACK_DISTRICT);
+    expect(engine.getShamanBoost().district).toBe(DEFAULT_FALLBACK_DISTRICT);
 
-    engine.setShamanAttunement({ fallbackDistrict: 'Outskirts' });
+    engine.setShamanAttunement({ fallbackDistrict: 'Quarries' });
 
-    expect(engine.getShamanBoost().district).toBe('Outskirts');
+    expect(engine.getShamanBoost().district).toBe('Quarries');
   });
 
   it('ignores a monument with no step paid, or switched off in the UI', () => {
     expect.assertions(2);
     expect(settle(monumentWorld({ forgeCost: 10, unknownCost: 100, forgeProgress: 0, unknownProgress: 0 })))
-      .toBe('Factory District');
+      .toBe(DEFAULT_FALLBACK_DISTRICT);
     expect(settle(monumentWorld({ forgeCost: 10, unknownCost: 100, unknownOn: false })))
       .toBe('Cultural District');
   });
@@ -519,6 +590,122 @@ describe('the district the shamans boost', () => {
 
     expect(settle(monumentWorld({ ...base, mode: 'cheapest_total' }))).toBe('Cultural District');
     expect(settle(monumentWorld({ ...base, mode: 'priciest_total' }))).toBe('Cultural District');
+  });
+
+  describe('resources that no longer need the shamans', () => {
+    /**
+     * The forge's bill is wood (Rural Countryside), the unknown's stone
+     * (Quarries): both have a storage cap in the test world. The forge's wood
+     * leads unless the rule drops it.
+     */
+    const FORGE_COST = 200;
+    const UNKNOWN_COST = 100;
+
+    const bills = (opts: Parameters<typeof monumentWorld>[0]): WorldState => {
+      const world = monumentWorld(opts);
+
+      forge.baseCost = { wood: opts.forgeCost };
+      unknown.baseCost = { stone: opts.unknownCost };
+
+      return world;
+    };
+
+    const capOf = (world: WorldState, resource: 'wood' | 'stone'): number =>
+      getMaxStorageState(world, resource);
+
+    it('drops a resource at the near-cap fraction with two steps in stock from the ranking', () => {
+      expect.assertions(4);
+      const world = bills({ forgeCost: FORGE_COST, unknownCost: UNKNOWN_COST });
+      const cap = capOf(world, 'wood');
+      const step = FORGE_COST / MONUMENT_STEPS;
+
+      expect(cap * SHAMAN_NEAR_CAP_FRACTION).toBeGreaterThanOrEqual(SHAMAN_STEP_STOCK_MULTIPLE * step);
+      expect(resolveShamanDistrict(world)).toBe('Rural Countryside');
+
+      world.resources.wood = cap * SHAMAN_NEAR_CAP_FRACTION;
+
+      expect(isBillLineSatisfied(world, 'wood', FORGE_COST)).toBe(true);
+      expect(resolveShamanDistrict(world)).toBe('Quarries');
+    });
+
+    it('keeps a resource below the near-cap fraction in the ranking', () => {
+      expect.assertions(2);
+      const world = bills({ forgeCost: FORGE_COST, unknownCost: UNKNOWN_COST });
+
+      world.resources.wood = capOf(world, 'wood') * SHAMAN_NEAR_CAP_FRACTION * 0.99;
+
+      expect(isBillLineSatisfied(world, 'wood', FORGE_COST)).toBe(false);
+      expect(resolveShamanDistrict(world)).toBe('Rural Countryside');
+    });
+
+    it('keeps a near-cap resource whose stock covers fewer than the required steps', () => {
+      expect.assertions(2);
+      const world = bills({ forgeCost: FORGE_COST, unknownCost: UNKNOWN_COST });
+      const stock = capOf(world, 'wood') * SHAMAN_NEAR_CAP_FRACTION;
+      // One step costs more than half the stock, so the stock covers under two.
+      const copyAmount = stock * MONUMENT_STEPS;
+
+      world.resources.wood = stock;
+
+      expect(isBillLineSatisfied(world, 'wood', copyAmount)).toBe(false);
+      expect(stock / (copyAmount / MONUMENT_STEPS)).toBeLessThan(SHAMAN_STEP_STOCK_MULTIPLE);
+    });
+
+    it('drops a resource at its cap even when the stock covers fewer than two steps', () => {
+      expect.assertions(2);
+      const world = bills({ forgeCost: FORGE_COST, unknownCost: UNKNOWN_COST });
+      const cap = capOf(world, 'wood');
+      const copyAmount = cap * MONUMENT_STEPS * SHAMAN_STEP_STOCK_MULTIPLE;
+
+      world.resources.wood = cap;
+
+      expect(isBillLineSatisfied(world, 'wood', copyAmount)).toBe(true);
+      expect(resolveShamanDistrict(world)).toBe('Quarries');
+    });
+
+    it('never drops an uncapped resource', () => {
+      expect.assertions(2);
+      const world = bills({ forgeCost: FORGE_COST, unknownCost: UNKNOWN_COST });
+
+      world.resources.geo_knowledge = 1e12;
+
+      expect(RESOURCES.geo_knowledge.capped).toBe(false);
+      expect(isBillLineSatisfied(world, 'geo_knowledge', 1)).toBe(false);
+    });
+
+    it('also steers which monument the cheapest and most expensive modes pick', () => {
+      expect.assertions(2);
+      const world = bills({ forgeCost: FORGE_COST, unknownCost: UNKNOWN_COST, mode: 'priciest_total' });
+
+      expect(resolveShamanDistrict(world)).toBe('Rural Countryside');
+
+      world.resources.wood = capOf(world, 'wood');
+
+      expect(resolveShamanDistrict(world)).toBe('Quarries');
+    });
+
+    it('falls back to the fallback district when every line is satisfied', () => {
+      expect.assertions(1);
+      const world = bills({ forgeCost: FORGE_COST, unknownCost: UNKNOWN_COST, current: 'Rural Countryside' });
+
+      world.resources.wood = capOf(world, 'wood');
+      world.resources.stone = capOf(world, 'stone');
+
+      expect(resolveShamanDistrict(world)).toBe(world.shamanAttunement.fallbackDistrict);
+    });
+
+    it('reads the remaining bill with the same rule', () => {
+      expect.assertions(2);
+      const world = bills({
+        forgeCost: FORGE_COST, unknownCost: UNKNOWN_COST, mode: 'all_remaining', unknownProgress: 50,
+      });
+
+      expect(resolveShamanDistrict(world)).toBe('Rural Countryside');
+
+      world.resources.wood = capOf(world, 'wood') * SHAMAN_NEAR_CAP_FRACTION;
+
+      expect(resolveShamanDistrict(world)).toBe('Quarries');
+    });
   });
 
   it('leaves influence lines out of a bill', () => {
@@ -572,11 +759,11 @@ describe('the district the shamans boost', () => {
 
     const engine = new GameEngine(world);
 
-    engine.setShamanAttunement({ mode: 'cheapest_total', fallbackDistrict: 'Outskirts' });
+    engine.setShamanAttunement({ mode: 'cheapest_total', fallbackDistrict: 'Quarries' });
 
     expect(engine.beginRebirth()).toBe(true);
     expect(engine.confirmRebirth()).toBe(true);
-    expect(engine.getShamanAttunement()).toEqual({ mode: 'cheapest_total', fallbackDistrict: 'Outskirts' });
+    expect(engine.getShamanAttunement()).toEqual({ mode: 'cheapest_total', fallbackDistrict: 'Quarries' });
     expect(engine.getWorldMana()).toBe(0);
   });
 });
@@ -631,8 +818,8 @@ describe('the district boost', () => {
 
   it('boosts whichever district is selected, and keeps the rate panel in step with the tick', () => {
     expect.assertions(3);
-    const control = lumberjackAndQuarrier(0, 0, 'Outskirts');
-    const boosted = lumberjackAndQuarrier(1, 200, 'Outskirts');
+    const control = lumberjackAndQuarrier(0, 0, 'Quarries');
+    const boosted = lumberjackAndQuarrier(1, 200, 'Quarries');
     const expected = getManaBoostFor(200 * MANA_PULL_RATE);
 
     const controlRate = control.getTickRates();

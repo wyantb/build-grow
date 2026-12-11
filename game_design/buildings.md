@@ -36,8 +36,12 @@ See src/data/buildings.ts
 | Category | Buildings |
 |----------|----------|
 | Residential Block | Hut, Insula, Shaman Hut |
-| Rural District | Lumberjack Post, Quarry, Farm, Copper Mine, Tin Mine, Iron Mine, Coal Mine, Limestone Quarry, Sand Quarry |
-| Factory District | Copper Kiln, Bronzesmith, Pottery Studio, Paper Mill, Iron Smelter, Blacksmith, Concrete Mixer, Glassworks, Steel Furnace, Steelsmith |
+| Rural Countryside | Lumberjack Post, Farm |
+| Mines | Copper Mine, Tin Mine, Iron Mine, Coal Mine |
+| Quarries | Quarry, Limestone Quarry, Sand Quarry |
+| Metalworks | Copper Kiln, Bronzesmith, Iron Smelter, Steel Furnace, Blacksmith, Steelsmith |
+| Kilns & Masonry | Concrete Mixer, Glassworks |
+| Crafts | Pottery Studio, Paper Mill |
 | Research District | Estate, Library, Academia, Scriptorium, Observatory, Research Club, Research Lab |
 | Cultural District | Theatre, Drama Guild, Salon, Painter Studio, Sculpture Studio |
 | Commercial Core | Market, Caravanserai |
@@ -91,11 +95,11 @@ gate. Each is gated by a Classical tech (see `game_design/technology.md`).
 
 | Building | Category | Cost | Requires tech | Job slot |
 |----------|----------|------|---------------|----------|
-| Sand Quarry | Rural District | 120 wood, 100 stone | Glassblowing | sand_miner (1) |
-| Glassworks | Factory District | 40 wood, 150 stone, 10 concrete, 30 iron | Glassblowing | glassblower (1) |
+| Sand Quarry | Quarries | 120 wood, 100 stone | Glassblowing | sand_miner (1) |
+| Glassworks | Kilns & Masonry | 40 wood, 150 stone, 10 concrete, 30 iron | Glassblowing | glassblower (1) |
 | Observatory | Research District | 150 stone, 40 iron, 30 concrete, 40 glass, 3 manuscript, 5 discourse | Astronomy | astronomer (1) |
 
-- **Sand Quarry** mirrors the Limestone Quarry: a Rural District mine for
+- **Sand Quarry** mirrors the Limestone Quarry: a Quarries building for
   a bulk raw material (sand, baseFactor 1.75).
 - **Glassworks** mirrors the Concrete Mixer: a converter that consumes
   sand (~0.8/tick per worker) to produce glass (~0.3/tick), a precious
@@ -120,8 +124,8 @@ that a late save holds; raw materials are no longer part of the bill.
 
 | Building | Category | Cost | Requires tech | Job slot |
 |----------|----------|------|---------------|----------|
-| Steel Furnace | Factory District | 550 concrete, 600 iron | Steel Production | steelworker (1) |
-| Steelsmith | Factory District | 600 concrete, 650 iron | any steel tool tech | steelsmith (1) |
+| Steel Furnace | Metalworks | 550 concrete, 600 iron | Steel Production | steelworker (1) |
+| Steelsmith | Metalworks | 600 concrete, 650 iron | any steel tool tech | steelsmith (1) |
 
 - **Steel Furnace** starts from the Bessemer Converter, the first process
   that made steel at scale. It stores no steel; the City Center holds it. Copies escalate at the default 1.35x.

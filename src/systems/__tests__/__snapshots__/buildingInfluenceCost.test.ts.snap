@@ -44,3 +44,11 @@ research_club               1930.0          3545.6          6439.5         28751
 research_lab                2385.0          4372.0          7949.5         35536.5        159301.0
 "
 `;
+
+exports[`monument effective influence cost snapshot > lists each monument's effective influence cost at the Nth copy 1`] = `
+"
+monument                             #1            #2            #3            #4            #5            #6            #8           #10
+temple_of_the_grand_forge      211850.0      847400.0     1271100.0     2118500.0     3389600.0     5508100.0    14405800.0    37709300.0
+monument_of_the_unknown        598400.0     2393600.0     3590400.0     5984000.0     9574400.0    15558400.0    40691200.0   106515200.0
+"
+`;

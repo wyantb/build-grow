@@ -526,9 +526,9 @@
   "lastPulseTime": 0,
   "shamanAttunement": {
     "mode": "all_remaining",
-    "fallbackDistrict": "Factory District"
+    "fallbackDistrict": "Metalworks"
   },
-  "shamanDistrict": "Factory District",
+  "shamanDistrict": "Metalworks",
   "exploration": {
     "villages": [
       {

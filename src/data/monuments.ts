@@ -160,7 +160,7 @@ export const MONUMENTS: MonumentType[] = [
       glass: 2900,
       research: 400000,
       manuscript: 5000,
-      scientific_influence: 85000,
+      scientific_influence: 150_000,
     },
     storageBonus: {
       research: 2500,

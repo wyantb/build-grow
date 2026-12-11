@@ -47,26 +47,60 @@ export const MANA_BOOST_COEF = 1.5;
  */
 export const SHAMAN_SWITCH_MARGIN = 0.1;
 
+/**
+ * A capped resource in a monument's bill stops steering the attunement once
+ * its stock reaches this fraction of its cap (and the stock also covers
+ * `SHAMAN_STEP_STOCK_MULTIPLE` steps, see below). At the cap itself it always
+ * stops.
+ */
+export const SHAMAN_NEAR_CAP_FRACTION = 0.85;
+
+/**
+ * How many 1% build steps of a resource the stock must cover, besides being
+ * near the cap, for that resource to stop steering the attunement.
+ */
+export const SHAMAN_STEP_STOCK_MULTIPLE = 2;
+
 /** The job whose staffed workers pull mana from the pool. */
 export const SHAMAN_JOB_ID = 'shaman';
 
-/** The categories a shaman boost can never land on. */
-const UNBOOSTABLE_DISTRICTS = ['Residential Block', 'Storage', 'Commercial Core'] as const;
+/** The building categories a shaman boost can never land on. */
+type UnboostableCategory = 'Residential Block' | 'Storage' | 'Commercial Core';
 
-/** A district (building category) the shamans can boost. */
-export type BoostableDistrict = Exclude<BuildingCategory, typeof UNBOOSTABLE_DISTRICTS[number]>;
+/** A district the shamans can boost: a building category on the Buildings tab. */
+export type BoostableDistrict = Exclude<BuildingCategory, UnboostableCategory>;
+
+const UNBOOSTABLE_CATEGORIES: readonly BuildingCategory[] = ['Residential Block', 'Storage', 'Commercial Core'];
 
 /** Every district a boost can land on, in display order. */
 export const BOOSTABLE_DISTRICTS: readonly BoostableDistrict[] = BUILDING_CATEGORY_ORDER.filter(
-  (category): category is BoostableDistrict =>
-    !(UNBOOSTABLE_DISTRICTS as readonly BuildingCategory[]).includes(category),
+  (category): category is BoostableDistrict => !UNBOOSTABLE_CATEGORIES.includes(category),
 );
 
 export const isBoostableDistrict = (value: unknown): value is BoostableDistrict =>
   (BOOSTABLE_DISTRICTS as readonly unknown[]).includes(value);
 
+/**
+ * The district a stored value names. Saves that name a district by the
+ * building category it replaced load into its successor.
+ */
+export function parseBoostableDistrict(value: unknown): BoostableDistrict | undefined {
+  if (value === 'Factory District') {return 'Metalworks';}
+
+  if (value === 'Outskirts') {return 'Mines';}
+
+  return isBoostableDistrict(value) ? value : undefined;
+}
+
+/** The boostable district of a building, or undefined when its category can never be boosted. */
+export function getBuildingDistrict(buildingId: string): BoostableDistrict | undefined {
+  const category = getBuildingType(buildingId)?.category;
+
+  return isBoostableDistrict(category) ? category : undefined;
+}
+
 /** The district the shamans boost when no monument is being built, by default. */
-export const DEFAULT_FALLBACK_DISTRICT: BoostableDistrict = 'Factory District';
+export const DEFAULT_FALLBACK_DISTRICT: BoostableDistrict = 'Metalworks';
 
 /**
  * How the shamans pick the monument whose bill steers the boost.
@@ -114,14 +148,15 @@ export const defaultShamanAttunement = (): ShamanAttunement => ({
 });
 
 /**
- * The district of every job: the category of the building that houses it.
- * Jobs with no building have none.
+ * The boostable district of every job: the district of the building that
+ * houses it. Jobs with no building, or in a district that can't be boosted,
+ * have none.
  */
-export const JOB_DISTRICT: Readonly<Record<string, BuildingCategory>> = Object.fromEntries(
+export const JOB_DISTRICT: Readonly<Record<string, BoostableDistrict>> = Object.fromEntries(
   Object.entries(JOBS).flatMap(([jobId, job]) => {
-    const category = job.buildingId ? getBuildingType(job.buildingId)?.category : undefined;
+    const district = job.buildingId ? getBuildingDistrict(job.buildingId) : undefined;
 
-    return category ? [[jobId, category]] : [];
+    return district ? [[jobId, district]] : [];
   }),
 );
 
@@ -136,7 +171,7 @@ export const RESOURCE_DISTRICTS: ReadonlyMap<ResourceEnum, readonly BoostableDis
   for (const [jobId, job] of Object.entries(JOBS)) {
     const district = JOB_DISTRICT[jobId];
 
-    if (!isBoostableDistrict(district)) {continue;}
+    if (!district) {continue;}
 
     for (const key of Object.keys(RESOURCES) as ResourceEnum[]) {
       if ((job.production[key] ?? 0) <= 0) {continue;}

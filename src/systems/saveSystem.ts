@@ -12,7 +12,7 @@ import { fillResource, EMPTY_RESOURCE_BASE } from '../data/resources.js';
 import { getBuildingType } from '../data/buildings.js';
 import { ensureMonumentEntries, getMonumentType } from '../data/monuments.js';
 import { getSpecies } from '../data/species.js';
-import { MANA_PULSE_INTERVAL, isAttunementMode, isBoostableDistrict } from '../data/mana.js';
+import { MANA_PULSE_INTERVAL, isAttunementMode, parseBoostableDistrict } from '../data/mana.js';
 import type { Stats } from '../data/species.js';
 import { GAME_VERSION, isVersionCompatible } from './gameVersion.js';
 import {
@@ -354,13 +354,11 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
     mode: isAttunementMode(payload.shamanAttunement?.mode)
       ? payload.shamanAttunement.mode
       : state.shamanAttunement.mode,
-    fallbackDistrict: isBoostableDistrict(payload.shamanAttunement?.fallbackDistrict)
-      ? payload.shamanAttunement.fallbackDistrict
-      : state.shamanAttunement.fallbackDistrict,
+    fallbackDistrict: parseBoostableDistrict(payload.shamanAttunement?.fallbackDistrict)
+      ?? state.shamanAttunement.fallbackDistrict,
   };
-  state.shamanDistrict = isBoostableDistrict(payload.shamanDistrict)
-    ? payload.shamanDistrict
-    : state.shamanAttunement.fallbackDistrict;
+  state.shamanDistrict = parseBoostableDistrict(payload.shamanDistrict)
+    ?? state.shamanAttunement.fallbackDistrict;
 
   for (const [jobId, saved] of Object.entries(payload.jobs)) {
     const catalogJob = JOBS[jobId];

@@ -93,8 +93,12 @@ multipliers (see `rebirth.md`). Consumption is not boosted. The rates, the
 resource breakdown and the job tooltip all read the same multiplier as the
 tick.
 
-A district is a building category. The boost can land on any category except
-the Residential Block, Storage and the Commercial Core.
+A district is a building category on the Buildings tab: the category headings
+are the options in the shaman fallback dropdown/prioritization. A building belongs to its category's
+district (`getBuildingDistrict` in `src/data/mana.ts`). The smiths sit in the
+category of the casters they boost, since they make nothing for the boost to
+multiply. The boost can never land on the Residential Block, Storage or
+Commercial Core categories.
 
 ## Choosing the district
 
@@ -111,7 +115,7 @@ stored on world state and kept across loops:
 
 In every option the boost goes to the district that would produce the largest
 share of the followed bill. **When no monument is being built, boost:** names
-the district used otherwise (default Factory District).
+the district used otherwise (default Metalworks).
 
 - **Being built** means at least one step is paid and the copy is unfinished
   and its build is still toggled on. A monument the player switched off is
@@ -119,6 +123,16 @@ the district used otherwise (default Factory District).
 - **Cost value** is `amount × baseFactor` summed over the bill; influence
   lines are left out. The remaining bill is the copy's bill times the unpaid
   fraction.
+- **Resources that need no help.** A capped resource in the bill counts for 0
+  (in the district values and in the cheapest/most-expensive comparison, for
+  both the total and the remaining reading) when either its stock is at its
+  cap, or its stock is at least `SHAMAN_NEAR_CAP_FRACTION` (85%) of the cap and
+  also at least `SHAMAN_STEP_STOCK_MULTIPLE` (2) steps of that resource, where a
+  step is 1% of the resource's amount in the copy's whole bill. Uncapped
+  resources always count. This only changes which district or monument the
+  attunement picks: the boost on that district and the overflow into influence
+  are unchanged, and the other lines of the bill keep steering. When every line
+  of the followed bill counts for 0, the fallback district applies.
 - **A resource maps to the district of the job(s) that produce it**, derived
   from the job and building catalogs (`RESOURCE_DISTRICTS`). A resource made in
   several districts splits its value evenly; one no boostable district makes
@@ -131,9 +145,3 @@ the district used otherwise (default Factory District).
   as the remaining bills shrink. The fallback district applies at once.
 
 The Shaman Hut's tooltip names the boosted district and its multiplier.
-
-## To do
-
-The boostable districts are coarse. They are meant to be split into finer ones
-(for example Factory District into a Factory and a Smith district for forges,
-casters and smiths), so the boost can be aimed more precisely and isn't OP.

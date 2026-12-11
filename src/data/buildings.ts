@@ -4,7 +4,7 @@ import { fillResource } from './resources.js';
 import { getTechnology } from './technologies.js';
 import { BUILDING_FOR_JOB, JOBS_BY_RESOURCE } from './jobs.js';
 
-export type BuildingCategory = 'Residential Block' | 'Commercial Core' | 'Rural Countryside' | 'Outskirts' | 'Factory District' | 'Cultural District' | 'Research District' | 'Storage';
+export type BuildingCategory = 'Residential Block' | 'Commercial Core' | 'Rural Countryside' | 'Mines' | 'Quarries' | 'Metalworks' | 'Kilns & Masonry' | 'Crafts' | 'Cultural District' | 'Research District' | 'Storage';
 
 export interface BuildingType {
   id: string;
@@ -159,7 +159,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     name: 'Quarry',
     description: 'Provides work for quarry workers; increasing stone production.',
     cost: { wood: 20, stone: 25 },
-    category: 'Outskirts',
+    category: 'Quarries',
   },
   {
     id: 'farm',
@@ -223,7 +223,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'A workshop for shaping earth into useful clay and fired wares.',
     cost: { wood: 30, stone: 80 },
     requiresTechs: ['clay_making'],
-    category: 'Factory District',
+    category: 'Crafts',
   },
   {
     id: 'estate',
@@ -240,7 +240,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'Digs deep for copper ore. Provides work for copper miners.',
     cost: { wood: 100, stone: 80 },
     requiresTechs: ['mining'],
-    category: 'Outskirts',
+    category: 'Mines',
   },
   {
     id: 'tin_mine',
@@ -248,7 +248,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'Extracts rare tin deposits. Provides work for tin miners.',
     cost: { wood: 120, stone: 100 },
     requiresTechs: ['mining'],
-    category: 'Outskirts',
+    category: 'Mines',
   },
   {
     id: 'paper_mill',
@@ -256,7 +256,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'Processes wood pulp into sheets of paper. Provides work for paper makers.',
     cost: { wood: 60, stone: 40 },
     requiresTechs: ['paper_making'],
-    category: 'Factory District',
+    category: 'Crafts',
     jobBonusUpgrades: [
       { jobBonus: 1, requiresTech: 'patronize_paper_makers' },
     ],
@@ -267,7 +267,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'A furnace for smelting copper and tin into bronze.',
     cost: { wood: 80, stone: 150, clay: 45 },
     requiresTechs: ['bronze_alloy'],
-    category: 'Factory District',
+    category: 'Metalworks',
   },
   {
     id: 'library',
@@ -288,7 +288,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'A forge tended by a Bronzesmith, who forms bronze into useful tools. Each active tender boosts matching tool-tech jobs.',
     cost: { wood: 140, stone: 160, bronze: 15, copper: 35, tin: 30 },
     requiresTechs: { or: ['bronze_hoe', 'bronze_axe', 'bronze_chisel', 'bronze_pick'] },
-    category: 'Factory District',
+    category: 'Metalworks',
     scaleFactor: 3.75,
   },
   {
@@ -333,7 +333,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'Sinks deep shafts for iron ore. Provides work for iron miners.',
     cost: { wood: 160, stone: 130, bronze: 5 },
     requiresTechs: ['iron_mining'],
-    category: 'Outskirts',
+    category: 'Mines',
   },
   {
     id: 'coal_mine',
@@ -342,7 +342,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'Opens seams of coal beneath the hills. Provides work for coal miners.',
     cost: { wood: 160, stone: 140, iron: 30 },
     requiresTechs: ['coal_mining'],
-    category: 'Outskirts',
+    category: 'Mines',
   },
   {
     id: 'iron_smelter',
@@ -350,7 +350,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'A dedicated furnace for smelting raw iron ore into workable iron ingots.',
     cost: { wood: 100, stone: 200, clay: 80, bronze: 10 },
     requiresTechs: ['iron_smelting'],
-    category: 'Factory District',
+    category: 'Metalworks',
   },
   {
     id: 'limestone_quarry',
@@ -358,7 +358,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'Sinks shafts into limestone beds. Provides work for lime miners, who cut and burn the stone to quicklime.',
     cost: { wood: 120, stone: 100, iron: 25 },
     requiresTechs: ['masonry'],
-    category: 'Outskirts',
+    category: 'Quarries',
   },
   {
     id: 'blacksmith',
@@ -366,7 +366,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'A forge tended by a Blacksmith, who forms iron into stronger tools. Each active smith boosts matching tool-tech jobs.',
     cost: { wood: 275, stone: 400, iron: 35, bronze: 35, copper: 100, tin: 80 },
     requiresTechs: { or: ['iron_hoe', 'iron_axe', 'iron_chisel', 'iron_pick', 'iron_machete', 'iron_kiln', 'iron_press'] },
-    category: 'Factory District',
+    category: 'Metalworks',
     scaleFactor: 3.75,
   },
   {
@@ -375,7 +375,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'Combines burned lime with crushed stone and water to set concrete. Provides work for concrete mixers.',
     cost: { wood: 100, stone: 120, clay: 40 },
     requiresTechs: ['masonry'],
-    category: 'Factory District',
+    category: 'Kilns & Masonry',
   },
   {
     id: 'bessemer_converter',
@@ -383,7 +383,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'Starting with the Bessemer Converter, we make a great tilting vessel that blasts air through molten iron and coal to make steel. Provides work for steelworkers.',
     cost: { concrete: 550, iron: 600 },
     requiresTechs: ['steel_production'],
-    category: 'Factory District',
+    category: 'Metalworks',
   },
   {
     id: 'steelsmith',
@@ -391,7 +391,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'A forge tended by a Steelsmith, who works steel into sturdy, precise tools. Each active smith boosts matching tool-tech jobs.',
     cost: { concrete: 600, iron: 650 },
     requiresTechs: { or: ['steel_hoe', 'steel_axe', 'steel_chisel', 'steel_pick', 'steel_kiln', 'steel_mixer', 'steel_press', 'steel_machete'] },
-    category: 'Factory District',
+    category: 'Metalworks',
     scaleFactor: 3.75,
   },
   {
@@ -431,7 +431,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'Digs silica-rich sand from open pits. Provides work for sand miners.',
     cost: { wood: 120, stone: 100 },
     requiresTechs: ['glassblowing'],
-    category: 'Outskirts',
+    category: 'Quarries',
   },
   {
     id: 'glassworks',
@@ -439,7 +439,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'A hot furnace where glassblowers melt sand and blow it into glass. Provides work for glassblowers.',
     cost: { wood: 40, stone: 150, concrete: 10, iron: 30 },
     requiresTechs: ['glassblowing'],
-    category: 'Factory District',
+    category: 'Kilns & Masonry',
   },
   {
     id: 'observatory',
@@ -512,8 +512,11 @@ export const getBuildingType = (id: string): BuildingType | undefined => buildin
 export const BUILDING_CATEGORY_ORDER: BuildingCategory[] = [
   'Residential Block',
   'Rural Countryside',
-  'Outskirts',
-  'Factory District',
+  'Mines',
+  'Quarries',
+  'Metalworks',
+  'Kilns & Masonry',
+  'Crafts',
   'Research District',
   'Cultural District',
   'Commercial Core',

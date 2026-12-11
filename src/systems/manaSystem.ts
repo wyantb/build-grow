@@ -4,9 +4,9 @@
  * engine owns the writes (pulses, decay, capture, the chosen district); the
  * rates, tooltips and tests read through here. See `game_design/mana.md`.
  */
-import { MONUMENTS } from '../data/monuments.js';
+import { MONUMENTS, MONUMENT_STEPS } from '../data/monuments.js';
 import { RESOURCES } from '../data/resources.js';
-import type { ResourceEnum } from '../data/resources.js';
+import type { CappedResource, ResourceEnum } from '../data/resources.js';
 import {
   BOOSTABLE_DISTRICTS,
   JOB_DISTRICT,
@@ -14,6 +14,8 @@ import {
   MANA_PULL_RATE,
   RESOURCE_DISTRICTS,
   SHAMAN_JOB_ID,
+  SHAMAN_NEAR_CAP_FRACTION,
+  SHAMAN_STEP_STOCK_MULTIPLE,
   SHAMAN_SWITCH_MARGIN,
   getAttunementMode,
 } from '../data/mana.js';
@@ -21,7 +23,12 @@ import type { BoostableDistrict } from '../data/mana.js';
 import type { WorldState } from '../types/worldState.js';
 import { NEUTRAL_STATS } from '../data/species.js';
 import { getAverageStats, getStatFactor } from './stats.js';
-import { getMonumentCopyCostState, getMonumentProgress, isMonumentBuilding } from './engineLogic.js';
+import {
+  getMaxStorageState,
+  getMonumentCopyCostState,
+  getMonumentProgress,
+  isMonumentBuilding,
+} from './engineLogic.js';
 
 /**
  * The mana the staffed shamans pull from the pool each second: every shaman
@@ -118,20 +125,48 @@ export function getMonumentsBeingBuilt(state: WorldState): string[] {
     .map((m) => m.id);
 }
 
-/** A monument's bill for the copy in progress: whole, or what is still unpaid. */
+/**
+ * Whether a bill line no longer needs the shamans' help: the resource is
+ * capped and its stock is at the cap, or is at least `SHAMAN_NEAR_CAP_FRACTION`
+ * of it while also covering `SHAMAN_STEP_STOCK_MULTIPLE` steps (1% of the
+ * copy's whole amount of that resource) of the build. `copyAmount` is the
+ * resource's amount in the copy's whole bill.
+ */
+export function isBillLineSatisfied(state: WorldState, resource: ResourceEnum, copyAmount: number): boolean {
+  if (!RESOURCES[resource]?.capped) {return false;}
+
+  const cap = getMaxStorageState(state, resource as CappedResource);
+
+  if (cap <= 0) {return false;}
+
+  const stock = state.resources[resource] ?? 0;
+
+  if (stock >= cap) {return true;}
+
+  const step = copyAmount / MONUMENT_STEPS;
+
+  return stock >= cap * SHAMAN_NEAR_CAP_FRACTION && stock >= step * SHAMAN_STEP_STOCK_MULTIPLE;
+}
+
+/**
+ * A monument's bill for the copy in progress, as the attunement weighs it:
+ * whole, or what is still unpaid. Lines whose resource is already satisfied
+ * (`isBillLineSatisfied`) are left out, so they weigh 0 when the attunement
+ * picks a district or a monument. The boost and the overflow into influence
+ * do not read this.
+ */
 function getBasisBill(
   state: WorldState,
   monumentId: string,
   basis: 'total' | 'remaining',
 ): Partial<Record<ResourceEnum, number>> {
   const bill = getMonumentCopyCostState(state, monumentId);
-
-  if (basis === 'total') {return bill;}
-
-  const unpaid = 1 - getMonumentProgress(state, monumentId) / 100;
+  const unpaid = basis === 'total' ? 1 : 1 - getMonumentProgress(state, monumentId) / 100;
 
   return Object.fromEntries(
-    Object.entries(bill).map(([key, amount]) => [key, (amount ?? 0) * unpaid]),
+    Object.entries(bill)
+      .filter(([key, amount]) => !isBillLineSatisfied(state, key as ResourceEnum, amount ?? 0))
+      .map(([key, amount]) => [key, (amount ?? 0) * unpaid]),
   );
 }
 
