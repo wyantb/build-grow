@@ -15,7 +15,7 @@ const AvatarSkills: Component = () => {
 
   return (
     <aside class="avatar-column">
-      <p class="rebirth-blob">This is You!</p>
+      <p class="rebirth-blob">Your projects and research have combined to produce measurable skills in this universe.</p>
       <h3>Skills</h3>
       <Show
         when={gameState.getSkills().length > 0}

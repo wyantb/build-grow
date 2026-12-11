@@ -230,7 +230,7 @@ const GameHeader: Component = () => {
       <Dialog
         open={dialogTab() !== null}
         onClose={() => setDialogTab(null)}
-        title={dialogTab() === 'avatar' ? 'Avatar' : dialogTab() === 'purchases' ? 'Faith Purchases' : dialogTab() === 'tips' ? 'Tips' : 'Story History'}
+        title="Info"
         panelId="story-history-dialog"
         >
         <div class="tabs">
@@ -239,7 +239,7 @@ const GameHeader: Component = () => {
             type="button"
             onClick={() => setDialogTab('avatar')}
           >
-            Avatar
+            Dr Aether
           </button>
           <button
             class={`tab ${dialogTab() === 'story' ? 'active' : ''}`}

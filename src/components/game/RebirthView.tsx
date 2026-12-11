@@ -146,7 +146,7 @@ const RebirthView: Component = () => {
           type="button"
           onClick={() => setActiveTab('avatar')}
         >
-          Avatar
+          You
         </button>
         <button
           class={`tab ${activeTab() === 'species' ? 'active' : ''}`}
@@ -180,7 +180,7 @@ const RebirthView: Component = () => {
 
       <div class="tab-content">
         <div class={`tab-pane ${activeTab() === 'avatar' ? 'active' : ''}`} id="rebirth-avatar-tab">
-          <h2>Avatar</h2>
+          <h2>Dr Aether</h2>
           <div class="avatar-layout">
             <AvatarSkills />
             <div class="avatar-main">
