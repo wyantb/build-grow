@@ -4,7 +4,7 @@ import type { Resource, ResourceOptional, WorldState } from '../../types/worldSt
 import { TICKS_PER_SECOND } from '../ticks.js';
 import { TECHNOLOGIES, TECH_PERIODS, type PeriodId, type TechnologyEntry, type TechnologyId } from '../../data/technologies.js';
 import { BUILDING_TYPES, getBuildingScaledCost } from '../../data/buildings.js';
-import { MARKET_RESOURCES, getSellPrice, getUnitsPerTrade, type MarketResource } from '../../data/market.js';
+import { MARKET_RESOURCES, getSellPrice, getTradeCapacity, getUnitsPerTrade, type MarketResource } from '../../data/market.js';
 import { CAPPED_RESOURCES, type CappedResource } from '../../data/resources.js';
 
 /**
@@ -34,8 +34,13 @@ import { CAPPED_RESOURCES, type CappedResource } from '../../data/resources.js';
  * past rebirth scope into the iron period, researching the iron tool suite
  * and philosophy. `classicalAge` adds the Observatory chain. `monument` plays
  * on through Monuments research to the first Temple of the Grand Forge.
+ * `victorian` plays on past the Forge through the steel and Victorian techs
+ * that lead to Medicine, and builds the Temple of the Unknown.
  */
-export type Scope = 'firstRebirth' | 'ironAge' | 'classicalAge' | 'monument';
+export type Scope = 'firstRebirth' | 'ironAge' | 'classicalAge' | 'monument' | 'victorian';
+
+/** Whether `scope` builds monuments (it researches Monuments and banks the bills). */
+const isMonumentScope = (scope: Scope): boolean => scope === 'monument' || scope === 'victorian';
 
 const PERIOD_INDEX = (p: PeriodId) => Object.keys(TECH_PERIODS).indexOf(p);
 /**
@@ -49,13 +54,41 @@ const OUT_OF_POLICY_TECHS: ReadonlySet<string> = new Set(['monuments']);
 
 /** Whether `techId` is outside the policy for `scope`. The monument scope researches Monuments. */
 const isOutOfPolicy = (techId: string, scope: Scope): boolean =>
-  scope !== 'monument' && OUT_OF_POLICY_TECHS.has(techId);
+  !isMonumentScope(scope) && OUT_OF_POLICY_TECHS.has(techId);
 
 const SCOPE_CEILING: Record<Scope, number> = {
   firstRebirth: PERIOD_INDEX('late_bronze'),
   ironAge: PERIOD_INDEX('iron'),
   classicalAge: PERIOD_INDEX('classical'),
   monument: PERIOD_INDEX('classical'),
+  victorian: PERIOD_INDEX('victorian'),
+};
+
+/**
+ * The techs the `victorian` scope researches beyond the classical ones: the
+ * chain to Medicine (steel production, salon, theatre audience, learned
+ * society, research lab) and nothing else, so the policy does not spend
+ * research on the steel tool suite, painting, sculpture or rowhomes.
+ */
+export const VICTORIAN_TECHS = [
+  'monuments',
+  'coal_mining',
+  'steel_production',
+  'salon',
+  'salon_theatre',
+  'learned_society',
+  'research_lab',
+  'medicine',
+] as const;
+
+/** Whether `techId` is a period tech the scope leaves unresearched. */
+const isOutsideScopeList = (techId: string, scope: Scope): boolean => {
+  if (scope !== 'victorian') {return false;}
+  const tech = TECHNOLOGIES[techId as TechnologyId];
+
+  if (!tech || PERIOD_INDEX(tech.period) <= PERIOD_INDEX('classical')) {return false;}
+
+  return !(VICTORIAN_TECHS as readonly string[]).includes(techId);
 };
 
 /**
@@ -100,10 +133,17 @@ const POLICY_BUILD_ORDER = [
   'sand_quarry',
   'glassworks',
   'observatory',
+  // Victorian age: coal → steel (the research lab's steel bill), the salon
+  // (discourse for the researchers), the research club and the lab.
+  'coal_mine',
+  'bessemer_converter',
+  'salon',
+  'research_club',
+  'research_lab',
 ] as const;
 
 /** Whether `scope` plays the classical-age policy (job priorities, plays floor). */
-const isClassicalScope = (scope: Scope): boolean => scope === 'classicalAge' || scope === 'monument';
+const isClassicalScope = (scope: Scope): boolean => scope === 'classicalAge' || isMonumentScope(scope);
 
 /**
  * Hard cap on copies of a building, so scaling costs stay sane. The monument
@@ -115,13 +155,37 @@ const MONUMENT_BUILD_CAPS: Record<string, number> = {
   academia: 3,
 };
 
+/** Cap overrides for the buildings the `victorian` scope adds, in the build order. */
+const VICTORIAN_BUILD_CAPS: Record<string, number> = {
+  library: 15,
+  academia: 6,
+  observatory: 2,
+  drama_guild: 2,
+  shed: 13,
+  estate: 5,
+  lumberjack: 8,
+  quarry: 8,
+  farm: 20,
+  pottery_studio: 13,
+  market: 2,
+  insula: 10,
+  coal_mine: 3,
+  bessemer_converter: 1,
+  salon: 6,
+  research_club: 10,
+  research_lab: 6,
+  paper_mill: 12,
+};
+
 const buildCap = (engine: GameEngine, id: string, scope: Scope): number => {
   // The raised caps wait for the Observatory: a pending library's paper bill
   // would hold the scribes off, and the Observatory needs their manuscript.
   const observatoryBuilt = (engine.getState().buildingCounts['observatory'] ?? 0) > 0;
-  const raised = scope === 'monument' && observatoryBuilt ? MONUMENT_BUILD_CAPS[id] : undefined;
+  const raised = isMonumentScope(scope) && observatoryBuilt ? MONUMENT_BUILD_CAPS[id] : undefined;
+  const forgeDone = engine.getMonumentCompleted(MONUMENT_MILESTONE_ID) > 0;
+  const victorian = scope === 'victorian' && forgeDone ? VICTORIAN_BUILD_CAPS[id] : undefined;
 
-  return raised ?? POLICY_BUILD_CAPS[id] ?? 1;
+  return victorian ?? raised ?? POLICY_BUILD_CAPS[id] ?? 1;
 };
 
 /** Hard cap on copies of a building, so scaling costs stay sane. */
@@ -149,7 +213,7 @@ const POLICY_BUILD_CAPS: Record<string, number> = {
   academia: 2,
   limestone_quarry: 3,
   concrete_mixer: 3,
-  insula: 6,
+  insula: 10,
   scriptorium: 2,
   drama_guild: 1,
   sand_quarry: 3,
@@ -267,6 +331,7 @@ function researchCandidates(engine: GameEngine, scope: Scope = 'firstRebirth'): 
   return Object.values(TECHNOLOGIES)
     .filter((t) => !done.has(t.id))
     .filter((t) => !isOutOfPolicy(t.id, scope))
+    .filter((t) => !isOutsideScopeList(t.id, scope))
     .filter((t) => t.prereqs.every((p) => done.has(p)))
     .filter((t) => skillsKnown(engine, t))
     .filter((t) => PERIOD_INDEX(t.period) <= ceiling)
@@ -419,7 +484,7 @@ function marketStep(engine: GameEngine, scope: Scope = 'firstRebirth'): void {
 
   // The monument scope banks the Forge's bill instead of selling it.
   const monumentBill = new Set<string>(
-    scope === 'monument' ? Object.keys(engine.getMonumentCopyCost(MONUMENT_MILESTONE_ID)) : [],
+    isMonumentScope(scope) ? pendingMonumentBill(engine, scope) : [],
   );
 
   // A material whose reinforcement is still pending is also held back:
@@ -435,6 +500,8 @@ function marketStep(engine: GameEngine, scope: Scope = 'firstRebirth'): void {
     if (!CAPPED_RESOURCES.includes(resource as CappedResource)) {continue;}
     if (CONSTRUCTION_MATERIALS.has(resource)) {continue;}
     if (monumentBill.has(resource)) {continue;}
+    // The Victorian economy holds steel, which no village trades.
+    if (scope === 'victorian' && !engine.hasTradePartner(resource)) {continue;}
     if (heldForReinforcement.has(resource as 'bronze' | 'iron')) {continue;}
 
     const have = engine.getState().resources[resource];
@@ -449,7 +516,7 @@ function marketStep(engine: GameEngine, scope: Scope = 'firstRebirth'): void {
 
     // Near the cap is surplus. Among the surpluses, sell the dearest:
     // a trade position is scarce, so a real player sells what pays.
-    if (have < cap * 0.8) {continue;}
+    if (have < cap * (scope === 'victorian' ? 0.5 : 0.8)) {continue;}
 
     const value = getSellPrice(resource) * getUnitsPerTrade(resource);
 
@@ -457,6 +524,23 @@ function marketStep(engine: GameEngine, scope: Scope = 'firstRebirth'): void {
       bestValue = value;
       best = resource;
     }
+  }
+
+  if (scope === 'victorian') {
+    // Coffee is only worth buying with six trade positions: four sell
+    // bronze to pay for the one buy. With fewer, every trade sells the surplus.
+    const positions = getTradeCapacity(engine.getMerchantCount(), engine.getCaravanseraiCount());
+
+    if (positions >= 6 && (engine.getState().buildingCounts['salon'] ?? 0) > 0) {
+      engine.setMarketAllocation('sell', 'bronze', 4);
+      engine.setMarketAllocation('buy', 'coffee', 1);
+    } else if (best) {
+      const current = engine.getState().market.sells[best] ?? 0;
+
+      engine.setMarketAllocation('sell', best, current + engine.getFreeMarketTrades());
+    }
+
+    return;
   }
 
   if (best) {
@@ -524,6 +608,13 @@ const CLASSICAL_JOB_PRIORITY: Array<{ jobId: string; cap: number }> = [
   { jobId: 'merchant', cap: 2 },
   { jobId: 'scribe', cap: 3 },
   { jobId: 'dramaturge', cap: 2 },
+  // Victorian age: coal and steel for the lab's bill, the salon's discourse
+  // for the researchers, then the researchers themselves.
+  { jobId: 'coal_miner', cap: 3 },
+  { jobId: 'steelworker', cap: 1 },
+  { jobId: 'salon_host', cap: Infinity },
+  { jobId: 'researcher', cap: Infinity },
+  { jobId: 'research_assistant', cap: Infinity },
 ];
 
 /**
@@ -572,6 +663,20 @@ function librarianTarget(engine: GameEngine, scope: Scope): number {
   return cheapest > engine.getMaxStorage('research') ? cheapest : 0;
 }
 
+/** The plays the dearest pending building in the build order still needs. */
+function pendingPlaysCost(engine: GameEngine, scope: Scope): number {
+  const state = engine.getState();
+  const visible = new Set(state.unlockedBuildings);
+  let most = 0;
+
+  for (const id of POLICY_BUILD_ORDER) {
+    if (!visible.has(id) || (state.buildingCounts[id] ?? 0) >= buildCap(engine, id, scope)) {continue;}
+    most = Math.max(most, nextCost(engine, id).plays ?? 0);
+  }
+
+  return most;
+}
+
 /**
  * Re-staff the whole workforce in priority order.
  *
@@ -605,6 +710,7 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
   const anyResearchableLeft = Object.values(TECHNOLOGIES).some(
     (t) => !done.has(t.id)
       && !isOutOfPolicy(t.id, scope)
+      && !isOutsideScopeList(t.id, scope)
       && !(t.id === 'monuments' && !observatoryBuilt)
       && t.prereqs.every((p) => done.has(p))
       && skillsKnown(engine, t)
@@ -618,7 +724,7 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
   const paperPending = paperPricedBuildingPending(engine, scope);
   // The monument scope's raised research caps price libraries and academias
   // above the flat reserve, so it banks to the dearest pending paper bill.
-  const paperReserve = scope === 'monument'
+  const paperReserve = isMonumentScope(scope)
     ? Math.max(PAPER_RESERVE, pendingPaperCost(engine, scope))
     : PAPER_RESERVE;
 
@@ -639,7 +745,11 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
     isClassicalScope(scope) ? pendingMaterialCost(engine, 'iron', scope) : 0,
   );
 
-  const monumentBuilding = scope === 'monument' && engine.isMonumentAvailable(MONUMENT_MILESTONE_ID);
+  const forgeDone = engine.getMonumentCompleted(MONUMENT_MILESTONE_ID) > 0;
+  // The smiths stand down while the Forge's bill banks; the Temple of the
+  // Unknown needs no bronze or iron, so the victorian scope relights them.
+  const monumentBuilding = isMonumentScope(scope) && engine.isMonumentAvailable(MONUMENT_MILESTONE_ID)
+    && !(scope === 'victorian' && forgeDone);
   const priority = isClassicalScope(scope) ? CLASSICAL_JOB_PRIORITY : POLICY_JOB_PRIORITY;
   // Everyone is on the default job here, so this is the cap with no librarians.
   const researchTarget = librarianTarget(engine, scope);
@@ -703,14 +813,20 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
     // research needs; otherwise the paper cap is split across consumers
     // and academia never affords. The classical age needs more plays
     // (the 2nd academia costs 68 scaled), so the threshold rises.
-    const playsFloor = isClassicalScope(scope) ? 80 : 50;
+    const playsFloor = scope === 'victorian' ? Math.max(80, pendingPlaysCost(engine, scope)) : isClassicalScope(scope) ? 80 : 50;
     if (jobId === 'playwright' && (scope === 'ironAge' || isClassicalScope(scope)) && live.resources.plays >= playsFloor) {
       continue;
     }
 
+    // The Victorian research costs outgrow the cap that ten librarians lift,
+    // so every library gets one.
     const cap = jobId === 'chief' && allTechsDone
       ? 0
-      : wanted;
+      : jobId === 'librarian' && scope === 'victorian' ? Infinity
+        : jobId === 'ceramist' && scope === 'victorian' && forgeDone
+          ? (live.resources.clay < engine.getMaxStorage('clay') * 0.8 ? 13 : 3)
+          : jobId === 'paper_maker' && scope === 'victorian' && forgeDone ? 24
+            : wanted;
 
     const want = Math.min(job.capacity, cap) - job.workers;
 
@@ -752,16 +868,33 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
 }
 
 /** Keep the first monument's build on while it is available and unfinished. */
-function monumentStep(engine: GameEngine): void {
-  const id = MONUMENT_MILESTONE_ID;
+function monumentStep(engine: GameEngine, scope: Scope): void {
+  for (const id of monumentsInScope(scope)) {
+    if (!engine.isMonumentAvailable(id)) {return;}
+    if (engine.getMonumentCompleted(id) > 0) {continue;}
+    if (!engine.isMonumentBuilding(id)) {engine.setMonumentBuilding(id, true);}
 
-  if (!engine.isMonumentAvailable(id)) {return;}
-  if (engine.getMonumentCompleted(id) > 0) {return;}
-  if (!engine.isMonumentBuilding(id)) {engine.setMonumentBuilding(id, true);}
+    return;
+  }
+}
+
+/** The monuments `scope` builds, in order: the Forge, then (victorian) the Temple of the Unknown. */
+function monumentsInScope(scope: Scope): string[] {
+  return scope === 'victorian' ? [MONUMENT_MILESTONE_ID, MONUMENT_2_ID] : [MONUMENT_MILESTONE_ID];
+}
+
+/** The resources the unfinished monuments in scope still need, so the market keeps them. */
+function pendingMonumentBill(engine: GameEngine, scope: Scope): string[] {
+  return monumentsInScope(scope)
+    .filter((id) => engine.getMonumentCompleted(id) === 0)
+    .flatMap((id) => Object.keys(engine.getMonumentCopyCost(id)));
 }
 
 /** The monument the `monument` scope builds. */
 export const MONUMENT_MILESTONE_ID = 'temple_of_the_grand_forge';
+
+/** The second monument the `victorian` scope builds. */
+export const MONUMENT_2_ID = 'monument_of_the_unknown';
 
 /**
  * One policy step, taken every growth interval (25 ticks).
@@ -823,7 +956,7 @@ export function policyStep(engine: GameEngine, scope: Scope = 'firstRebirth'): v
 
   // 6. Monuments: once available, keep the Forge's build toggled on (it
   // turns itself off when a copy completes, and when storage cannot hold a step).
-  if (scope === 'monument') {monumentStep(engine);}
+  if (isMonumentScope(scope)) {monumentStep(engine, scope);}
 }
 
 // ------------------------------------------------------------- simulator
@@ -987,6 +1120,27 @@ export const BANDS = {
    *  speedup is far past the 10% the productivity buy alone suggests: the
    *  elf's stats and the +10% each compound through the build chain. */
   classicalAgeCompleteBirth2: { min: 45, max: 75 },
+  /** The first Temple of the Grand Forge finished on the second birth: the
+   *  `monument` scope from the brianBirth2 world, which already holds the
+   *  Faith Instinct, Inspiring Faith and Steel skills, so Monuments research
+   *  is never gated on village 2.
+   *
+   *  ~p75: ~103 min across the five seeds (range 90.0-105.0), against the
+   *  first birth's ~183 (`firstMonument`). Padded to 75-125. */
+  firstMonumentBirth2: { min: 75, max: 125 },
+  /** Victorian complete on the second birth: the first Temple of the Grand
+   *  Forge and the first Temple of the Unknown both finished, and Medicine
+   *  researched. The `victorian` scope plays the monument policy to the Forge,
+   *  then relights the smiths, grows housing, storage and the clay, paper and
+   *  discourse chains, and researches only the chain to Medicine. Coffee is
+   *  bought only with six trade positions (four sell bronze, one buys coffee).
+   *
+   *  ~p75: ~248 min across the five seeds (range 183.5-248.9). The Temple of
+   *  the Unknown lands first on most seeds and Medicine follows within a few
+   *  minutes; the spread tracks the Forge (88-109 min) and the research
+   *  rate once the research clubs run on the salons' discourse. Padded to
+   *  150-300. */
+  victorianCompleteBirth2: { min: 150, max: 300 },
 } as const;
 
 /** Five fixed `rebirthSpeciesSeed`s, one per Birth 2 run, so a p75 across

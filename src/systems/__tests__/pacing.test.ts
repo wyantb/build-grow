@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createInitialState } from '../../types/worldState.js';
-import { simulate, seedFromNumber, BANDS, BIRTH_2_SEEDS, BRONZE_AGE_TECHS, IRON_AGE_TECHS, MONUMENT_MILESTONE_ID, policyStep } from './pacingSim.js';
+import { simulate, seedFromNumber, BANDS, BIRTH_2_SEEDS, BRONZE_AGE_TECHS, IRON_AGE_TECHS, MONUMENT_MILESTONE_ID, MONUMENT_2_ID, policyStep } from './pacingSim.js';
 import { TICKS_PER_SECOND } from '../ticks.js';
 import { loadDebugStatePayload } from '../../utils/debugState.js';
 import birth2Payload from '../../utils/debugStates/brianBirth2.json';
@@ -116,6 +116,42 @@ describe('pacing simulator', () => {
     expect(result!.minutes).toBeGreaterThanOrEqual(BANDS.classicalAgeCompleteBirth2.min);
     expect(result!.minutes).toBeLessThanOrEqual(BANDS.classicalAgeCompleteBirth2.max);
   }, 60_000);
+
+  it.each(BIRTH_2_SEEDS)('finishes the first Temple of the Grand Forge on the second birth within the band (seed %s)', (seed) => {
+    expect.assertions(3);
+    const world = loadDebugStatePayload({ ...(birth2Payload as unknown as SavePayload), rebirthSpeciesSeed: seed });
+    const result = simulate(
+      (engine) => engine.getMonumentCompleted(MONUMENT_MILESTONE_ID) > 0,
+      BANDS.firstMonumentBirth2.max * TICKS_PER_MINUTE,
+      'monument',
+      1,
+      world,
+    );
+
+    expect(result, 'first monument finished').not.toBeNull();
+    expect(result!.minutes).toBeGreaterThanOrEqual(BANDS.firstMonumentBirth2.min);
+    expect(result!.minutes).toBeLessThanOrEqual(BANDS.firstMonumentBirth2.max);
+  }, 60_000);
+
+  it.each(BIRTH_2_SEEDS)('reaches Victorian complete on the second birth within the band (seed %s)', (seed) => {
+    expect.assertions(3);
+    // Victorian complete: both monuments' first copies built and Medicine researched.
+    const world = loadDebugStatePayload({ ...(birth2Payload as unknown as SavePayload), rebirthSpeciesSeed: seed });
+    const result = simulate(
+      (engine) =>
+        engine.getMonumentCompleted(MONUMENT_MILESTONE_ID) > 0
+        && engine.getMonumentCompleted(MONUMENT_2_ID) > 0
+        && engine.isTechnologyResearched('medicine'),
+      BANDS.victorianCompleteBirth2.max * TICKS_PER_MINUTE,
+      'victorian',
+      1,
+      world,
+    );
+
+    expect(result, 'both monuments built + medicine researched').not.toBeNull();
+    expect(result!.minutes).toBeGreaterThanOrEqual(BANDS.victorianCompleteBirth2.min);
+    expect(result!.minutes).toBeLessThanOrEqual(BANDS.victorianCompleteBirth2.max);
+  }, 120_000);
 
   it('is faster on the second birth than the first, by at least the productivity buy', () => {
     expect.assertions(3);
