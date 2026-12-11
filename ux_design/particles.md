@@ -247,3 +247,29 @@ export default (() => (
 7. **Bleed**: negative `inset` + no `overflow: hidden` on the anchor.
 8. **Unique `id`** per `tsParticles.load` call — two glows with the same
    id will clobber each other.
+
+## Aether particles (canvas, not tsparticles)
+
+`src/components/game/AetherParticles.tsx` is a generic effect: a few dozen
+very small blue dots streaming from a ring into a point (`direction="in"`,
+the default) or out of it (`direction="out"`). The math lives in
+`src/utils/aetherParticles.ts`.
+
+- **Centered on its own position.** It renders a zero-size
+  `.aether-anchor` (absolutely positioned at 50%/50% of its parent) with a
+  canvas centered on it. Put it inside a positioned element that marks the
+  point: `<span class="aether-dot"><AetherParticles /></span>`.
+- **Props:** `direction`, `radius` (px, default 14), `count` (default 40),
+  `color` (default `#4da6ff`).
+- **Plain canvas + `requestAnimationFrame`.** Tiny dots in the dozens don't
+  need the tsparticles engine. The cleanup is returned from `onSettled`,
+  as above.
+- **`prefers-reduced-motion`:** nothing is drawn, and it reacts if the
+  setting changes while mounted.
+- **Gate with `<Show>`** like the other glows. The Buildings tab shows it
+  next to a district's name while shamans are working and boosting that
+  district (`getShamanBoost().boost > 1`).
+- **Tooltip on the dot.** A `Tooltip` wraps a `.aether-hover` element: a
+  32px circle (`border-radius: 50%`, no visual) centered on the dot, covering
+  the particle radius. It shows the current boost as `×1.42`. The anchor and
+  canvas stay `pointer-events: none`; only the hover circle takes the pointer.

@@ -510,6 +510,50 @@ body.light-mode .section-header {
   border-bottom: 1px solid #444;
 }
 
+/* The blue dot after a boosted district's name: the anchor of the aether particles. */
+.aether-dot {
+  display: inline-block;
+  position: relative;
+  width: 6px;
+  height: 6px;
+  margin-left: 12px;
+  top: -4px;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: #4da6ff;
+  box-shadow: 0 0 4px #4da6ff;
+}
+
+/* AetherParticles: a zero-size anchor with a canvas centered on it. */
+.aether-anchor {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* Circular hover area covering the particle radius; no visual. */
+.aether-hover {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 32px;
+  height: 32px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: auto;
+}
+
+.aether-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
 body.light-mode .category-heading {
   color: #b8860b;
   border-bottom-color: #ccc;
