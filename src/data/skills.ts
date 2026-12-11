@@ -21,8 +21,7 @@ export const SKILLS = {
   inspiring_faith: {
     id: 'inspiring_faith',
     name: 'Inspiring Faith',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Your people have raised a monument to you, and their faith in you is no longer in doubt. Earned by finishing your first monument. Later techs, from coal mining on, ask for it.',
+    description: 'Your people have raised a monument to you, and their faith in you is no longer in doubt. You will continue to grow, to empower your people, to seek the truth of this multiverse. Your quest continues.',
   },
   steel: {
     id: 'steel',
@@ -50,20 +49,19 @@ export const SKILLS = {
   },
   mana_instinct: {
     id: 'mana_instinct',
-    name: 'Mana Instinct',
-    description: 'Mana...There\'s some power infused in the aether, here. You hardly understand how, but your people may be able to work with it. The elves you\'ve been able to clone, at least.',
-  },
-  mana_knowledge: {
-    id: 'mana_knowledge',
-    name: 'Mana Knowledge',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'You understand how mana moves through a people. Opens the mana-related Faith upgrades.',
+    name: 'Aether Instinct',
+    description: 'Aether...There\'s some power infused in the air, here. Aristotle was right after all - a touch of the divine infuses the everyday. Hmph. You hardly understand how, but your people may be able to work with it. The elves you\'ve been able to clone, at least.',
   },
   shamanism: {
     id: 'shamanism',
-    name: 'Shamanist Mana Rituals',
+    name: 'Shamanist Aether Rituals',
+    description: 'A few gifed people seem to be at one with the Aether in this universe; you\'ve tasked them with empowering others\' works. Opens the Shamanist Aether Rituals tech.',
+  },
+  mana_knowledge: {
+    id: 'mana_knowledge',
+    name: 'Aether Knowledge',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Your people have learned to sit with the mana in the aether and draw it in. Opens the Shamanist Mana Rituals tech.',
+    description: 'You understand how aether moves through a people. Opens the aether-related Faith upgrades.',
   },
   merchant_expertise: {
     id: 'merchant_expertise',

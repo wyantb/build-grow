@@ -68,8 +68,8 @@ const FaithPanel: Component = () => {
       {/* Mana: shown once the avatar has the mana_instinct skill. */}
       <Show when={hasManaInstinct()}>
         <section class="faith-section">
-          <h3>Mana</h3>
-          <p>TODO! That's what the mana/fantasy system is, right now. You've hit the end of content for now - 2 monuments, 3 villages to befriend, and the purchasable upgrades you see below. More to come post- 0.2.0</p>
+          <h3>Aether</h3>
+          <p>TODO! That's largely what the aether/fantasy system is, right now. You can get shamans, which are designed to help you out in building your monuments; you can keep optimizing loop timings if you feel like it, but there's no village4+, space technologies, other loop types, challenges, etc.</p>
         </section>
       </Show>
 
@@ -205,7 +205,7 @@ const FaithPanel: Component = () => {
       <section class="faith-section">
         <h3>Lineage</h3>
         <p class="rebirth-hint">
-          +2 to a species stat. Cost rises by 100-point band.{hasManaKnowledge() ? ' Mana Efficiency is 5x.' : ''}
+          +2 to a species stat. Cost rises by 100-point band.{hasManaKnowledge() ? ' Aether Efficiency is 5x.' : ''}
         </p>
         <div class="lineage-species-tabs">
           <For each={lineageSpecies()}>

@@ -54,9 +54,9 @@ exact numbers.
 first tools and storage: clay, silos, paper, a chief, farm houses.
 *Assumes:* nothing; the player has a handful of people and a few huts.
 
-A skill can gate a tech: **Shamanist Mana Rituals** (10 research, Neolithic)
+A skill can gate a tech: **Shamanist Aether Rituals** (10 research, Neolithic)
 is hidden until the avatar knows the `shamanism` skill, which the Faith buy
-Foundation - Shamanist Mana Rituals grants. It unlocks the Shaman Hut (see
+Foundation - Shamanist Aether Rituals grants. It unlocks the Shaman Hut (see
 `game_design/mana.md`).
 
 ### Bronze Age (~150-600)
@@ -130,7 +130,7 @@ steel line to research.
 *Assumes:* a finished set of classical chains, a friendly Hephaestia for
 coffee, and a deep discourse supply.
 
-Later eras (oil and gas, space, anything mana-related) are planned in
+Later eras (oil and gas, space, anything aether-related) are planned in
 `rebirth.md` and `game_plan.md` but not built; each will get a section here
 when its first tech lands.
 

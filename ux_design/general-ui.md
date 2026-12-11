@@ -13,7 +13,7 @@ with a minimal header, gold accents for the interactive language.
 The whole game lives in `.game-container`, a full-viewport flex column:
 
 - **Header** (`.game-header`): max 24px tall, three columns.
-  1. Game name + theme toggle
+  1. Game name (Aether Rising Idle) + theme toggle
   2. Season, day, and the play/pause button
   3. Game version
 - **Body** (`.game-content`): a flex row on wide screens:

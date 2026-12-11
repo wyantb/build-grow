@@ -45,7 +45,7 @@ See src/data/buildings.ts
 
 ## Shaman Hut
 
-A Residential Block building behind the Shamanist Mana Rituals tech (see
+A Residential Block building behind the Shamanist Aether Rituals tech (see
 `game_design/mana.md`). It costs 10 wood, adds 1 housing and one shaman job
 slot, and only one may stand: the cap is `maxBuildings: 1`, the same cap
 mechanism the shed uses, so a later tech can raise it with

@@ -25,7 +25,7 @@ Psychic Stun. Hard no.
   *do* want these tools, so they come in without the species exclusion.
 
 ### Magic Universe
-Mana, Ley Lines, Conjuring, Resource Conjuring, Secret Society, Rituals,
+Aether, Ley Lines, Conjuring, Resource Conjuring, Secret Society, Rituals,
 Clerics, Cultists, Pylon, Limited Wish, Greater Wish. No magic universe.
 
 ### Military / Combat

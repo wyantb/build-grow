@@ -77,9 +77,9 @@ position.
 |-----|----------|------------|-------------|---------------------------|
 | Shaman | Shaman Hut | 0.15 research/tick | — | wisdom / intelligence |
 
-The shaman's main effect is not its research. A staffed shaman pulls mana from
-the world pool, and the mana caught boosts one district's production. The
-pull scales with the shaman's mana sensitivity, not the job stats. See
+The shaman's main effect is not its research. A staffed shaman pulls aether from
+the world pool, and the aether caught boosts one district's production. The
+pull scales with the shaman's aether sensitivity, not the job stats. See
 `game_design/mana.md`.
 
 ## Classical Age jobs

@@ -86,7 +86,7 @@ same time as its other costs (see `game_design/monuments.md`). See
 
 ## The influence resources
 
-`magical_influence` is the mana-side influence resource; nothing produces it
+`magical_influence` is the aether-side influence resource; nothing produces it
 yet.
 
 In the resource panel, every influence (including `world_influence`) is hidden
@@ -123,9 +123,9 @@ The first three are true accrued resources; `world_influence` is derived:
   scientific_influence`. Its per-run amount resets each loop; only its
   history snapshots persist. See `game_design/rebirth.md`.
 
-## World mana
+## World aether
 
-The world mana pool is a per-world value kept beside the resources, not a
+The world aether pool is a per-world value kept beside the resources, not a
 catalog resource: it has no cap, no market and no row in the resource list.
 It resets each loop and is not a prestige resource. It is shown in the
 Resources header once the avatar knows `mana_instinct`. See

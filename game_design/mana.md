@@ -1,14 +1,20 @@
-# Mana
+# Aether
 
-Mana is the first fantasy system. The aether around the village holds a
-little latent mana: pulses of it drift in, it fades, and **shamans** draw it
-in. The mana a shaman catches lifts the output of one district.
+Aether is the first fantasy system. The air around the village holds a
+little latent aether, the classical purest air: pulses of it drift in, it
+fades, and **shamans** draw it in. The aether a shaman catches lifts the
+output of one district.
+
+The player-facing term is "Aether". Internal ids, file names and save keys
+keep the older "mana" spelling (`mana_instinct`, `mana_knowledge`,
+`worldMana`, `MANA_*`, `manaSensitivity`, `src/data/mana.ts`,
+`src/systems/manaSystem.ts`, this file's name), so saves stay compatible.
 
 All tunable numbers live in `src/data/mana.ts`; the rules that read the world
 live in `src/systems/manaSystem.ts`; the per-tick writes live in the engine
 (`processMana`).
 
-## The world mana pool
+## The world aether pool
 
 The pool is a per-world value (`worldMana` on world state). It is not a
 catalog resource and not a prestige resource: it resets to 0 every loop.
@@ -40,7 +46,7 @@ knows the `mana_instinct` skill.
   `magical_influence` resource stays hidden until the avatar knows
   `mana_knowledge`.
 - **Seeding.** A new world and a time travel get a fresh seed and an empty pool. A
-  save written before mana existed loads with an empty pool, a fresh seed, and
+  save written before aether existed loads with an empty pool, a fresh seed, and
   `lastPulseTime` on the last whole interval, so it owes no backlog.
 
 ## Shamans
@@ -55,15 +61,15 @@ the shamans catch `k / (k + λ)` of it, with `k = shamans × MANA_PULL_RATE` and
 about 24%, two about 39%, four about 56% and eight about 72%.
 
 The shaman job produces 0.15 research per tick. Its stats are wisdom
-(primary) and intelligence (secondary); mana sensitivity governs only the
+(primary) and intelligence (secondary); aether sensitivity governs only the
 pull. See `jobs.md`.
 
 ## Unlock chain
 
-1. The Faith buy **Foundation - Shamanist Mana Rituals** (1 FP, once) is
+1. The Faith buy **Foundation - Shamanist Aether Rituals** (1 FP, once) is
    offered only to an avatar with the `mana_instinct` skill (granted when
    village 3 turns friendly). It grants the `shamanism` skill.
-2. The skill makes the tech **Shamanist Mana Rituals** (10 research) appear.
+2. The skill makes the tech **Shamanist Aether Rituals** (10 research) appear.
 3. The tech unlocks the **Shaman Hut** (Residential Block, 10 wood, +1
    housing, one shaman slot), limited to one copy by `maxBuildings`, the same
    mechanism the shed uses: a later tech can raise the limit with
@@ -71,7 +77,7 @@ pull. See `jobs.md`.
 
 ## The district boost
 
-Mana the shamans capture each second gives a production multiplier:
+Aether the shamans capture each second gives a production multiplier:
 
 ```
 boost = 1 + MANA_BOOST_COEF × log10(1 + capturedPerSecond)

@@ -5,7 +5,7 @@ description: Publish a new playable version of Build &amp; Grow to GitHub Pages.
 
 # Release a new version to GitHub Pages
 
-Playable builds of Build & Grow live on the `gh-pages` branch, one directory
+Playable builds of Aether Rising Idle live on the `gh-pages` branch, one directory
 per version, served by GitHub Pages at
 `https://wyantb.github.io/build-grow/<version>/index.html`. A landing page at
 `https://wyantb.github.io/build-grow/` lists every released version and links

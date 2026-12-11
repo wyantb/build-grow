@@ -100,9 +100,9 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
   },
   foundation_shamanism: {
     id: 'foundation_shamanism',
-    name: 'Foundation - Shamanist Mana Rituals',
+    name: 'Foundation - Shamanist Aether Rituals',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Grants the Shamanist Mana Rituals skill, which opens the tech of the same name. One-time.',
+    description: 'Grants the Shamanist Aether Rituals skill, which opens the tech of the same name. One-time.',
     cost: 1,
     repeatable: false,
     grantsSkill: 'shamanism',

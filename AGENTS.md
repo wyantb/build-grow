@@ -1,5 +1,12 @@
 # Project Conventions
 
+The game is **Aether Rising Idle**. The repo, package
+and deploy paths keep the `build-grow` name. Player-facing text says "Aether"
+for the world's latent magic; internal ids, save keys and file names keep the
+older "mana" spelling (`mana_instinct`, `worldMana`, `src/data/mana.ts`, and so
+on), so saves stay compatible. Player-facing text is "Time Travel" and "Loop"
+in the same way: code keeps "rebirth".
+
 ## Game Design Docs
 
 Core game rules live in `game_design/`. Always consult the relevant document
@@ -14,7 +21,7 @@ before modifying the systems it describes:
 | Population | `game_design/population.md` | Housing capacity, the birth roll, the growth curve |
 | Monuments | `game_design/monuments.md` | Monuments built 1% at a time in the City Center, the cost curve, the influence sink, Faith Power milestones, skills, the WI boost lock |
 | Time Travel | `game_design/rebirth.md` | Player-facing terms are "Time Travel" (the act and tab) and "Loop" (one run); code, saves and the file name keep "rebirth". The time travel gate (a finished monument, Spring day 14), the time travel view, the gene roll, the prestige ledger, Faith Power, World Influence |
-| Mana | `game_design/mana.md` | The world mana pool, pulses and decay, shamans, the Faith/tech/building unlock chain, the district boost and how its district is chosen |
+| Aether | `game_design/mana.md` | The world aether pool, pulses and decay, shamans, the Faith/tech/building unlock chain, the district boost and how its district is chosen |
 | Resources | `game_design/resources.md` | Capped resources, job-based production, species consumption, resource lifetimes across loops, sand/glass/World Influence |
 | Technology | `game_design/technology.md` | Per-person research generation, research storage, period tags (incl. Classical/Steel), the Glass/Observatory chain |
 

@@ -1465,7 +1465,7 @@
     {
       "id": "story-village-3-friendly",
       "type": "story",
-      "text": "(Ásgarth) Finally. With a second monument in place - a nexus of science after your own heart - your people's works are all the more appealing. They agree to interchange ideas, and share a few \"parlor tricks\".\n\nAnd oh, what parlor tricks - there's latent energy, they call it mana, infusing the aether. You can barely sense it, but your own elves seem to have some natural skill in manipulating it, when guided and pressed to do so. Your mind whirls with ideas - perhaps if you go back in time yet again, you could work this mana in from the very start of your society.",
+      "text": "(Ásgarth) Finally. With a second monument in place - a nexus of science after your own heart - your people's works are all the more appealing. They agree to interchange ideas, and share a few \"parlor tricks\".\n\nAnd oh, what parlor tricks - there's latent energy, they call it aether, infusing the air. You can barely sense it, but your own elves seem to have some natural skill in manipulating it, when guided and pressed to do so. Your mind whirls with ideas - perhaps if you go back in time yet again, you could work this aether in from the very start of your society.",
       "gameTime": 6609.999999996179,
       "rebirthNumber": 1,
       "autoShow": true,
@@ -1474,7 +1474,7 @@
     {
       "id": "skill-gained-mana_instinct",
       "type": "skill",
-      "text": "Gained skill: Mana Instinct",
+      "text": "Gained skill: Aether Instinct",
       "gameTime": 6609.999999996179,
       "rebirthNumber": 1,
       "read": true

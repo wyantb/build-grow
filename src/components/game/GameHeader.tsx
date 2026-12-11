@@ -137,7 +137,7 @@ const GameHeader: Component = () => {
   return (
     <>
       <div class="header-left">
-        <h1>Fantasy Civilization Builder</h1>
+        <h1>Aether Rising Idle</h1>
 
         <ThemeToggle />
 

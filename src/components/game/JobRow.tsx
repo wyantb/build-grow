@@ -354,9 +354,8 @@ const getJobTooltip = (
             </div>
           )}
           {boosts.district > 1 && (
-            // TODO BRIAN
             <div class="tooltip-stat">
-              {`× ${boosts.district.toFixed(2)} (shaman mana)`}
+              {`× ${boosts.district.toFixed(2)} (shaman aether)`}
             </div>
           )}
           <div class="tooltip-stat">

@@ -217,7 +217,7 @@ const VillageView: Component<{
           Resources
           <Show when={gameState.hasSkill('mana_instinct')}>
             <Tooltip
-              content="The latent mana in the local aether around your village. Pulses of it drift in, and it fades again; shamans and other mages can make use of it."
+              content="The latent aether infusing the air around your village. Pulses of it drift in, and it fades again; shamans and other mages can make use of it."
               placement="bottom"
             >
               &nbsp;{' •  '}&nbsp;

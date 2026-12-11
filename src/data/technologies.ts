@@ -106,9 +106,9 @@ export const TECHNOLOGIES = {
   }),
   shamanist_mana_rituals: makeTech({
     id: 'shamanist_mana_rituals',
-    name: 'Shamanist Mana Rituals',
+    name: 'Shamanist Aether Rituals',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Rites to draw in the mana that drifts through the aether around the village. Opens the Shaman Hut.',
+    description: 'Rites to draw in the aether that drifts through the air around the village. Opens the Shaman Hut.',
     researchCost: 10,
     prereqs: [],
     requiresSkills: ['shamanism'],

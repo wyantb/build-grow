@@ -64,7 +64,7 @@ Five tabs:
 - **Settings.** Save/load and reset controls, available mid-rebirth.
 
 The stats shown are all seven: strength, dexterity, constitution,
-intelligence, wisdom, charisma and mana efficiency.
+intelligence, wisdom, charisma and aether efficiency.
 
 ## Choosing better genes
 
@@ -82,7 +82,7 @@ intelligence, wisdom, charisma and mana efficiency.
   what the species ends up with. A larger population is more likely to
   improve. The lives the village started with do not roll, so a species
   that bred nobody does not roll at all.
-- **Mana efficiency does not improve.** It is shown in the table, but a
+- **Aether efficiency does not improve.** It is shown in the table, but a
   time travel never raises it.
 
 The rolls are made when the time travel begins, not when it is confirmed, and
@@ -145,7 +145,7 @@ to date, read-only, each with its description as a tooltip and a level count
 | Foundation Storage | 1 | once | +25% to non-research storage caps |
 | Foundation Research Cap | 3 | once | +25% to the research storage cap |
 | Foundation Productivity | 1 | once | +10% to raw and manufactured production |
-| Foundation - Shamanist Mana Rituals | 1 | once | Needs the `mana_instinct` skill to be offered. Grants the `shamanism` skill, which opens the Shamanist Mana Rituals tech (see `mana.md`) |
+| Foundation - Shamanist Aether Rituals | 1 | once | Needs the `mana_instinct` skill to be offered. Grants the `shamanism` skill, which opens the Shamanist Aether Rituals tech (see `mana.md`) |
 | Hoarding | 3 | forever | +5% non-research storage cap per buy |
 | Scholarship | 5 | forever | +5% research storage cap per buy |
 | Yield | 2 | forever | +5% raw material productivity per buy |
@@ -197,7 +197,7 @@ netRate = (base × statFactor × toolBoost × faithProductivity × worldInfluenc
 where `faithProductivity`, `worldInfluenceBoost` and `shamanBoost` are each
 `≥1` and stack multiplicatively. `shamanBoost` is 1 unless the job's building
 sits in the district the shamans boost, and it applies to every resource the
-job produces (see `game_design/mana.md`). The world mana pool and the shaman
+job produces (see `game_design/mana.md`). The world aether pool and the shaman
 settings are per-world: the pool resets at time travel, the settings carry over.
 
 ## World Influence

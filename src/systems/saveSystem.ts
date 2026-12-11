@@ -759,7 +759,7 @@ export const readEnvelopeFromFile = async (file: File): Promise<LoadResult> => {
     return {
       ok: false,
       code: 'corrupt',
-      error: 'This file is not a readable Build & Grow save.',
+      error: 'This file is not a readable Aether Rising Idle save.',
     };
   }
 };

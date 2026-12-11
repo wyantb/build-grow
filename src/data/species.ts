@@ -46,7 +46,7 @@ export const STAT_LABELS: Record<StatName, string> = {
   intelligence: 'Intelligence',
   wisdom: 'Wisdom',
   charisma: 'Charisma',
-  manaSensitivity: 'Mana Efficiency',
+  manaSensitivity: 'Aether Efficiency',
 };
 
 /**

@@ -7,4 +7,4 @@ if (root) {
   render(() => <App />, root);
 }
 
-console.info('Fantasy Civilization Builder initialized with SolidJS!');
+console.info('Aether Rising Idle initialized with SolidJS!');

@@ -151,7 +151,7 @@ More monuments are planned, at minimum one themed per influence.
 ### Later/planned
 
 of the Muse, for culture
-of the Arcane, for mana (challenge chain)
+of the Arcane, for aether (challenge chain)
 of the Trader, for commerce (challenge chain)
 ?of the Warrior, for military? (evil uni challenge chain, or leviathon battle)
 ?of the Mystic, for faith? (chellenge chain)
