@@ -72,8 +72,10 @@ pull. See `jobs.md`.
 2. The skill makes the tech **Shamanist Aether Rituals** (10 research) appear.
 3. The tech unlocks the **Shaman Hut** (Residential Block, 10 wood, +1
    housing, one shaman slot), limited to one copy by `maxBuildings`, the same
-   mechanism the shed uses: a later tech can raise the limit with
-   `maxBuildingUpgrades`.
+   mechanism the shed uses. **Shamanist Rituals** (`shamanist_expansion_1`,
+   9500 research, Classical, needs Monuments) raises the limit to 2 and a second
+   **Shamanist Rituals** (`shamanist_expansion_2`, 45000 research, needs the
+   first) raises it to 3, via `maxBuildingUpgrades`.
 
 ## The district boost
 

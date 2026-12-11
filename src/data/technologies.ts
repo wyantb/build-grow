@@ -112,8 +112,7 @@ export const TECHNOLOGIES = {
   shamanist_mana_rituals: makeTech({
     id: 'shamanist_mana_rituals',
     name: 'Shamanist Aether Rituals',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Rites to draw in the aether that drifts through the air around the village. Opens the Shaman Hut.',
+    description: 'Shamans perform rites that inspire greater contributions from your people, especially towards the construction of monuments. Adds a single hut for their home and ritual space.',
     researchCost: 10,
     prereqs: [],
     requiresSkills: ['shamanism'],
@@ -464,6 +463,15 @@ export const TECHNOLOGIES = {
     requiresSkills: ['faith_instinct'],
     skillLockedNote: 'You need to explore and discover something; your people are stuck, and refusing to do more complex work.',
   }),
+  shamanist_expansion_1: makeTech({
+    id: 'shamanist_expansion_1',
+    name: 'Shamanist Rituals II',
+    description: 'More of your people are inspired and prepared to perform the rites of a shaman.',
+    researchCost: 9500,
+    prereqs: ['monuments', 'shamanist_mana_rituals'],
+    period: 'classical',
+    aetherTech: true,
+  }),
   coal_mining: makeTech({
     id: 'coal_mining',
     name: 'Coal Mining',
@@ -628,6 +636,15 @@ export const TECHNOLOGIES = {
     researchCost: 21000,
     prereqs: ['research_lab', 'salon_theatre', 'steel_production'],
     period: 'victorian',
+  }),
+  shamanist_expansion_2: makeTech({
+    id: 'shamanist_expansion_2',
+    name: 'Shamanist Rituals III',
+    description: 'Yet more of your people are inspired and prepared to perform the rites of a shaman.',
+    researchCost: 45000,
+    prereqs: ['medicine', 'shamanist_expansion_1'],
+    period: 'victorian',
+    aetherTech: true,
   }),
 };
 

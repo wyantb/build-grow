@@ -134,8 +134,11 @@ export const BUILDING_TYPES: BuildingType[] = [
     cost: { wood: 10 },
     requiresTechs: ['shamanist_mana_rituals'],
     housingBonus: 1,
-    // One hut only; a later tech can raise the limit with maxBuildingUpgrades.
     maxBuildings: 1,
+    maxBuildingUpgrades: [
+      { requiresTech: 'shamanist_expansion_1', max: 2 },
+      { requiresTech: 'shamanist_expansion_2', max: 3 },
+    ],
     category: 'Residential Block',
   },
   {
