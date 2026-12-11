@@ -85,6 +85,11 @@ export interface Technology {
    * Prerequisite techs must still be researched for it to show.
    */
   skillLockedNote?: string;
+  /**
+   * Marks a tech tied to the world's aether. Its research button shows the
+   * aether particle effect on its upper-left corner until it is researched.
+   */
+  aetherTech?: boolean;
 }
 
 /**
@@ -112,6 +117,7 @@ export const TECHNOLOGIES = {
     researchCost: 10,
     prereqs: [],
     requiresSkills: ['shamanism'],
+    aetherTech: true,
     period: 'neolithic',
   }),
   grain_silo: makeTech({

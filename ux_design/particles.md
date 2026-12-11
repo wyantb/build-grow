@@ -273,3 +273,12 @@ the default) or out of it (`direction="out"`). The math lives in
   32px circle (`border-radius: 50%`, no visual) centered on the dot, covering
   the particle radius. It shows the current boost as `×1.42`. The anchor and
   canvas stay `pointer-events: none`; only the hover circle takes the pointer.
+- **Tech buttons.** A technology with `aetherTech: true` (see
+  `data/technologies.ts`) renders `<span class="aether-corner"><AetherParticles
+  direction="in" radius={11} /></span>` inside its research button until it is
+  researched. `.research-btn .aether-corner` offsets the effect 5px right and
+  5px down from the corner, and the radius is 11px.
+  `.aether-corner` is a zero-size, `pointer-events: none` span at the parent's
+  top-left; the parent must be `position: relative` and must not clip overflow,
+  so the particles bleed past the corner. The class is generic and works on
+  any positioned element.

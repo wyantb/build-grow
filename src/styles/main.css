@@ -524,6 +524,23 @@ body.light-mode .section-header {
   box-shadow: 0 0 4px #4da6ff;
 }
 
+/* Centers the aether particles on the upper-left corner of a positioned parent.
+   The parent must not clip its overflow, so the particles bleed past the corner. */
+.aether-corner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* On a research button the effect sits slightly inside the corner. */
+.research-btn .aether-corner {
+  top: 5px;
+  left: 5px;
+}
+
 /* AetherParticles: a zero-size anchor with a canvas centered on it. */
 .aether-anchor {
   position: absolute;

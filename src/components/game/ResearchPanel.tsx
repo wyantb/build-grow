@@ -4,6 +4,7 @@ import type { Component } from 'solid-js';
 import type { Resource } from '../../types/worldState.js';
 import { TECH_PERIODS, type PeriodId, type TechnologyEntry } from '../../data/technologies.js';
 import { getGameState } from '../../hooks/useGameState.js';
+import AetherParticles from './AetherParticles.js';
 import Tooltip from '../ui/Tooltip.js';
 import { timeToIncome, timeToAvailable, formatTime } from '../../utils/formatTimeToAfford.js';
 import { RESOURCES, type ResourceEnum } from '../../data/resources.js';
@@ -196,6 +197,11 @@ const ResearchPanel: Component = () => {
                         disabled={isResearched() || !prereqsMet() || !affordable()}
                         onClick={() => doResearchTech(tech().id)}
                       >
+                        <Show when={tech().aetherTech && !isResearched()}>
+                          <span class="aether-corner">
+                            <AetherParticles direction="in" radius={11} />
+                          </span>
+                        </Show>
                         <span class="research-name">{tech().name}</span>
                         <Show when={isResearched()}>
                           <span class="research-status">✓</span>
