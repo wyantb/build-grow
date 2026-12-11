@@ -3,7 +3,7 @@ import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
 import type { StoryLogEntry } from '../../types/worldState.js';
 import { getStoryHint, SKILL_ENTRY_ID_PREFIX } from '../../data/story.js';
-import { formatCalendarDateLong } from '../../systems/calendar.js';
+import { formatCalendarDateLong, formatLoopLabel } from '../../systems/calendar.js';
 import { getSkill } from '../../data/skills.js';
 import Dialog from '../ui/Dialog.js';
 import Tooltip from '../ui/Tooltip.js';
@@ -113,7 +113,7 @@ const StoryView: Component<StoryViewProps> = (props) => {
                 </button>
               </div>
             </Show>
-            <div class="story-entry-date">{formatCalendarDateLong(entry.gameTime)}{entry.rebirthNumber !== undefined ? ` || Loop ${entry.rebirthNumber}` : ''}</div>
+            <div class="story-entry-date">{formatCalendarDateLong(entry.gameTime)}{entry.rebirthNumber !== undefined ? ` || ${formatLoopLabel(entry.rebirthNumber)}` : ''}</div>
             <Show when={entry.type === 'rebirth'}>
               <span class="story-entry-hint" aria-hidden="true">Tap for stats</span>
             </Show>

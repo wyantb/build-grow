@@ -90,3 +90,9 @@ export const formatPlaytime = (gameTime: number): string => {
 
   return `${seconds}s`;
 };
+
+/**
+ * The player-facing loop label for a story entry. The stored rebirth number
+ * counts from 0 for the first run; players see the first run as Loop 1.
+ */
+export const formatLoopLabel = (rebirthNumber: number): string => `Loop ${rebirthNumber + 1}`;

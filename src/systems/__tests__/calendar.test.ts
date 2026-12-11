@@ -3,6 +3,7 @@ import {
   DAYS_PER_SEASON,
   formatCalendarDate,
   formatCalendarDateLong,
+  formatLoopLabel,
   formatPlaytime,
   getCalendarDate,
   SECONDS_PER_DAY,
@@ -104,5 +105,11 @@ describe('the playtime label', () => {
   it('floors a fractional second', () => {
     expect.assertions(1);
     expect(formatPlaytime(45.9)).toBe('45s');
+  });
+
+  it('numbers loops from 1 for the player', () => {
+    expect.assertions(2);
+    expect(formatLoopLabel(0)).toBe('Loop 1');
+    expect(formatLoopLabel(2)).toBe('Loop 3');
   });
 });
