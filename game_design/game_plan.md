@@ -37,7 +37,7 @@ Government, Governor, Theocracy, Spies, Tax Rates. No civics tab.
 
 ### Religion (tied to Evolve's prestige/plasmid system)
 Theology, Temple, Fanaticism, Anthropology, Mythology, Indoctrination,
-Shrine. These serve the plasmid/rebirth trait system, which we handle
+Shrine. These serve the plasmid/time-travel trait system, which we handle
 differently (see `game_design/rebirth.md`).
 
 ### Morale / Entertainment

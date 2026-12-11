@@ -41,12 +41,12 @@ const RebirthPanel: Component = () => {
 
   return (
     <div class="rebirth-panel">
-      <h2>Rebirth</h2>
+      <h2>Time Travel</h2>
 
       <p class="rebirth-intro">
-        A rebirth throws the village away and starts a new one, but the people
-        carry better genes into it. Finish a monument and reach Spring day 14 to
-        earn a rebirth.
+        Your lab is ready, and you've gathered power. At any time you can enter,
+        leaving your people in this timeline, and grow more powerful for your
+        next loop.
       </p>
 
       <div class="action-buttons">
@@ -58,7 +58,7 @@ const RebirthPanel: Component = () => {
           disabled={!ready()}
           onClick={() => setConfirming(true)}
         >
-          Rebirth
+          Time Travel
         </button>
 
         <Tooltip
@@ -72,7 +72,7 @@ const RebirthPanel: Component = () => {
             hidden={!confirming()}
             onClick={startRebirth}
           >
-            Really Rebirth?
+            Really Time Travel?
           </button>
         </Tooltip>
       </div>

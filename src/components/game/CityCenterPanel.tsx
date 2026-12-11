@@ -91,12 +91,12 @@ const MonumentGroup: Component<{ id: string }> = (props) => {
                     <>
                       <div class="tooltip-divider" />
                       <div>
-                        {RESOURCES[e().influenceType].name} at your last rebirth:{' '}
+                        {RESOURCES[e().influenceType].name} at the end of your last loop:{' '}
                         {e().wi > 0 ? formatNumber(e().wi) : 'none yet'}
                       </div>
                       <div class={e().accrualUnlocked ? '' : 'tooltip-requirement'}>
                         Accrual (1st temple): all influence gain x{formatNumber(e().accrualFactor)}
-                        {' '}(log{e().accrualBase} of last rebirth){e().accrualUnlocked ? '' : ' — locked'}
+                        {' '}(log{e().accrualBase} of last loop){e().accrualUnlocked ? '' : ' — locked'}
                       </div>
                       {/* TODO BRIAN */}
                       <div class={e().productionUnlocked ? '' : 'tooltip-requirement'}>

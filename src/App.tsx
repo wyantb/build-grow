@@ -304,11 +304,11 @@ const VillageView: Component<{
             tooltip="Outsider villages and the trade they open."
           />
           <TabButton
-            label="Rebirth"
+            label="Time Travel"
             active={props.activeTab() === 'rebirth'}
             onClick={() => props.setActiveTab('rebirth')}
             hidden={!rebirthReady()}
-            tooltip="Start a new village with better genes."
+            tooltip="Travel back in time in your lab and start a new loop with better species genes, powers, and skill."
           />
           <TabButton
             label="Settings"

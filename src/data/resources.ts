@@ -537,7 +537,7 @@ export const RESOURCES = {
   world_influence: makeResource({
     capped: false,
     name: 'World Influence',
-    description: 'The momentum of a thriving world. Derived from cultural, production and scientific influence. Resets each rebirth; its history compounds into a permanent production boost.',
+    description: 'Influence from the momentum of YOUR thriving world. Derived from cultural, production, scientific, and other influences. Resets each loop; its history compounds into boosts in subsequent loops.',
     baseFactor: 0,
     baseRarity: 0,
     tradeable: false,

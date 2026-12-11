@@ -350,18 +350,18 @@ const SettingsPanel: Component = () => {
         <h3>Story log</h3>
 
         <p class="settings-intro">
-          The story history grows with every rebirth. Rebirth entries are capped to keep the
+          The story history grows with every loop. Loop entries are capped to keep the
           save from growing without end; story entries are always kept.
         </p>
 
         <div class="settings-row">
-          <span class="settings-label">Rebirth entries</span>
+          <span class="settings-label">Loop entries</span>
           <span class="settings-value">{rebirthEntryCount()} / {rebirthCap()}</span>
         </div>
 
         <div class="settings-row">
           <label class="settings-label" for="story-rebirth-cap">
-            Rebirth entry cap
+            Loop entry cap
           </label>
           <div class="settings-input-group">
             <input
@@ -388,7 +388,7 @@ const SettingsPanel: Component = () => {
                 disabled={rebirthEntryCount() <= 10}
                 onClick={() => setTrimArmed(true)}
               >
-                Trim to last 10 rebirth entries
+                Trim to last 10 loop entries
               </button>
             </div>
           }
@@ -423,8 +423,8 @@ const SettingsPanel: Component = () => {
         </div>
 
         <p class="settings-help">
-          Trimming keeps the 10 most recent rebirth entries and all story entries, discarding
-          older rebirth records. Lowering the cap takes effect immediately.
+          Trimming keeps the 10 most recent loop entries and all story entries, discarding
+          older loop records. Lowering the cap takes effect immediately.
         </p>
       </div>
 

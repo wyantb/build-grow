@@ -53,7 +53,7 @@ const StoryView: Component<StoryViewProps> = (props) => {
     ];
 
     if (s.cumulativeFaithPower !== undefined) {
-      rows.push({ label: 'Faith Power earned (all rebirths)', value: s.cumulativeFaithPower });
+      rows.push({ label: 'Faith Power earned (all loops)', value: s.cumulativeFaithPower });
     }
 
     if (s.weightedAvgStatTotal !== undefined) {
@@ -113,7 +113,7 @@ const StoryView: Component<StoryViewProps> = (props) => {
                 </button>
               </div>
             </Show>
-            <div class="story-entry-date">{formatCalendarDateLong(entry.gameTime)}{entry.rebirthNumber !== undefined ? ` || Rebirth ${entry.rebirthNumber}` : ''}</div>
+            <div class="story-entry-date">{formatCalendarDateLong(entry.gameTime)}{entry.rebirthNumber !== undefined ? ` || Loop ${entry.rebirthNumber}` : ''}</div>
             <Show when={entry.type === 'rebirth'}>
               <span class="story-entry-hint" aria-hidden="true">Tap for stats</span>
             </Show>
@@ -139,7 +139,7 @@ const StoryView: Component<StoryViewProps> = (props) => {
       <Dialog
         open={selectedEntry() !== null}
         onClose={closeStats}
-        title="Rebirth Stats"
+        title="Loop Stats"
         >
         <Show when={selectedEntry()?.stats}>
           <div class="story-stats-text">{selectedEntry()?.text}</div>

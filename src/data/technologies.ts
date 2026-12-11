@@ -442,7 +442,7 @@ export const TECHNOLOGIES = {
   astronomy: makeTech({
     id: 'astronomy',
     name: 'Astronomy',
-    description: 'Chart the sky from an observatory. The classical capstone: it gates the first rebirth and the discovery of the second village. Unlocks the Observatory and the astronomer.',
+    description: 'Chart the sky from an observatory. The classical capstone: it gates the first time travel and the discovery of the second village. Unlocks the Observatory and the astronomer.',
     researchCost: 4000,
     prereqs: ['masonry', 'manuscript_binding'],
     period: 'classical',

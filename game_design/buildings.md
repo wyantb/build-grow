@@ -86,7 +86,7 @@ bonus, not just the base.
 
 ## The Glass / Observatory chain (Classical Age)
 
-Three Classical-era buildings form the chain that ends in the rebirth
+Three Classical-era buildings form the chain that ends in the time travel
 gate. Each is gated by a Classical tech (see `game_design/technology.md`).
 
 | Building | Category | Cost | Requires tech | Job slot |
@@ -103,7 +103,7 @@ gate. Each is gated by a Classical tech (see `game_design/technology.md`).
 - **Observatory** is the classical capstone — the era's terminal landmark.
   It grants `+500` research storage. Building the first one pushes a
   one-time story entry. It is a prerequisite of the Monuments research chain
-  (via Astronomy); the rebirth needs a finished monument (see
+  (via Astronomy); the time travel needs a finished monument (see
   `game_design/monuments.md`). It is not a gate for village 2's discovery.
 
 The Observatory's astronomer job has no gate beyond the Observatory's capacity

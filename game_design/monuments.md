@@ -3,7 +3,7 @@
 A monument is a huge structure built **1% at a time** from the City Center
 tab. Each monument type has copies; every finished copy grants bonuses and
 sinks a slice of one World Influence component. Building the first monument
-is what opens the rebirth (see `rebirth.md`).
+is what opens the time travel (see `rebirth.md`).
 
 ## Unlocking
 
@@ -33,7 +33,7 @@ is what opens the rebirth (see `rebirth.md`).
 - Every finished copy of every monument also houses 5 people
   (`MONUMENT_HOUSING`), counted in the population cap and the housing
   breakdown.
-- Monument progress is per-world: it resets with the world on rebirth.
+- Monument progress is per-world: it resets with the world on time travel.
 
 ## Cost
 
@@ -46,7 +46,7 @@ save (see the `brianNearMonu1` debug state). One step is `1/100` of the copy's b
 The bill includes the influence sink: a World Influence component named by the
 monument, deducted at the same time as the other resources. (The Forge sinks
 `production_influence`.) Sinking influence lowers the world's live World
-Influence, and so the snapshot taken at rebirth.
+Influence, and so the snapshot taken at time travel.
 
 ## Faith Power
 
@@ -70,7 +70,7 @@ unlock as copies finish. Two of them also need levels of the **Monument
 Devotion** Faith buy (each monument has its own; the Forge's is Forge
 Devotion; see `rebirth.md`):
 
-- **1st finished copy: the accrual multiplier.** It reads the **latest rebirth's
+- **1st finished copy: the accrual multiplier.** It reads the **latest loop's
   snapshot** of the monument's influence, `WI`. Overflow that becomes new
   influence, **of every type**, is multiplied by `clamp≥1(log10(WI))`. It is
   flat: more copies add nothing. A monument reads its own influence but its
@@ -84,7 +84,7 @@ Devotion; see `rebirth.md`):
   resource whose overflow feeds the monument's influence type and is
   **capped** (overflowing its cap this tick) adds `copies × log10(cap)`
   influence **per second**, before the accrual multiplier. It is a flat add,
-  needs no rebirth history, and counts only copies of monuments that read the
+  needs no time travel history, and counts only copies of monuments that read the
   influence the resource feeds (the Forge counts for raw and manufactured
   resources; research feeds scientific influence, which a future monument
   would theme). A resource that is not capped adds nothing. A higher storage
@@ -94,11 +94,11 @@ TODO: the 4th Forge copy gets its own production effect, locked behind the
 3rd copy / Forge Devotion level 2.
 
 With no copy, no history, or `WI ≤ 10` the production boost is 1. It reads
-prior rebirths, so it is 1 in the first life; the cap bonus works from the
+prior loops, so it is 1 in the first life; the cap bonus works from the
 first life once unlocked. The City Center shows each slot's live values and, when
 locked, whether a finished copy or a Devotion level is missing, in the info (i)
 icon beside the temple's name, along with its flavor text. The resources panel
-shows one `WI(1)` row (the latest snapshots summed) once a rebirth has
+shows one `WI(1)` row (the latest snapshots summed) once a time travel has
 happened, with the per-type breakdown in its tooltip.
 
 Open: later monuments will read the latest snapshot of their own influence too
@@ -107,7 +107,7 @@ Open: later monuments will read the latest snapshot of their own influence too
 ## Skills
 
 `src/data/skills.ts` is the catalog (`id`, `name`, `description`). The save
-holds `prestige.skills: string[]`, which survives rebirth. The rebirth view's
+holds `prestige.skills: string[]`, which survives time travel. The time travel view's
 Avatar tab lists the known skills. Village 2's discovery grants
 `faith_instinct`; a village names the skill it grants on discovery with
 `grantsSkill`. Village 3 grants `mana_instinct` when it turns *friendly*,

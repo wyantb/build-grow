@@ -343,7 +343,7 @@ const RebirthView: Component = () => {
                 disabled={usedLives() !== totalLives()}
                 onClick={confirm}
               >
-                Confirm Rebirth
+                Confirm Time Travel
               </button>
             </Tooltip>
           </div>

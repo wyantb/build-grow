@@ -1,58 +1,65 @@
-# Rebirth
+# Time Travel
 
-A rebirth throws the village away and starts a new one. The people carry
+A time travel throws the village away and starts a new one. The people carry
 over with better genes.
+
+**Terms.** Players see *Time Travel* (the tab, the act and its buttons) and
+*Loop* (one run of the world: "Loop 3", "FP earned across all loops"). The
+code, saves, debug states and this file's name keep the original word
+`rebirth` (`rebirth.ts`, `pendingRebirth`, `rebirthCount`, the `'rebirth'`
+story entry type), so saves stay compatible. If a deeper layer such as
+ascension arrives, the tab can be relabeled and loops wrapped by it.
 
 ## The rules
 
-- **A rebirth is earned, not bought.** The gold cost is gone. A rebirth opens
+- **A time travel is earned, not bought.** The gold cost is gone. A time travel opens
   once two things are true at once:
   1. **A monument is complete (100%)** — building the first monument opens the
-     rebirth (see `monuments.md`). Unfinished progress does not count.
+     time travel (see `monuments.md`). Unfinished progress does not count.
   2. **The world has reached Spring day 14** — `gameTime >= 780` seconds (13
      full days, so the calendar reads day 14 of Spring, the first season).
 
   A friendly village is not required (it still drives the Faith Power a
-  rebirth earns).
-- **The Rebirth tab appears once the world can rebirth.** It is hidden until
+  time travel earns).
+- **The Time Travel tab appears once the world can time travel.** It is hidden until
   both conditions are met, so the mechanic stays out of the way until it
   matters. The panel lists the conditions and which are still unmet.
-- **The button takes two clicks.** The first click on "Rebirth" reveals a
-  second button, "Really Rebirth?". The second click starts the rebirth. A
-  rebirth is never a single stray click.
-- **The rebirth view is not the village.** It has no buildings, no jobs and
-  no resources. The player is out of the world until they confirm. A rebirth
+- **The button takes two clicks.** The first click on "Time Travel" reveals a
+  second button, "Really Time Travel?". The second click starts the time travel. A
+  time travel is never a single stray click.
+- **The time travel view is not the village.** It has no buildings, no jobs and
+  no resources. The player is out of the world until they confirm. A time travel
   is irreversible: once the second click starts it, there is no way back to
   the village that was left behind.
 - **Confirming starts a new world.** The new world is a fresh game: the same
   starting population of 5, housed by the City Center, and no huts. The species carry the
-  stats the rebirth gave them. The world may end up exactly as it started:
-  a rebirth with no luck improves nothing.
+  stats the time travel gave them. The world may end up exactly as it started:
+  a time travel with no luck improves nothing.
 
-## The rebirth view
+## The time travel view
 
 Five tabs:
 
 - **Avatar.** The text "This is You!" and the avatar's **skills**: permanent
-  capabilities that survive rebirth (see `monuments.md`, "Skills").
+  capabilities that survive time travel (see `monuments.md`, "Skills").
 - **Species.** One sub-tab per species in the world. The most populous
   species opens first, because that is the species the player spent the
   most time with. Each species shows its stats before and after the
-  rebirth, as a table of `Stat | Stat Before -- Stat | Stat After`.
+  time travel, as a table of `Stat | Stat Before -- Stat | Stat After`.
 - **Faith.** The Faith Power panel. It shows the Faith Power the
   departing world earned (the friendly-village count, gated on Spring day
   14) and the banked total, plus the catalog of permanent point-buys. The
   player spends here before confirming; the buys apply to the next world.
   See the "Faith Power" section below.
-- **Confirm.** Where the player carries the rebirth out.
+- **Confirm.** Where the player carries the time travel out.
   The elf is on offer only once the first village is friendly: a village's
   `friendlyBoost.rebirthSpecies` (`{ elf: 1 }` for the first village) adds
-  that many lives of the species to the rebirth pool each time a rebirth
+  that many lives of the species to the time travel pool each time a time travel
   begins while the village is friendly. A village's `discoveryStoryId` fires
   its story beat once ever when it is first discovered, and its
   `friendlyStoryId` fires one once ever when it turns friendly (every village
   has both). A village may also carry a `secondLifeFriendlyStoryId`, fired
-  once ever when it turns friendly while exactly one rebirth is done (the
+  once ever when it turns friendly while exactly one time travel is done (the
   first village has one).
 - **Settings.** Save/load and reset controls, available mid-rebirth.
 
@@ -76,31 +83,31 @@ intelligence, wisdom, charisma and mana efficiency.
   improve. The lives the village started with do not roll, so a species
   that bred nobody does not roll at all.
 - **Mana efficiency does not improve.** It is shown in the table, but a
-  rebirth never raises it.
+  time travel never raises it.
 
-The rolls are made when the rebirth begins, not when it is confirmed, and
+The rolls are made when the time travel begins, not when it is confirmed, and
 they are saved with the world. A player who reloads the page in the middle
-of a rebirth is shown the same numbers they were shown before, and gets
+of a time travel is shown the same numbers they were shown before, and gets
 the same result when they confirm.
 
 ## The prestige ledger
 
-A rebirth carries over more than genes. A `prestige` subtree on
-`WorldState` survives rebirth wholesale (copied onto the fresh state in
+A time travel carries over more than genes. A `prestige` subtree on
+`WorldState` survives time travel wholesale (copied onto the fresh state in
 `confirmRebirth`, the same way `rebirthPool` is). It never participates in
 the tick; it is a ledger. It holds:
 
-- `faithPower` — banked, unspent Faith Power (a rebirth-type resource: it
+- `faithPower` — banked, unspent Faith Power (a loop-type resource: it
   never resets).
 - `purchases` — which Faith buys are owned, and to what tier/count.
 - `influenceHistory` — per influence type (`cultural_influence`,
   `production_influence`, `scientific_influence`), a depth-5 ring of prior
-  births' snapshots, most-recent first. A first-ever rebirth has empty rings.
+  births' snapshots, most-recent first. A first-ever loop has empty rings.
 - `rebirthCount` — display only; not a gate.
-- `faithPowerEarned` — Faith Power earned across every rebirth (rebirth gains
+- `faithPowerEarned` — Faith Power earned across every loop (time travel gains
   and monument grants), gross of spending. A display counter; it never resets.
   A save written before it existed has it rebuilt on load: the sum of the
-  `faithPowerGained` its rebirth story entries recorded, never less than the
+  `faithPowerGained` its time travel story entries recorded, never less than the
   Faith Power still banked.
 - `skills` — skill ids the avatar knows. Permanent; a village's discovery can
   grant one (village 2's discovery grants `faith_instinct`; village 3's
@@ -113,21 +120,21 @@ their history snapshots persist, on `prestige`.
 
 ## Faith Power
 
-A rebirth-type prestige currency: earned at rebirth, spent on permanent
+A loop-type prestige currency: earned at time travel, spent on permanent
 point-buys, never resets.
 
-**Earning.** When a rebirth begins (and the world has reached Spring day
+**Earning.** When a time travel begins (and the world has reached Spring day
 14), `faithPowerGained = friendlyVillageCount`. A birth that befriends
 one village earns 1 Faith Power; a birth that befriends three earns 3.
 The gain is banked onto `prestige.faithPower` (and counted in
-`prestige.faithPowerEarned`) when the rebirth begins. Monument Faith
-grants count toward `faithPowerEarned` too. Each rebirth's history entry
+`prestige.faithPowerEarned`) when the time travel begins. Monument Faith
+grants count toward `faithPowerEarned` too. Each loop's history entry
 snapshots the running total, shown in its stats as "Faith Power earned (all
-rebirths)"; the stats do not show final population.
+loops)"; the stats do not show final population.
 
 **Spending — point buys.** A catalog of permanent upgrades purchased with
-Faith Power, presented in the rebirth view's Faith tab. Buys apply to the
-*next* world. Faith Power can only be spent in the rebirth view. Purchases
+Faith Power, presented in the time travel view's Faith tab. Buys apply to the
+*next* world. Faith Power can only be spent in the time travel view. Purchases
 are permanent; the avatar/story dialog's Purchases tab lists every one made
 to date, read-only, each with its description as a tooltip and a level count
 `(n)` from the first buy of any repeatable or leveled buy.
@@ -191,7 +198,7 @@ where `faithProductivity`, `worldInfluenceBoost` and `shamanBoost` are each
 `≥1` and stack multiplicatively. `shamanBoost` is 1 unless the job's building
 sits in the district the shamans boost, and it applies to every resource the
 job produces (see `game_design/mana.md`). The world mana pool and the shaman
-settings are per-world: the pool resets at rebirth, the settings carry over.
+settings are per-world: the pool resets at time travel, the settings carry over.
 
 ## World Influence
 
@@ -204,7 +211,7 @@ boost.
 ### The three accrued influence resources
 
 Three influence resources are **true accrued resources** — they reset
-each rebirth and accumulate tick by tick:
+each loop and accumulate tick by tick:
 
 - **`cultural_influence`** — co-produced: a resource's `productionInfluence`
   flag yields influence at `1 unit per baseFactor` produced. `plays` (the
@@ -244,10 +251,10 @@ world_influence = cultural_influence + production_influence + scientific_influen
 ```
 
 It is never written by the tick. Its value follows the three components
-live, so a snapshot taken at rebirth captures the world's total momentum
+live, so a snapshot taken at time travel captures the world's total momentum
 at that instant. Only the snapshot survives, on
 `prestige.influenceHistory`; the three components (and the derived
-value) reset each rebirth. Faith Power is the only resource that never
+value) reset each loop. Faith Power is the only resource that never
 resets.
 
 The current birth's influence does **not** boost the current birth —
@@ -282,7 +289,7 @@ influence type, added to the overflow gain before the accrual multiplier
    It is universal: it scales every influence's overflow accrual (production
    and scientific), whichever type the monument reads.
 
-A first-ever rebirth (no history) or a world without the matching monument
+A first-ever loop (no history) or a world without the matching monument
 copies → ×1.
 
 Both multipliers clamp to `≥1` so a fresh player is never penalized.
@@ -296,7 +303,7 @@ See `game_design/market.md` for village diplomacy.
 ## The seeds
 
 Births are reproducible. `WorldState.rebirthSpeciesSeed` is 12 lowercase
-alphanumerics (readable, saved with the world, carried across rebirth). The
+alphanumerics (readable, saved with the world, carried across loops). The
 birth roll and the newborn's species pick each read it, make a Mersenne
 Twister (`pure-rand`) from it, take their value, and write a fresh seed back
 (`src/systems/seededRandom.ts`). The same seed and the same sequence of draws

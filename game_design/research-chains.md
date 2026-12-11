@@ -7,7 +7,7 @@ existing engine without new systems.
 
 ## Chain A: Drama — paper → plays → culture
 
-A charisma-weighted production chain that gives the rebirth gene-roll
+A charisma-weighted production chain that gives the time travel gene-roll
 something to do with charisma and intelligence (currently near-dead stats:
 only the chief and settler use them).
 
@@ -21,7 +21,7 @@ only the chief and settler use them).
 | Tech | **Performance** (~1,000) | Prereq: Drama. Unlocks Amphitheatre |
 
 Sinks (pick one or more):
-- Rebirth heritage: culture banked at rebirth carries into the new world.
+- Time-travel heritage: culture banked at time travel carries into the new world.
 - Rites-style boost: culture consumed to lift all job rates a small %.
 
 ## Chain B: Faith — the temple chain
@@ -45,9 +45,9 @@ Sinks (pick one or more):
 ## What these are not
 
 - Not a morale bar. There is no morale mechanic; the sinks are boosts and
-  rebirth, not a happiness meter.
-- Not plasmid farming. The rebirth-heritage sink reuses the existing
-  rebirth flow in `rebirth.md`; it does not add a prestige-currency layer.
+  time travel, not a happiness meter.
+- Not plasmid farming. The time-travel heritage sink reuses the existing
+  time travel flow in `rebirth.md`; it does not add a prestige-currency layer.
 - Not religion-as-government. No civics tab, no theocracy. The temple is a
   production building, full stop.
 
@@ -56,7 +56,7 @@ Sinks (pick one or more):
 - Gate or parallel? Should any of these be required for iron, or do they
   sit alongside it?
 - Which sink first? Rites (cheapest, reuses boosts) vs birth blessings vs
-  rebirth heritage (most interesting, touches rebirth state).
+  time travel heritage (most interesting, touches time travel state).
 - Is an `influence` resource category needed, or do these stay
   `metaphysical`? (See `bronze-to-iron-path.md` — Cultural Influence
   raises the same question there.)

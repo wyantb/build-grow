@@ -1,7 +1,7 @@
 # City Center
 
 The City Center is a small baseline facility that appears every time the
-player starts a new game or rebirths. It is the anchor of your
+player starts a new game or time travels. It is the anchor of your
 civilization and provides the initial capacity for housing, storage, and
 research.
 
@@ -11,9 +11,9 @@ The City Center provides the first 5 housing slots, the
 base storage for wood and stone (shared), food storage, and research
 storage through the **City Library**.
 
-## Rebirth
+## Time Travel
 
-When the player rebirths, the City Center is portal'ed into place again as
+When the player time travels, the City Center is portal'ed into place again as
 part of the new world. It resets to its baseline values, and any buildings
 the player must unlock during play are not in the starting set, so the
 merge never hands one out early.
@@ -25,7 +25,7 @@ available monument, below the group of the City Center's own buttons
 (housing, storage, library). Each monument group shows copies built, progress
 on the next copy, its bill, and a build toggle. See `monuments.md`. A finished
 monument adds storage (and job slots) to the City Center; progress resets on
-rebirth.
+time travel.
 
 The City Center is the foundation upon which the player builds their
-civilization from scratch after each rebirth.
+civilization from scratch after each loop.

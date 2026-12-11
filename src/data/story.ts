@@ -47,7 +47,7 @@ export const STORIES = {
   village2: {
     id: 'story-village-2',
     text: '(Hephaestia) These peoples...you find more of the sharp-eared "elves". But these are richer, more numerous, more developed. And they have a decent temple in the center of their town; none of your people are allowed access, but you can tell they hold great reverence for it. Surely it\'s a superstitution, but...maybe...no. You have work to do, you must carry on.',
-    hint: 'HINT: the cultural influence to make village2 friendly is designed to be impractical to generate in your first rebirth. You do you, but I expect you\'ll be bored if you sit around that long as the content is designed to rebirth sooner than that.',
+    hint: 'HINT: the cultural influence to make village2 friendly is designed to be impractical to generate in your first loop. You do you, but I expect you\'ll be bored if you sit around that long as the content is designed to time travel sooner than that.',
   },
   observatoryBuilt: {
     id: 'story-observatory-built',
@@ -64,7 +64,7 @@ export const STORIES = {
   firstRebirth: {
     id: 'story-first-rebirth',
     text: 'You have done it. Every dictator, every president, every capitalist in your old world would be envious of you now. You\'ve exercised this great power, from the faith your people put in you. You don\'t know how you know, but you know your people will work more smoothly for your works, now.\n\nAnd your other projects have worked out excellently. Whatever these elves are, however they are, you\'ve successfully used their DNA; your people are not just human anymore. These elves seem strong and skilled; you should prioritize key jobs going to them instead of your own.',
-    hint: 'HINT: befriending each village gains you more faith power. The cost to befriend village 2 is more easily reachable after you re-build the Temple of the Grand Forge, with a prior-rebirth World Influence (WI(1)) in the tank.',
+    hint: 'HINT: befriending each village gains you more faith power. The cost to befriend village 2 is more easily reachable after you re-build the Temple of the Grand Forge, with a prior-loop World Influence (WI(1)) in the tank.',
   },
   village2Friendly: {
     id: 'story-village-2-friendly',
@@ -92,5 +92,5 @@ export const rebirthStoryText = (
   date: { year: number; seasonName: string; day: number },
   speciesInVillage: readonly string[],
 ): string =>
-  `You performed a rebirth on Year ${date.year}, ${date.seasonName}, Day ${date.day}.`
+  `You traveled through time on Year ${date.year}, ${date.seasonName}, Day ${date.day}.`
   + ` Species in village: ${speciesInVillage.join(', ')}`;

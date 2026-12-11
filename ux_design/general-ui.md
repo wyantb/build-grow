@@ -96,7 +96,7 @@ Rules:
 - The avatar button (`.avatar-toggle`, a head icon) sits between the pause
   button and the story button, and appears once the avatar has a skill.
   Both buttons open one common dialog: the head opens its Avatar tab (the
-  skills, as in the rebirth view's Avatar column), the storybook opens its
+  skills, as in the time travel view's Avatar column), the storybook opens its
   Story tab. The dialog is twice the default dialog width (capped at 95vw on
   small screens), and story text honors newlines (`white-space: pre-line`).
   A third Purchases tab lists the Faith Power purchases made to date (name
@@ -256,7 +256,7 @@ Clicking a focusable resource row opens a tab named after the resource and
 jumps to it. The tab is the first in the row, before Buildings, and is
 created on the first click; clicking another resource retargets the same
 tab; clicking the resource the tab shows removes it. It is also cleared
-when a rebirth ends. The target lives in a module-scope
+when a time travel ends. The target lives in a module-scope
 signal (`src/hooks/useResourceTab.ts`), is UI state only, and is never
 saved. Resources that cannot be focused (gold, the influences) do nothing
 on click. The row of the resource the tab shows carries the filter-active
@@ -319,7 +319,7 @@ shared `.dialog-*` classes.
   close/cleanup, so two dialogs don't both react.
 - The dialog owns its open state via the `open` prop + `onClose` callback;
   the caller holds the signal.
-- Story/Rebirth views and city-center breakdowns all use Dialog, so every
+- Story/Time Travel views and city-center breakdowns all use Dialog, so every
   modal looks the same.
 
 ## Reactivity reminders (UI-specific)

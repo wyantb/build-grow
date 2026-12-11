@@ -147,7 +147,7 @@ describe('rebirth entry recording', () => {
 
     expect(rebirthEntries).toHaveLength(1);
     expect(rebirthEntries[0]!.rebirthType).toBe('observatory');
-    expect(rebirthEntries[0]!.text).toMatch(/performed a rebirth/i);
+    expect(rebirthEntries[0]!.type).toBe('rebirth');
     expect(rebirthEntries[0]!.stats).toBeDefined();
   });
 

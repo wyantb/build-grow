@@ -130,8 +130,7 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'shaman_hut',
     name: 'Shaman Hut',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'A small hut where a shaman sits with the aether. Provides work for a shaman, who draws mana from the world pool and lends it to one district.',
+    description: 'A small, functional hut where a shaman sits with the aether. Provides work for a shaman, who draws it from the world pool and empowers those workers in one district.',
     cost: { wood: 10 },
     requiresTechs: ['shamanist_mana_rituals'],
     housingBonus: 1,
@@ -445,7 +444,7 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'observatory',
     name: 'Observatory',
-    description: 'The pinnacle of classical achievement. Astronomers chart the sky from here, generating research and map knowledge, and its construction opens the path to rebirth. Also adds research cap.',
+    description: 'A facility for observing and recording the movement of the stars and other astronomic entities. Also adds research cap.',
     cost: { stone: 150, iron: 40, concrete: 30, glass: 40, manuscript: 3, discourse: 5 },
     requiresTechs: ['astronomy'],
     storageBonus: { research: 500 },
@@ -454,10 +453,8 @@ export const BUILDING_TYPES: BuildingType[] = [
   },
   {
     id: 'salon',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     name: 'Salon',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'A parlor of coffee and conversation. Provides work for a salon host.',
+    description: 'A parlor for coffee and friends. Salon hosts know how to get the conversation flowing.',
     cost: { wood: 300, stone: 300, clay: 200, glass: 30, plays: 50 },
     requiresTechs: ['salon'],
     storageBonus: { coffee: 20, discourse: 50 },
@@ -465,10 +462,8 @@ export const BUILDING_TYPES: BuildingType[] = [
   },
   {
     id: 'painter_studio',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     name: 'Painter Studio',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'A bright studio with a bed in the loft. Provides work for an artist, and houses one person.',
+    description: 'A bright studio with a view from the loft. Provides work for one well-fed artist to eat and live.',
     cost: { wood: 400, stone: 250, glass: 20, paper: 150 },
     requiresTechs: ['painting'],
     storageBonus: { painting: 5, plays: 12 },
@@ -477,10 +472,8 @@ export const BUILDING_TYPES: BuildingType[] = [
   },
   {
     id: 'sculpture_studio',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     name: 'Sculpture Studio',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'A sturdy workshop with a room above it. Provides work for a sculptor, and houses one person.',
+    description: 'A simple workshop with a room above it. Provides work for a sculptor, and houses one person.',
     cost: { wood: 250, stone: 500, clay: 250, concrete: 40 },
     requiresTechs: ['sculpture'],
     storageBonus: { sculpture: 5, plays: 12 },
@@ -489,10 +482,8 @@ export const BUILDING_TYPES: BuildingType[] = [
   },
   {
     id: 'research_club',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     name: 'Research Club',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Rooms where a learned society meets. Provides work for a researcher. Also adds research cap.',
+    description: 'Social clubs where a learned society meets. Inspires one gentlewoman to work as a researcher. Also adds research cap.',
     cost: { wood: 400, stone: 500, glass: 40, paper: 300, manuscript: 10 },
     requiresTechs: ['learned_society'],
     storageBonus: { research: 500, discourse: 25 },

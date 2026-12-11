@@ -59,18 +59,18 @@ A resource's rate is the net per-tick change summed over staffed jobs,
 multiplied by the tick frequency (5). The engine is the single source of
 truth for rates; the UI mirrors them.
 
-## Resource lifetimes (across rebirth)
+## Resource lifetimes (across loops)
 
-Resources split into two lifetimes, decided by what survives a rebirth:
+Resources split into two lifetimes, decided by what survives a time travel:
 
 - **World resources** — everything on the `resources` record. They reset to
-  a fresh world's amounts on every rebirth: raw materials, manufactured
+  a fresh world's amounts on every loop: raw materials, manufactured
   goods, food, gold, research, geo_knowledge, plays, discourse,
   cultural_influence, production_influence, scientific_influence, and the
   derived world_influence.
 - **Prestige resources** — `faithPower` and the influence-history ring.
   They live on the `prestige` subtree of `WorldState`, not on `resources`,
-  and survive rebirth wholesale. See `game_design/rebirth.md`.
+  and survive time travel wholesale. See `game_design/rebirth.md`.
 
 `cultural_influence`, `production_influence`, `scientific_influence`, and
 `world_influence` are all **influence-type** world resources: they reset
@@ -120,14 +120,14 @@ The first three are true accrued resources; `world_influence` is derived:
   `overflow × SCIENTIFIC_INFLUENCE_FACTOR` (0.5, i.e. overflow ÷ 2) of this resource, scaled by the accrual multiplier.
 - **World Influence** is **not** accrued. It is a derived value, read
   live as `cultural_influence + production_influence +
-  scientific_influence`. Its per-run amount resets each rebirth; only its
+  scientific_influence`. Its per-run amount resets each loop; only its
   history snapshots persist. See `game_design/rebirth.md`.
 
 ## World mana
 
 The world mana pool is a per-world value kept beside the resources, not a
 catalog resource: it has no cap, no market and no row in the resource list.
-It resets each rebirth and is not a prestige resource. It is shown in the
+It resets each loop and is not a prestige resource. It is shown in the
 Resources header once the avatar knows `mana_instinct`. See
 `game_design/mana.md`.
 

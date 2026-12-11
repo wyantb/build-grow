@@ -11,7 +11,7 @@ live in `src/systems/manaSystem.ts`; the per-tick writes live in the engine
 ## The world mana pool
 
 The pool is a per-world value (`worldMana` on world state). It is not a
-catalog resource and not a prestige resource: it resets to 0 every rebirth.
+catalog resource and not a prestige resource: it resets to 0 every loop.
 It is shown in the Resources header (`Resources • <globe> 140`) once the avatar
 knows the `mana_instinct` skill.
 
@@ -24,7 +24,7 @@ knows the `mana_instinct` skill.
   `mana_instinct` at that moment (the same gate as the pool indicator). It is
   spent at the mark either way (`firstManaPulseDone`), so gaining the skill
   later does not bring it back. It does not move the regular grid: the next
-  regular pulse is still at 60 s. A rebirth starts a new world and gets its
+  regular pulse is still at 60 s. A time travel starts a new world and gets its
   own first pulse. A save made before the mark fires it once on load; a save
   made after, and a save written before this existed, never fire it.
 - **Randomness.** The size comes from the Mersenne twister seeded by
@@ -39,7 +39,7 @@ knows the `mana_instinct` skill.
 - **Visibility.** The pool indicator needs only `mana_instinct`. The
   `magical_influence` resource stays hidden until the avatar knows
   `mana_knowledge`.
-- **Seeding.** A new world and a rebirth get a fresh seed and an empty pool. A
+- **Seeding.** A new world and a time travel get a fresh seed and an empty pool. A
   save written before mana existed loads with an empty pool, a fresh seed, and
   `lastPulseTime` on the last whole interval, so it owes no backlog.
 
@@ -93,7 +93,7 @@ the Residential Block, Storage and the Commercial Core.
 ## Choosing the district
 
 The Settings tab holds **Shaman attunement** (shown with `mana_instinct`),
-stored on world state and kept across rebirth:
+stored on world state and kept across loops:
 
 | Option | Follows |
 |--------|---------|

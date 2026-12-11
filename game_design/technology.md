@@ -82,7 +82,7 @@ storage for four-digit techs (academias help).
 ### Classical Age (~1200-5000)
 *Vibe:* civilization. Masonry and concrete, dense housing, patronage
 (capacity multipliers), manuscripts and the drama guild, glass, then the
-capstones: **Astronomy** (the first-rebirth chapter's gate; it grants
+capstones: **Astronomy** (the first-loop chapter's gate; it grants
 geo-knowledge for village 2) and **Monuments**. The most varied era: a
 cluster of mid-priced economy techs lead into two very expensive capstones.
 *Assumes:* several libraries and academias, the cultural chain running, and
@@ -90,13 +90,13 @@ sand and glass production for the Observatory and monument bills.
 
 Monuments is gated by a **skill** (Faith Instinct, earned by discovering
 village 2) as well as prereqs, and shows in a locked style until then;
-see "Skill gates" below. Finishing a monument opens the first rebirth.
+see "Skill gates" below. Finishing a monument opens the first time travel.
 
 ### Steel Age (~4500-12750)
 *Vibe:* the post-monument frontier. Coal, then steel and the steelsmith's
 tool split. These are researched in later lives: they need the skills a
 finished monument (Inspiring Faith) and a Faith buy (Steel) grant, so the
-player has rebirthed at least once.
+player has time traveled at least once.
 Steel Production (9500) unlocks the Steel Furnace and the steelworker.
 The steel tool techs follow, 10000 to 12500: `steel_hoe`→farmer,
 `steel_axe`→lumberjack, `steel_chisel`→quarrier, `steel_pick`→copper, tin,
@@ -149,14 +149,14 @@ when its first tech lands.
 - **Tech grants.** A tech may `grant` resources when researched (the
   inverse of `materialCost`); today only Astronomy does, crediting
   geo-knowledge so village 2 is reachable without staffing explorers. Grants
-  are per-research, and techs reset on rebirth.
+  are per-research, and techs reset on time travel.
 - **Material costs.** A tech may charge physical resources on top of
   research (reinforcement techs, reinforced concrete).
 
 ## Skill gates
 
 A tech may list `requiresSkills`: it is hidden, and cannot be researched,
-until the avatar knows every one. Skills are permanent and survive rebirth
+until the avatar knows every one. Skills are permanent and survive time travel
 (`monuments.md`, "Skills"), so a skill gate is how a tech ties into the
 prestige layer. A tech may also set `skillLockedNote`: it then shows
 disabled in a hatched, dashed style (a `?` marks it) with the note as a

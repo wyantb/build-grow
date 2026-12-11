@@ -411,7 +411,7 @@ const ResourcePanel: Component<{ openTab: (tab: VillageTab) => void }> = (props)
             content={
               <div class="tooltip-city-item">
                 <div class="tooltip-description">
-                  World Influence at your last rebirth. Temples read from it.
+                  World Influence at the end of your last loop. Temples read from it.
                 </div>
                 <div class="tooltip-divider" />
                 <For each={gameState.getLastRebirthInfluences()}>

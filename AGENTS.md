@@ -13,9 +13,9 @@ before modifying the systems it describes:
 | Market | `game_design/market.md` | Tick-based orders, merchant trade capacity, prices, rates |
 | Population | `game_design/population.md` | Housing capacity, the birth roll, the growth curve |
 | Monuments | `game_design/monuments.md` | Monuments built 1% at a time in the City Center, the cost curve, the influence sink, Faith Power milestones, skills, the WI boost lock |
-| Rebirth | `game_design/rebirth.md` | The rebirth gate (a finished monument, Spring day 14), the rebirth view, the gene roll, the prestige ledger, Faith Power, World Influence |
+| Time Travel | `game_design/rebirth.md` | Player-facing terms are "Time Travel" (the act and tab) and "Loop" (one run); code, saves and the file name keep "rebirth". The time travel gate (a finished monument, Spring day 14), the time travel view, the gene roll, the prestige ledger, Faith Power, World Influence |
 | Mana | `game_design/mana.md` | The world mana pool, pulses and decay, shamans, the Faith/tech/building unlock chain, the district boost and how its district is chosen |
-| Resources | `game_design/resources.md` | Capped resources, job-based production, species consumption, resource lifetimes across rebirth, sand/glass/World Influence |
+| Resources | `game_design/resources.md` | Capped resources, job-based production, species consumption, resource lifetimes across loops, sand/glass/World Influence |
 | Technology | `game_design/technology.md` | Per-person research generation, research storage, period tags (incl. Classical/Steel), the Glass/Observatory chain |
 
 When implementing or refactoring features that touch buildings, jobs, markets etc read
@@ -188,7 +188,7 @@ the research ceiling and changes the policy's late-game staffing.
 
 **The policy is canonical, not optimal.** `policyStep` encodes one plausible
 player — build order, job priorities, reserves, market sells. It is tuned to
-be *typical*, not to win, so the bands reflect a real first-rebirth pace. If a
+be *typical*, not to win, so the bands reflect a real first-loop pace. If a
 balance change makes the policy unable to reach a milestone at all, that is a
 real signal too: either the change broke a chain the policy depends on, or the
 policy needs updating to match the new balance. Tune the policy when the goal

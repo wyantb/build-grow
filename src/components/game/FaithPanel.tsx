@@ -56,13 +56,13 @@ const FaithPanel: Component = () => {
         <span class="faith-balance">
           {faith()} FP
           {gained() > 0 && (
-            <span class="faith-gained"> (+{gained()} earned this rebirth)</span>
+            <span class="faith-gained"> (+{gained()} earned this loop)</span>
           )}
         </span>
       </div>
 
       <p class="rebirth-hint">
-        Permanent upgrades that apply to every future world. Spent here, in the rebirth view.
+        Permanent upgrades that apply to every future world. Spent here, in your lab, before beginning the loop anew.
       </p>
 
       {/* Mana: shown once the avatar has the mana_instinct skill. */}
