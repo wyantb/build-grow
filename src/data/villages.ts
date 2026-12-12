@@ -75,6 +75,10 @@ export const VILLAGE_PARTNERED_RESOURCES: readonly ResourceEnum[] = [
  *
  * The third village is found by geo-knowledge alone. *Befriending* it grants
  * the `mana_instinct` skill.
+ *
+ * The fourth village is found by geo-knowledge alone. *Befriending* it grants
+ * the `faith_production_knowledge` skill and offers its gnomes on the time
+ * travel screen.
  */
 const VILLAGE_DEFS: ReadonlyArray<{
   id: string;
@@ -126,7 +130,20 @@ const VILLAGE_DEFS: ReadonlyArray<{
     friendlyGrantsSkill: 'mana_instinct',
     friendlyStoryId: STORIES.village3Friendly.id,
   },
-  // 4: egyptian? Per-Thoth, since Thoth is the god of...Moon, wisdom, knowledge, time, writing, hieroglyphs, science, magic, art, and judgement.
+  {
+    id: 'village-4',
+    // Per-Thoth: Thoth is the god of the moon, wisdom, knowledge, time,
+    // writing, science, magic, art and judgement.
+    name: 'Per-Thoth',
+    discoveryThreshold: 60000,
+    friendlyThreshold: 80_000_000,
+    discoveryStoryId: STORIES.village4.id,
+    // Befriending this village makes its gnomes available on the rebirth
+    // screen and teaches the avatar how production feeds faith.
+    friendlyGrantsSkill: 'faith_production_knowledge',
+    friendlyStoryId: STORIES.village4Friendly.id,
+    friendlyBoost: { rebirthSpecies: { gnome: 1 } },
+  },
 ];
 
 /**

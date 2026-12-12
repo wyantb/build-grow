@@ -18,6 +18,7 @@ tick, regardless of employment:
 |---------|----------------:|
 | Human   | 0.020           |
 | Elf     | 0.022           |
+| Gnome   | 0.024           |
 
 This means research grows proportionally with your population. At the
 start, with 5 humans, you produce 0.100 research per tick (0.500 per

@@ -6,6 +6,10 @@ import { RESOURCES } from '../../data/resources.js';
 import { JOBS } from '../../data/jobs.js';
 import { WI_ACCRUAL_LOG_BASE, WI_PRODUCTION_LOG_BASE } from '../../data/monuments.js';
 import { devotionBuyKey } from '../../data/faithBuys.js';
+import { CAPPED_INFLUENCE_BASE_BONUS } from '../../data/faithBuys.js';
+
+/** What a capped resource's overflow influence is multiplied by before any Capped Influence buy. */
+const CAPPED_BONUS = 1 + CAPPED_INFLUENCE_BASE_BONUS;
 
 const HUMAN_BASE_STATS = SPECIES.find((s) => s.id === DEFAULT_SPECIES_ID)!.baseStats;
 
@@ -207,7 +211,7 @@ describe('World Influence — cap bonus', () => {
 
     return engine;
   };
-  const woodOverflowInfluence = RESOURCES.wood.baseFactor / RAW_INFLUENCE_MOD;
+  const woodOverflowInfluence = RESOURCES.wood.baseFactor / RAW_INFLUENCE_MOD * CAPPED_BONUS;
   const perTickBonus = (engine: GameEngine, copies: number): number =>
     copies * Math.log10(engine.getMaxStorage('wood')) / TICKS_PER_SECOND;
 
@@ -281,7 +285,7 @@ describe('World Influence — cap bonus', () => {
 
     const human = SPECIES.find((s) => s.id === DEFAULT_SPECIES_ID)!;
     expect(engine.getState().resources.scientific_influence - siBefore)
-      .toBeCloseTo(human.baseResearch * 5 * SCIENTIFIC_INFLUENCE_FACTOR);
+      .toBeCloseTo(human.baseResearch * 5 * SCIENTIFIC_INFLUENCE_FACTOR * CAPPED_BONUS);
   });
 
   it('the rate panel agrees with the realized flow', () => {
@@ -341,9 +345,9 @@ describe('World Influence — accrual from overflow', () => {
     // Lumberjack produces 1.0 wood/tick (neutral stats). All of it overflows
     // the 750 cap, so influence = 1.0 * 0.45 = 0.45.
     expect(engine.getState().resources.production_influence - piBefore)
-      .toBeCloseTo(1.0 * (RESOURCES.wood.baseFactor / RAW_INFLUENCE_MOD));
+      .toBeCloseTo(1.0 * (RESOURCES.wood.baseFactor / RAW_INFLUENCE_MOD) * CAPPED_BONUS);
     expect(engine.getWorldInfluence() - wiBefore)
-      .toBeCloseTo(1.0 * (RESOURCES.wood.baseFactor / RAW_INFLUENCE_MOD));
+      .toBeCloseTo(1.0 * (RESOURCES.wood.baseFactor / RAW_INFLUENCE_MOD) * CAPPED_BONUS);
     // And the wood itself is clamped back to the cap.
     expect(engine.getState().resources.wood).toBeLessThanOrEqual(750);
   });
@@ -386,9 +390,9 @@ describe('World Influence — accrual from overflow', () => {
     const human = SPECIES.find((s) => s.id === DEFAULT_SPECIES_ID)!;
     const overflow = human.baseResearch * 5;
     expect(engine.getState().resources.scientific_influence - siBefore)
-      .toBeCloseTo(overflow * SCIENTIFIC_INFLUENCE_FACTOR);
+      .toBeCloseTo(overflow * SCIENTIFIC_INFLUENCE_FACTOR * CAPPED_BONUS);
     expect(engine.getWorldInfluence() - wiBefore)
-      .toBeCloseTo(overflow * SCIENTIFIC_INFLUENCE_FACTOR);
+      .toBeCloseTo(overflow * SCIENTIFIC_INFLUENCE_FACTOR * CAPPED_BONUS);
   });
 
   it('scales production-influence accrual by the Forge\'s accrual multiplier', () => {
@@ -411,7 +415,7 @@ describe('World Influence — accrual from overflow', () => {
     const wiBefore = engine.getWorldInfluence();
     engine.runTicks(1);
 
-    const expected = 1.0 * (RESOURCES.wood.baseFactor / RAW_INFLUENCE_MOD) * accrualMult;
+    const expected = 1.0 * (RESOURCES.wood.baseFactor / RAW_INFLUENCE_MOD) * CAPPED_BONUS * accrualMult;
     expect(engine.getState().resources.production_influence - piBefore).toBeCloseTo(expected);
     expect(engine.getWorldInfluence() - wiBefore).toBeCloseTo(expected);
   });
@@ -431,7 +435,7 @@ describe('World Influence — accrual from overflow', () => {
 
     const human = SPECIES.find((s) => s.id === DEFAULT_SPECIES_ID)!;
     expect(engine.getState().resources.scientific_influence - siBefore)
-      .toBeCloseTo(human.baseResearch * 5 * SCIENTIFIC_INFLUENCE_FACTOR * 5);
+      .toBeCloseTo(human.baseResearch * 5 * SCIENTIFIC_INFLUENCE_FACTOR * CAPPED_BONUS * 5);
   });
 });
 

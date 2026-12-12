@@ -94,7 +94,7 @@ export const SPECIES: SpeciesType[] = [
   {
     id: 'human',
     name: 'Human',
-    description: 'Recently arrived from another universe through time travel and cloning technology.',
+    description: 'Humans. Your people. Somehow below average in this new world.',
     baseStats: {
       strength: 80,
       dexterity: 80,
@@ -110,7 +110,7 @@ export const SPECIES: SpeciesType[] = [
   {
     id: 'elf',
     name: 'Elf',
-    description: 'Long-lived and quick to learn, but frail and short of strength.',
+    description: 'Long-lived, with many skills, particularly a sensitivity to that which is beyond.',
     baseStats: {
       strength: 95,
       dexterity: 120,
@@ -122,6 +122,22 @@ export const SPECIES: SpeciesType[] = [
     },
     foodConsumption: 0.020,
     baseResearch: 0.022,
+  },
+  {
+    id: 'gnome',
+    name: 'Gnome',
+    description: 'Remarkably wise, with vision and intelligence beyond the norm.',
+    baseStats: {
+      strength: 95,
+      dexterity: 110,
+      constitution: 110,
+      intelligence: 130,
+      wisdom: 140,
+      charisma: 100,
+      manaSensitivity: 75,
+    },
+    foodConsumption: 0.019,
+    baseResearch: 0.024,
   },
 ];
 

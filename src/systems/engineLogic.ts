@@ -36,8 +36,12 @@ import {
   devotionBuyKey,
   devotionCost,
   devotionMaxLevel,
+  CAPPED_INFLUENCE_BASE_BONUS,
+  CAPPED_INFLUENCE_LEVEL_BONUS,
   FAITH_BUYS,
   getSmithPerk,
+  isSimpleFaithBuyMaxed,
+  simpleFaithBuyCost,
   SMITH_PERK_MAX_LEVEL,
   smithPerkBuyKey,
   smithPerkCost,
@@ -407,6 +411,21 @@ export function getCapInfluenceBonusPerSecond(
 }
 
 /**
+ * The multiplier on the influence a resource at its storage cap generates (its
+ * overflow, or its co-produced influence for a co-producing source):
+ * the base +25% every capped resource earns, plus +25% per Capped Influence
+ * level owned (x1.25 up to x2.0).
+ */
+export function getCappedInfluenceMultiplier(state: WorldState): number {
+  return 1 + CAPPED_INFLUENCE_BASE_BONUS + (faithBuyCount(state, 'capped_influence') * CAPPED_INFLUENCE_LEVEL_BONUS);
+}
+
+/** Whether Production Influence is owned, so production co-generates influence. */
+export function hasProductionInfluenceState(state: WorldState): boolean {
+  return faithBuyCount(state, 'production_influence') > 0;
+}
+
+/**
  * The accrual multiplier on the overflow that becomes new influence (of every
  * type): the product of the accrual factors of the unlocked monuments. A
  * monument reads its own influence type's history but its effect is universal.
@@ -430,14 +449,18 @@ export function canAffordFaithBuyState(state: WorldState, id: SimpleFaithBuyId):
   if (!entry) {
     return false;
   }
-  if (!entry.repeatable && faithBuyCount(state, id) > 0) {
+  const owned = faithBuyCount(state, id);
+  if (isSimpleFaithBuyMaxed(id, owned)) {
     return false;
   }
   if (!hasRequiredSkillsState(state, entry.requiresSkills)) {
     return false;
   }
+  if ((entry.requiresBuys ?? []).some((required) => faithBuyCount(state, required) === 0)) {
+    return false;
+  }
 
-  return state.prestige.faithPower >= entry.cost;
+  return state.prestige.faithPower >= simpleFaithBuyCost(id, owned);
 }
 
 /** Whether a technology has been researched. */

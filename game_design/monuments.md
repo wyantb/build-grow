@@ -87,7 +87,11 @@ Devotion; see `rebirth.md`):
   needs no time travel history, and counts only copies of monuments that read the
   influence the resource feeds (the Forge counts for raw and manufactured
   resources; research feeds scientific influence, which a future monument
-  would theme). A resource that is not capped adds nothing. A higher storage
+  would theme). A source that co-produces its influence and sits at its cap
+  at the start of the tick adds it to that co-produced influence instead:
+  plays, discourse and manuscript always, and raw and manufactured resources
+  once the Production Influence Faith buy is owned. A resource that is not
+  capped adds nothing. A higher storage
   cap raises the bonus, logarithmically.
 
 TODO: the 4th Forge copy gets its own production effect, locked behind the
@@ -111,7 +115,8 @@ holds `prestige.skills: string[]`, which survives time travel. The time travel v
 Avatar tab lists the known skills. Village 2's discovery grants
 `faith_instinct`; a village names the skill it grants on discovery with
 `grantsSkill`. Village 3 grants `mana_instinct` when it turns *friendly*,
-named with `friendlyGrantsSkill`. The **first
+named with `friendlyGrantsSkill`; village 4 (Per-Thoth) grants
+`faith_production_knowledge` the same way. The **first
 finished copy** of a monument grants the skill it names with `grantsSkill`
 (the Forge: `inspiring_faith`, which gates `coal_mining`). A save that
 discovered village 2 is granted `faith_instinct` on its next tick, and one

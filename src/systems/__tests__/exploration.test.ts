@@ -5,6 +5,7 @@ import { RESOURCES } from '../../data/resources.js';
 import { CACHE_CHANCE_PER_TICK } from '../explorationSystem.js';
 import { isJobAvailable } from '../../data/jobs.js';
 import { STORIES } from '../../data/story.js';
+import { createInitialVillages } from '../../data/villages.js';
 
 // A deterministic RNG that always returns 0.999, so the cache roll (0.1%
 // chance) never fires unless a test forces it with a smaller value.
@@ -254,7 +255,7 @@ describe('Village discovery and promotion', () => {
     expect(villages[0]!.status).toBe('discovered');
     // The later villages exist, but geo-knowledge is far below their
     // thresholds (Hephaestia's 350 is the nearest), so they stay undiscovered.
-    expect(villages).toHaveLength(3);
+    expect(villages).toHaveLength(createInitialVillages().length);
     expect(villages.slice(1).every((v) => v.status === 'undiscovered')).toBe(true);
   });
 

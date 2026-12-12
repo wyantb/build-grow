@@ -33,6 +33,8 @@ export type SimpleFaithBuyId =
   | 'foundation_research_cap'
   | 'foundation_productivity'
   | 'foundation_shamanism'
+  | 'production_influence'
+  | 'capped_influence'
   | 'hoarding'
   | 'scholarship'
   | 'yield'
@@ -45,6 +47,8 @@ export const SIMPLE_FAITH_BUY_IDS: readonly SimpleFaithBuyId[] = [
   'foundation_research_cap',
   'foundation_productivity',
   'foundation_shamanism',
+  'production_influence',
+  'capped_influence',
   'hoarding',
   'scholarship',
   'yield',
@@ -64,6 +68,14 @@ export interface FaithBuyEntry {
   grantsSkill?: string;
   /** Skills the avatar must know before the buy is offered at all. */
   requiresSkills?: readonly string[];
+  /** Buys the avatar must own before this one is offered at all. */
+  requiresBuys?: readonly SimpleFaithBuyId[];
+  /**
+   * A leveled buy: the cost of each successive level, indexed by the count
+   * owned. The buy is maxed once the count reaches the array's length, and
+   * `cost` is the first level's.
+   */
+  levelCosts?: readonly number[];
 }
 
 export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
@@ -107,6 +119,25 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
     repeatable: false,
     grantsSkill: 'shamanism',
     requiresSkills: ['mana_instinct'],
+  },
+  production_influence: {
+    id: 'production_influence',
+    name: 'Production Influence',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Raw and manufactured production generates production influence as it is produced, alongside the resource, in place of overflow influence. One-time.',
+    cost: 5,
+    repeatable: false,
+    requiresSkills: ['faith_production_knowledge'],
+  },
+  capped_influence: {
+    id: 'capped_influence',
+    name: 'Capped Influence',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Raises the influence bonus of resources at their storage cap by another 25% per level (to 50%, 75%, then 100%).',
+    cost: 10,
+    repeatable: true,
+    requiresSkills: ['faith_production_knowledge'],
+    levelCosts: [10, 20, 50],
   },
   // TODO foundation research; productivity should not boost it
   hoarding: {
@@ -408,4 +439,26 @@ export const isRepeatableFaithPurchase = (key: string): boolean => {
   if (key === EXTRA_TRADE_ROUTES_BUY_ID) return true;
 
   return FAITH_BUYS[key as SimpleFaithBuyId]?.repeatable ?? false;
+};
+
+/** The influence bonus every resource at its storage cap earns from the start. */
+export const CAPPED_INFLUENCE_BASE_BONUS = 0.25;
+
+/** The extra bonus each Capped Influence level adds. */
+export const CAPPED_INFLUENCE_LEVEL_BONUS = 0.25;
+
+/** The Faith Power cost of a simple buy's next purchase at `owned` bought (0 when maxed out). */
+export const simpleFaithBuyCost = (id: SimpleFaithBuyId, owned: number): number => {
+  const entry = FAITH_BUYS[id];
+  if (!entry.levelCosts) {return entry.cost;}
+
+  return entry.levelCosts[owned] ?? 0;
+};
+
+/** Whether a simple buy has no further purchase to make at `owned` bought. */
+export const isSimpleFaithBuyMaxed = (id: SimpleFaithBuyId, owned: number): boolean => {
+  const entry = FAITH_BUYS[id];
+  if (entry.levelCosts) {return owned >= entry.levelCosts.length;}
+
+  return !entry.repeatable && owned > 0;
 };

@@ -78,6 +78,14 @@ export const STORIES = {
     id: 'story-village-3-friendly',
     text: '(Ásgarth) Finally. With a second monument in place - a grand nexus of science after your own heart - your people\'s works are all the more appealing. They agree to interchange ideas, and share a few "parlor tricks".\n\nAnd oh, what parlor tricks - there\'s latent energy, call it aether, infusing the air. Aristotle\'s revenge - the heavenly bodies are entirely real here. (You quietly muse to yourself - you, Dr Aether - surely, normative determinism only goes so far. You shake your head; you have real work to do.)\n\nYou can barely use any trick to observe or measure it, but your own elves seem to have some natural skill in manipulating it, when guided and pressed to do so. Your mind whirls with ideas - perhaps if you go back in time yet again, you could work this aether in from the very start of your society.',
   },
+  village4: {
+    id: 'story-village-4',
+    text: '(Per-Thoth) story-village-4',
+  },
+  village4Friendly: {
+    id: 'story-village-4-friendly',
+    text: '(Per-Thoth) story-village-4-friendly',
+  },
 } as const satisfies Record<string, StoryBeat>;
 
 /** Id prefix of the log entries written when the avatar gains a skill. */

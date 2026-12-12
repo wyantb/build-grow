@@ -102,8 +102,6 @@ finished. Stop for ambiguity that must be resolved, not permission to push.
 | `npm run lint:fix` | Apply autofixable fixes (semicolons, whitespace, braces, quotes). |
 | `npm run typecheck` | `tsc --noEmit`: type errors. |
 | `npm run test` | `vitest run` (gated config): the engine test suite, excluding the pacing sim. |
-| `npm run test:pacing` | `vitest run` of `pacing.test.ts` only. The pacing sim is **not** part of `npm run check` (see "Pacing sim model" below). |
-| `npm run test:watch` | `vitest` in watch mode (default config, includes pacing). |
 | `npm run sync:story-debug` | Bring every `src/utils/debugStates/*.json` and root `*.json.gz` save in line with the game data: re-inject `story.ts` / `skills.ts` copy by matching story-log entry ids, and add beats a world has earned (discovered or friendly villages) but never logged. Idempotent; prints what it changed. Run it after any story, skill or village-story edit. |
 
 Before pushing to `main`, the working tree must pass `npm run check`. Do not
@@ -134,8 +132,8 @@ Rules of the gate:
 The pacing simulator is a development tool, not a game system. It plays a
 canonical, slightly-suboptimal player policy on a real `GameEngine` and
 asserts that milestones land inside approved time **bands**. The point is to
-catch a balance change that breaks the game's pace in CI, before a human ever
-playtests it. This section is how to use it; it deliberately carries no
+catch a balance change that breaks the game's pace in regular play, when requested
+by the dev. This section is how to use it; it deliberately carries no
 captured timings, tech blocks, or game-specific numbers — those live on the
 bands themselves in `pacingSim.ts`.
 
@@ -143,7 +141,7 @@ bands themselves in `pacingSim.ts`.
 tech lists are all in `src/systems/__tests__/pacingSim.ts`. The tests that
 execute them are in `src/systems/__tests__/pacing.test.ts`.
 
-**Running it.** The bands are a standalone suite, run on demand:
+**Running it.** The bands are a standalone suite, run on demand (not as part of push/'finish' checks):
 
 ```
 npm run test:pacing
@@ -195,7 +193,7 @@ the research ceiling and changes the policy's late-game staffing.
 
 **The policy is canonical, not optimal.** `policyStep` encodes one plausible
 player — build order, job priorities, reserves, market sells. It is tuned to
-be *typical*, not to win, so the bands reflect a real first-loop pace. If a
+be not min-maxed, so the bands reflect a "real" first-loop pace. If a
 balance change makes the policy unable to reach a milestone at all, that is a
 real signal too: either the change broke a chain the policy depends on, or the
 policy needs updating to match the new balance. Tune the policy when the goal

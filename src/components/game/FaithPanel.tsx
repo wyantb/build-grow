@@ -1,7 +1,7 @@
 import { For, Show, createMemo, createSignal } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
-import { FAITH_BUYS, LINEAGE_STAT_GAIN, DEVOTION_MONUMENT_IDS, devotionMaxLevel, devotionName, devotionDescription, smithPerkStepDescription, SIMPLE_FAITH_BUY_IDS, SMITH_PERKS, SMITH_PERK_MAX_LEVEL, type SimpleFaithBuyId } from '../../data/faithBuys.js';
+import { FAITH_BUYS, LINEAGE_STAT_GAIN, DEVOTION_MONUMENT_IDS, devotionMaxLevel, devotionName, devotionDescription, smithPerkStepDescription, SIMPLE_FAITH_BUY_IDS, isSimpleFaithBuyMaxed, simpleFaithBuyCost, SMITH_PERKS, SMITH_PERK_MAX_LEVEL, type SimpleFaithBuyId } from '../../data/faithBuys.js';
 import { RESOURCES, type CappedResource, type ResourceEnum } from '../../data/resources.js';
 import { SPECIES, STAT_NAMES, STAT_LABELS, type StatName } from '../../data/species.js';
 import Tooltip from '../ui/Tooltip.js';
@@ -90,9 +90,10 @@ const FaithPanel: Component = () => {
               const entry = FAITH_BUYS[id];
               const owned = createMemo(() => gameState.getFaithBuyCount(id));
               const affordable = createMemo(() => gameState.canAffordFaithBuy(id));
-              const maxed = createMemo(() => !entry.repeatable && owned() > 0);
+              const maxed = createMemo(() => isSimpleFaithBuyMaxed(id, owned()));
               const offered = createMemo(() =>
-                (entry.requiresSkills ?? []).every((skill) => gameState.hasSkill(skill)));
+                (entry.requiresSkills ?? []).every((skill) => gameState.hasSkill(skill))
+                && (entry.requiresBuys ?? []).every((required) => gameState.getFaithBuyCount(required) > 0));
 
               return (
                 <Show when={offered() && (!maxed() || showCompleted())}>
@@ -100,8 +101,8 @@ const FaithPanel: Component = () => {
                   <div class="faith-buy-info">
                     <span class="faith-buy-name">{entry.name}</span>
                     <span class="faith-buy-desc">{entry.description}</span>
-                    {entry.repeatable && <span class="faith-buy-owned">Owned: {owned()}</span>}
-                    {maxed() && <span class="faith-buy-owned">Owned</span>}
+                    {entry.repeatable && <span class="faith-buy-owned">Owned: {owned()}{entry.levelCosts ? ` / ${entry.levelCosts.length}` : ''}</span>}
+                    {maxed() && !entry.repeatable && <span class="faith-buy-owned">Owned</span>}
                   </div>
                   <button
                     class="action-button"
@@ -109,7 +110,7 @@ const FaithPanel: Component = () => {
                     disabled={!affordable()}
                     onClick={() => gameState.purchaseFaithBuy(id as SimpleFaithBuyId)}
                   >
-                    {entry.cost} FP
+                    {maxed() && entry.levelCosts ? 'Maxed' : `${simpleFaithBuyCost(id, owned())} FP`}
                   </button>
                 </div>
                 </Show>

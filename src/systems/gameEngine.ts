@@ -45,6 +45,7 @@ import type { TechnologyEntry } from '../data/technologies.js';
 import { CAPPED_RESOURCES, type CappedResource, EMPTY_RESOURCE_BASE, getProductionInfluenceShares, RESOURCES, RESOURCE_DISPLAY_ORDER, type ResourceEnum, type ResourceEntry } from '../data/resources.js';
 import {
   FAITH_BUYS,
+  simpleFaithBuyCost,
   type SimpleFaithBuyId,
   cityVaultBuyKey,
   cityVaultCost,
@@ -105,6 +106,8 @@ import {
   getWorldInfluenceState,
   getProductionBoostState,
   getCapInfluenceBonusPerSecond,
+  getCappedInfluenceMultiplier,
+  hasProductionInfluenceState,
   getWiSlotEffects,
   type WiSlotEffect,
   getInfluenceAccrualMultiplierState,
@@ -629,6 +632,11 @@ class GameEngine {
 
   // Process resource generation from jobs
   private processResourceGeneration(): void {
+    // The sources sitting at their cap as the tick starts: the capped
+    // multiplier and the monuments' cap bonus on co-produced influence read
+    // this, the same set the rate path reads from the live stock.
+    const atCapAtStart = this.getSourcesAtCap();
+
     // Active productivity granters drive the tool boost; a granter that
     // cannot afford its consumption is cold and grants nothing.
     const activeGranters = this.getActiveGranters();
@@ -880,7 +888,7 @@ class GameEngine {
     // flag (e.g. plays) generates the named influence resource from its
     // realized net production this tick. Reads perTickRatesByJob so a
     // stalled producer grants no influence.
-    this.applyProductionInfluence(perTickRatesByJob);
+    this.applyProductionInfluence(perTickRatesByJob, atCapAtStart);
 
     this.updateStalls(waitingProducers, waitingConsumers, gatedProducers, producedAny);
 
@@ -1259,8 +1267,9 @@ class GameEngine {
    */
   private applyProductionInfluence(
     perTickRatesByJob: ReadonlyMap<string, Resource>,
+    atCap: ReadonlySet<ResourceEnum>,
   ): void {
-    const influenceByTarget = this.computeProductionInfluence(perTickRatesByJob);
+    const influenceByTarget = this.computeProductionInfluence(perTickRatesByJob, atCap);
     for (const [target, amount] of influenceByTarget) {
       if (amount > 0) {
         this.state.resources[target] += amount;
@@ -1302,17 +1311,33 @@ class GameEngine {
    * influence accrual multiplier. A source's output is the sum of its
    * per-job NET rates (production minus consumption), so a resource one job
    * consumes and another produces counts only its surplus. Each target
-   * receives its catalog share of the source's amount. Every influence path
+   * receives its catalog share of the source's amount. With Production
+   * Influence owned, capped raw and manufactured resources co-generate
+   * production influence too, at the overflow rate. A source in `atCap`
+   * (sitting at its storage cap) multiplies its amount by the capped
+   * multiplier and adds the monuments' cap bonus. Every influence path
    * (tick, rate, breakdown) reads this one derivation, so they cannot diverge.
    */
   private computeProductionInfluenceEntries(
     perTickRatesByJob: ReadonlyMap<string, Resource>,
+    atCap: ReadonlySet<ResourceEnum>,
   ): { source: ResourceEnum; target: ResourceEnum; amount: number }[] {
     const entries: { source: ResourceEnum; target: ResourceEnum; amount: number }[] = [];
     const accrualMult = getInfluenceAccrualMultiplierState(this.state);
+    const cappedMult = getCappedInfluenceMultiplier(this.state);
+
+    const coGeneratesProduction = hasProductionInfluenceState(this.state);
 
     for (const [source, entry] of Object.entries(RESOURCES) as [ResourceEnum, ResourceEntry][]) {
-      const shares = getProductionInfluenceShares(entry);
+      let shares = getProductionInfluenceShares(entry);
+      let factor = entry.baseFactor;
+      if (shares.length === 0 && coGeneratesProduction && entry.capped
+        && (entry.category === 'rawMaterial' || entry.category === 'manufactured')) {
+        // Production Influence: raw and manufactured production pays
+        // production influence as it is produced, at the overflow rate.
+        shares = [['production_influence', 1]];
+        factor = entry.category === 'rawMaterial' ? entry.baseFactor / RAW_INFLUENCE_MOD : entry.baseFactor;
+      }
       if (shares.length === 0) {continue;}
 
       let produced = 0;
@@ -1321,15 +1346,38 @@ class GameEngine {
       }
       if (produced <= 0) {continue;}
 
-      const amount = produced * entry.baseFactor * accrualMult;
+      // A source at its storage cap pays this influence in place of
+      // overflow influence, so it takes the capped multiplier and the
+      // monuments' cap bonus here.
+      const capped = atCap.has(source);
       // Narrowed from string (see ResourceEntry.productionInfluence) — the
       // catalog only ever assigns real resource ids here.
       for (const [target, share] of shares) {
-        entries.push({ source, target: target as ResourceEnum, amount: amount * share });
+        const base = produced * factor * share;
+        const amount = capped
+          ? base * cappedMult + this.capBonusPerTick(target as InfluenceKey, this.getMaxStorage(source as CappedResource))
+          : base;
+        entries.push({ source, target: target as ResourceEnum, amount: amount * accrualMult });
       }
     }
 
     return entries;
+  }
+
+  /**
+   * The capped resources whose stock sits at (or above) their storage cap
+   * right now. The tick reads it before production, the rate and breakdown
+   * paths between ticks, so both see the same set. A resource with no
+   * storage yet (cap 0) is not at its cap: an empty store is not a full one.
+   */
+  private getSourcesAtCap(): Set<ResourceEnum> {
+    const atCap = new Set<ResourceEnum>();
+    for (const key of CAPPED_RESOURCES) {
+      const cap = this.getMaxStorage(key);
+      if (cap > 0 && this.state.resources[key] >= cap) {atCap.add(key);}
+    }
+
+    return atCap;
   }
 
   /**
@@ -1339,9 +1387,10 @@ class GameEngine {
    */
   private computeProductionInfluence(
     perTickRatesByJob: ReadonlyMap<string, Resource>,
+    atCap: ReadonlySet<ResourceEnum>,
   ): Map<ResourceEnum, number> {
     const result = new Map<ResourceEnum, number>();
-    for (const { target, amount } of this.computeProductionInfluenceEntries(perTickRatesByJob)) {
+    for (const { target, amount } of this.computeProductionInfluenceEntries(perTickRatesByJob, atCap)) {
       result.set(target, (result.get(target) ?? 0) + amount);
     }
 
@@ -1594,7 +1643,7 @@ class GameEngine {
     if (!entry || !this.canAffordFaithBuy(id)) {
       return false;
     }
-    this.state.prestige.faithPower -= entry.cost;
+    this.state.prestige.faithPower -= simpleFaithBuyCost(id, this.getFaithBuyCount(id));
     this.state.prestige.purchases[id] = (this.state.prestige.purchases[id] ?? 0) + 1;
     if (entry.grantsSkill) {this.grantSkill(entry.grantsSkill);}
     this.notify();
@@ -1880,9 +1929,11 @@ class GameEngine {
    * produced this tick and now sits above its cap, the amount the clamp is
    * about to discard becomes influence: `overflow × baseFactor` of
    * `production_influence` for raw/manufactured resources, and
-   * `overflow × 2` of `scientific_influence` for research. Each overflowing
-   * resource also adds the monuments' cap bonus (a flat add per second, see
-   * `getCapInfluenceBonusPerSecond`). The sum is scaled by the influence
+   * `overflow × 0.5` of `scientific_influence` for research. Each is scaled by
+   * the capped-resource multiplier (see `getCappedInfluenceMultiplier`), and
+   * also adds the monuments' cap bonus (a flat add per second, see
+   * `getCapInfluenceBonusPerSecond`). A resource that co-produces its
+   * influence (see `computeProductionInfluenceEntries`) pays nothing here. The sum is scaled by the influence
    * accrual multiplier (from prior births' history).
    *
    * World Influence itself is *not* accrued here: it is a derived value, the
@@ -1893,6 +1944,7 @@ class GameEngine {
    */
   private accrueWorldInfluence(producedAny: ReadonlySet<ResourceEnum>): void {
     const accrualMult = getInfluenceAccrualMultiplierState(this.state);
+    const coGeneratesProduction = hasProductionInfluenceState(this.state);
     let productionGained = 0;
     let scientificGained = 0;
 
@@ -1907,7 +1959,7 @@ class GameEngine {
       // Only raw materials, manufactured goods, and research generate
       // influence from overflow. Metaphysical/influence resources do not.
       if (key === 'research') {
-        scientificGained += overflow * SCIENTIFIC_INFLUENCE_FACTOR
+        scientificGained += overflow * SCIENTIFIC_INFLUENCE_FACTOR * getCappedInfluenceMultiplier(this.state)
           + this.capBonusPerTick('scientific_influence', cap);
       } else if (entry.productionInfluence) {
         // A resource that co-produces influence (plays → cultural, discourse
@@ -1915,11 +1967,16 @@ class GameEngine {
         // at production; its overflow must not also become production
         // influence, or it would be counted twice.
         continue;
+      } else if (coGeneratesProduction && (category === 'rawMaterial' || category === 'manufactured')) {
+        // With Production Influence owned, raw and manufactured resources
+        // co-produce their influence (capped multiplier included), so their
+        // overflow pays nothing more.
+        continue;
       } else if (category === 'rawMaterial') {
-        productionGained += overflow * (entry.baseFactor / RAW_INFLUENCE_MOD)
+        productionGained += overflow * (entry.baseFactor / RAW_INFLUENCE_MOD) * getCappedInfluenceMultiplier(this.state)
           + this.capBonusPerTick('production_influence', cap);
       } else if (category === 'manufactured') {
-        productionGained += overflow * entry.baseFactor
+        productionGained += overflow * entry.baseFactor * getCappedInfluenceMultiplier(this.state)
           + this.capBonusPerTick('production_influence', cap);
       }
     }
@@ -3749,7 +3806,7 @@ class GameEngine {
     // Influence co-production: derived from the realized gross output of any
     // resource carrying the productionInfluence flag. Matches the tick path
     // (applyProductionInfluence) so the rate panel agrees with the flow.
-    for (const [target, amount] of this.computeProductionInfluence(perTickRatesByJob)) {
+    for (const [target, amount] of this.computeProductionInfluence(perTickRatesByJob, this.getSourcesAtCap())) {
       rates[target] += amount;
     }
 
@@ -4013,9 +4070,10 @@ class GameEngine {
    *   (the same derivation as the rate path and the tick's `applyProductionInfluence`).
    * - `production_influence`: one entry per capped raw-material or
    *   manufactured resource that is being produced this tick and sits above
-   *   its cap, valued at `(overflow × baseFactor + capBonus) × accrualMultiplier`.
+   *   its cap, valued at `(overflow × baseFactor × cappedMultiplier + capBonus) × accrualMultiplier`.
+   *   With Production Influence owned the co-produced entries are listed too.
    * - `scientific_influence`: a single entry for research overflow, valued
-   *   at `(overflow × SCIENTIFIC_INFLUENCE_FACTOR + capBonus) × accrualMultiplier`.
+   *   at `(overflow × SCIENTIFIC_INFLUENCE_FACTOR × cappedMultiplier + capBonus) × accrualMultiplier`.
    *
    * The overflow-based entries project the post-production stock
    * (`state + netPerTickProduction`) to recover the overflow the tick sees
@@ -4050,7 +4108,7 @@ class GameEngine {
         netRatesByJob.set(jobId, net);
       }
 
-      return this.computeProductionInfluenceEntries(netRatesByJob)
+      return this.computeProductionInfluenceEntries(netRatesByJob, this.getSourcesAtCap())
         .filter((e) => e.target === resource)
         .map((e) => ({ label: RESOURCES[e.source].name, value: e.amount * tps }));
     };
@@ -4069,7 +4127,7 @@ class GameEngine {
       return [...scientificEntries, ...coProduced()].sort((a, b) => b.value - a.value);
     }
 
-    return [...productionEntries].sort((a, b) => b.value - a.value);
+    return [...productionEntries, ...coProduced()].sort((a, b) => b.value - a.value);
   }
 
   /**
@@ -4212,7 +4270,7 @@ class GameEngine {
 
       const entry: ResourceEntry = RESOURCES[key];
       if (key === 'research') {
-        const gained = overflow * SCIENTIFIC_INFLUENCE_FACTOR
+        const gained = overflow * SCIENTIFIC_INFLUENCE_FACTOR * getCappedInfluenceMultiplier(this.state)
           + this.capBonusPerTick('scientific_influence', cap);
         scientificGain += gained;
         scientificEntries = [{ label: 'Research', value: gained * accrualMult * this.ticksPerSecond() }];
@@ -4220,8 +4278,11 @@ class GameEngine {
         // Co-produces its own influence at production; no overflow payout.
         continue;
       } else if (entry.category === 'rawMaterial' || entry.category === 'manufactured') {
+        // With Production Influence owned this resource co-produces its
+        // influence instead; no overflow payout.
+        if (hasProductionInfluenceState(this.state)) {continue;}
         const rawMod = entry.category === 'rawMaterial' ? RAW_INFLUENCE_MOD : 1;
-        const gained = overflow * entry.baseFactor / rawMod
+        const gained = overflow * entry.baseFactor / rawMod * getCappedInfluenceMultiplier(this.state)
           + this.capBonusPerTick('production_influence', cap);
         productionGain += gained;
         productionEntries.push({

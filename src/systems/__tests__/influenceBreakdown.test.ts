@@ -5,6 +5,10 @@ import { DEFAULT_SPECIES_ID, NEUTRAL_STATS, SPECIES } from '../../data/species.j
 import { RESOURCES } from '../../data/resources.js';
 import { JOBS } from '../../data/jobs.js';
 import { SCIENTIFIC_INFLUENCE_FACTOR, RAW_INFLUENCE_MOD } from '../gameEngine.js';
+import { CAPPED_INFLUENCE_BASE_BONUS } from '../../data/faithBuys.js';
+
+/** What a capped resource's overflow influence is multiplied by before any Capped Influence buy. */
+const CAPPED_BONUS = 1 + CAPPED_INFLUENCE_BASE_BONUS;
 
 const tps = 5;
 
@@ -60,7 +64,7 @@ describe('getInfluenceBreakdown — production influence', () => {
     expect(breakdown).toHaveLength(1);
     expect(breakdown[0]).toBeDefined();
     // 1.0 wood/tick overflows × baseFactor ÷ RAW_INFLUENCE_MOD × 5 tps
-    expect(breakdown[0]!.value).toBeCloseTo(1.0 * (RESOURCES.wood.baseFactor / RAW_INFLUENCE_MOD) * tps);
+    expect(breakdown[0]!.value).toBeCloseTo(1.0 * (RESOURCES.wood.baseFactor / RAW_INFLUENCE_MOD) * CAPPED_BONUS * tps);
   });
 
   it('values the contribution at the projected post-production overflow', () => {
@@ -80,7 +84,7 @@ describe('getInfluenceBreakdown — production influence', () => {
     expect(entry).toBeDefined();
     const cap = engine.getMaxStorage('wood');
     const overflow = 800 - cap + 1.0; // live overflow + this tick's production
-    expect(entry!.value).toBeCloseTo(overflow * (RESOURCES.wood.baseFactor / RAW_INFLUENCE_MOD) * tps);
+    expect(entry!.value).toBeCloseTo(overflow * (RESOURCES.wood.baseFactor / RAW_INFLUENCE_MOD) * CAPPED_BONUS * tps);
   });
 
   it('excludes a resource that is not being produced this tick', () => {
@@ -117,7 +121,7 @@ describe('getInfluenceBreakdown — scientific influence', () => {
     const cap = engine.getMaxStorage('research');
     const human = SPECIES.find((s) => s.id === DEFAULT_SPECIES_ID)!;
     const overflow = 250 - cap + human.baseResearch * 5; // live + this tick's production
-    expect(entry!.value).toBeCloseTo(overflow * SCIENTIFIC_INFLUENCE_FACTOR * tps);
+    expect(entry!.value).toBeCloseTo(overflow * SCIENTIFIC_INFLUENCE_FACTOR * CAPPED_BONUS * tps);
   });
 
   it('returns nothing when research is not being produced', () => {

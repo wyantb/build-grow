@@ -63,6 +63,12 @@ export const SKILLS = {
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'You understand how aether moves through a people. Opens the aether-related Faith upgrades.',
   },
+  faith_production_knowledge: {
+    id: 'faith_production_knowledge',
+    name: 'Faith Production Knowledge',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'You see how a people\'s labor feeds their faith in you. Opens the Production Influence Faith upgrade.',
+  },
   merchant_expertise: {
     id: 'merchant_expertise',
     name: 'Merchant Expertise',

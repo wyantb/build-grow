@@ -110,7 +110,13 @@ The first three are true accrued resources; `world_influence` is derived:
 - **Production Influence** accrues every tick from overflow — when a
   capped raw-material or manufactured resource is still produced past
   its storage cap, the discarded amount becomes `overflow × baseFactor`
-  of this resource, scaled by the accrual multiplier. Resources that
+  of this resource (raw materials ÷ `RAW_INFLUENCE_MOD`) times the capped
+  multiplier (x1.25, up to x2.0 with Faith buys), scaled by the accrual multiplier.
+  With the Production Influence Faith buy, every unit produced pays the
+  base amount instead, times the capped multiplier while the resource sits
+  at its cap, and overflow pays nothing more (see `rebirth.md`). Plays,
+  discourse and manuscript at their cap take the capped multiplier on their
+  co-produced influence too. Resources that
   co-produce their own influence are excluded, so they are never counted
   twice: plays → cultural influence, manuscript → scientific influence,
   discourse → half cultural and half scientific (`productionInfluence`

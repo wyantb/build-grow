@@ -53,7 +53,8 @@ Five tabs:
   See the "Faith Power" section below.
 - **Confirm.** Where the player carries the time travel out.
   The elf is on offer only once the first village is friendly: a village's
-  `friendlyBoost.rebirthSpecies` (`{ elf: 1 }` for the first village) adds
+  `friendlyBoost.rebirthSpecies` (`{ elf: 1 }` for the first village, `{ gnome: 1 }` for
+  the fourth, Per-Thoth: strong wisdom and intelligence, aether efficiency 75) adds
   that many lives of the species to the time travel pool each time a time travel
   begins while the village is friendly. A village's `discoveryStoryId` fires
   its story beat once ever when it is first discovered, and its
@@ -153,6 +154,8 @@ to date, read-only, each with its description as a tooltip and a level count
 | Lineage | varies | per-species-per-stat | +2 to one species stat |
 | City Vault | exponential | per-resource | +200 flat storage to the city center for one resource |
 | Smith Perks (bronze / iron / steel) | 3 then 6 / 5 then 8 / 6 then 10 | 2 steps per smith perk, bought in order | Step 1 makes the smith's tool improvement compound per worker; step 2 opens a tech in future worlds that extends the improvement to the matching caster |
+| Production Influence | 5 | one-time; needs the `faith_production_knowledge` skill (village 4, friendly) | Raw and manufactured production co-produces production influence at the overflow rate, in place of overflow influence; a source at its cap takes the capped multiplier and cap bonus |
+| Capped Influence | 10, 20, then 50 | 3 levels, bought in order; needs the `faith_production_knowledge` skill | Raises the capped multiplier (every capped resource earns x1.25 from the start) to x1.5, x1.75 and x2.0 |
 | Monument Devotion (Forge Devotion) | 3, then 6 | 2 levels, one buy per monument | Level 1 unlocks that monument's production boost, level 2 its cap bonus (with the copies; see `monuments.md`) |
 
 - The repeating % buys (Hoarding, Scholarship, Yield, Craftsmanship) are
@@ -221,7 +224,16 @@ each loop and accumulate tick by tick:
 - **`production_influence`** — accrued every tick, before resources are
   clamped to their caps. When a capped raw-material or manufactured
   resource is still being produced past its cap, the discarded overflow
-  becomes `overflow × baseFactor` of this resource. A resource that
+  becomes `overflow × baseFactor` of this resource (raw materials divided by
+  `RAW_INFLUENCE_MOD`), times the **capped multiplier**: x1.25 from the start,
+  raised by the Capped Influence Faith buy to x1.5, x1.75 and x2.0. With the
+  **Production Influence** Faith buy owned, raw and manufactured resources
+  co-produce instead, as culture and science do: every unit a job produces
+  yields `baseFactor` (÷ `RAW_INFLUENCE_MOD` for raw materials) of this
+  resource alongside the resource, and their overflow pays nothing, so no
+  unit is counted twice. A source at its cap at the start of the tick takes
+  the capped multiplier and the monuments' cap bonus on that co-produced
+  influence. A resource that
   carries `productionInfluence` (plays) is excluded: it already pays out
   `cultural_influence` at production, so its overflow never also becomes
   production influence.
@@ -230,6 +242,10 @@ each loop and accumulate tick by tick:
   becomes `overflow × SCIENTIFIC_INFLUENCE_FACTOR` (0.5, i.e. overflow ÷ 2). It is also co-produced
   co-produced: `manuscript` feeds it fully and `discourse` feeds half of its
   influence, at `1 unit per baseFactor` of net production.
+
+A co-producing source (plays, discourse, manuscript) that sits at its cap at
+the start of the tick multiplies its co-produced influence by the same capped
+multiplier (x1.25, up to x2.0) and adds the monuments' cap bonus.
 
 The accrual (`production_influence` and `scientific_influence`), cap bonus
 included, is multiplied by an **accrual multiplier** (below) before it is added.
