@@ -2357,6 +2357,7 @@ body.light-mode .settings-status-error {
 /* --- Rebirth (the gold button and the view the player is taken to) --- */
 .rebirth-panel {
   padding: 10px 0;
+  padding-top: 0;
 }
 
 .rebirth-intro {

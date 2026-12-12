@@ -135,7 +135,6 @@ const SettingsPanel: Component = () => {
 
   return (
     <div class="settings-panel">
-      <h2>Settings</h2>
       <p class="settings-intro">
         Preferences are saved to this browser and apply immediately.
       </p>
