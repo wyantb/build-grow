@@ -27,10 +27,11 @@ export const TECH_PERIODS = {
   bronze: { name: 'Bronze Age', order: 1 },
   late_bronze: { name: 'Late Bronze Age', order: 2 },
   iron: { name: 'Iron Age', order: 3 },
-  classical: { name: 'Classical Age', order: 4 },
-  steel: { name: 'Steel Age', order: 5 },
-  victorian: { name: 'Victorian Age', order: 6 },
-  belle_epoque: { name: 'Belle Époque', order: 7 },
+  roman: { name: 'Roman Age', order: 4 },
+  islamic_golden_age: { name: 'Islamic Golden Age', order: 5 },
+  steel: { name: 'Steel Age', order: 6 },
+  victorian: { name: 'Victorian Age', order: 7 },
+  belle_epoque: { name: 'Belle Époque', order: 8 },
 } as const;
 
 export type PeriodId = keyof typeof TECH_PERIODS;
@@ -363,7 +364,7 @@ export const TECHNOLOGIES = {
     description: 'Cut limestone and burn it into lime, then mix it with stone and water to set concrete that hardens like rock. Unlocks the limestone quarry and the concrete mixer.',
     researchCost: 1300,
     prereqs: ['iron_chisel'],
-    period: 'classical',
+    period: 'roman',
   }),
   urbanism: makeTech({
     id: 'urbanism',
@@ -371,7 +372,7 @@ export const TECHNOLOGIES = {
     description: 'Stack homes four stories high with concrete and clay. Unlocks the Insula, a dense residential block that houses four people.',
     researchCost: 1200,
     prereqs: ['farm_houses', 'iron_chisel', 'philosophy'],
-    period: 'classical',
+    period: 'roman',
   }),
   patronage_system: makeTech({
     id: 'patronage_system',
@@ -379,7 +380,7 @@ export const TECHNOLOGIES = {
     description: 'Wealthy patrons fund the workshops and academies, doubling their capacity. Unlocks the Patronize line of follow-on research.',
     researchCost: 1400,
     prereqs: ['urbanism'],
-    period: 'classical',
+    period: 'roman',
   }),
   manuscript_binding: makeTech({
     id: 'manuscript_binding',
@@ -387,7 +388,7 @@ export const TECHNOLOGIES = {
     description: 'Bind the recorded debates of philosophers into durable codices. Unlocks the Scriptorium and the scribe.',
     researchCost: 1500,
     prereqs: ['patronage_system'],
-    period: 'classical',
+    period: 'islamic_golden_age',
   }),
   patronize_library: makeTech({
     id: 'patronize_library',
@@ -395,7 +396,7 @@ export const TECHNOLOGIES = {
     description: 'A patron endows every library, adding 100 to its research storage.',
     researchCost: 1600,
     prereqs: ['patronage_system'],
-    period: 'classical',
+    period: 'roman',
   }),
   patronize_paper_makers: makeTech({
     id: 'patronize_paper_makers',
@@ -403,7 +404,7 @@ export const TECHNOLOGIES = {
     description: 'A patron funds a second paper maker at every paper mill.',
     researchCost: 2500,
     prereqs: ['patronage_system'],
-    period: 'classical',
+    period: 'roman',
   }),
   patronize_academia: makeTech({
     id: 'patronize_academia',
@@ -411,7 +412,7 @@ export const TECHNOLOGIES = {
     description: 'A patron endows every academia, adding 250 to its research storage.',
     researchCost: 3000,
     prereqs: ['patronage_system'],
-    period: 'classical',
+    period: 'roman',
   }),
   reinforced_concrete_shed: makeTech({
     id: 'reinforced_concrete_shed',
@@ -420,7 +421,7 @@ export const TECHNOLOGIES = {
     researchCost: 3000,
     materialCost: { concrete: 50 },
     prereqs: ['iron_reinforcement', 'urbanism'],
-    period: 'classical',
+    period: 'roman',
   }),
   drama_guild: makeTech({
     id: 'drama_guild',
@@ -428,7 +429,7 @@ export const TECHNOLOGIES = {
     description: 'A formal guild of dramaturges stages manuscripts as living culture. Unlocks the Drama Guild and lifts playwright productivity.',
     researchCost: 3500,
     prereqs: ['drama', 'manuscript_binding'],
-    period: 'classical',
+    period: 'islamic_golden_age',
   }),
   dramatic_culture: makeTech({
     id: 'dramatic_culture',
@@ -436,7 +437,7 @@ export const TECHNOLOGIES = {
     description: 'The dramaturge\'s craft spreads through the scriptorium and paper mill, lifting scribe and paper maker productivity.',
     researchCost: 3750,
     prereqs: ['drama_guild'],
-    period: 'classical',
+    period: 'islamic_golden_age',
   }),
   glassblowing: makeTech({
     id: 'glassblowing',
@@ -444,15 +445,15 @@ export const TECHNOLOGIES = {
     description: 'Melt silica sand and blow it into glass — lenses, vessels, and windows. Unlocks the sand quarry, the glassworks, and the glassblower.',
     researchCost: 3500,
     prereqs: ['masonry'],
-    period: 'classical',
+    period: 'roman',
   }),
   astronomy: makeTech({
     id: 'astronomy',
     name: 'Astronomy',
-    description: 'Chart the sky from an observatory. The classical capstone: it gates the first time travel and the discovery of the second village. Unlocks the Observatory and the astronomer.',
+    description: 'The Islamic Golden Age capstone; your people use this to understand, and to orient your monuments to the skies above. Gives a small lump sum of map knowledge on unlocking. Unlocks the Observatory and the astronomer.',
     researchCost: 4000,
     prereqs: ['masonry', 'manuscript_binding'],
-    period: 'classical',
+    period: 'islamic_golden_age',
     grant: { geo_knowledge: 350 },
   }),
   monuments: makeTech({
@@ -461,7 +462,7 @@ export const TECHNOLOGIES = {
     description: 'Build grand monuments and temples as an expression of your power and people\'s skills. Unlocks monuments, built progressively from the City Center.',
     researchCost: 5000,
     prereqs: ['astronomy'],
-    period: 'classical',
+    period: 'islamic_golden_age',
     requiresSkills: ['faith_instinct'],
     skillLockedNote: 'You need to explore and discover something; your people are stuck, and refusing to do more complex work.',
   }),
@@ -471,7 +472,7 @@ export const TECHNOLOGIES = {
     description: 'More of your people are inspired and prepared to perform the rites of a shaman.',
     researchCost: 9500,
     prereqs: ['monuments', 'shamanist_mana_rituals'],
-    period: 'classical',
+    period: 'islamic_golden_age',
     aetherTech: true,
   }),
   coal_mining: makeTech({

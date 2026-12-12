@@ -80,14 +80,20 @@ split (stronger, blacksmith-forged), cross-era boosts for older jobs
 *Assumes:* a working bronze economy, a blacksmith, and enough research
 storage for four-digit techs (academias help).
 
-### Classical Age (~1200-5000)
-*Vibe:* civilization. Masonry and concrete, dense housing, patronage
-(capacity multipliers), manuscripts and the drama guild, glass, then the
-capstones: **Astronomy** (the first-loop chapter's gate; it grants
-geo-knowledge for village 2) and **Monuments**. The most varied era: a
-cluster of mid-priced economy techs lead into two very expensive capstones.
-*Assumes:* several libraries and academias, the cultural chain running, and
-sand and glass production for the Observatory and monument bills.
+### Roman Age (~1200-3500)
+*Vibe:* civic building. Masonry and concrete, urbanism and dense housing,
+glassblowing, and the patronage chain (capacity multipliers for libraries,
+paper mills and academias).
+*Assumes:* several libraries and academias, and sand and glass production
+for the next era's Observatory bill.
+
+### Islamic Golden Age (~1500-9500)
+*Vibe:* scholarship and capstones. Manuscript binding and the drama guild,
+then the capstones: **Astronomy** (the first-loop chapter's gate; it grants
+geo-knowledge for village 2) and **Monuments**, with Shamanist Rituals II
+after them. A few mid-priced techs lead into two very expensive capstones.
+*Assumes:* the cultural chain running and sand and glass production for the
+Observatory and monument bills.
 
 Monuments is gated by a **skill** (Faith Instinct, earned by discovering
 village 2) as well as prereqs, and shows in a locked style until then;
@@ -128,7 +134,7 @@ steel line to research.
   research is 10% higher.
 - `urban_rowhomes` (15000, needs Monuments and Steel Production) turns every
   hut into a Rowhome: 1 more housing each, and 5 clay on the base cost.
-*Assumes:* a finished set of classical chains, a friendly Hephaestia for
+*Assumes:* a finished set of Roman and Islamic Golden Age chains, a friendly Hephaestia for
 coffee, and a deep discourse supply.
 
 ### Belle Époque (~19500-27500)
@@ -162,7 +168,7 @@ when its first tech lands.
 - **Building reinforcement.** Some metal techs instantly expand every
   existing shed and make new sheds cost that metal. Their research cost is
   tuned near the city center's cap for the tier's metal.
-- **Patronage.** A mid-classical branch whose techs double or boost the
+- **Patronage.** A Roman Age branch whose techs double or boost the
   capacity of a family of buildings (library, paper mill, academia).
 - **Tech grants.** A tech may `grant` resources when researched (the
   inverse of `materialCost`); today only Astronomy does, crediting

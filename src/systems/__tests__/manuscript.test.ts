@@ -8,18 +8,18 @@ import { TECHNOLOGIES } from '../../data/technologies.js';
 const baseTechs = ['writing', 'drama', 'philosophy', 'clay_making', 'patronage_system'];
 
 /**
- * The Manuscript chain: manuscript_binding (a classical tech, prereq
+ * The Manuscript chain: manuscript_binding (an Islamic Golden Age tech, prereq
  * patronage_system) unlocks the Scriptorium, whose scribes bind discourse
  * and paper into manuscripts. Discourse comes from the philosopher's second
  * output (see discourse.test.ts). See game_design/buildings.md,
  * game_design/jobs.md, and game_design/resources.md.
  */
 describe('the manuscript chain', () => {
-  it('manuscript_binding is a classical tech gated behind patronage_system', () => {
+  it('manuscript_binding is an Islamic Golden Age tech gated behind patronage_system', () => {
     expect.assertions(3);
     const tech = TECHNOLOGIES.manuscript_binding;
     expect(tech).toBeDefined();
-    expect(tech.period).toBe('classical');
+    expect(tech.period).toBe('islamic_golden_age');
     expect(tech.prereqs).toContain('patronage_system');
   });
 

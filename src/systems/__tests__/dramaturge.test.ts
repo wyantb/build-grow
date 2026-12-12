@@ -8,7 +8,7 @@ import { getBuildingType } from '../../data/buildings.js';
 const baseTechs = ['writing', 'drama', 'philosophy', 'clay_making', 'patronage_system', 'manuscript_binding'];
 
 /**
- * The Drama Guild line. drama_guild (classical, prereq drama +
+ * The Drama Guild line. drama_guild (islamic_golden_age, prereq drama +
  * manuscript_binding) unlocks the Drama Guild building and the dramaturge,
  * who burns plays + manuscripts into cultural influence and lifts
  * playwright productivity. dramatic_culture (prereq drama_guild) extends
@@ -16,11 +16,11 @@ const baseTechs = ['writing', 'drama', 'philosophy', 'clay_making', 'patronage_s
  * game_design/buildings.md, game_design/jobs.md.
  */
 describe('the drama guild line', () => {
-  it('drama_guild and dramatic_culture are classical techs', () => {
+  it('drama_guild and dramatic_culture are Islamic Golden Age techs', () => {
     expect.assertions(4);
-    expect(TECHNOLOGIES.drama_guild.period).toBe('classical');
+    expect(TECHNOLOGIES.drama_guild.period).toBe('islamic_golden_age');
     expect(TECHNOLOGIES.drama_guild.prereqs).toEqual(expect.arrayContaining(['drama', 'manuscript_binding']));
-    expect(TECHNOLOGIES.dramatic_culture.period).toBe('classical');
+    expect(TECHNOLOGIES.dramatic_culture.period).toBe('islamic_golden_age');
     expect(TECHNOLOGIES.dramatic_culture.prereqs).toContain('drama_guild');
   });
 

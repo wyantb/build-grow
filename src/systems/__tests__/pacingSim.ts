@@ -32,7 +32,7 @@ import { CAPPED_RESOURCES, type CappedResource } from '../../data/resources.js';
  * `firstRebirth` is the canonical run: research to the late-bronze period
  * and build toward the Observatory-led rebirth gate. `ironAge` continues
  * past rebirth scope into the iron period, researching the iron tool suite
- * and philosophy. `classicalAge` adds the Observatory chain. `monument` plays
+ * and philosophy. `classicalAge` adds the Roman and Islamic Golden Age techs through the Observatory chain. `monument` plays
  * on through Monuments research to the first Temple of the Grand Forge.
  * `victorian` plays on past the Forge through the steel and Victorian techs
  * that lead to Medicine, and builds the Temple of the Unknown.
@@ -59,13 +59,13 @@ const isOutOfPolicy = (techId: string, scope: Scope): boolean =>
 const SCOPE_CEILING: Record<Scope, number> = {
   firstRebirth: PERIOD_INDEX('late_bronze'),
   ironAge: PERIOD_INDEX('iron'),
-  classicalAge: PERIOD_INDEX('classical'),
-  monument: PERIOD_INDEX('classical'),
+  classicalAge: PERIOD_INDEX('islamic_golden_age'),
+  monument: PERIOD_INDEX('islamic_golden_age'),
   victorian: PERIOD_INDEX('victorian'),
 };
 
 /**
- * The techs the `victorian` scope researches beyond the classical ones: the
+ * The techs the `victorian` scope researches beyond the Roman and Islamic Golden Age ones: the
  * chain to Medicine (steel production, salon, theatre audience, learned
  * society, research lab) and nothing else, so the policy does not spend
  * research on the steel tool suite, painting, sculpture or rowhomes.
@@ -86,7 +86,7 @@ const isOutsideScopeList = (techId: string, scope: Scope): boolean => {
   if (scope !== 'victorian') {return false;}
   const tech = TECHNOLOGIES[techId as TechnologyId];
 
-  if (!tech || PERIOD_INDEX(tech.period) <= PERIOD_INDEX('classical')) {return false;}
+  if (!tech || PERIOD_INDEX(tech.period) <= PERIOD_INDEX('islamic_golden_age')) {return false;}
 
   return !(VICTORIAN_TECHS as readonly string[]).includes(techId);
 };

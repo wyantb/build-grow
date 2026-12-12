@@ -10,11 +10,11 @@ import { getBuildingType } from '../../data/buildings.js';
  * building material for the Insula. See game_design/buildings.md.
  */
 describe('the masonry chain', () => {
-  it('masonry tech sits in the classical period behind iron_chisel', () => {
+  it('masonry tech sits in the Roman period behind iron_chisel', () => {
     expect.assertions(3);
     const tech = TECHNOLOGIES.masonry;
     expect(tech).toBeDefined();
-    expect(tech.period).toBe('classical');
+    expect(tech.period).toBe('roman');
     expect(tech.prereqs).toEqual(['iron_chisel']);
   });
 
