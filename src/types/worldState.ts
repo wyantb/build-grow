@@ -166,17 +166,15 @@ export const PendingRebirthSchema = z.object({
 export type PendingRebirth = z.infer<typeof PendingRebirthSchema>;
 
 /**
- * The rebirth pool.
+ * The rebirth pool: how many lives of each species, by species id, the
+ * player may use in the next village.
  *
- * Humans are always present at REBIRTH_LIVES per village; elves accumulate
- * one per completed rebirth.
+ * The default species always holds REBIRTH_LIVES at the start of a rebirth;
+ * every other species accumulates the lives its friendly village grants (a
+ * village's `friendlyBoost.rebirthSpecies`). A species absent from the pool
+ * has no lives.
  */
-export const RebirthPoolSchema = z.object({
-  /** How many humans the player may use in the next village. */
-  human: z.number(),
-  /** How many elves the player may use in the next village. */
-  elf: z.number(),
-}).catchall(z.number()); // Any other species a friendly village offers (e.g. gnome), by species id.
+export const RebirthPoolSchema = z.record(z.string(), z.number());
 
 export type RebirthPool = z.infer<typeof RebirthPoolSchema>;
 
@@ -710,8 +708,7 @@ export const createInitialState = (): WorldState => {
       },
     },
     rebirthPool: {
-      human: 5,
-      elf: 0,
+      [DEFAULT_SPECIES_ID]: 5,
     },
     rebirthSpeciesSeed: createRandomSeed(),
     discoverySeed: createRandomSeed(),

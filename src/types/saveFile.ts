@@ -135,10 +135,7 @@ export const SavePayloadSchema = z.object({
    * Tracks what races are available for the next village. A save written
    * before the pool existed does not have it, so it defaults to zero elves.
    */
-  rebirthPool: z.object({
-    human: z.number().optional(),
-    elf: z.number(),
-  }).catchall(z.number()).optional(),
+  rebirthPool: z.record(z.string(), z.number()).optional(),
   /**
    * The seed the births draw from. A save written before it existed does not
    * have it, so a fresh seed is made on load.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import GameEngine, { REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
+import GameEngine, { REBIRTH_LIVES, REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
 import {
   getBestStatIncrease,
   getRebirthStats,
@@ -768,8 +768,27 @@ describe('the first village friendlyBoost', () => {
 
     engine.beginRebirth();
 
-    expect(engine.getRebirthPool()?.elf).toBe(1);
+    expect(engine.getRebirthPool()['elf']).toBe(1);
     expect(engine.getPendingRebirth()?.after['elf']).toBeDefined();
+  });
+
+  it('gives banked lives of any species a place in the default composition', () => {
+    expect.assertions(3);
+    const world = createTestWorld({
+      monuments: { temple_of_the_grand_forge: 1 },
+      friendlyVillages: 0,
+      gameTime: REBIRTH_SPRING_DAY_TIME,
+      species: { [DEFAULT_SPECIES_ID]: HUMAN_BASE_STATS },
+    });
+    world.rebirthPool = { [DEFAULT_SPECIES_ID]: REBIRTH_LIVES, gnome: 2 };
+    const engine = new GameEngine(world);
+
+    engine.beginRebirth();
+
+    const composition = engine.getPendingRebirth()?.composition ?? {};
+    expect(composition['gnome']).toBe(2);
+    expect(composition[DEFAULT_SPECIES_ID]).toBe(REBIRTH_LIVES - 2);
+    expect(engine.getPendingRebirth()?.after['gnome']).toBeDefined();
   });
 
   it('keeps the elf out of the pool while the village is not friendly', () => {
@@ -783,7 +802,7 @@ describe('the first village friendlyBoost', () => {
 
     engine.beginRebirth();
 
-    expect(engine.getRebirthPool()?.elf).toBe(0);
+    expect(engine.getRebirthPool()['elf'] ?? 0).toBe(0);
     expect(engine.getPendingRebirth()?.composition['elf']).toBeUndefined();
   });
 });

@@ -4,6 +4,7 @@ import { getGameState } from '../../hooks/useGameState.js';
 import { SPECIES, STAT_LABELS } from '../../data/species.js';
 import type { Stats } from '../../data/species.js';
 import { REBIRTH_DISPLAY_STATS } from '../../systems/rebirth.js';
+import { REBIRTH_LIVES } from '../../systems/gameEngine.js';
 import Tooltip from '../ui/Tooltip.js';
 import SettingsPanel from './SettingsPanel.js';
 import StoryView from './StoryView.js';
@@ -18,15 +19,12 @@ const RebirthView: Component = () => {
   const pending = createMemo(() => gameState.getPendingRebirth());
   const pool = createMemo(() => gameState.getRebirthPool());
 
-  /** Total lives available for the next village (always 5). */
-  const totalLives = createMemo(() => {
-    const p = pool();
-
-    // The total number of lives per village is fixed; it does not grow
-    // with the pool.  The pool only caps how many of each species may
-    // be chosen.
-    return p?.human ?? 5;
-  });
+  /**
+   * Total lives available for the next village. The number of lives per
+   * village is fixed; it does not grow with the pool. The pool only caps how
+   * many of each species may be chosen.
+   */
+  const totalLives = (): number => REBIRTH_LIVES;
 
   /** The species whose before/after stats are available. */
   const viewableSpecies = createMemo(() => {
@@ -66,9 +64,7 @@ const RebirthView: Component = () => {
    */
   const increaseRace = (raceId: string) => {
     const p = pool();
-    const poolCount = p !== undefined
-      ? (p as Record<string, number>)[raceId] ?? 0
-      : 0;
+    const poolCount = p[raceId] ?? 0;
 
     if ((composition()[raceId] ?? 0) >= poolCount) {
       return;
@@ -107,7 +103,7 @@ const RebirthView: Component = () => {
   const availableRaces = createMemo(() => {
     const p = pool();
 
-    return Object.entries((p as Record<string, number> | undefined) ?? {})
+    return Object.entries(p)
       .filter(([, count]) => count > 0)
       .map(([id]) => id);
   });
@@ -280,7 +276,7 @@ const RebirthView: Component = () => {
                 const poolCount = createMemo(() => {
                   const p = pool();
 
-                  return (p as Record<string, number> | undefined)?.[raceId] ?? 0;
+                  return p[raceId] ?? 0;
                 });
 
                 return (

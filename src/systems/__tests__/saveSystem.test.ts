@@ -418,8 +418,8 @@ describe('rebirth pool species', () => {
     if (!decoded.ok) {return;}
 
     const restored = deserializePayload(decoded.envelope.state);
-    expect(restored.rebirthPool.human).toBe(5);
-    expect(restored.rebirthPool.elf).toBe(2);
+    expect(restored.rebirthPool['human']).toBe(5);
+    expect(restored.rebirthPool['elf']).toBe(2);
     expect(restored.rebirthPool['gnome']).toBe(3);
   });
 

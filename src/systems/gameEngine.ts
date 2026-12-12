@@ -2526,9 +2526,11 @@ class GameEngine {
     // Each friendly village's `friendlyBoost.rebirthSpecies` adds lives of a
     // species to the pool. Without a friendly village the pool holds only
     // what earlier rebirths banked.
+    // The default species fills every village: it always has the full
+    // REBIRTH_LIVES, and the other species' lives take places from it.
     const pool: Record<string, number> = {
       ...this.state.rebirthPool,
-      human: REBIRTH_LIVES,
+      [DEFAULT_SPECIES_ID]: REBIRTH_LIVES,
     };
 
     for (const village of this.state.exploration.villages) {
@@ -2539,7 +2541,7 @@ class GameEngine {
       }
     }
 
-    this.state.rebirthPool = pool as typeof this.state.rebirthPool;
+    this.state.rebirthPool = pool;
 
     // If a pooled species is not yet in the world roster, add it now so
     // confirmRebirth can find it as a template.
@@ -2610,20 +2612,20 @@ class GameEngine {
 
     const after = getRebirthStatsPerSpecies(speciesStats, speciesCounts, this.random);
 
-    // Default composition: all lives are humans, minus any elves already
-    // earned.  The player can change the split before confirming.
-    const composition: Record<string, number> = {
-      [DEFAULT_SPECIES_ID]: pool['human'] ?? REBIRTH_LIVES,
-    };
+    // Default composition: every life is of the default species, minus the
+    // lives every other pooled species has earned, taken in catalog order
+    // while places remain. The player can change the split before confirming.
+    let remaining = pool[DEFAULT_SPECIES_ID] ?? REBIRTH_LIVES;
+    const composition: Record<string, number> = {};
 
-    const earnedElves = pool['elf'] ?? 0;
-
-    if (earnedElves > 0 && (composition[DEFAULT_SPECIES_ID] ?? 0) > 0) {
-      const elves = Math.min(earnedElves, composition[DEFAULT_SPECIES_ID] ?? 0);
-
-      composition[DEFAULT_SPECIES_ID] = (composition[DEFAULT_SPECIES_ID] ?? 0) - elves;
-      composition['elf'] = elves;
+    for (const species of SPECIES) {
+      if (species.id === DEFAULT_SPECIES_ID) {continue;}
+      const lives = Math.min(pool[species.id] ?? 0, remaining);
+      if (lives <= 0) {continue;}
+      composition[species.id] = lives;
+      remaining -= lives;
     }
+    composition[DEFAULT_SPECIES_ID] = remaining;
 
     this.state.pendingRebirth = {
       before,
@@ -2687,8 +2689,8 @@ class GameEngine {
    * Carry out the pending rebirth.
    *
    * The world is replaced by a new one, built from the player's chosen
-   * composition. The player earns one elf in the rebirth pool for each
-   * village they leave behind. Jobs are auto-staffed by species quality.
+   * composition. The pool carries into the new world as the player left it.
+   * Jobs are auto-staffed by species quality.
    */
   confirmRebirth(): boolean {
     const pending = this.state.pendingRebirth;

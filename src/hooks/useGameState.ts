@@ -290,9 +290,7 @@ export const useGameState = () => {
       state.market.sells = { ...engineState.market.sells };
 
       // Mirror the rebirth pool, every species in it.
-      for (const [speciesId, lives] of Object.entries(engineState.rebirthPool)) {
-        state.rebirthPool[speciesId] = lives;
-      }
+      state.rebirthPool = { ...engineState.rebirthPool };
 
       syncArray(state.unlockedBuildings, engineState.unlockedBuildings);
       syncArray(state.researchedTechnologies, engineState.researchedTechnologies);
@@ -405,9 +403,7 @@ export const useGameState = () => {
       state.market.buys = { ...engineState.market.buys };
       state.market.sells = { ...engineState.market.sells };
 
-      for (const [speciesId, lives] of Object.entries(engineState.rebirthPool)) {
-        state.rebirthPool[speciesId] = lives;
-      }
+      state.rebirthPool = { ...engineState.rebirthPool };
 
       syncPendingRebirth(state, engineState.pendingRebirth);
 
