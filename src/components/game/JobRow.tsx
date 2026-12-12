@@ -348,7 +348,7 @@ const getJobTooltip = (
           )}
           {boosts.tool > 1 && (
             <div class="tooltip-stat">
-              {`× ${boosts.tool.toFixed(2)} (smith tools)`}
+              {`× ${boosts.tool.toFixed(2)} (smith/similar job boosts)`}
             </div>
           )}
           {boosts.faith > 1 && (

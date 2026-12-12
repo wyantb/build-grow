@@ -72,6 +72,14 @@ is listed in `game_design/buildings.md` instead. The Caravanserai is one of
 them: it adds no worker, but it gives every merchant an extra trade
 position.
 
+## Affected resources
+
+A job may list `affectsResources`: resources it influences without producing
+or consuming them. The Supply Administrator lists paper and research, since it
+lifts the output of paper makers, philosophers and scribes. A resource's tab
+and the Jobs-tab resource filter treat such a job as using every resource it
+lists, so it appears (with its building) under each of them.
+
 ## Shaman
 
 | Job | Building | Production | Consumption | Stats (primary/secondary) |

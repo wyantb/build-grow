@@ -36,6 +36,13 @@ type JobCatalogEntry = Omit<Job, 'workers' | 'species' | 'production' | 'consump
     consumption?: ResourceOptional;
   }>;
   /**
+   * Resources the job affects without producing or consuming them (the
+   * supply administrator lifts paper and research output through its
+   * boosts). The resource tabs and the Jobs-tab resource filter treat the
+   * job as using each of them.
+   */
+  affectsResources?: ResourceEnum[];
+  /**
    * A productivity multiplier this job grants to other jobs, or a rate
    * multiplier it grants to a resource, while it has active workers
    * (workers that can afford their consumption).
@@ -548,12 +555,13 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'school_supply_depot',
+    affectsResources: ['paper', 'research'],
     production: {},
-    consumption: ZERO,
+    consumption: { paper: 0.4, discourse: 0.20, manuscript: 0.10 },
     boosts: {
       perWorker: 0.25,
       byTech: {
-        school_supply: { paper_maker: 0.25, philosopher: 0.16, scribe: 0.1 },
+        school_supply: { paper_maker: 0.20, philosopher: 0.15, scribe: 0.1 },
       },
     },
   },
@@ -868,7 +876,8 @@ export const jobProducesResource = (jobId: string, key: ResourceEnum): boolean =
   JOBS_BY_RESOURCE.get(key)?.has(jobId) ?? false;
 
 /**
- * True when a job *uses* the given resource — produces it or consumes it.
+ * True when a job *uses* the given resource — produces it, consumes it, or
+ * lists it in `affectsResources`.
  *
  * The Jobs-tab resource filter shows every job relevant to a resource, which
  * means both its producers and its consumers (a player filtering by bronze
@@ -878,6 +887,7 @@ export const jobProducesResource = (jobId: string, key: ResourceEnum): boolean =
  */
 export const jobUsesResource = (jobId: string, key: ResourceEnum): boolean => {
   if (jobProducesResource(jobId, key)) {return true;}
+  if (JOBS[jobId]?.affectsResources?.includes(key)) {return true;}
   const rate = JOBS[jobId]?.consumption[key];
 
   return rate !== undefined && rate > 0;

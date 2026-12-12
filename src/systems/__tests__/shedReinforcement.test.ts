@@ -444,18 +444,18 @@ describe('shed building cap', () => {
 });
 
 describe('reinforced_concrete_shed (third reinforcement tier)', () => {
-  it('has classical-period prereqs iron_reinforcement and urbanism', () => {
+  it('has Roman-period prereqs iron_reinforcement and urbanism', () => {
     expect.assertions(3);
     const tech = TECHNOLOGIES.reinforced_concrete_shed;
     expect(tech).toBeDefined();
     expect(tech.prereqs).toEqual(['iron_reinforcement', 'urbanism']);
-    expect(tech.period).toBe('classical');
+    expect(tech.period).toBe('roman');
   });
 
-  it('has a mid-late classical research cost and a concrete material cost', () => {
+  it('has a mid-late Roman research cost and a concrete material cost', () => {
     expect.assertions(3);
     const tech = TECHNOLOGIES.reinforced_concrete_shed;
-    // Mid-late classical sits in the 2500-3000 band (patronize_paper_makers
+    // Mid-late Roman sits in the 2500-3000 band (patronize_paper_makers
     // is 2500, patronize_academia 3000); a deliberate spend, not a trivial one.
     expect(tech.researchCost).toBeGreaterThanOrEqual(2500);
     expect(tech.researchCost).toBeLessThanOrEqual(3000);
@@ -464,11 +464,11 @@ describe('reinforced_concrete_shed (third reinforcement tier)', () => {
 
   it('its period is never earlier than its prereqs\'', () => {
     expect.assertions(3);
-    // iron_reinforcement is iron (order 3); urbanism is classical (order 4).
-    // reinforced_concrete_shed is classical, so neither prereq is later.
+    // iron_reinforcement is iron (order 3); urbanism is Roman (order 4).
+    // reinforced_concrete_shed is Roman, so neither prereq is later.
     expect(TECHNOLOGIES.iron_reinforcement.period).toBe('iron');
-    expect(TECHNOLOGIES.urbanism.period).toBe('classical');
-    expect(TECHNOLOGIES.reinforced_concrete_shed.period).toBe('classical');
+    expect(TECHNOLOGIES.urbanism.period).toBe('roman');
+    expect(TECHNOLOGIES.reinforced_concrete_shed.period).toBe('roman');
   });
 
   it('adds concrete and glass storage, plus ~50 of everything existing, to every shed', () => {

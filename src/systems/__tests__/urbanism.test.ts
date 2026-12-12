@@ -7,14 +7,14 @@ import { getBuildingType } from '../../data/buildings.js';
 /**
  * Urbanism unlocks the Insula, a dense residential block housing four
  * people. It costs concrete (from the Masonry chain) and a stage of plays,
- * so it lands firmly in the Classical era. See game_design/buildings.md.
+ * so it lands firmly in the Roman era. See game_design/buildings.md.
  */
 describe('urbanism and the insula', () => {
-  it('urbanism sits in the classical period behind farm_houses, iron_chisel and philosophy', () => {
+  it('urbanism sits in the Roman period behind farm_houses, iron_chisel and philosophy', () => {
     expect.assertions(3);
     const tech = TECHNOLOGIES.urbanism;
     expect(tech).toBeDefined();
-    expect(tech.period).toBe('classical');
+    expect(tech.period).toBe('roman');
     expect(tech.prereqs).toEqual(['farm_houses', 'iron_chisel', 'philosophy']);
   });
 

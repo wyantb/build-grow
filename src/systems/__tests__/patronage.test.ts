@@ -15,19 +15,19 @@ const urbanismPrereqs = [
 ];
 
 describe('the patronage line', () => {
-  it('patronage_system sits in the classical period behind urbanism and grants nothing itself', () => {
+  it('patronage_system sits in the Roman period behind urbanism and grants nothing itself', () => {
     expect.assertions(3);
     const tech = TECHNOLOGIES.patronage_system;
-    expect(tech.period).toBe('classical');
+    expect(tech.period).toBe('roman');
     expect(tech.prereqs).toEqual(['urbanism']);
     expect(tech.researchCost).toBe(1400);
   });
 
-  it('each patronize tech gates on patronage_system and sits in the classical period', () => {
+  it('each patronize tech gates on patronage_system and sits in the Roman period', () => {
     expect.assertions(6);
     for (const id of ['patronize_paper_makers', 'patronize_library', 'patronize_academia']) {
       const tech = TECHNOLOGIES[id as keyof typeof TECHNOLOGIES];
-      expect(tech.period).toBe('classical');
+      expect(tech.period).toBe('roman');
       expect(tech.prereqs).toEqual(['patronage_system']);
     }
   });
