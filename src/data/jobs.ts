@@ -18,7 +18,8 @@ type JobCatalogEntry = Omit<Job, 'workers' | 'species' | 'production' | 'consump
   consumption: ResourceOptional;
   /**
    * Marks a job tied to the world's aether. Its row shows the aether
-   * particle effect in a pill-sized slot beside the category pills.
+   * particle effect in a pill-sized slot beside the category pills, and a
+   * species with low aether efficiency staffing it raises a job warning.
    */
   aetherTech?: boolean;
   /**

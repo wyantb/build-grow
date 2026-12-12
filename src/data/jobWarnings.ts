@@ -4,7 +4,7 @@
  * `systems/jobWarnings.ts`. See `game_design/jobs.md`.
  */
 
-/** A species with aether efficiency (`manaSensitivity`) below this is a poor fit for a mana-sensitive job. */
+/** A species with aether efficiency (`manaSensitivity`) below this is a poor fit for an aether job. */
 export const LOW_MANA_SENSITIVITY_THRESHOLD = 50;
 
 export const JOB_WARNING_KINDS = {

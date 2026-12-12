@@ -89,7 +89,7 @@ A job warning flags a likely player mistake. The kinds live in
 through `engine.getJobWarnings()`) derives the active ones from the world on
 every read, and nothing is saved.
 
-- **Low aether efficiency.** A job flagged `manaSensitive` (the shaman) warns
+- **Low aether efficiency.** A job flagged `aetherTech` (the shaman) warns
   once per species that has a worker staffed on it and a `manaSensitivity`
   below `LOW_MANA_SENSITIVITY_THRESHOLD` (50). A species at or above the
   threshold, an unstaffed job and a job without the flag never warn.

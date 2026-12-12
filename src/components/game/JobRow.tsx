@@ -501,8 +501,6 @@ const JobRow: Component<{
   const jobWarnings = () => gameState.getJobWarnings().filter((w) => w.jobId === job().id);
 
   const warningTooltip = (): string => jobWarnings().map((w) => {
-    const name = gameState.state.species[w.speciesId]?.name ?? w.speciesId;
-
     return `One or more workers have a low aether efficiency (${w.value} < ${LOW_MANA_SENSITIVITY_THRESHOLD}). Consider setting this job to the topmost position in the jobs tab to prioritize it for a mana sensitive species to work.`;
   }).join('\n');
 

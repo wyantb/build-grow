@@ -153,7 +153,7 @@ describe('getResearchableTechCount', () => {
 });
 
 describe('getJobWarnings (Jobs tab warning count)', () => {
-  it('counts one warning per low-sensitivity species staffed on a mana-sensitive job', () => {
+  it('counts one warning per low-sensitivity species staffed on a aether job', () => {
     expect.assertions(2);
     const low = new GameEngine(createTestWorld({
       population: 5,
