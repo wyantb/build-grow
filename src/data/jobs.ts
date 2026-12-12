@@ -397,7 +397,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   dramaturge: {
     id: 'dramaturge',
     name: 'Dramaturge',
-    description: 'Stages manuscripts as living culture, burning plays and codices into broad cultural influence.',
+    description: 'A master of the stage and a champion of the wider culture; they help the arts flourish.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'drama_guild',
