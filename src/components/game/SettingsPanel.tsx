@@ -183,17 +183,16 @@ const SettingsPanel: Component = () => {
 
       <Show when={gameState.hasSkill('mana_instinct')}>
         <div class="settings-section">
-          <h3>Shaman attunement</h3>
+          <h3>Shaman Prioritization</h3>
 
-          {/* TODO BRIAN */}
           <p class="settings-intro">
             Shamans boost the district that would produce the largest share of the chosen
-            monument's bill.
+            monument's next 1% progress chunk.
           </p>
 
           <div class="settings-row">
             <label class="settings-label" for="shaman-attunement-mode">
-              Attunement
+              Prioritization
             </label>
             <select
               id="shaman-attunement-mode"
@@ -235,7 +234,6 @@ const SettingsPanel: Component = () => {
             </select>
           </div>
 
-          {/* TODO BRIAN */}
           <p class="settings-help">
             A monument counts as being built once its first step is paid, while its build is
             switched on. The boost only moves to a new district when that district leads the

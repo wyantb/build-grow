@@ -81,3 +81,22 @@ export const getBuyPrice = (resource: MarketResource): number =>
 /** Price the player receives for selling one unit of `resource`. */
 export const getSellPrice = (resource: MarketResource): number =>
   RESOURCE_BASE_FACTORS[resource] * SELL_PRICE_MULTIPLIER;
+
+/**
+ * The resources the gold tab lists as trades: every resource in `pinned`
+ * (the trades active when the tab was opened) plus every resource with a buy
+ * or sell order now, in market order. A pinned trade stays listed after its
+ * order is cleared.
+ */
+export const getListedTrades = (
+  pinned: readonly MarketResource[],
+  orders: { buys: Partial<Record<string, number>>; sells: Partial<Record<string, number>> },
+): MarketResource[] =>
+  MARKET_RESOURCES.filter((key) =>
+    pinned.includes(key) || (orders.buys[key] ?? 0) > 0 || (orders.sells[key] ?? 0) > 0,
+  );
+
+/** The resources that have a buy or sell order in `orders`. */
+export const getOrderedResources = (
+  orders: { buys: Partial<Record<string, number>>; sells: Partial<Record<string, number>> },
+): MarketResource[] => getListedTrades([], orders);

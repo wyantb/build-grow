@@ -8,8 +8,9 @@ import Tooltip from '../ui/Tooltip.js';
 import { WarningIcon } from '../ui/icons.js';
 import { RESOURCES, RAW_MATERIAL_RESOURCES, MANUFACTURED_RESOURCES, METAPHYSICAL_RESOURCES, INFLUENCE_RESOURCES } from '../../data/resources.js';
 import type { ResourceEnum, ResourceEntry, CappedResource } from '../../data/resources.js';
-import { focusResource, clearResourceFocus, isResourceFocusable } from '../../hooks/useResourceFocus.js';
-import { getResourceTab, toggleResourceTab } from '../../hooks/useResourceTab.js';
+import { focusResource, clearResourceFocus } from '../../hooks/useResourceFocus.js';
+import { getResourceTab, toggleResourceTab, isResourceTabTarget, pinTrades } from '../../hooks/useResourceTab.js';
+import { getOrderedResources } from '../../data/market.js';
 import type { VillageTab } from '../../App.js';
 
 type ResourceRowDef = {
@@ -226,11 +227,15 @@ const ResourceRow = (props: {
   };
 
   // Clicking a resource row opens the resource tab on that resource and
-  // jumps to it; clicking the shown resource again removes the tab. Ignored for resources with no jobs to list (gold and the
+  // jumps to it; clicking the shown resource again removes the tab. Ignored for resources with no jobs to list (the
   // influences), so a click on those is a no-op rather than a silent failure.
+  // Opening the gold tab pins the trades active at that moment.
   const onRowClick = (): void => {
-    if (!isResourceFocusable(props.row.key)) {return;}
+    if (!isResourceTabTarget(props.row.key)) {return;}
     if (toggleResourceTab(props.row.key)) {
+      if (props.row.key === 'gold') {
+        pinTrades(getOrderedResources(gameState.getMarketOrders()));
+      }
       props.openTab('resource');
     }
   };

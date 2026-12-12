@@ -2,10 +2,13 @@ import { createSignal } from 'solid-js';
 import { RESOURCES } from '../data/resources.js';
 import type { ResourceEnum } from '../data/resources.js';
 import { isResourceFocusable } from './useResourceFocus.js';
+import type { MarketResource } from '../data/market.js';
 
 /**
  * What the resource tab can show: a resource, or the population (not a
- * resource, but it has a row in the resource panel of its own).
+ * resource, but it has a row in the resource panel of its own). Gold is
+ * included: its tab lists the merchant buildings, the merchant job and the
+ * active trades.
  */
 export type ResourceTabTarget = ResourceEnum | 'population';
 
@@ -13,9 +16,9 @@ export type ResourceTabTarget = ResourceEnum | 'population';
 export const getResourceTabName = (target: ResourceTabTarget): string =>
   target === 'population' ? 'Population' : RESOURCES[target].name;
 
-/** True when a target can have a tab: the population, or a focusable resource. */
+/** True when a target can have a tab: the population, gold, or a focusable resource. */
 export const isResourceTabTarget = (target: ResourceTabTarget): boolean =>
-  target === 'population' || isResourceFocusable(target);
+  target === 'population' || target === 'gold' || isResourceFocusable(target);
 
 /**
  * The target the resource tab shows, or `null` before the player has
@@ -31,17 +34,34 @@ export const isResourceTabTarget = (target: ResourceTabTarget): boolean =>
 
 const [resourceTab, setResourceTab] = createSignal<ResourceTabTarget | null>(null);
 
+/**
+ * The trades that were active when the gold tab was opened. They stay listed
+ * until the tab is removed or retargeted, even if their orders are cleared.
+ */
+const [pinnedTrades, setPinnedTrades] = createSignal<readonly MarketResource[]>([]);
+
+/** The trades pinned by the gold tab; empty when it is not showing. */
+export const getPinnedTrades = (): readonly MarketResource[] => pinnedTrades();
+
+/** Pin the trades active now. The resource panel calls this when it opens the gold tab. */
+export const pinTrades = (resources: readonly MarketResource[]): void => {
+  setPinnedTrades([...resources]);
+};
+
 /** The resource the resource tab shows, or `null` when there is no tab. */
 export const getResourceTab = (): ResourceTabTarget | null => resourceTab();
 
 /**
  * Point the resource tab at a resource. Ignored for resources that are not
- * focusable (gold and the influence currencies have no jobs to list), so a
+ * focusable (the influence currencies have no jobs to list), so a
  * click on them is a no-op.
  */
 export const openResourceTab = (key: ResourceTabTarget): void => {
   if (!isResourceTabTarget(key)) {
     return;
+  }
+  if (key !== 'gold') {
+    setPinnedTrades([]);
   }
   setResourceTab(key);
 };
@@ -57,9 +77,13 @@ export const toggleResourceTab = (key: ResourceTabTarget): boolean => {
     return false;
   }
   if (resourceTab() === key) {
+    setPinnedTrades([]);
     setResourceTab(null);
 
     return false;
+  }
+  if (key !== 'gold') {
+    setPinnedTrades([]);
   }
   setResourceTab(key);
 
@@ -68,5 +92,6 @@ export const toggleResourceTab = (key: ResourceTabTarget): boolean => {
 
 /** Remove the resource tab. */
 export const closeResourceTab = (): void => {
+  setPinnedTrades([]);
   setResourceTab(null);
 };

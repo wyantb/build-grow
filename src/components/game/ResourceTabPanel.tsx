@@ -1,11 +1,14 @@
 import { For, Show, createMemo } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
-import { getAvailableJobIds, getResourceTabEntries } from '../../data/jobs.js';
+import { getAvailableJobIds, getResourceTabEntries, getGoldTabEntries } from '../../data/jobs.js';
 import { buildingProvidesHousing } from '../../data/buildings.js';
+import { getPinnedTrades } from '../../hooks/useResourceTab.js';
 import type { ResourceTabTarget } from '../../hooks/useResourceTab.js';
+import { getListedTrades } from '../../data/market.js';
 import BuildingButton from './BuildingButton.js';
 import JobRow from './JobRow.js';
+import MarketRow from './MarketRow.js';
 
 /**
  * The resource tab's body: the buildings that house the jobs using the
@@ -16,6 +19,11 @@ import JobRow from './JobRow.js';
  * resource). The jobs are the ones the Jobs tab filters to for the same
  * resource, in the player's job order, without the reorder controls.
  *
+ * For gold the tab lists the market and the buildings that boost merchants,
+ * the merchant job, and the trades: those active when the tab was opened
+ * (which stay listed until the tab is removed) plus any the player starts
+ * since.
+ *
  * For the population the tab lists the unlocked buildings that provide
  * housing, built or not, and no jobs.
  */
@@ -23,6 +31,7 @@ const ResourceTabPanel: Component<{ resource: ResourceTabTarget }> = (props) => 
   const gameState = getGameState();
 
   const isPopulation = () => props.resource === 'population';
+  const isGold = () => props.resource === 'gold';
 
   const entries = createMemo(() => {
     const target = props.resource;
@@ -31,10 +40,13 @@ const ResourceTabPanel: Component<{ resource: ResourceTabTarget }> = (props) => 
       return { jobIds: [], buildingIds: new Set<string>() };
     }
 
-    return getResourceTabEntries(
-      target,
-      getAvailableJobIds(gameState.getBuildingCounts(), gameState.state.jobOrder),
-    );
+    const visibleJobIds = getAvailableJobIds(gameState.getBuildingCounts(), gameState.state.jobOrder);
+
+    if (target === 'gold') {
+      return getGoldTabEntries(visibleJobIds);
+    }
+
+    return getResourceTabEntries(target, visibleJobIds);
   });
 
   const buildings = createMemo(() => {
@@ -57,6 +69,10 @@ const ResourceTabPanel: Component<{ resource: ResourceTabTarget }> = (props) => 
       .filter((job) => job !== undefined);
   });
 
+  const orders = createMemo(() => gameState.getMarketOrders());
+
+  const trades = createMemo(() => getListedTrades(getPinnedTrades(), orders()));
+
   return (
     <div class="resource-tab-panel">
       <Show when={buildings().length > 0}>
@@ -77,6 +93,17 @@ const ResourceTabPanel: Component<{ resource: ResourceTabTarget }> = (props) => 
             <For each={jobs()} keyed={(job) => job.id}>
               {(job) => <JobRow job={job} extraClass={() => 'job-row-filtering'} />}
             </For>
+          </div>
+        </Show>
+      </Show>
+      <Show when={isGold()}>
+        <h3 class="category-heading">Active Trades</h3>
+        <Show
+          when={trades().length > 0}
+          fallback={<div class="resource-tab-empty">No trades yet. Set them in the Market.</div>}
+        >
+          <div class="market-table">
+            <For each={trades()}>{(resource) => <MarketRow resource={resource} />}</For>
           </div>
         </Show>
       </Show>

@@ -262,7 +262,7 @@ created on the first click; clicking another resource retargets the same
 tab; clicking the resource the tab shows removes it. It is also cleared
 when a time travel ends. The target lives in a module-scope
 signal (`src/hooks/useResourceTab.ts`), is UI state only, and is never
-saved. Resources that cannot be focused (gold, the influences) do nothing
+saved. Resources that cannot have a tab (the influences) do nothing
 on click. The Population row opens the same tab. The row of the resource the
 tab shows carries the filter-active ring.
 
@@ -290,6 +290,17 @@ the hut, and each building with a base `housingBonus` or a researched
 `housingBonusUpgrades` entry, so a farm lists once farm houses is researched.
 `buildingProvidesHousing` in `data/buildings.ts` decides, mirroring the
 sources `getHousingBreakdownState` sums.
+
+**Gold.** The Gold tab (opened from the gold row, which still has no hover
+focus) lists the buildings that house merchants or boost them (the market
+and the caravanserai), the Merchant job, and an Active Trades section.
+`getGoldTabEntries` in `data/jobs.ts` picks the buildings and job; the
+caravanserai comes from `MERCHANT_BOOST_BUILDINGS`. Opening the tab pins the
+trades active at that moment (`pinTrades` in `useResourceTab.ts`). The pinned
+trades stay listed, even once their order is cleared, until the tab is removed or
+retargeted; trades started in the Market while the tab is open are added to
+the list. Each trade is the Market tab's own row (`MarketRow`, inside a
+`.market-table`), so it shows the same prices and sell/clear/buy controls. `getListedTrades` in `data/market.ts` builds the list.
 
 ## Diplomacy tab
 

@@ -909,3 +909,28 @@ export const getResourceTabEntries = (
 
   return { jobIds, buildingIds };
 };
+
+/**
+ * Buildings that carry no merchant job themselves but raise what the
+ * merchants can do (the caravanserai adds a trade position per merchant).
+ */
+export const MERCHANT_BOOST_BUILDINGS: readonly BuildingId[] = ['caravanserai'];
+
+/**
+ * What the gold tab lists: the merchant job (when visible in
+ * `visibleJobIds`), and the buildings that house merchants or boost their
+ * trade positions.
+ */
+export const getGoldTabEntries = (
+  visibleJobIds: string[],
+): { jobIds: string[]; buildingIds: Set<BuildingId> } => {
+  const jobIds = visibleJobIds.filter((jobId) => jobId === 'merchant');
+  const buildingIds = new Set<BuildingId>(MERCHANT_BOOST_BUILDINGS);
+  const merchantBuilding = BUILDING_FOR_JOB['merchant'];
+
+  if (merchantBuilding) {
+    buildingIds.add(merchantBuilding);
+  }
+
+  return { jobIds, buildingIds };
+};

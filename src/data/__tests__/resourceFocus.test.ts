@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach } from 'vitest';
-import { JOBS, JOBS_BY_RESOURCE, jobProducesResource, jobUsesResource, getResourceTabEntries, getAvailableJobIds } from '../jobs.js';
+import { JOBS, JOBS_BY_RESOURCE, jobProducesResource, jobUsesResource, getResourceTabEntries, getAvailableJobIds, getGoldTabEntries } from '../jobs.js';
 import {
   BUILDING_TYPES,
   PRODUCER_BUILDINGS_BY_RESOURCE,
@@ -14,7 +14,8 @@ import {
   getJobResourceFilter,
   setJobFilter,
 } from '../../hooks/useJobResourceFilter.js';
-import { getResourceTab, openResourceTab, closeResourceTab, toggleResourceTab } from '../../hooks/useResourceTab.js';
+import { getResourceTab, openResourceTab, closeResourceTab, toggleResourceTab, pinTrades, getPinnedTrades } from '../../hooks/useResourceTab.js';
+import { MARKET_RESOURCES, getListedTrades } from '../market.js';
 
 const noTechs = new Set<string>();
 
@@ -327,7 +328,7 @@ describe('useResourceTab (resource tab signal)', () => {
 
   it('openResourceTab ignores a non-focusable resource', () => {
     expect.assertions(2);
-    openResourceTab('gold');
+    openResourceTab('cultural_influence');
     expect(getResourceTab()).toBe(null);
     openResourceTab('wood');
     openResourceTab('cultural_influence');
@@ -358,7 +359,7 @@ describe('useResourceTab (resource tab signal)', () => {
 
   it('toggleResourceTab ignores a non-focusable resource', () => {
     expect.assertions(2);
-    expect(toggleResourceTab('gold')).toBe(false);
+    expect(toggleResourceTab('cultural_influence')).toBe(false);
     expect(getResourceTab()).toBe(null);
   });
 
@@ -452,5 +453,48 @@ describe('buildingProvidesHousing', () => {
   it('a building with no housing does not qualify', () => {
     expect.assertions(1);
     expect(buildingProvidesHousing(type('lumberjack'), new Set(['farm_houses']))).toBe(false);
+  });
+});
+
+describe('gold tab', () => {
+  beforeEach(() => {
+    closeResourceTab();
+  });
+
+  it('gold can have a tab but is still not focusable', () => {
+    expect.assertions(4);
+    expect(isResourceFocusable('gold')).toBe(false);
+    expect(toggleResourceTab('gold')).toBe(true);
+    expect(getResourceTab()).toBe('gold');
+    expect(toggleResourceTab('gold')).toBe(false);
+  });
+
+  it('lists the merchant building, the caravanserai and the merchant job', () => {
+    expect.assertions(3);
+    const entries = getGoldTabEntries(['lumberjack', 'merchant']);
+
+    expect(entries.jobIds).toEqual(['merchant']);
+    expect(entries.buildingIds.has('market')).toBe(true);
+    expect(entries.buildingIds.has('caravanserai')).toBe(true);
+  });
+
+  it('pinned trades stay listed after their orders are cleared, and new orders are added', () => {
+    expect.assertions(3);
+    const [first, second] = MARKET_RESOURCES;
+
+    expect(first).toBeDefined();
+    expect(getListedTrades([first!], { buys: {}, sells: {} })).toEqual([first]);
+    expect(getListedTrades([first!], { buys: { [second!]: 1 }, sells: {} })).toEqual([first, second]);
+  });
+
+  it('pins are dropped when the tab is removed or retargeted', () => {
+    expect.assertions(3);
+    pinTrades([MARKET_RESOURCES[0]!]);
+    expect(getPinnedTrades()).toHaveLength(1);
+    openResourceTab('wood');
+    expect(getPinnedTrades()).toHaveLength(0);
+    pinTrades([MARKET_RESOURCES[0]!]);
+    closeResourceTab();
+    expect(getPinnedTrades()).toHaveLength(0);
   });
 });

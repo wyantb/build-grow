@@ -158,7 +158,6 @@ const BuildingButton: Component<{ type: BuildingType }> = (props) => {
           </Show>
           <Show when={props.type.id === 'shaman_hut'}>
             <div class="tooltip-divider" />
-            {/* TODO BRIAN */}
             <div class="tooltip-stat">
               {`Boosting: ${gameState.getShamanBoost().district} (×${gameState.getShamanBoost().boost.toFixed(2)})`}
             </div>

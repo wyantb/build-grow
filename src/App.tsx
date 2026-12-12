@@ -263,7 +263,9 @@ const VillageView: Component<{
                 onClick={() => props.setActiveTab('resource')}
                 tooltip={key() === 'population'
                   ? 'The buildings that house your people.'
-                  : `The buildings and jobs that use ${getResourceTabName(key())}.`}
+                  : key() === 'gold'
+                    ? 'The merchant buildings, the merchant job and your active trades.'
+                    : `The buildings and jobs that use ${getResourceTabName(key())}.`}
               />
             )}
           </Show>
