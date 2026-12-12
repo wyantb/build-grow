@@ -848,26 +848,28 @@ export const jobUsesResource = (jobId: string, key: ResourceEnum): boolean => {
 };
 
 /**
- * What the resource tab lists for a resource: the jobs among `jobIds` that
- * use it, and the buildings that house those jobs.
+ * What the resource tab lists for a resource: the jobs among `visibleJobIds`
+ * that use it, and every building that houses a job using it.
  *
- * `jobIds` is the visible job order, so the result keeps the player's job
- * order and never names a job whose building is not up yet.
+ * `visibleJobIds` is the visible job order, so the jobs keep the player's job
+ * order and never include a job whose building is not up yet. The buildings
+ * come from the whole job catalog instead: a building qualifies by the job it
+ * would add, so one that is not built yet is still listed.
  */
 export const getResourceTabEntries = (
   key: ResourceEnum,
-  jobIds: string[],
+  visibleJobIds: string[],
 ): { jobIds: string[]; buildingIds: Set<BuildingId> } => {
-  const matching = jobIds.filter((jobId) => jobUsesResource(jobId, key));
+  const jobIds = visibleJobIds.filter((jobId) => jobUsesResource(jobId, key));
   const buildingIds = new Set<BuildingId>();
 
-  for (const jobId of matching) {
+  for (const jobId of Object.keys(JOBS)) {
     const buildingId = BUILDING_FOR_JOB[jobId];
 
-    if (buildingId) {
+    if (buildingId && jobUsesResource(jobId, key)) {
       buildingIds.add(buildingId);
     }
   }
 
-  return { jobIds: matching, buildingIds };
+  return { jobIds, buildingIds };
 };

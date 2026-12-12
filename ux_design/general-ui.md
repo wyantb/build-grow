@@ -269,14 +269,18 @@ The pane has two sections, each a flat `category-heading` followed by its
 list:
 
 - **Buildings** — a flex-wrapped `.building-list` of `BuildingButton`s (the
-  same button as the Buildings tab, tooltip included) for the unlocked
-  buildings that house the listed jobs. Not grouped by district.
+  same button as the Buildings tab, tooltip included) for every unlocked
+  building that houses a job producing or consuming the resource. A building
+  qualifies by the job it would add, so one that is not built yet still
+  lists. Not grouped by district.
 - **Jobs** — the `JobRow`s (the same row as the Jobs tab) for the visible
   jobs that produce *or consume* the resource, in the player's job order,
   without the drag handle and order arrows. `getResourceTabEntries` in
-  `data/jobs.ts` picks both lists.
+  `data/jobs.ts` picks both lists: the jobs from the visible jobs, the
+  buildings from the whole job catalog.
 
-A section with nothing to list is left out. The Jobs tab's own resource
+The Buildings section is left out when there is nothing to list. The Jobs header
+always shows; with no jobs it carries a line of plain text underneath. The Jobs tab's own resource
 `<select>` filter is separate state and is not affected by the resource tab.
 
 ## Diplomacy tab

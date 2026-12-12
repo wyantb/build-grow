@@ -410,4 +410,13 @@ describe('getResourceTabEntries (jobs and the buildings housing them)', () => {
     expect(jobIds.every((id) => visible.includes(id))).toBe(true);
     expect(getResourceTabEntries('wood', []).jobIds).toEqual([]);
   });
+
+  it('lists a building whose job is not visible yet, by the job it would add', () => {
+    expect.assertions(3);
+    const unbuilt = getAvailableJobIds({}, allJobIds);
+    const { jobIds, buildingIds } = getResourceTabEntries('iron_ore', unbuilt);
+    expect(buildingIds.has('iron_mine')).toBe(true);
+    expect(jobIds.some((id) => JOBS[id]?.buildingId === 'iron_mine')).toBe(false);
+    expect(getResourceTabEntries('iron_ore', []).buildingIds.has('iron_mine')).toBe(true);
+  });
 });
