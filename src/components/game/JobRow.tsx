@@ -15,6 +15,8 @@ import type { StatName } from '../../data/species.js';
 import type GameEngine from '../../systems/gameEngine.js';
 import type { Job } from '../../types/worldState.js';
 import { TICKS_PER_SECOND } from '../../systems/ticks.js';
+import { WarningIcon } from '../ui/icons.js';
+import { LOW_MANA_SENSITIVITY_THRESHOLD } from '../../data/jobWarnings.js';
 import Tooltip from '../ui/Tooltip.js';
 import AetherParticles from './AetherParticles.js';
 
@@ -496,6 +498,14 @@ const JobRow: Component<{
     return classes.join(' ');
   };
 
+  const jobWarnings = () => gameState.getJobWarnings().filter((w) => w.jobId === job().id);
+
+  const warningTooltip = (): string => jobWarnings().map((w) => {
+    const name = gameState.state.species[w.speciesId]?.name ?? w.speciesId;
+
+    return `One or more workers have a low aether efficiency (${w.value} < ${LOW_MANA_SENSITIVITY_THRESHOLD}). Consider setting this job to the topmost position in the jobs tab to prioritize it for a mana sensitive species to work.`;
+  }).join('\n');
+
   return (
     <div
       ref={props.rowRef}
@@ -507,6 +517,13 @@ const JobRow: Component<{
         <Tooltip content={getJobTooltip(job().id, job().species, gameState.state, gameState.gameEngine)} placement="top">
           <span class="job-label">{job().name}</span>
         </Tooltip>
+        <Show when={jobWarnings().length > 0}>
+          <Tooltip content={warningTooltip()} placement="top">
+            <span class="job-warning-icon" tabindex="0">
+              <WarningIcon />
+            </span>
+          </Tooltip>
+        </Show>
       </div>
       {renderCategoryPills(job().id)}
       <div class="job-row-count">

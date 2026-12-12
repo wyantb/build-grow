@@ -68,6 +68,9 @@ Conventions:
 - **A tab badge** (`.tab-badge`) is a gold-bordered pill showing a count
   (buildable buildings, unlimited jobs, researchable techs). A number
   means the same thing everywhere: "items here need your attention."
+- **A tab warning** (`.tab-warning`) is the amber `WarningIcon` on a tab
+  while it has an active warning (today the Jobs tab, see
+  `game_design/jobs.md` → Job warnings). The tab's tooltip gives the count.
 - **Touch**: `button, .tab` carry `user-select: none`,
   `-webkit-tap-highlight-color: transparent`, and
   `touch-action: manipulation` so a tap fires without the 300ms delay

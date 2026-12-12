@@ -82,6 +82,22 @@ the world pool, and the aether caught boosts one district's production. The
 pull scales with the shaman's aether sensitivity, not the job stats. See
 `game_design/mana.md`.
 
+## Job warnings
+
+A job warning flags a likely player mistake. The kinds live in
+`src/data/jobWarnings.ts`; `getJobWarnings` (`systems/jobWarnings.ts`, read
+through `engine.getJobWarnings()`) derives the active ones from the world on
+every read, and nothing is saved.
+
+- **Low aether efficiency.** A job flagged `manaSensitive` (the shaman) warns
+  once per species that has a worker staffed on it and a `manaSensitivity`
+  below `LOW_MANA_SENSITIVITY_THRESHOLD` (50). A species at or above the
+  threshold, an unstaffed job and a job without the flag never warn.
+
+The Jobs tab shows a warning icon while any warning is active and its tooltip
+gives the count. The job's row shows the icon beside its name, with a tooltip
+naming the species and its value.
+
 ## Classical Age jobs
 
 Three jobs arrive with the Glass / Observatory chain (see

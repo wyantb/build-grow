@@ -1125,6 +1125,26 @@ body.light-mode .job-row {
   min-height: 20px;
 }
 
+/* The warning icon on a job row and on the Jobs tab. */
+.job-warning-icon, .tab-warning {
+  display: inline-flex;
+  align-items: center;
+  color: #e0b341;
+}
+
+.job-warning-icon {
+  margin-left: 6px;
+}
+
+.tab-warning {
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+body.light-mode .job-warning-icon, body.light-mode .tab-warning {
+  color: #8a6d00;
+}
+
 /* A pill-sized, invisible slot that holds the aether particles on an aether job's row. */
 .aether-pill {
   position: relative;

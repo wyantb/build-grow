@@ -60,6 +60,8 @@ the shamans catch `k / (k + λ)` of it, with `k = shamans × MANA_PULL_RATE` and
 `λ = ln 2 / MANA_HALF_LIFE`. At the current rate one neutral shaman catches
 about 24%, two about 39%, four about 56% and eight about 72%.
 
+A shaman whose species has a `manaSensitivity` under 50 raises a job warning (see `game_design/jobs.md`).
+
 The shaman job produces 0.15 research per tick. Its stats are wisdom
 (primary) and intelligence (secondary); aether sensitivity governs only the
 pull. See `jobs.md`.

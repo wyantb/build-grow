@@ -20,6 +20,7 @@ import DiplomacyPanel from './components/game/DiplomacyPanel.js';
 import Tooltip from './components/ui/Tooltip.js';
 import { getResourceTab, closeResourceTab } from './hooks/useResourceTab.js';
 import { RESOURCES } from './data/resources.js';
+import { WarningIcon } from './components/ui/icons.js';
 import { formatNumber } from './utils/formatNumber.js';
 import ResourceTabPanel from './components/game/ResourceTabPanel.js';
 import type GameEngine from './systems/gameEngine.js';
@@ -194,6 +195,20 @@ const VillageView: Component<{
   const buildableCount = createMemo(() => gameState.getBuildableBuildingCount());
   const monumentCounts = createMemo(() => gameState.getMonumentCounts());
   const idleCount = createMemo(() => gameState.getUnlimitedJobWorkerCount());
+  const warningCount = createMemo(() => gameState.getJobWarnings().length);
+
+  const jobsTabTooltip = createMemo(() => {
+    const parts: string[] = [];
+    if (idleCount() > 0) {
+      parts.push(`${idleCount()} ${idleCount() === 1 ? 'life is' : 'lives are'} assigned to the unlimited settler / unemployed jobs`);
+    }
+    if (warningCount() > 0) {
+      parts.push(`${warningCount()} ${warningCount() === 1 ? 'warning' : 'warnings'}`);
+    }
+
+    return parts.length > 0 ? parts.join('. ') : 'Assign your people to work.';
+  });
+
   const researchCounts = createMemo(() => gameState.getResearchableTechCount());
 
   // The resource tab exists once the player has clicked a resource row.
@@ -262,10 +277,13 @@ const VillageView: Component<{
             label="Jobs"
             active={props.activeTab() === 'jobs'}
             onClick={() => props.setActiveTab('jobs')}
-            tooltip={idleCount() > 0
-              ? `${idleCount()} ${idleCount() === 1 ? 'life is' : 'lives are'} assigned to the unlimited settler / unemployed jobs`
-              : 'Assign your people to work.'}
-            badge={idleCount() > 0 ? <TabBadge value={idleCount()} /> : undefined}
+            tooltip={jobsTabTooltip()}
+            badge={(
+              <>
+                {warningCount() > 0 ? <span class="tab-warning"><WarningIcon size={14} /></span> : null}
+                {idleCount() > 0 ? <TabBadge value={idleCount()} /> : null}
+              </>
+            )}
           />
           <TabButton
             label="Research"

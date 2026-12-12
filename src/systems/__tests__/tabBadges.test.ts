@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 import { TECHNOLOGIES } from '../../data/technologies.js';
+import { DEFAULT_SPECIES_ID } from '../../data/species.js';
+import { LOW_MANA_SENSITIVITY_THRESHOLD } from '../../data/jobWarnings.js';
 import type { TechnologyEntry } from '../../data/technologies.js';
 
 // The starting world unlocks hut, lumberjack, quarry, farm, shed and gives
@@ -147,5 +149,24 @@ describe('getResearchableTechCount', () => {
     expect(visible).toBe(
       (Object.values(TECHNOLOGIES) as TechnologyEntry[]).filter((t) => !t.grantedOnly && t.prereqs.length === 0 && !t.requiresSkills?.length).length,
     );
+  });
+});
+
+describe('getJobWarnings (Jobs tab warning count)', () => {
+  it('counts one warning per low-sensitivity species staffed on a mana-sensitive job', () => {
+    expect.assertions(2);
+    const low = new GameEngine(createTestWorld({
+      population: 5,
+      workers: { shaman: 1 },
+      species: { [DEFAULT_SPECIES_ID]: { manaSensitivity: LOW_MANA_SENSITIVITY_THRESHOLD - 1 } },
+    }));
+    const fine = new GameEngine(createTestWorld({
+      population: 5,
+      workers: { shaman: 1 },
+      species: { [DEFAULT_SPECIES_ID]: { manaSensitivity: LOW_MANA_SENSITIVITY_THRESHOLD } },
+    }));
+
+    expect(low.getJobWarnings()).toHaveLength(1);
+    expect(fine.getJobWarnings()).toHaveLength(0);
   });
 });

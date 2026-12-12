@@ -85,6 +85,8 @@ import {
   getShamanBoostState,
   resolveShamanDistrict,
 } from './manaSystem.js';
+import { getJobWarnings } from './jobWarnings.js';
+import type { JobWarning } from './jobWarnings.js';
 import {
   REBIRTH_SPRING_DAY_TIME as _REBIRTH_SPRING_DAY_TIME,
   canRebirthState as canRebirthFn,
@@ -2058,6 +2060,11 @@ class GameEngine {
     }
 
     return count;
+  }
+
+  /** The active job warnings (see `systems/jobWarnings.ts`), derived from the world on each call. */
+  getJobWarnings(): JobWarning[] {
+    return getJobWarnings(this.state);
   }
 
   /**

@@ -1,4 +1,5 @@
 import { createSignal, createMemo } from 'solid-js';
+import type { JobWarning } from '../systems/jobWarnings.js';
 import { createStore } from 'solid-js';
 import type { WorldState, Resource, Stats, Village } from '../types/worldState.js';
 import { createInitialState } from '../types/worldState.js';
@@ -1335,6 +1336,18 @@ export const useGameState = () => {
     return gameEngine.getUnlimitedJobWorkerCount();
   });
 
+  const getJobWarnings = createMemo((): JobWarning[] => {
+    for (const jobId of Object.keys(state.jobs)) {
+      const job = state.jobs[jobId];
+      for (const speciesId of Object.keys(job?.species ?? {})) {
+        void job?.species[speciesId];
+        void state.species[speciesId]?.stats.manaSensitivity;
+      }
+    }
+
+    return gameEngine.getJobWarnings();
+  });
+
   /** Seconds of game time since the last 1% was bought, or null if never. */
   const getMonumentLastStepAgo = (id: string): number | null => {
     const last = state.monuments[id]?.lastStepTime;
@@ -1408,6 +1421,7 @@ export const useGameState = () => {
     getMonumentCounts,
     getMonumentLastStepAgo,
     getUnlimitedJobWorkerCount,
+    getJobWarnings,
     getResearchableTechCount,
     buildBuilding,
     assignWorkers,
