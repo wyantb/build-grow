@@ -720,6 +720,25 @@ export function getBuildingDisplayName(
 }
 
 /**
+ * True when a building currently provides population housing: huts always,
+ * and any building with a `housingBonus` once its `housingRequiresTech` (if
+ * any) is researched. Mirrors the sources `getHousingBreakdownState` sums.
+ */
+export const buildingProvidesHousing = (
+  type: BuildingType,
+  researchedTechs: Set<string>,
+): boolean => {
+  if (type.id === 'hut') {
+    return true;
+  }
+  if (!type.housingBonus || type.housingBonus <= 0) {
+    return false;
+  }
+
+  return !type.housingRequiresTech || researchedTechs.has(type.housingRequiresTech);
+};
+
+/**
  * The buildings whose mapped job *produces* a given resource, keyed by
  * resource id.
  *

@@ -18,8 +18,7 @@ import RebirthView from './components/game/RebirthView.js';
 import SettingsPanel from './components/game/SettingsPanel.js';
 import DiplomacyPanel from './components/game/DiplomacyPanel.js';
 import Tooltip from './components/ui/Tooltip.js';
-import { getResourceTab, closeResourceTab } from './hooks/useResourceTab.js';
-import { RESOURCES } from './data/resources.js';
+import { getResourceTab, closeResourceTab, getResourceTabName } from './hooks/useResourceTab.js';
 import { WarningIcon } from './components/ui/icons.js';
 import { formatNumber } from './utils/formatNumber.js';
 import ResourceTabPanel from './components/game/ResourceTabPanel.js';
@@ -259,10 +258,12 @@ const VillageView: Component<{
           <Show when={resourceTabKey()}>
             {(key) => (
               <TabButton
-                label={RESOURCES[key()].name}
+                label={getResourceTabName(key())}
                 active={props.activeTab() === 'resource'}
                 onClick={() => props.setActiveTab('resource')}
-                tooltip={`The buildings and jobs that use ${RESOURCES[key()].name}.`}
+                tooltip={key() === 'population'
+                  ? 'The buildings that house your people.'
+                  : `The buildings and jobs that use ${getResourceTabName(key())}.`}
               />
             )}
           </Show>
@@ -350,7 +351,7 @@ const VillageView: Component<{
           <Show when={resourceTabKey()}>
             {(key) => (
               <div id="resource-tab" class={`tab-pane ${props.activeTab() === 'resource' ? 'active' : ''}`}>
-                <h2>{RESOURCES[key()].name}</h2>
+                <h2>{getResourceTabName(key())}</h2>
                 <div id="resource-content">
                   <ResourceTabPanel resource={key()} />
                 </div>

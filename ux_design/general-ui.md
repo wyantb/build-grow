@@ -262,8 +262,8 @@ tab; clicking the resource the tab shows removes it. It is also cleared
 when a time travel ends. The target lives in a module-scope
 signal (`src/hooks/useResourceTab.ts`), is UI state only, and is never
 saved. Resources that cannot be focused (gold, the influences) do nothing
-on click. The row of the resource the tab shows carries the filter-active
-ring.
+on click. The Population row opens the same tab. The row of the resource the
+tab shows carries the filter-active ring.
 
 The pane has two sections, each a flat `category-heading` followed by its
 list:
@@ -282,6 +282,13 @@ list:
 The Buildings section is left out when there is nothing to list. The Jobs header
 always shows; with no jobs it carries a line of plain text underneath. The Jobs tab's own resource
 `<select>` filter is separate state and is not affected by the resource tab.
+
+**Population.** The Population tab has a Buildings section only, with no Jobs
+header. It lists every unlocked building that provides housing, built or not:
+the hut, and each building with a `housingBonus` whose `housingRequiresTech`
+(if any) is researched, so a farm lists once farm houses is researched.
+`buildingProvidesHousing` in `data/buildings.ts` decides, mirroring the
+sources `getHousingBreakdownState` sums.
 
 ## Diplomacy tab
 

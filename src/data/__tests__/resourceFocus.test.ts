@@ -5,6 +5,7 @@ import {
   PRODUCER_BUILDINGS_BY_RESOURCE,
   buildingStoresResource,
   buildingRelevantToResource,
+  buildingProvidesHousing,
 } from '../buildings.js';
 import type { ResourceEnum } from '../resources.js';
 import { isResourceFocusable, focusResource, getFocusedResource, clearResourceFocus } from '../../hooks/useResourceFocus.js';
@@ -361,6 +362,14 @@ describe('useResourceTab (resource tab signal)', () => {
     expect(getResourceTab()).toBe(null);
   });
 
+  it('population can have a tab and is toggled like a resource', () => {
+    expect.assertions(4);
+    expect(toggleResourceTab('population')).toBe(true);
+    expect(getResourceTab()).toBe('population');
+    expect(toggleResourceTab('population')).toBe(false);
+    expect(getResourceTab()).toBe(null);
+  });
+
   it('does not touch the Jobs-tab filter', () => {
     expect.assertions(2);
     setJobFilter('stone');
@@ -418,5 +427,30 @@ describe('getResourceTabEntries (jobs and the buildings housing them)', () => {
     expect(buildingIds.has('iron_mine')).toBe(true);
     expect(jobIds.some((id) => JOBS[id]?.buildingId === 'iron_mine')).toBe(false);
     expect(getResourceTabEntries('iron_ore', []).buildingIds.has('iron_mine')).toBe(true);
+  });
+});
+
+describe('buildingProvidesHousing', () => {
+  const type = (id: string) => BUILDING_TYPES.find((t) => t.id === id)!;
+
+  it('huts always provide housing', () => {
+    expect.assertions(1);
+    expect(buildingProvidesHousing(type('hut'), noTechs)).toBe(true);
+  });
+
+  it('a building with an ungated housing bonus provides housing', () => {
+    expect.assertions(1);
+    expect(buildingProvidesHousing(type('shaman_hut'), noTechs)).toBe(true);
+  });
+
+  it('a tech-gated housing building qualifies only once the tech is researched', () => {
+    expect.assertions(2);
+    expect(buildingProvidesHousing(type('farm'), noTechs)).toBe(false);
+    expect(buildingProvidesHousing(type('farm'), new Set(['farm_houses']))).toBe(true);
+  });
+
+  it('a building with no housing does not qualify', () => {
+    expect.assertions(1);
+    expect(buildingProvidesHousing(type('lumberjack'), new Set(['farm_houses']))).toBe(false);
   });
 });

@@ -315,7 +315,14 @@ const ResourcePanel: Component<{ openTab: (tab: VillageTab) => void }> = (props)
         <span class="header-rate">Rate/s</span>
       </div>
       <div class="resources-scroll">
-      <div class="resource-row population-row">
+      <div
+        class={getResourceTab() === 'population' ? 'resource-row population-row resource-row-filter-active' : 'resource-row population-row'}
+        onClick={() => {
+          if (toggleResourceTab('population')) {
+            props.openTab('resource');
+          }
+        }}
+      >
         <Tooltip
           content="Your people. Assign them to jobs to produce resources and grow the civilization."
           placement="right"
