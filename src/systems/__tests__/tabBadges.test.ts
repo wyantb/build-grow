@@ -170,3 +170,23 @@ describe('getJobWarnings (Jobs tab warning count)', () => {
     expect(fine.getJobWarnings()).toHaveLength(0);
   });
 });
+
+describe('getDiscoveredVillageCount (Diplomacy tab badge)', () => {
+  it('starts at zero when every village is undiscovered', () => {
+    expect.assertions(2);
+    const engine = new GameEngine(createTestWorld());
+
+    expect(engine.getDiscoveredVillageCount()).toBe(0);
+    expect(engine.getFriendlyVillageCount()).toBe(0);
+  });
+
+  it('counts friendly villages as discovered, and a merely discovered one only in the total', () => {
+    expect.assertions(2);
+    const world = createTestWorld({ friendlyVillages: 1 });
+    world.exploration.villages[1]!.status = 'discovered';
+    const engine = new GameEngine(world);
+
+    expect(engine.getFriendlyVillageCount()).toBe(1);
+    expect(engine.getDiscoveredVillageCount()).toBe(2);
+  });
+});

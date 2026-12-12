@@ -3376,6 +3376,11 @@ class GameEngine {
     return this.explorationSystem.getFriendlyVillageCount();
   }
 
+  /** Discovered villages, friendly ones included (the Diplomacy tab badge). */
+  getDiscoveredVillageCount(): number {
+    return this.explorationSystem.getDiscoveredVillageCount();
+  }
+
   /**
    * The maximum number of copies of a building that may exist, given the
    * techs researched. Returns `Infinity` for buildings with no cap. Used

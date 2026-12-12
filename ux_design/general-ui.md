@@ -66,7 +66,7 @@ Conventions:
 - **Tabs scroll, the page doesn't.** `overflow-x: auto` on `.tabs` so a
   narrow viewport scrolls the tab row instead of pushing content.
 - **A tab badge** (`.tab-badge`) is a gold-bordered pill showing a count
-  (buildable buildings, unlimited jobs, researchable techs). A number
+  (buildable buildings, unlimited jobs, researchable techs, friendly / discovered villages). A number
   means the same thing everywhere: "items here need your attention."
 - **A tab warning** (`.tab-warning`) is the amber `WarningIcon` on a tab
   while it has an active warning (today the Jobs tab, see
@@ -284,6 +284,11 @@ always shows; with no jobs it carries a line of plain text underneath. The Jobs 
 `<select>` filter is separate state and is not affected by the resource tab.
 
 ## Diplomacy tab
+
+The tab carries a `.tab-badge` reading "friendly / discovered" (for example
+"1 / 3"). Discovered counts every village past undiscovered, friendly ones
+included, so the badge matches the villages the tab lists. The tab's tooltip
+explains the counts after a `.tooltip-divider`.
 
 A discovered (not yet friendly) village's trade line reads "Will open to
 trade when friendly (at N cultural or scientific influence):" followed by

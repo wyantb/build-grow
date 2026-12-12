@@ -147,7 +147,7 @@ const TabButton: Component<{
   label: string;
   active: boolean;
   onClick: () => void;
-  tooltip: string;
+  tooltip: JSX.Element;
   badge?: JSX.Element;
   hidden?: boolean;
 }> = (props) => {
@@ -208,6 +208,8 @@ const VillageView: Component<{
 
     return parts.length > 0 ? parts.join('. ') : 'Assign your people to work.';
   });
+
+  const villageCounts = createMemo(() => gameState.getVillageCounts());
 
   const researchCounts = createMemo(() => gameState.getResearchableTechCount());
 
@@ -319,7 +321,15 @@ const VillageView: Component<{
             active={props.activeTab() === 'diplomacy'}
             onClick={() => props.setActiveTab('diplomacy')}
             hidden={!diplomacyUnlocked()}
-            tooltip="Outsider villages and the trade they open."
+            tooltip={(
+              <>
+                Outsider villages and the trade they open.
+                <div class="tooltip-divider" />
+                {villageCounts().friendly} of {villageCounts().discovered} discovered
+                village{villageCounts().discovered === 1 ? ' is' : 's are'} friendly
+              </>
+            )}
+            badge={<TabBadge value={`${villageCounts().friendly} / ${villageCounts().discovered}`} />}
           />
           <TabButton
             label="Time Travel"

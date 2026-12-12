@@ -1112,6 +1112,21 @@ export const useGameState = () => {
   /** The friendly-village count, used to gate market/caravanserai builds. */
   const getFriendlyVillageCount = (): number => gameEngine.getFriendlyVillageCount();
 
+  /**
+   * The Diplomacy tab badge counts. Reads each village's status leaf so the
+   * memo re-runs when a village is discovered or turns friendly.
+   */
+  const getVillageCounts = createMemo((): { friendly: number; discovered: number } => {
+    for (const village of state.exploration.villages) {
+      void village.status;
+    }
+
+    return {
+      friendly: gameEngine.getFriendlyVillageCount(),
+      discovered: gameEngine.getDiscoveredVillageCount(),
+    };
+  });
+
   /** Every village on the map, in discovery order. Reads the reactive store. */
   const getVillages = (): Village[] => state.exploration.villages;
 
@@ -1500,6 +1515,7 @@ export const useGameState = () => {
     isVillageGatedBuilding,
     getVillageGatedBuildRemaining,
     getFriendlyVillageCount,
+    getVillageCounts,
     getVillages,
     getBuildingCap,
     getBuildingBuildRemaining,

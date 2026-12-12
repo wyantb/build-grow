@@ -359,6 +359,14 @@ class ExplorationSystem {
     return this.state.exploration.villages.filter((v) => v.status === 'friendly').length;
   }
 
+  /**
+   * The discovered-village count: every village past `undiscovered`, so
+   * friendly villages are included. This is the Diplomacy tab's "YY".
+   */
+  getDiscoveredVillageCount(): number {
+    return this.state.exploration.villages.filter((v) => v.status !== 'undiscovered').length;
+  }
+
   /** Every village, in discovery order. */
   getVillages(): Village[] {
     return this.state.exploration.villages;
