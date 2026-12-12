@@ -163,10 +163,11 @@ export const MONUMENTS: MonumentType[] = [
       scientific_influence: 150_000,
     },
     storageBonus: {
-      research: 2500,
+      research: 6000,
       glass: 500,
       discourse: 1000,
       manuscript: 350,
+      steel: 150,
     },
     influenceType: 'scientific_influence',
     devotion: { name: 'Scientific Devotion', costs: [7, 10] },
