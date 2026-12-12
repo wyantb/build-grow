@@ -574,6 +574,8 @@ export const TECHNOLOGIES = {
   }),
   learned_society: makeTech({
     // rb2 brian threshold: comfortably hit 15.38k w/ this; started at 12.15k
+    // rb3 observation: really gunning for a lot of production co-produced with monu1, I hit 9.82k in research cap; 15% research cap boost brings this in range then steel can be done pre-monument
+    //   (even before librarian)
     id: 'learned_society',
     name: 'Learned Society',
     description: 'Some of your people have taken to styling themselves as gentlemen scholars, generalists of the Victorian age studying all around them. The best have formed their own research clubs, where research efforts are focused towards ever more ends.',
