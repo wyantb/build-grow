@@ -1033,7 +1033,8 @@
     "influenceHistory": [],
     "rebirthCount": 0,
     "skills": [
-      "faith_instinct"
+      "faith_instinct",
+      "research_skill"
     ],
     "faithPowerEarned": 0
   },

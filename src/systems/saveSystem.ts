@@ -12,6 +12,7 @@ import { fillResource, EMPTY_RESOURCE_BASE } from '../data/resources.js';
 import { getBuildingType } from '../data/buildings.js';
 import { ensureMonumentEntries, getMonumentType } from '../data/monuments.js';
 import { getSpecies } from '../data/species.js';
+import { withStartingSkills } from '../data/skills.js';
 import { MANA_PULSE_INTERVAL, isAttunementMode, parseBoostableDistrict } from '../data/mana.js';
 import type { Stats } from '../data/species.js';
 import { GAME_VERSION, isVersionCompatible } from './gameVersion.js';
@@ -471,7 +472,9 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
       rebirthCount: payload.prestige.rebirthCount,
       faithPowerEarned: payload.prestige.faithPowerEarned
         ?? estimateFaithPowerEarned(payload.storyLog, payload.prestige.faithPower),
-      skills: [...(payload.prestige.skills ?? [])],
+      // A save written before a starting skill existed gains it here, so
+      // every world knows the starting skills.
+      skills: withStartingSkills(payload.prestige.skills ?? []),
     }
     : freshPrestige;
 

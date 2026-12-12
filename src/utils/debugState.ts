@@ -14,6 +14,7 @@ import brianRb2Monu2Payload from './debugStates/brianRb2Monu2.json';
 import brian2VictorianDonePayload from './debugStates/brian2VictorianDone.json';
 import brian2RbReadyPayload from './debugStates/brian2RbReady.json';
 import brian3RebirthPayload from './debugStates/brian3Rebirth.json';
+import brian3Monu2Payload from './debugStates/brian3Monu2.json';
 
 /**
  * Named debug presets selectable via `?debugState=<name>`.
@@ -25,7 +26,7 @@ import brian3RebirthPayload from './debugStates/brian3Rebirth.json';
  * path so the catalog merge, species rebuild, and story-log defaults all
  * apply.
  */
-export const DEBUG_PRESETS = ['freshGame', 'brianIron', 'brianNearMonu1', 'brianMonuDone1', 'brianRebirth1', 'brianBirth2', 'brianMidMonu2', 'brianRb2Monu2', 'brian2VictorianDone', 'brian2RbReady', 'brian3Rebirth'] as const;
+export const DEBUG_PRESETS = ['freshGame', 'brianIron', 'brianNearMonu1', 'brianMonuDone1', 'brianRebirth1', 'brianBirth2', 'brianMidMonu2', 'brianRb2Monu2', 'brian2VictorianDone', 'brian2RbReady', 'brian3Rebirth', 'brian3Monu2'] as const;
 export type DebugPreset = (typeof DEBUG_PRESETS)[number];
 
 /**
@@ -148,6 +149,7 @@ export function _resetDebugTakeoverForTests(): void {
  * * brian2RbReady — the second life ready to rebirth again, loaded from
  *   debugStates/brian2RbReady.json.
  * * brian3Rebirth — the third life, loaded from debugStates/brian3Rebirth.json.
+ * * brian3Monu2 — the third life's second monument, loaded from debugStates/brian3Monu2.json.
  */
 export function buildDebugState(preset: DebugPreset): WorldState {
   switch (preset) {
@@ -173,6 +175,8 @@ export function buildDebugState(preset: DebugPreset): WorldState {
       return loadDebugStatePayload(brian2RbReadyPayload as unknown as SavePayload);
     case 'brian3Rebirth':
       return loadDebugStatePayload(brian3RebirthPayload as unknown as SavePayload);
+    case 'brian3Monu2':
+      return loadDebugStatePayload(brian3Monu2Payload as unknown as SavePayload);
   }
 }
 

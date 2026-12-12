@@ -8,6 +8,7 @@ import { EMPTY_RESOURCE_BASE, RESOURCES, fillResource } from '../data/resources.
 import { createInitialVillages } from '../data/villages.js';
 import { STORIES } from '../data/story.js';
 import { MONUMENTS } from '../data/monuments.js';
+import { STARTING_SKILL_IDS } from '../data/skills.js';
 import {
   defaultShamanAttunement,
   DEFAULT_FALLBACK_DISTRICT,
@@ -451,7 +452,8 @@ export const PrestigeSchema = z.object({
   faithPowerEarned: z.number().optional(),
   /**
    * Skill ids the avatar knows (see `data/skills.ts`). Permanent: it never
-   * resets. A save written before skills existed defaults to none.
+   * resets. A save written before skills existed defaults to none, and the
+   * load adds the starting skills (`STARTING_SKILL_IDS`).
    */
   skills: z.array(z.string()).default([]),
 });
@@ -735,7 +737,7 @@ export const createInitialState = (): WorldState => {
       influenceHistory: {},
       rebirthCount: 0,
       faithPowerEarned: 0,
-      skills: [],
+      skills: [...STARTING_SKILL_IDS],
     },
     monuments: Object.fromEntries(MONUMENTS.map((m) => [m.id, { completed: 0, progress: 0, building: false }])),
     worldMana: 0,

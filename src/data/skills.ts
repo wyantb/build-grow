@@ -4,12 +4,21 @@
  * A skill survives every rebirth (it lives on `prestige.skills`, saved as a
  * plain string array of ids). Once the avatar knows something, it knows it in
  * every future world. Skills are shown on the Avatar tab of the rebirth view.
+ *
+ * A skill marked `hidden` works like any other skill (techs and Faith buys
+ * can require it) but is left out of every player-facing skill list.
+ *
+ * The starting skills (`STARTING_SKILL_IDS`) are known from the very first
+ * world: a new game starts with them, and a save that lacks one gains it on
+ * load.
  */
 
 export interface Skill {
   id: string;
   name: string;
   description: string;
+  /** Left out of player-facing skill lists. The skill still gates content. */
+  hidden?: boolean;
 }
 
 export const SKILLS = {
@@ -75,6 +84,12 @@ export const SKILLS = {
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'You know how trade is done between peoples. Opens Trade Partners and Extra Trade Routes in the Faith tab.',
   },
+  research_skill: {
+    id: 'research_skill',
+    name: 'Research',
+    description: 'You a scientist, not a filthy neutral. You talk and think good.',
+    hidden: true,
+  },
 } as const satisfies Record<string, Skill>;
 
 export type SkillId = keyof typeof SKILLS;
@@ -83,3 +98,18 @@ export const SKILL_IDS = Object.keys(SKILLS) as SkillId[];
 
 export const getSkill = (id: string): Skill | undefined =>
   (SKILLS as Record<string, Skill>)[id];
+
+/** Whether the skill is left out of player-facing skill lists. */
+export const isSkillHidden = (id: string): boolean => getSkill(id)?.hidden === true;
+
+/** Skills the avatar knows from the very first world. */
+export const STARTING_SKILL_IDS: readonly SkillId[] = ['research_skill'];
+
+/**
+ * The skill list with every starting skill added, in order, without
+ * duplicates. A loaded save passes through this, so an old save gains them.
+ */
+export const withStartingSkills = (skills: readonly string[]): string[] => [
+  ...skills,
+  ...STARTING_SKILL_IDS.filter((id) => !skills.includes(id)),
+];

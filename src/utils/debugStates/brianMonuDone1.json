@@ -1131,7 +1131,8 @@
     "rebirthCount": 0,
     "skills": [
       "faith_instinct",
-      "inspiring_faith"
+      "inspiring_faith",
+      "research_skill"
     ],
     "faithPowerEarned": 1
   },

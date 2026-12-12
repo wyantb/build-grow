@@ -110,9 +110,22 @@ Open: later monuments will read the latest snapshot of their own influence too
 
 ## Skills
 
-`src/data/skills.ts` is the catalog (`id`, `name`, `description`). The save
-holds `prestige.skills: string[]`, which survives time travel. The time travel view's
-Avatar tab lists the known skills. Village 2's discovery grants
+`src/data/skills.ts` is the catalog (`id`, `name`, `description`, optional
+`hidden`). The save holds `prestige.skills: string[]`, which survives time
+travel. The time travel view's Avatar tab lists the known skills, except
+the hidden ones.
+
+**Hidden skills.** A skill marked `hidden: true` gates techs and Faith buys
+like any other skill; its only difference is that no player-facing skill list
+shows it (the Avatar tabs, and the header's avatar button, which appears only
+once the avatar has a visible skill).
+
+**Starting skills.** `STARTING_SKILL_IDS` names the skills the avatar knows
+from the very first world: a new game starts with them, every debug state
+lists them, and loading a save that lacks one adds it. Today the only one is
+`research_skill` (hidden), which gates Paper Making.
+
+Village 2's discovery grants
 `faith_instinct`; a village names the skill it grants on discovery with
 `grantsSkill`. Village 3 grants `mana_instinct` when it turns *friendly*,
 named with `friendlyGrantsSkill`; village 4 (Per-Thoth) grants

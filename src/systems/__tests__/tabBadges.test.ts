@@ -5,6 +5,14 @@ import { TECHNOLOGIES } from '../../data/technologies.js';
 import { DEFAULT_SPECIES_ID } from '../../data/species.js';
 import { LOW_MANA_SENSITIVITY_THRESHOLD } from '../../data/jobWarnings.js';
 import type { TechnologyEntry } from '../../data/technologies.js';
+import { STARTING_SKILL_IDS } from '../../data/skills.js';
+
+// A new world knows only the starting skills, so a no-prereq tech is
+// visible exactly when every skill it requires is a starting skill.
+const startsVisible = (t: TechnologyEntry): boolean =>
+  !t.grantedOnly
+  && t.prereqs.length === 0
+  && (t.requiresSkills ?? []).every((id) => (STARTING_SKILL_IDS as readonly string[]).includes(id));
 
 // The starting world unlocks hut, lumberjack, quarry, farm, shed and gives
 // 250 wood, 250 stone, 500 food. Their costs:
@@ -112,15 +120,13 @@ describe('getResearchableTechCount', () => {
   it('reports the no-prereq techs as visible, affordable only with research points', () => {
     expect.assertions(2);
     // No research points: all no-prereq techs are visible, none
-    // affordable. A tech behind a skill the avatar lacks stays out of the
-    // count too. A grantedOnly tech (coal_mining, granted by a village)
+    // affordable. A tech behind a skill the avatar lacks (anything beyond
+    // the starting skills) stays out of the count too. A grantedOnly tech (coal_mining, granted by a village)
     // is never visible in the panel, so it is excluded from the count.
     const engine = new GameEngine(createTestWorld({ resources: { research: 0 } }));
     const { researchable, visible } = engine.getResearchableTechCount();
 
-    const noPrereqCount = (Object.values(TECHNOLOGIES) as TechnologyEntry[]).filter(
-      (t) => !t.grantedOnly && t.prereqs.length === 0 && !t.requiresSkills?.length,
-    ).length;
+    const noPrereqCount = (Object.values(TECHNOLOGIES) as TechnologyEntry[]).filter(startsVisible).length;
     expect(visible).toBe(noPrereqCount);
     expect(researchable).toBe(0);
   });
@@ -147,7 +153,7 @@ describe('getResearchableTechCount', () => {
     // the reinforcement techs, which need prereqs first). coal_mining is
     // grantedOnly, so it stays out of the visible count.
     expect(visible).toBe(
-      (Object.values(TECHNOLOGIES) as TechnologyEntry[]).filter((t) => !t.grantedOnly && t.prereqs.length === 0 && !t.requiresSkills?.length).length,
+      (Object.values(TECHNOLOGIES) as TechnologyEntry[]).filter(startsVisible).length,
     );
   });
 });

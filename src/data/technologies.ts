@@ -142,6 +142,7 @@ export const TECHNOLOGIES = {
     researchCost: 95,
     prereqs: [],
     period: 'neolithic',
+    requiresSkills: ['research_skill'],
   }),
   writing: makeTech({
     id: 'writing',

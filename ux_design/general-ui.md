@@ -97,7 +97,8 @@ Rules:
   button in the header; it gains a particle glow when there are unread
   story entries (see `particles.md`).
 - The avatar button (`.avatar-toggle`, a head icon) sits between the pause
-  button and the story button, and appears once the avatar has a skill.
+  button and the story button, and appears once the avatar has a visible
+  (not `hidden`) skill.
   Both buttons open one common dialog: the head opens its Avatar tab (the
   skills, as in the time travel view's Avatar column), the storybook opens its
   Story tab. The dialog is twice the default dialog width (capped at 95vw on

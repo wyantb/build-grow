@@ -1570,7 +1570,8 @@
     "skills": [
       "faith_instinct",
       "inspiring_faith",
-      "steel"
+      "steel",
+      "research_skill"
     ],
     "faithPowerEarned": 2
   },

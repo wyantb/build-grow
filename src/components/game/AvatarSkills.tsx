@@ -18,11 +18,11 @@ const AvatarSkills: Component = () => {
       <p class="rebirth-blob">Your projects and research have combined to produce measurable skills in this universe.</p>
       <h3>Skills</h3>
       <Show
-        when={gameState.getSkills().length > 0}
+        when={gameState.getVisibleSkills().length > 0}
         fallback={<p class="rebirth-blob">No skills yet.</p>}
       >
         <div class="skill-pills">
-          <For each={gameState.getSkills()}>
+          <For each={gameState.getVisibleSkills()}>
             {(skillId) => (
               <Tooltip
                 content={<div class="tooltip-description">{getSkill(skillId)?.description}</div>}

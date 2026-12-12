@@ -16,6 +16,7 @@ import type { ResourceBreakdown, BreakdownEntry, ProductionStall } from '../syst
 import GameEngine from '../systems/gameEngine.js';
 import { DEBUG } from '../utils/debug.js';
 import { INFLUENCE_KEYS, MONUMENTS } from '../data/monuments.js';
+import { isSkillHidden } from '../data/skills.js';
 import type { InfluenceKey } from '../data/monuments.js';
 import type { WiSlotEffect } from '../systems/engineLogic.js';
 import { getShamanBoostState } from '../systems/manaSystem.js';
@@ -1270,8 +1271,11 @@ export const useGameState = () => {
   const isResourceRevealedByVillage = (resource: ResourceEnum): boolean =>
     isResourceRevealedByVillageState(state, resource);
 
-  /** Skill ids the avatar knows, for the rebirth view's Avatar tab. */
-  const getSkills = (): string[] => state.prestige.skills;
+  /**
+   * Skill ids the avatar knows that the player sees, for the Avatar tabs.
+   * Hidden skills (see `data/skills.ts`) are left out.
+   */
+  const getVisibleSkills = (): string[] => state.prestige.skills.filter((id) => !isSkillHidden(id));
 
   // Monuments. The engine owns every rule; these read the mirrored progress
   // (so the UI reacts per tick) and delegate the rest.
@@ -1422,7 +1426,7 @@ export const useGameState = () => {
     canAffordResearch,
     doResearch,
     hasSkill,
-    getSkills,
+    getVisibleSkills,
     getMonumentCompleted,
     getMonumentProgress,
     isMonumentBuilding,

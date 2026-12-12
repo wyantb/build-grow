@@ -42,6 +42,7 @@ Five tabs:
 
 - **Avatar.** The text "This is You!" and the avatar's **skills**: permanent
   capabilities that survive time travel (see `monuments.md`, "Skills").
+  Hidden skills are left out.
 - **Species.** One sub-tab per species in the world. The most populous
   species opens first, because that is the species the player spent the
   most time with. Each species shows its stats before and after the
@@ -110,7 +111,8 @@ the tick; it is a ledger. It holds:
   A save written before it existed has it rebuilt on load: the sum of the
   `faithPowerGained` its time travel story entries recorded, never less than the
   Faith Power still banked.
-- `skills` — skill ids the avatar knows. Permanent; a village's discovery can
+- `skills` — skill ids the avatar knows. Permanent; a new world starts with
+  the starting skills (`research_skill`), and a village's discovery can
   grant one (village 2's discovery grants `faith_instinct`; village 3's
   friendship grants `mana_instinct`; the first monument grants `inspiring_faith`).
 

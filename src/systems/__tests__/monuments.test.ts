@@ -3,6 +3,7 @@ import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 import { MONUMENTS, getMonumentCostMultiplier, getMonumentType, monumentGrantsFaith, MONUMENT_STEPS } from '../../data/monuments.js';
 import { STORIES } from '../../data/story.js';
+import { STARTING_SKILL_IDS } from '../../data/skills.js';
 import { serializeState, deserializePayload } from '../saveSystem.js';
 import { REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
 
@@ -260,10 +261,10 @@ describe('persistence', () => {
     const loaded = deserializePayload(serializeState(world));
 
     expect(loaded.monuments[FORGE]).toEqual({ completed: 2, progress: 37, building: true });
-    expect(loaded.prestige.skills).toEqual(['faith_instinct']);
+    expect(loaded.prestige.skills).toEqual(['faith_instinct', ...STARTING_SKILL_IDS]);
   });
 
-  it('loads an old save with no monuments or skills', () => {
+  it('loads an old save with no monuments or skills, adding the starting skills', () => {
     expect.assertions(2);
     const payload = serializeState(createTestWorld({}));
     delete (payload as { monuments?: unknown }).monuments;
@@ -271,7 +272,7 @@ describe('persistence', () => {
     const loaded = deserializePayload(payload);
 
     expect(loaded.monuments[FORGE]).toEqual({ completed: 0, progress: 0, building: false });
-    expect(loaded.prestige.skills).toEqual([]);
+    expect(loaded.prestige.skills).toEqual([...STARTING_SKILL_IDS]);
   });
 });
 

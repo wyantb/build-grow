@@ -164,6 +164,7 @@ disabled in a hatched, dashed style (a `?` marks it) with the note as a
 tooltip warning, so the player knows something out there is waiting to be
 found. Prereq techs must still be researched for it to show.
 
-Today: Monuments needs Faith Instinct (discover village 2); Coal Mining and
+Today: Paper Making needs Research (`research_skill`, a hidden starting
+skill every world knows; see `monuments.md`, "Skills"); Monuments needs Faith Instinct (discover village 2); Coal Mining and
 Steel Production need Inspiring Faith (first monument); Steel Production
 also needs Steel (Foundation - Steel Faith buy).
