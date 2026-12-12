@@ -138,7 +138,7 @@ export const SavePayloadSchema = z.object({
   rebirthPool: z.object({
     human: z.number().optional(),
     elf: z.number(),
-  }).optional(),
+  }).catchall(z.number()).optional(),
   /**
    * The seed the births draw from. A save written before it existed does not
    * have it, so a fresh seed is made on load.

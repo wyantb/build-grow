@@ -176,7 +176,7 @@ export const RebirthPoolSchema = z.object({
   human: z.number(),
   /** How many elves the player may use in the next village. */
   elf: z.number(),
-});
+}).catchall(z.number()); // Any other species a friendly village offers (e.g. gnome), by species id.
 
 export type RebirthPool = z.infer<typeof RebirthPoolSchema>;
 

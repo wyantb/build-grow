@@ -405,6 +405,42 @@ describe('save and load round trip', () => {
   });
 });
 
+describe('rebirth pool species', () => {
+  it('keeps the lives of a species beyond humans and elves through a round trip', async () => {
+    expect.assertions(4);
+    // getState() is a shallow copy, so the pool is set on the world before the engine takes it.
+    const world = createTestWorld({});
+    world.rebirthPool = { human: 5, elf: 2, gnome: 3 };
+    const engine = new GameEngine(world);
+
+    const decoded = await decodeEnvelope(await encodeEnvelope(createEnvelope(serializeState(engine.getState()))));
+    expect(decoded.ok).toBe(true);
+    if (!decoded.ok) {return;}
+
+    const restored = deserializePayload(decoded.envelope.state);
+    expect(restored.rebirthPool.human).toBe(5);
+    expect(restored.rebirthPool.elf).toBe(2);
+    expect(restored.rebirthPool['gnome']).toBe(3);
+  });
+
+  it('skips a species the catalog does not know', () => {
+    expect.assertions(1);
+    const payload = serializeState(new GameEngine(createTestWorld({})).getState());
+    payload.rebirthPool = { human: 5, elf: 0, dragon: 4 };
+    expect(deserializePayload(payload).rebirthPool['dragon']).toBeUndefined();
+  });
+
+  it('a save without a village the catalog added loads it undiscovered', () => {
+    expect.assertions(2);
+    const payload = serializeState(new GameEngine(createTestWorld({})).getState());
+    const newest = payload.exploration!.villages.at(-1)!;
+    payload.exploration!.villages = payload.exploration!.villages.slice(0, -1);
+    const village = deserializePayload(payload).exploration.villages.find((v) => v.id === newest.id);
+    expect(village).toBeDefined();
+    expect(village!.status).toBe('undiscovered');
+  });
+});
+
 describe('version handling', () => {
   it('records the game version and the save format version', () => {
     expect.assertions(3);

@@ -326,11 +326,21 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
   }
 
   // The rebirth pool survives a reload. A save written before the pool
-  // existed gets zero elves and the default number of humans.
+  // existed gets zero elves and the default number of humans. Lives of any
+  // other species (e.g. gnome) carry over too; a species the catalog no
+  // longer knows about is skipped.
   state.rebirthPool = {
     human: payload.rebirthPool?.human ?? createInitialState().rebirthPool.human,
     elf: payload.rebirthPool?.elf ?? 0,
   };
+  for (const [speciesId, lives] of Object.entries(payload.rebirthPool ?? {})) {
+    if (speciesId === 'human' || speciesId === 'elf' || lives === undefined) {continue;}
+    if (!getSpecies(speciesId)) {
+      console.warn(`Save contains unknown species "${speciesId}" in the rebirth pool; it was skipped.`);
+      continue;
+    }
+    state.rebirthPool[speciesId] = lives;
+  }
 
   state.rebirthSpeciesSeed = isValidSeed(payload.rebirthSpeciesSeed)
     ? payload.rebirthSpeciesSeed
