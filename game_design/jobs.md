@@ -64,6 +64,7 @@ See src/data/jobs.ts
 | Observatory | Astronomer (+1 capacity) |
 | Steel Furnace | Steelworker (+1 capacity) |
 | Steelsmith | Steelsmith (+1 capacity) |
+| School Supply Depot | Supply Administrator (+1 capacity) |
 | Shaman Hut | Shaman (+1 capacity) |
 
 Not every building appears in this table. A building that grants no job slot
@@ -152,3 +153,16 @@ Three jobs arrive with the Glass / Observatory chain (see
 - **Research Assistant** is also a boost job: each one lifts philosophers and
   researchers by 10%.
 
+## Belle Époque jobs
+
+| Job | Building | Production | Consumption | Stats (primary/secondary) |
+|-----|----------|------------|-------------|---------------------------|
+| Supply Administrator | School Supply Depot | — (boost) | none | none |
+
+- **Supply Administrator** is a pure boost job in the smiths' mold. With
+  School Supply Network each one lifts paper makers by 0.25, philosophers by
+  0.16 and scribes by 0.10.
+- **Dramaturges** lift artists and sculptors by 0.10 each with Dramatic Works.
+- **Explorers** with Professional Explorers produce 3x their base geo-knowledge
+  and consume 0.4 paper/s (0.08/tick) per worker; with no paper in stock they
+  stall like any consuming job. The tool-forge gate still applies.

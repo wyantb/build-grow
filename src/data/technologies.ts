@@ -30,6 +30,7 @@ export const TECH_PERIODS = {
   classical: { name: 'Classical Age', order: 4 },
   steel: { name: 'Steel Age', order: 5 },
   victorian: { name: 'Victorian Age', order: 6 },
+  belle_epoque: { name: 'Belle Époque', order: 7 },
 } as const;
 
 export type PeriodId = keyof typeof TECH_PERIODS;
@@ -648,6 +649,42 @@ export const TECHNOLOGIES = {
     prereqs: ['medicine', 'shamanist_expansion_1'],
     period: 'victorian',
     aetherTech: true,
+  }),
+  academic_organization: makeTech({
+    id: 'academic_organization',
+    name: 'Academic Organization',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Presses, laboratories and a healthier population make it possible to organize learning on a grand scale. Does nothing by itself, but opens the way for schools, the stage and professional expeditions.',
+    researchCost: 27500,
+    prereqs: ['steel_press', 'medicine', 'research_lab'],
+    period: 'belle_epoque',
+  }),
+  school_supply: makeTech({
+    id: 'school_supply',
+    name: 'School Supply Network',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'A dedicated supplier keeps schools, scriptoria and academies stocked. Unlocks the School Supply Depot and the supply administrator, who lift paper maker, philosopher and scribe productivity. Each depot also adds a paper maker slot.',
+    researchCost: 19500,
+    prereqs: ['academic_organization'],
+    period: 'belle_epoque',
+  }),
+  dramatic_works: makeTech({
+    id: 'dramatic_works',
+    name: 'Dramatic Works',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Dramaturges bring the stage to the studio: each lifts painter and sculptor productivity.',
+    researchCost: 21000,
+    prereqs: ['academic_organization'],
+    period: 'belle_epoque',
+  }),
+  professional_explorers: makeTech({
+    id: 'professional_explorers',
+    name: 'Professional Explorers',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Expeditions become a proper profession, with a lodge at every Explorer\'s Guild. Explorers triple their map-making, but now burn through paper to do it.',
+    researchCost: 22500,
+    prereqs: ['academic_organization'],
+    period: 'belle_epoque',
   }),
 };
 

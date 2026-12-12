@@ -23,6 +23,19 @@ type JobCatalogEntry = Omit<Job, 'workers' | 'species' | 'production' | 'consump
    */
   aetherTech?: boolean;
   /**
+   * Rate changes the job gains once a tech is researched: production is
+   * multiplied and consumption is added, each applied on top of the catalog
+   * rates. The engine rebuilds the job's rates from the catalog whenever the
+   * researched techs change.
+   */
+  techUpgrades?: Array<{
+    requiresTech: string;
+    /** Multiplies every production rate of the job. */
+    productionMultiplier?: number;
+    /** Added to the job's per-worker consumption. */
+    consumption?: ResourceOptional;
+  }>;
+  /**
    * A productivity multiplier this job grants to other jobs, or a rate
    * multiplier it grants to a resource, while it has active workers
    * (workers that can afford their consumption).
@@ -243,6 +256,10 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     buildingId: 'explorers_guild',
     production: { geo_knowledge: 0.05 },
     consumption: ZERO,
+    techUpgrades: [
+      // 0.08 paper/tick = 0.4 paper/s
+      { requiresTech: 'professional_explorers', productionMultiplier: 3, consumption: { paper: 0.08 } },
+    ],
   },
   playwright: {
     id: 'playwright',
@@ -415,6 +432,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
       byTech: {
         drama_guild: { playwright: 0.35 },
         dramatic_culture: { scribe: 0.35, paper_maker: 0.05 },
+        dramatic_works: { artist: 0.1, sculptor: 0.1 },
       },
     },
   },
@@ -522,6 +540,23 @@ export const JOBS: Record<string, JobCatalogEntry> = {
       },
     },
   },
+  supply_administrator: {
+    id: 'supply_administrator',
+    name: 'Supply Administrator',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Keeps the schools, scriptoria and academies stocked, lifting paper maker, philosopher and scribe productivity.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'school_supply_depot',
+    production: {},
+    consumption: ZERO,
+    boosts: {
+      perWorker: 0.25,
+      byTech: {
+        school_supply: { paper_maker: 0.25, philosopher: 0.16, scribe: 0.1 },
+      },
+    },
+  },
 };
 
 type JobsDetails = typeof JOBS;
@@ -575,6 +610,7 @@ export const JOB_STATS: JobStatsCompleteMap = {
   sculptor: { primary: 'dexterity', secondary: 'strength' },
   researcher: { primary: 'intelligence', secondary: 'wisdom' },
   research_assistant: { primary: 'intelligence', secondary: 'dexterity' },
+  supply_administrator: null,
 };
 
 /**

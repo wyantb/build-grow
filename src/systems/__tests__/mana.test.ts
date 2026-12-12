@@ -417,7 +417,7 @@ describe('the boostable districts', () => {
     expect(ids('Quarries')).toEqual(['limestone_quarry', 'quarry', 'sand_quarry']);
     expect(ids('Metalworks')).toEqual(['bessemer_converter', 'blacksmith', 'brazier', 'copper_kiln', 'iron_smelter', 'steelsmith']);
     expect(ids('Kilns & Masonry')).toEqual(['concrete_mixer', 'glassworks']);
-    expect(ids('Crafts')).toEqual(['paper_mill', 'pottery_studio']);
+    expect(ids('Crafts')).toEqual(['paper_mill', 'pottery_studio', 'school_supply_depot']);
   });
 
   it('read a district straight from the building category', () => {

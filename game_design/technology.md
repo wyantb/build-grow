@@ -131,6 +131,23 @@ steel line to research.
 *Assumes:* a finished set of classical chains, a friendly Hephaestia for
 coffee, and a deep discourse supply.
 
+### Belle Époque (~19500-27500)
+*Vibe:* organized learning and professional expeditions: the era after the
+Victorian Age, entered once Medicine, the Research Lab and the Steel Press
+are all in hand.
+- `academic_organization` (27500, needs Steel Press, Medicine and Research
+  Lab): no effect of its own; it gates the three techs below.
+- `school_supply` (19500, needs Academic Organization): the School Supply
+  Depot and the supply administrator, who lift paper makers (+0.25 each),
+  philosophers (+0.16) and scribes (+0.10). Each depot also adds a paper
+  maker slot.
+- `dramatic_works` (21000, needs Academic Organization): each dramaturge
+  lifts artists and sculptors by 0.10.
+- `professional_explorers` (22500, needs Academic Organization): explorers
+  produce 3x their base geo-knowledge and consume 0.4 paper/s (0.08/tick)
+  each; every Explorer's Guild houses 1 more person.
+*Assumes:* paper production beyond what research already asks of it.
+
 Later eras (oil and gas, space, anything aether-related) are planned in
 `rebirth.md` and `game_plan.md` but not built; each will get a section here
 when its first tech lands.

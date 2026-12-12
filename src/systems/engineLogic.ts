@@ -9,7 +9,7 @@
  * by passing `this.state`. The store passes its reactive `state` proxy.
  */
 
-import { BUILDING_TYPES, type BuildingType, getBuildingDisplayName } from '../data/buildings.js';
+import { BUILDING_TYPES, type BuildingType, getBuildingDisplayName, getHousingUpgradeBonus } from '../data/buildings.js';
 import { getTechnology } from '../data/technologies.js';
 import {
   getMonumentCostMultiplier,
@@ -552,27 +552,24 @@ export function getHousingBreakdownState(
     { label: 'City Housing', value: state.cityCenter.housing },
   ];
 
+  const researched = new Set(state.researchedTechnologies);
   const hutCount = state.buildingCounts['hut'] ?? 0;
   if (hutCount > 0) {
     const hut = BUILDING_TYPES.find((t) => t.id === 'hut');
-    const perHutUpgrade = (hut?.housingBonusUpgrades ?? [])
-      .filter((u) => isTechnologyResearchedState(state, u.requiresTech))
-      .reduce((sum, u) => sum + u.housing, 0);
+    const perHutUpgrade = hut ? getHousingUpgradeBonus(hut, researched) : 0;
     entries.push({
-      label: `${hut ? getBuildingDisplayName(hut, new Set(state.researchedTechnologies)) : 'Hut'} (${hutCount})`,
+      label: `${hut ? getBuildingDisplayName(hut, researched) : 'Hut'} (${hutCount})`,
       value: getCapacityFromHuts(hutCount) + hutCount * perHutUpgrade,
     });
   }
 
   for (const type of BUILDING_TYPES) {
-    if (!type.housingBonus) {continue;}
+    if (type.id === 'hut') {continue;}
     const count = state.buildingCounts[type.id] ?? 0;
     if (count === 0) {continue;}
-    if (type.housingRequiresTech
-        && !isTechnologyResearchedState(state, type.housingRequiresTech)) {
-      continue;
-    }
-    entries.push({ label: `${type.name} (${count})`, value: count * type.housingBonus });
+    const perCopy = (type.housingBonus ?? 0) + getHousingUpgradeBonus(type, researched);
+    if (perCopy <= 0) {continue;}
+    entries.push({ label: `${type.name} (${count})`, value: count * perCopy });
   }
 
   for (const type of MONUMENTS) {

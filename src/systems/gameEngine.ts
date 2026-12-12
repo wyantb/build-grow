@@ -1,7 +1,7 @@
 import { getBuyPrice, getSellPrice } from '../data/market.js';
 import { createInitialState } from '../types/worldState.js';
 import type { WorldState, Resource, Stats, Job, PendingRebirth, StoryLogEntry, StorySettings } from '../types/worldState.js';
-import { getBuildingType, getBuildingScaledCost, getBuildingCap, getEffectiveJobBonus, BUILDING_TYPES } from '../data/buildings.js';
+import { getBuildingType, getBuildingScaledCost, getBuildingCap, getEffectiveJobBonus, getExtraJobSlots, EXTRA_SLOT_JOB_IDS, BUILDING_TYPES } from '../data/buildings.js';
 import {
   BUILDING_FOR_JOB,
   BUILDING_JOB_MAP,
@@ -342,6 +342,8 @@ class GameEngine {
 
   // Recalculate job capacities from completed building counts
   private recalculateJobCapacities(): void {
+    this.applyJobTechUpgrades();
+
     for (const [buildingTypeId, count] of Object.entries(this.state.buildingCounts)) {
       const jobId = BUILDING_JOB_MAP[buildingTypeId];
       if (jobId && this.state.jobs[jobId]) {
@@ -356,7 +358,8 @@ class GameEngine {
       }
     }
 
-    // Finished monuments add job slots on top of the buildings' own.
+    // Finished monuments and buildings with extra job slots add capacity on
+    // top of the buildings' own.
     this.addMonumentJobSlots();
 
     // Rebuild instance counter from existing buildings
@@ -376,12 +379,41 @@ class GameEngine {
   }
 
   /**
-   * Add the job slots finished monuments grant. Called after the capacity
-   * rebuild from buildings, so it never double-counts: a job a monument
-   * grants is first reset to its building-derived capacity.
+   * Rebuild the rates of every job with `techUpgrades` from the catalog,
+   * applying each upgrade whose tech is researched. Called with the capacity
+   * rebuild, so a research, a load and a new world all pick the upgrades up.
+   */
+  private applyJobTechUpgrades(): void {
+    const researched = new Set(this.state.researchedTechnologies);
+    for (const catalogJob of Object.values(JOBS)) {
+      if (!catalogJob.techUpgrades) {continue;}
+      const job = this.state.jobs[catalogJob.id];
+      if (!job) {continue;}
+      const production: Resource = { ...EMPTY_RESOURCE_BASE, ...catalogJob.production };
+      const consumption: Resource = { ...EMPTY_RESOURCE_BASE, ...catalogJob.consumption };
+      for (const upgrade of catalogJob.techUpgrades) {
+        if (!researched.has(upgrade.requiresTech)) {continue;}
+        if (upgrade.productionMultiplier !== undefined) {
+          for (const key of RESOURCE_DISPLAY_ORDER) {
+            production[key] *= upgrade.productionMultiplier;
+          }
+        }
+        for (const [key, amount] of Object.entries(upgrade.consumption ?? {})) {
+          consumption[key as ResourceEnum] += amount ?? 0;
+        }
+      }
+      job.production = production;
+      job.consumption = consumption;
+    }
+  }
+
+  /**
+   * Add the job slots finished monuments and buildings with `extraJobSlots`
+   * grant. Called after the capacity rebuild from buildings, so it never
+   * double-counts: such a job is first reset to its building-derived capacity.
    */
   private addMonumentJobSlots(): void {
-    const monumentJobs = new Set<string>();
+    const monumentJobs = new Set<string>(EXTRA_SLOT_JOB_IDS);
     for (const type of MONUMENTS) {
       for (const jobId of Object.keys(type.jobSlots ?? {})) {monumentJobs.add(jobId);}
     }
@@ -397,7 +429,9 @@ class GameEngine {
       const buildingCapacity = buildingId
         ? (this.state.buildingCounts[buildingId] ?? 0) * (1 + bonus)
         : 0;
-      job.capacity = buildingCapacity + getMonumentJobSlots(this.state, jobId);
+      job.capacity = buildingCapacity
+        + getMonumentJobSlots(this.state, jobId)
+        + getExtraJobSlots(this.state.buildingCounts, jobId);
     }
   }
 
@@ -726,6 +760,24 @@ class GameEngine {
           gatedProducers.set('geo_knowledge', blocked);
           continue;
         }
+        // Explorers that consume something (paper, once Professional
+        // Explorers is researched) stall like any other job when the stock
+        // cannot cover every worker.
+        let explorerCanAfford = true;
+        for (const key of RESOURCE_DISPLAY_ORDER) {
+          if (job.consumption[key] && job.consumption[key] * job.workers > this.state.resources[key]) {
+            explorerCanAfford = false;
+            const waiting = waitingConsumers.get(key) ?? [];
+            waiting.push(job.name);
+            waitingConsumers.set(key, waiting);
+          }
+        }
+        if (!explorerCanAfford) {
+          const waiting = waitingProducers.get('geo_knowledge') ?? [];
+          waiting.push(job.name);
+          waitingProducers.set('geo_knowledge', waiting);
+          continue;
+        }
         // The tool boost follows the bronzesmith's tick-level state: it may
         // have started the tick cold but warmed up once the caster produced
         // bronze, so the start-of-tick snapshot would understate its boost.
@@ -747,7 +799,7 @@ class GameEngine {
         const jobRates: Resource = { ...EMPTY_RESOURCE_BASE };
         const districtBoost = getJobShamanBoostState(this.state, job.id);
         for (const key of RESOURCE_DISPLAY_ORDER) {
-          const delta = (job.production[key] * factor * explorerToolBoost * (faithProdMult[key] ?? 1) * (prodBoostMult[key] ?? 1) * districtBoost) * job.workers;
+          const delta = (job.production[key] * factor * explorerToolBoost * (faithProdMult[key] ?? 1) * (prodBoostMult[key] ?? 1) * districtBoost - job.consumption[key]) * job.workers;
           this.state.resources[key] += delta;
           jobRates[key] = delta;
           if (job.production[key] > 0) {
@@ -1412,6 +1464,14 @@ class GameEngine {
       this.state.jobs[jobId].capacity += 1 + bonus;
       this.balanceWorkers();
     }
+
+    // A building may also grant slots to jobs that belong to other buildings.
+    for (const [extraJobId, slots] of Object.entries(getBuildingType(buildingId)?.extraJobSlots ?? {})) {
+      const extraJob = this.state.jobs[extraJobId];
+      if (!extraJob) {continue;}
+      extraJob.capacity += slots;
+      this.balanceWorkers();
+    }
   }
 
   /**
@@ -1520,8 +1580,8 @@ class GameEngine {
    *
    * Every hut counts, because a building is finished the moment it is paid
    * for. The city center provides its own housing from village creation.
-   * Buildings that declare a housingBonus add their per-copy amount when
-   * the relevant tech is researched.
+   * Buildings add their per-copy `housingBonus`, plus the housing of each
+   * researched `housingBonusUpgrades` entry.
    */
   /** Each housing source and the people it holds; sums to the population cap. */
   getHousingBreakdown(): Array<{ label: string; value: number }> {

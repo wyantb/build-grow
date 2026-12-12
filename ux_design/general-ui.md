@@ -286,8 +286,8 @@ always shows; with no jobs it carries a line of plain text underneath. The Jobs 
 
 **Population.** The Population tab has a Buildings section only, with no Jobs
 header. It lists every unlocked building that provides housing, built or not:
-the hut, and each building with a `housingBonus` whose `housingRequiresTech`
-(if any) is researched, so a farm lists once farm houses is researched.
+the hut, and each building with a base `housingBonus` or a researched
+`housingBonusUpgrades` entry, so a farm lists once farm houses is researched.
 `buildingProvidesHousing` in `data/buildings.ts` decides, mirroring the
 sources `getHousingBreakdownState` sums.
 

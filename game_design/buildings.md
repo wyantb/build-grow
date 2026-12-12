@@ -14,10 +14,9 @@ new capabilities.
   — has no entry in the building → job mapping. See `game_design/jobs.md`.
 - **Buildings have escalating costs.** Each additional building of the same
   type costs 1.35× more by default. A building may override the rate with
-  `scaleFactor`: the smith forges (Bronzesmith, Blacksmith, Steelsmith) declare
-  `scaleFactor: 3.75` because their boost sits on a single worker, so a
-  second copy adds nothing but upkeep and should be a deliberate, expensive
-  choice rather than the default.
+  `scaleFactor`: e.g. the smith forges (Bronzesmith, Blacksmith, Steelsmith) and the
+  School Supply Depot declare `scaleFactor: 3.75` as a design criteria to limit
+  how practical it is to boost, and to make them obviously productive jobs to staff.
 - **Buildings are built instantly.** If the player can pay the cost, the
   building exists the moment they click it. There is no construction time and
   no construction state.
@@ -41,7 +40,7 @@ See src/data/buildings.ts
 | Quarries | Quarry, Limestone Quarry, Sand Quarry |
 | Metalworks | Copper Kiln, Bronzesmith, Iron Smelter, Steel Furnace, Blacksmith, Steelsmith |
 | Kilns & Masonry | Concrete Mixer, Glassworks |
-| Crafts | Pottery Studio, Paper Mill |
+| Crafts | Pottery Studio, Paper Mill, School Supply Depot |
 | Research District | Estate, Library, Academia, Scriptorium, Observatory, Research Club, Research Lab |
 | Cultural District | Theatre, Drama Guild, Salon, Painter Studio, Sculpture Studio |
 | Commercial Core | Market, Caravanserai |
@@ -149,3 +148,16 @@ A building may be limited by another building's count
 Academias.
 
 The Salon of the Theatre tech gives every Theatre a second playwright slot.
+
+## Belle Époque buildings
+
+| Building | Category | Cost | Requires tech | Job slot | Per copy |
+|----------|----------|------|---------------|----------|----------|
+| School Supply Depot | Crafts | 300 concrete, 200 glass | School Supply Network | supply_administrator (1) | +1 paper_maker slot |
+
+- **School Supply Depot** keeps the schools supplied. It carries the smiths'
+  `scaleFactor` of 3.75, since its boost sits on a single worker. Its extra
+  paper maker slot is added on top: the Paper Mill remains the paper maker's
+  home building.
+- **Explorer's Guild** houses 1 more person per copy once Professional
+  Explorers is researched.

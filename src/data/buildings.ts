@@ -56,20 +56,14 @@ export interface BuildingType {
    */
   costUpgrades?: Array<{ cost: ResourceOptional; requiresTech: TechnologyId }>;
   /**
-   * How much population housing this building provides per copy.
-   *
-   * Only applies when `housingRequiresTech` is researched (or when absent).
-   * The engine sums these across all copies to derive housing at runtime.
+   * How much population housing this building provides per copy from the
+   * start. The engine sums these across all copies to derive housing at
+   * runtime.
    */
   housingBonus?: number;
   /**
-   * Technology that must be researched before this building's housingBonus
-   * takes effect. Absent means the housing is active from the start.
-   */
-  housingRequiresTech?: TechnologyId;
-  /**
-   * Extra housing each copy provides once `requiresTech` is researched, on
-   * top of its base housing.
+   * Housing each copy provides once `requiresTech` is researched, on top of
+   * its base housing (which may be none). Upgrades stack.
    */
   housingBonusUpgrades?: Array<{ housing: number; requiresTech: TechnologyId }>;
   /**
@@ -79,10 +73,17 @@ export interface BuildingType {
    * Each entry adds `jobBonus` per copy once `requiresTech` is researched.
    * Mirrors `storageBonusUpgrades`: the engine sums these across every
    * copy at runtime, and researching a tech recalculates capacities
-   * immediately. Use this rather than `housingBonus`/`housingRequiresTech`
+   * immediately. Use this rather than a single-tech gate
    * when more than one tech can raise the same building's job slots.
    */
   jobBonusUpgrades?: Array<{ jobBonus: number; requiresTech: TechnologyId }>;
+  /**
+   * Job slots each copy of this building grants to jobs other than its own
+   * mapped job (job id → slots per copy). The building's own job keeps its
+   * `buildingId` link; this only adds capacity elsewhere, so a job can be
+   * staffed from a second building without a second home.
+   */
+  extraJobSlots?: Record<string, number>;
   /**
    * Cost multiplier per existing copy of this building.
    *
@@ -170,8 +171,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'Provides work for a farmer; increasing food production.',
     cost: { wood: 35 },
     category: 'Rural Countryside',
-    housingBonus: 2,
-    housingRequiresTech: 'farm_houses',
+    housingBonusUpgrades: [{ requiresTech: 'farm_houses', housing: 2 }],
     // Farm houses (the same tech that adds farm housing) let a farm support
     // a second farmer.
     jobBonusUpgrades: [
@@ -300,6 +300,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'A base for explorers, who draw maps and uncover the world beyond the village.',
     cost: { wood: 120, stone: 100, paper: 20, bronze: 5 },
     requiresTechs: ['bronze_machete'],
+    housingBonusUpgrades: [{ requiresTech: 'professional_explorers', housing: 1 }],
     category: 'Commercial Core',
   },
   {
@@ -502,6 +503,17 @@ export const BUILDING_TYPES: BuildingType[] = [
     maxBuildingsFromBuilding: 'academia',
     category: 'Research District',
   },
+  {
+    id: 'school_supply_depot',
+    name: 'School Supply Depot',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'A warehouse and counting-house that keeps the schools supplied. Provides work for a supply administrator and a paper maker.',
+    cost: { concrete: 300, glass: 200 },
+    requiresTechs: ['school_supply'],
+    extraJobSlots: { paper_maker: 1 },
+    scaleFactor: 3.75,
+    category: 'Crafts',
+  },
 ];
 
 /** The id of any building in the catalog. */
@@ -686,6 +698,29 @@ export function getEffectiveJobBonus(
 }
 
 /**
+ * The job slots the buildings in the world grant to a job through
+ * `extraJobSlots`, summed across every copy of every building.
+ */
+export function getExtraJobSlots(
+  buildingCounts: Record<string, number>,
+  jobId: string,
+): number {
+  let slots = 0;
+  for (const type of BUILDING_TYPES) {
+    const perCopy = type.extraJobSlots?.[jobId];
+    if (!perCopy) {continue;}
+    slots += (buildingCounts[type.id] ?? 0) * perCopy;
+  }
+
+  return slots;
+}
+
+/** The ids of every job some building grants extra slots to. */
+export const EXTRA_SLOT_JOB_IDS: ReadonlySet<string> = new Set(
+  BUILDING_TYPES.flatMap((type) => Object.keys(type.extraJobSlots ?? {})),
+);
+
+/**
  * The display name of a building, reflecting the highest reinforcement
  * tier whose tech is researched. A shed becomes a Bronze Shed once
  * bronze reinforcement is researched, and an Iron Shed once iron
@@ -720,9 +755,21 @@ export function getBuildingDisplayName(
 }
 
 /**
+ * The housing one copy of a building adds through its researched
+ * `housingBonusUpgrades`, on top of its base `housingBonus`.
+ */
+export const getHousingUpgradeBonus = (
+  type: BuildingType,
+  researchedTechs: Set<string>,
+): number => (type.housingBonusUpgrades ?? [])
+  .filter((u) => researchedTechs.has(u.requiresTech))
+  .reduce((sum, u) => sum + u.housing, 0);
+
+/**
  * True when a building currently provides population housing: huts always,
- * and any building with a `housingBonus` once its `housingRequiresTech` (if
- * any) is researched. Mirrors the sources `getHousingBreakdownState` sums.
+ * and any other building with a base `housingBonus` or a researched
+ * `housingBonusUpgrades` entry. Mirrors the sources `getHousingBreakdownState`
+ * sums.
  */
 export const buildingProvidesHousing = (
   type: BuildingType,
@@ -731,11 +778,8 @@ export const buildingProvidesHousing = (
   if (type.id === 'hut') {
     return true;
   }
-  if (!type.housingBonus || type.housingBonus <= 0) {
-    return false;
-  }
 
-  return !type.housingRequiresTech || researchedTechs.has(type.housingRequiresTech);
+  return (type.housingBonus ?? 0) + getHousingUpgradeBonus(type, researchedTechs) > 0;
 };
 
 /**
