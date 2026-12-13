@@ -7,11 +7,8 @@ import { TECHNOLOGIES, TECH_PERIODS } from '../../data/technologies.js';
 import { getBuildingType } from '../../data/buildings.js';
 
 const children = ['school_supply', 'dramatic_works', 'professional_explorers'] as const;
-// The steam line (electricity to the steam target techs) shares the era.
-const steamLine = [
-  'electricity', 'zinc_supply', 'steam_parts', 'steam_engine',
-  'steam_bronze', 'steam_iron', 'steam_paper', 'steam_concrete', 'steam_steel', 'steam_brass',
-] as const;
+// Electricity and zinc share the era; the steam techs after them live in the Steam Age.
+const steamLine = ['electricity', 'zinc_supply'] as const;
 
 describe('the academic organization line', () => {
   it('sits in the era after the victorian age, behind three victorian-era techs', () => {

@@ -32,6 +32,7 @@ export const TECH_PERIODS = {
   steel: { name: 'Steel Age', order: 6 },
   victorian: { name: 'Victorian Age', order: 7 },
   belle_epoque: { name: 'Belle Époque', order: 8 },
+  steam_age: { name: 'Steam Age', order: 9 },
 } as const;
 
 export type PeriodId = keyof typeof TECH_PERIODS;
@@ -716,7 +717,7 @@ export const TECHNOLOGIES = {
     description: 'Plate, tube, fittings and gauges, all made in one works. Unlocks the Steam Works and its fitters, who turn steel, copper and brass into steam parts.',
     researchCost: 23500,
     prereqs: ['zinc_supply'],
-    period: 'belle_epoque',
+    period: 'steam_age',
   }),
   steam_engine: makeTech({
     id: 'steam_engine',
@@ -725,7 +726,7 @@ export const TECHNOLOGIES = {
     description: 'If electricity will not do, steam will. Unlocks the Steam Engine House and its engineer, who burn coal and steam parts to power the manufacturers they are configured for. Powerful, and costly to keep running.',
     researchCost: 23500,
     prereqs: ['steam_parts'],
-    period: 'belle_epoque',
+    period: 'steam_age',
   }),
   steam_bronze: makeTech({
     id: 'steam_bronze',
@@ -734,7 +735,7 @@ export const TECHNOLOGIES = {
     description: 'Steam bellows and rollers speed the bronze casters. Lets the steam engineer power bronze casters.',
     researchCost: 24000,
     prereqs: ['steam_engine', 'bronze_alloy'],
-    period: 'belle_epoque',
+    period: 'steam_age',
   }),
   steam_iron: makeTech({
     id: 'steam_iron',
@@ -743,7 +744,7 @@ export const TECHNOLOGIES = {
     description: 'Steam-blown furnaces smelt iron faster. Lets the steam engineer power iron smelters.',
     researchCost: 25000,
     prereqs: ['steam_engine', 'iron_smelting'],
-    period: 'belle_epoque',
+    period: 'steam_age',
   }),
   steam_paper: makeTech({
     id: 'steam_paper',
@@ -752,7 +753,7 @@ export const TECHNOLOGIES = {
     description: 'Steam-driven pulpers and presses turn out paper faster. Lets the steam engineer power paper makers.',
     researchCost: 26000,
     prereqs: ['steam_engine', 'paper_making'],
-    period: 'belle_epoque',
+    period: 'steam_age',
   }),
   steam_concrete: makeTech({
     id: 'steam_concrete',
@@ -761,7 +762,7 @@ export const TECHNOLOGIES = {
     description: 'Steam-turned drums mix concrete without rest. Lets the steam engineer power concrete mixers.',
     researchCost: 27000,
     prereqs: ['steam_engine', 'masonry'],
-    period: 'belle_epoque',
+    period: 'steam_age',
   }),
   steam_steel: makeTech({
     id: 'steam_steel',
@@ -770,7 +771,7 @@ export const TECHNOLOGIES = {
     description: 'Steam-driven blowers feed the converter a stronger blast. Lets the steam engineer power steelworkers.',
     researchCost: 28000,
     prereqs: ['steam_engine', 'steel_production'],
-    period: 'belle_epoque',
+    period: 'steam_age',
   }),
   steam_brass: makeTech({
     id: 'steam_brass',
@@ -779,7 +780,7 @@ export const TECHNOLOGIES = {
     description: 'Steam-driven bellows and rollers speed the brass casters. Lets the steam engineer power brass casters.',
     researchCost: 30000,
     prereqs: ['steam_engine', 'zinc_supply'],
-    period: 'belle_epoque',
+    period: 'steam_age',
   }),
 };
 

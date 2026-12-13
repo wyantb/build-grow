@@ -161,6 +161,12 @@ are all in hand.
   `electric_useless` skill): unlocks zinc, the Zinc Mine and its miner, and
   the Brass Foundry and its caster. Without the skill it stays hidden, so it
   opens in the loop after electricity is tried.
+*Assumes:* paper production beyond what research already asks of it.
+
+### Steam Age (~23500-30000)
+*Vibe:* brass, coal smoke and pistons: the world after electricity's failed
+demos, where steam power drives the manufacturers. It follows Zinc Supply,
+which stays in the Belle Époque.
 - `steam_parts` (23500, needs Zinc Supply): unlocks the Steam Works, its
   fitters and steam parts.
 - `steam_engine` (23500, needs Steam Parts): unlocks the Steam Engine House and
@@ -170,7 +176,7 @@ are all in hand.
   smelter), `steam_paper` (26000, paper maker), `steam_concrete` (27000,
   concrete mixer), `steam_steel` (28000, steelworker) and `steam_brass`
   (30000, brass caster). Each lets the steam engineer power its job.
-*Assumes:* paper production beyond what research already asks of it.
+*Assumes:* a steady supply of coal, steel, copper and brass.
 
 Later eras (oil and gas, space, anything aether-related) are planned in
 `rebirth.md` and `game_plan.md` but not built; each will get a section here

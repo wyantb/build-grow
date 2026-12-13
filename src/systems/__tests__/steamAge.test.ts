@@ -39,25 +39,28 @@ const engineerConsumption = (engine: GameEngine): { coal: number; steam_parts: n
 };
 
 describe('the steam tech line', () => {
-  it('chains electricity, zinc, steam parts and the steam engine in the Belle Époque', () => {
+  it('chains electricity and zinc in the Belle Époque into steam parts and the steam engine in the Steam Age', () => {
     expect.assertions(11);
     expect(TECHNOLOGIES.electricity.prereqs).toEqual(['professional_explorers']);
     expect(TECHNOLOGIES.zinc_supply.prereqs).toContain('professional_explorers');
     expect(TECHNOLOGIES.zinc_supply.requiresSkills).toEqual(['electric_useless']);
     expect(TECHNOLOGIES.steam_parts.prereqs).toEqual(['zinc_supply']);
     expect(TECHNOLOGIES.steam_engine.prereqs).toEqual(['steam_parts']);
-    for (const id of ['electricity', 'zinc_supply', 'steam_parts', 'steam_engine']) {
+    for (const id of ['electricity', 'zinc_supply']) {
       expect(TECHNOLOGIES[id as keyof typeof TECHNOLOGIES].period, id).toBe('belle_epoque');
+    }
+    for (const id of ['steam_parts', 'steam_engine']) {
+      expect(TECHNOLOGIES[id as keyof typeof TECHNOLOGIES].period, id).toBe('steam_age');
     }
     expect(TARGET_TECHS).toHaveLength(6);
     expect(TARGET_TECHS.every((id) => (TECHNOLOGIES[id as keyof typeof TECHNOLOGIES].prereqs as string[]).includes('steam_engine'))).toBe(true);
   });
 
-  it('every steam target tech is a belle epoque tech that costs more than steam parts', () => {
+  it('every steam target tech is a steam age tech that costs more than steam parts', () => {
     expect.assertions(TARGET_TECHS.length * 2);
     for (const id of TARGET_TECHS) {
       const tech = TECHNOLOGIES[id as keyof typeof TECHNOLOGIES];
-      expect(tech.period, id).toBe('belle_epoque');
+      expect(tech.period, id).toBe('steam_age');
       expect(tech.researchCost, id).toBeGreaterThan(TECHNOLOGIES.steam_parts.researchCost);
     }
   });
