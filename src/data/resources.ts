@@ -329,7 +329,7 @@ export const RESOURCES = {
     baseRarity: 5.5,
     tradeable: true,
     category: 'manufactured',
-    tier: 3,
+    tier: 1,
     production: 'brass_caster',
     unlocksTech: 'zinc_supply',
   }),

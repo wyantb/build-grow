@@ -9,6 +9,7 @@ import { getListedTrades } from '../../data/market.js';
 import BuildingButton from './BuildingButton.js';
 import JobRow from './JobRow.js';
 import MarketRow from './MarketRow.js';
+import ResearchTechButton, { isUnresearchedTechVisible } from './ResearchTechButton.js';
 
 /**
  * The resource tab's body: the buildings that house the jobs using the
@@ -23,6 +24,9 @@ import MarketRow from './MarketRow.js';
  * the merchant job, and the trades: those active when the tab was opened
  * (which stay listed until the tab is removed) plus any the player starts
  * since.
+ *
+ * For research the tab also lists the technologies that are visible but not
+ * yet researched, as the Research tab shows them.
  *
  * For the population the tab lists the unlocked buildings that provide
  * housing, built or not, and no jobs.
@@ -69,6 +73,11 @@ const ResourceTabPanel: Component<{ resource: ResourceTabTarget }> = (props) => 
       .filter((job) => job !== undefined);
   });
 
+  const isResearch = () => props.resource === 'research';
+
+  const techs = createMemo(() => gameState.getTechnologyCatalog().filter((tech) =>
+    !gameState.isTechnologyResearched(tech.id) && isUnresearchedTechVisible(tech, gameState)));
+
   const orders = createMemo(() => gameState.getMarketOrders());
 
   const trades = createMemo(() => getListedTrades(getPinnedTrades(), orders()));
@@ -92,6 +101,19 @@ const ResourceTabPanel: Component<{ resource: ResourceTabTarget }> = (props) => 
           <div class="job-panel">
             <For each={jobs()} keyed={(job) => job.id}>
               {(job) => <JobRow job={job} extraClass={() => 'job-row-filtering'} />}
+            </For>
+          </div>
+        </Show>
+      </Show>
+      <Show when={isResearch()}>
+        <h3 class="category-heading">Research</h3>
+        <Show
+          when={techs().length > 0}
+          fallback={<div class="resource-tab-empty">No technologies available.</div>}
+        >
+          <div class="research-period-techs">
+            <For each={techs()} keyed={(tech) => tech.id}>
+              {(tech) => <ResearchTechButton tech={tech()} />}
             </For>
           </div>
         </Show>
