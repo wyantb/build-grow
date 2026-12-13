@@ -337,9 +337,8 @@ export const RESOURCES = {
   steam_parts: makeResource({
     capped: true,
     name: 'Steam Parts',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Boiler plate, tubing, valves and gauges, ready to be fitted into a steam engine.',
-    baseFactor: 55,
+    description: 'Boiler plate, tubing, valves, gauges, tanks and more; ready to be fitted into a steam engine.',
+    baseFactor: 85,
     baseRarity: 7,
     tradeable: true,
     category: 'manufactured',

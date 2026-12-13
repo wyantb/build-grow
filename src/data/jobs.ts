@@ -620,9 +620,8 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     canDefault: false,
     buildingId: 'steam_engine_house',
     production: {},
-    // Hard to sustain alone: 0.6 coal is over three coal miners' output, and
-    // 0.4 steam parts is over three fitters'.
-    consumption: { coal: 0.6, steam_parts: 0.8 },
+    // Intentionally steep cost; it's hard to sustain even a single steam machine effort
+    consumption: { coal: 0.6, steam_parts: 0.85 },
     // Each extra target adds 75% of the base consumption.
     targetConfig: { consumptionPerExtraTarget: 0.75 },
     boosts: {

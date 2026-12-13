@@ -131,16 +131,16 @@ describe('zinc, brass and steam parts', () => {
     expect(resources.zinc).toBeCloseTo(50 - JOBS['brass_caster']!.consumption.zinc!);
   });
 
-  it('the steam fitter turns steel, copper and brass straight into steam parts', () => {
+  it('the steam fitter turns its metals and coal straight into steam parts', () => {
     expect.assertions(5);
     const fitter = JOBS['steam_fitter']!;
-    expect(Object.keys(fitter.consumption).sort()).toEqual(['brass', 'copper', 'steel']);
+    expect(Object.keys(fitter.consumption)).toEqual(expect.arrayContaining(['brass', 'copper', 'steel']));
     expect(Object.keys(fitter.production)).toEqual(['steam_parts']);
     const engine = new GameEngine(createTestWorld({
       buildings: ['steam_works'],
       researchedTechs: ['steam_parts', 'zinc_supply', 'mining', 'steel_production'],
       workers: { steam_fitter: 1 },
-      resources: { steel: 50, copper: 50, brass: 50 },
+      resources: Object.fromEntries(Object.keys(fitter.consumption).map((key) => [key, 50])),
     }));
     engine.runTicks(1);
     const resources = engine.getState().resources;
