@@ -1312,8 +1312,15 @@ body.light-mode .job-filter-select {
   font-weight: normal;
 }
 
+.mana-bullet {
+  position: relative;
+  top: 0.5px;
+  margin-left: 8px;
+  margin-right: 8px;
+}
+
 .mana-globe {
-  vertical-align: -1px;
+  vertical-align: 0.5px;
 }
 
 .settings-select {
