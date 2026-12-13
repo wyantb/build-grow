@@ -208,7 +208,7 @@ export const tradePartnerBuyKey = (resource: ResourceEnum): string =>
 
 /**
  * The Faith Power cost to guarantee a trade partner for one resource:
- * `ceil(baseFactor) * 2`. A dearer resource costs more to secure.
+ * `ceil(baseFactor) * 2`. A harder-to-find resource costs more to secure.
  */
 export const tradePartnerCost = (resource: ResourceEnum): number =>
   Math.ceil(RESOURCES[resource].baseFactor) * 2;

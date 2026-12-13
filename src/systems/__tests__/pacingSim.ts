@@ -405,39 +405,39 @@ function paperPricedBuildingPending(engine: GameEngine, scope: Scope): boolean {
 }
 
 /**
- * The dearest `material` bill among the visible buildings still under their
+ * The most expensive `material` bill among the visible buildings still under their
  * cap (0 if none). The smiths' upkeep drains the metal such a building is
  * priced in, so the forge holds off until the stock covers the bill.
  */
 function pendingMaterialCost(engine: GameEngine, material: 'bronze' | 'iron', scope: Scope): number {
   const state = engine.getState();
   const visible = new Set(state.unlockedBuildings);
-  let dearest = 0;
+  let mostExpensive = 0;
 
   for (const id of POLICY_BUILD_ORDER) {
     const count = state.buildingCounts[id] ?? 0;
     if (!visible.has(id) || count >= buildCap(engine, id, scope)) {continue;}
 
-    dearest = Math.max(dearest, nextCost(engine, id)[material] ?? 0);
+    mostExpensive = Math.max(mostExpensive, nextCost(engine, id)[material] ?? 0);
   }
 
-  return dearest;
+  return mostExpensive;
 }
 
-/** The dearest paper bill among the pending paper-priced buildings (0 if none). */
+/** The most expensive paper bill among the pending paper-priced buildings (0 if none). */
 function pendingPaperCost(engine: GameEngine, scope: Scope): number {
   const state = engine.getState();
   const visible = new Set(state.unlockedBuildings);
-  let dearest = 0;
+  let mostExpensive = 0;
 
   for (const id of POLICY_BUILD_ORDER) {
     const count = state.buildingCounts[id] ?? 0;
     if (!visible.has(id) || count >= buildCap(engine, id, scope)) {continue;}
 
-    dearest = Math.max(dearest, nextCost(engine, id).paper ?? 0);
+    mostExpensive = Math.max(mostExpensive, nextCost(engine, id).paper ?? 0);
   }
 
-  return dearest;
+  return mostExpensive;
 }
 
 /**
@@ -481,7 +481,7 @@ function marketStep(engine: GameEngine, scope: Scope = 'firstRebirth'): void {
   // scales 1.35x per copy — so a surplus at the wood/stone cap is the
   // reserve that buys the next hut, not surplus to liquidate. Selling
   // them would cap housing growth and strand the iron chain below the
-  // research storage it needs. A player sells the dearer alloys instead.
+  // research storage it needs. A player sells the more expensive alloys instead.
   const CONSTRUCTION_MATERIALS = new Set(['wood', 'stone']);
 
   // The monument scope banks the Forge's bill instead of selling it.
@@ -516,7 +516,7 @@ function marketStep(engine: GameEngine, scope: Scope = 'firstRebirth'): void {
     // the sell allocation on a resource the player cannot supply.
     if (cap <= 0) {continue;}
 
-    // Near the cap is surplus. Among the surpluses, sell the dearest:
+    // Near the cap is surplus. Among the surpluses, sell the most expensive:
     // a trade position is scarce, so a real player sells what pays.
     if (have < cap * (scope === 'victorian' ? 0.5 : 0.8)) {continue;}
 
@@ -667,7 +667,7 @@ function librarianTarget(engine: GameEngine, scope: Scope): number {
   return cheapest > engine.getMaxStorage('research') ? cheapest : 0;
 }
 
-/** The plays the dearest pending building in the build order still needs. */
+/** The plays the most expensive pending building in the build order still needs. */
 function pendingPlaysCost(engine: GameEngine, scope: Scope): number {
   const state = engine.getState();
   const visible = new Set(state.unlockedBuildings);
@@ -727,7 +727,7 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
   // paper banks for it — see PAPER_RESERVE.
   const paperPending = paperPricedBuildingPending(engine, scope);
   // The monument scope's raised research caps price libraries and academias
-  // above the flat reserve, so it banks to the dearest pending paper bill.
+  // above the flat reserve, so it banks to the most expensive pending paper bill.
   const paperReserve = isMonumentScope(scope)
     ? Math.max(PAPER_RESERVE, pendingPaperCost(engine, scope))
     : PAPER_RESERVE;

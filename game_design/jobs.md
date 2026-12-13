@@ -184,7 +184,7 @@ Three jobs arrive with the Glass / Observatory chain (see
 - **Brass Caster** is the bronze caster's mold with zinc in place of tin.
 - **Steam Fitter** turns steel, copper and brass straight into steam parts,
   with no intermediate plate or tube resource.
-- **Steam Engineer** is the strongest boost job and the dearest to run. Its
+- **Steam Engineer** is the strongest boost job and the most expensive to run. Its
   upkeep is more coal than three coal miners dig and more steam parts than
   three fitters make, so one engineer needs a whole production chain behind
   it. It is a boost job in the smiths' mold (`boosts.byTech`, one tech per

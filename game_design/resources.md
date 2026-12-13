@@ -160,7 +160,7 @@ and `game_design/jobs.md` for the buildings and jobs.
 
 All three are capped and tradeable. Zinc and brass are revealed, and have
 storage, once Zinc Supply is researched; steam parts once Steam Parts is. Brass
-sits between iron and steel in value; steam parts are the dearest
+sits between iron and steel in value; steam parts are the most expensive
 manufactured good that is not a cultural product. Each job clears the 1.5x
 manufactured-value floor in `catalogValueInvariants`.
 

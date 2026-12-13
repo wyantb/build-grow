@@ -324,7 +324,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'coal_mine',
-    // 0.18 coal/tick → 0.9/s (a little slower than iron mining; coal is dearer per unit)
+    // 0.18 coal/tick → 0.9/s (a little slower than iron mining; coal is worth more per unit)
     production: { coal: 0.18 },
     consumption: ZERO,
   },

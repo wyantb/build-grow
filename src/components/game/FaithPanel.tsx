@@ -18,7 +18,6 @@ const FaithPanel: Component = () => {
   const gameState = getGameState();
 
   const faith = createMemo(() => gameState.getFaithPower());
-  const gained = createMemo(() => gameState.getFaithPowerGained());
 
   // Lineage targets every species the rebirth knows about; the pending
   // rebirth's `after` holds exactly those. Fall back to human.
@@ -55,9 +54,6 @@ const FaithPanel: Component = () => {
         <h2>Faith Power</h2>
         <span class="faith-balance">
           {faith()} FP
-          {gained() > 0 && (
-            <span class="faith-gained"> (+{gained()} earned this loop)</span>
-          )}
         </span>
       </div>
 

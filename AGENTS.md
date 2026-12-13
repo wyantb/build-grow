@@ -87,6 +87,11 @@ Use sed, not str_replace, on this platform. str_replace often fails due to missi
   the ambiguity. If you've looped with yourself 5 or 6 times on how a topic works,
   that's an additional sign to stop and ask the prompter.
 
+### Wording
+- Do not use "dear", "dearer" or "dearest" for cost or scarcity, in code, comments,
+  player copy or docs. Write "expensive", "most expensive", "hardest to produce" or
+  "hardest to find" instead.
+
 ### Multi-step Projects
 
 If you generate a task list/md file, and you've worked out inconsistencies with the user,
