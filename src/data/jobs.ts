@@ -43,6 +43,18 @@ type JobCatalogEntry = Omit<Job, 'workers' | 'species' | 'production' | 'consump
    */
   affectsResources?: ResourceEnum[];
   /**
+   * Marks a `boosts.byTech` job whose player chooses which of its researched
+   * techs it empowers, with the wrench button on its job row. Only the chosen
+   * techs' boosts are granted, and the job's consumption grows with how many
+   * are chosen: economies of scale, so each extra target costs
+   * `consumptionPerExtraTarget` of the base consumption rather than a whole
+   * extra copy. N chosen targets scale the consumption by
+   * `1 + consumptionPerExtraTarget × (N - 1)`.
+   */
+  targetConfig?: {
+    consumptionPerExtraTarget: number;
+  };
+  /**
    * A productivity multiplier this job grants to other jobs, or a rate
    * multiplier it grants to a resource, while it has active workers
    * (workers that can afford their consumption).
@@ -565,6 +577,67 @@ export const JOBS: Record<string, JobCatalogEntry> = {
       },
     },
   },
+  zinc_miner: {
+    id: 'zinc_miner',
+    name: 'Zinc Miner',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Digs zinc from scattered deposits. A slow, patient trade.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'zinc_mine',
+    // 0.12 zinc/tick → 0.6/s (scattered deposits: slower than copper, tin and coal)
+    production: { zinc: 0.08 },
+    consumption: ZERO,
+  },
+  brass_caster: {
+    id: 'brass_caster',
+    name: 'Brass Caster',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Melts copper and zinc into brass. Consumes 0.2 copper + 0.1 zinc, produces 0.2 brass per tick.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'brass_foundry',
+    // 0.2 brass/tick → 1.0/s
+    production: { brass: 0.2 },
+    consumption: { copper: 0.2, zinc: 0.1 },
+  },
+  steam_fitter: {
+    id: 'steam_fitter',
+    name: 'Steam Fitter',
+    description: 'Factory workers, building and maintaining the scaffolding for a world of steam machines.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'steam_works',
+    // 0.12 steam_parts/tick → 0.6/s
+    production: { steam_parts: 0.11 },
+    consumption: { steel: 0.08, coal: 0.2, copper: 0.12, brass: 0.08, bronze: 0.1 },
+  },
+  steam_engineer: {
+    id: 'steam_engineer',
+    name: 'Steam Engineer',
+    description: 'Keeps steam engines running beside the manufacturers they power. Steam engines are powerful; but they also require significant maintenance in parts, and burn coal at a steep rate. Configure which manufacturers it powers with the wrench; each extra one adds a share of the upkeep.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'steam_engine_house',
+    production: {},
+    // Hard to sustain alone: 0.6 coal is over three coal miners' output, and
+    // 0.4 steam parts is over three fitters'.
+    consumption: { coal: 0.6, steam_parts: 0.8 },
+    // Each extra target adds 75% of the base consumption.
+    targetConfig: { consumptionPerExtraTarget: 0.75 },
+    boosts: {
+      // Targets set their own rates; perWorker is the 100% most of them get.
+      perWorker: 1.0,
+      byTech: {
+        steam_bronze: { bronze_caster: 1.0 },
+        steam_iron: { iron_caster: 1.0 },
+        steam_steel: { steelworker: 1.0 },
+        steam_brass: { brass_caster: 1.0 },
+        steam_concrete: { concrete_mixer_job: 1.0 },
+        steam_paper: { paper_maker: 0.75 },
+      },
+    },
+  },
 };
 
 type JobsDetails = typeof JOBS;
@@ -619,6 +692,10 @@ export const JOB_STATS: JobStatsCompleteMap = {
   researcher: { primary: 'intelligence', secondary: 'wisdom' },
   research_assistant: { primary: 'intelligence', secondary: 'dexterity' },
   supply_administrator: null,
+  zinc_miner: { primary: 'strength', secondary: 'dexterity' },
+  brass_caster: { primary: 'wisdom', secondary: 'constitution' },
+  steam_fitter: { primary: 'intelligence', secondary: 'dexterity' },
+  steam_engineer: null,
 };
 
 /**

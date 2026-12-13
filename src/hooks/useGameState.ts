@@ -175,6 +175,17 @@ const syncStoryLog = (state: WorldState, source: WorldState['storyLog']): void =
 };
 
 /**
+ * Mirror the booster-job preferences. The record is replaced as a whole, and
+ * only when it changed, so a reader of `state.prestige.boostPreferences`
+ * re-runs for a change and not for every tick.
+ */
+const syncBoostPreferences = (state: WorldState, engineState: WorldState): void => {
+  const next = engineState.prestige.boostPreferences ?? {};
+  if (JSON.stringify(state.prestige.boostPreferences ?? {}) === JSON.stringify(next)) {return;}
+  state.prestige.boostPreferences = Object.fromEntries(Object.entries(next).map(([jobId, techs]) => [jobId, { ...techs }]));
+};
+
+/**
  * Rewrite the store's story log from the engine's, unconditionally.
  *
  * `syncStoryLog` short-circuits when the head id and length are unchanged,
@@ -337,6 +348,7 @@ export const useGameState = () => {
       state.cumulativeGameDays = engineState.cumulativeGameDays;
       state.worldMana = engineState.worldMana;
       state.shamanDistrict = engineState.shamanDistrict;
+      syncBoostPreferences(state, engineState);
       state.shamanAttunement.mode = engineState.shamanAttunement.mode;
       state.shamanAttunement.fallbackDistrict = engineState.shamanAttunement.fallbackDistrict;
     });
@@ -426,6 +438,7 @@ export const useGameState = () => {
       state.cumulativeGameDays = engineState.cumulativeGameDays;
       state.worldMana = engineState.worldMana;
       state.shamanDistrict = engineState.shamanDistrict;
+      syncBoostPreferences(state, engineState);
       state.shamanAttunement.mode = engineState.shamanAttunement.mode;
       state.shamanAttunement.fallbackDistrict = engineState.shamanAttunement.fallbackDistrict;
     });
@@ -982,6 +995,23 @@ export const useGameState = () => {
     boost: getShamanBoostState(state),
   });
 
+  /**
+   * What a configurable booster job can power, and what the choice costs.
+   * Reads the mirrored settings and the researched techs, then delegates.
+   */
+  const getBoostTargets = (jobId: string) => {
+    void state.prestige.boostPreferences;
+    void state.researchedTechnologies.length;
+
+    return gameEngine.getBoostTargets(jobId);
+  };
+
+  /** Turn one target of a configurable booster job on or off. Mirrors after. */
+  const setBoostTarget = (jobId: string, techId: string, enabled: boolean) => {
+    gameEngine.setBoostTarget(jobId, techId, enabled);
+    mirrorEngineState();
+  };
+
   /** The player's shaman settings. Reads the reactive store. */
   const getShamanAttunement = () => state.shamanAttunement;
 
@@ -1356,11 +1386,15 @@ export const useGameState = () => {
   const getJobWarnings = createMemo((): JobWarning[] => {
     for (const jobId of Object.keys(state.jobs)) {
       const job = state.jobs[jobId];
+      void job?.workers;
       for (const speciesId of Object.keys(job?.species ?? {})) {
         void job?.species[speciesId];
         void state.species[speciesId]?.stats.manaSensitivity;
       }
     }
+    // The idle-booster warning reads the booster settings and the researched techs.
+    void state.prestige.boostPreferences;
+    void state.researchedTechnologies.length;
 
     return gameEngine.getJobWarnings();
   });
@@ -1502,6 +1536,8 @@ export const useGameState = () => {
     getShamanBoost,
     getShamanAttunement,
     setShamanAttunement,
+    getBoostTargets,
+    setBoostTarget,
     isStoryHintDismissed,
     dismissStoryHint,
     restoreStoryHints,

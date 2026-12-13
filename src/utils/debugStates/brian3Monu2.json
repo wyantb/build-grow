@@ -1405,14 +1405,6 @@
   "discoverySeed": "qkw5hkrhko4y",
   "storyLog": [
     {
-      "id": "skill-gained-shamanism",
-      "type": "skill",
-      "text": "Gained skill: Shamanist Aether Rituals",
-      "gameTime": 6610.7999999961785,
-      "rebirthNumber": 1,
-      "read": true
-    },
-    {
       "id": "8d74b17f-f2b0-4b33-9451-d4e22ba049da",
       "type": "rebirth",
       "text": "You performed a rebirth on Year 1, Winter, Day 21. Species in village: Human, Elf",
@@ -1430,6 +1422,14 @@
           "Elf"
         ]
       },
+      "read": true
+    },
+    {
+      "id": "skill-gained-shamanism",
+      "type": "skill",
+      "text": "Gained skill: Shamanist Aether Rituals",
+      "gameTime": 6610.7999999961785,
+      "rebirthNumber": 1,
       "read": true
     },
     {

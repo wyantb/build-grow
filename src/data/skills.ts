@@ -84,6 +84,13 @@ export const SKILLS = {
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'You know how trade is done between peoples. Opens Trade Partners and Extra Trade Routes in the Faith tab.',
   },
+  electric_useless: {
+    id: 'electric_useless',
+    name: 'Electric Useless',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'You have tried to harness electricity, and the world was not ready for it. Hides the Electricity tech in later worlds and opens the zinc line.',
+    hidden: true,
+  },
   research_skill: {
     id: 'research_skill',
     name: 'Research',

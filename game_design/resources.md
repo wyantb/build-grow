@@ -150,6 +150,20 @@ Both are capped and tradeable. Glass sits between concrete and discourse
 in value — a precious classical material. See `game_design/buildings.md`
 and `game_design/jobs.md` for the buildings and jobs.
 
+## Zinc, brass and steam parts (Belle Époque)
+
+| Resource | Category | Produced by | Consumes | baseFactor | baseRarity | Tier | City Center storage |
+|----------|----------|-------------|----------|-----------:|-----------:|-----:|--------------------:|
+| Zinc | rawMaterial | zinc_miner (Zinc Mine) | — | 3 | 3.5 | — | 200 |
+| Brass | manufactured | brass_caster (Brass Foundry) | 0.2 copper + 0.1 zinc/tick | 12 | 5.5 | 3 | 100 |
+| Steam Parts | manufactured | steam_fitter (Steam Works) | 0.08 steel + 0.12 copper + 0.08 brass/tick | 55 | 7 | 4 | 100 |
+
+All three are capped and tradeable. Zinc and brass are revealed, and have
+storage, once Zinc Supply is researched; steam parts once Steam Parts is. Brass
+sits between iron and steel in value; steam parts are the dearest
+manufactured good that is not a cultural product. Each job clears the 1.5x
+manufactured-value floor in `catalogValueInvariants`.
+
 ## Coffee, paintings and sculptures (Victorian Age)
 
 | Resource | Source | baseFactor | City Center storage | Tradeable |

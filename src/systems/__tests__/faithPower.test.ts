@@ -379,7 +379,7 @@ describe('Faith buys persist across a rebirth and re-apply', () => {
   });
 
   it('every capped resource is a valid City Vault target', () => {
-    expect.assertions(24);
+    expect.assertions(27);
     const engine = worldWithFaith(0);
     const eligible = engine.getCityVaultEligibleResources();
     expect(eligible.length).toBe(CAPPED_RESOURCES.length);

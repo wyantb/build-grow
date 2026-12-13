@@ -36,9 +36,10 @@ See src/data/buildings.ts
 |----------|----------|
 | Residential Block | Hut, Insula, Shaman Hut |
 | Rural Countryside | Lumberjack Post, Farm |
-| Mines | Copper Mine, Tin Mine, Iron Mine, Coal Mine |
+| Mines | Copper Mine, Tin Mine, Iron Mine, Coal Mine, Zinc Mine |
 | Quarries | Quarry, Limestone Quarry, Sand Quarry |
 | Metalworks | Copper Kiln, Bronzesmith, Iron Smelter, Steel Furnace, Blacksmith, Steelsmith |
+| Steamworks Quarter | Brass Foundry, Steam Works, Steam Engine House |
 | Kilns & Masonry | Concrete Mixer, Glassworks |
 | Crafts | Pottery Studio, Paper Mill, School Supply Depot |
 | Research District | Estate, Library, Academia, Scriptorium, Observatory, Research Club, Research Lab |
@@ -132,6 +133,21 @@ that a late save holds; raw materials are no longer part of the bill.
   of 3.75.
 - Both sit behind the first finished monument: Steel Production needs the
   Inspiring Faith skill, and every other steel tech has it as a prereq.
+
+## Belle Époque steam buildings
+
+| Building | Category | Cost | Requires tech | Job slot |
+|----------|----------|------|---------------|----------|
+| Zinc Mine | Mines | 200 wood, 180 stone, 60 iron | Zinc Supply | zinc_miner (1) |
+| Brass Foundry | Steamworks Quarter | 350 concrete, 300 iron | Zinc Supply | brass_caster (1) |
+| Steam Works | Steamworks Quarter | 650 concrete, 500 iron, 25 brass | Steam Parts | steam_fitter (1) |
+| Steam Engine House | Steamworks Quarter | 800 concrete, 600 iron, 40 brass | Steam Engine | steam_engineer (1) |
+
+- The three steam buildings form their own district, the Steamworks Quarter, so
+  the shaman's aether boost never lands on them and the metals together.
+- **Steam Engine House** carries the smiths' `scaleFactor` of 3.75: a second
+  engine house is a deliberate, expensive choice. The other three escalate at
+  the default 1.35x.
 
 ## Victorian Age buildings
 

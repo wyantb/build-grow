@@ -11,6 +11,7 @@
 
 import { BUILDING_TYPES, type BuildingType, getBuildingDisplayName, getHousingUpgradeBonus } from '../data/buildings.js';
 import { getTechnology } from '../data/technologies.js';
+import { JOBS } from '../data/jobs.js';
 import {
   getMonumentCostMultiplier,
   getMonumentType,
@@ -503,7 +504,43 @@ export function canResearchState(state: WorldState, techId: string): boolean {
   if (!tech) {return false;}
 
   return tech.prereqs.every((prereq) => isTechnologyResearchedState(state, prereq))
-    && hasRequiredSkillsState(state, tech.requiresSkills);
+    && hasRequiredSkillsState(state, tech.requiresSkills)
+    && !isTechHiddenBySkillState(state, tech);
+}
+
+/**
+ * Whether a configurable booster job powers one target tech, from the
+ * player's saved preference. A target the player has never had a preference
+ * for is on in the first loop (before any time travel) and off afterwards.
+ */
+export function isBoostTargetOnState(state: WorldState, jobId: string, techId: string): boolean {
+  return state.prestige.boostPreferences?.[jobId]?.[techId] ?? (state.prestige.rebirthCount === 0);
+}
+
+/**
+ * The techs a configurable booster job (`targetConfig`) is powering: its
+ * researched targets that are switched on.
+ */
+export function getEnabledBoostTechsState(state: WorldState, jobId: string): Set<string> {
+  const byTech = JOBS[jobId]?.boosts?.byTech;
+  if (!byTech) {return new Set();}
+
+  return new Set(
+    Object.keys(byTech).filter((techId) => state.researchedTechnologies.includes(techId)
+      && isBoostTargetOnState(state, jobId, techId)),
+  );
+}
+
+/**
+ * Whether the avatar knows a skill that hides the tech. A tech that is
+ * already researched in this world stays researched; the check only keeps it
+ * out of reach and out of sight before it is bought.
+ */
+export function isTechHiddenBySkillState(
+  state: WorldState,
+  tech: { hiddenBySkills?: readonly string[] },
+): boolean {
+  return (tech.hiddenBySkills ?? []).some((id) => state.prestige.skills.includes(id));
 }
 
 /** Whether the avatar knows every skill in the list (an absent list is met). */
@@ -638,6 +675,9 @@ export function getMaxStorageState(
     iron_ore: 'iron_mining',
     iron: 'iron_smelting',
     steel: 'steel_production',
+    zinc: 'zinc_supply',
+    brass: 'zinc_supply',
+    steam_parts: 'steam_parts',
     lime: 'masonry',
     concrete: 'masonry',
     sand: 'glassblowing',
@@ -690,6 +730,9 @@ export function getStorageBreakdownState(
     iron_ore: 'iron_mining',
     iron: 'iron_smelting',
     steel: 'steel_production',
+    zinc: 'zinc_supply',
+    brass: 'zinc_supply',
+    steam_parts: 'steam_parts',
     lime: 'masonry',
     concrete: 'masonry',
     sand: 'glassblowing',

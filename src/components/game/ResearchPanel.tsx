@@ -69,6 +69,10 @@ const ResearchPanel: Component = () => {
           return false;
         }
       }
+      // Hide techs the avatar's skills rule out (a failed line of research).
+      if ((t.hiddenBySkills ?? []).some((skill) => gameState.hasSkill(skill))) {
+        return false;
+      }
       // Hide techs the avatar lacks the skill for, unless the tech wants to
       // be shown as blocked by something still to discover.
       for (const skill of t.requiresSkills ?? []) {

@@ -130,6 +130,9 @@ import {
   hasStorageForMonumentStepState,
   getMonumentJobSlots,
   hasRequiredSkillsState,
+  isTechHiddenBySkillState,
+  getEnabledBoostTechsState,
+  isBoostTargetOnState,
 } from './engineLogic.js';
 
 // Re-export so existing consumers (tests, RebirthPanel) keep working
@@ -324,6 +327,7 @@ class GameEngine {
     this.discoveryRandom = seeded ? createSeededSource(() => this.state, 'discoverySeed') : source;
     this.manaRandom = createSeededSource(() => this.state, 'worldManaSeed');
     this.state = initialState ?? createInitialState();
+    this.state.prestige.boostPreferences ??= {};
     ensureMonumentEntries(this.state.monuments);
     this.marketSystem = new MarketSystem(this.state);
     this.explorationSystem = new ExplorationSystem(this.state, this.discoveryRandom);
@@ -386,12 +390,12 @@ class GameEngine {
   private applyJobTechUpgrades(): void {
     const researched = new Set(this.state.researchedTechnologies);
     for (const catalogJob of Object.values(JOBS)) {
-      if (!catalogJob.techUpgrades) {continue;}
+      if (!catalogJob.techUpgrades && !catalogJob.targetConfig) {continue;}
       const job = this.state.jobs[catalogJob.id];
       if (!job) {continue;}
       const production: Resource = { ...EMPTY_RESOURCE_BASE, ...catalogJob.production };
       const consumption: Resource = { ...EMPTY_RESOURCE_BASE, ...catalogJob.consumption };
-      for (const upgrade of catalogJob.techUpgrades) {
+      for (const upgrade of catalogJob.techUpgrades ?? []) {
         if (!researched.has(upgrade.requiresTech)) {continue;}
         if (upgrade.productionMultiplier !== undefined) {
           for (const key of RESOURCE_DISPLAY_ORDER) {
@@ -400,6 +404,13 @@ class GameEngine {
         }
         for (const [key, amount] of Object.entries(upgrade.consumption ?? {})) {
           consumption[key as ResourceEnum] += amount ?? 0;
+        }
+      }
+      // A configurable booster pays more for each extra target it powers.
+      if (catalogJob.targetConfig) {
+        const scale = this.getTargetConsumptionMultiplier(catalogJob.id);
+        for (const key of RESOURCE_DISPLAY_ORDER) {
+          consumption[key] *= scale;
         }
       }
       job.production = production;
@@ -461,6 +472,7 @@ class GameEngine {
    */
   loadState(state: WorldState): void {
     this.state = state;
+    this.state.prestige.boostPreferences ??= {};
     ensureMonumentEntries(this.state.monuments);
     this.state.jobOrder = normalizeJobOrder(this.state.jobOrder);
     this.marketSystem = new MarketSystem(this.state);
@@ -1213,12 +1225,15 @@ class GameEngine {
 
       const perWorker = JOBS[granterId]?.boosts?.perWorker ?? 0;
       const compounding = getSmithPerkLevelState(this.state, granterId) >= 1;
+      // A configurable granter only boosts the targets it is set to power.
+      const enabledTechs = JOBS[granterId]?.targetConfig ? this.getEnabledBoostTechs(granterId) : null;
       // Sum this granter's matching-tech contributions (additive within the
       // granter), then fold the total into the running product. A
       // compounding granter multiplies each contribution in directly.
       let granterBoost = 0;
       for (const [tech, targets] of Object.entries(byTech)) {
         if (!unlockedTechs.has(tech)) {continue;}
+        if (enabledTechs && !enabledTechs.has(tech)) {continue;}
 
         let rate: number | undefined;
         if (Array.isArray(targets)) {
@@ -2219,6 +2234,7 @@ class GameEngine {
       // Visible = every prerequisite is already researched.
       if (!tech.prereqs.every((prereq) => this.isTechnologyResearched(prereq))) {continue;}
       if (!hasRequiredSkillsState(this.state, tech.requiresSkills)) {continue;}
+      if (isTechHiddenBySkillState(this.state, tech)) {continue;}
 
       visible++;
       if (this.canResearch(tech.id) && this.canAffordResearch(tech.id)) {
@@ -2873,6 +2889,9 @@ class GameEngine {
       rebirthCount: this.state.prestige.rebirthCount + 1,
       faithPowerEarned: this.state.prestige.faithPowerEarned ?? 0,
       skills: [...this.state.prestige.skills],
+      boostPreferences: Object.fromEntries(
+        Object.entries(this.state.prestige.boostPreferences).map(([jobId, techs]) => [jobId, { ...techs }]),
+      ),
     };
 
     this.loadState(next);
@@ -3296,6 +3315,8 @@ class GameEngine {
     this.state.prestige.skills = [...this.state.prestige.skills, skillId];
     const skill = getSkill(skillId);
     console.info(`The avatar gained a skill: ${skill?.name}.`);
+    // A hidden skill is never announced in the story log.
+    if (skill?.hidden) {return;}
     this.addStoryEntry({
       id: `${SKILL_ENTRY_ID_PREFIX}${skillId}`,
       type: 'skill',
@@ -3651,7 +3672,7 @@ class GameEngine {
     // The same canAfford gate as the tick loop: a granter that cannot pay
     // for its consumption grants (and consumes) nothing this tick.
     let canAfford = true;
-    const consumption = JOBS[jobId]?.consumption ?? {};
+    const consumption = job?.consumption ?? JOBS[jobId]?.consumption ?? {};
     for (const key of RESOURCE_DISPLAY_ORDER) {
       if (consumption[key] && consumption[key] * workers > this.state.resources[key]) {
         canAfford = false;
@@ -3662,6 +3683,8 @@ class GameEngine {
       return { activeWorkers: workers, starved: true, entries: [] };
     }
 
+    const enabledTechs = JOBS[jobId]?.targetConfig ? this.getEnabledBoostTechs(jobId) : null;
+
     const perWorker = config.perWorker ?? 0;
     const compounding = getSmithPerkLevelState(this.state, jobId) >= 1;
     const boostFor = (rate: number): number => (compounding ? (1 + rate) ** workers - 1 : workers * rate);
@@ -3669,6 +3692,7 @@ class GameEngine {
 
     for (const [techId, targets] of Object.entries(config.byTech)) {
       if (!unlockedTechs.has(techId)) {continue;}
+      if (enabledTechs && !enabledTechs.has(techId)) {continue;}
       const tech = getTechnology(techId);
 
       if (Array.isArray(targets)) {
@@ -3699,6 +3723,78 @@ class GameEngine {
     }
 
     return { activeWorkers: workers, starved: false, entries };
+  }
+
+  /**
+   * The techs a configurable booster job (`targetConfig`) is powering.
+   *
+   * Only techs that are researched count. A job the player has not
+   * configured powers the first researched target in catalog order, so a
+   * freshly staffed engineer always works; once configured, the saved
+   * choice rules, and a newly researched target stays off until picked.
+   */
+  private getEnabledBoostTechs(jobId: string): Set<string> {
+    return getEnabledBoostTechsState(this.state, jobId);
+  }
+
+  /**
+   * The factor a configurable booster's consumption is scaled by: each
+   * target past the first adds `consumptionPerExtraTarget` of the base, so
+   * N targets scale it by `1 + extra × (N - 1)`. A booster powering no
+   * target does nothing and consumes nothing.
+   */
+  private getTargetConsumptionMultiplier(jobId: string): number {
+    const extra = JOBS[jobId]?.targetConfig?.consumptionPerExtraTarget;
+    if (extra === undefined) {return 1;}
+
+    const count = this.getEnabledBoostTechs(jobId).size;
+
+    return count === 0 ? 0 : 1 + extra * (count - 1);
+  }
+
+  /**
+   * What a configurable booster job can power, for the job's configuration
+   * dialog: one entry per researched target tech with the jobs it boosts
+   * and whether it is on, plus the consumption multiplier the current
+   * choice costs. Null for a job that is not configurable.
+   */
+  getBoostTargets(jobId: string): {
+    targets: Array<{ techId: string; techName: string; jobNames: string[]; enabled: boolean }>;
+    consumptionMultiplier: number;
+  } | null {
+    const catalog = JOBS[jobId];
+    if (!catalog?.targetConfig || !catalog.boosts?.byTech) {return null;}
+
+    const enabled = this.getEnabledBoostTechs(jobId);
+    const targets = Object.entries(catalog.boosts.byTech)
+      .filter(([techId]) => this.state.researchedTechnologies.includes(techId))
+      .map(([techId, targetJobs]) => ({
+        techId,
+        techName: getTechnology(techId)?.name ?? techId,
+        jobNames: (Array.isArray(targetJobs) ? targetJobs : Object.keys(targetJobs))
+          .map((targetJobId) => JOBS[targetJobId]?.name ?? targetJobId),
+        enabled: enabled.has(techId),
+      }));
+
+    return { targets, consumptionMultiplier: this.getTargetConsumptionMultiplier(jobId) };
+  }
+
+  /**
+   * Turn one target of a configurable booster job on or off. An unknown job
+   * or an unresearched target is ignored. The job's consumption is rebuilt
+   * at once.
+   */
+  setBoostTarget(jobId: string, techId: string, enabled: boolean): void {
+    const byTech = JOBS[jobId]?.boosts?.byTech;
+    if (!JOBS[jobId]?.targetConfig || !byTech || !(techId in byTech)) {return;}
+    if (!this.state.researchedTechnologies.includes(techId)) {return;}
+
+    this.state.prestige.boostPreferences = {
+      ...this.state.prestige.boostPreferences,
+      [jobId]: { ...this.state.prestige.boostPreferences[jobId], [techId]: enabled },
+    };
+    this.applyJobTechUpgrades();
+    this.notify();
   }
 
   /** Total trade positions the merchants can carry per tick. */
@@ -4447,6 +4543,22 @@ class GameEngine {
 
     this.state.researchedTechnologies.push(techId);
 
+    // A configurable booster's target seen for the first time records its
+    // default as a preference, so the choice carries into later loops: on in
+    // the first loop, off afterwards.
+    for (const jobId of Object.keys(JOBS)) {
+      const config = JOBS[jobId];
+      if (!config?.targetConfig || !config.boosts?.byTech || !(techId in config.boosts.byTech)) {continue;}
+      if (this.state.prestige.boostPreferences[jobId]?.[techId] !== undefined) {continue;}
+      this.state.prestige.boostPreferences = {
+        ...this.state.prestige.boostPreferences,
+        [jobId]: {
+          ...this.state.prestige.boostPreferences[jobId],
+          [techId]: isBoostTargetOnState(this.state, jobId, techId),
+        },
+      };
+    }
+
     // Unlock any building whose tech requirements are now met.
     for (const building of BUILDING_TYPES) {
       if (!building.requiresTechs) {continue;}
@@ -4473,6 +4585,14 @@ class GameEngine {
         gameTime: this.state.gameTime,
         autoShow: true,
       });
+    }
+
+    // Electricity fails: the story beat fires once ever, and the avatar
+    // keeps the lesson (a hidden skill that hides the tech from now on and
+    // opens the zinc line).
+    if (techId === 'electricity') {
+      this.fireStoryOnce(STORIES.electricity.id);
+      this.grantSkill('electric_useless');
     }
 
     this.notify();

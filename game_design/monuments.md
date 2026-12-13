@@ -135,6 +135,10 @@ finished copy** of a monument grants the skill it names with `grantsSkill`
 discovered village 2 is granted `faith_instinct` on its next tick, and one
 with a friendly village 3 is granted `mana_instinct` the same way.
 
+A tech can grant a skill too: researching Electricity grants the hidden
+`electric_useless`. A hidden skill is granted without a story log entry, so
+it stays out of sight entirely.
+
 ## Catalog
 
 ### Temple of the Grand Forge

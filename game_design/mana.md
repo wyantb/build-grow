@@ -102,7 +102,9 @@ are the options in the shaman fallback dropdown/prioritization. A building belon
 district (`getBuildingDistrict` in `src/data/mana.ts`). The smiths sit in the
 category of the casters they boost, since they make nothing for the boost to
 multiply. The boost can never land on the Residential Block, Storage or
-Commercial Core categories.
+Commercial Core categories. The Steamworks Quarter (Brass Foundry, Steam Works,
+Steam Engine House) is a district of its own, apart from Metalworks, so one boost
+never covers the metals and the steam line at once.
 
 ## Choosing the district
 

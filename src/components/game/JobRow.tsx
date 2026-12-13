@@ -1,4 +1,4 @@
-import { For, Show } from 'solid-js';
+import { For, Show, createSignal } from 'solid-js';
 import type { Component } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { getGameState } from '../../hooks/useGameState.js';
@@ -15,10 +15,11 @@ import type { StatName } from '../../data/species.js';
 import type GameEngine from '../../systems/gameEngine.js';
 import type { Job } from '../../types/worldState.js';
 import { TICKS_PER_SECOND } from '../../systems/ticks.js';
-import { WarningIcon } from '../ui/icons.js';
+import { WarningIcon, WrenchIcon } from '../ui/icons.js';
 import { LOW_MANA_SENSITIVITY_THRESHOLD } from '../../data/jobWarnings.js';
 import Tooltip from '../ui/Tooltip.js';
 import AetherParticles from './AetherParticles.js';
+import JobConfigDialog from './JobConfigDialog.js';
 
 /** The label shown inside a category pill. */
 const PILL_LABELS: Record<JobCategoryPill['category'], string> = {
@@ -441,6 +442,8 @@ const JobRow: Component<{
   const gameState = getGameState();
   const job = () => props.job();
 
+  const [configOpen, setConfigOpen] = createSignal(false);
+
   const isDefaultJob = (jobId: string): boolean =>
     gameState.state.defaultJob === jobId;
 
@@ -501,6 +504,10 @@ const JobRow: Component<{
   const jobWarnings = () => gameState.getJobWarnings().filter((w) => w.jobId === job().id);
 
   const warningTooltip = (): string => jobWarnings().map((w) => {
+    if (w.kind === 'idle_booster') {
+      return 'This booster job is doing nothing: no boost target is switched on, so it boosts nothing and consumes nothing. Use the wrench to pick what it boosts.';
+    }
+
     return `One or more workers have a low aether efficiency (${w.value} < ${LOW_MANA_SENSITIVITY_THRESHOLD}). Consider setting this job to the topmost position in the jobs tab to prioritize it for a mana sensitive species to work.`;
   }).join('\n');
 
@@ -528,6 +535,18 @@ const JobRow: Component<{
         {capacityLabel(job().workers, job().capacity)}
       </div>
       <div class="job-row-controls">
+        <Show when={JOBS[job().id]?.targetConfig}>
+          <Tooltip content="Configure this job's output/configuration" placement="top">
+            <button
+              class="job-btn job-btn-config"
+              aria-label="Configure this job's output/configuration"
+              onClick={() => setConfigOpen(true)}
+            >
+              <WrenchIcon />
+            </button>
+          </Tooltip>
+          <JobConfigDialog jobId={job().id} open={configOpen()} onClose={() => setConfigOpen(false)} />
+        </Show>
         <Tooltip content="Remove 5 workers" placement="top">
           <button
             class="job-btn"

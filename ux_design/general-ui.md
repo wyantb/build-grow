@@ -353,6 +353,25 @@ shared `.dialog-*` classes.
 - Story/Time Travel views and city-center breakdowns all use Dialog, so every
   modal looks the same.
 
+## Job configuration
+
+A job whose catalog entry carries `targetConfig` (today the Steam Engineer) has
+a **wrench button** in its Jobs-tab row, immediately left of the `«` button.
+Other rows have none. The tooltip reads "Configure this job's output/configuration".
+
+The button opens a `Dialog` (`JobConfigDialog.tsx`) with one checkbox per target
+whose steam tech is researched, labelled with the jobs the target boosts, and
+the resulting upkeep multiplier (`×1.75` of the base consumption) below a
+divider. Toggling a checkbox calls the engine through the hook
+(`setBoostTarget`) and the multiplier updates at once. With no steam target
+researched the dialog says so instead of listing any. The rules (the default
+choice, the multiplier, which targets are boosted) live in the engine; the
+dialog only reads and writes the choice. Checkboxes start ticked in the first
+loop, and a tick or untick is remembered as a preference that carries into new
+loops. A staffed job with nothing checked shows the job warning icon beside its
+name (tooltip: the booster is doing nothing) and the Jobs tab shows its warning
+icon; its upkeep is zero until a box is ticked.
+
 ## Reactivity reminders (UI-specific)
 
 These bit us once; they'll bite again if forgotten:

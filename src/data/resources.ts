@@ -217,6 +217,19 @@ export const RESOURCES = {
     production: 'coal_miner',
     unlocksTech: 'coal_mining',
   }),
+  /** Mined by zinc miners; a raw material for brass. */
+  zinc: makeResource({
+    capped: true,
+    name: 'Zinc',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'A bluish-white metal dug from scattered deposits. Alloyed with copper, it makes brass.',
+    baseFactor: 3,
+    baseRarity: 3.5,
+    tradeable: true,
+    category: 'rawMaterial',
+    production: 'zinc_miner',
+    unlocksTech: 'zinc_supply',
+  }),
   /** Mined from limestone quarries; the raw material for concrete. */
   lime: makeResource({
     capped: true,
@@ -305,6 +318,34 @@ export const RESOURCES = {
     tier: 3,
     production: 'steelworker',
     unlocksTech: 'steel_production',
+  }),
+  /** Cast from copper and zinc; the metal of valves, gauges and fittings. */
+  brass: makeResource({
+    capped: true,
+    name: 'Brass Ingot',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'A bright, workable alloy of copper and zinc. The metal of valves, gauges and fittings.',
+    baseFactor: 12,
+    baseRarity: 5.5,
+    tradeable: true,
+    category: 'manufactured',
+    tier: 3,
+    production: 'brass_caster',
+    unlocksTech: 'zinc_supply',
+  }),
+  /** Fitted from steel, copper and brass; the parts of every steam engine. */
+  steam_parts: makeResource({
+    capped: true,
+    name: 'Steam Parts',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Boiler plate, tubing, valves and gauges, ready to be fitted into a steam engine.',
+    baseFactor: 55,
+    baseRarity: 7,
+    tradeable: true,
+    category: 'manufactured',
+    tier: 4,
+    production: 'steam_fitter',
+    unlocksTech: 'steam_parts',
   }),
   /** Mixed from lime and stone; a building material that sets like rock. */
   concrete: makeResource({

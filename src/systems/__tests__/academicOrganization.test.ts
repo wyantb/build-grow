@@ -7,6 +7,11 @@ import { TECHNOLOGIES, TECH_PERIODS } from '../../data/technologies.js';
 import { getBuildingType } from '../../data/buildings.js';
 
 const children = ['school_supply', 'dramatic_works', 'professional_explorers'] as const;
+// The steam line (electricity to the steam target techs) shares the era.
+const steamLine = [
+  'electricity', 'zinc_supply', 'steam_parts', 'steam_engine',
+  'steam_bronze', 'steam_iron', 'steam_paper', 'steam_concrete', 'steam_steel', 'steam_brass',
+] as const;
 
 describe('the academic organization line', () => {
   it('sits in the era after the victorian age, behind three victorian-era techs', () => {
@@ -16,7 +21,7 @@ describe('the academic organization line', () => {
     expect(root.period).toBe('belle_epoque');
     expect(TECH_PERIODS.belle_epoque.order).toBeGreaterThan(TECH_PERIODS.victorian.order);
     expect(Object.values(TECHNOLOGIES).filter((t) => t.period === 'belle_epoque').map((t) => t.id).sort())
-      .toEqual(['academic_organization', ...children].sort());
+      .toEqual(['academic_organization', ...children, ...steamLine].sort());
     expect(root.researchCost).toBeGreaterThan(0);
   });
 
@@ -61,8 +66,9 @@ describe('the school supply depot', () => {
     expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       workers: { supply_administrator: 2, paper_maker: 1, philosopher: 1, scribe: 1 },
-      researchedTechs: techs,
-      resources: { wood: 100, paper: 100, clay: 100, discourse: 100 },
+      // The administrators eat manuscripts, which have no storage until Manuscript Binding.
+      researchedTechs: [...techs, 'manuscript_binding', 'philosophy', 'clay_making'],
+      resources: { wood: 100, paper: 100, clay: 100, discourse: 100, manuscript: 20 },
     }));
     const rates = JOBS['supply_administrator']!.boosts!.byTech!['school_supply'] as Record<string, number>;
     const cases: Array<[string, 'paper' | 'research' | 'manuscript']> = [

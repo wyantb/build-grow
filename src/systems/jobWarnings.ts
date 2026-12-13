@@ -1,4 +1,5 @@
 import { JOBS } from '../data/jobs.js';
+import { getEnabledBoostTechsState } from './engineLogic.js';
 import { LOW_MANA_SENSITIVITY_THRESHOLD } from '../data/jobWarnings.js';
 import type { JobWarningKind } from '../data/jobWarnings.js';
 import type { WorldState } from '../types/worldState.js';
@@ -7,9 +8,10 @@ import type { WorldState } from '../types/worldState.js';
 export interface JobWarning {
   kind: JobWarningKind;
   jobId: string;
-  speciesId: string;
-  /** The species' value of the stat that triggered the warning. */
-  value: number;
+  /** The species concerned (low aether efficiency only). */
+  speciesId?: string;
+  /** The species' value of the stat that triggered the warning (low aether efficiency only). */
+  value?: number;
 }
 
 /**
@@ -17,11 +19,17 @@ export interface JobWarning {
  *
  * An aether job (`aetherTech`) warns once per species that has at least one worker
  * staffed on it and a `manaSensitivity` below the threshold.
+ *
+ * A staffed configurable booster (`targetConfig`) that powers no target
+ * warns once: it consumes nothing and boosts nothing.
  */
 export function getJobWarnings(state: WorldState): JobWarning[] {
   const warnings: JobWarning[] = [];
 
   for (const job of Object.values(state.jobs)) {
+    if (JOBS[job.id]?.targetConfig && job.workers > 0 && getEnabledBoostTechsState(state, job.id).size === 0) {
+      warnings.push({ kind: 'idle_booster', jobId: job.id });
+    }
     if (!JOBS[job.id]?.aetherTech) {continue;}
 
     for (const [speciesId, count] of Object.entries(job.species)) {

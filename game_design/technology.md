@@ -152,6 +152,24 @@ are all in hand.
 - `professional_explorers` (22500, needs Academic Organization): explorers
   produce 3x their base geo-knowledge and consume 0.4 paper/s (0.08/tick)
   each; every Explorer's Guild houses 1 more person.
+- `electricity` (25000, needs Professional Explorers): the avatar's first try
+  at electric power comes to nothing practical. It fires a story beat and
+  grants the hidden skill `electric_useless`. A world that knows the skill
+  hides Electricity from the research panel and cannot research it
+  (`hiddenBySkills`), so the failure is not repeated in later loops.
+- `zinc_supply` (22500, needs Professional Explorers and the
+  `electric_useless` skill): unlocks zinc, the Zinc Mine and its miner, and
+  the Brass Foundry and its caster. Without the skill it stays hidden, so it
+  opens in the loop after electricity is tried.
+- `steam_parts` (23500, needs Zinc Supply): unlocks the Steam Works, its
+  fitters and steam parts.
+- `steam_engine` (23500, needs Steam Parts): unlocks the Steam Engine House and
+  the steam engineer. It boosts nothing until a target tech is researched.
+- The steam target techs (each needs Steam Engine and the era's matching
+  tech): `steam_bronze` (24000, bronze caster), `steam_iron` (25000, iron
+  smelter), `steam_paper` (26000, paper maker), `steam_concrete` (27000,
+  concrete mixer), `steam_steel` (28000, steelworker) and `steam_brass`
+  (30000, brass caster). Each lets the steam engineer power its job.
 *Assumes:* paper production beyond what research already asks of it.
 
 Later eras (oil and gas, space, anything aether-related) are planned in
@@ -187,7 +205,12 @@ disabled in a hatched, dashed style (a `?` marks it) with the note as a
 tooltip warning, so the player knows something out there is waiting to be
 found. Prereq techs must still be researched for it to show.
 
+A tech may also list `hiddenBySkills`, the inverse: it is hidden, and cannot be
+researched, once the avatar knows any one of them. Electricity uses it with
+`electric_useless`.
+
 Today: Paper Making needs Research (`research_skill`, a hidden starting
 skill every world knows; see `monuments.md`, "Skills"); Monuments needs Faith Instinct (discover village 2); Coal Mining and
 Steel Production need Inspiring Faith (first monument); Steel Production
-also needs Steel (Foundation - Steel Faith buy).
+also needs Steel (Foundation - Steel Faith buy); Zinc Supply needs the hidden
+skill Electric Useless (earned by researching Electricity).

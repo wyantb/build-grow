@@ -34,8 +34,9 @@ const VILLAGE_TRADE_PARTNERS: ReadonlyArray<{
   resources: readonly ResourceEnum[];
 }> = [
   { villageId: 'village-1', resources: ['wood', 'stone', 'food'] },
-  { villageId: 'village-2', resources: ['copper', 'tin', 'bronze', 'clay', 'coffee'] },
+  { villageId: 'village-2', resources: ['copper', 'tin', 'bronze', 'coffee'] },
   { villageId: 'village-3', resources: ['paper'] },
+  { villageId: 'village-4', resources: ['clay', 'glass'] },
 ];
 
 /**

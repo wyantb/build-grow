@@ -40,9 +40,9 @@ describe('Trade partners — village gating', () => {
   });
 
   it('marks the village-2 set tradable with two friendly villages, but not paper', () => {
-    expect.assertions(5);
+    expect.assertions(4);
     const engine = marketWithVillage({ friendlyVillages: 2 });
-    for (const resource of ['copper', 'tin', 'bronze', 'clay'] as const) {
+    for (const resource of ['copper', 'tin', 'bronze'] as const) {
       expect(engine.hasTradePartner(resource)).toBe(true);
     }
     expect(engine.hasTradePartner('paper')).toBe(false);
@@ -141,7 +141,7 @@ describe('Trade partners — Faith Power buy', () => {
   };
 
   it('costs ceil(baseFactor) * 2 per resource', () => {
-    expect.assertions(38);
+    expect.assertions(44);
     for (const resource of TRADE_PARTNER_ELIGIBLE_RESOURCES) {
       const expected = Math.ceil(RESOURCES[resource].baseFactor) * 2;
       expect(tradePartnerCost(resource)).toBe(expected);
@@ -203,7 +203,7 @@ describe('Trade partners — Faith Power buy', () => {
   });
 
   it('targets only catalog-tradable resources', () => {
-    expect.assertions(38);
+    expect.assertions(44);
     for (const resource of TRADE_PARTNER_ELIGIBLE_RESOURCES) {
       expect(RESOURCES[resource].tradeable).toBe(true);
       expect(MARKET_RESOURCES.includes(resource as (typeof MARKET_RESOURCES)[number])).toBe(true);

@@ -1,0 +1,57 @@
+import { For, Show } from 'solid-js';
+import type { Component } from 'solid-js';
+import { getGameState } from '../../hooks/useGameState.js';
+import { JOBS } from '../../data/jobs.js';
+import Dialog from '../ui/Dialog.js';
+
+/**
+ * The configuration dialog of a configurable booster job (the steam
+ * engineer): one checkbox per researched target, and the consumption
+ * multiplier the current choice costs. The engine owns the rules; this only
+ * reads the choice and writes it back.
+ */
+const JobConfigDialog: Component<{
+  jobId: string;
+  open: boolean;
+  onClose: () => void;
+}> = (props) => {
+  const gameState = getGameState();
+  const config = () => gameState.getBoostTargets(props.jobId);
+  const extraPercent = () => Math.round((JOBS[props.jobId]?.targetConfig?.consumptionPerExtraTarget ?? 0) * 100);
+
+  return (
+    <Dialog
+      open={props.open}
+      onClose={props.onClose}
+      title={`${JOBS[props.jobId]?.name ?? props.jobId} configuration`}
+      >
+      <Show
+        when={(config()?.targets.length ?? 0) > 0}
+        fallback={<div class="dialog-row">Research a steam-driven technology to choose what this job powers.</div>}
+      >
+        <For each={config()?.targets ?? []} keyed={(t) => t.techId}>
+          {(target) => (
+            <label class="research-toggle dialog-row">
+              <input
+                type="checkbox"
+                checked={target().enabled}
+                onChange={(e) => gameState.setBoostTarget(props.jobId, target().techId, e.currentTarget.checked)}
+              />
+              <span class="dialog-label">{target().jobNames.join(', ')}</span>
+            </label>
+          )}
+        </For>
+        <div class="dialog-divider" />
+        <div class="dialog-row">
+          <span class="dialog-label">Upkeep</span>
+          <span class="dialog-value">{`×${(config()?.consumptionMultiplier ?? 1).toFixed(2)}`}</span>
+        </div>
+        <div class="dialog-row">
+          {`Each target after the first adds ${extraPercent()}% of the base upkeep.`}
+        </div>
+      </Show>
+    </Dialog>
+  );
+};
+
+export default JobConfigDialog;

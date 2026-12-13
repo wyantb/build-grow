@@ -94,3 +94,32 @@ export const WarningIcon = (props: IconProps): JSX.Element => {
     </svg>
   );
 };
+
+/**
+ * A wrench, the sign for "configure this".
+ *
+ * Drawn with a plain SVG stroke so it takes the color of the text around it
+ * and needs no extra asset.
+ */
+export const WrenchIcon = (props: IconProps): JSX.Element => {
+  const size = () => props.size ?? 14;
+
+  return (
+    <svg
+      class={props.class}
+      width={size()}
+      height={size()}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden={props.title ? undefined : 'true'}
+      role={props.title ? 'img' : undefined}
+      >
+      {props.title ? <title>{props.title}</title> : null}
+      <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+    </svg>
+  );
+};

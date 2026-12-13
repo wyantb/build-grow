@@ -12,6 +12,10 @@ export const JOB_WARNING_KINDS = {
     id: 'low_mana_sensitivity',
     label: 'Low aether efficiency',
   },
+  idle_booster: {
+    id: 'idle_booster',
+    label: 'Booster doing nothing',
+  },
 } as const;
 
 export type JobWarningKind = keyof typeof JOB_WARNING_KINDS;

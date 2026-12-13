@@ -88,6 +88,12 @@ export interface Technology {
    */
   skillLockedNote?: string;
   /**
+   * Skills that hide this tech once the avatar knows any of them. A tech the
+   * avatar has already tried and abandoned stays out of the research panel
+   * and cannot be researched in later worlds.
+   */
+  hiddenBySkills?: string[];
+  /**
    * Marks a tech tied to the world's aether. Its research button shows the
    * aether particle effect on its upper-left corner until it is researched.
    */
@@ -672,8 +678,7 @@ export const TECHNOLOGIES = {
   dramatic_works: makeTech({
     id: 'dramatic_works',
     name: 'Dramatic Works',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Dramaturges bring the stage to the studio: each lifts painter and sculptor productivity.',
+    description: 'Dramaturges work in more forms of art, lifting painters and sculptors to new excellence and production.',
     researchCost: 21000,
     prereqs: ['academic_organization'],
     period: 'belle_epoque',
@@ -681,10 +686,99 @@ export const TECHNOLOGIES = {
   professional_explorers: makeTech({
     id: 'professional_explorers',
     name: 'Professional Explorers',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Expeditions become a proper profession, with a lodge at every Explorer\'s Guild. Explorers triple their map-making, but now burn through paper to do it.',
+    description: 'Expeditions and their captains become a proper trained and managed profession, with a lodge at every Explorer\'s Guild to house supporting staff. Explorers triple their map-making, but now require paper to document their discoveries.',
     researchCost: 22500,
     prereqs: ['academic_organization'],
+    period: 'belle_epoque',
+  }),
+  electricity: makeTech({
+    id: 'electricity',
+    name: 'Electricity',
+    description: 'Electricity - the great generalized backbone of modern society. You\'ll need to demonstrate small scale power generation to your people, but once you\'ve got it all proven out and set, it\'ll really unlock your ability to research.',
+    researchCost: 25000,
+    prereqs: ['professional_explorers'],
+    period: 'belle_epoque',
+    hiddenBySkills: ['electric_useless'],
+  }),
+  zinc_supply: makeTech({
+    id: 'zinc_supply',
+    name: 'Zinc Supply',
+    description: 'Electricity was a dead end, but the zinc dug up for its batteries is not. Unlocks the Zinc Mine and its miner, and the Brass Foundry and its caster, who alloy copper and zinc into brass.',
+    researchCost: 22500,
+    prereqs: ['professional_explorers'],
+    period: 'belle_epoque',
+    requiresSkills: ['electric_useless'],
+  }),
+  steam_parts: makeTech({
+    id: 'steam_parts',
+    name: 'Steam Parts',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Plate, tube, fittings and gauges, all made in one works. Unlocks the Steam Works and its fitters, who turn steel, copper and brass into steam parts.',
+    researchCost: 23500,
+    prereqs: ['zinc_supply'],
+    period: 'belle_epoque',
+  }),
+  steam_engine: makeTech({
+    id: 'steam_engine',
+    name: 'Steam Engine',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'If electricity will not do, steam will. Unlocks the Steam Engine House and its engineer, who burn coal and steam parts to power the manufacturers they are configured for. Powerful, and costly to keep running.',
+    researchCost: 23500,
+    prereqs: ['steam_parts'],
+    period: 'belle_epoque',
+  }),
+  steam_bronze: makeTech({
+    id: 'steam_bronze',
+    name: 'Steam-Driven Bronze Casting',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Steam bellows and rollers speed the bronze casters. Lets the steam engineer power bronze casters.',
+    researchCost: 24000,
+    prereqs: ['steam_engine', 'bronze_alloy'],
+    period: 'belle_epoque',
+  }),
+  steam_iron: makeTech({
+    id: 'steam_iron',
+    name: 'Steam-Driven Iron Smelting',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Steam-blown furnaces smelt iron faster. Lets the steam engineer power iron smelters.',
+    researchCost: 25000,
+    prereqs: ['steam_engine', 'iron_smelting'],
+    period: 'belle_epoque',
+  }),
+  steam_paper: makeTech({
+    id: 'steam_paper',
+    name: 'Steam-Driven Paper Mills',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Steam-driven pulpers and presses turn out paper faster. Lets the steam engineer power paper makers.',
+    researchCost: 26000,
+    prereqs: ['steam_engine', 'paper_making'],
+    period: 'belle_epoque',
+  }),
+  steam_concrete: makeTech({
+    id: 'steam_concrete',
+    name: 'Steam-Driven Concrete Mixing',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Steam-turned drums mix concrete without rest. Lets the steam engineer power concrete mixers.',
+    researchCost: 27000,
+    prereqs: ['steam_engine', 'masonry'],
+    period: 'belle_epoque',
+  }),
+  steam_steel: makeTech({
+    id: 'steam_steel',
+    name: 'Steam-Driven Steelmaking',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Steam-driven blowers feed the converter a stronger blast. Lets the steam engineer power steelworkers.',
+    researchCost: 28000,
+    prereqs: ['steam_engine', 'steel_production'],
+    period: 'belle_epoque',
+  }),
+  steam_brass: makeTech({
+    id: 'steam_brass',
+    name: 'Steam-Driven Brass Casting',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Steam-driven bellows and rollers speed the brass casters. Lets the steam engineer power brass casters.',
+    researchCost: 30000,
+    prereqs: ['steam_engine', 'zinc_supply'],
     period: 'belle_epoque',
   }),
 };

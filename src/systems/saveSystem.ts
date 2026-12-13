@@ -84,6 +84,9 @@ interface Migration {
 }
 
 /** Copy the per-type influence rings so a save and the world share no arrays. */
+const copyBoostPreferences = (prefs: Record<string, Record<string, boolean>> | undefined): Record<string, Record<string, boolean>> =>
+  Object.fromEntries(Object.entries(prefs ?? {}).map(([jobId, techs]) => [jobId, { ...techs }]));
+
 const copyInfluenceHistory = (history: Record<string, number[]>): Record<string, number[]> =>
   Object.fromEntries(Object.entries(history).map(([key, ring]) => [key, [...ring]]));
 
@@ -118,6 +121,7 @@ const MIGRATIONS: Migration[] = [
         rebirthCount: 0,
         faithPowerEarned: 0,
         skills: [],
+        boostPreferences: {},
       },
     }),
   },
@@ -228,6 +232,7 @@ export const serializeState = (state: WorldState): SavePayload => {
       rebirthCount: state.prestige.rebirthCount,
       faithPowerEarned: state.prestige.faithPowerEarned ?? 0,
       skills: [...state.prestige.skills],
+      boostPreferences: copyBoostPreferences(state.prestige.boostPreferences),
     },
     monuments: Object.fromEntries(
       Object.entries(state.monuments).map(([id, m]) => [id, { ...m }]),
@@ -475,6 +480,7 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
       // A save written before a starting skill existed gains it here, so
       // every world knows the starting skills.
       skills: withStartingSkills(payload.prestige.skills ?? []),
+      boostPreferences: copyBoostPreferences(payload.prestige.boostPreferences),
     }
     : freshPrestige;
 

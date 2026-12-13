@@ -103,9 +103,14 @@ every read, and nothing is saved.
   below `LOW_MANA_SENSITIVITY_THRESHOLD` (50). A species at or above the
   threshold, an unstaffed job and a job without the flag never warn.
 
+- **Idle booster.** A staffed job with `targetConfig` that powers no target
+  (none researched, or every box unchecked) warns once, since it consumes and
+  boosts nothing. Unstaffed, or with any target on, it never warns.
+
 The Jobs tab shows a warning icon while any warning is active and its tooltip
 gives the count. The job's row shows the icon beside its name, with a tooltip
-naming the species and its value.
+naming the species and its value, or, for an idle booster, saying the booster
+is doing nothing and pointing at the wrench.
 
 ## Classical Age jobs
 
@@ -166,10 +171,44 @@ Three jobs arrive with the Glass / Observatory chain (see
 | Job | Building | Production | Consumption | Stats (primary/secondary) |
 |-----|----------|------------|-------------|---------------------------|
 | Supply Administrator | School Supply Depot | — (boost) | none | none |
+| Zinc Miner | Zinc Mine | 0.12 zinc/tick | none | strength / dexterity |
+| Brass Caster | Brass Foundry | 0.2 brass/tick | 0.2 copper + 0.1 zinc/tick | wisdom / constitution |
+| Steam Fitter | Steam Works | 0.12 steam parts/tick | 0.08 steel + 0.12 copper + 0.08 brass/tick | intelligence / dexterity |
+| Steam Engineer | Steam Engine House | — (boost) | 0.6 coal + 0.4 steam parts/tick | none |
 
 - **Supply Administrator** is a pure boost job in the smiths' mold. With
   School Supply Network each one lifts paper makers by 0.25, philosophers by
   0.16 and scribes by 0.10.
+- **Zinc Miner** is slower than the copper miner (0.25), tin miner (0.15) and
+  coal miner (0.18): zinc lies in scattered deposits.
+- **Brass Caster** is the bronze caster's mold with zinc in place of tin.
+- **Steam Fitter** turns steel, copper and brass straight into steam parts,
+  with no intermediate plate or tube resource.
+- **Steam Engineer** is the strongest boost job and the dearest to run. Its
+  upkeep is more coal than three coal miners dig and more steam parts than
+  three fitters make, so one engineer needs a whole production chain behind
+  it. It is a boost job in the smiths' mold (`boosts.byTech`, one tech per
+  target), with two differences.
+  - **Targets.** Each target tech lifts one job: bronze caster, iron smelter,
+    steelworker, brass caster and concrete mixer by 2x (+1.0 per engineer),
+    paper maker by 1.75x (+0.75 per engineer). Boosts add per engineer
+    and multiply with other granters, as the smiths' do.
+  - **Configuration (`targetConfig`).** The player chooses which researched
+    targets the engineer powers, with the wrench button on its job row. Only
+    the chosen targets are boosted. Consumption scales by economies of scale:
+    N chosen targets cost `1 + 0.75 × (N - 1)` times the base (1.0x, 1.75x,
+    2.5x, 3.25x, 4.0x, 4.75x for 1 to 6), so every extra target is cheaper
+    than a second engineer. The choices are a
+    persistent preference (`prestige.boostPreferences`: job, then target
+    tech, then on or off), saved with the prestige ledger and carried across
+    every time travel. In the first loop, before any time travel, every
+    researched target is on, including ones researched later, until the player
+    unchecks it. The first time a target is researched, its default (on in
+    the first loop, off afterwards) is recorded as its preference; in later
+    loops the recorded choice applies as each target is researched, and a
+    target never seen before stays off until ticked. A staffed engineer with no target on does
+    nothing: it consumes nothing, boosts nothing, and raises the idle-booster
+    job warning.
 - **Dramaturges** lift artists and sculptors by 0.10 each with Dramatic Works.
 - **Explorers** with Professional Explorers produce 3x their base geo-knowledge
   and consume 0.4 paper/s (0.08/tick) per worker; with no paper in stock they

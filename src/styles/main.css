@@ -1373,6 +1373,13 @@ body.light-mode .settings-select {
   color: #4dffb8;
 }
 
+.job-btn-config {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 6px;
+}
+
 body.light-mode .job-btn {
   background-color: #ccc;
   color: #333;

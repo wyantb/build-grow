@@ -456,6 +456,13 @@ export const PrestigeSchema = z.object({
    * load adds the starting skills (`STARTING_SKILL_IDS`).
    */
   skills: z.array(z.string()).default([]),
+  /**
+   * The player's wrench choices for configurable booster jobs (the steam
+   * engineer): job id, then target tech id, then whether the target is on.
+   * A preference outlives the world: it survives every rebirth. A target
+   * with no entry has never been seen; see `getEnabledBoostTechsState`.
+   */
+  boostPreferences: z.record(z.string(), z.record(z.string(), z.boolean())).default({}),
 });
 
 export type Prestige = z.infer<typeof PrestigeSchema>;
@@ -696,6 +703,9 @@ export const createInitialState = (): WorldState => {
         iron: 150,
         coal: 150,
         steel: 150,
+        zinc: 200,
+        brass: 100,
+        steam_parts: 100,
         lime: 300,
         sand: 400,
         concrete: 150,
@@ -738,6 +748,7 @@ export const createInitialState = (): WorldState => {
       rebirthCount: 0,
       faithPowerEarned: 0,
       skills: [...STARTING_SKILL_IDS],
+      boostPreferences: {},
     },
     monuments: Object.fromEntries(MONUMENTS.map((m) => [m.id, { completed: 0, progress: 0, building: false }])),
     worldMana: 0,

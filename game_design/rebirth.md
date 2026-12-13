@@ -114,7 +114,12 @@ the tick; it is a ledger. It holds:
 - `skills` — skill ids the avatar knows. Permanent; a new world starts with
   the starting skills (`research_skill`), and a village's discovery can
   grant one (village 2's discovery grants `faith_instinct`; village 3's
-  friendship grants `mana_instinct`; the first monument grants `inspiring_faith`).
+  friendship grants `mana_instinct`; the first monument grants `inspiring_faith`;
+  researching Electricity grants the hidden `electric_useless`, which is never
+  announced in the story log).
+- `boostPreferences` — the player's wrench choices for configurable booster
+  jobs (the steam engineer): job id, target tech id, on or off. They survive
+  time travel; see `jobs.md`.
 
 The per-run influence resources (`cultural_influence`,
 `production_influence`, `scientific_influence`, and the derived

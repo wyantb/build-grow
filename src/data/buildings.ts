@@ -4,7 +4,7 @@ import { fillResource } from './resources.js';
 import { getTechnology } from './technologies.js';
 import { BUILDING_FOR_JOB, JOBS_BY_RESOURCE } from './jobs.js';
 
-export type BuildingCategory = 'Residential Block' | 'Commercial Core' | 'Rural Countryside' | 'Mines' | 'Quarries' | 'Metalworks' | 'Kilns & Masonry' | 'Crafts' | 'Cultural District' | 'Research District' | 'Storage';
+export type BuildingCategory = 'Residential Block' | 'Commercial Core' | 'Rural Countryside' | 'Mines' | 'Quarries' | 'Metalworks' | 'Steamworks Quarter' | 'Kilns & Masonry' | 'Crafts' | 'Cultural District' | 'Research District' | 'Storage';
 
 export interface BuildingType {
   id: string;
@@ -399,6 +399,42 @@ export const BUILDING_TYPES: BuildingType[] = [
     scaleFactor: 3.75,
   },
   {
+    id: 'zinc_mine',
+    name: 'Zinc Mine',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Opens scattered zinc deposits. Provides work for zinc miners.',
+    cost: { wood: 200, stone: 180, iron: 60 },
+    requiresTechs: ['zinc_supply'],
+    category: 'Mines',
+  },
+  {
+    id: 'brass_foundry',
+    name: 'Brass Foundry',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'A foundry where copper and zinc are cast into brass. Provides work for brass casters.',
+    cost: { concrete: 350, iron: 300 },
+    requiresTechs: ['zinc_supply'],
+    category: 'Steamworks Quarter',
+  },
+  {
+    id: 'steam_works',
+    name: 'Steam Works',
+    description: 'A production factory that works many metals into steam parts (plates, pipes, valves, gauges, tanks etc). Provides work for steam fitters.',
+    cost: { concrete: 400, iron: 300, brass: 25 },
+    requiresTechs: ['steam_parts'],
+    category: 'Steamworks Quarter',
+  },
+  {
+    id: 'steam_engine_house',
+    name: 'Steam Engine House',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Houses the steam engines and the engineer who tends them. Each active engineer boosts the manufacturers it is configured to power.',
+    cost: { concrete: 800, iron: 600, brass: 40 },
+    requiresTechs: ['steam_engine'],
+    category: 'Steamworks Quarter',
+    scaleFactor: 3.75,
+  },
+  {
     id: 'academia',
     name: 'Academia',
     description: 'The greatest minds of the age debate, and form their own schools for educating the next generation. Also adds research cap.',
@@ -530,6 +566,7 @@ export const BUILDING_CATEGORY_ORDER: BuildingCategory[] = [
   'Mines',
   'Quarries',
   'Metalworks',
+  'Steamworks Quarter',
   'Kilns & Masonry',
   'Crafts',
   'Research District',
