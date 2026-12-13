@@ -163,6 +163,7 @@ to date, read-only, each with its description as a tooltip and a level count
 | Smith Perks (bronze / iron / steel) | 3 then 6 / 5 then 8 / 6 then 10 | 2 steps per smith perk, bought in order | Step 1 makes the smith's tool improvement compound per worker; step 2 opens a tech in future worlds that extends the improvement to the matching caster |
 | Production Influence | 5 | one-time; needs the `faith_production_knowledge` skill (village 4, friendly) | Raw and manufactured production co-produces production influence at the overflow rate, in place of overflow influence; a source at its cap takes the capped multiplier and cap bonus |
 | Capped Influence | 10, 20, then 50 | 3 levels, bought in order; needs the `faith_production_knowledge` skill | Raises the capped multiplier (every capped resource earns x1.25 from the start) to x1.5, x1.75 and x2.0 |
+| Instinctive Memory | 5 | one-time | Grants the hidden `instinctive_memory` skill: every tech researched in any loop shows on the research tab and can be queued (see `technology.md`, "Research queue") |
 | Monument Devotion (Forge Devotion) | 3, then 6 | 2 levels, one buy per monument | Level 1 unlocks that monument's production boost, level 2 its cap bonus (with the copies; see `monuments.md`) |
 
 - The repeating % buys (Hoarding, Scholarship, Yield, Craftsmanship) are
@@ -208,7 +209,10 @@ where `faithProductivity`, `worldInfluenceBoost` and `shamanBoost` are each
 `≥1` and stack multiplicatively. `shamanBoost` is 1 unless the job's building
 sits in the district the shamans boost, and it applies to every resource the
 job produces (see `game_design/mana.md`). The world aether pool and the shaman
-settings are per-world: the pool resets at time travel, the settings carry over.
+settings are per-world: the pool resets at time travel, the settings carry over
+with the rest of the `settings` bundle (tooltip delay, pause, save on exit,
+research queue order, shaman attunement, story log settings), which is copied
+across, never reset.
 
 ## World Influence
 

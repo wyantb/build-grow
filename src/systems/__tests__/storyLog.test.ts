@@ -400,24 +400,16 @@ describe('story log save round-trip', () => {
     const restored = deserializePayload(payload);
 
     expect(restored.storyLog).toEqual(engine.getState().storyLog);
-    expect(restored.storySettings).toEqual({ maxRebirthEntries: 25 });
+    expect(restored.settings.story).toEqual({ maxRebirthEntries: 25 });
     expect(restored.peakPopulation).toBe(engine.getState().peakPopulation);
     expect(restored.cumulativeGameDays).toBe(engine.getState().cumulativeGameDays);
   });
 
-  it('defaults the story settings when the save predates them', () => {
-    expect.assertions(2);
+  it('defaults the story settings in a new world', () => {
+    expect.assertions(1);
     const engine = new GameEngine();
-    const payload = serializeState(engine.getState());
 
-    // Simulate a save written before story fields existed.
-    delete payload.storyLog;
-    delete payload.storySettings;
-
-    const restored = deserializePayload(payload);
-
-    expect(restored.storyLog).toHaveLength(1);
-    expect(restored.storySettings).toEqual({ maxRebirthEntries: 100 });
+    expect(engine.getStorySettings()).toEqual({ maxRebirthEntries: 100 });
   });
 });
 

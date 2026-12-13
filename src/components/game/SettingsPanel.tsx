@@ -1,11 +1,11 @@
 import { For, createMemo, createSignal, Show } from 'solid-js';
 import type { Component } from 'solid-js';
+import { useSettings } from '../../hooks/useSettings.js';
 import {
   DEFAULT_TOOLTIP_DELAY,
   MAX_TOOLTIP_DELAY,
   MIN_TOOLTIP_DELAY,
-  useSettings,
-} from '../../hooks/useSettings.js';
+} from '../../data/settings.js';
 import { AUTOSAVE_INTERVAL_MS, useSaveActions } from '../../hooks/useSaveSystem.js';
 import { getGameState } from '../../hooks/useGameState.js';
 import { formatDateTime } from '../../utils/formatDateTime.js';
@@ -179,6 +179,30 @@ const SettingsPanel: Component = () => {
           </button>
         </div>
       </div>
+
+      <Show when={gameState.hasResearchQueue()}>
+        <div class="settings-section">
+          <h3>Research Queue</h3>
+
+          <div class="settings-row">
+            <label class="settings-label" for="research-queue-any-order">
+              Research in any order
+            </label>
+            <input
+              id="research-queue-any-order"
+              class="settings-checkbox"
+              type="checkbox"
+              checked={gameState.getResearchQueueAnyOrder()}
+              onChange={(event) => gameState.setResearchQueueAnyOrder(event.currentTarget.checked)}
+            />
+          </div>
+
+          <p class="settings-help">
+            Off, queued research is bought strictly in queue order, so a tech waits for the ones
+            queued ahead of it. On, any queued tech whose costs are met is bought right away, whatever its place.
+          </p>
+        </div>
+      </Show>
 
       <Show when={gameState.hasSkill('mana_instinct')}>
         <div class="settings-section">

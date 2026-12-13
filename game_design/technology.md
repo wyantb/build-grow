@@ -195,6 +195,46 @@ when its first tech lands.
 - **Material costs.** A tech may charge physical resources on top of
   research (reinforcement techs, reinforced concrete).
 
+## Research queue
+
+The prestige ledger keeps `discoveredTechnologies`: every tech the avatar has
+researched in any loop, in first-researched order. It never resets, and a
+loaded world's researched techs are folded into it, so a save written before
+the ledger holds only the loaded world's techs.
+
+The **Instinctive Memory** Faith buy (5 FP) grants the hidden
+`instinctive_memory` skill, which turns the ledger into a research queue:
+
+- A discovered tech shows on the research tab in later loops even when its
+  prerequisites are unresearched. A tech locked or hidden by a skill the
+  avatar lacks, or one only a village grants, stays out.
+- Clicking a tech that cannot be bought right now queues it and every
+  unresearched prerequisite, shallowest first (a tech with two bare
+  prerequisites lists both before itself, in prerequisite order). A tech already
+  queued keeps its place; later clicks append. Each queued tech shows its place
+  number in its upper right corner. A tech that can be bought right now is
+  bought by the click, as without the skill.
+- Clicking a queued tech takes it off the queue along with every queued tech
+  that depends on it. **Clear queue** (research tab toolbar) empties it.
+- The queue pays every cost of a tech: research points and any material
+  cost. By default only the front of the queue is bought, once its costs are
+  met, so a tech waits for the ones ahead of it. The Settings option
+  **Research in any order** (shown with the skill, kept in the world's settings
+  bundle as `settings.researchQueueAnyOrder`) buys any queued tech whose prerequisites
+  are researched and whose costs are met.
+- **Warning.** In front-first order, when a storage cap cannot hold the front
+  tech's cost, the tech can never be bought until storage grows, and everything
+  behind it waits. The cost is its research cost and every material cost; a
+  resource whose cap is below the amount (a cap of 0 for a resource not yet
+  unlocked counts) is named. The front tech's button shows a warning icon and the
+  tooltip line "Insufficient resource cap to research this yet", and the Research
+  tab's tooltip adds "N warning(s)" after a divider. Only the front of the queue is
+  checked, and any-order buying has no warning because it skips past a tech it
+  cannot buy. The rule is a pure function of the world
+  (`getResearchQueueWarningsState` in `engineLogic.ts`).
+- The queue is per-world: it empties on time travel. It is saved with the world.
+  The order preference is a setting, so it carries across time travel.
+
 ## Skill gates
 
 A tech may list `requiresSkills`: it is hidden, and cannot be researched,

@@ -1,7 +1,7 @@
 import { createSignal, createMemo } from 'solid-js';
 import type { JobWarning } from '../systems/jobWarnings.js';
 import { createStore } from 'solid-js';
-import type { WorldState, Resource, Stats, Village } from '../types/worldState.js';
+import type { WorldState, Resource, Stats, Village, Settings } from '../types/worldState.js';
 import { createInitialState } from '../types/worldState.js';
 import type { CappedResource, ResourceEnum } from '../data/resources.js';
 import { RESOURCES, EMPTY_RESOURCE_BASE } from '../data/resources.js';
@@ -18,7 +18,7 @@ import { DEBUG } from '../utils/debug.js';
 import { INFLUENCE_KEYS, MONUMENTS } from '../data/monuments.js';
 import { isSkillHidden } from '../data/skills.js';
 import type { InfluenceKey } from '../data/monuments.js';
-import type { WiSlotEffect } from '../systems/engineLogic.js';
+import type { WiSlotEffect, ResearchQueueWarning } from '../systems/engineLogic.js';
 import { getShamanBoostState } from '../systems/manaSystem.js';
 import { buildDebugState, consumeDebugTakeover } from '../utils/debugState.js';
 import {
@@ -27,6 +27,10 @@ import {
   isResourceRevealedByVillageState,
   canResearchState,
   canAffordResearchState,
+  canQueueTechState,
+  isTechRememberedState,
+  hasResearchQueueState,
+  getResearchQueueWarningsState,
   getPopulationCapacityState,
   getHousingBreakdownState,
   getMaxStorageState,
@@ -37,6 +41,18 @@ import {
   getMarketTradeCapacityState,
   getFreeTradesState,
 } from '../systems/engineLogic.js';
+
+/** Write the settings into the store leaf by leaf, so every reader reacts. */
+const mirrorSettingsLeaves = (target: Settings, source: Settings): void => {
+  target.tooltipDelay = source.tooltipDelay;
+  target.paused = source.paused;
+  target.saveOnExit = source.saveOnExit;
+  target.researchQueueAnyOrder = source.researchQueueAnyOrder;
+  target.shamanAttunement.mode = source.shamanAttunement.mode;
+  target.shamanAttunement.fallbackDistrict = source.shamanAttunement.fallbackDistrict;
+  target.story.maxRebirthEntries = source.story.maxRebirthEntries;
+  syncArray(target.story.dismissedHints ??= [], source.story.dismissedHints ?? []);
+};
 
 /**
  * Bring a store array in line with a plain array, in place.
@@ -330,6 +346,8 @@ export const useGameState = () => {
       state.prestige.faithPower = engineState.prestige.faithPower;
       syncRecord(state.prestige.purchases, engineState.prestige.purchases);
       syncArray(state.prestige.skills, engineState.prestige.skills);
+      syncArray(state.prestige.discoveredTechnologies, engineState.prestige.discoveredTechnologies);
+      syncArray(state.researchQueue, engineState.researchQueue);
       syncInfluenceHistory(state, engineState);
 
       // Village status, leaf by leaf so Diplomacy reacts to a discovery.
@@ -342,15 +360,12 @@ export const useGameState = () => {
         }
       }
 
-      state.storySettings.maxRebirthEntries = engineState.storySettings.maxRebirthEntries;
-      syncArray(state.storySettings.dismissedHints ??= [], engineState.storySettings.dismissedHints ?? []);
+      mirrorSettingsLeaves(state.settings, engineState.settings);
       state.peakPopulation = engineState.peakPopulation;
       state.cumulativeGameDays = engineState.cumulativeGameDays;
       state.worldMana = engineState.worldMana;
       state.shamanDistrict = engineState.shamanDistrict;
       syncBoostPreferences(state, engineState);
-      state.shamanAttunement.mode = engineState.shamanAttunement.mode;
-      state.shamanAttunement.fallbackDistrict = engineState.shamanAttunement.fallbackDistrict;
     });
 
     // The market rates come from the engine's plan for the next tick, so
@@ -427,20 +442,29 @@ export const useGameState = () => {
       state.prestige.faithPower = engineState.prestige.faithPower;
       syncRecord(state.prestige.purchases, engineState.prestige.purchases);
       syncArray(state.prestige.skills, engineState.prestige.skills);
+      state.prestige.discoveredTechnologies = [...engineState.prestige.discoveredTechnologies];
+      state.researchQueue = [...engineState.researchQueue];
       syncInfluenceHistory(state, engineState);
 
       state.exploration.villages = engineState.exploration.villages.map((v) => ({ ...v }));
 
       // A load replaces the whole world, so the story log is replaced too.
       state.storyLog = engineState.storyLog.map((e) => ({ ...e }));
-      state.storySettings = { ...engineState.storySettings };
+      state.settings = {
+        ...engineState.settings,
+        shamanAttunement: { ...engineState.settings.shamanAttunement },
+        story: {
+          ...engineState.settings.story,
+          ...(engineState.settings.story.dismissedHints
+            ? { dismissedHints: [...engineState.settings.story.dismissedHints] }
+            : {}),
+        },
+      };
       state.peakPopulation = engineState.peakPopulation;
       state.cumulativeGameDays = engineState.cumulativeGameDays;
       state.worldMana = engineState.worldMana;
       state.shamanDistrict = engineState.shamanDistrict;
       syncBoostPreferences(state, engineState);
-      state.shamanAttunement.mode = engineState.shamanAttunement.mode;
-      state.shamanAttunement.fallbackDistrict = engineState.shamanAttunement.fallbackDistrict;
     });
 
     setMarketTickRates(gameEngine.getMarketTickRates());
@@ -938,7 +962,7 @@ export const useGameState = () => {
   const getStoryLog = () => state.storyLog;
 
   /** The story log settings. */
-  const getStorySettings = () => state.storySettings;
+  const getStorySettings = () => state.settings.story;
 
   /** The id of the most recent story entry, or null when empty. */
   const getLatestStoryEntryId = (): string | null =>
@@ -1013,7 +1037,7 @@ export const useGameState = () => {
   };
 
   /** The player's shaman settings. Reads the reactive store. */
-  const getShamanAttunement = () => state.shamanAttunement;
+  const getShamanAttunement = () => state.settings.shamanAttunement;
 
   /** Change the shaman settings. Mirrors the chosen district after. */
   const setShamanAttunement = (partial: Parameters<typeof gameEngine.setShamanAttunement>[0]) => {
@@ -1029,7 +1053,7 @@ export const useGameState = () => {
 
   /** Whether a story hint is dismissed. Reads the reactive store. */
   const isStoryHintDismissed = (storyId: string): boolean =>
-    (state.storySettings.dismissedHints ?? []).includes(storyId);
+    (state.settings.story.dismissedHints ?? []).includes(storyId);
 
   const dismissStoryHint = (storyId: string) => {
     gameEngine.dismissStoryHint(storyId);
@@ -1295,6 +1319,81 @@ export const useGameState = () => {
     return canAffordResearchState(state, techId);
   };
 
+  /** Whether the avatar owns Instinctive Memory, which opens the research queue. */
+  const hasResearchQueue = (): boolean => hasResearchQueueState(state);
+
+  /** Whether a tech from an earlier loop shows on the research tab. Reads the reactive store. */
+  const isTechRemembered = (techId: string): boolean => {
+    void state.researchedTechnologies.length;
+    void state.prestige.discoveredTechnologies.length;
+
+    return isTechRememberedState(state, techId);
+  };
+
+  const canQueueTechnology = (techId: string): boolean => {
+    void state.researchedTechnologies.length;
+    void state.prestige.discoveredTechnologies.length;
+
+    return canQueueTechState(state, techId);
+  };
+
+  /** The research queue, front first. */
+  const getResearchQueue = (): readonly string[] => state.researchQueue;
+
+  /** A tech's 1-based place in the research queue, or 0 when it is not queued. */
+  const getResearchQueuePosition = (techId: string): number => state.researchQueue.indexOf(techId) + 1;
+
+  const queueTechnology = (techId: string): boolean => {
+    const queued = gameEngine.queueTechnology(techId);
+    if (queued) {mirrorEngineState();}
+
+    return queued;
+  };
+
+  const dequeueTechnology = (techId: string): boolean => {
+    const removed = gameEngine.dequeueTechnology(techId);
+    if (removed) {mirrorEngineState();}
+
+    return removed;
+  };
+
+  const clearResearchQueue = (): void => {
+    gameEngine.clearResearchQueue();
+    mirrorEngineState();
+  };
+
+  const getResearchQueueAnyOrder = (): boolean => state.settings.researchQueueAnyOrder;
+
+  /**
+   * The research queue's warnings. The engine's pure rule runs over the
+   * store, so it reads the storage leaves (buildings, ceramists, researched
+   * techs, monuments, Faith buys), the queue and the order setting itself.
+   */
+  const getResearchQueueWarnings = (): ResearchQueueWarning[] =>
+    getResearchQueueWarningsState(state);
+
+  const getSettings = () => state.settings;
+
+  const setTooltipDelay = (milliseconds: number): void => {
+    gameEngine.setTooltipDelay(milliseconds);
+    mirrorEngineState();
+  };
+
+  const setPaused = (paused: boolean): void => {
+    gameEngine.setPaused(paused);
+    mirrorEngineState();
+  };
+
+  const setSaveOnExit = (saveOnExit: boolean): void => {
+    gameEngine.setSaveOnExit(saveOnExit);
+    mirrorEngineState();
+  };
+
+  const setResearchQueueAnyOrder = (anyOrder: boolean): void => {
+    gameEngine.setResearchQueueAnyOrder(anyOrder);
+    mirrorEngineState();
+  };
+
   /** Whether the avatar knows a skill. Reads the reactive store. */
   const hasSkill = (skillId: string): boolean => state.prestige.skills.includes(skillId);
 
@@ -1459,6 +1558,21 @@ export const useGameState = () => {
     canResearch,
     canAffordResearch,
     doResearch,
+    hasResearchQueue,
+    isTechRemembered,
+    canQueueTechnology,
+    getResearchQueue,
+    getResearchQueuePosition,
+    queueTechnology,
+    dequeueTechnology,
+    clearResearchQueue,
+    getResearchQueueAnyOrder,
+    getResearchQueueWarnings,
+    getSettings,
+    setTooltipDelay,
+    setPaused,
+    setSaveOnExit,
+    setResearchQueueAnyOrder,
     hasSkill,
     getVisibleSkills,
     getMonumentCompleted,

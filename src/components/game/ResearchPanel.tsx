@@ -50,7 +50,7 @@ const ResearchPanel: Component = () => {
       // full catalog to render.
       if (showAll) {return true;}
 
-      return isUnresearchedTechVisible(t, gameState);
+      return isUnresearchedTechVisible(t, gameState) || gameState.isTechRemembered(t.id);
     });
   };
 
@@ -88,6 +88,16 @@ const ResearchPanel: Component = () => {
           />
           Show completed
         </label>
+        <Show when={gameState.hasResearchQueue()}>
+          <button
+            class="action-button"
+            type="button"
+            disabled={gameState.getResearchQueue().length === 0}
+            onClick={() => gameState.clearResearchQueue()}
+          >
+            Clear queue
+          </button>
+        </Show>
         <Show when={DEBUG}>
           <label class="research-toggle">
             <input

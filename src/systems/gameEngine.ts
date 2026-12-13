@@ -1,6 +1,6 @@
 import { getBuyPrice, getSellPrice } from '../data/market.js';
 import { createInitialState } from '../types/worldState.js';
-import type { WorldState, Resource, Stats, Job, PendingRebirth, StoryLogEntry, StorySettings } from '../types/worldState.js';
+import type { WorldState, Resource, Stats, Job, PendingRebirth, StoryLogEntry, StorySettings, Settings } from '../types/worldState.js';
 import { getBuildingType, getBuildingScaledCost, getBuildingCap, getEffectiveJobBonus, getExtraJobSlots, EXTRA_SLOT_JOB_IDS, BUILDING_TYPES } from '../data/buildings.js';
 import {
   BUILDING_FOR_JOB,
@@ -79,7 +79,9 @@ import {
   isAttunementMode,
   isBoostableDistrict,
 } from '../data/mana.js';
+import type { ResearchQueueWarning } from './engineLogic.js';
 import type { ShamanAttunement } from '../data/mana.js';
+import { clampTooltipDelay } from '../data/settings.js';
 import {
   getJobShamanBoostState,
   getManaCapturePerSecond,
@@ -94,6 +96,10 @@ import {
   isTechnologyResearchedState as isTechnologyResearchedFn,
   canResearchState as canResearchFn,
   canAffordResearchState as canAffordResearchFn,
+  getTechQueuePlanState,
+  hasResearchQueueState,
+  getResearchQueueWarningsState,
+  canQueueTechState,
   getPopulationCapacityState,
   getHousingBreakdownState,
   getMaxStorageState,
@@ -328,6 +334,7 @@ class GameEngine {
     this.manaRandom = createSeededSource(() => this.state, 'worldManaSeed');
     this.state = initialState ?? createInitialState();
     this.state.prestige.boostPreferences ??= {};
+    this.normalizeResearchMemory();
     ensureMonumentEntries(this.state.monuments);
     this.marketSystem = new MarketSystem(this.state);
     this.explorationSystem = new ExplorationSystem(this.state, this.discoveryRandom);
@@ -473,6 +480,7 @@ class GameEngine {
   loadState(state: WorldState): void {
     this.state = state;
     this.state.prestige.boostPreferences ??= {};
+    this.normalizeResearchMemory();
     ensureMonumentEntries(this.state.monuments);
     this.state.jobOrder = normalizeJobOrder(this.state.jobOrder);
     this.marketSystem = new MarketSystem(this.state);
@@ -519,7 +527,46 @@ class GameEngine {
    * still load the old world back.
    */
   resetState(): void {
-    this.loadState(createInitialState());
+    const next = createInitialState();
+    next.settings = this.copySettings();
+    this.loadState(next);
+  }
+
+  /** A deep copy of the player's settings, for carrying onto a new world. */
+  private copySettings(): Settings {
+    const { settings } = this.state;
+
+    return {
+      ...settings,
+      shamanAttunement: { ...settings.shamanAttunement },
+      story: {
+        ...settings.story,
+        ...(settings.story.dismissedHints ? { dismissedHints: [...settings.story.dismissedHints] } : {}),
+      },
+    };
+  }
+
+  /** The player's settings. */
+  getSettings(): Settings {
+    return this.copySettings();
+  }
+
+  /** Change the tooltip delay (ms); clamped to the allowed range. */
+  setTooltipDelay(milliseconds: number): void {
+    this.state.settings.tooltipDelay = clampTooltipDelay(milliseconds);
+    this.notify();
+  }
+
+  /** Hold the game clock still, or let it run. */
+  setPaused(paused: boolean): void {
+    this.state.settings.paused = paused;
+    this.notify();
+  }
+
+  /** Choose whether the game saves just before the tab closes. */
+  setSaveOnExit(saveOnExit: boolean): void {
+    this.state.settings.saveOnExit = saveOnExit;
+    this.notify();
   }
 
   // Start the game loop
@@ -569,6 +616,9 @@ class GameEngine {
     this.processMonuments();
     this.marketSystem.processTrades();
     this.clampResources();
+
+    // Queued research is bought from the settled stock.
+    this.processResearchQueue();
 
     // Mana runs after production, so a tick's boost reads the pool as the
     // last tick left it, the same state `getTickRates` reads.
@@ -654,7 +704,7 @@ class GameEngine {
   }
 
   getShamanAttunement(): ShamanAttunement {
-    return { ...this.state.shamanAttunement };
+    return { ...this.state.settings.shamanAttunement };
   }
 
   /**
@@ -662,7 +712,7 @@ class GameEngine {
    * ignored. The boosted district is re-chosen at once.
    */
   setShamanAttunement(partial: Partial<ShamanAttunement>): void {
-    const next = { ...this.state.shamanAttunement };
+    const next = { ...this.state.settings.shamanAttunement };
 
     if (partial.mode !== undefined && isAttunementMode(partial.mode)) {
       next.mode = partial.mode;
@@ -671,7 +721,7 @@ class GameEngine {
       next.fallbackDistrict = partial.fallbackDistrict;
     }
 
-    this.state.shamanAttunement = next;
+    this.state.settings.shamanAttunement = next;
     this.state.shamanDistrict = resolveShamanDistrict(this.state);
     this.notify();
   }
@@ -2206,6 +2256,11 @@ class GameEngine {
     return count;
   }
 
+  /** The research queue's warnings (the head tech cannot fit in storage). Derived from the world. */
+  getResearchQueueWarnings(): ResearchQueueWarning[] {
+    return getResearchQueueWarningsState(this.state);
+  }
+
   /** The active job warnings (see `systems/jobWarnings.ts`), derived from the world on each call. */
   getJobWarnings(): JobWarning[] {
     return getJobWarnings(this.state);
@@ -2799,8 +2854,8 @@ class GameEngine {
     // The player's preferred job order persists into the new world, and so
     // do their shaman settings. The mana pool starts empty with a fresh seed.
     next.jobOrder = [...this.state.jobOrder];
-    next.shamanAttunement = { ...this.state.shamanAttunement };
-    next.shamanDistrict = next.shamanAttunement.fallbackDistrict;
+    next.settings = this.copySettings();
+    next.shamanDistrict = next.settings.shamanAttunement.fallbackDistrict;
 
     // Build the new village's population from the chosen composition.
     const comp = pending.composition;
@@ -2874,7 +2929,6 @@ class GameEngine {
     // cumulative counter onto the new world. The new run's peak starts at
     // its starting population.
     next.storyLog = [...this.state.storyLog];
-    next.storySettings = { ...this.state.storySettings };
     next.cumulativeGameDays = this.state.cumulativeGameDays;
     next.peakPopulation = next.population;
 
@@ -2904,6 +2958,10 @@ class GameEngine {
       boostPreferences: Object.fromEntries(
         Object.entries(this.state.prestige.boostPreferences).map(([jobId, techs]) => [jobId, { ...techs }]),
       ),
+      discoveredTechnologies: [...new Set([
+        ...this.state.prestige.discoveredTechnologies,
+        ...this.state.researchedTechnologies,
+      ])],
     };
 
     this.loadState(next);
@@ -3096,30 +3154,30 @@ class GameEngine {
    * The story log settings (the rebirth-entry cap, etc.).
    */
   getStorySettings(): StorySettings {
-    return this.state.storySettings;
+    return this.state.settings.story;
   }
 
   /** Whether the player dismissed the hint of the story beat with this id. */
   isStoryHintDismissed(storyId: string): boolean {
-    return (this.state.storySettings.dismissedHints ?? []).includes(storyId);
+    return (this.state.settings.story.dismissedHints ?? []).includes(storyId);
   }
 
   /** Dismiss one story hint (a soft delete; `restoreStoryHints` undoes it). */
   dismissStoryHint(storyId: string): void {
     if (this.isStoryHintDismissed(storyId)) {return;}
 
-    this.state.storySettings = {
-      ...this.state.storySettings,
-      dismissedHints: [...(this.state.storySettings.dismissedHints ?? []), storyId],
+    this.state.settings.story = {
+      ...this.state.settings.story,
+      dismissedHints: [...(this.state.settings.story.dismissedHints ?? []), storyId],
     };
     this.notify();
   }
 
   /** Bring every dismissed story hint back. */
   restoreStoryHints(): void {
-    if ((this.state.storySettings.dismissedHints ?? []).length === 0) {return;}
+    if ((this.state.settings.story.dismissedHints ?? []).length === 0) {return;}
 
-    this.state.storySettings = { ...this.state.storySettings, dismissedHints: [] };
+    this.state.settings.story = { ...this.state.settings.story, dismissedHints: [] };
     this.notify();
   }
 
@@ -3193,7 +3251,7 @@ class GameEngine {
     };
 
     this.state.storyLog = [full, ...this.state.storyLog];
-    this.trimRebirthLog(this.state.storySettings.maxRebirthEntries);
+    this.trimRebirthLog(this.state.settings.story.maxRebirthEntries);
     this.notify();
 
     return full;
@@ -3205,7 +3263,7 @@ class GameEngine {
    * Lowering the rebirth-entry cap trims the log right away.
    */
   setStorySettings(partial: Partial<StorySettings>): void {
-    this.state.storySettings = { ...this.state.storySettings, ...partial };
+    this.state.settings.story = { ...this.state.settings.story, ...partial };
 
     if (partial.maxRebirthEntries !== undefined) {
       this.trimRebirthLog(partial.maxRebirthEntries);
@@ -3305,7 +3363,7 @@ class GameEngine {
     this.state.storyLog = [entry, ...this.state.storyLog];
     this.state.cumulativeGameDays = cumulativeGameDays;
 
-    this.trimRebirthLog(this.state.storySettings.maxRebirthEntries);
+    this.trimRebirthLog(this.state.settings.story.maxRebirthEntries);
   }
 
   // ---------------------------------------------------------------------
@@ -4576,6 +4634,8 @@ class GameEngine {
     }
 
     this.state.researchedTechnologies.push(techId);
+    this.recordDiscovered(techId);
+    this.state.researchQueue = this.state.researchQueue.filter((id) => id !== techId);
 
     // A configurable booster's target seen for the first time records its
     // default as a preference, so the choice carries into later loops: on in
@@ -4634,6 +4694,124 @@ class GameEngine {
     return true;
   }
 
+  /** Add a tech to the discovered ledger the first time it is researched in any loop. */
+  private recordDiscovered(techId: string): void {
+    if (this.state.prestige.discoveredTechnologies.includes(techId)) {return;}
+    this.state.prestige.discoveredTechnologies = [...this.state.prestige.discoveredTechnologies, techId];
+  }
+
+  /**
+   * Fill the research-memory fields a loaded or hand-built world may lack,
+   * fold this world's researched techs into the discovered ledger, and drop
+   * queue entries that are unknown or already researched.
+   */
+  private normalizeResearchMemory(): void {
+    const prestige = this.state.prestige;
+    prestige.discoveredTechnologies ??= [];
+    this.state.researchQueue ??= [];
+
+    for (const techId of this.state.researchedTechnologies) {
+      this.recordDiscovered(techId);
+    }
+    this.state.researchQueue = this.state.researchQueue
+      .filter((id, index, queue) => getTechnology(id) && !this.isTechnologyResearched(id) && queue.indexOf(id) === index);
+  }
+
+  /** Every technology researched in any loop, first researched first. */
+  getDiscoveredTechnologies(): readonly string[] {
+    return this.state.prestige.discoveredTechnologies;
+  }
+
+  /** The research queue, front first. */
+  getResearchQueue(): readonly string[] {
+    return this.state.researchQueue;
+  }
+
+  /** Whether a tech can be put on the research queue (see `canQueueTechState`). */
+  canQueueTechnology(techId: string): boolean {
+    return canQueueTechState(this.state, techId);
+  }
+
+  /**
+   * Put a technology and its missing prerequisites on the queue, shallowest
+   * first. A tech already queued keeps its place. Returns false when the
+   * tech cannot be queued.
+   */
+  queueTechnology(techId: string): boolean {
+    if (!this.canQueueTechnology(techId)) {return false;}
+    const plan = getTechQueuePlanState(this.state, techId) ?? [];
+    const queue = [...this.state.researchQueue];
+
+    for (const id of plan) {
+      if (!queue.includes(id)) {queue.push(id);}
+    }
+    this.state.researchQueue = queue;
+    this.notify();
+
+    return true;
+  }
+
+  /**
+   * Take a technology off the queue, along with every queued tech that
+   * depends on it. Returns false when it was not queued.
+   */
+  dequeueTechnology(techId: string): boolean {
+    if (!this.state.researchQueue.includes(techId)) {return false;}
+    const removed = new Set([techId]);
+
+    // The queue lists prerequisites before the techs that need them, so one
+    // pass in order finds every dependent.
+    for (const id of this.state.researchQueue) {
+      if (getTechnology(id)?.prereqs.some((prereq) => removed.has(prereq))) {removed.add(id);}
+    }
+    this.state.researchQueue = this.state.researchQueue.filter((id) => !removed.has(id));
+    this.notify();
+
+    return true;
+  }
+
+  /** Empty the research queue. */
+  clearResearchQueue(): void {
+    if (this.state.researchQueue.length === 0) {return;}
+    this.state.researchQueue = [];
+    this.notify();
+  }
+
+  /** Whether queued research is bought in any order rather than front first. */
+  getResearchQueueAnyOrder(): boolean {
+    return this.state.settings.researchQueueAnyOrder;
+  }
+
+  /** Choose any-order or front-first queue buying. Ignored without Instinctive Memory. */
+  setResearchQueueAnyOrder(anyOrder: boolean): void {
+    if (!hasResearchQueueState(this.state)) {return;}
+    this.state.settings.researchQueueAnyOrder = anyOrder;
+    this.notify();
+  }
+
+  /**
+   * Buy queued research this tick. Front-first buys the head of the queue
+   * when its costs are met and stops at the first head it cannot buy; any
+   * order buys every queued tech that is ready. Costs are the tech's own
+   * research and material costs.
+   */
+  private processResearchQueue(): void {
+    if (this.state.researchQueue.length === 0) {return;}
+    const anyOrder = this.state.settings.researchQueueAnyOrder;
+
+    for (let bought = true; bought && this.state.researchQueue.length > 0;) {
+      bought = false;
+      for (const techId of this.state.researchQueue) {
+        const ready = this.canResearch(techId) && this.canAffordResearch(techId);
+        if (ready && this.researchTechnology(techId)) {
+          bought = true;
+          break;
+        }
+        if (!anyOrder) {break;}
+      }
+    }
+  }
+
   /**
    * Apply a village's `unlocks` the moment it turns friendly.
    *
@@ -4661,6 +4839,7 @@ class GameEngine {
     for (const techId of unlocks.techs ?? []) {
       if (this.state.researchedTechnologies.includes(techId)) {continue;}
       this.state.researchedTechnologies.push(techId);
+      this.recordDiscovered(techId);
 
       // Mirror researchTechnology's building-unlock loop: a granted tech may
       // carry building requirements that should now be satisfied.

@@ -9,6 +9,7 @@ import { createInitialVillages } from '../data/villages.js';
 import { STORIES } from '../data/story.js';
 import { MONUMENTS } from '../data/monuments.js';
 import { STARTING_SKILL_IDS } from '../data/skills.js';
+import { DEFAULT_TOOLTIP_DELAY } from '../data/settings.js';
 import {
   defaultShamanAttunement,
   DEFAULT_FALLBACK_DISTRICT,
@@ -463,6 +464,14 @@ export const PrestigeSchema = z.object({
    * with no entry has never been seen; see `getEnabledBoostTechsState`.
    */
   boostPreferences: z.record(z.string(), z.record(z.string(), z.boolean())).default({}),
+  /**
+   * Every technology the avatar has researched in any loop, in the order it
+   * was first researched. It never resets. With Instinctive Memory these
+   * techs show on the research tab in later loops and can be queued. A save
+   * written before it existed has it rebuilt from the loaded world's
+   * researched techs.
+   */
+  discoveredTechnologies: z.array(z.string()).default([]),
 });
 
 export type Prestige = z.infer<typeof PrestigeSchema>;
@@ -493,6 +502,34 @@ export const ShamanAttunementSchema = z.object({
   fallbackDistrict: z.custom<BoostableDistrict>(isBoostableDistrict),
 });
 
+/**
+ * The player's world-bound settings: choices that change how the game plays
+ * but are not progress. They are copied across rebirth, never reset.
+ * They are saved with the world and the engine is their single writer.
+ */
+export const SettingsSchema = z.object({
+  /** Milliseconds a tooltip waits before it shows; 0 shows at once. */
+  tooltipDelay: z.number(),
+  /**
+   * True when the game clock is held still. Pausing does not change the
+   * world, it only stops the clock.
+   */
+  paused: z.boolean(),
+  /** True when the game saves just before the tab closes or refreshes. */
+  saveOnExit: z.boolean(),
+  /**
+   * Whether the research queue buys any queued tech that is ready (true) or
+   * only the tech at the front of the queue (false).
+   */
+  researchQueueAnyOrder: z.boolean(),
+  /** How the shamans pick the district to boost. */
+  shamanAttunement: ShamanAttunementSchema,
+  /** Story log settings. */
+  story: StorySettingsSchema,
+});
+
+export type Settings = z.infer<typeof SettingsSchema>;
+
 // Define the main world state schema
 export const WorldStateSchema = z.object({
   version: z.string(),
@@ -514,6 +551,12 @@ export const WorldStateSchema = z.object({
   unlockedBuildings: z.array(z.string()),
   /** Technologies the player has researched. */
   researchedTechnologies: z.array(z.string()),
+  /**
+   * The research queue, front first: technologies bought automatically as
+   * their costs are met. Every queued tech's unresearched prerequisites sit
+   * earlier in the queue. Per-world: it empties on time travel.
+   */
+  researchQueue: z.array(z.string()).default([]),
   gameTime: z.number(), // in seconds
   defaultJob: z.string(), // id of the job new workers go to
   market: MarketSchema,
@@ -565,13 +608,11 @@ export const WorldStateSchema = z.object({
    *
    * Most recent entries first. Text-only entries narrate the arc; rebirth
    * entries carry a stats snapshot. The log grows with play, so rebirth
-   * entries are capped by `storySettings.maxRebirthEntries`.
+   * entries are capped by `settings.story.maxRebirthEntries`.
    */
   storyLog: z.array(StoryLogEntrySchema),
-  /**
-   * Player-tunable settings for the story log.
-   */
-  storySettings: StorySettingsSchema,
+  /** The player's world-bound settings. They carry across rebirth. */
+  settings: SettingsSchema,
   /**
    * The highest population reached during this run.
    *
@@ -616,8 +657,6 @@ export const WorldStateSchema = z.object({
    * with the avatar not yet knowing `mana_instinct`).
    */
   firstManaPulseDone: z.boolean(),
-  /** The shaman settings. They carry across rebirth. */
-  shamanAttunement: ShamanAttunementSchema,
   /**
    * The district the shamans boost right now. Kept on the world so the
    * boost only moves when a new top district clears the switch margin.
@@ -676,6 +715,7 @@ export const createInitialState = (): WorldState => {
     ),
     unlockedBuildings: ['hut', 'lumberjack', 'quarry', 'farm', 'shed'],
     researchedTechnologies: [],
+    researchQueue: [],
     gameTime: 0,
     defaultJob: 'unemployed',
     market: {
@@ -736,8 +776,13 @@ export const createInitialState = (): WorldState => {
         rebirthNumber: 0,
       },
     ],
-    storySettings: {
-      maxRebirthEntries: 100,
+    settings: {
+      tooltipDelay: DEFAULT_TOOLTIP_DELAY,
+      paused: false,
+      saveOnExit: true,
+      researchQueueAnyOrder: false,
+      shamanAttunement: defaultShamanAttunement(),
+      story: { maxRebirthEntries: 100 },
     },
     peakPopulation: startingPopulation,
     cumulativeGameDays: 0,
@@ -749,13 +794,13 @@ export const createInitialState = (): WorldState => {
       faithPowerEarned: 0,
       skills: [...STARTING_SKILL_IDS],
       boostPreferences: {},
+      discoveredTechnologies: [],
     },
     monuments: Object.fromEntries(MONUMENTS.map((m) => [m.id, { completed: 0, progress: 0, building: false }])),
     worldMana: 0,
     worldManaSeed: createRandomSeed(),
     lastPulseTime: 0,
     firstManaPulseDone: false,
-    shamanAttunement: defaultShamanAttunement(),
     shamanDistrict: DEFAULT_FALLBACK_DISTRICT,
   };
 

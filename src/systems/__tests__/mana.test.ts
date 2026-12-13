@@ -220,14 +220,13 @@ describe('the world mana pool', () => {
   });
 
   it('seeds a save written before mana existed, without owing it a backlog of pulses', () => {
-    expect.assertions(5);
+    expect.assertions(4);
     const world = createTestWorld({ gameTime: 1234 });
     const payload = serializeState(world);
 
     delete payload.worldMana;
     delete payload.worldManaSeed;
     delete payload.lastPulseTime;
-    delete payload.shamanAttunement;
     delete payload.shamanDistrict;
 
     const loaded = deserializePayload(payload);
@@ -235,10 +234,6 @@ describe('the world mana pool', () => {
     expect(loaded.worldMana).toBe(0);
     expect(loaded.worldManaSeed).toMatch(/^[a-z0-9]{12}$/);
     expect(loaded.lastPulseTime).toBe(20 * MANA_PULSE_INTERVAL);
-    expect(loaded.shamanAttunement).toEqual({
-      mode: DEFAULT_ATTUNEMENT_MODE,
-      fallbackDistrict: DEFAULT_FALLBACK_DISTRICT,
-    });
     expect(loaded.shamanDistrict).toBe(DEFAULT_FALLBACK_DISTRICT);
   });
 
@@ -512,7 +507,7 @@ describe('the district the shamans boost', () => {
       progress: opts.unknownProgress ?? 1,
       building: opts.unknownOn ?? true,
     };
-    world.shamanAttunement.mode = (opts.mode ?? DEFAULT_ATTUNEMENT_MODE) as WorldState['shamanAttunement']['mode'];
+    world.settings.shamanAttunement.mode = (opts.mode ?? DEFAULT_ATTUNEMENT_MODE) as WorldState['settings']['shamanAttunement']['mode'];
     world.shamanDistrict = (opts.current ?? DEFAULT_FALLBACK_DISTRICT) as WorldState['shamanDistrict'];
     world.lastPulseTime = 1e9;
 
@@ -692,7 +687,7 @@ describe('the district the shamans boost', () => {
       world.resources.wood = capOf(world, 'wood');
       world.resources.stone = capOf(world, 'stone');
 
-      expect(resolveShamanDistrict(world)).toBe(world.shamanAttunement.fallbackDistrict);
+      expect(resolveShamanDistrict(world)).toBe(world.settings.shamanAttunement.fallbackDistrict);
     });
 
     it('reads the remaining bill with the same rule', () => {
@@ -739,7 +734,7 @@ describe('the district the shamans boost', () => {
 
     const loaded = deserializePayload(serializeState(engine.getState()));
 
-    expect(loaded.shamanAttunement).toEqual({ mode: 'priciest_total', fallbackDistrict: 'Cultural District' });
+    expect(loaded.settings.shamanAttunement).toEqual({ mode: 'priciest_total', fallbackDistrict: 'Cultural District' });
 
     engine.setShamanAttunement({ mode: 'not-a-mode' as never, fallbackDistrict: 'Storage' as never });
 
@@ -778,7 +773,7 @@ describe('the district boost', () => {
     });
 
     world.worldMana = pool;
-    world.shamanAttunement.fallbackDistrict = district as WorldState['shamanDistrict'];
+    world.settings.shamanAttunement.fallbackDistrict = district as WorldState['shamanDistrict'];
     world.shamanDistrict = district as WorldState['shamanDistrict'];
 
     return new GameEngine(world);

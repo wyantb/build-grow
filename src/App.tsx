@@ -211,6 +211,7 @@ const VillageView: Component<{
   const villageCounts = createMemo(() => gameState.getVillageCounts());
 
   const researchCounts = createMemo(() => gameState.getResearchableTechCount());
+  const researchWarningCount = createMemo(() => gameState.getResearchQueueWarnings().length);
 
   // The resource tab exists once the player has clicked a resource row.
   const resourceTabKey = createMemo(() => getResourceTab());
@@ -294,12 +295,25 @@ const VillageView: Component<{
             label="Research"
             active={props.activeTab() === 'research'}
             onClick={() => props.setActiveTab('research')}
-            tooltip={researchCounts().visible > 0
-              ? `${researchCounts().researchable} of ${researchCounts().visible} visible tech${researchCounts().visible === 1 ? '' : 's'} can be researched right now`
-              : 'Spend research to unlock new technologies.'}
-            badge={researchCounts().visible > 0
-              ? <TabBadge value={`${researchCounts().researchable} / ${researchCounts().visible}`} />
-              : undefined}
+            tooltip={(
+              <>
+                {researchCounts().visible > 0
+                  ? `${researchCounts().researchable} of ${researchCounts().visible} visible tech${researchCounts().visible === 1 ? '' : 's'} can be researched right now`
+                  : 'Spend research to unlock new technologies.'}
+                <Show when={researchWarningCount() > 0}>
+                  <div class="tooltip-divider" />
+                  {researchWarningCount()} {researchWarningCount() === 1 ? 'warning' : 'warnings'}
+                </Show>
+              </>
+            )}
+            badge={(
+              <>
+                {researchWarningCount() > 0 ? <span class="tab-warning"><WarningIcon size={14} /></span> : null}
+                {researchCounts().visible > 0
+                  ? <TabBadge value={`${researchCounts().researchable} / ${researchCounts().visible}`} />
+                  : null}
+              </>
+            )}
           />
           <TabButton
             label="City Center"

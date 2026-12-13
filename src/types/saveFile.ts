@@ -4,7 +4,7 @@ import {
   MonumentProgressSchema,
   PendingRebirthSchema,
   StoryLogEntrySchema,
-  StorySettingsSchema,
+  SettingsSchema,
   PrestigeSchema,
   VillageStatusSchema,
 } from './worldState.js';
@@ -121,6 +121,11 @@ export const SavePayloadSchema = z.object({
    * so it is optional and defaults to none.
    */
   researchedTechnologies: z.array(z.string()).optional(),
+  /**
+   * The research queue, front first. A save written before the queue existed
+   * does not have it, so it is optional and loads empty.
+   */
+  researchQueue: z.array(z.string()).optional(),
   market: MarketSchema,
   /**
    * A rebirth the player has started but not confirmed.
@@ -150,13 +155,8 @@ export const SavePayloadSchema = z.object({
    * defaults to the introductory entry on load.
    */
   storyLog: z.array(StoryLogEntrySchema).optional(),
-  /**
-   * Player-tunable settings for the story log.
-   *
-   * A save written before the settings existed does not have them, so the
-   * defaults apply on load.
-   */
-  storySettings: StorySettingsSchema.optional(),
+  /** The player's world-bound settings. */
+  settings: SettingsSchema,
   /**
    * The highest population reached during this run.
    *
@@ -193,10 +193,6 @@ export const SavePayloadSchema = z.object({
   lastPulseTime: z.number().optional(),
   /** Whether the early first pulse is spent; a save without it counts as spent. */
   firstManaPulseDone: z.boolean().optional(),
-  shamanAttunement: z.object({
-    mode: z.string(),
-    fallbackDistrict: z.string(),
-  }).optional(),
   shamanDistrict: z.string().optional(),
   /**
    * Exploration state — the discovery/friendly status of each village.

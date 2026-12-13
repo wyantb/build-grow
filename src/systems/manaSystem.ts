@@ -184,7 +184,7 @@ export function getAttunementValues(state: WorldState): Map<BoostableDistrict, n
 
   if (building.length === 0) {return null;}
 
-  const mode = getAttunementMode(state.shamanAttunement.mode);
+  const mode = getAttunementMode(state.settings.shamanAttunement.mode);
   const values = new Map<BoostableDistrict, number>();
 
   const addBill = (monumentId: string) => {
@@ -230,9 +230,9 @@ export function getAttunementValues(state: WorldState): Map<BoostableDistrict, n
 export function resolveShamanDistrict(state: WorldState): BoostableDistrict {
   const values = getAttunementValues(state);
 
-  if (!values) {return state.shamanAttunement.fallbackDistrict;}
+  if (!values) {return state.settings.shamanAttunement.fallbackDistrict;}
 
-  let top: BoostableDistrict = state.shamanAttunement.fallbackDistrict;
+  let top: BoostableDistrict = state.settings.shamanAttunement.fallbackDistrict;
   let topValue = -1;
 
   // Ties go to the earlier district in display order.

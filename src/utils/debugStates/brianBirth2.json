@@ -346,9 +346,6 @@
       "rebirthNumber": 0
     }
   ],
-  "storySettings": {
-    "maxRebirthEntries": 100
-  },
   "peakPopulation": 5,
   "cumulativeGameDays": 104,
   "prestige": {
@@ -397,5 +394,18 @@
     ]
   },
   "rebirthSpeciesSeed": "k3x9m2q7w4zb",
-  "discoverySeed": "p4r6t8v2x0c1"
+  "discoverySeed": "p4r6t8v2x0c1",
+  "settings": {
+    "tooltipDelay": 0,
+    "paused": false,
+    "saveOnExit": true,
+    "researchQueueAnyOrder": false,
+    "shamanAttunement": {
+      "mode": "all_remaining",
+      "fallbackDistrict": "Metalworks"
+    },
+    "story": {
+      "maxRebirthEntries": 100
+    }
+  }
 }

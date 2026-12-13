@@ -69,8 +69,10 @@ Conventions:
   (buildable buildings, unlimited jobs, researchable techs, friendly / discovered villages). A number
   means the same thing everywhere: "items here need your attention."
 - **A tab warning** (`.tab-warning`) is the amber `WarningIcon` on a tab
-  while it has an active warning (today the Jobs tab, see
-  `game_design/jobs.md` → Job warnings). The tab's tooltip gives the count.
+  while it has an active warning (the Jobs tab, see
+  `game_design/jobs.md` → Job warnings, and the Research tab, see
+  `game_design/technology.md` → Research queue). The tab's tooltip gives the
+  count after a `.tooltip-divider` ("N warning(s)").
 - **Touch**: `button, .tab` carry `user-select: none`,
   `-webkit-tap-highlight-color: transparent`, and
   `touch-action: manipulation` so a tap fires without the 300ms delay
@@ -110,6 +112,15 @@ Rules:
   notes: a heading and `<p>` paragraphs written directly in
   `TipsView.tsx`, filling the dialog's width and scrolling past
   `65vh`.
+
+## Research queue marks
+
+A queued tech button (`.research-btn-queued`) has an accent border, in light
+mode too (a darker blue that reads on the light button), and shows its place
+number (`.research-queue-badge`) in its upper right corner. In front-first
+order, when storage cannot hold the front tech's cost, that button also shows
+the amber `WarningIcon` (`.research-queue-warning`) left of the number, and
+its tooltip adds a divider and the insufficient-cap line.
 
 ## Keyboard shortcuts
 
@@ -332,8 +343,9 @@ Wrap the trigger:
   with `position: fixed`, flips to the opposite side when the preferred
   side would overflow the viewport, and clamps to stay on screen.
 - The delay is app-wide and user-configurable (Settings → tooltip delay,
-  default 250ms; 0 means show immediately). `useSettings` persists it to
-  `localStorage` under `build-grow:settings`.
+  default 250ms; 0 means show immediately). It lives in the world's
+  `settings` bundle (`settings.tooltipDelay`), saved with the world; the
+  Tooltip layer reads it synchronously through the engine.
 - Tooltips open on hover **and** on keyboard focus, and close on blur,
   pointer down, and mouse leave. Keep new triggers keyboard reachable.
 - The bubble's `z-index` (3000) sits above the dialog overlay (2000), so tooltips

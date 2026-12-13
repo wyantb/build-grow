@@ -1,6 +1,6 @@
 import { createInitialState } from '../types/worldState.js';
 import { createRandomSeed, isValidSeed } from './seededRandom.js';
-import type { WorldState } from '../types/worldState.js';
+import type { WorldState, Settings } from '../types/worldState.js';
 import {
   SAVE_FORMAT,
   SAVE_VERSION,
@@ -13,7 +13,7 @@ import { getBuildingType } from '../data/buildings.js';
 import { ensureMonumentEntries, getMonumentType } from '../data/monuments.js';
 import { getSpecies } from '../data/species.js';
 import { withStartingSkills } from '../data/skills.js';
-import { MANA_PULSE_INTERVAL, isAttunementMode, parseBoostableDistrict } from '../data/mana.js';
+import { MANA_PULSE_INTERVAL, parseBoostableDistrict } from '../data/mana.js';
 import type { Stats } from '../data/species.js';
 import { GAME_VERSION, isVersionCompatible } from './gameVersion.js';
 import {
@@ -83,6 +83,13 @@ interface Migration {
   migrate: (payload: SavePayload) => SavePayload;
 }
 
+/** Copy the settings bundle so a save and the world share no objects or arrays. */
+const copySettings = (settings: Settings): Settings => ({
+  ...settings,
+  shamanAttunement: { ...settings.shamanAttunement },
+  story: { ...settings.story, dismissedHints: settings.story.dismissedHints ? [...settings.story.dismissedHints] : undefined },
+});
+
 /** Copy the per-type influence rings so a save and the world share no arrays. */
 const copyBoostPreferences = (prefs: Record<string, Record<string, boolean>> | undefined): Record<string, Record<string, boolean>> =>
   Object.fromEntries(Object.entries(prefs ?? {}).map(([jobId, techs]) => [jobId, { ...techs }]));
@@ -122,6 +129,7 @@ const MIGRATIONS: Migration[] = [
         faithPowerEarned: 0,
         skills: [],
         boostPreferences: {},
+        discoveredTechnologies: [],
       },
     }),
   },
@@ -201,6 +209,7 @@ export const serializeState = (state: WorldState): SavePayload => {
     buildingCounts: { ...state.buildingCounts },
     unlockedBuildings: [...state.unlockedBuildings],
     researchedTechnologies: [...state.researchedTechnologies],
+    researchQueue: [...state.researchQueue],
     market: {
       buys: { ...state.market.buys },
       sells: { ...state.market.sells },
@@ -222,7 +231,7 @@ export const serializeState = (state: WorldState): SavePayload => {
     rebirthSpeciesSeed: state.rebirthSpeciesSeed,
     discoverySeed: state.discoverySeed,
     storyLog: state.storyLog.map((entry) => ({ ...entry })),
-    storySettings: { ...state.storySettings },
+    settings: copySettings(state.settings),
     peakPopulation: state.peakPopulation,
     cumulativeGameDays: state.cumulativeGameDays,
     prestige: {
@@ -233,6 +242,7 @@ export const serializeState = (state: WorldState): SavePayload => {
       faithPowerEarned: state.prestige.faithPowerEarned ?? 0,
       skills: [...state.prestige.skills],
       boostPreferences: copyBoostPreferences(state.prestige.boostPreferences),
+      discoveredTechnologies: [...state.prestige.discoveredTechnologies],
     },
     monuments: Object.fromEntries(
       Object.entries(state.monuments).map(([id, m]) => [id, { ...m }]),
@@ -241,7 +251,6 @@ export const serializeState = (state: WorldState): SavePayload => {
     worldManaSeed: state.worldManaSeed,
     lastPulseTime: state.lastPulseTime,
     firstManaPulseDone: state.firstManaPulseDone,
-    shamanAttunement: { ...state.shamanAttunement },
     shamanDistrict: state.shamanDistrict,
     // Only each village's status is saved; the rest comes from the village
     // catalog on load. A village the catalog no longer knows about is
@@ -292,6 +301,7 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
   state.researchedTechnologies = payload.researchedTechnologies
     ? [...payload.researchedTechnologies]
     : [];
+  state.researchQueue = [...(payload.researchQueue ?? [])];
   state.market = {
     buys: { ...payload.market.buys },
     sells: { ...payload.market.sells },
@@ -361,15 +371,9 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
   state.lastPulseTime = payload.lastPulseTime
     ?? Math.floor(payload.gameTime / MANA_PULSE_INTERVAL) * MANA_PULSE_INTERVAL;
   state.firstManaPulseDone = payload.firstManaPulseDone ?? true;
-  state.shamanAttunement = {
-    mode: isAttunementMode(payload.shamanAttunement?.mode)
-      ? payload.shamanAttunement.mode
-      : state.shamanAttunement.mode,
-    fallbackDistrict: parseBoostableDistrict(payload.shamanAttunement?.fallbackDistrict)
-      ?? state.shamanAttunement.fallbackDistrict,
-  };
+  state.settings = copySettings(payload.settings);
   state.shamanDistrict = parseBoostableDistrict(payload.shamanDistrict)
-    ?? state.shamanAttunement.fallbackDistrict;
+    ?? state.settings.shamanAttunement.fallbackDistrict;
 
   for (const [jobId, saved] of Object.entries(payload.jobs)) {
     const catalogJob = JOBS[jobId];
@@ -453,11 +457,6 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
     state.storyLog = payload.storyLog.map((entry) => ({ ...entry }));
   }
 
-  // The story settings default when the save predates them.
-  state.storySettings = payload.storySettings
-    ? { ...payload.storySettings }
-    : { maxRebirthEntries: 100 };
-
   // Peak population defaults to the current population when the save
   // predates the tracker, so the high-water mark is never below the load.
   state.peakPopulation = payload.peakPopulation ?? totalPopulation;
@@ -481,6 +480,9 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
       // every world knows the starting skills.
       skills: withStartingSkills(payload.prestige.skills ?? []),
       boostPreferences: copyBoostPreferences(payload.prestige.boostPreferences),
+      // A save written before the ledger existed knows only this world's
+      // researched techs; the engine folds those in on load.
+      discoveredTechnologies: [...(payload.prestige.discoveredTechnologies ?? [])],
     }
     : freshPrestige;
 

@@ -7,6 +7,7 @@ import AetherParticles from './AetherParticles.js';
 import Tooltip from '../ui/Tooltip.js';
 import { timeToIncome, timeToAvailable, formatTime } from '../../utils/formatTimeToAfford.js';
 import { RESOURCES, type ResourceEnum } from '../../data/resources.js';
+import { WarningIcon } from '../ui/icons.js';
 
 /**
  * Whether an unresearched technology is visible to the player: its
@@ -47,6 +48,24 @@ const ResearchTechButton: Component<{ tech: TechnologyEntry }> = (props) => {
   const skillBlocked = () => props.tech.skillLockedNote !== undefined
     && (props.tech.requiresSkills ?? []).some((skill) => !gameState.hasSkill(skill));
   const affordable = () => gameState.canAffordResearch(props.tech.id);
+  // Instinctive Memory: a tech that cannot be bought right now goes on the
+  // research queue instead, along with its missing prerequisites.
+  const buyableNow = () => prereqsMet() && affordable();
+  const queuePosition = () => gameState.getResearchQueuePosition(props.tech.id);
+  const queueable = () => !isResearched() && !skillBlocked() && (queuePosition() > 0 || gameState.canQueueTechnology(props.tech.id));
+
+  // Front-first queue only: the warning for this tech when storage cannot hold its cost.
+  const queueWarning = () => gameState.getResearchQueueWarnings().find((w) => w.techId === props.tech.id);
+
+  const onClick = () => {
+    if (buyableNow()) {
+      gameState.doResearch(props.tech.id);
+    } else if (queuePosition() > 0) {
+      gameState.dequeueTechnology(props.tech.id);
+    } else {
+      gameState.queueTechnology(props.tech.id);
+    }
+  };
 
   const cost = (): Partial<Resource> => ({
     research: props.tech.researchCost,
@@ -91,6 +110,22 @@ const ResearchTechButton: Component<{ tech: TechnologyEntry }> = (props) => {
               )}
             </For>
           </div>
+          <Show when={queueable() && !buyableNow()}>
+            <div class="tooltip-divider" />
+            <div class="tooltip-requirement">
+              {queuePosition() > 0 ? `Queued (${queuePosition()}). Click to remove it from the queue.` : 'Click to queue it and its missing prerequisites.'}
+            </div>
+          </Show>
+          <Show when={queueWarning()}>
+            {(warning) => (
+              <>
+                <div class="tooltip-divider" />
+                <div class="tooltip-requirement">
+                  Insufficient resource cap to research this yet ({warning().resources.map((key) => RESOURCES[key].name).join(', ')})
+                </div>
+              </>
+            )}
+          </Show>
           <Show when={!isResearched() && !skillBlocked() && incomeTime()}>
             <div class="tooltip-divider" />
             <div class="tooltip-time">To buy at current income: {incomeTime()}</div>
@@ -101,10 +136,16 @@ const ResearchTechButton: Component<{ tech: TechnologyEntry }> = (props) => {
       placement="top"
       >
       <button
-        class={`research-btn ${isResearched() ? 'research-btn-done' : skillBlocked() ? 'research-btn-undiscovered' : !affordable() ? 'research-btn-unaffordable' : ''}`}
-        disabled={isResearched() || !prereqsMet() || !affordable()}
-        onClick={() => gameState.doResearch(props.tech.id)}
+        class={`research-btn ${isResearched() ? 'research-btn-done' : skillBlocked() ? 'research-btn-undiscovered' : !affordable() ? 'research-btn-unaffordable' : ''}${queuePosition() > 0 ? ' research-btn-queued' : ''}`}
+        disabled={isResearched() || (!buyableNow() && !queueable())}
+        onClick={onClick}
       >
+        <Show when={queueWarning()}>
+          <span class="research-queue-warning"><WarningIcon size={12} /></span>
+        </Show>
+        <Show when={queuePosition() > 0}>
+          <span class="research-queue-badge">{queuePosition()}</span>
+        </Show>
         <Show when={props.tech.aetherTech && !isResearched()}>
           <span class="aether-corner">
             <AetherParticles direction="in" radius={11} />

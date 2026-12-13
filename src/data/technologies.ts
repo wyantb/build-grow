@@ -181,7 +181,7 @@ export const TECHNOLOGIES = {
     name: 'Bronze Alloy',
     description: 'Combine copper and tin to create a stronger metal.',
     researchCost: 280,
-    prereqs: ['mining', 'clay_making'],
+    prereqs: ['clay_making', 'mining'],
     period: 'bronze',
   }),
   bronze_reinforcement: makeTech({

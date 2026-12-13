@@ -35,6 +35,7 @@ export type SimpleFaithBuyId =
   | 'foundation_shamanism'
   | 'production_influence'
   | 'capped_influence'
+  | 'instinctive_memory'
   | 'hoarding'
   | 'scholarship'
   | 'yield'
@@ -49,6 +50,7 @@ export const SIMPLE_FAITH_BUY_IDS: readonly SimpleFaithBuyId[] = [
   'foundation_shamanism',
   'production_influence',
   'capped_influence',
+  'instinctive_memory',
   'hoarding',
   'scholarship',
   'yield',
@@ -82,8 +84,7 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
   foundation_steel: {
     id: 'foundation_steel',
     name: 'Foundation - Steel',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Grants the Steel skill. One-time.',
+    description: 'Unlocks steel technology. One-time.',
     cost: 1,
     repeatable: false,
     grantsSkill: 'steel',
@@ -98,9 +99,8 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
   foundation_research_cap: {
     id: 'foundation_research_cap',
     name: 'Foundation Research Cap',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: '+25% to the research storage cap. One-time.',
-    cost: 3,
+    cost: 5,
     repeatable: false,
   },
   foundation_productivity: {
@@ -113,7 +113,6 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
   foundation_shamanism: {
     id: 'foundation_shamanism',
     name: 'Foundation - Shamanist Aether Rituals',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Grants the Shamanist Aether Rituals skill, which opens the tech of the same name. One-time.',
     cost: 1,
     repeatable: false,
@@ -123,8 +122,7 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
   production_influence: {
     id: 'production_influence',
     name: 'Production Influence',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Raw and manufactured production generates production influence as it is produced, alongside the resource, in place of overflow influence. One-time.',
+    description: 'Raw and manufactured production generates production influence as it is produced, alongside the resource, in place of requiring each to overflow. One-time.',
     cost: 5,
     repeatable: false,
     requiresSkills: ['faith_production_knowledge'],
@@ -132,12 +130,19 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
   capped_influence: {
     id: 'capped_influence',
     name: 'Capped Influence',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Raises the influence bonus of resources at their storage cap by another 25% per level (to 50%, 75%, then 100%).',
+    description: 'Raises the boosted influence bonus of resources at their storage cap by another 25% per level (to 50%, 75%, then 100%).',
     cost: 10,
     repeatable: true,
     requiresSkills: ['faith_production_knowledge'],
     levelCosts: [10, 20, 50],
+  },
+  instinctive_memory: {
+    id: 'instinctive_memory',
+    name: 'Instinctive Memory',
+    description: 'Every technology your people have ever mastered requires less of your attention to repeat. Shows past discoveries on the research tab and lets you queue them.',
+    cost: 5,
+    repeatable: false,
+    grantsSkill: 'instinctive_memory',
   },
   // TODO foundation research; productivity should not boost it
   hoarding: {

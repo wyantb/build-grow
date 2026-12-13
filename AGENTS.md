@@ -511,12 +511,16 @@ src/
 - The bubble renders through `Portal` into `document.body`, is positioned with
   `position: fixed`, flips to the opposite side when the preferred side would
   overflow the viewport, and is clamped to stay on screen.
-- The delay is app-wide and user-configurable. `useSettings` persists it to
-  `localStorage` under `build-grow:settings`; the default is 250 ms and 0 ms means
-  "show immediately".
-- `useSettings` keeps its signal at module scope so every caller shares one
-  source of truth. Its persistence effect therefore needs `createRoot`, otherwise
-  Solid reports `NO_OWNER_EFFECT`.
+- The delay is app-wide and user-configurable. It lives in the world's `settings`
+  bundle (`WorldState.settings.tooltipDelay`, saved with the world); the default is
+  250 ms and 0 ms means "show immediately". The tooltip layer reads it
+  synchronously with `getTooltipDelay()`, which asks the engine.
+- **Settings are one bundle.** `WorldState.settings` holds `tooltipDelay`,
+  `paused`, `saveOnExit`, `researchQueueAnyOrder`, `shamanAttunement` and `story`
+  (`maxRebirthEntries`, `dismissedHints`). The engine is the single writer, the
+  store mirrors it leaf by leaf, time travel and a hard reset copy it across, and
+  `useSettings` is a thin reactive facade over the engine's setters. Do not add
+  settings as root properties of the world.
 - Tooltips open on hover and on keyboard focus, and close on blur, pointer down,
   and mouse leave. Keep new triggers keyboard reachable.
 - The Settings tab (`src/components/game/SettingsPanel.tsx`) exposes the delay.

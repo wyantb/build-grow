@@ -472,9 +472,6 @@
       "read": true
     }
   ],
-  "storySettings": {
-    "maxRebirthEntries": 100
-  },
   "peakPopulation": 5,
   "cumulativeGameDays": 214,
   "prestige": {
@@ -525,10 +522,6 @@
   "worldMana": 0,
   "worldManaSeed": "63f88inucimj",
   "lastPulseTime": 0,
-  "shamanAttunement": {
-    "mode": "all_remaining",
-    "fallbackDistrict": "Metalworks"
-  },
   "shamanDistrict": "Metalworks",
   "exploration": {
     "villages": [
@@ -545,5 +538,18 @@
         "status": "undiscovered"
       }
     ]
+  },
+  "settings": {
+    "tooltipDelay": 0,
+    "paused": false,
+    "saveOnExit": true,
+    "researchQueueAnyOrder": false,
+    "shamanAttunement": {
+      "mode": "all_remaining",
+      "fallbackDistrict": "Metalworks"
+    },
+    "story": {
+      "maxRebirthEntries": 100
+    }
   }
 }

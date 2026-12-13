@@ -1250,9 +1250,6 @@
       "read": true
     }
   ],
-  "storySettings": {
-    "maxRebirthEntries": 100
-  },
   "peakPopulation": 137,
   "cumulativeGameDays": 104,
   "prestige": {
@@ -1300,5 +1297,18 @@
         "status": "discovered"
       }
     ]
+  },
+  "settings": {
+    "tooltipDelay": 0,
+    "paused": false,
+    "saveOnExit": true,
+    "researchQueueAnyOrder": false,
+    "shamanAttunement": {
+      "mode": "all_remaining",
+      "fallbackDistrict": "Metalworks"
+    },
+    "story": {
+      "maxRebirthEntries": 100
+    }
   }
 }

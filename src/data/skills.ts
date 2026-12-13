@@ -84,6 +84,12 @@ export const SKILLS = {
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'You know how trade is done between peoples. Opens Trade Partners and Extra Trade Routes in the Faith tab.',
   },
+  instinctive_memory: {
+    id: 'instinctive_memory',
+    name: 'Instinctive Memory',
+    description: 'Every technology your people have ever mastered requires less of your attention to repeat. Shows past discoveries on the research tab and lets you queue them.',
+    hidden: true,
+  },
   electric_useless: {
     id: 'electric_useless',
     name: 'Electric Useless',

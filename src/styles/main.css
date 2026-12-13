@@ -2851,6 +2851,47 @@ body.light-mode .research-btn-undiscovered:disabled {
   border-color: #8a6500;
 }
 
+/* A tech waiting in the research queue: accent border and its place number
+   in the upper right corner. */
+.research-btn.research-btn-queued,
+.research-btn.research-btn-queued:hover:not(:disabled),
+.research-btn.research-btn-queued:disabled {
+  border-color: #4d9de0;
+}
+
+body.light-mode .research-btn.research-btn-queued,
+body.light-mode .research-btn.research-btn-queued:hover:not(:disabled),
+body.light-mode .research-btn.research-btn-queued:disabled {
+  border-color: #2a7bbf;
+}
+
+body.light-mode .research-queue-badge {
+  color: #2a7bbf;
+}
+
+/* The warning icon on a research button, left of the queue badge. */
+.research-queue-warning {
+  position: absolute;
+  top: 2px;
+  right: 18px;
+  display: inline-flex;
+  align-items: center;
+  color: #e0b341;
+}
+
+body.light-mode .research-queue-warning {
+  color: #8a6d00;
+}
+
+.research-queue-badge {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: 0.7rem;
+  line-height: 1;
+  color: #4d9de0;
+}
+
 .research-btn-done {
   background-color: #1a3a1a !important;
   color: #6fbf73 !important;

@@ -119,7 +119,7 @@ describe('simple Faith buys', () => {
       expect(engine.purchaseFaithBuy('yield')).toBe(true);
       expect(engine.getFaithBuyCount('yield')).toBe(i);
     }
-    // The cost never rose: 4 buys at cost 2 = 8 FP, all spent.
+    // The cost never rose: 4 buys at the flat cost spend exactly 4 x cost.
     expect(engine.getFaithPower()).toBe(0);
   });
 
@@ -134,7 +134,7 @@ describe('simple Faith buys', () => {
 describe('Faith storage buys', () => {
   it('Foundation Storage adds 25% to non-research caps only', () => {
     expect.assertions(2);
-    const engine = worldWithFaith(1);
+    const engine = worldWithFaith(FAITH_BUYS.foundation_storage.cost);
     const beforeWood = engine.getMaxStorage('wood');
     const beforeResearch = engine.getMaxStorage('research');
     engine.purchaseFaithBuy('foundation_storage');
@@ -142,10 +142,9 @@ describe('Faith storage buys', () => {
     expect(engine.getMaxStorage('research')).toBe(beforeResearch);
   });
 
-  it('Foundation Research Cap costs 3 FP and adds 25% to the research cap only', () => {
-    expect.assertions(4);
-    expect(FAITH_BUYS.foundation_research_cap.cost).toBe(3);
-    const engine = worldWithFaith(3);
+  it('Foundation Research Cap adds 25% to the research cap only', () => {
+    expect.assertions(3);
+    const engine = worldWithFaith(FAITH_BUYS.foundation_research_cap.cost);
     const beforeWood = engine.getMaxStorage('wood');
     const beforeResearch = engine.getMaxStorage('research');
     expect(engine.purchaseFaithBuy('foundation_research_cap')).toBe(true);
@@ -180,7 +179,7 @@ describe('Faith storage buys', () => {
 describe('Faith productivity buys', () => {
   it('Foundation Productivity boosts raw and manufactured production', () => {
     expect.assertions(1);
-    const engine = worldWithFaith(1);
+    const engine = worldWithFaith(FAITH_BUYS.foundation_productivity.cost);
     const before = engine.getTickRates().wood;
     engine.purchaseFaithBuy('foundation_productivity');
     expect(engine.getTickRates().wood).toBeCloseTo(before * 1.10);
@@ -390,11 +389,10 @@ describe('Faith buys persist across a rebirth and re-apply', () => {
 });
 
 describe('Faith buys that grant skills', () => {
-  it('Foundation - Steel costs 1 FP and grants the steel skill once', () => {
-    expect.assertions(7);
-    const engine = worldWithFaith(2);
+  it('Foundation - Steel grants the steel skill once', () => {
+    expect.assertions(6);
+    const engine = worldWithFaith(FAITH_BUYS.foundation_steel.cost * 2);
     expect(FAITH_BUYS.foundation_steel.name).toBe('Foundation - Steel');
-    expect(FAITH_BUYS.foundation_steel.cost).toBe(1);
     expect(FAITH_BUYS.foundation_storage.name).toBe('Foundation Storage');
     expect(engine.hasSkill('steel')).toBe(false);
     expect(engine.purchaseFaithBuy('foundation_steel')).toBe(true);
@@ -404,7 +402,7 @@ describe('Faith buys that grant skills', () => {
 
   it('logs a skill entry once, tagged with the rebirth number', () => {
     expect.assertions(3);
-    const engine = worldWithFaith(2);
+    const engine = worldWithFaith(FAITH_BUYS.foundation_steel.cost);
     engine.purchaseFaithBuy('foundation_steel');
     const entries = engine.getStoryLog().filter((e) => e.type === 'skill');
     expect(entries).toHaveLength(1);

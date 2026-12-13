@@ -508,6 +508,112 @@ export function canResearchState(state: WorldState, techId: string): boolean {
     && !isTechHiddenBySkillState(state, tech);
 }
 
+/** The hidden skill the Instinctive Memory Faith buy grants. */
+export const RESEARCH_QUEUE_SKILL = 'instinctive_memory';
+
+/**
+ * The techs a research needs bought, in buying order: every unresearched
+ * prerequisite of `techId` (transitively), then `techId` itself. Techs sort
+ * by their depth in the prerequisite tree, shallowest first, so a tech with
+ * two bare prerequisites lists both before it, in prerequisite order. An
+ * already researched tech is not in the plan.
+ *
+ * Returns null when the research cannot be bought here: an unknown tech, a
+ * tech only a village can grant, or one the avatar's skills lock or hide.
+ */
+export function getTechQueuePlanState(state: WorldState, techId: string): string[] | null {
+  const depths = new Map<string, number>();
+  const order: string[] = [];
+
+  const visit = (id: string): number | null => {
+    if (isTechnologyResearchedState(state, id)) {return -1;}
+    const known = depths.get(id);
+    if (known !== undefined) {return known;}
+
+    const tech = getTechnology(id);
+    if (!tech || tech.grantedOnly) {return null;}
+    if (!hasRequiredSkillsState(state, tech.requiresSkills) || isTechHiddenBySkillState(state, tech)) {return null;}
+
+    let depth = 0;
+    for (const prereq of tech.prereqs) {
+      const prereqDepth = visit(prereq);
+      if (prereqDepth === null) {return null;}
+      depth = Math.max(depth, prereqDepth + 1);
+    }
+    depths.set(id, depth);
+    order.push(id);
+
+    return depth;
+  };
+
+  if (visit(techId) === null) {return null;}
+
+  return order.sort((a, b) => (depths.get(a) ?? 0) - (depths.get(b) ?? 0));
+}
+
+/** Whether the avatar owns Instinctive Memory, which opens the research queue. */
+export function hasResearchQueueState(state: WorldState): boolean {
+  return state.prestige.skills.includes(RESEARCH_QUEUE_SKILL);
+}
+
+/** A queued tech that can never be bought as things stand: storage cannot hold its cost. */
+export interface ResearchQueueWarning {
+  techId: string;
+  /** The capped resources whose storage cap is below the tech's cost of them. */
+  resources: ResourceEnum[];
+}
+
+/**
+ * The research queue's warnings. In front-first order the head of the queue
+ * blocks everything behind it, so when a capped resource's storage cap (0
+ * for one not yet unlocked) is below the head tech's cost of it, that tech
+ * cannot be bought until storage grows. Only the head is checked, and only
+ * in front-first order; any-order buying skips past a tech it cannot afford.
+ */
+export function getResearchQueueWarningsState(state: WorldState): ResearchQueueWarning[] {
+  if (!hasResearchQueueState(state)) {return [];}
+  if (state.settings.researchQueueAnyOrder) {return [];}
+  const techId = state.researchQueue[0];
+  const tech = techId === undefined ? undefined : getTechnology(techId);
+  if (!tech) {return [];}
+
+  const bill: Array<[ResourceEnum, number]> = [
+    ['research', tech.researchCost],
+    ...(Object.entries(tech.materialCost ?? {}) as Array<[ResourceEnum, number | undefined]>)
+      .map(([key, amount]): [ResourceEnum, number] => [key, amount ?? 0]),
+  ];
+  const resources = bill
+    .filter(([key, amount]) => RESOURCES[key]?.capped && amount > getMaxStorageState(state, key as CappedResource))
+    .map(([key]) => key);
+
+  return resources.length > 0 ? [{ techId: tech.id, resources }] : [];
+}
+
+/**
+ * Whether a technology from an earlier loop is shown on the research tab
+ * now: remembered, unresearched in this world, and buyable through a plan.
+ */
+export function isTechRememberedState(state: WorldState, techId: string): boolean {
+  if (!hasResearchQueueState(state)) {return false;}
+  if (isTechnologyResearchedState(state, techId)) {return false;}
+  if (!(state.prestige.discoveredTechnologies ?? []).includes(techId)) {return false;}
+
+  return getTechQueuePlanState(state, techId) !== null;
+}
+
+/**
+ * Whether a technology can be put on the research queue: the avatar owns
+ * Instinctive Memory, the tech is unresearched, a plan exists, and the tech
+ * is either remembered from an earlier loop or already researchable.
+ */
+export function canQueueTechState(state: WorldState, techId: string): boolean {
+  if (!hasResearchQueueState(state)) {return false;}
+  if (isTechnologyResearchedState(state, techId)) {return false;}
+  if (getTechQueuePlanState(state, techId) === null) {return false;}
+
+  return (state.prestige.discoveredTechnologies ?? []).includes(techId) || canResearchState(state, techId);
+}
+
 /**
  * Whether a configurable booster job powers one target tech, from the
  * player's saved preference. A target the player has never had a preference

@@ -177,7 +177,7 @@ describe('pacing simulator', () => {
     expect(result!.minutes).toBeGreaterThanOrEqual(BANDS.victorianCompleteBirth3.min);
     expect(result!.minutes).toBeLessThanOrEqual(BANDS.victorianCompleteBirth3.max);
     expect(shamanStaffed, 'a shaman was staffed').toBe(true);
-    expect(world.shamanAttunement.fallbackDistrict, 'fallback district').toBe('Metalworks');
+    expect(world.settings.shamanAttunement.fallbackDistrict, 'fallback district').toBe('Metalworks');
   }, 120_000);
 
   it('is faster on the second birth than the first, by at least the productivity buy', () => {
