@@ -26,9 +26,10 @@ const engineerWorld = (techs: readonly string[], workers = 1): GameEngine =>
   new GameEngine(createTestWorld({
     buildings: ['steam_engine_house'],
     // Coal and steam parts have no storage until their techs are researched.
-    researchedTechs: ['coal_mining', 'steam_parts', ...techs],
+    // The powered jobs' inputs have no storage until their techs are researched.
+    researchedTechs: ['coal_mining', 'steam_parts', 'mining', 'iron_mining', 'iron_smelting', 'steel_production', 'zinc_supply', 'masonry', ...techs],
     workers: { steam_engineer: workers },
-    resources: { coal: 100, steam_parts: 100 },
+    resources: { coal: 100, steam_parts: 100, copper: 100, tin: 100, iron_ore: 100, iron: 100, zinc: 100, lime: 100, stone: 100, wood: 100 },
   }));
 
 const engineerConsumption = (engine: GameEngine): { coal: number; steam_parts: number } => {
@@ -260,6 +261,103 @@ describe('the steam engineer', () => {
 
     expect(resources.coal).toBeCloseTo(100 - ENGINEER.consumption.coal! * (1 + EXTRA));
     expect(resources.steam_parts).toBeCloseTo(100 - ENGINEER.consumption.steam_parts! * (1 + EXTRA));
+  });
+
+  it('a powered job consumes by the consumptive rate and produces by the output rate, per engineer', () => {
+    expect.assertions(4);
+    const mixer = JOBS['concrete_mixer_job']!;
+    const rate = (ENGINEER.boosts!.byTech!['steam_concrete'] as Record<string, number>)['concrete_mixer_job']!;
+    const consRate = ENGINEER.consumptiveBoost!.byTech['steam_concrete']!['concrete_mixer_job']!;
+    const run = (engineers: number): { concrete: number; lime: number } => {
+      const engine = new GameEngine(createTestWorld({
+        buildings: ['steam_engine_house', 'concrete_mixer'],
+        researchedTechs: ['coal_mining', 'steam_parts', 'masonry', 'steam_concrete'],
+        workers: { steam_engineer: engineers, concrete_mixer_job: 2 },
+        resources: { coal: 100, steam_parts: 100, lime: 100, stone: 100 },
+      }));
+      engine.runTicks(1);
+      const resources = engine.getState().resources;
+
+      return { concrete: resources.concrete, lime: 100 - resources.lime };
+    };
+    const one = run(1);
+    const two = run(2);
+
+    // Each scales additively per engineer by its own rate.
+    expect(one.concrete).toBeCloseTo(2 * mixer.production.concrete! * (1 + rate));
+    expect(one.lime).toBeCloseTo(2 * mixer.consumption.lime! * (1 + consRate));
+    expect(two.concrete).toBeCloseTo(2 * mixer.production.concrete! * (1 + 2 * rate));
+    expect(two.lime).toBeCloseTo(2 * mixer.consumption.lime! * (1 + 2 * consRate));
+  });
+
+  it('gives every powered target a consumptive rate that sits just below its output rate', () => {
+    expect.assertions(12);
+    const output = ENGINEER.boosts!.byTech as Record<string, Record<string, number>>;
+    const consumptive = ENGINEER.consumptiveBoost!.byTech;
+
+    for (const [tech, targets] of Object.entries(output)) {
+      for (const [jobId, rate] of Object.entries(targets)) {
+        expect(consumptive[tech]![jobId]!).toBeGreaterThan(0);
+        expect(consumptive[tech]![jobId]!).toBeLessThan(rate);
+      }
+    }
+  });
+
+  it('leaves the smiths output-only', () => {
+    expect.assertions(3);
+    for (const smith of ['brazier_tender', 'blacksmith']) {
+      expect(JOBS[smith]?.consumptiveBoost).toBeUndefined();
+    }
+    const engine = new GameEngine(createTestWorld({
+      buildings: ['steam_engine_house'],
+      researchedTechs: ['bronze_hoe'],
+      workers: { farmer: 1 },
+    }));
+
+    expect(engine.getJobConsumptionBoost('farmer')).toBe(1);
+  });
+
+  it('only the steam boost scales consumption, and a target that is off consumes normally', () => {
+    expect.assertions(2);
+    const mixer = JOBS['concrete_mixer_job']!;
+    const engine = new GameEngine(createTestWorld({
+      buildings: ['steam_engine_house', 'concrete_mixer'],
+      researchedTechs: ['coal_mining', 'steam_parts', 'masonry', 'steam_concrete', 'steel_mixer', 'steel_production'],
+      workers: { steam_engineer: 1, concrete_mixer_job: 1 },
+      resources: { coal: 100, steam_parts: 100, lime: 100, stone: 100 },
+    }));
+    engine.setBoostTarget('steam_engineer', 'steam_concrete', false);
+    engine.runTicks(1);
+
+    expect(100 - engine.getState().resources.lime).toBeCloseTo(mixer.consumption.lime!);
+    expect(engine.getJobProductionBoosts('concrete_mixer_job', 'concrete').tool).toBeCloseTo(1);
+  });
+
+  it('a powered job that cannot pay its scaled inputs stalls', () => {
+    expect.assertions(2);
+    const mixer = JOBS['concrete_mixer_job']!;
+    const consRate = ENGINEER.consumptiveBoost!.byTech['steam_concrete']!['concrete_mixer_job']!;
+    // Enough lime for the plain rate, not for the boosted one.
+    const lime = mixer.consumption.lime! * (1 + consRate / 2);
+    const engine = new GameEngine(createTestWorld({
+      buildings: ['steam_engine_house', 'concrete_mixer'],
+      researchedTechs: ['coal_mining', 'steam_parts', 'masonry', 'steam_concrete'],
+      workers: { steam_engineer: 1, concrete_mixer_job: 1 },
+      resources: { coal: 100, steam_parts: 100, lime, stone: 100 },
+    }));
+    engine.runTicks(1);
+
+    expect(engine.getState().resources.concrete).toBe(0);
+    expect(engine.getState().resources.lime).toBeCloseTo(lime);
+  });
+
+  it('with no target on, the engineer consumes nothing at all', () => {
+    expect.assertions(1);
+    const engine = engineerWorld(['steam_bronze', 'steam_steel']);
+    engine.setBoostTarget('steam_engineer', 'steam_bronze', false);
+    engine.setBoostTarget('steam_engineer', 'steam_steel', false);
+
+    expect(Object.values(engine.getState().jobs['steam_engineer']!.consumption).every((amount) => amount === 0)).toBe(true);
   });
 
   it('in the first loop every researched target is on, including ones researched later', () => {

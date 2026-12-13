@@ -235,8 +235,10 @@ const getJobTooltip = (
   // Resources this job consumes each tick, in catalog order, with their
   // display names. Consumption is a flat per-worker cost (not stat-scaled),
   // so the rate shown is the catalog value as-is.
+  // A job a steam engineer powers consumes more by a specified factor
+  const consumptionBoost = engine.getJobConsumptionBoost(jobId);
   const consumedResources = RESOURCE_DISPLAY_ORDER
-    .map((key) => ({ key, name: RESOURCES[key].name, rate: job.consumption[key] ?? 0 }))
+    .map((key) => ({ key, name: RESOURCES[key].name, rate: (job.consumption[key] ?? 0) * consumptionBoost }))
     .filter((entry) => entry.rate > 0);
 
   // Explorers roll a per-tick cache-find chance that scales with the same
@@ -503,13 +505,22 @@ const JobRow: Component<{
 
   const jobWarnings = () => gameState.getJobWarnings().filter((w) => w.jobId === job().id);
 
-  const warningTooltip = (): string => jobWarnings().map((w) => {
+  const warningMessage = (w: ReturnType<typeof jobWarnings>[number]): string => {
     if (w.kind === 'idle_booster') {
       return 'This booster job is doing nothing: no boost target is switched on, so it boosts nothing and consumes nothing. Use the wrench to pick what it boosts.';
     }
 
     return `One or more workers have a low aether efficiency (${w.value} < ${LOW_MANA_SENSITIVITY_THRESHOLD}). Consider setting this job to the topmost position in the jobs tab to prioritize it for a mana sensitive species to work.`;
-  }).join('\n');
+  };
+
+  // One block per warning so entries sit on separate lines.
+  const warningTooltip = () => (
+    <div class="tooltip-job">
+      <For each={jobWarnings()}>
+        {(w) => <div class="tooltip-stat">{warningMessage(w)}</div>}
+      </For>
+    </div>
+  );
 
   return (
     <div

@@ -361,7 +361,7 @@ Other rows have none. The tooltip reads "Configure this job's output/configurati
 
 The button opens a `Dialog` (`JobConfigDialog.tsx`) with one checkbox per target
 whose steam tech is researched, labelled with the jobs the target boosts, and
-the resulting upkeep multiplier (`×1.75` of the base consumption) below a
+a note that powered jobs consume extra too, and the resulting upkeep multiplier (`×1.75` of the base consumption) below a
 divider. Toggling a checkbox calls the engine through the hook
 (`setBoostTarget`) and the multiplier updates at once. With no steam target
 researched the dialog says so instead of listing any. The rules (the default

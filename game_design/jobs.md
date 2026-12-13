@@ -174,7 +174,7 @@ Three jobs arrive with the Glass / Observatory chain (see
 | Zinc Miner | Zinc Mine | 0.12 zinc/tick | none | strength / dexterity |
 | Brass Caster | Brass Foundry | 0.2 brass/tick | 0.2 copper + 0.1 zinc/tick | wisdom / constitution |
 | Steam Fitter | Steam Works | 0.12 steam parts/tick | 0.08 steel + 0.12 copper + 0.08 brass/tick | intelligence / dexterity |
-| Steam Engineer | Steam Engine House | — (boost) | 0.6 coal + 0.4 steam parts/tick | none |
+| Steam Engineer | Steam Engine House | — (boost) | 0.6 coal + 0.85 steam parts/tick | none |
 
 - **Supply Administrator** is a pure boost job in the smiths' mold. With
   School Supply Network each one lifts paper makers by 0.25, philosophers by
@@ -198,7 +198,20 @@ Three jobs arrive with the Glass / Observatory chain (see
     the chosen targets are boosted. Consumption scales by economies of scale:
     N chosen targets cost `1 + 0.75 × (N - 1)` times the base (1.0x, 1.75x,
     2.5x, 3.25x, 4.0x, 4.75x for 1 to 6), so every extra target is cheaper
-    than a second engineer. The choices are a
+    than a second engineer. The multiplier scales the base upkeep (coal and
+    steam parts) only. **Powered jobs consume more as they produce more.**
+    The engineer's
+    `consumptiveBoost.byTech` (same shape as `boosts.byTech`) gives, per
+    tech and target job, the per-engineer additive consumption rate, kept
+    apart from the output rate so a target produces slightly more than it
+    consumes extra: concrete is +1.1 output and +1.0 consumption per
+    engineer, so one engineer and eight concrete mixers work like sixteen
+    mixers' inputs for 2.1x output (2.0x inputs). Paper is +0.8 output and
+    +0.7 consumption. Bronze, iron, steel and brass match concrete. Rates add
+    per engineer. Only configurable boosters have a `consumptiveBoost`; the
+    smiths and other tool boosts raise output alone. The powered job's affordability check, rates and
+    resource breakdowns use the scaled consumption, so a job that cannot pay
+    the scaled inputs stalls. The choices are a
     persistent preference (`prestige.boostPreferences`: job, then target
     tech, then on or off), saved with the prestige ledger and carried across
     every time travel. In the first loop, before any time travel, every

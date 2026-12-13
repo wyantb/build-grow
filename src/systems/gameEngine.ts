@@ -826,10 +826,11 @@ class GameEngine {
       // If any consumed resource is insufficient, skip the entire job.
       const factor = this.getJobFactor(job);
       const toolBoost = this.getJobToolBoost(job.id, activeGranters, unlockedTechs);
+      const consumptionBoost = this.getJobToolBoost(job.id, activeGranters, unlockedTechs, true);
 
       let canAfford = true;
       for (const key of RESOURCE_DISPLAY_ORDER) {
-        if (job.consumption[key] && job.consumption[key] * job.workers > this.state.resources[key]) {
+        if (job.consumption[key] && job.consumption[key] * consumptionBoost * job.workers > this.state.resources[key]) {
           canAfford = false;
           // This consumed resource ran short for the job this tick.
           const waiting = waitingConsumers.get(key) ?? [];
@@ -884,7 +885,7 @@ class GameEngine {
       }
       for (const key of RESOURCE_DISPLAY_ORDER) {
         const delta
-          = (job.production[key] * factor * toolBoost * (faithProdMult[key] ?? 1) * (prodBoostMult[key] ?? 1) * districtBoost - job.consumption[key]) * job.workers;
+          = (job.production[key] * factor * toolBoost * (faithProdMult[key] ?? 1) * (prodBoostMult[key] ?? 1) * districtBoost - job.consumption[key] * consumptionBoost) * job.workers;
         this.state.resources[key] += delta;
         jobRates[key] = delta;
         if (job.production[key] > 0) {
@@ -1209,19 +1210,30 @@ class GameEngine {
    * contributes nothing: its workers are inactive, so no boost is granted
    * (and, via the normal job loop, nothing is consumed). This is the same
    * canAfford rule every consuming job follows.
+   *
+   * With `configurableOnly`, only the configurable boosters (the steam
+   * engineer) count, and their `consumptiveBoost` rates replace the output
+   * rates: that is the multiplier a boosted job's consumption scales by.
+   * Other boosts raise output alone.
    */
   private getJobToolBoost(
     jobId: string,
     activeGranters: ReadonlyMap<string, number>,
     unlockedTechs: ReadonlySet<string>,
+    configurableOnly = false,
   ): number {
     let multiplier = 1;
 
     for (const [granterId, activeWorkers] of activeGranters) {
       if (activeWorkers <= 0) {continue;}
 
-      const byTech = JOBS[granterId]?.boosts?.byTech;
+      // The consumption multiplier counts only the configurable boosters, and
+      // reads their own per-target consumption rates.
+      const byTech = configurableOnly
+        ? JOBS[granterId]?.consumptiveBoost?.byTech
+        : JOBS[granterId]?.boosts?.byTech;
       if (!byTech) {continue;}
+      if (configurableOnly && !JOBS[granterId]?.targetConfig) {continue;}
 
       const perWorker = JOBS[granterId]?.boosts?.perWorker ?? 0;
       const compounding = getSmithPerkLevelState(this.state, granterId) >= 1;
@@ -3611,6 +3623,19 @@ class GameEngine {
   }
 
   /**
+   * The factor a job's consumption is scaled by this tick: the configurable
+   * boosters' (steam engineers') boost, 1 when none powers the job.
+   */
+  getJobConsumptionBoost(jobId: string): number {
+    return this.getJobToolBoost(
+      jobId,
+      this.getActiveGranters(),
+      new Set(this.state.researchedTechnologies),
+      true,
+    );
+  }
+
+  /**
    * The effective per-tick chance one worker of an explorer job has of finding
    * a resource cache.
    *
@@ -3940,10 +3965,11 @@ class GameEngine {
       // and by any productivity boosts from active granting jobs.
       const factor = this.getJobFactor(job);
       const toolBoost = this.getJobToolBoost(job.id, activeGranters, unlockedTechs);
+      const consumptionBoost = this.getJobToolBoost(job.id, activeGranters, unlockedTechs, true);
 
       let canAfford = true;
       for (const key of RESOURCE_DISPLAY_ORDER) {
-        if (job.consumption[key] && job.consumption[key] * job.workers > this.state.resources[key]) {
+        if (job.consumption[key] && job.consumption[key] * consumptionBoost * job.workers > this.state.resources[key]) {
           canAfford = false;
           break;
         }
@@ -3954,7 +3980,7 @@ class GameEngine {
       const districtBoost = getJobShamanBoostState(this.state, job.id);
       for (const key of RESOURCE_DISPLAY_ORDER) {
         const delta
-          = (job.production[key] * factor * toolBoost * (faithProdMult[key] ?? 1) * (prodBoostMult[key] ?? 1) * districtBoost - job.consumption[key]) * job.workers;
+          = (job.production[key] * factor * toolBoost * (faithProdMult[key] ?? 1) * (prodBoostMult[key] ?? 1) * districtBoost - job.consumption[key] * consumptionBoost) * job.workers;
         rates[key] += delta;
         jobRates[key] = delta;
       }
@@ -4099,12 +4125,13 @@ class GameEngine {
 
       const factor = this.getJobFactor(job);
       const toolBoost = this.getJobToolBoost(job.id, activeGranters, unlockedTechs);
+      const consumptionBoost = this.getJobToolBoost(job.id, activeGranters, unlockedTechs, true);
 
       // A job that cannot pay for its consumption is skipped entirely, so
       // it contributes neither production nor consumption this tick.
       let canAfford = true;
       for (const key of RESOURCE_DISPLAY_ORDER) {
-        if (job.consumption[key] && job.consumption[key] * job.workers > this.state.resources[key]) {
+        if (job.consumption[key] && job.consumption[key] * consumptionBoost * job.workers > this.state.resources[key]) {
           canAfford = false;
           break;
         }
@@ -4121,7 +4148,7 @@ class GameEngine {
 
       const consRate = job.consumption[resource];
       if (consRate) {
-        const perTick = consRate * job.workers;
+        const perTick = consRate * consumptionBoost * job.workers;
         if (perTick !== 0) {
           consumers.push({ label: JOBS[job.id]?.name ?? job.id, value: perTick * tps });
         }
@@ -4256,12 +4283,15 @@ class GameEngine {
     // multiplier), so the entries sum to the displayed rate.
     const coProduced = (): BreakdownEntry[] => {
       const netRatesByJob = new Map<string, Resource>();
+      const granters = this.getActiveGranters();
+      const techs = new Set(this.state.researchedTechnologies);
       for (const [jobId, gross] of this.computeGrossRatesByJob()) {
         const job = this.state.jobs[jobId];
         if (!job) {continue;}
+        const consumptionBoost = this.getJobToolBoost(jobId, granters, techs, true);
         const net: Resource = { ...EMPTY_RESOURCE_BASE };
         for (const key of RESOURCE_DISPLAY_ORDER) {
-          net[key] = gross[key] - job.consumption[key] * job.workers;
+          net[key] = gross[key] - job.consumption[key] * consumptionBoost * job.workers;
         }
         netRatesByJob.set(jobId, net);
       }
@@ -4310,9 +4340,10 @@ class GameEngine {
       if (job.workers <= 0) {continue;}
       const factor = this.getJobFactor(job);
       const toolBoost = this.getJobToolBoost(job.id, activeGranters, unlockedTechs);
+      const consumptionBoost = this.getJobToolBoost(job.id, activeGranters, unlockedTechs, true);
       let canAfford = true;
       for (const key of RESOURCE_DISPLAY_ORDER) {
-        if (job.consumption[key] && job.consumption[key] * job.workers > this.state.resources[key]) {
+        if (job.consumption[key] && job.consumption[key] * consumptionBoost * job.workers > this.state.resources[key]) {
           canAfford = false;
           break;
         }
@@ -4364,13 +4395,16 @@ class GameEngine {
     // post-production stock. Market and clamp are not applied yet, matching
     // the point in the tick accrueWorldInfluence reads.
     const netPerTick: Resource = { ...EMPTY_RESOURCE_BASE };
+    const granters = this.getActiveGranters();
+    const techs = new Set(this.state.researchedTechnologies);
     for (const [jobId, rates] of perTickRatesByJob) {
       const job = this.state.jobs[jobId];
       if (!job) {continue;}
+      const consumptionBoost = this.getJobToolBoost(jobId, granters, techs, true);
       for (const key of RESOURCE_DISPLAY_ORDER) {
         const gross = rates[key];
         if (gross > 0) {producedAny.add(key);}
-        const consumed = job.consumption[key] * job.workers;
+        const consumed = job.consumption[key] * consumptionBoost * job.workers;
         netPerTick[key] += gross - consumed;
       }
     }

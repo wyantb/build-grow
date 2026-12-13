@@ -49,10 +49,23 @@ type JobCatalogEntry = Omit<Job, 'workers' | 'species' | 'production' | 'consump
    * are chosen: economies of scale, so each extra target costs
    * `consumptionPerExtraTarget` of the base consumption rather than a whole
    * extra copy. N chosen targets scale the consumption by
-   * `1 + consumptionPerExtraTarget × (N - 1)`.
+   * `1 + consumptionPerExtraTarget × (N - 1)`. A job such a booster powers
+   * also consumes more, by the booster's `consumptiveBoost` rates (see
+   * `getJobToolBoost`'s `configurableOnly`).
    */
   targetConfig?: {
     consumptionPerExtraTarget: number;
+  };
+  /**
+   * The consumption a configurable booster adds to the jobs it powers, in the
+   * shape of `boosts.byTech`: per tech, per target job, the per-worker
+   * additive rate. N workers scale a target's consumption by
+   * `1 + N × rate` (summed over its enabled, researched techs). Kept apart
+   * from the output rate so a target can produce slightly more than it
+   * consumes extra.
+   */
+  consumptiveBoost?: {
+    byTech: Record<string, Record<string, number>>;
   };
   /**
    * A productivity multiplier this job grants to other jobs, or a rate
@@ -628,12 +641,24 @@ export const JOBS: Record<string, JobCatalogEntry> = {
       // Targets set their own rates; perWorker is the 100% most of them get.
       perWorker: 1.0,
       byTech: {
+        steam_bronze: { bronze_caster: 1.1 },
+        steam_iron: { iron_caster: 1.1 },
+        steam_steel: { steelworker: 1.1 },
+        steam_brass: { brass_caster: 1.1 },
+        steam_concrete: { concrete_mixer_job: 1.1 },
+        steam_paper: { paper_maker: 0.8 },
+      },
+    },
+    // Per engineer, a powered job consumes a little less extra than it
+    // produces extra.
+    consumptiveBoost: {
+      byTech: {
         steam_bronze: { bronze_caster: 1.0 },
         steam_iron: { iron_caster: 1.0 },
         steam_steel: { steelworker: 1.0 },
         steam_brass: { brass_caster: 1.0 },
         steam_concrete: { concrete_mixer_job: 1.0 },
-        steam_paper: { paper_maker: 0.75 },
+        steam_paper: { paper_maker: 0.7 },
       },
     },
   },

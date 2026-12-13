@@ -43,11 +43,11 @@ const JobConfigDialog: Component<{
         </For>
         <div class="dialog-divider" />
         <div class="dialog-row">
-          <span class="dialog-label">Upkeep</span>
-          <span class="dialog-value">{`×${(config()?.consumptionMultiplier ?? 1).toFixed(2)}`}</span>
+          <span class="dialog-label">Engineer Upkeep</span>
+          <span class="dialog-value">{`×${(config()?.consumptionMultiplier ?? 1).toFixed(2)} steam parts`}</span>
         </div>
         <div class="dialog-row">
-          {`Each target after the first adds ${extraPercent()}% of the base upkeep.`}
+          Notes: powered jobs both consume (typically 2x) and produce (typically 2.1x) more.
         </div>
       </Show>
     </Dialog>
