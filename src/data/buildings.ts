@@ -427,9 +427,9 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'steam_engine_house',
     name: 'Steam Engine House',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Houses the steam engines and the engineer who tends them. Each active engineer boosts the manufacturers it is configured to power.',
+    description: 'Supports the steam engines and the engineer who tends them. Each active engineer boosts the manufacturers it is configured to power.',
     cost: { concrete: 800, iron: 600, brass: 40 },
+    storageBonus: { steam_parts: 100 },
     requiresTechs: ['steam_engine'],
     category: 'Steamworks Quarter',
     scaleFactor: 3.75,
