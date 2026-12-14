@@ -14,7 +14,7 @@ import {
   getJobResourceFilter,
   setJobFilter,
 } from '../../hooks/useJobResourceFilter.js';
-import { getResourceTab, openResourceTab, closeResourceTab, toggleResourceTab, pinTrades, getPinnedTrades } from '../../hooks/useResourceTab.js';
+import { getResourceTab, openResourceTab, resetResourceTab, pinTrades, getPinnedTrades } from '../../hooks/useResourceTab.js';
 import { MARKET_RESOURCES, getListedTrades } from '../market.js';
 
 const noTechs = new Set<string>();
@@ -326,7 +326,7 @@ describe('useJobResourceFilter (Jobs-tab filter signal)', () => {
 describe('useResourceTab (resource tab signal)', () => {
   // Module-scoped signal: reset before each test.
   beforeEach(() => {
-    closeResourceTab();
+    resetResourceTab();
   });
 
   it('has no resource before one is opened', () => {
@@ -356,40 +356,24 @@ describe('useResourceTab (resource tab signal)', () => {
     expect(getResourceTab()).toBe('wood');
   });
 
-  it('closeResourceTab removes the target', () => {
+  it('resetResourceTab removes the target', () => {
     expect.assertions(1);
     openResourceTab('food');
-    closeResourceTab();
+    resetResourceTab();
     expect(getResourceTab()).toBe(null);
   });
 
-  it('toggleResourceTab opens a fresh resource and removes the tab on a second click', () => {
-    expect.assertions(4);
-    expect(toggleResourceTab('wood')).toBe(true);
+  it('opening the resource the tab already shows keeps the tab', () => {
+    expect.assertions(3);
+    expect(openResourceTab('wood')).toBe(true);
+    expect(openResourceTab('wood')).toBe(true);
     expect(getResourceTab()).toBe('wood');
-    expect(toggleResourceTab('wood')).toBe(false);
-    expect(getResourceTab()).toBe(null);
   });
 
-  it('toggleResourceTab retargets to a different resource', () => {
+  it('population can have a tab like a resource', () => {
     expect.assertions(2);
-    openResourceTab('wood');
-    expect(toggleResourceTab('stone')).toBe(true);
-    expect(getResourceTab()).toBe('stone');
-  });
-
-  it('toggleResourceTab ignores a non-focusable resource', () => {
-    expect.assertions(2);
-    expect(toggleResourceTab('cultural_influence')).toBe(false);
-    expect(getResourceTab()).toBe(null);
-  });
-
-  it('population can have a tab and is toggled like a resource', () => {
-    expect.assertions(4);
-    expect(toggleResourceTab('population')).toBe(true);
+    expect(openResourceTab('population')).toBe(true);
     expect(getResourceTab()).toBe('population');
-    expect(toggleResourceTab('population')).toBe(false);
-    expect(getResourceTab()).toBe(null);
   });
 
   it('does not touch the Jobs-tab filter', () => {
@@ -479,15 +463,14 @@ describe('buildingProvidesHousing', () => {
 
 describe('gold tab', () => {
   beforeEach(() => {
-    closeResourceTab();
+    resetResourceTab();
   });
 
   it('gold can have a tab but is still not focusable', () => {
-    expect.assertions(4);
+    expect.assertions(3);
     expect(isResourceFocusable('gold')).toBe(false);
-    expect(toggleResourceTab('gold')).toBe(true);
+    expect(openResourceTab('gold')).toBe(true);
     expect(getResourceTab()).toBe('gold');
-    expect(toggleResourceTab('gold')).toBe(false);
   });
 
   it('lists the merchant building, the caravanserai and the merchant job', () => {
@@ -508,14 +491,14 @@ describe('gold tab', () => {
     expect(getListedTrades([first!], { buys: { [second!]: 1 }, sells: {} })).toEqual([first, second]);
   });
 
-  it('pins are dropped when the tab is removed or retargeted', () => {
+  it('pins are dropped when the tab is reset or retargeted', () => {
     expect.assertions(3);
     pinTrades([MARKET_RESOURCES[0]!]);
     expect(getPinnedTrades()).toHaveLength(1);
     openResourceTab('wood');
     expect(getPinnedTrades()).toHaveLength(0);
     pinTrades([MARKET_RESOURCES[0]!]);
-    closeResourceTab();
+    resetResourceTab();
     expect(getPinnedTrades()).toHaveLength(0);
   });
 });

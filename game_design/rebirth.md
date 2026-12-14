@@ -348,7 +348,7 @@ Both multipliers clamp to `≥1` so a fresh player is never penalized.
 **Villages do not gate on World Influence.** A discovered village turns
 friendly when `cultural_influence` **or** `scientific_influence` reaches its
 threshold (whichever is higher; they do not add). The thresholds are
-village 2 at 400,000, village 3 at 16,000,000 and village 4 at 400,000,000,
+village 2 at 400,000, village 3 at 16,000,000 and village 4 at 250,000,000,
 sized around the village multiplier: loop 1 befriends village 2 only with a
 long idle, loop 2 befriends village 3 near its end, and loop 3 village 4 near
 its end. World Influence drives the accrual multiplier and the production

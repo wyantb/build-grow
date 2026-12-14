@@ -139,9 +139,10 @@ const VILLAGE_DEFS: ReadonlyArray<{
     // writing, science, magic, art and judgement.
     name: 'Per-Thoth',
     discoveryThreshold: 60000,
-    // Sized so loop 3 reaches it near its end, under villages 2 and 3's x6.25:
-    // about 15 minutes past the brian3SteamSpike debug state.
-    friendlyThreshold: 500_000_000,
+    // Sized so loop 3 reaches it near its end (about 2h10m), under villages 2
+    // and 3's x6.25 and the painting/sculpture influence factors of 35 and 50:
+    // roughly 10 minutes past the brian3SteamSpike debug state.
+    friendlyThreshold: 250_000_000,
     discoveryStoryId: STORIES.village4.id,
     // Befriending this village makes its gnomes available on the rebirth
     // screen and teaches the avatar how production feeds faith.
