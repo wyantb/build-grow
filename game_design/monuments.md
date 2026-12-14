@@ -196,13 +196,14 @@ Devotion costs.
 Cultural influence sink, revealed by the `artisans` tech. Per finished copy: the
 same World Influence slots as the other temples (its Devotion is Muse
 Devotion), reading cultural influence; +1 artist, sculptor and artisan slot;
-+1000 plays and +50 painting, sculpture and curios storage.
++500 plays and +150 painting, sculpture and curios storage.
 
-Base bill (the first copy): 6000 plays, 1500 painting, 2000 sculpture, 8000
-concrete, 2500 glass, 1500 curios, 200000 cultural influence. Sized from
-about 20 minutes of net income in the `brian3SteamSpike` debug state, with
-curios at an assumed 1.5/s. Placeholder: the bill, the storage bonus, the
-job slots and the Devotion costs (13 and 20 Faith Power).
+Base bill (the first copy): 23500 plays, 4000 painting, 4000 sculpture, 11500
+concrete, 2500 glass, 2500 curios, 10000000 cultural influence. The
+non-influence lines are sized from about 20 minutes of net income (concrete
+9.78/s, glass 2.19/s, plays 19.9/s, painting 3.48/s, sculpture 3.47/s, curios
+2.23/s). Placeholder: the influence sink, the storage bonus, the job slots and
+the Devotion costs (13 and 20 Faith Power).
 
 More monuments are planned, at minimum one themed per influence.
 

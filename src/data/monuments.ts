@@ -195,7 +195,7 @@ export const MONUMENTS: MonumentType[] = [
       glass: 2900,
       research: 400000,
       manuscript: 5000,
-      scientific_influence: 150_000,
+      scientific_influence: 1_000_000,
     },
     storageBonus: {
       research: 6000,
@@ -214,26 +214,25 @@ export const MONUMENTS: MonumentType[] = [
     name: 'Temple of the Muse',
     description: 'Dedicated to every art your people have learned: the stage, the canvas, the chisel and the workshop. Inspires them to further exploration of art and beauty writ large.',
     requiresTechs: ['artisans'],
-    // TODO Placeholder bill, sized from roughly 20 minutes of net income in the
-    // brian3SteamSpike debug state (plays ~5/s, sculpture ~2.5/s, painting
-    // ~1/s, concrete ~8.9/s, glass ~2.5/s) with curios at an assumed
-    // 1.5/s, and a cultural influence sink a little above the Unknown's. A
-    // 1% step of every capped line fits that state's storage.
+    // The non-influence lines are sized from about 20 minutes of net income
+    // (concrete 9.78/s, glass 2.19/s, plays 19.9/s, painting 3.48/s,
+    // sculpture 3.47/s, curios 2.23/s), with a cultural influence sink a
+    // little above the Unknown's. A 1% step of every capped line fits its
+    // storage.
     baseCost: {
-      plays: 6000,
-      painting: 1500,
-      sculpture: 2000,
-      concrete: 8000,
+      plays: 23500,
+      painting: 4000,
+      sculpture: 4000,
+      concrete: 11500,
       glass: 2500,
-      curios: 1500,
-      cultural_influence: 200_000,
+      curios: 2500,
+      cultural_influence: 10_000_000,
     },
-    // Placeholder bonuses.
     storageBonus: {
-      plays: 1000,
-      painting: 50,
-      sculpture: 50,
-      curios: 50,
+      plays: 500,
+      painting: 150,
+      sculpture: 150,
+      curios: 150,
     },
     jobSlots: { artist: 1, sculptor: 1, artisan: 1 },
     influenceType: 'cultural_influence',
