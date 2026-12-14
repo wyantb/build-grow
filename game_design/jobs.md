@@ -124,7 +124,7 @@ Three jobs arrive with the Glass / Observatory chain (see
 | Job | Building | Production | Consumption | Stats (primary/secondary) |
 |-----|----------|------------|-------------|---------------------------|
 | Sand Miner | Sand Quarry | 0.9 sand/tick | — | strength / constitution |
-| Glassblower | Glassworks | 0.3 glass/tick | 0.8 sand/tick | dexterity / intelligence |
+| Glassblower | Glassworks | 0.15 glass/tick | 0.45 sand + 0.3 wood/tick | dexterity / intelligence |
 | Astronomer | Observatory | 0.15 research + 2.0 geo_knowledge/tick | — | intelligence / wisdom |
 
 - **Sand Miner** is a mining job (strength/constitution), sped by an

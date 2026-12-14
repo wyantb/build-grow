@@ -546,24 +546,24 @@ describe('the district the shamans boost', () => {
 
   it('ignores a monument with no step paid, or switched off in the UI', () => {
     expect.assertions(2);
-    expect(settle(monumentWorld({ forgeCost: 10, unknownCost: 100, forgeProgress: 0, unknownProgress: 0 })))
+    expect(settle(monumentWorld({ forgeCost: 22, unknownCost: 100, forgeProgress: 0, unknownProgress: 0 })))
       .toBe(DEFAULT_FALLBACK_DISTRICT);
-    expect(settle(monumentWorld({ forgeCost: 10, unknownCost: 100, unknownOn: false })))
+    expect(settle(monumentWorld({ forgeCost: 22, unknownCost: 100, unknownOn: false })))
       .toBe('Cultural District');
   });
 
   it('follows all monuments being built by remaining cost (the default)', () => {
     expect.assertions(2);
-    // Cultural 10 × 110 = 1100 against Research 100 × 33 = 3300.
-    expect(settle(monumentWorld({ forgeCost: 10, unknownCost: 100 }))).toBe('Research District');
+    // Cultural 22 × 50 = 1100 against Research 100 × 33 = 3300.
+    expect(settle(monumentWorld({ forgeCost: 22, unknownCost: 100 }))).toBe('Research District');
     // Mostly built unknown: its remaining bill shrinks below the forge's.
-    expect(settle(monumentWorld({ forgeCost: 10, unknownCost: 100, unknownProgress: 90 })))
+    expect(settle(monumentWorld({ forgeCost: 22, unknownCost: 100, unknownProgress: 90 })))
       .toBe('Cultural District');
   });
 
   it('follows the cheapest or the most expensive monument by total cost', () => {
     expect.assertions(2);
-    const base = { forgeCost: 10, unknownCost: 100, forgeProgress: 1, unknownProgress: 90 };
+    const base = { forgeCost: 22, unknownCost: 100, forgeProgress: 1, unknownProgress: 90 };
 
     expect(settle(monumentWorld({ ...base, mode: 'cheapest_total' }))).toBe('Cultural District');
     expect(settle(monumentWorld({ ...base, mode: 'priciest_total' }))).toBe('Research District');
@@ -572,7 +572,7 @@ describe('the district the shamans boost', () => {
   it('follows the cheapest or the most expensive monument by remaining cost', () => {
     expect.assertions(2);
     // Forge remaining 99% of 1100; unknown remaining 10% of 3300.
-    const base = { forgeCost: 10, unknownCost: 100, forgeProgress: 1, unknownProgress: 90 };
+    const base = { forgeCost: 22, unknownCost: 100, forgeProgress: 1, unknownProgress: 90 };
 
     expect(settle(monumentWorld({ ...base, mode: 'cheapest_remaining' }))).toBe('Research District');
     expect(settle(monumentWorld({ ...base, mode: 'priciest_remaining' }))).toBe('Cultural District');
@@ -580,8 +580,8 @@ describe('the district the shamans boost', () => {
 
   it('breaks a tie between monuments in favor of the earliest in the catalog', () => {
     expect.assertions(2);
-    // Sculpture 30 × 110 = 3300 = manuscript 100 × 33.
-    const base = { forgeCost: 30, unknownCost: 100 };
+    // Sculpture 66 × 50 = 3300 = manuscript 100 × 33.
+    const base = { forgeCost: 66, unknownCost: 100 };
 
     expect(settle(monumentWorld({ ...base, mode: 'cheapest_total' }))).toBe('Cultural District');
     expect(settle(monumentWorld({ ...base, mode: 'priciest_total' }))).toBe('Cultural District');
@@ -705,9 +705,9 @@ describe('the district the shamans boost', () => {
 
   it('leaves influence lines out of a bill', () => {
     expect.assertions(1);
-    const world = monumentWorld({ forgeCost: 10, unknownCost: 100 });
+    const world = monumentWorld({ forgeCost: 22, unknownCost: 100 });
 
-    forge.baseCost = { sculpture: 10, production_influence: 1e9 };
+    forge.baseCost = { sculpture: 22, production_influence: 1e9 };
 
     expect(resolveShamanDistrict(world)).toBe('Research District');
   });
@@ -716,12 +716,12 @@ describe('the district the shamans boost', () => {
     expect.assertions(3);
     // Cultural remaining 1089. Research 5% ahead (35 × 33 × .99) does not move
     // the boost off Cultural; 20% ahead (40 × 33 × .99) does.
-    expect(settle(monumentWorld({ forgeCost: 10, unknownCost: 35, current: 'Cultural District' })))
+    expect(settle(monumentWorld({ forgeCost: 22, unknownCost: 35, current: 'Cultural District' })))
       .toBe('Cultural District');
-    expect(settle(monumentWorld({ forgeCost: 10, unknownCost: 40, current: 'Cultural District' })))
+    expect(settle(monumentWorld({ forgeCost: 22, unknownCost: 40, current: 'Cultural District' })))
       .toBe('Research District');
     // The same 5% lead is enough when the current district is further behind.
-    expect(settle(monumentWorld({ forgeCost: 10, unknownCost: 35, current: 'Research District' })))
+    expect(settle(monumentWorld({ forgeCost: 22, unknownCost: 35, current: 'Research District' })))
       .toBe('Research District');
   });
 

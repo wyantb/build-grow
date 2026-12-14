@@ -381,9 +381,9 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'glassworks',
-    // 0.3 glass/tick → 1.5/s; 0.8 sand/tick → ~2.7 sand per glass
+    // 0.15 glass/tick; 0.45 sand (3 per glass) plus 0.3 wood (2 per glass) as furnace fuel
     production: { glass: 0.15 },
-    consumption: { sand: 0.45 },
+    consumption: { sand: 0.45, wood: 0.3 },
   },
   astronomer: {
     id: 'astronomer',

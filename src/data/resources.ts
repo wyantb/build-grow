@@ -447,7 +447,7 @@ export const RESOURCES = {
     name: 'Painting',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Canvases that carry your culture far beyond the village.',
-    baseFactor: 80,
+    baseFactor: 35,
     baseRarity: 8,
     tradeable: false,
     category: 'manufactured',
@@ -462,7 +462,7 @@ export const RESOURCES = {
     name: 'Sculpture',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Figures in fired clay that carry your culture far beyond the village.',
-    baseFactor: 110,
+    baseFactor: 50,
     baseRarity: 8,
     tradeable: false,
     category: 'manufactured',

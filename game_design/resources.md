@@ -144,7 +144,7 @@ Two resources arrive with the Glassblowing tech (Classical era):
 | Resource | Category | Produced by | Consumes | baseFactor | baseRarity |
 |----------|----------|-------------|----------|-----------:|-----------:|
 | Sand | rawMaterial | sand_miner (Sand Quarry) | — | 1.75 | 2 |
-| Glass | manufactured | glassblower (Glassworks) | 0.8 sand/tick | 10.5 | 5 |
+| Glass | manufactured | glassblower (Glassworks) | 0.45 sand + 0.3 wood/tick | 10.5 | 5 |
 
 Both are capped and tradeable. Glass sits between concrete and discourse
 in value — a precious classical material. See `game_design/buildings.md`
@@ -169,8 +169,8 @@ manufactured-value floor in `catalogValueInvariants`.
 | Resource | Source | baseFactor | City Center storage | Tradeable |
 |----------|--------|-----------:|--------------------:|-----------|
 | Coffee | bought from Hephaestia (village 2); no job produces it | 16.5 | 100 | yes |
-| Painting | artist | 80 | 10 | no |
-| Sculpture | sculptor | 110 | 10 | no |
+| Painting | artist | 35 | 10 | no |
+| Sculpture | sculptor | 50 | 10 | no |
 | Curios | artisan | 48 | 10 | no |
 
 - **Coffee** declares `revealedByVillage` and `revealedByTech`: it is hidden

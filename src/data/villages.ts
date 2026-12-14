@@ -141,7 +141,7 @@ const VILLAGE_DEFS: ReadonlyArray<{
     discoveryThreshold: 60000,
     // Sized so loop 3 reaches it near its end, under villages 2 and 3's x6.25:
     // about 15 minutes past the brian3SteamSpike debug state.
-    friendlyThreshold: 400_000_000,
+    friendlyThreshold: 500_000_000,
     discoveryStoryId: STORIES.village4.id,
     // Befriending this village makes its gnomes available on the rebirth
     // screen and teaches the avatar how production feeds faith.
