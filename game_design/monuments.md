@@ -37,11 +37,16 @@ is what opens the time travel (see `rebirth.md`).
 
 ## Cost
 
-The Nth copy (0-based) of a monument type costs `base × multiplier(N)`, where
-the multiplier is `fib × 2` with a cheaper first copy:
-`1, 4, 6, 10, 16, 26, 42, 68, 110, ...`. The base bill is a monument-type
-constant sized to roughly 25 minutes of net income in a strong, dedicated
-save (see the `brianNearMonu1` debug state). One step is `1/100` of the copy's bill.
+The Nth copy (0-based) of a monument type costs `base × multiplier(N)` in
+resources, where the multiplier is `fib × 2` with a cheaper first copy:
+`1, 4, 6, 10, 16, 26, 42, 68, 110, ...`. The influence sink scales much
+harder: `base × 100^N` (the Forge sinks 75k, then 7.5M, then 750M production
+influence; `MONUMENT_INFLUENCE_COPY_MULTIPLIER`). Later copies are paid for
+with the accrual multipliers, so a loop without history (a first loop, or one
+that wiped it) can build first copies but not much past them. The base bill is
+a monument-type constant sized to roughly 25 minutes of net income in a strong,
+dedicated save (see the `brianNearMonu1` debug state). One step is `1/100` of
+the copy's bill.
 
 The bill includes the influence sink: a World Influence component named by the
 monument, deducted at the same time as the other resources. (The Forge sinks
@@ -50,9 +55,8 @@ Influence, and so the snapshot taken at time travel.
 
 ## Faith Power
 
-A monument type grants **1 Faith Power** at its 1st, 5th, 10th, 15th, ...
-(every 5th after the 1st) completed copy, counted **per type**. Two production
-and two culture monuments earn 1 each; three of each earn nothing more. The
+A monument type grants **1 Faith Power** at its 1st, 2nd, 5th, 10th, 15th,
+... (every 5th after the 2nd) completed copy, counted **per type**. The
 Faith Power is banked on `prestige.faithPower` at completion.
 
 ## Stories
@@ -65,21 +69,32 @@ lives in `src/data/story.ts`.
 
 ## World Influence boosts
 
-Each monument type themes one influence (the Forge: production). The effects
-unlock as copies finish. Two of them also need levels of the **Monument
-Devotion** Faith buy (each monument has its own; the Forge's is Forge
-Devotion; see `rebirth.md`):
+Each monument type themes one influence (the Forge: production) and reads one
+loop of its history, set by its `historyLookback`: the Forge reads `WI(1)`, the
+latest loop's snapshot; the Unknown `WI(2)`, the loop before that; the Muse
+`WI(3)`. A monument with no snapshot that far back reads 0. So after a loop
+with no history (a first loop, or one that wiped it), the Forge's effects come
+back one loop later, the Unknown's two, the Muse's three. Below, `WI` is that
+snapshot. The effects unlock as copies finish. Two of them also need levels of
+the **Monument Devotion** Faith buy (each monument has its own; the Forge's is
+Forge Devotion; see `rebirth.md`):
 
-- **1st finished copy: the accrual multiplier.** It reads the **latest loop's
-  snapshot** of the monument's influence, `WI`. Overflow that becomes new
+- **1st finished copy: the accrual multiplier.** Overflow that becomes new
   influence, **of every type**, is multiplied by `clamp≥1(log10(WI))`. It is
   flat: more copies add nothing. A monument reads its own influence but its
-  effect is universal. No Faith buy needed.
-- **2nd finished copy + Forge Devotion level 1: the production boost.** Each
-  monument type adds
-  `1 + (copies − 2 + 1) × (clamp≥1(1 + log10(WI) / 100) − 1)`. Copy 2 gives one
-  step, copy 3 two, and so on. The types multiply into the one boost on raw
-  and manufactured rates.
+  effect is universal. No Faith buy needed. Friendly villages multiply it
+  further (see `rebirth.md`, "Influence accrual multiplier").
+- **Every finished copy + Devotion level 1: a Temple Boost slot.** Each
+  finished copy of a monument whose Devotion level 1 is owned is one slot.
+  The player assigns a slot to one job on the Jobs tab, and that job's
+  production (every resource it produces, not its consumption) is multiplied
+  by `clamp≥1(1 + log10(WI) / 25)`: x1.19 at a WI of 60k, x1.26 at 3M. A job
+  holds at most one slot; giving it another moves the old one back to
+  unassigned. Pure boosters (the smiths, the steam engineer, the librarian,
+  anything with no production of its own) cannot be boosted. Assignments
+  outlive the world (`prestige.templeBoostTargets`, by monument and slot), so
+  when a copy is rebuilt in a later loop its slot goes straight back to the
+  job it had.
 - **3rd finished copy + Forge Devotion level 2: the cap bonus.** Each
   resource whose overflow feeds the monument's influence type and is
   **capped** (overflowing its cap this tick) adds `copies × log10(cap)`
@@ -97,16 +112,24 @@ Devotion; see `rebirth.md`):
 TODO: the 4th Forge copy gets its own production effect, locked behind the
 3rd copy / Forge Devotion level 2.
 
-With no copy, no history, or `WI ≤ 10` the production boost is 1. It reads
-prior loops, so it is 1 in the first life; the cap bonus works from the
-first life once unlocked. The City Center shows each slot's live values and, when
-locked, whether a finished copy or a Devotion level is missing, in the info (i)
-icon beside the temple's name, along with its flavor text. The resources panel
-shows one `WI(1)` row (the latest snapshots summed) once a time travel has
-happened, with the per-type breakdown in its tooltip.
+With no copy, no history that far back, or `WI ≤ 10` a Temple Boost slot is
+x1. It reads prior loops, so it is x1 in the first life; the cap bonus works from
+the first life once unlocked. The City Center shows each slot's live values and
+which `WI(n)` it reads and, when locked, whether a finished copy or a Devotion
+level is missing, in the info (i) icon beside the temple's name, along with its
+flavor text. The resources panel shows one `WI(1)` row (the latest snapshots
+summed) once a time travel has happened, with the per-type breakdown in its
+tooltip.
 
-Open: later monuments will read the latest snapshot of their own influence too
-(a deeper look-back is not designed yet); only the Forge exists today.
+**The Temple Boost column.** Once any monument's Devotion level 1 is owned, each
+job row on the Jobs tab shows a Temple Boost button before the worker buttons:
+`-` with no slot on the job, or the job's multiplier (`1.24x`). Clicking it
+opens a list of every slot, as `Forge - 1.24x - Unassigned` or `Forge - 1.24x
+- Paper Maker`; picking a slot moves it to this job, and picking the slot the
+job already holds unassigns it. A job that cannot be boosted lists one disabled
+"Cannot be boosted" item. While any slot is unassigned, the Jobs tab shows the
+warning icon, and its tooltip adds a divider and a line counting the unassigned
+slots.
 
 ## Skills
 
@@ -145,7 +168,7 @@ it stays out of sight entirely.
 
 Production influence sink. Per finished copy:
 
-- 1st copy: production influence accrual multiplier; 2nd (with Devotion 1): the production boost, one more step per further copy; 3rd (with Devotion 2): the cap bonus.
+- 1st copy: production influence accrual multiplier; with Devotion 1, every copy is a Temple Boost slot; 3rd (with Devotion 2): the cap bonus.
 - +2500 research cap.
 - +1250 storage for wood, stone, food, copper, tin, iron ore and coal.
 - +2 `bronze_caster` and +2 `iron_caster` job slots, on top of the kilns and
@@ -179,7 +202,7 @@ Base bill (the first copy): 6000 plays, 1500 painting, 2000 sculpture, 8000
 concrete, 2500 glass, 1500 curios, 200000 cultural influence. Sized from
 about 20 minutes of net income in the `brian3SteamSpike` debug state, with
 curios at an assumed 1.5/s. Placeholder: the bill, the storage bonus, the
-job slots and the Devotion costs (8 and 12 Faith Power).
+job slots and the Devotion costs (13 and 20 Faith Power).
 
 More monuments are planned, at minimum one themed per influence.
 

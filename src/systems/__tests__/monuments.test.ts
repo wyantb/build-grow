@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
-import { MONUMENTS, getMonumentCostMultiplier, getMonumentType, monumentGrantsFaith, MONUMENT_STEPS } from '../../data/monuments.js';
+import {
+  MONUMENTS,
+  getMonumentCostMultiplier,
+  getMonumentInfluenceCostMultiplier,
+  getMonumentType,
+  INFLUENCE_KEYS,
+  monumentGrantsFaith,
+  MONUMENT_INFLUENCE_COPY_MULTIPLIER,
+  MONUMENT_STEPS,
+} from '../../data/monuments.js';
 import { STORIES } from '../../data/story.js';
 import { STARTING_SKILL_IDS } from '../../data/skills.js';
 import { serializeState, deserializePayload } from '../saveSystem.js';
@@ -33,28 +42,37 @@ const richWorld = (extra: Parameters<typeof createTestWorld>[0] = {}) => {
 };
 
 describe('monument cost curve', () => {
-  it('is fib*2 with a cheaper first copy', () => {
+  it('is fib*2 with cheaper first and second copies', () => {
     expect.assertions(1);
     const got = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(getMonumentCostMultiplier);
     expect(got).toEqual([1, 4, 6, 10, 16, 26, 42, 68, 110]);
   });
 
-  it('multiplies every line of the bill, influence sink included', () => {
+  it('scales the influence sink by MONUMENT_INFLUENCE_COPY_MULTIPLIER per copy', () => {
+    expect.assertions(1);
+    const got = [0, 1, 2, 3].map(getMonumentInfluenceCostMultiplier);
+    expect(got).toEqual([0, 1, 2, 3].map((n) => MONUMENT_INFLUENCE_COPY_MULTIPLIER ** n));
+  });
+
+  it('multiplies the resources by the material curve and the influence sink by its own', () => {
     expect.assertions(6);
     const engine = new GameEngine(richWorld({ monuments: { [FORGE]: 1 } }));
     const cost = engine.getMonumentCopyCost(FORGE);
     for (const [key, amount] of Object.entries(forge.baseCost)) {
-      expect(cost[key as keyof typeof cost]).toBeCloseTo(amount * 4);
+      const multiplier = (INFLUENCE_KEYS as readonly string[]).includes(key)
+        ? getMonumentInfluenceCostMultiplier(1)
+        : getMonumentCostMultiplier(1);
+      expect(cost[key as keyof typeof cost]).toBeCloseTo(amount * multiplier);
     }
     expect(cost.production_influence).toBeGreaterThan(0);
   });
 });
 
 describe('Faith Power milestones', () => {
-  it('fires at the 1st, 5th, 10th, 15th... copy of a type', () => {
+  it('fires at the 1st, 2nd, 5th, 10th, 15th... copy of a type', () => {
     expect.assertions(1);
     const hits = Array.from({ length: 21 }, (_, i) => i).filter(monumentGrantsFaith);
-    expect(hits).toEqual([1, 5, 10, 15, 20]);
+    expect(hits).toEqual([1, 2, 5, 10, 15, 20]);
   });
 });
 
@@ -117,7 +135,7 @@ describe('building a monument', () => {
     expect(engine.hasSkill('inspiring_faith')).toBe(true);
   });
 
-  it('does not re-fire the stories or the Faith Power for the 2nd copy, and costs more', () => {
+  it('does not re-fire the stories for the 2nd copy, grants its Faith Power, and the 3rd costs more', () => {
     expect.assertions(3);
     const engine = new GameEngine(richWorld({ monuments: { [FORGE]: 1 } }));
     const before = engine.getMonumentStepCost(FORGE).concrete!;
@@ -125,8 +143,9 @@ describe('building a monument', () => {
     engine.runTicks(MONUMENT_STEPS);
 
     expect(engine.getMonumentCompleted(FORGE)).toBe(2);
-    expect(engine.getFaithPower()).toBe(0);
-    expect(engine.getMonumentStepCost(FORGE).concrete!).toBeCloseTo(before * 6 / 4);
+    expect(engine.getFaithPower()).toBe(1);
+    expect(engine.getMonumentStepCost(FORGE).concrete!)
+      .toBeCloseTo(before * getMonumentCostMultiplier(2) / getMonumentCostMultiplier(1));
   });
 
   it('refuses to toggle on without the Monuments tech or without storage for a step', () => {

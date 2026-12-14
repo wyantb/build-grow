@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BUILDING_TYPES, getBuildingScaledCost } from '../../data/buildings.js';
-import { INFLUENCE_KEYS, MONUMENTS, getMonumentCostMultiplier } from '../../data/monuments.js';
+import { INFLUENCE_KEYS, MONUMENTS, getMonumentCostMultiplier, getMonumentInfluenceCostMultiplier } from '../../data/monuments.js';
 import { RESOURCES } from '../../data/resources.js';
 import type { ResourceEnum } from '../../data/resources.js';
 
@@ -52,21 +52,24 @@ describe('building effective influence cost snapshot', () => {
 
 /**
  * The same review aid for monuments: each monument's effective influence cost
- * at the Nth copy, `baseCost` times `getMonumentCostMultiplier(N - 1)`. A
- * monument's own influence sink (an entry of `INFLUENCE_KEYS` in its bill)
- * counts 1:1, since influence resources have a baseFactor of 0; every other
- * resource counts amount * baseFactor as for buildings.
+ * at the Nth copy. Resources are `baseCost` times `getMonumentCostMultiplier(N - 1)`
+ * and count amount * baseFactor as for buildings; the monument's own influence
+ * sink (an entry of `INFLUENCE_KEYS` in its bill) is times
+ * `getMonumentInfluenceCostMultiplier(N - 1)` and counts 1:1, since influence
+ * resources have a baseFactor of 0. Costs past 1e9 print in exponent form.
  */
 const MONUMENT_COPIES = [1, 2, 3, 4, 5, 6, 8, 10];
 
-const monumentInfluenceCost = (cost: Partial<Record<string, number>>, multiplier: number): number =>
+const monumentInfluenceCost = (cost: Partial<Record<string, number>>, copyIndex: number): number =>
   Object.entries(cost).reduce((sum, [key, amount]) => {
-    const factor = (INFLUENCE_KEYS as readonly string[]).includes(key)
-      ? 1
-      : (RESOURCES[key as ResourceEnum]?.baseFactor ?? 0);
+    const isInfluence = (INFLUENCE_KEYS as readonly string[]).includes(key);
+    const factor = isInfluence ? 1 : (RESOURCES[key as ResourceEnum]?.baseFactor ?? 0);
+    const multiplier = isInfluence ? getMonumentInfluenceCostMultiplier(copyIndex) : getMonumentCostMultiplier(copyIndex);
 
     return sum + (amount ?? 0) * multiplier * factor;
   }, 0);
+
+const formatMonumentCost = (cost: number): string => (cost > 1e9 ? cost.toExponential(3) : cost.toFixed(1));
 
 describe('monument effective influence cost snapshot', () => {
   it('lists each monument\'s effective influence cost at the Nth copy', () => {
@@ -76,7 +79,7 @@ describe('monument effective influence cost snapshot', () => {
     const header = 'monument'.padEnd(nameWidth) + MONUMENT_COPIES.map((n) => `#${n}`.padStart(colWidth)).join('');
     const rows = MONUMENTS.map((monument) => {
       const cells = MONUMENT_COPIES.map((n) =>
-        monumentInfluenceCost(monument.baseCost, getMonumentCostMultiplier(n - 1)).toFixed(1).padStart(colWidth));
+        formatMonumentCost(monumentInfluenceCost(monument.baseCost, n - 1)).padStart(colWidth));
 
       return monument.id.padEnd(nameWidth) + cells.join('');
     });

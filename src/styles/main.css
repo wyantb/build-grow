@@ -746,6 +746,11 @@ body.light-mode .tooltip-requirement {
   color: #b8860b;
 }
 
+/* A locked effect's numbers, shown struck through until it unlocks. */
+.tooltip-struck {
+  text-decoration: line-through;
+}
+
 /* --- Tooltip for jobs --- */
 .tooltip-job {
   display: flex;
@@ -1371,6 +1376,70 @@ body.light-mode .settings-select {
 
 .job-btn-default {
   color: #4dffb8;
+}
+
+/* The Temple Boost cell (see game_design/monuments.md, "Temple Boost"): a
+ * fixed-width button so the cells line up as a column, and a dropdown of the
+ * temple boost slots under it. */
+.temple-boost {
+  position: relative;
+  display: inline-flex;
+  margin-right: 6px;
+}
+
+.temple-boost-btn {
+  min-width: 52px;
+}
+
+.temple-boost-active {
+  color: #e0b341;
+}
+
+body.light-mode .temple-boost-active {
+  color: #8a6d00;
+}
+
+.temple-boost-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 20;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  background-color: #1a1a1a;
+  border: 1px solid #333333;
+}
+
+body.light-mode .temple-boost-dropdown {
+  background-color: #ffffff;
+  border: 1px solid #cccccc;
+}
+
+.temple-boost-option {
+  cursor: pointer;
+  text-align: left;
+  border: none;
+  background: none;
+  color: inherit;
+  padding: 4px 8px;
+  font-size: 0.8rem;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.temple-boost-option:hover:not(.temple-boost-disabled) {
+  background-color: #4d9de0;
+  color: #fff;
+}
+
+.temple-boost-current {
+  font-weight: bold;
+}
+
+.temple-boost-disabled {
+  cursor: default;
+  color: #888;
 }
 
 .job-btn-config {

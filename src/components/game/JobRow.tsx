@@ -20,6 +20,7 @@ import { LOW_MANA_SENSITIVITY_THRESHOLD } from '../../data/jobWarnings.js';
 import Tooltip from '../ui/Tooltip.js';
 import AetherParticles from './AetherParticles.js';
 import JobConfigDialog from './JobConfigDialog.js';
+import TempleBoostButton from './TempleBoostButton.js';
 
 /** The label shown inside a category pill. */
 const PILL_LABELS: Record<JobCategoryPill['category'], string> = {
@@ -290,19 +291,18 @@ const getJobTooltip = (
     );
   }
 
-  // World Influence production boost (Pillar D): a terminal multiplier on
-  // raw + manufactured net rates, derived from prior births' influence
-  // history. Only shown when it actually lifts output above the stat-only
-  // result, so a fresh player with no rebirth history sees no extra line.
+  // The boosts beyond stats: smiths, Faith buys, the temple boost assigned to
+  // this job and the shamans' district boost. Each line shows only when it
+  // actually lifts output above the stat-only result.
   const boosts = producedResource
     ? engine.getJobProductionBoosts(jobId, producedResource[0] as ResourceEnum)
-    : { tool: 1, faith: 1, worldInfluence: 1, district: 1 };
+    : { tool: 1, faith: 1, temple: 1, district: 1 };
   const resourceBoost = engine.getJobResourceBoost(jobId);
   const granted = JOBS[jobId]?.boosts?.byTech ? engine.getGranterBreakdown(jobId) : null;
   const perSecond = (perTick: number): string => (perTick * TICKS_PER_SECOND).toFixed(2);
   const netPerWorker = producedResource
     ? producedResource[1] * primaryFactor * secondaryFactor
-      * boosts.tool * boosts.faith * boosts.worldInfluence * boosts.district
+      * boosts.tool * boosts.faith * boosts.temple * boosts.district
     : 0;
   // Each side product gets one line with the same stat factors and the
   // engine's boosts for that resource.
@@ -311,7 +311,7 @@ const getJobTooltip = (
 
     return {
       name: RESOURCES[key as ResourceEnum]?.name ?? key,
-      perTick: rate * primaryFactor * secondaryFactor * b.tool * b.faith * b.worldInfluence * b.district,
+      perTick: rate * primaryFactor * secondaryFactor * b.tool * b.faith * b.temple * b.district,
     };
   });
 
@@ -359,9 +359,9 @@ const getJobTooltip = (
               {`× ${boosts.faith.toFixed(2)} (faith buys)`}
             </div>
           )}
-          {boosts.worldInfluence > 1 && (
+          {boosts.temple > 1 && (
             <div class="tooltip-stat">
-              {`× ${boosts.worldInfluence.toFixed(2)} (monuments)`}
+              {`× ${boosts.temple.toFixed(2)} (temple boost)`}
             </div>
           )}
           {boosts.district > 1 && (
@@ -546,6 +546,9 @@ const JobRow: Component<{
         {capacityLabel(job().workers, job().capacity)}
       </div>
       <div class="job-row-controls">
+        <Show when={gameState.hasAnyTempleDevotion()}>
+          <TempleBoostButton jobId={job().id} />
+        </Show>
         <Show when={JOBS[job().id]?.targetConfig}>
           <Tooltip content="Configure this job's output/configuration" placement="top">
             <button

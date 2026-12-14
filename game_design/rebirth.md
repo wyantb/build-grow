@@ -103,8 +103,9 @@ the tick; it is a ledger. It holds:
   never resets).
 - `purchases` — which Faith buys are owned, and to what tier/count.
 - `influenceHistory` — per influence type (`cultural_influence`,
-  `production_influence`, `scientific_influence`), a depth-5 ring of prior
-  births' snapshots, most-recent first. A first-ever loop has empty rings.
+  `production_influence`, `scientific_influence`), a depth-10 ring
+  (`INFLUENCE_HISTORY_DEPTH`) of prior births' snapshots, most-recent first:
+  `WI(1)` is the latest loop, `WI(2)` the one before, and so on. A first-ever loop has empty rings.
 - `rebirthCount` — display only; not a gate.
 - `faithPowerEarned` — Faith Power earned across every loop (time travel gains
   and monument grants), gross of spending. A display counter; it never resets.
@@ -165,7 +166,7 @@ to date, read-only, each with its description as a tooltip and a level count
 | Production Influence | 5 | one-time; needs the `faith_production_knowledge` skill (village 4, friendly) | Raw and manufactured production co-produces production influence at the overflow rate, in place of overflow influence; a source at its cap takes the capped multiplier and cap bonus |
 | Capped Influence | 10, 20, then 50 | 3 levels, bought in order; needs the `faith_production_knowledge` skill | Raises the capped multiplier (every capped resource earns x1.25 from the start) to x1.5, x1.75 and x2.0 |
 | Instinctive Memory | 5 | one-time | Grants the hidden `instinctive_memory` skill: every tech researched in any loop shows on the research tab and can be queued (see `technology.md`, "Research queue") |
-| Monument Devotion (Forge Devotion) | 3, then 6 | 2 levels, one buy per monument | Level 1 unlocks that monument's production boost, level 2 its cap bonus (with the copies; see `monuments.md`) |
+| Monument Devotion (Forge Devotion) | 5, then 10 | 2 levels, one buy per monument | Level 1 makes that monument's finished copies Temple Boost slots, level 2 unlocks its cap bonus (with the copies; see `monuments.md`) |
 
 - The repeating % buys (Hoarding, Scholarship, Yield, Craftsmanship) are
   **flat-cost-forever**: the cost never rises with the count owned.
@@ -175,8 +176,9 @@ to date, read-only, each with its description as a tooltip and a level count
   Raising **manaSensitivity** costs 5× the other core stats.
 - **Monument Devotion** is the faith-buy section holding one Devotion buy per
   monument that defines `devotion` (name and level costs live on the monument
-  in `monuments.ts`). Only the Forge has one: **Forge Devotion**, two levels
-  bought in order (level 1: 3 FP, level 2: 6 FP; placeholder costs). The ledger
+  in `monuments.ts`): **Forge Devotion** (5 then 10 FP), **Scientific
+  Devotion** (12 then 17) and **Muse Devotion** (13 then 20), two levels each,
+  bought in order (placeholder costs). The ledger
   key is `devotion:<monumentId>` and the level is its purchase count, capped at
   the monument's top level, so a third Forge buy is refused. A monument's
   gates read only its own Devotion level from `prestige.purchases`.
@@ -213,11 +215,11 @@ on the cap / net rate, never folded into `getJobFactor`. The stacking
 order for a producing job's net rate is:
 
 ```
-netRate = (base × statFactor × toolBoost × faithProductivity × worldInfluenceBoost × shamanBoost)
+netRate = (base × statFactor × toolBoost × faithProductivity × templeBoost × shamanBoost)
           − consumption
 ```
 
-where `faithProductivity`, `worldInfluenceBoost` and `shamanBoost` are each
+where `faithProductivity`, `templeBoost` and `shamanBoost` are each
 `≥1` and stack multiplicatively. `shamanBoost` is 1 unless the job's building
 sits in the district the shamans boost, and it applies to every resource the
 job produces (see `game_design/mana.md`). The world aether pool and the shaman
@@ -231,8 +233,8 @@ across, never reset.
 A second prestige layer, but unlike Faith Power it is **derived, not
 banked**: World Influence is the live sum of three accrued influence
 resources, read at the moment it is needed, never accumulated tick by
-tick. Prior births' influences compound into a permanent production
-boost.
+tick. Prior births' influences compound into faster influence and the
+monuments' Temple Boosts.
 
 ### The three accrued influence resources
 
@@ -300,21 +302,23 @@ The current birth's influence does **not** boost the current birth —
 the multipliers below read the history ring, not the live value.
 
 **The log multipliers.** Both are unlocked and computed per monument
-type (see `monuments.md`): a monument reads the latest snapshot of its own
-influence (the Forge reads `production_influence`), `WI`. A third effect, the
+type (see `monuments.md`): a monument reads one snapshot of its own
+influence, `historyLookback` loops back (the Forge reads `WI(1)` of
+`production_influence`, the Unknown `WI(2)` of `scientific_influence`, the Muse
+`WI(3)` of `cultural_influence`), `WI`. A third effect, the
 **cap bonus**, needs no history: a monument type's third finished copy, with
 its Devotion level 2, adds
 `copies × log10(cap)` influence per second for each capped resource feeding its
 influence type, added to the overflow gain before the accrual multiplier
 (see `monuments.md`).
 
-1. **Production boost** — applied every tick to raw and manufactured net
-   rates. Unlocked by a monument type's **second** finished copy and its Devotion
-   level 1:
+1. **Temple Boost** — with a monument type's Devotion level 1, each of its
+   finished copies is a slot the player assigns to one job (see
+   `monuments.md`, "World Influence boosts"). The job's production is
+   multiplied, every tick:
 
    ```
-   monumentTerm(i) = 1 + (copies(i) − 1) × (clamp≥1(1 + log10(WI(i)) / 100) − 1)
-   productionBoost = Π monumentTerm(i)
+   slotFactor(i) = clamp≥1(1 + log10(WI(i)) / 25)
    ```
 
 2. **Influence accrual multiplier** — applied every tick to the overflow that
@@ -322,11 +326,18 @@ influence type, added to the overflow gain before the accrual multiplier
    **first** finished copy, and flat after that:
 
    ```
-   accrualMultiplier = Π clamp≥1( log10(WI(i)) )   over unlocked monuments
+   villageMultiplier = 2.5 ^ max(0, friendlyVillages − 1)
+   accrualMultiplier = villageMultiplier × Π clamp≥1( log10(WI(i)) )   over unlocked monuments
    ```
 
    It is universal: it scales every influence's overflow accrual (production
-   and scientific), whichever type the monument reads.
+   and scientific), whichever type the monument reads. The village part
+   (`VILLAGE_INFLUENCE_MULTIPLIER`) needs no monument and no history: every
+   friendly village after the first multiplies all new influence by x2.5,
+   compounding (x2.5 with two friendly villages, x6.25 with three). The first
+   village is left out so the first loop's pacing does not change. Village
+   status is per-world, so the village part resets each loop. The Diplomacy
+   tab shows the current value.
 
 A first-ever loop (no history) or a world without the matching monument
 copies → ×1.
@@ -335,8 +346,12 @@ Both multipliers clamp to `≥1` so a fresh player is never penalized.
 
 **Villages do not gate on World Influence.** A discovered village turns
 friendly when `cultural_influence` **or** `scientific_influence` reaches its
-threshold (whichever is higher; they do not add; village-2 at 400000). World Influence drives
-the accrual multiplier and the production boost, not village thresholds.
+threshold (whichever is higher; they do not add). The thresholds are
+village 2 at 400,000, village 3 at 16,000,000 and village 4 at 400,000,000,
+sized around the village multiplier: loop 1 befriends village 2 only with a
+long idle, loop 2 befriends village 3 near its end, and loop 3 village 4 near
+its end. World Influence drives the accrual multiplier and the production
+boost, not village thresholds.
 See `game_design/market.md` for village diplomacy.
 
 ## The seeds
@@ -359,8 +374,8 @@ either default.
 
 ## What this is not yet
 
-The stat rolls use `Math.random`, so they cannot be reproduced. Villages 3–5
-(names, cascading 25× thresholds, building prereqs) are not yet built.
+The stat rolls use `Math.random`, so they cannot be reproduced. Village 5
+(name, threshold, building prereqs) is not yet built.
 The reachability of the village-influence curve under the compounding
 accrual multiplier is tech debt to model via playtesting. See
 `tech_debt.md` for the planned work.

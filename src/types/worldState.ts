@@ -465,6 +465,13 @@ export const PrestigeSchema = z.object({
    */
   boostPreferences: z.record(z.string(), z.record(z.string(), z.boolean())).default({}),
   /**
+   * The job each temple boost slot is assigned to: monument id, then one
+   * entry per slot (slot n is the monument's copy n+1); null or missing is
+   * unassigned. It outlives the world, so a rebuilt copy's slot goes back to
+   * its job in the next loop.
+   */
+  templeBoostTargets: z.record(z.string(), z.array(z.string().nullable())).default({}),
+  /**
    * Every technology the avatar has researched in any loop, in the order it
    * was first researched. It never resets. With Instinctive Memory these
    * techs show on the research tab in later loops and can be queued. A save
@@ -795,6 +802,7 @@ export const createInitialState = (): WorldState => {
       faithPowerEarned: 0,
       skills: [...STARTING_SKILL_IDS],
       boostPreferences: {},
+      templeBoostTargets: {},
       discoveredTechnologies: [],
     },
     monuments: Object.fromEntries(MONUMENTS.map((m) => [m.id, { completed: 0, progress: 0, building: false }])),

@@ -18,7 +18,7 @@ import { DEBUG } from '../utils/debug.js';
 import { INFLUENCE_KEYS, MONUMENTS } from '../data/monuments.js';
 import { isSkillHidden } from '../data/skills.js';
 import type { InfluenceKey } from '../data/monuments.js';
-import type { WiSlotEffect, ResearchQueueWarning } from '../systems/engineLogic.js';
+import type { WiSlotEffect, ResearchQueueWarning, TempleBoostSlot } from '../systems/engineLogic.js';
 import { getShamanBoostState } from '../systems/manaSystem.js';
 import { buildDebugState, consumeDebugTakeover } from '../utils/debugState.js';
 import {
@@ -202,6 +202,16 @@ const syncBoostPreferences = (state: WorldState, engineState: WorldState): void 
 };
 
 /**
+ * Mirror the temple boost assignments, like the booster-job preferences:
+ * replaced as a whole, and only when they changed.
+ */
+const syncTempleBoostTargets = (state: WorldState, engineState: WorldState): void => {
+  const next = engineState.prestige.templeBoostTargets ?? {};
+  if (JSON.stringify(state.prestige.templeBoostTargets ?? {}) === JSON.stringify(next)) {return;}
+  state.prestige.templeBoostTargets = Object.fromEntries(Object.entries(next).map(([id, targets]) => [id, [...targets]]));
+};
+
+/**
  * Rewrite the store's story log from the engine's, unconditionally.
  *
  * `syncStoryLog` short-circuits when the head id and length are unchanged,
@@ -366,6 +376,7 @@ export const useGameState = () => {
       state.worldMana = engineState.worldMana;
       state.shamanDistrict = engineState.shamanDistrict;
       syncBoostPreferences(state, engineState);
+      syncTempleBoostTargets(state, engineState);
     });
 
     // The market rates come from the engine's plan for the next tick, so
@@ -465,6 +476,7 @@ export const useGameState = () => {
       state.worldMana = engineState.worldMana;
       state.shamanDistrict = engineState.shamanDistrict;
       syncBoostPreferences(state, engineState);
+      syncTempleBoostTargets(state, engineState);
     });
 
     setMarketTickRates(gameEngine.getMarketTickRates());
@@ -659,13 +671,46 @@ export const useGameState = () => {
   /** Current World Influence (per-world; resets each rebirth). */
   const getWorldInfluence = (): number => gameEngine.getWorldInfluence();
 
-  /** Production boost from prior births' influence (terminal multiplier, >= 1). */
-  const getProductionBoost = (): number => {
+  /** Reads every leaf the temple boost slots depend on, so callers track them. */
+  const trackTempleBoosts = (): void => {
     for (const monument of MONUMENTS) {
       void state.monuments[monument.id]?.completed;
     }
+    void state.prestige.faithPower;
+    void state.prestige.templeBoostTargets;
+  };
 
-    return gameEngine.getProductionBoost();
+  /** Every temple boost slot, with the job it is assigned to. */
+  const getTempleBoostSlots = createMemo((): TempleBoostSlot[] => {
+    trackTempleBoosts();
+
+    return gameEngine.getTempleBoostSlots();
+  });
+
+  /** Whether any monument's Devotion level 1 is owned (the Temple Boost column shows). */
+  const hasAnyTempleDevotion = createMemo((): boolean => {
+    void state.prestige.faithPower;
+
+    return gameEngine.hasAnyTempleDevotion();
+  });
+
+  /** The temple boost on one job's production (1 with no slot assigned). */
+  const getJobTempleBoost = (jobId: string): number => {
+    trackTempleBoosts();
+
+    return gameEngine.getJobTempleBoost(jobId);
+  };
+
+  /** Temple boost slots that are available but assigned to no job. */
+  const getUnassignedTempleBoostCount = (): number =>
+    getTempleBoostSlots().filter((slot) => slot.jobId === null).length;
+
+  /** Assign a temple boost slot to a job, or unassign it with null. */
+  const setTempleBoost = (monumentId: string, slot: number, jobId: string | null): boolean => {
+    const ok = gameEngine.setTempleBoost(monumentId, slot, jobId);
+    mirrorEngineState();
+
+    return ok;
   };
 
   /** Accrual multiplier scaling overflow → one influence type (>= 1). */
@@ -695,6 +740,7 @@ export const useGameState = () => {
   // reading it here makes each getter re-run after a purchase.
   const trackFaithLedger = (): void => {
     void state.prestige.faithPower;
+    void state.prestige.templeBoostTargets;
   };
 
   /**
@@ -1639,7 +1685,11 @@ export const useGameState = () => {
     getFaithPower,
     getFaithPowerGained,
     getWorldInfluence,
-    getProductionBoost,
+    getTempleBoostSlots,
+    hasAnyTempleDevotion,
+    getJobTempleBoost,
+    getUnassignedTempleBoostCount,
+    setTempleBoost,
     getInfluenceAccrualMultiplier,
     getInfluenceHistory,
     getWiSlotEffects,

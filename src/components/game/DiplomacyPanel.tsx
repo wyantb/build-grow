@@ -4,6 +4,7 @@ import { getGameState } from '../../hooks/useGameState.js';
 import { formatNumber } from '../../utils/formatNumber.js';
 import { RESOURCES } from '../../data/resources.js';
 import { getVillageTradeResources } from '../../data/villages.js';
+import { getVillageInfluenceMultiplier, VILLAGE_INFLUENCE_MULTIPLIER } from '../../data/monuments.js';
 import type { Village } from '../../types/worldState.js';
 
 /**
@@ -40,6 +41,10 @@ const DiplomacyPanel: Component = () => {
       <p class="diplomacy-hint">
         Outsider villages you have found through exploration. A friendly village opens its
         resources to trade at the Market and raises the cap on Markets and Caravanserais.
+      </p>
+      <p class="diplomacy-hint">
+        Every friendly village after the first multiplies all new influence gained this loop by
+        x{formatNumber(VILLAGE_INFLUENCE_MULTIPLIER)}. Now: x{formatNumber(getVillageInfluenceMultiplier(gameState.getFriendlyVillageCount()))}.
       </p>
 
       <Show

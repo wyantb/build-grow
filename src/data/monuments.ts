@@ -6,13 +6,32 @@ export const INFLUENCE_KEYS = ['cultural_influence', 'production_influence', 'sc
 export type InfluenceKey = typeof INFLUENCE_KEYS[number];
 
 /** Rebirths of history kept per influence type, most recent first. */
-export const INFLUENCE_HISTORY_DEPTH = 5;
+export const INFLUENCE_HISTORY_DEPTH = 10;
+
+/**
+ * The accrual multiplier each friendly village after the first grants, on all
+ * new influence (compounding: two such villages give x6.25).
+ */
+export const VILLAGE_INFLUENCE_MULTIPLIER = 2.5;
+
+/** Friendly villages that grant no village influence multiplier (the first). */
+export const VILLAGE_INFLUENCE_FREE_VILLAGES = 1;
+
+/**
+ * The village part of the influence accrual multiplier for a friendly-village
+ * count: x2.5 per friendly village after the first, compounding.
+ */
+export const getVillageInfluenceMultiplier = (friendlyVillages: number): number =>
+  VILLAGE_INFLUENCE_MULTIPLIER ** Math.max(0, friendlyVillages - VILLAGE_INFLUENCE_FREE_VILLAGES);
 
 /** Log base of the accrual multiplier (the first finished copy). */
 export const WI_ACCRUAL_LOG_BASE = 10;
 
-/** Log base of the production boost (unlocked by the second finished copy and the first level of the monument's Devotion buy). */
-export const WI_PRODUCTION_LOG_BASE = 10;
+/** Log base of the temple boost (unlocked by the first finished copy and the first level of the monument's Devotion buy). */
+export const WI_TEMPLE_BOOST_LOG_BASE = 10;
+
+/** A temple boost slot multiplies one job's production by `1 + log(WI) / WI_TEMPLE_BOOST_DIVISOR` (x1.19 at WI 60k). */
+export const WI_TEMPLE_BOOST_DIVISOR = 25;
 
 /**
  * Finished copies of a monument type before its cap bonus can unlock. The cap
@@ -25,14 +44,11 @@ export const WI_CAP_BONUS_UNLOCK_COPIES = 3;
 export const WI_CAP_BONUS_DEVOTION_LEVEL = 2;
 
 /**
- * Finished copies of a monument type before its production boost can unlock.
- * The boost also needs `WI_PRODUCTION_DEVOTION_LEVEL` levels of the Monument
- * Devotion Faith buy, and grows one step per copy from this one on.
+ * Once a monument's Devotion reaches this level, every finished copy is a
+ * temple boost slot: the player assigns it to one job, whose production it
+ * multiplies.
  */
-export const WI_PRODUCTION_UNLOCK_COPIES = 2;
-
-/** Devotion level the production boost needs. */
-export const WI_PRODUCTION_DEVOTION_LEVEL = 1;
+export const WI_TEMPLE_BOOST_DEVOTION_LEVEL = 1;
 
 /**
  * Monuments: huge, slowly built structures that live in the City Center.
@@ -52,7 +68,8 @@ export interface MonumentType {
   /**
    * The bill for the *first* copy, in resources plus the monument's own
    * influence sink (a World Influence component, deducted like any other
-   * cost). Later copies multiply it by `getMonumentCostMultiplier`.
+   * cost). Later copies multiply the resources by `getMonumentCostMultiplier`
+   * and the influence sink by `getMonumentInfluenceCostMultiplier`.
    */
   baseCost: ResourceOptional;
   /** Flat storage each finished copy adds, per resource. */
@@ -61,15 +78,22 @@ export interface MonumentType {
   jobSlots?: Record<string, number>;
   /**
    * The influence this monument themes: its sink, and the one history it
-   * reads. The first finished copy unlocks the accrual multiplier (universal);
-   * the second, with Devotion level 1, unlocks the production boost
-   * (universal); the third, with Devotion level 2, unlocks the cap
-   * bonus (influence of its own type only). See `getWiSlotEffects`.
+   * reads. The first finished copy unlocks the accrual multiplier (universal).
+   * With Devotion level 1, every finished copy is a temple boost slot that
+   * multiplies one job the player picks. The third copy, with Devotion level
+   * 2, unlocks the cap bonus (influence of its own type only). See
+   * `getWiSlotEffects`.
    */
   influenceType: InfluenceKey;
   /**
-   * The monument's own Devotion Faith buy, which gates its production boost
-   * and cap bonus. `costs[n]` is the Faith Power price of level n + 1, so the
+   * Which loop back this monument reads its influence history from: 1 is
+   * WI(1), the latest loop; 2 is WI(2), the loop before it; and so on, up to
+   * `INFLUENCE_HISTORY_DEPTH`. With no snapshot that far back it reads 0.
+   */
+  historyLookback: number;
+  /**
+   * The monument's own Devotion Faith buy, which gates its temple boost
+   * slots and cap bonus. `costs[n]` is the Faith Power price of level n + 1, so the
    * array's length is the top level. Absent: the monument has no Devotion.
    */
   devotion?: { name: string; costs: readonly number[] };
@@ -82,15 +106,17 @@ export interface MonumentType {
 }
 
 /**
- * Faith Power is granted when a monument type reaches its 1st completed copy
- * and every 5th after it (5th, 10th, 15th, ...). Counted per monument type.
+ * Faith Power is granted when a monument type reaches its 1st and 2nd
+ * completed copies and every 5th after them (5th, 10th, 15th, ...). Counted
+ * per monument type.
  */
 export const monumentGrantsFaith = (completedCopies: number): boolean =>
-  completedCopies === 1 || (completedCopies > 0 && completedCopies % 5 === 0);
+  completedCopies === 1 || completedCopies === 2 || (completedCopies > 0 && completedCopies % 5 === 0);
 
 /**
- * The cost multiplier of the Nth copy (0-based): `fib * 2` with a cheaper
- * first copy, so 1, 4, 6, 10, 16, 26, 42, 68, 110, ...
+ * The material cost multiplier of the Nth copy (0-based): `fib * 2` with a
+ * cheaper first copy, so 1, 4, 6, 10, 16, 26, 42, 68, 110, ...
+ * The influence sink scales by `getMonumentInfluenceCostMultiplier` instead.
  */
 export const getMonumentCostMultiplier = (copyIndex: number): number => {
   if (copyIndex <= 0) {return 1;}
@@ -103,6 +129,13 @@ export const getMonumentCostMultiplier = (copyIndex: number): number => {
 
   return 2 * b;
 };
+
+/** Each further copy's influence sink is this many times the last one's */
+export const MONUMENT_INFLUENCE_COPY_MULTIPLIER = 50;
+
+/** The influence sink's cost multiplier for the Nth copy (0-based): `XXX^N`. */
+export const getMonumentInfluenceCostMultiplier = (copyIndex: number): number =>
+  MONUMENT_INFLUENCE_COPY_MULTIPLIER ** Math.max(0, copyIndex);
 
 /** Housing each finished copy of any monument adds to the population cap. */
 export const MONUMENT_HOUSING = 5;
@@ -141,7 +174,8 @@ export const MONUMENTS: MonumentType[] = [
     },
     jobSlots: { bronze_caster: 2, iron_caster: 2 },
     influenceType: 'production_influence',
-    devotion: { name: 'Forge Devotion', costs: [3, 6] },
+    historyLookback: 1,
+    devotion: { name: 'Forge Devotion', costs: [5, 10] },
     grantsSkill: 'inspiring_faith',
     firstBuildStoryTriggerId: STORIES.monumentFirstProgress.id,
     firstCompleteStoryTriggerId: STORIES.monumentFirstComplete.id,
@@ -172,7 +206,8 @@ export const MONUMENTS: MonumentType[] = [
     },
     jobSlots: { philosopher: 1, research_assistant: 1, librarian: 1 },
     influenceType: 'scientific_influence',
-    devotion: { name: 'Scientific Devotion', costs: [7, 10] },
+    historyLookback: 2,
+    devotion: { name: 'Scientific Devotion', costs: [12, 17] },
   },
   {
     id: 'temple_of_the_muse',
@@ -202,7 +237,8 @@ export const MONUMENTS: MonumentType[] = [
     },
     jobSlots: { artist: 1, sculptor: 1, artisan: 1 },
     influenceType: 'cultural_influence',
-    devotion: { name: 'Muse Devotion', costs: [8, 12] },
+    historyLookback: 3,
+    devotion: { name: 'Muse Devotion', costs: [13, 20] },
   },
 ];
 

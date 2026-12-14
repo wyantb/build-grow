@@ -741,7 +741,8 @@ describe('Village-3 story beats and the mana_instinct skill', () => {
 
   const friendlyWorld = {
     population: 4,
-    resources: { cultural_influence: 12_000_000 }, // past village-3's 11M threshold
+    // past village-3's friendly threshold
+    resources: { cultural_influence: createInitialVillages()[2]!.friendlyThreshold + 1 },
   };
 
   it('fires the discovery beat but grants no skill when discovered', () => {

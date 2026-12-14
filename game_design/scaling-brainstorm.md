@@ -53,33 +53,10 @@ debug-state deltas, not pacing-sim runs.
 - "Hold X influence", not "spend X", so it doesn't compete with monument
   sinks. A finer-grained version of the village gates.
 
-### Monument N reads WI(N)
-- The Forge reads WI(1), the Unknown WI(2), the Muse WI(3), ...
-- After a wipe the Forge recovers in 1 loop, the Unknown in 2, the Muse in 3:
-  a staged climb back.
-- `brian2RbReady`: no change (the Unknown only runs 6 minutes there).
-- `brian3Monu2`: the Unknown reads loop 1's 168k instead of 4.4M (log 5.2 vs
-  6.6); multiplier ≈ 43 → ≈ 34, influence ≈ 20% slower in loop 3; v3 may slip
-  a little past the loop-3 end.
-
-### Ring-depth term (alternative to WI(N))
-- ×1.25 accrual per filled ring slot: ×1.25 loop 2, ×1.56 loop 3, ≈ ×3 at 5
-  deep. A wipe then costs 5 loops of ramp.
-
 ### Bigger production boost
 - `log10(WI)/10` instead of `/100`: ≈ ×1.5 per step. Reads prior loops, so
   loop 1 stays ×1. Mostly speeds loop 3+, since copy 2 lands late in loop 2.
   Also gives copy 2 a real payoff.
-
-### ×2.5 new influence per friendly village (Brian)
-- World-based, so a wipe doesn't touch it: it softens the wall rather than
-  making the wipe bite, but makes v3/v4 reachable.
-- If v1 counts: hits at about minute 5 (v1 needs 50). Loop 1 influence ≈ 2.5×
-  faster; first rebirth could slip from ≈ 98 to ≈ 75 min, and monuDone1's v2
-  from ≈ 70 to ≈ 28 min. Breaks both pacing goals.
-- If it starts at v2: loop 1 untouched. Loop 2 v3 ≈ 85-90 min instead of 110;
-  v4 at the loop-2 end or early loop 3 (roughly the gnome plan). v3/v4
-  thresholds likely need ×3-4. Milder ×1.6-2 per village is safer.
 
 ### Monument costs
 - Flatter material ladder (1, 2, 3, 5, 8): copy 2 ≈ 50 min of income instead

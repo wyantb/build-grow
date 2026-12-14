@@ -124,7 +124,9 @@ const VILLAGE_DEFS: ReadonlyArray<{
     name: 'Ásgarth',
     // assumes a decent chunk of astronomer time put into finding them
     discoveryThreshold: 10000,
-    friendlyThreshold: 9_500_000,
+    // Sized so loop 2 still befriends it near its end once village 2's x2.5
+    // influence multiplier applies (see the village influence multiplier).
+    friendlyThreshold: 16_000_000,
     discoveryStoryId: STORIES.village3.id,
     // Befriending (not merely finding) this village is what teaches the
     // avatar about mana.
@@ -137,7 +139,9 @@ const VILLAGE_DEFS: ReadonlyArray<{
     // writing, science, magic, art and judgement.
     name: 'Per-Thoth',
     discoveryThreshold: 60000,
-    friendlyThreshold: 80_000_000,
+    // Sized so loop 3 reaches it near its end, under villages 2 and 3's x6.25:
+    // about 15 minutes past the brian3SteamSpike debug state.
+    friendlyThreshold: 400_000_000,
     discoveryStoryId: STORIES.village4.id,
     // Befriending this village makes its gnomes available on the rebirth
     // screen and teaches the avatar how production feeds faith.

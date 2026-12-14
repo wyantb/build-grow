@@ -1,15 +1,27 @@
 import { describe, expect, it } from 'vitest';
+import { serializeState, deserializePayload } from '../saveSystem.js';
 import GameEngine, { TICKS_PER_SECOND, REBIRTH_SPRING_DAY_TIME, SCIENTIFIC_INFLUENCE_FACTOR, RAW_INFLUENCE_MOD } from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 import { DEFAULT_SPECIES_ID, NEUTRAL_STATS, SPECIES } from '../../data/species.js';
 import { RESOURCES } from '../../data/resources.js';
 import { JOBS } from '../../data/jobs.js';
-import { WI_ACCRUAL_LOG_BASE, WI_PRODUCTION_LOG_BASE } from '../../data/monuments.js';
+import {
+  INFLUENCE_HISTORY_DEPTH,
+  MONUMENTS,
+  VILLAGE_INFLUENCE_MULTIPLIER,
+  WI_ACCRUAL_LOG_BASE,
+  WI_TEMPLE_BOOST_DIVISOR,
+  WI_TEMPLE_BOOST_LOG_BASE,
+} from '../../data/monuments.js';
 import { devotionBuyKey } from '../../data/faithBuys.js';
 import { CAPPED_INFLUENCE_BASE_BONUS } from '../../data/faithBuys.js';
+import { isJobTempleBoostable } from '../engineLogic.js';
 
 /** What a capped resource's overflow influence is multiplied by before any Capped Influence buy. */
 const CAPPED_BONUS = 1 + CAPPED_INFLUENCE_BASE_BONUS;
+
+/** One temple boost slot's bonus at a WI(1) of 10000 (log10 = 4). */
+const STEP_10K = 4 / WI_TEMPLE_BOOST_DIVISOR;
 
 const HUMAN_BASE_STATS = SPECIES.find((s) => s.id === DEFAULT_SPECIES_ID)!.baseStats;
 
@@ -56,110 +68,102 @@ const forgeEngine = (copies: number, productionHistory: number[] = [10000], devo
   return engine;
 };
 
-describe('World Influence — production boost', () => {
-  it('is x1 with no rebirth history (first-ever rebirth)', () => {
-    expect.assertions(1);
-    const engine = rebirthableWorld();
-    expect(engine.getProductionBoost()).toBe(1);
-  });
+describe('Temple boost', () => {
+  /** A Forge world with one lumberjack, the history and the Devotion level given. */
+  const lumberWorld = (copies: number, devotion = 1, history: number[] = [10000]): GameEngine => {
+    const engine = new GameEngine(createTestWorld({
+      workers: { lumberjack: 1 },
+      species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
+      monuments: { [FORGE]: copies },
+    }));
+    engine.getState().prestige.purchases[devotionBuyKey(FORGE)] = devotion;
+    engine.getState().prestige.influenceHistory = { [PROD]: history };
 
-  it('is x1 when the prior birth had influence <= 10 (log10 <= 1)', () => {
-    expect.assertions(1);
-    expect(forgeEngine(2, [1]).getProductionBoost()).toBe(1);
-  });
+    return engine;
+  };
 
-  it('is locked behind the second finished copy', () => {
-    expect.assertions(2);
-    expect(forgeEngine(0).getProductionBoost()).toBe(1);
-    expect(forgeEngine(1).getProductionBoost()).toBe(1);
-  });
-
-  it('ignores another monument\'s Devotion', () => {
-    expect.assertions(1);
-    const engine = forgeEngine(2, [10000], 0);
-    engine.getState().prestige.purchases[devotionBuyKey('some_other_monument')] = 2;
-    expect(engine.getProductionBoost()).toBe(1);
-  });
-
-  it('is locked behind Forge Devotion level 1, however many copies stand', () => {
+  it('has no slots without Devotion level 1 or without a finished copy', () => {
     expect.assertions(3);
-    expect(forgeEngine(2, [10000], 0).getProductionBoost()).toBe(1);
-    expect(forgeEngine(5, [10000], 0).getProductionBoost()).toBe(1);
-    expect(forgeEngine(2, [10000], 1).getProductionBoost()).toBeCloseTo(1.04);
+    expect(lumberWorld(2, 0).getTempleBoostSlots()).toEqual([]);
+    expect(lumberWorld(0, 1).getTempleBoostSlots()).toEqual([]);
+    expect(lumberWorld(0, 1).hasAnyTempleDevotion()).toBe(true);
   });
 
-  it('the second copy grants one step: 1 + log10(WI)/100 from the latest production snapshot', () => {
-    expect.assertions(1);
-    // 10000 -> log10 = 4 -> 1 + 4/100 = 1.04
-    expect(forgeEngine(2).getProductionBoost()).toBeCloseTo(1.04);
-  });
-
-  it('adds one more step per copy after the second, like the smiths', () => {
+  it('gives one slot per finished copy, from the first, at 1 + log10(WI)/WI_TEMPLE_BOOST_DIVISOR', () => {
     expect.assertions(2);
-    expect(forgeEngine(3).getProductionBoost()).toBeCloseTo(1 + 2 * 0.04);
-    expect(forgeEngine(4).getProductionBoost()).toBeCloseTo(1 + 3 * 0.04);
+    const slots = lumberWorld(2).getTempleBoostSlots();
+    expect(slots.map((slot) => [slot.slot, slot.jobId])).toEqual([[0, null], [1, null]]);
+    expect(slots[0]?.factor).toBeCloseTo(1 + STEP_10K);
   });
 
-  it('reads only the latest snapshot, not older ones', () => {
-    expect.assertions(1);
-    expect(forgeEngine(2, [10000, 1e9]).getProductionBoost()).toBeCloseTo(1.04);
-  });
-
-  it('reads only the monument\'s own influence type', () => {
-    expect.assertions(1);
-    const engine = new GameEngine(createTestWorld({ monuments: { [FORGE]: 3 } }));
-    engine.getState().prestige.purchases[devotionBuyKey(FORGE)] = 2;
-    engine.getState().prestige.influenceHistory = { cultural_influence: [1e9], scientific_influence: [1e9] };
-    expect(engine.getProductionBoost()).toBe(1);
-  });
-
-  it('boosts raw and manufactured production in the tick loop', () => {
-    expect.assertions(1);
-    const base = new GameEngine(createTestWorld({
-      workers: { lumberjack: 1 },
-      species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
-    }));
-    const boosted = new GameEngine(createTestWorld({
-      workers: { lumberjack: 1 },
-      species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
-      monuments: { [FORGE]: 2 },
-    }));
-    boosted.getState().prestige.purchases[devotionBuyKey(FORGE)] = 1;
-    boosted.getState().prestige.influenceHistory = { [PROD]: [10000] };
+  it('multiplies only the assigned job, in the tick and the rate panel', () => {
+    expect.assertions(4);
+    const base = lumberWorld(1);
+    const boosted = lumberWorld(1);
+    expect(boosted.setTempleBoost(FORGE, 0, 'lumberjack')).toBe(true);
+    expect(boosted.getJobTempleBoost('lumberjack')).toBeCloseTo(1 + STEP_10K);
+    expect(boosted.getTickRates().wood).toBeCloseTo(base.getTickRates().wood * (1 + STEP_10K));
 
     const baseBefore = base.getState().resources.wood;
     const boostedBefore = boosted.getState().resources.wood;
     base.runTicks(1);
     boosted.runTicks(1);
-
-    const baseGain = base.getState().resources.wood - baseBefore;
-    const boostedGain = boosted.getState().resources.wood - boostedBefore;
-    expect(boostedGain).toBeCloseTo(baseGain * 1.04);
+    expect(boosted.getState().resources.wood - boostedBefore)
+      .toBeCloseTo((base.getState().resources.wood - baseBefore) * (1 + STEP_10K));
   });
 
-  it('does not boost research (metaphysical) production', () => {
+  it('is x1 with no history that far back', () => {
     expect.assertions(1);
-    const base = new GameEngine(createTestWorld({
-      population: 5,
-      maxPopulation: 5,
-      species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
-    }));
-    const boosted = new GameEngine(createTestWorld({
-      population: 5,
-      maxPopulation: 5,
-      monuments: { [FORGE]: 2 },
-      species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
-    }));
-    boosted.getState().prestige.purchases[devotionBuyKey(FORGE)] = 1;
-    boosted.getState().prestige.influenceHistory = { [PROD]: [10000] };
+    expect(lumberWorld(1, 1, []).getTempleBoostSlots()[0]?.factor).toBe(1);
+  });
 
-    const baseBefore = base.getState().resources.research;
-    const boostedBefore = boosted.getState().resources.research;
-    base.runTicks(1);
-    boosted.runTicks(1);
+  it('holds one slot per job: assigning a second moves the first back to unassigned', () => {
+    expect.assertions(3);
+    const engine = lumberWorld(2);
+    engine.setTempleBoost(FORGE, 0, 'lumberjack');
+    engine.setTempleBoost(FORGE, 1, 'lumberjack');
+    expect(engine.getTempleBoostSlots().map((slot) => slot.jobId)).toEqual([null, 'lumberjack']);
+    expect(engine.getJobTempleBoost('lumberjack')).toBeCloseTo(1 + STEP_10K);
+    expect(engine.getUnassignedTempleBoostCount()).toBe(1);
+  });
 
-    expect(boosted.getState().resources.research - boostedBefore)
-      .toBeCloseTo(base.getState().resources.research - baseBefore);
+  it('can be unassigned', () => {
+    expect.assertions(2);
+    const engine = lumberWorld(1);
+    engine.setTempleBoost(FORGE, 0, 'lumberjack');
+    expect(engine.setTempleBoost(FORGE, 0, null)).toBe(true);
+    expect(engine.getJobTempleBoost('lumberjack')).toBe(1);
+  });
+
+  it('refuses a pure booster job and a slot that does not exist', () => {
+    expect.assertions(3);
+    const engine = lumberWorld(1);
+    expect(isJobTempleBoostable('librarian')).toBe(false);
+    expect(engine.setTempleBoost(FORGE, 0, 'librarian')).toBe(false);
+    expect(engine.setTempleBoost(FORGE, 1, 'lumberjack')).toBe(false);
+  });
+
+  it('stops boosting when the Devotion level is missing', () => {
+    expect.assertions(1);
+    const engine = lumberWorld(1);
+    engine.setTempleBoost(FORGE, 0, 'lumberjack');
+    engine.getState().prestige.purchases[devotionBuyKey(FORGE)] = 0;
+    expect(engine.getJobTempleBoost('lumberjack')).toBe(1);
+  });
+
+  it('keeps its assignment through a rebirth and the save payload, so a rebuilt copy boosts the same job', () => {
+    expect.assertions(3);
+    const engine = rebirthableWorld();
+    engine.getState().prestige.purchases[devotionBuyKey(FORGE)] = 1;
+    expect(engine.setTempleBoost(FORGE, 0, 'lumberjack')).toBe(true);
+
+    engine.beginRebirth();
+    engine.confirmRebirth();
+    expect(engine.getState().prestige.templeBoostTargets).toEqual({ [FORGE]: ['lumberjack'] });
+
+    const loaded = deserializePayload(serializeState(engine.getState()));
+    loaded.monuments[FORGE] = { completed: 1, progress: 0, building: false };
+    expect(new GameEngine(loaded).getTempleBoostSlots().map((slot) => slot.jobId)).toEqual(['lumberjack']);
   });
 });
 
@@ -257,8 +261,7 @@ describe('World Influence — cap bonus', () => {
     expect.assertions(2);
     const engine = woodWorld(3, [100000]); // accrual x5
     expect(engine.getInfluenceAccrualMultiplier()).toBeCloseTo(5);
-    // The unlocked production boost also lifts the overflow that accrues.
-    const expected = (woodOverflowInfluence * engine.getProductionBoost() + perTickBonus(engine, 3)) * 5;
+    const expected = (woodOverflowInfluence + perTickBonus(engine, 3)) * 5;
     expect(gain(engine)).toBeCloseTo(expected);
   });
 
@@ -297,6 +300,56 @@ describe('World Influence — cap bonus', () => {
   });
 });
 
+describe('World Influence — village multiplier', () => {
+  const villageEngine = (friendlyVillages: number): GameEngine =>
+    new GameEngine(createTestWorld({ population: 4, friendlyVillages }));
+
+  it('is x1 with no friendly village or only the first', () => {
+    expect.assertions(2);
+    expect(villageEngine(0).getInfluenceAccrualMultiplier()).toBe(1);
+    expect(villageEngine(1).getInfluenceAccrualMultiplier()).toBe(1);
+  });
+
+  it('compounds by VILLAGE_INFLUENCE_MULTIPLIER for each friendly village after the first', () => {
+    expect.assertions(2);
+    expect(villageEngine(2).getInfluenceAccrualMultiplier()).toBeCloseTo(VILLAGE_INFLUENCE_MULTIPLIER);
+    expect(villageEngine(3).getInfluenceAccrualMultiplier()).toBeCloseTo(VILLAGE_INFLUENCE_MULTIPLIER ** 2);
+  });
+
+  it('stacks multiplicatively with the monuments\' accrual factors', () => {
+    expect.assertions(1);
+    const engine = new GameEngine(createTestWorld({ population: 4, friendlyVillages: 2, monuments: { [FORGE]: 1 } }));
+    engine.getState().prestige.influenceHistory = { [PROD]: [1000] }; // x3
+    expect(engine.getInfluenceAccrualMultiplier()).toBeCloseTo(3 * VILLAGE_INFLUENCE_MULTIPLIER);
+  });
+});
+
+describe('World Influence — each monument reads its own loop back', () => {
+  const UNKNOWN = 'monument_of_the_unknown';
+  const SCI = 'scientific_influence';
+
+  it('the monument catalog reads WI(1), WI(2), WI(3) in order', () => {
+    expect.assertions(1);
+    expect(MONUMENTS.map((m) => m.historyLookback)).toEqual(MONUMENTS.map((_, i) => i + 1));
+  });
+
+  it('the Unknown reads WI(2), the loop before the latest', () => {
+    expect.assertions(2);
+    const engine = new GameEngine(createTestWorld({ population: 4, monuments: { [UNKNOWN]: 1 } }));
+    engine.getState().prestige.influenceHistory = { [SCI]: [1e9, 1000] };
+    const effect = engine.getWiSlotEffects().find((e) => e.monumentId === UNKNOWN);
+    expect(effect?.wi).toBe(1000);
+    expect(engine.getInfluenceAccrualMultiplier()).toBeCloseTo(3);
+  });
+
+  it('the Unknown grants nothing with only one loop of history', () => {
+    expect.assertions(1);
+    const engine = new GameEngine(createTestWorld({ population: 4, monuments: { [UNKNOWN]: 1 } }));
+    engine.getState().prestige.influenceHistory = { [SCI]: [1e9] };
+    expect(engine.getInfluenceAccrualMultiplier()).toBe(1);
+  });
+});
+
 describe('World Influence — slot effects', () => {
   it('reports each slot with its log bases, unlocks and terms', () => {
     expect.assertions(4);
@@ -311,18 +364,19 @@ describe('World Influence — slot effects', () => {
       accrualUnlocked: true,
       capBonusUnlocked: true,
       capBonusCopies: 3,
-      productionBase: 10,
-      productionUnlocked: true,
+      templeBoostBase: 10,
+      templeBoostUnlocked: true,
+      templeBoostSlots: 3,
     });
     expect(effect?.accrualFactor).toBeCloseTo(4);
-    expect(effect?.productionStepFactor).toBeCloseTo(1.04);
-    expect(effect?.productionTerm).toBeCloseTo(1 + 2 * 0.04);
+    expect(effect?.templeBoostFactor).toBeCloseTo(1 + STEP_10K);
+    expect(effect?.templeBoostSlots).toBe(3);
   });
 
   it('uses log10 for both effects', () => {
     expect.assertions(2);
     expect(WI_ACCRUAL_LOG_BASE).toBe(10);
-    expect(WI_PRODUCTION_LOG_BASE).toBe(10);
+    expect(WI_TEMPLE_BOOST_LOG_BASE).toBe(10);
   });
 });
 
@@ -397,8 +451,8 @@ describe('World Influence — accrual from overflow', () => {
 
   it('scales production-influence accrual by the Forge\'s accrual multiplier', () => {
     expect.assertions(4);
-    // One Forge copy: accrual x log10(WI). No production boost yet (needs
-    // a second copy), so the overflow is the plain wood rate.
+    // One Forge copy: accrual x log10(WI). No temple boost is assigned, so
+    // the overflow is the plain wood rate.
     const engine = new GameEngine(createTestWorld({
       workers: { lumberjack: 1 },
       resources: { wood: 750 },
@@ -410,7 +464,7 @@ describe('World Influence — accrual from overflow', () => {
     engine.getState().resources.wood = engine.getMaxStorage('wood');
     const accrualMult = engine.getInfluenceAccrualMultiplier();
     expect(accrualMult).toBeCloseTo(5);
-    expect(engine.getProductionBoost()).toBe(1);
+    expect(engine.getJobTempleBoost('lumberjack')).toBe(1);
     const piBefore = engine.getState().resources.production_influence;
     const wiBefore = engine.getWorldInfluence();
     engine.runTicks(1);
@@ -466,7 +520,7 @@ describe('World Influence — history snapshot at rebirth', () => {
     expect(engine.getWorldInfluence()).toBe(0);
   });
 
-  it('keeps the five most recent snapshots per type (ring depth 5)', () => {
+  it('keeps the most recent snapshots per type, INFLUENCE_HISTORY_DEPTH deep', () => {
     expect.assertions(2);
     // Each rebirth produces a fresh world, so the test builds a fresh
     // rebirthable engine per rebirth and carries the ledger across, the
@@ -485,8 +539,10 @@ describe('World Influence — history snapshot at rebirth', () => {
     rebirth(100);
     expect(history[PROD]).toEqual([100]);
 
-    for (const wi of [200, 300, 400, 500, 600]) {rebirth(wi);}
-    expect(history[PROD]).toEqual([600, 500, 400, 300, 200]);
+    // One loop more than the ring holds: the oldest (100) falls off.
+    const later = Array.from({ length: INFLUENCE_HISTORY_DEPTH }, (_, i) => 200 + (i * 100));
+    for (const wi of later) {rebirth(wi);}
+    expect(history[PROD]).toEqual([...later].reverse());
   });
 
   it('the current birth does not boost the current birth (boost reads history, not live)', () => {
@@ -494,31 +550,12 @@ describe('World Influence — history snapshot at rebirth', () => {
     const engine = rebirthableWorld();
     // A huge live derived influence, but no history yet.
     engine.getState().resources.production_influence = 999999;
-    // No history yet → boost is x1 despite a huge live influence.
-    expect(engine.getProductionBoost()).toBe(1);
+    // No history yet → accrual is x1 despite a huge live influence.
+    expect(engine.getInfluenceAccrualMultiplier()).toBe(1);
   });
 });
 
 describe('World Influence — rate path agreement', () => {
-  it('getTickRates applies the production boost so the rate panel matches the flow', () => {
-    expect.assertions(1);
-    const base = new GameEngine(createTestWorld({
-      workers: { lumberjack: 1 },
-      species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
-    }));
-    const boosted = new GameEngine(createTestWorld({
-      workers: { lumberjack: 1 },
-      species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
-      monuments: { temple_of_the_grand_forge: 2 },
-    }));
-    boosted.getState().prestige.purchases[devotionBuyKey(FORGE)] = 1;
-    boosted.getState().prestige.influenceHistory = { [PROD]: [10000] }; // boost = 1.04
-
-    const baseRates = base.getTickRates();
-    const boostedRates = boosted.getTickRates();
-    expect(boostedRates.wood).toBeCloseTo(baseRates.wood * 1.04);
-  });
-
   it('the production_influence rate accounts for species food consumption', () => {
     expect.assertions(4);
     // Food is at its cap and farmers produce it, so without species

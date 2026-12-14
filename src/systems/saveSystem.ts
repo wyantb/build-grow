@@ -94,6 +94,9 @@ const copySettings = (settings: Settings): Settings => ({
 const copyBoostPreferences = (prefs: Record<string, Record<string, boolean>> | undefined): Record<string, Record<string, boolean>> =>
   Object.fromEntries(Object.entries(prefs ?? {}).map(([jobId, techs]) => [jobId, { ...techs }]));
 
+const copyTempleBoostTargets = (targets: Record<string, (string | null)[]> | undefined): Record<string, (string | null)[]> =>
+  Object.fromEntries(Object.entries(targets ?? {}).map(([id, slots]) => [id, [...slots]]));
+
 const copyInfluenceHistory = (history: Record<string, number[]>): Record<string, number[]> =>
   Object.fromEntries(Object.entries(history).map(([key, ring]) => [key, [...ring]]));
 
@@ -129,6 +132,7 @@ const MIGRATIONS: Migration[] = [
         faithPowerEarned: 0,
         skills: [],
         boostPreferences: {},
+        templeBoostTargets: {},
         discoveredTechnologies: [],
       },
     }),
@@ -242,6 +246,7 @@ export const serializeState = (state: WorldState): SavePayload => {
       faithPowerEarned: state.prestige.faithPowerEarned ?? 0,
       skills: [...state.prestige.skills],
       boostPreferences: copyBoostPreferences(state.prestige.boostPreferences),
+      templeBoostTargets: copyTempleBoostTargets(state.prestige.templeBoostTargets),
       discoveredTechnologies: [...state.prestige.discoveredTechnologies],
     },
     monuments: Object.fromEntries(
@@ -480,6 +485,7 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
       // every world knows the starting skills.
       skills: withStartingSkills(payload.prestige.skills ?? []),
       boostPreferences: copyBoostPreferences(payload.prestige.boostPreferences),
+      templeBoostTargets: copyTempleBoostTargets(payload.prestige.templeBoostTargets),
       // A save written before the ledger existed knows only this world's
       // researched techs; the engine folds those in on load.
       discoveredTechnologies: [...(payload.prestige.discoveredTechnologies ?? [])],

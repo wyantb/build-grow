@@ -114,7 +114,11 @@ import {
   getResourceCategory,
   canAffordFaithBuyState,
   getWorldInfluenceState,
-  getProductionBoostState,
+  getJobTempleBoostState,
+  getTempleBoostSlotsState,
+  hasAnyTempleDevotionState,
+  isJobTempleBoostable,
+  type TempleBoostSlot,
   getCapInfluenceBonusPerSecond,
   getCappedInfluenceMultiplier,
   hasProductionInfluenceState,
@@ -340,6 +344,7 @@ class GameEngine {
     this.manaRandom = createSeededSource(() => this.state, 'worldManaSeed');
     this.state = initialState ?? createInitialState();
     this.state.prestige.boostPreferences ??= {};
+    this.state.prestige.templeBoostTargets ??= {};
     this.normalizeResearchMemory();
     ensureMonumentEntries(this.state.monuments);
     this.marketSystem = new MarketSystem(this.state);
@@ -486,6 +491,7 @@ class GameEngine {
   loadState(state: WorldState): void {
     this.state = state;
     this.state.prestige.boostPreferences ??= {};
+    this.state.prestige.templeBoostTargets ??= {};
     this.normalizeResearchMemory();
     ensureMonumentEntries(this.state.monuments);
     this.state.jobOrder = normalizeJobOrder(this.state.jobOrder);
@@ -794,11 +800,10 @@ class GameEngine {
       faithProdMult[key] = category ? getFaithProductivityMultiplierState(this.state, category, key) : 1;
     }
 
-    // World Influence production boost (Pillar D): a terminal multiplier on
-    // raw + manufactured production, derived from prior births' influence
-    // history. Stacks multiplicatively with the Faith productivity buys and
-    // tool boosts. Clamped to >= 1 so a first-ever rebirth (no history) is
-    // neutral. Applied to the production term only, never to consumption.
+    // Per-resource production multipliers: the influence accrual multiplier
+    // on influence a job produces directly. Applied to the production term
+    // only, never to consumption. (The per-job temple and shaman boosts are
+    // applied with each job below.)
     const prodBoostMult = this.getProductionBoostMultipliers();
 
     // Production and consumption from each job
@@ -865,7 +870,7 @@ class GameEngine {
           CACHE_CHANCE_PER_TICK * factor * explorerToolBoost,
         );
         const jobRates: Resource = { ...EMPTY_RESOURCE_BASE };
-        const districtBoost = getJobShamanBoostState(this.state, job.id);
+        const districtBoost = (getJobShamanBoostState(this.state, job.id) * getJobTempleBoostState(this.state, job.id));
         for (const key of RESOURCE_DISPLAY_ORDER) {
           const delta = (job.production[key] * factor * explorerToolBoost * (faithProdMult[key] ?? 1) * (prodBoostMult[key] ?? 1) * districtBoost - job.consumption[key]) * job.workers;
           this.state.resources[key] += delta;
@@ -920,7 +925,7 @@ class GameEngine {
       }
 
       const jobRates: Resource = { ...EMPTY_RESOURCE_BASE };
-      const districtBoost = getJobShamanBoostState(this.state, job.id);
+      const districtBoost = (getJobShamanBoostState(this.state, job.id) * getJobTempleBoostState(this.state, job.id));
       // A tool forge making tools this tick is a tick-level signal the
       // explorer gate reads; record it here, at the moment the forge passes
       // its affordability check and before it consumes its metal. Each flag
@@ -1413,28 +1418,18 @@ class GameEngine {
   }
 
   /**
-   * The per-resource multiplier applied to a job's production term (never to
-   * consumption), shared by the tick, rate and breakdown paths so they cannot
-   * diverge. Raw and manufactured resources take the World Influence
-   * production boost (clamped to >= 1, so a first-ever rebirth is neutral).
-   * Any resource in the influence category that a job produces directly takes
-   * the influence accrual multiplier. Influence from co-production
-   * (`computeProductionInfluence`) and from overflow carries the accrual
-   * multiplier in its own derivation, not here.
+   * The per-resource production multipliers the tick, the rate panel and the
+   * breakdown share, so they never diverge: any resource in the influence
+   * category that a job produces directly takes the influence accrual
+   * multiplier. Influence from co-production (`computeProductionInfluence`)
+   * and from overflow carries the accrual multiplier in its own derivation,
+   * not here. The per-job boosts (temple, shaman) are applied per job.
    */
   private getProductionBoostMultipliers(): Partial<Record<string, number>> {
-    const worldInfluenceBoost = getProductionBoostState(this.state);
     const accrualMult = getInfluenceAccrualMultiplierState(this.state);
     const mult: Partial<Record<string, number>> = {};
     for (const key of RESOURCE_DISPLAY_ORDER) {
-      const category = getResourceCategory(key);
-      if (category === 'rawMaterial' || category === 'manufactured') {
-        mult[key] = worldInfluenceBoost;
-      } else if (category === 'influence') {
-        mult[key] = accrualMult;
-      } else {
-        mult[key] = 1;
-      }
+      mult[key] = getResourceCategory(key) === 'influence' ? accrualMult : 1;
     }
 
     return mult;
@@ -1727,12 +1722,50 @@ class GameEngine {
     return getWorldInfluenceState(this.state);
   }
 
+  /** Every temple boost slot, with the job it is assigned to. */
+  getTempleBoostSlots(): TempleBoostSlot[] {
+    return getTempleBoostSlotsState(this.state);
+  }
+
+  /** Whether any monument's Devotion level 1 is owned (the Temple Boost column shows). */
+  hasAnyTempleDevotion(): boolean {
+    return hasAnyTempleDevotionState(this.state);
+  }
+
+  /** The temple boost on one job's production (1 with no slot assigned). */
+  getJobTempleBoost(jobId: string): number {
+    return getJobTempleBoostState(this.state, jobId);
+  }
+
+  /** Temple boost slots that are available but assigned to no job. */
+  getUnassignedTempleBoostCount(): number {
+    return getTempleBoostSlotsState(this.state).filter((slot) => slot.jobId === null).length;
+  }
+
   /**
-   * The production boost from prior births' influence, as a terminal
-   * multiplier on raw + manufactured net rates. x1 for a first-ever rebirth.
+   * Assign a temple boost slot to a job, or unassign it with `null`. A job
+   * holds at most one slot: a slot it already held is unassigned. Refused
+   * (false) for a slot that does not exist yet or a job that cannot be
+   * boosted.
    */
-  getProductionBoost(): number {
-    return getProductionBoostState(this.state);
+  setTempleBoost(monumentId: string, slot: number, jobId: string | null): boolean {
+    const exists = getTempleBoostSlotsState(this.state)
+      .some((s) => s.monumentId === monumentId && s.slot === slot);
+    if (!exists) {return false;}
+    if (jobId !== null && (!this.state.jobs[jobId] || !isJobTempleBoostable(jobId))) {return false;}
+
+    const all = this.state.prestige.templeBoostTargets;
+    if (jobId !== null) {
+      for (const [id, assigned] of Object.entries(all)) {
+        all[id] = assigned.map((target) => (target === jobId ? null : target));
+      }
+    }
+    const targets = [...(all[monumentId] ?? [])];
+    while (targets.length <= slot) {targets.push(null);}
+    targets[slot] = jobId;
+    this.state.prestige.templeBoostTargets = { ...all, [monumentId]: targets };
+
+    return true;
   }
 
   /**
@@ -3005,6 +3038,9 @@ class GameEngine {
       boostPreferences: Object.fromEntries(
         Object.entries(this.state.prestige.boostPreferences).map(([jobId, techs]) => [jobId, { ...techs }]),
       ),
+      templeBoostTargets: Object.fromEntries(
+        Object.entries(this.state.prestige.templeBoostTargets).map(([id, targets]) => [id, [...targets]]),
+      ),
       discoveredTechnologies: [...new Set([
         ...this.state.prestige.discoveredTechnologies,
         ...this.state.researchedTechnologies,
@@ -3520,7 +3556,7 @@ class GameEngine {
 
   /**
    * Buy one 1% step of every monument whose build is on and whose stock
-   * covers the step. A finished copy grants Faith Power at the 1st, 5th,
+   * covers the step. A finished copy grants Faith Power at the 1st, 2nd, 5th,
    * 10th... completion of its type, turns the toggle off, and the next copy
    * starts at 0% with a higher bill.
    */
@@ -3702,18 +3738,17 @@ class GameEngine {
   /**
    * The boosts, beyond worker stats, that scale one resource of a job's
    * production right now: the smiths' tool boost, the Faith productivity
-   * buys, and the World Influence boost the monuments unlock. These are the
-   * same helpers the tick loop multiplies by, so the tooltip matches the
-   * realized rate.
+   * buys, the temple boost assigned to the job, and the shamans' district
+   * boost. These are the same helpers the tick loop multiplies by, so the
+   * tooltip matches the realized rate.
    */
   getJobProductionBoosts(jobId: string, resource: ResourceEnum): {
     tool: number;
     faith: number;
-    worldInfluence: number;
+    temple: number;
     district: number;
   } {
     const category = getResourceCategory(resource);
-    const boostable = category === 'rawMaterial' || category === 'manufactured';
 
     return {
       tool: this.getJobToolBoost(
@@ -3722,7 +3757,7 @@ class GameEngine {
         new Set(this.state.researchedTechnologies),
       ),
       faith: category ? getFaithProductivityMultiplierState(this.state, category, resource) : 1,
-      worldInfluence: boostable ? getProductionBoostState(this.state) : 1,
+      temple: getJobTempleBoostState(this.state, jobId),
       district: getJobShamanBoostState(this.state, jobId),
     };
   }
@@ -4082,7 +4117,7 @@ class GameEngine {
       if (!canAfford) {continue;}
 
       const jobRates: Resource = { ...EMPTY_RESOURCE_BASE };
-      const districtBoost = getJobShamanBoostState(this.state, job.id);
+      const districtBoost = (getJobShamanBoostState(this.state, job.id) * getJobTempleBoostState(this.state, job.id));
       for (const key of RESOURCE_DISPLAY_ORDER) {
         const delta
           = (job.production[key] * factor * toolBoost * (faithProdMult[key] ?? 1) * (prodBoostMult[key] ?? 1) * districtBoost - job.consumption[key] * consumptionBoost) * job.workers;
@@ -4245,7 +4280,7 @@ class GameEngine {
 
       const prodRate = job.production[resource];
       if (prodRate) {
-        const perTick = prodRate * factor * toolBoost * faithMult * worldMult * getJobShamanBoostState(this.state, job.id) * job.workers;
+        const perTick = prodRate * factor * toolBoost * faithMult * worldMult * (getJobShamanBoostState(this.state, job.id) * getJobTempleBoostState(this.state, job.id)) * job.workers;
         if (perTick !== 0) {
           producers.push({ label: JOBS[job.id]?.name ?? job.id, value: perTick * tps });
         }
@@ -4455,7 +4490,7 @@ class GameEngine {
       }
       if (!canAfford) {continue;}
       const jobRates: Resource = { ...EMPTY_RESOURCE_BASE };
-      const districtBoost = getJobShamanBoostState(this.state, job.id);
+      const districtBoost = (getJobShamanBoostState(this.state, job.id) * getJobTempleBoostState(this.state, job.id));
       for (const key of RESOURCE_DISPLAY_ORDER) {
         jobRates[key]
           = job.production[key] * factor * toolBoost * (faithProdMult[key] ?? 1) * (prodBoostMult[key] ?? 1) * districtBoost * job.workers;

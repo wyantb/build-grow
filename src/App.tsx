@@ -195,6 +195,7 @@ const VillageView: Component<{
   const monumentCounts = createMemo(() => gameState.getMonumentCounts());
   const idleCount = createMemo(() => gameState.getUnlimitedJobWorkerCount());
   const warningCount = createMemo(() => gameState.getJobWarnings().length);
+  const unassignedTempleBoosts = createMemo(() => gameState.getUnassignedTempleBoostCount());
 
   const jobsTabTooltip = createMemo(() => {
     const parts: string[] = [];
@@ -283,10 +284,18 @@ const VillageView: Component<{
             label="Jobs"
             active={props.activeTab() === 'jobs'}
             onClick={() => props.setActiveTab('jobs')}
-            tooltip={jobsTabTooltip()}
+            tooltip={(
+              <>
+                {jobsTabTooltip()}
+                <Show when={unassignedTempleBoosts() > 0}>
+                  <div class="tooltip-divider" />
+                  {unassignedTempleBoosts()} temple {unassignedTempleBoosts() === 1 ? 'boost is' : 'boosts are'} not assigned to a job
+                </Show>
+              </>
+            )}
             badge={(
               <>
-                {warningCount() > 0 ? <span class="tab-warning"><WarningIcon size={14} /></span> : null}
+                {warningCount() > 0 || unassignedTempleBoosts() > 0 ? <span class="tab-warning"><WarningIcon size={14} /></span> : null}
                 {idleCount() > 0 ? <TabBadge value={idleCount()} /> : null}
               </>
             )}

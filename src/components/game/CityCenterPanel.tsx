@@ -8,25 +8,14 @@ import { CAPPED_RESOURCES, RESOURCES } from '../../data/resources.js';
 import type { ResourceEnum } from '../../data/resources.js';
 import type { Resource } from '../../types/worldState.js';
 import { timeToIncome, timeToAvailable, formatTime } from '../../utils/formatTimeToAfford.js';
-import { devotionName } from '../../data/faithBuys.js';
 import {
   MONUMENTS,
   MONUMENT_STEPS,
   getMonumentType,
   WI_CAP_BONUS_DEVOTION_LEVEL,
   WI_CAP_BONUS_UNLOCK_COPIES,
-  WI_PRODUCTION_DEVOTION_LEVEL,
-  WI_PRODUCTION_UNLOCK_COPIES,
+  WI_TEMPLE_BOOST_DIVISOR,
 } from '../../data/monuments.js';
-
-/** Why a slot is locked: the missing finished copies and/or Devotion level. */
-const lockReason = (devotion: string, copies: number, needCopies: number, level: number, needLevel: number): string => {
-  const missing: string[] = [];
-  if (copies < needCopies) {missing.push(`${needCopies} finished temples`);}
-  if (level < needLevel) {missing.push(`${devotion} level ${needLevel} (Faith buy)`);}
-
-  return `needs ${missing.join(' and ')}`;
-};
 
 /** A shared dialog that is currently open. */
 type ActiveDialog = 'housing' | 'storage' | 'research' | null;
@@ -90,27 +79,33 @@ const MonumentGroup: Component<{ id: string }> = (props) => {
                   {(e) => (
                     <>
                       <div class="tooltip-divider" />
-                      <div>
-                        {RESOURCES[e().influenceType].name} at the end of your last loop:{' '}
-                        {e().wi > 0 ? formatNumber(e().wi) : 'none yet'}
-                      </div>
                       <div class={e().accrualUnlocked ? '' : 'tooltip-requirement'}>
                         Accrual (1st temple): all influence gain x{formatNumber(e().accrualFactor)}
-                        {' '}(log{e().accrualBase} of last loop){e().accrualUnlocked ? '' : ' — locked'}
+                        {' '}(log{e().accrualBase} of WI({e().historyLookback})){e().accrualUnlocked ? '' : ' — locked'}
                       </div>
-                      {/* TODO BRIAN */}
-                      <div class={e().productionUnlocked ? '' : 'tooltip-requirement'}>
-                        Production (2nd temple): x{formatNumber(e().productionStepFactor)} per step, now x{formatNumber(e().productionTerm)}
-                        {' '}(1 + log{e().productionBase}/100)
-                        {e().productionUnlocked ? '' : ` — locked: ${lockReason(devotionName(e().monumentId), e().copies, WI_PRODUCTION_UNLOCK_COPIES, e().devotionLevel, WI_PRODUCTION_DEVOTION_LEVEL)}`}
+                      <div class="tooltip-divider" />
+                      <div class={e().templeBoostUnlocked ? '' : 'tooltip-requirement'}>
+                        {e().templeBoostUnlocked ? '' : <>Locked: missing Faith Power skill<br/></>}
+                        <span class={e().templeBoostUnlocked ? '' : 'tooltip-struck'}>
+                          Temple Boost (each temple): x{formatNumber(e().templeBoostFactor)} to one job you pick on the Jobs tab
+                          {' '}
+                          (1 + log{e().templeBoostBase}/{WI_TEMPLE_BOOST_DIVISOR} of WI({e().historyLookback}); {e().templeBoostSlots} {e().templeBoostSlots === 1 ? 'slot' : 'slots'})
+                        </span>
                       </div>
-                      {/* TODO BRIAN */}
+                      <div class="tooltip-divider" />
                       <div class={e().capBonusUnlocked ? '' : 'tooltip-requirement'}>
-                        Capped storage (3rd temple): each capped resource adds temples x log10(cap) influence per second (now {e().capBonusCopies} x)
-                        {e().capBonusUnlocked ? '' : ` — locked: ${lockReason(devotionName(e().monumentId), e().copies, WI_CAP_BONUS_UNLOCK_COPIES, e().devotionLevel, WI_CAP_BONUS_DEVOTION_LEVEL)}`}
+                        {e().capBonusUnlocked ? '' : <>Locked: missing Faith Power skill or 3rd temple<br/></>}
+                        <span class={e().capBonusUnlocked ? '' : 'tooltip-struck'}>
+                          Capped storage (3rd temple): each capped resource adds temples x log10(cap) influence per second
+                          {' '}
+                          <span class={e().capBonusUnlocked ? '' : 'tooltip-struck'}>(now {e().capBonusCopies} x)</span>
+                        </span>
                       </div>
-                      <div class="tooltip-available">
-                        Total production boost, all temples: x{formatNumber(gameState.getProductionBoost())}
+                      <div class="tooltip-divider" />
+                      <div>
+                        This temple uses the {RESOURCES[e().influenceType].name} component of WI at the end of
+                        {e().historyLookback === 1 ? ' your last loop' : ` the loop ${e().historyLookback} loops back`}
+                        {` (aka WI(${e().historyLookback}) for this temple)`}
                       </div>
                     </>
                   )}

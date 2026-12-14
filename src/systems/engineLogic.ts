@@ -14,16 +14,19 @@ import { getTechnology } from '../data/technologies.js';
 import { JOBS } from '../data/jobs.js';
 import {
   getMonumentCostMultiplier,
+  getMonumentInfluenceCostMultiplier,
+  INFLUENCE_KEYS,
   getMonumentType,
   MONUMENT_STEPS,
   MONUMENT_HOUSING,
   MONUMENTS,
+  getVillageInfluenceMultiplier,
   WI_ACCRUAL_LOG_BASE,
   WI_CAP_BONUS_UNLOCK_COPIES,
-  WI_PRODUCTION_LOG_BASE,
-  WI_PRODUCTION_UNLOCK_COPIES,
+  WI_TEMPLE_BOOST_LOG_BASE,
+  WI_TEMPLE_BOOST_DIVISOR,
   WI_CAP_BONUS_DEVOTION_LEVEL,
-  WI_PRODUCTION_DEVOTION_LEVEL,
+  WI_TEMPLE_BOOST_DEVOTION_LEVEL,
   type InfluenceKey,
 } from '../data/monuments.js';
 import type { Resource } from '../types/worldState.js';
@@ -115,10 +118,13 @@ export function getMonumentCopyCostState(state: WorldState, monumentId: string):
   const type = getMonumentType(monumentId);
   if (!type) {return {};}
 
-  const multiplier = getMonumentCostMultiplier(getMonumentCompleted(state, monumentId));
+  const copyIndex = getMonumentCompleted(state, monumentId);
+  const multiplier = getMonumentCostMultiplier(copyIndex);
+  const influenceMultiplier = getMonumentInfluenceCostMultiplier(copyIndex);
   const cost: Partial<Record<ResourceEnum, number>> = {};
   for (const [key, amount] of Object.entries(type.baseCost)) {
-    cost[key as ResourceEnum] = amount * multiplier;
+    const isInfluence = (INFLUENCE_KEYS as readonly string[]).includes(key);
+    cost[key as ResourceEnum] = amount * (isInfluence ? influenceMultiplier : multiplier);
   }
 
   return cost;
@@ -284,15 +290,17 @@ export function getResourceCategory(resource: string): ResourceCategory | undefi
 // read: cultural_influence + production_influence + scientific_influence.
 // It resets each rebirth, and only its history snapshots (taken at
 // beginRebirth, one ring per influence type) survive on
-// `prestige.influenceHistory`. Each monument type reads the latest snapshot of
-// its own influence and drives two multipliers:
+// `prestige.influenceHistory`. Each monument type reads one snapshot of its
+// own influence, `historyLookback` loops back (the Forge WI(1), the Unknown
+// WI(2), the Muse WI(3)), and drives these effects:
 //   - accrualMultiplier: scales how fast overflow becomes new influence
-//     (of every type; unlocked by the monument's first finished copy).
+//     (of every type; unlocked by the monument's first finished copy). Each
+//     friendly village after the first multiplies it by a further x2.5.
+//   - temple boost: with Devotion level 1, every finished copy is a slot the
+//     player assigns to one job, multiplying that job's production.
 //   - capBonus: a flat influence add per second for each resource of the
 //     monument's own influence type that overflows its cap (unlocked by the
-//     second finished copy; needs no history).
-//   - productionBoost: a terminal multiplier on raw + manufactured net rates
-//     (unlocked by the third finished copy).
+//     third finished copy and Devotion level 2; needs no history).
 // The two history-driven multipliers clamp to >= 1 so a fresh player (no history) is never penalized.
 // ---------------------------------------------------------------------------
 
@@ -310,16 +318,19 @@ export function getWorldInfluenceState(state: WorldState): number {
 }
 
 /**
- * What one monument type's slot contributes, from the latest rebirth's
- * snapshot of its influence. `wi` is that snapshot (0 with no history).
- * The first finished copy unlocks the accrual multiplier. The second, with
- * Devotion level 1, unlocks the production boost, which then grows
- * with each further copy. The third, with level 2, unlocks the cap bonus.
+ * What one monument type's slot contributes, from the snapshot of its
+ * influence `historyLookback` loops back. `wi` is that snapshot (0 with no
+ * history that far back).
+ * The first finished copy unlocks the accrual multiplier. With Devotion
+ * level 1, every finished copy is a temple boost slot. The third copy, with
+ * level 2, unlocks the cap bonus.
  */
 export interface WiSlotEffect {
   monumentId: string;
   name: string;
   influenceType: InfluenceKey;
+  /** Which loop back the slot reads: 1 for WI(1), 2 for WI(2), ... */
+  historyLookback: number;
   copies: number;
   wi: number;
   accrualBase: number;
@@ -331,17 +342,21 @@ export interface WiSlotEffect {
   capBonusUnlocked: boolean;
   /** Finished copies that multiply `log10(cap)` in the cap bonus (0 while locked). */
   capBonusCopies: number;
-  productionBase: number;
-  productionUnlocked: boolean;
-  /** `clamp>=1(1 + log_base(wi)/100)`: the bonus one boost step grants. */
-  productionStepFactor: number;
-  /** `1 + (copies - 2) x (stepFactor - 1)`: this slot's production term (1 while locked). */
-  productionTerm: number;
+  templeBoostBase: number;
+  /** Whether the copies are temple boost slots (a finished copy and Devotion level 1). */
+  templeBoostUnlocked: boolean;
+  /** `clamp>=1(1 + log_base(wi)/WI_TEMPLE_BOOST_DIVISOR)`: what one slot multiplies its job by. */
+  templeBoostFactor: number;
+  /** Temple boost slots: one per finished copy while unlocked, else 0. */
+  templeBoostSlots: number;
 }
 
-/** The latest rebirth's snapshot of one influence (0 when there is none). */
-export function getLatestInfluenceSnapshot(state: WorldState, type: InfluenceKey): number {
-  return state.prestige.influenceHistory[type]?.[0] ?? 0;
+/**
+ * One influence's snapshot `lookback` loops back: 1 is WI(1), the latest
+ * loop (0 when there is no snapshot that far back).
+ */
+export function getInfluenceSnapshot(state: WorldState, type: InfluenceKey, lookback = 1): number {
+  return state.prestige.influenceHistory[type]?.[lookback - 1] ?? 0;
 }
 
 /** A monument's Devotion level owned: the purchases count, capped at its top level. */
@@ -371,18 +386,18 @@ export function getWiSlotEffects(state: WorldState): WiSlotEffect[] {
   return MONUMENTS.map((type) => {
     const copies = getMonumentCompleted(state, type.id);
     const devotionLevel = getDevotionLevelState(state, type.id);
-    const wi = getLatestInfluenceSnapshot(state, type.influenceType);
+    const wi = getInfluenceSnapshot(state, type.influenceType, type.historyLookback);
     const accrualBase = WI_ACCRUAL_LOG_BASE;
-    const productionBase = WI_PRODUCTION_LOG_BASE;
+    const templeBoostBase = WI_TEMPLE_BOOST_LOG_BASE;
     const accrualUnlocked = copies >= 1;
     const capBonusUnlocked = copies >= WI_CAP_BONUS_UNLOCK_COPIES && devotionLevel >= WI_CAP_BONUS_DEVOTION_LEVEL;
-    const productionUnlocked = copies >= WI_PRODUCTION_UNLOCK_COPIES && devotionLevel >= WI_PRODUCTION_DEVOTION_LEVEL;
-    const productionStepFactor = clampGe1(1 + logBase(wi, productionBase) / 100);
+    const templeBoostUnlocked = copies >= 1 && devotionLevel >= WI_TEMPLE_BOOST_DEVOTION_LEVEL;
 
     return {
       monumentId: type.id,
       name: type.name,
       influenceType: type.influenceType,
+      historyLookback: type.historyLookback,
       copies,
       wi,
       accrualBase,
@@ -391,23 +406,84 @@ export function getWiSlotEffects(state: WorldState): WiSlotEffect[] {
       devotionLevel,
       capBonusUnlocked,
       capBonusCopies: capBonusUnlocked ? copies : 0,
-      productionBase,
-      productionUnlocked,
-      productionStepFactor,
-      productionTerm: productionUnlocked
-        ? 1 + (copies - WI_PRODUCTION_UNLOCK_COPIES + 1) * (productionStepFactor - 1)
-        : 1,
+      templeBoostBase,
+      templeBoostUnlocked,
+      templeBoostFactor: getTempleBoostFactor(wi),
+      templeBoostSlots: templeBoostUnlocked ? copies : 0,
     };
   });
 }
 
+/** What one temple boost slot multiplies its job by, for a monument reading `wi`. */
+function getTempleBoostFactor(wi: number): number {
+  return clampGe1(1 + logBase(wi, WI_TEMPLE_BOOST_LOG_BASE) / WI_TEMPLE_BOOST_DIVISOR);
+}
+
+/** One temple boost slot: a finished copy of a monument with Devotion level 1. */
+export interface TempleBoostSlot {
+  monumentId: string;
+  /** The monument's display name. */
+  name: string;
+  /** The slot's index: the copy it belongs to, from 0. */
+  slot: number;
+  /** What the slot multiplies its job's production by. */
+  factor: number;
+  /** The job the slot is assigned to, or null while unassigned. */
+  jobId: string | null;
+}
+
+/** Whether a monument's copies are temple boost slots right now. */
+function isTempleBoostUnlockedState(state: WorldState, monumentId: string): boolean {
+  return getMonumentCompleted(state, monumentId) >= 1
+    && getDevotionLevelState(state, monumentId) >= WI_TEMPLE_BOOST_DEVOTION_LEVEL;
+}
+
+/** Every temple boost slot, in catalog order then copy order. */
+export function getTempleBoostSlotsState(state: WorldState): TempleBoostSlot[] {
+  const slots: TempleBoostSlot[] = [];
+  for (const type of MONUMENTS) {
+    if (!isTempleBoostUnlockedState(state, type.id)) {continue;}
+    const factor = getTempleBoostFactor(getInfluenceSnapshot(state, type.influenceType, type.historyLookback));
+    const targets = state.prestige.templeBoostTargets?.[type.id] ?? [];
+    for (let slot = 0; slot < getMonumentCompleted(state, type.id); slot++) {
+      slots.push({ monumentId: type.id, name: type.name, slot, factor, jobId: targets[slot] ?? null });
+    }
+  }
+
+  return slots;
+}
+
+/** Whether a monument's Devotion level 1 is owned by any monument, which shows the Temple Boost column. */
+export function hasAnyTempleDevotionState(state: WorldState): boolean {
+  return MONUMENTS.some((type) => getDevotionLevelState(state, type.id) >= WI_TEMPLE_BOOST_DEVOTION_LEVEL);
+}
+
 /**
- * The production boost from prior births' influence, as a terminal multiplier
- * on raw + manufactured net rates: the product of every slot's production
- * term. A world without the copies and the Devotion level, or with no history, is x1.
+ * Whether a job can take a temple boost: it produces something itself. Pure
+ * boosters (the smiths, the steam engineer, the librarian) have no
+ * production of their own to multiply.
  */
-export function getProductionBoostState(state: WorldState): number {
-  return getWiSlotEffects(state).reduce((boost, effect) => boost * effect.productionTerm, 1);
+export function isJobTempleBoostable(jobId: string): boolean {
+  return Object.values(JOBS[jobId]?.production ?? {}).some((rate) => (rate ?? 0) > 0);
+}
+
+/**
+ * The temple boost on one job's production: the product of the factors of
+ * the slots assigned to it (1 with none). Cheap enough for the tick: it only
+ * computes a factor for a monument that has a slot on this job.
+ */
+export function getJobTempleBoostState(state: WorldState, jobId: string): number {
+  let boost = 1;
+  for (const type of MONUMENTS) {
+    const targets = state.prestige.templeBoostTargets?.[type.id];
+    if (!targets?.includes(jobId) || !isTempleBoostUnlockedState(state, type.id)) {continue;}
+    const copies = getMonumentCompleted(state, type.id);
+    const assigned = targets.filter((target, slot) => target === jobId && slot < copies).length;
+    if (assigned === 0) {continue;}
+    boost *= getTempleBoostFactor(getInfluenceSnapshot(state, type.influenceType, type.historyLookback)) ** assigned;
+  }
+
+  return boost;
 }
 
 /**
@@ -446,13 +522,27 @@ export function hasProductionInfluenceState(state: WorldState): boolean {
 }
 
 /**
+ * The village part of the accrual multiplier: x2.5 for each friendly village
+ * after the first, compounding (x1 with one or no friendly village).
+ */
+export function getVillageInfluenceMultiplierState(state: WorldState): number {
+  const friendly = state.exploration.villages.filter((v) => v.status === 'friendly').length;
+
+  return getVillageInfluenceMultiplier(friendly);
+}
+
+/**
  * The accrual multiplier on the overflow that becomes new influence (of every
- * type): the product of the accrual factors of the unlocked monuments. A
- * monument reads its own influence type's history but its effect is universal.
- * x1 until a monument has a finished copy.
+ * type): the product of the accrual factors of the unlocked monuments, times
+ * the village multiplier. A monument reads its own influence type's history
+ * but its effect is universal. x1 until a monument has a finished copy or a
+ * second village is friendly.
  */
 export function getInfluenceAccrualMultiplierState(state: WorldState): number {
-  return getWiSlotEffects(state).reduce((mult, effect) => mult * effect.accrualFactor, 1);
+  return getWiSlotEffects(state).reduce(
+    (mult, effect) => mult * effect.accrualFactor,
+    getVillageInfluenceMultiplierState(state),
+  );
 }
 
 function logBase(x: number, base: number): number {

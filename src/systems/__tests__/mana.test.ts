@@ -285,31 +285,30 @@ describe('the world mana pool', () => {
     expect(engine.getShamanBoost().boost).toBe(1);
   });
 
-  // In the long run the pool gains `inflow` and loses a fraction `k` per
-  // second to the shamans (k = shamans × pull rate) and `λ` to decay
-  // (λ = ln 2 / half-life), so the shamans catch k / (k + λ) of the inflow.
-  it.each([1, 2, 4, 8])('with %i shaman(s) catches k / (k + λ) of the inflow', (shamans) => {
-    expect.assertions(1);
-    const seconds = 9000;
-    const engine = new GameEngine(shamanWorld(shamans, {}, 0, true));
-
-    let captured = 0;
-
-    for (let tick = 0; tick < seconds * TICKS_PER_SECOND; tick++) {
-      captured += engine.getManaCapturePerSecond() * TICK_SECONDS;
-      engine.runTicks(1);
-    }
-
-    const inflow = pulsesFor(SEED, seconds / MANA_PULSE_INTERVAL).reduce((sum, size) => sum + size, 0);
-
+  // The pool loses a fraction `k` per second to the shamans (k = shamans ×
+  // pull rate) and `λ` to decay (λ = ln 2 / half-life), so of everything it
+  // loses, the shamans catch k / (k + λ). That holds from any pool size, so a
+  // short stretch with no pulses shows it.
+  it.each([1, 2, 4, 8])('with %i shaman(s) catches k / (k + λ) of what the pool loses', (shamans) => {
+    expect.assertions(3);
+    const ticks = 100;
     const pull = shamans * MANA_PULL_RATE;
     const expected = pull / (pull + Math.LN2 / MANA_HALF_LIFE);
 
-    // Mana still in the pool at the end is inflow the run has yet to settle;
-    // the shamans would catch the same share of it.
-    captured += engine.getWorldMana() * expected;
+    for (const pool of [10, 100, 1000]) {
+      const engine = new GameEngine(shamanWorld(shamans, {}, pool));
 
-    expect(captured / inflow).toBeCloseTo(expected, 2);
+      let captured = 0;
+
+      for (let tick = 0; tick < ticks; tick++) {
+        captured += engine.getManaCapturePerSecond() * TICK_SECONDS;
+        engine.runTicks(1);
+      }
+
+      const lost = pool - engine.getWorldMana();
+
+      expect(captured / lost).toBeCloseTo(expected, 2);
+    }
   });
 });
 
