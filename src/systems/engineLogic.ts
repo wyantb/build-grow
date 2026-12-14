@@ -241,8 +241,9 @@ export function getCityVaultAddendState(state: WorldState, resource: CappedResou
  *
  * Foundation Productivity (+10% raw and manufactured) is one-time; Yield
  * (+5% per buy, raw) and Craftsmanship (+5% per buy, manufactured) are
- * repeatable and flat-cost-forever. Applied to production only, never to
- * consumption, and only to raw-material and manufactured resources
+ * repeatable and flat-cost-forever. Foundation Craftsmanship is the one-time,
+ * cheaper early copy of a Craftsmanship buy (+5% manufactured), stacking with
+ * it. Applied to production only, never to consumption, and only to raw-material and manufactured resources
  * (research and other metaphysical production are excluded). Stacks
  * multiplicatively with stat and tool boosts; see `game_design/rebirth.md`
  * (Faith Power). Given a raw `resource`, its Single Yield multiplier stacks
@@ -259,7 +260,7 @@ export function getFaithProductivityMultiplierState(
   const foundation = faithBuyCount(state, 'foundation_productivity') > 0 ? 0.10 : 0;
   const perBuy = category === 'rawMaterial'
     ? 0.05 * faithBuyCount(state, 'yield')
-    : 0.05 * faithBuyCount(state, 'craftsmanship');
+    : 0.05 * (faithBuyCount(state, 'craftsmanship') + faithBuyCount(state, 'foundation_craftsmanship'));
   const single = category === 'rawMaterial' && resource
     ? singleYieldMultiplier(getSingleYieldLevelState(state, resource))
     : 1;

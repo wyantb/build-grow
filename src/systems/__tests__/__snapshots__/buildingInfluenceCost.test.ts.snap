@@ -54,8 +54,8 @@ school_supply_depot          4650.0         65398.0        919565.0
 exports[`monument effective influence cost snapshot > lists each monument's effective influence cost at the Nth copy 1`] = `
 "
 monument                             #1            #2            #3            #4            #5            #6            #8           #10
-temple_of_the_grand_forge      211850.0     8047400.0   750821100.0     7.500e+10     7.500e+12     7.500e+14     7.500e+18     7.500e+22
-monument_of_the_unknown        598400.0    16793600.0      1.503e+9     1.500e+11     1.500e+13     1.500e+15     1.500e+19     1.500e+23
-temple_of_the_muse             745250.0    22181000.0      2.003e+9     2.000e+11     2.000e+13     2.000e+15     2.000e+19     2.000e+23
+temple_of_the_grand_forge      211850.0     4297400.0   188321100.0      9.376e+9     4.688e+11     2.344e+13     5.859e+16     1.465e+20
+monument_of_the_unknown        598400.0     9293600.0   377690400.0     1.875e+10     9.375e+11     4.688e+13     1.172e+17     2.930e+20
+temple_of_the_muse             745250.0    12181000.0   503271500.0     2.501e+10     1.250e+12     6.250e+13     1.563e+17     3.906e+20
 "
 `;

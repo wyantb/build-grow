@@ -33,6 +33,7 @@ export type SimpleFaithBuyId =
   | 'foundation_storage'
   | 'foundation_research_cap'
   | 'foundation_productivity'
+  | 'foundation_craftsmanship'
   | 'foundation_shamanism'
   | 'production_influence'
   | 'capped_influence'
@@ -48,6 +49,7 @@ export const SIMPLE_FAITH_BUY_IDS: readonly SimpleFaithBuyId[] = [
   'foundation_storage',
   'foundation_research_cap',
   'foundation_productivity',
+  'foundation_craftsmanship',
   'foundation_shamanism',
   'production_influence',
   'capped_influence',
@@ -97,18 +99,11 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
     cost: 1,
     repeatable: false,
   },
-  foundation_research_cap: {
-    id: 'foundation_research_cap',
-    name: 'Foundation Research Cap',
-    description: '+25% to the research storage cap. One-time.',
-    cost: 5,
-    repeatable: false,
-  },
-  foundation_productivity: {
-    id: 'foundation_productivity',
-    name: 'Foundation Productivity',
-    description: '+10% to raw and manufactured resource production. One-time.',
-    cost: 1,
+  foundation_craftsmanship: {
+    id: 'foundation_craftsmanship',
+    name: 'Foundation Craftsmanship',
+    description: '+5% manufactured resource production. One-time.',
+    cost: 2,
     repeatable: false,
   },
   foundation_shamanism: {
@@ -120,11 +115,25 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
     grantsSkill: 'shamanism',
     requiresSkills: ['mana_instinct'],
   },
+  foundation_research_cap: {
+    id: 'foundation_research_cap',
+    name: 'Foundation Research Cap',
+    description: '+25% to the research storage cap. One-time.',
+    cost: 10,
+    repeatable: false,
+  },
+  foundation_productivity: {
+    id: 'foundation_productivity',
+    name: 'Foundation Productivity',
+    description: '+10% to raw and manufactured resource production. One-time.',
+    cost: 1,
+    repeatable: false,
+  },
   production_influence: {
     id: 'production_influence',
     name: 'Production Influence',
     description: 'Raw and manufactured production generates production influence as it is produced, alongside the resource, in place of requiring each to overflow. One-time.',
-    cost: 5,
+    cost: 8,
     repeatable: false,
     requiresSkills: ['faith_production_knowledge'],
   },
@@ -145,7 +154,7 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
     repeatable: false,
     grantsSkill: 'instinctive_memory',
   },
-  // TODO foundation research; productivity should not boost it
+  // TODO foundation research, as productivity should not boost it; requires instinctive_memory
   hoarding: {
     id: 'hoarding',
     name: 'Hoarding',
@@ -171,7 +180,7 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
     id: 'craftsmanship',
     name: 'Craftsmanship',
     description: '+5% manufactured resource production per buy. Repeatable, flat cost.',
-    cost: 3,
+    cost: 5,
     repeatable: true,
   },
   // TODO research; yield/craft should not boost it

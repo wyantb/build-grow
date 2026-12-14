@@ -12,8 +12,6 @@ import {
   MONUMENTS,
   MONUMENT_STEPS,
   getMonumentType,
-  WI_CAP_BONUS_DEVOTION_LEVEL,
-  WI_CAP_BONUS_UNLOCK_COPIES,
   WI_TEMPLE_BOOST_DIVISOR,
 } from '../../data/monuments.js';
 

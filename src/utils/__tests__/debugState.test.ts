@@ -9,12 +9,14 @@ import {
   loadDebugStatePayload,
   _resetDebugTakeoverForTests,
 } from '../debugState.js';
+import { INFLUENCE_KEYS } from '../../data/monuments.js';
 import { SAVE_STORAGE_KEY } from '../../systems/saveSystem.js';
 import brianIronPayload from '../debugStates/brianIron.json';
 import brianNearMonu1Payload from '../debugStates/brianNearMonu1.json';
 import brianMonuDone1Payload from '../debugStates/brianMonuDone1.json';
 import brianRebirth1Payload from '../debugStates/brianRebirth1.json';
 import brianBirth2Payload from '../debugStates/brianBirth2.json';
+import brian2RbReadyPayload from '../debugStates/brian2RbReady.json';
 import brian2VictorianDonePayload from '../debugStates/brian2VictorianDone.json';
 
 /**
@@ -251,4 +253,50 @@ describe('debug-state takeover', () => {
     expect(consumeDebugTakeover()).toBeNull();
     expect(storage.getItem(SAVE_STORAGE_KEY)).toBe('BG1:a-real-save');
   });
+});
+
+/**
+ * The influence history ring of a later-loop debug state matches what the
+ * earlier loops' states ended with: loop 1 ends at the brianRebirth1 snapshot,
+ * loop 2 at brian2RbReady's influence stock. A state of loop N carries the
+ * N-1 most recent snapshots, most-recent first.
+ */
+describe('debug state influence history is consistent across loops', () => {
+  const influenceKeys = INFLUENCE_KEYS;
+  const loop1End = (brianRebirth1Payload as unknown as { pendingRebirth: { influenceSnapshot: Record<string, number> } })
+    .pendingRebirth.influenceSnapshot;
+  const loop2End = loadDebugStatePayload(
+    brian2RbReadyPayload as unknown as Parameters<typeof loadDebugStatePayload>[0],
+  ).resources as unknown as Record<string, number>;
+
+  const stateOf = (preset: (typeof DEBUG_PRESETS)[number]) => buildDebugState(preset);
+
+  it.each(['brianBirth2', 'brianMidMonu2', 'brianRb2Monu2', 'brian2VictorianDone', 'brian2RbReady'] as const)(
+    'loop-2 state %s has loop 1 as WI(1), never below what brianMonuDone1 reflects',
+    (preset) => {
+      expect.assertions(influenceKeys.length * 3);
+      const ring = stateOf(preset).prestige.influenceHistory;
+      const monuDone1 = stateOf('brianMonuDone1').resources as unknown as Record<string, number>;
+
+      for (const key of influenceKeys) {
+        expect(ring[key]).toHaveLength(1);
+        expect(ring[key]?.[0]).toBe(loop1End[key]);
+        expect(ring[key]?.[0]).toBeGreaterThanOrEqual(monuDone1[key] ?? 0);
+      }
+    },
+  );
+
+  it.each(['brian3Rebirth', 'brian3Monu2', 'brian3SteamSpike'] as const)(
+    'loop-3 state %s has loop 2 as WI(1) and loop 1 as WI(2)',
+    (preset) => {
+      expect.assertions(influenceKeys.length * 3);
+      const ring = stateOf(preset).prestige.influenceHistory;
+
+      for (const key of influenceKeys) {
+        expect(ring[key]).toHaveLength(2);
+        expect(ring[key]?.[0]).toBe(loop2End[key]);
+        expect(ring[key]?.[1]).toBe(loop1End[key]);
+      }
+    },
+  );
 });

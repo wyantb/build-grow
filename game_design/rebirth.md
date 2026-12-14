@@ -154,6 +154,7 @@ to date, read-only, each with its description as a tooltip and a level count
 | Foundation Storage | 1 | once | +25% to non-research storage caps |
 | Foundation Research Cap | 3 | once | +25% to the research storage cap |
 | Foundation Productivity | 1 | once | +10% to raw and manufactured production |
+| Foundation Craftsmanship | 2 | once | +5% to manufactured production; the early, cheap copy of a Craftsmanship buy, which stacks with it |
 | Foundation - Shamanist Aether Rituals | 1 | once | Needs the `mana_instinct` skill to be offered. Grants the `shamanism` skill, which opens the Shamanist Aether Rituals tech (see `mana.md`) |
 | Hoarding | 3 | forever | +5% non-research storage cap per buy |
 | Scholarship | 5 | forever | +5% research storage cap per buy |

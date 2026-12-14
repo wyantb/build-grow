@@ -1,3 +1,4 @@
+import { getFaithProductivityMultiplierState } from '../engineLogic.js';
 import { describe, expect, it } from 'vitest';
 import GameEngine, { REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
 import {
@@ -207,6 +208,19 @@ describe('Faith productivity buys', () => {
       expect(engine.getTickRates().bronze).toBeCloseTo(beforeBronze * 1.05);
     }
     expect(engine.getTickRates().wood).toBe(beforeWood);
+  });
+
+  it('Foundation Craftsmanship boosts manufactured production like one Craftsmanship buy, not raw', () => {
+    expect.assertions(4);
+    const engine = worldWithFaith(FAITH_BUYS.foundation_craftsmanship.cost);
+    const beforeBronze = engine.getTickRates().bronze;
+    const beforeWood = engine.getTickRates().wood;
+    engine.purchaseFaithBuy('foundation_craftsmanship');
+
+    expect(engine.getTickRates().bronze).toBeCloseTo(beforeBronze * 1.05);
+    expect(engine.getTickRates().wood).toBe(beforeWood);
+    expect(getFaithProductivityMultiplierState(engine.getState(), 'manufactured')).toBeCloseTo(1.05);
+    expect(getFaithProductivityMultiplierState(engine.getState(), 'rawMaterial')).toBeCloseTo(1);
   });
 
   it('productivity buys apply to the actual tick flow, not just the rate', () => {

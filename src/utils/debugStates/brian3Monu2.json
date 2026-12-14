@@ -1603,12 +1603,12 @@
   "peakPopulation": 195,
   "cumulativeGameDays": 214,
   "prestige": {
-    "faithPower": 3,
+    "faithPower": 4,
     "purchases": {
       "foundation_steel": 1,
       "foundation_productivity": 1,
       "foundation_shamanism": 1,
-      "craftsmanship": 1
+      "foundation_craftsmanship": 1
     },
     "influenceHistory": {
       "cultural_influence": [
