@@ -3,7 +3,7 @@ import { TECHNOLOGIES, TECH_PERIODS } from '../../data/technologies.js';
 
 describe('technology period tags', () => {
   it('a tech\'s period is never earlier than any of its prereqs\'', () => {
-    expect.assertions(115);
+    expect.assertions(117);
     const order = (id: string): number => TECH_PERIODS[
       TECHNOLOGIES[id as keyof typeof TECHNOLOGIES].period
     ].order;
@@ -20,8 +20,8 @@ describe('technology period tags', () => {
     expect(TECH_PERIODS.steam_age.order).toBeGreaterThan(TECH_PERIODS.belle_epoque.order);
     const steamTechs = Object.values(TECHNOLOGIES).filter((t) => t.period === 'steam_age').map((t) => t.id).sort();
     expect(steamTechs).toEqual([
-      'steam_bronze', 'steam_brass', 'steam_concrete', 'steam_engine',
-      'steam_iron', 'steam_paper', 'steam_parts', 'steam_steel',
+      'optimized_coal', 'steam_bronze', 'steam_brass', 'steam_concrete',
+      'steam_engine', 'steam_iron', 'steam_paper', 'steam_parts', 'steam_steel',
     ].sort());
     expect(TECHNOLOGIES.zinc_supply.period).toBe('belle_epoque');
   });

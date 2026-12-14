@@ -176,6 +176,9 @@ which stays in the Belle Époque.
   smelter), `steam_paper` (26000, paper maker), `steam_concrete` (27000,
   concrete mixer), `steam_steel` (28000, steelworker) and `steam_brass`
   (30000, brass caster). Each lets the steam engineer power its job.
+- `optimized_coal` (29000, needs Professional Explorers and Steam-Driven
+  Steelmaking): the steelsmith boosts coal miners by 0.075 per smith (a 1.075x
+  step). It is not a steam engineer target.
 *Assumes:* a steady supply of coal, steel, copper and brass.
 
 Later eras (oil and gas, space, anything aether-related) are planned in

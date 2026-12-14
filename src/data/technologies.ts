@@ -773,6 +773,14 @@ export const TECHNOLOGIES = {
     prereqs: ['steam_engine', 'steel_production'],
     period: 'steam_age',
   }),
+  optimized_coal: makeTech({
+    id: 'optimized_coal',
+    name: 'Optimized Coal Mines',
+    description: 'Recognizing that coal is a key input into all your productive efforts, you invest significant efforts in improving your coal mines with steel tools. Requires a steelsmith.',
+    researchCost: 29000,
+    prereqs: ['professional_explorers', 'steam_steel'],
+    period: 'steam_age',
+  }),
   steam_brass: makeTech({
     id: 'steam_brass',
     name: 'Steam-Driven Brass Casting',

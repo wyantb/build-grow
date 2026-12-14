@@ -145,7 +145,8 @@ Three jobs arrive with the Glass / Observatory chain (see
   multiply with the bronzesmith's and blacksmith's, like theirs with each
   other. `steel_pick` covers the copper, tin, iron, lime and sand
   miners; `steel_mixer` the concrete mixer; `steel_kiln` the
-  ceramist; `steel_press` the paper maker. With `steel_machete` researched, a staffed steelsmith
+  ceramist; `steel_press` the paper maker. `optimized_coal`, a Steam Age tech, boosts the
+  coal miner by a smaller 0.075 per smith. With `steel_machete` researched, a staffed steelsmith
   that can afford its steel also opens the explorer gate, like the bronzesmith
   and blacksmith.
 

@@ -142,6 +142,44 @@ describe('the steelsmith tool boost', () => {
   });
 });
 
+describe('the Optimized Coal Efforts boost', () => {
+  const coalTargets = JOBS['steelsmith']!.boosts!.byTech!['optimized_coal'] as Record<string, number>;
+  const coalRate = coalTargets['coal_miner']!;
+  const minerRate = JOBS['coal_miner']!.production.coal!;
+
+  const mine = (steel: number, researchedTechs: string[]) =>
+    new GameEngine(createTestWorld({
+      buildings: ['steelsmith', 'coal_mine'],
+      unlockedBuildings: ['steelsmith', 'coal_mine'],
+      researchedTechs,
+      workers: { coal_miner: 1, steelsmith: 1 },
+      resources: { steel, coal: 100 },
+    }));
+
+  it('sits in the Steam Age behind Professional Explorers and Steam-Driven Steelmaking', () => {
+    expect.assertions(3);
+    const tech = TECHNOLOGIES['optimized_coal'];
+    expect(tech.period).toBe('steam_age');
+    expect(tech.prereqs).toContain('professional_explorers');
+    expect(tech.prereqs).toContain('steam_steel');
+  });
+
+  it('is a small boost to the coal miner only', () => {
+    expect.assertions(3);
+    expect(Object.keys(coalTargets)).toEqual(['coal_miner']);
+    expect(coalRate).toBeGreaterThan(0);
+    expect(coalRate).toBeLessThan(JOBS['steelsmith']!.boosts!.perWorker);
+  });
+
+  it('boosts coal mining once researched, if the steelsmith has steel', () => {
+    expect.assertions(2);
+    const boosted = mine(100, ['coal_mining', 'optimized_coal']).getTickRates().coal;
+    const dry = mine(0, ['coal_mining', 'optimized_coal']).getTickRates().coal;
+    expect(boosted).toBeCloseTo(minerRate * (1 + coalRate), 5);
+    expect(dry).toBeCloseTo(minerRate, 5);
+  });
+});
+
 describe('urban rowhomes', () => {
   const world = (researchedTechs: string[]) => new GameEngine(createTestWorld({
     buildings: ['hut', 'hut'],

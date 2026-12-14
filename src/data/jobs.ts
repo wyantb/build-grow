@@ -569,6 +569,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
         steel_kiln: { ceramist: 0.45 },
         steel_press: { paper_maker: 0.45 },
         steel_converter_lining: { steelworker: 0.45 },
+        optimized_coal: { coal_miner: 0.075 },
       },
     },
   },

@@ -17,6 +17,11 @@ const JobConfigDialog: Component<{
 }> = (props) => {
   const gameState = getGameState();
   const config = () => gameState.getBoostTargets(props.jobId);
+  const setAll = (enabled: boolean) => {
+    for (const target of config()?.targets ?? []) {
+      if (target.enabled !== enabled) gameState.setBoostTarget(props.jobId, target.techId, enabled);
+    }
+  };
   const extraPercent = () => Math.round((JOBS[props.jobId]?.targetConfig?.consumptionPerExtraTarget ?? 0) * 100);
 
   return (
@@ -29,6 +34,12 @@ const JobConfigDialog: Component<{
         when={(config()?.targets.length ?? 0) > 0}
         fallback={<div class="dialog-row">Research a steam-driven technology to choose what this job powers.</div>}
       >
+        <div class="dialog-row">
+          {/* TODO BRIAN */}
+          <button class="settings-button" onClick={() => setAll(true)}>Check all</button>
+          {/* TODO BRIAN */}
+          <button class="settings-button" onClick={() => setAll(false)}>Uncheck all</button>
+        </div>
         <For each={config()?.targets ?? []} keyed={(t) => t.techId}>
           {(target) => (
             <label class="research-toggle dialog-row">
