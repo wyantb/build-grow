@@ -28,6 +28,14 @@ const DiplomacyPanel: Component = () => {
     return gameState.getVillages().filter((v) => v.status !== 'undiscovered');
   });
 
+  /**
+   * Friendly-village count, read from the reactive village store so the
+   * multiplier text updates when a village turns friendly or a save loads.
+   */
+  const friendlyCount = createMemo(
+    () => gameState.getVillages().filter((v) => v.status === 'friendly').length,
+  );
+
   const statusLabel = (status: Village['status']): string => {
     switch (status) {
       case 'discovered': return 'Discovered';
@@ -44,7 +52,7 @@ const DiplomacyPanel: Component = () => {
       </p>
       <p class="diplomacy-hint">
         Every friendly village after the first multiplies all new influence gained this loop by
-        x{formatNumber(VILLAGE_INFLUENCE_MULTIPLIER)}. Now: x{formatNumber(getVillageInfluenceMultiplier(gameState.getFriendlyVillageCount()))}.
+        x{formatNumber(VILLAGE_INFLUENCE_MULTIPLIER)}. Now: x{formatNumber(getVillageInfluenceMultiplier(friendlyCount()))}.
       </p>
 
       <Show
