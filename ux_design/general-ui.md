@@ -270,12 +270,22 @@ matching the tooltip behavior.
 Clicking a focusable resource row opens a tab named after the resource and
 jumps to it. The tab is the first in the row, before Buildings, and is
 created on the first click; clicking another resource retargets the same
-tab; clicking the resource the tab shows removes it. It is also cleared
-when a time travel ends. The target lives in a module-scope
+tab. The tab is never removed: once it exists it lasts the whole browser
+session, through time travel, and clicking the resource it shows only brings
+the player back to it. The target lives in a module-scope
 signal (`src/hooks/useResourceTab.ts`), is UI state only, and is never
 saved. Resources that cannot have a tab (the influences) do nothing
 on click. The Population row opens the same tab. The row of the resource the
 tab shows carries the filter-active ring.
+
+The tab remembers up to 50 resources it has shown, and where it is in that
+list, for the browser session. Retargeting while back in the list drops the
+later entries. Jump buttons are small `.action-button`s
+(`.tab-history-button`) with tooltips naming the resource they would show:
+compact "J B" and "J F" follow the tab in the tab row, and full-titled "Jump
+Back" and "Jump Forward" sit beside the pane heading (`.resource-tab-heading`).
+They are disabled at either end of the list. The `b` key jumps back and
+`shift-b` forward (ignored while a text field has focus).
 
 The pane has two sections, each a flat `category-heading` followed by its
 list:

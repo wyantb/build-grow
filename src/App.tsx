@@ -18,7 +18,11 @@ import RebirthView from './components/game/RebirthView.js';
 import SettingsPanel from './components/game/SettingsPanel.js';
 import DiplomacyPanel from './components/game/DiplomacyPanel.js';
 import Tooltip from './components/ui/Tooltip.js';
-import { getResourceTab, closeResourceTab, getResourceTabName } from './hooks/useResourceTab.js';
+import {
+  getResourceTab, getResourceTabName,
+  jumpBack, jumpForward, canJumpBack, canJumpForward,
+  getResourceTabHistory, getResourceTabIndex,
+} from './hooks/useResourceTab.js';
 import { WarningIcon } from './components/ui/icons.js';
 import { formatNumber } from './utils/formatNumber.js';
 import ResourceTabPanel from './components/game/ResourceTabPanel.js';
@@ -63,7 +67,6 @@ const App: Component = () => {
     () => rebirthing(),
     (now) => {
       if (wasRebirthing && !now) {
-        closeResourceTab();
         setActiveTab('buildings');
       }
 
@@ -94,7 +97,26 @@ const App: Component = () => {
       || tag === 'BUTTON'
       || (el as HTMLElement).isContentEditable;
   };
+  // 'b' jumps the resource tab back through the resources the player has
+  // viewed, shift-b forward. Same focus rules as the spacebar.
   const onKeydown = (e: KeyboardEvent) => {
+    if ((e.key === 'b' || e.key === 'B') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      // A focused button (the clicked resource row) must not block the key.
+      const active = document.activeElement as HTMLElement | null;
+      const typing = active !== null
+        && (['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName) || active.isContentEditable);
+
+      if (e.defaultPrevented || typing) { return; }
+
+      const moved = e.shiftKey ? jumpForward() : jumpBack();
+
+      if (moved) {
+        e.preventDefault();
+        setActiveTab('resource');
+      }
+
+      return;
+    }
     if (e.code !== 'Space' && e.key !== ' ') { return; }
     if (e.defaultPrevented) { return; }
     if (isSpaceTarget(document.activeElement)) { return; }
@@ -166,6 +188,34 @@ const TabButton: Component<{
 };
 
 /**
+ * A jump-through-history button for the resource tab: the compact ones sit in
+ * the tab row, the full-titled ones next to the pane heading. It jumps the tab
+ * and brings the player to it.
+ */
+const JumpButton: Component<{
+  step: -1 | 1;
+  label: string;
+  tooltip: (step: -1 | 1) => string;
+  setActiveTab: (tab: VillageTab) => void;
+}> = (props) => {
+  return (
+    <Tooltip content={props.tooltip(props.step)} placement="bottom">
+      <button
+        class="action-button tab-history-button"
+        type="button"
+        disabled={props.step < 0 ? !canJumpBack() : !canJumpForward()}
+        onClick={() => {
+          if (props.step < 0) { jumpBack(); } else { jumpForward(); }
+          props.setActiveTab('resource');
+        }}
+      >
+        {props.label}
+      </button>
+    </Tooltip>
+  );
+};
+
+/**
  * The village: the resources on the left and the tabs on the right.
  *
  * It is a separate component so the rebirth view can take the player's
@@ -217,16 +267,16 @@ const VillageView: Component<{
   // The resource tab exists once the player has clicked a resource row.
   const resourceTabKey = createMemo(() => getResourceTab());
 
-  // Removing the resource tab while it is showing drops the player back on
-  // Buildings rather than on a pane that no longer exists.
-  createEffect(
-    () => resourceTabKey(),
-    (key) => {
-      if (key === null && props.activeTab() === 'resource') {
-        props.setActiveTab('buildings');
-      }
-    },
-  );
+  // Names the resource a jump would show, and the key that does the same.
+  const jumpTooltip = (step: -1 | 1): string => {
+    const target = getResourceTabHistory()[getResourceTabIndex() + step];
+    const key = step < 0 ? 'b' : 'shift-b';
+    const word = step < 0 ? 'back' : 'forward';
+
+    return target === undefined
+      ? `Nothing to jump ${word} to. Jump between the resources you have viewed with ${key}.`
+      : `Jump ${word} to ${getResourceTabName(target)} (${key}).`;
+  };
 
   return (
     <div class="game-content">
@@ -270,6 +320,10 @@ const VillageView: Component<{
                     : `The buildings and jobs that use ${getResourceTabName(key())}.`}
               />
             )}
+          </Show>
+          <Show when={resourceTabKey()}>
+            <JumpButton step={-1} label="J B" tooltip={jumpTooltip} setActiveTab={props.setActiveTab} />
+            <JumpButton step={1} label="J F" tooltip={jumpTooltip} setActiveTab={props.setActiveTab} />
           </Show>
           <TabButton
             label="Buildings"
@@ -376,7 +430,11 @@ const VillageView: Component<{
           <Show when={resourceTabKey()}>
             {(key) => (
               <div id="resource-tab" class={`tab-pane ${props.activeTab() === 'resource' ? 'active' : ''}`}>
-                <h2>{getResourceTabName(key())}</h2>
+                <div class="resource-tab-heading">
+                  <h2>{getResourceTabName(key())}</h2>
+                  <JumpButton step={-1} label="Jump Back" tooltip={jumpTooltip} setActiveTab={props.setActiveTab} />
+                  <JumpButton step={1} label="Jump Forward" tooltip={jumpTooltip} setActiveTab={props.setActiveTab} />
+                </div>
                 <div id="resource-content">
                   <ResourceTabPanel resource={key()} />
                 </div>

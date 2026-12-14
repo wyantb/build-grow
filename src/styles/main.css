@@ -3201,3 +3201,26 @@ body.light-mode .skill-pill {
 body.light-mode .faith-purchase-row {
   border-bottom-color: #ddd;
 }
+
+/* The resource tab's jump buttons (compact in the tab row, full-titled by the
+   pane heading): small action buttons that do not stretch. */
+.tab-history-button {
+  flex-shrink: 0;
+  white-space: nowrap;
+  align-self: center;
+  padding: 4px 10px;
+  margin-right: 5px;
+  font-size: 0.8rem;
+}
+
+/* The resource pane's heading row: the title with the full-titled jump
+   buttons beside it. */
+.resource-tab-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.resource-tab-heading h2 {
+  margin-right: 8px;
+}

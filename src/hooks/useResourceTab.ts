@@ -28,15 +28,15 @@ export const isResourceTabTarget = (target: ResourceTabTarget): boolean =>
  * from world state, and never saved. It lives at module scope so the
  * resource panel (which opens the tab) and the village tabs (which show it)
  * share one source of truth, mirroring `useResourceFocus`. Clicking another
- * resource (or the population) retargets the same tab, and clicking the shown resource again
- * removes it.
+ * resource (or the population) retargets the same tab. Once created the tab
+ * stays for the rest of the browser session, so its history is never lost.
  */
 
 const [resourceTab, setResourceTab] = createSignal<ResourceTabTarget | null>(null);
 
 /**
  * The trades that were active when the gold tab was opened. They stay listed
- * until the tab is removed or retargeted, even if their orders are cleared.
+ * until the tab is retargeted, even if their orders are cleared.
  */
 const [pinnedTrades, setPinnedTrades] = createSignal<readonly MarketResource[]>([]);
 
@@ -48,50 +48,103 @@ export const pinTrades = (resources: readonly MarketResource[]): void => {
   setPinnedTrades([...resources]);
 };
 
-/** The resource the resource tab shows, or `null` when there is no tab. */
-export const getResourceTab = (): ResourceTabTarget | null => resourceTab();
+/** The most targets the back/forward history keeps. */
+export const RESOURCE_TAB_HISTORY_LIMIT = 50;
 
 /**
- * Point the resource tab at a resource. Ignored for resources that are not
- * focusable (the influence currencies have no jobs to list), so a
- * click on them is a no-op.
+ * Every target the resource tab has shown since it was opened, oldest first,
+ * and the index of the one it shows now. Session-only UI state, like the tab
+ * itself, and kept until the page closes. Retargeting while back in the
+ * history drops the later entries.
  */
-export const openResourceTab = (key: ResourceTabTarget): void => {
-  if (!isResourceTabTarget(key)) {
+const [history, setHistory] = createSignal<readonly ResourceTabTarget[]>([]);
+const [historyIndex, setHistoryIndex] = createSignal(-1);
+
+/** Show `key` as a new history entry, dropping any forward entries. */
+const pushHistory = (key: ResourceTabTarget): void => {
+  if (history()[historyIndex()] === key) {
+    return;
+  }
+
+  const kept = [...history().slice(0, historyIndex() + 1), key].slice(-RESOURCE_TAB_HISTORY_LIMIT);
+
+  setHistory(kept);
+  setHistoryIndex(kept.length - 1);
+};
+
+/** The tab's history, oldest first. */
+export const getResourceTabHistory = (): readonly ResourceTabTarget[] => history();
+
+/** The index in the history of the target the tab shows, or -1 with no tab. */
+export const getResourceTabIndex = (): number => historyIndex();
+
+/** True when there is an earlier target to jump back to. */
+export const canJumpBack = (): boolean => resourceTab() !== null && historyIndex() > 0;
+
+/** True when there is a later target to jump forward to. */
+export const canJumpForward = (): boolean =>
+  resourceTab() !== null && historyIndex() < history().length - 1;
+
+const jumpTo = (index: number): void => {
+  const key = history()[index];
+
+  if (key === undefined) {
     return;
   }
   if (key !== 'gold') {
     setPinnedTrades([]);
   }
+  setHistoryIndex(index);
   setResourceTab(key);
 };
 
-/**
- * Toggle the resource tab for a resource: target it when a different
- * resource (or none) is shown, remove the tab when the shown resource is
- * chosen again. Returns true when the tab now shows `key`. Ignored (returns
- * false) for resources that are not focusable.
- */
-export const toggleResourceTab = (key: ResourceTabTarget): boolean => {
-  if (!isResourceTabTarget(key)) {
+/** Show the previously viewed target. Returns true when the tab moved. */
+export const jumpBack = (): boolean => {
+  if (!canJumpBack()) {
     return false;
   }
-  if (resourceTab() === key) {
-    setPinnedTrades([]);
-    setResourceTab(null);
+  jumpTo(historyIndex() - 1);
 
+  return true;
+};
+
+/** Show the target viewed after this one, if the player jumped back. Returns true when the tab moved. */
+export const jumpForward = (): boolean => {
+  if (!canJumpForward()) {
+    return false;
+  }
+  jumpTo(historyIndex() + 1);
+
+  return true;
+};
+
+/** The resource the resource tab shows, or `null` when there is no tab. */
+export const getResourceTab = (): ResourceTabTarget | null => resourceTab();
+
+/**
+ * Point the resource tab at a resource, creating it on the first call. The
+ * tab is never removed once it exists, so showing the resource it already
+ * shows changes nothing. Ignored for resources that are not focusable (the
+ * influence currencies have no jobs to list). Returns true when the tab now
+ * shows `key`.
+ */
+export const openResourceTab = (key: ResourceTabTarget): boolean => {
+  if (!isResourceTabTarget(key)) {
     return false;
   }
   if (key !== 'gold') {
     setPinnedTrades([]);
   }
+  pushHistory(key);
   setResourceTab(key);
 
   return true;
 };
 
-/** Remove the resource tab. */
-export const closeResourceTab = (): void => {
+/** Remove the resource tab and forget its history. Tests use it to start clean. */
+export function resetResourceTab(): void {
   setPinnedTrades([]);
+  setHistory([]);
+  setHistoryIndex(-1);
   setResourceTab(null);
-};
+}

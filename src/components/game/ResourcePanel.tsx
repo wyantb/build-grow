@@ -9,7 +9,7 @@ import { WarningIcon } from '../ui/icons.js';
 import { RESOURCES, RAW_MATERIAL_RESOURCES, MANUFACTURED_RESOURCES, METAPHYSICAL_RESOURCES, INFLUENCE_RESOURCES } from '../../data/resources.js';
 import type { ResourceEnum, ResourceEntry, CappedResource } from '../../data/resources.js';
 import { focusResource, clearResourceFocus } from '../../hooks/useResourceFocus.js';
-import { getResourceTab, toggleResourceTab, isResourceTabTarget, pinTrades } from '../../hooks/useResourceTab.js';
+import { getResourceTab, openResourceTab, isResourceTabTarget, pinTrades } from '../../hooks/useResourceTab.js';
 import { getOrderedResources } from '../../data/market.js';
 import type { VillageTab } from '../../App.js';
 
@@ -227,12 +227,12 @@ const ResourceRow = (props: {
   };
 
   // Clicking a resource row opens the resource tab on that resource and
-  // jumps to it; clicking the shown resource again removes the tab. Ignored for resources with no jobs to list (the
+  // jumps to it; clicking the shown resource again just returns to the tab. Ignored for resources with no jobs to list (the
   // influences), so a click on those is a no-op rather than a silent failure.
   // Opening the gold tab pins the trades active at that moment.
   const onRowClick = (): void => {
     if (!isResourceTabTarget(props.row.key)) {return;}
-    if (toggleResourceTab(props.row.key)) {
+    if (openResourceTab(props.row.key)) {
       if (props.row.key === 'gold') {
         pinTrades(getOrderedResources(gameState.getMarketOrders()));
       }
@@ -323,7 +323,7 @@ const ResourcePanel: Component<{ openTab: (tab: VillageTab) => void }> = (props)
       <div
         class={getResourceTab() === 'population' ? 'resource-row population-row resource-row-filter-active' : 'resource-row population-row'}
         onClick={() => {
-          if (toggleResourceTab('population')) {
+          if (openResourceTab('population')) {
             props.openTab('resource');
           }
         }}
