@@ -521,6 +521,16 @@ export const BUILDING_TYPES: BuildingType[] = [
     category: 'Cultural District',
   },
   {
+    id: 'artisan_workshop',
+    name: 'Artisan Workshop',
+    description: 'A endearingly disorganized workshop of benches, lathes and a small glass kiln. Provides work for an even-better fed artisan, and houses one person.',
+    cost: { wood: 500, stone: 350, glass: 40, bronze: 120, brass: 5 },
+    requiresTechs: ['artisans'],
+    storageBonus: { curios: 5, plays: 12 },
+    housingBonus: 1,
+    category: 'Cultural District',
+  },
+  {
     id: 'research_club',
     name: 'Research Club',
     description: 'Social clubs where a learned society meets. Inspires one gentlewoman to work as a researcher. Also adds research cap.',

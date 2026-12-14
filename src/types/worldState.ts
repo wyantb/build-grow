@@ -757,6 +757,7 @@ export const createInitialState = (): WorldState => {
         coffee: 100,
         painting: 10,
         sculpture: 10,
+        curios: 10,
       },
     },
     rebirthPool: {

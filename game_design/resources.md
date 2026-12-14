@@ -171,6 +171,7 @@ manufactured-value floor in `catalogValueInvariants`.
 | Coffee | bought from Hephaestia (village 2); no job produces it | 16.5 | 100 | yes |
 | Painting | artist | 80 | 10 | no |
 | Sculpture | sculptor | 110 | 10 | no |
+| Curios | artisan | 48 | 10 | no |
 
 - **Coffee** declares `revealedByVillage` and `revealedByTech`: it is hidden
   until village 2 is friendly or Salon is researched, either one. A Trade
@@ -180,6 +181,8 @@ manufactured-value floor in `catalogValueInvariants`.
   2.475 gold/tick) costs what 4 bronze sell positions earn. A Salon Host
   drinks 0.05 coffee/tick, half a position, so one position feeds two hosts
   and each host costs 1.238 gold/tick.
-- **Painting** and **Sculpture** have no consumer. Producing them yields
-  cultural influence (`productionInfluence`), like plays.
+- **Painting**, **Sculpture** and **Curios** have no consumer except the
+  Temple of the Muse's bill. Producing them yields cultural influence
+  (`productionInfluence`), like plays. Curios arrive with the Artisans tech
+  (Belle Époque) from the artisan, who burns wood, brass, glass and plays.
 

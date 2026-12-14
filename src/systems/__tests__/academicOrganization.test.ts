@@ -18,7 +18,7 @@ describe('the academic organization line', () => {
     expect(root.period).toBe('belle_epoque');
     expect(TECH_PERIODS.belle_epoque.order).toBeGreaterThan(TECH_PERIODS.victorian.order);
     expect(Object.values(TECHNOLOGIES).filter((t) => t.period === 'belle_epoque').map((t) => t.id).sort())
-      .toEqual(['academic_organization', ...children, ...steamLine].sort());
+      .toEqual(['academic_organization', 'artisans', ...children, ...steamLine].sort());
     expect(root.researchCost).toBeGreaterThan(0);
   });
 

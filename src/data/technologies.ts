@@ -684,6 +684,14 @@ export const TECHNOLOGIES = {
     prereqs: ['academic_organization'],
     period: 'belle_epoque',
   }),
+  artisans: makeTech({
+    id: 'artisans',
+    name: 'Artisans',
+    description: 'Zinc and brass fittings, a stage for every craft: your people turn their hands to fine curios. Unlocks the Artisan Workshop and its artisan, and reveals the Temple of the Muse.',
+    researchCost: 30000,
+    prereqs: ['zinc_supply', 'dramatic_works'],
+    period: 'belle_epoque',
+  }),
   professional_explorers: makeTech({
     id: 'professional_explorers',
     name: 'Professional Explorers',

@@ -156,6 +156,7 @@ that a late save holds; raw materials are no longer part of the bill.
 | Salon | 300 wood, 300 stone, 200 clay, 30 glass, 50 plays | Salon | salon_host (1) | +20 coffee, +50 discourse storage |
 | Painter Studio | 400 wood, 250 stone, 20 glass, 150 paper | Painting | artist (1) | +5 painting, +12 plays storage, 1 housing |
 | Sculpture Studio | 250 wood, 500 stone, 250 clay, 40 concrete | Sculpture | sculptor (1) | +5 sculpture, +12 plays storage, 1 housing |
+| Artisan Workshop | 500 wood, 350 stone, 40 glass, 120 bronze, 5 brass | Artisans | artisan (1) | +5 curios, +12 plays storage, 1 housing |
 | Research Club | 400 wood, 500 stone, 40 glass, 300 paper, 10 manuscript | Learned Society | researcher (1) | +500 research, +25 discourse storage |
 | Research Lab | 20 steel, 60 glass, 150 concrete, 2500 research | Research Lab | research_assistant (1) | +1000 research storage |
 

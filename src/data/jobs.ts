@@ -515,12 +515,22 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     production: { sculpture: 0.1 },
     consumption: { clay: 0.6, plays: 0.15 },
   },
+  artisan: {
+    id: 'artisan',
+    name: 'Artisan',
+    description: 'Inspired by plays and all around them, artisans join wood, brass fittings and glass into fine curios.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'artisan_workshop',
+    // Curios carry the productionInfluence flag, so cultural influence
+    // follows the realized output at baseFactor per unit.
+    production: { curios: 0.1 },
+    consumption: { wood: 0.6, brass: 0.08, glass: 0.1, plays: 0.12 },
+  },
   researcher: {
     id: 'researcher',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     name: 'Researcher',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Turns a flood of discourse into serious research.',
+    description: 'Turns mere ideas into solid results; a true professional.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'research_club',
@@ -714,6 +724,7 @@ export const JOB_STATS: JobStatsCompleteMap = {
   salon_host: { primary: 'charisma', secondary: 'wisdom' },
   artist: { primary: 'dexterity', secondary: 'charisma' },
   sculptor: { primary: 'dexterity', secondary: 'strength' },
+  artisan: { primary: 'dexterity', secondary: 'intelligence' },
   researcher: { primary: 'intelligence', secondary: 'wisdom' },
   research_assistant: { primary: 'intelligence', secondary: 'dexterity' },
   supply_administrator: null,

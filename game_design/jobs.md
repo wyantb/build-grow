@@ -157,9 +157,15 @@ Three jobs arrive with the Glass / Observatory chain (see
 | Salon Host | Salon | 1.2 discourse/tick | 0.05 coffee/tick | charisma / wisdom |
 | Artist | Painter Studio | 0.1 painting/tick | 0.4 paper + 0.15 plays/tick | dexterity / charisma |
 | Sculptor | Sculpture Studio | 0.1 sculpture/tick | 0.6 clay + 0.15 plays/tick | dexterity / strength |
+| Artisan | Artisan Workshop | 0.1 curios/tick | 0.6 wood + 0.08 brass + 0.1 glass + 0.12 plays/tick | dexterity / intelligence |
 | Researcher | Research Club | 8 research/tick | 1.0 discourse/tick | intelligence / wisdom |
 | Research Assistant | Research Lab | 0.8 research + 0.15 discourse/tick | 0.5 paper/tick | intelligence / dexterity |
 
+- **Artisan** joins wood, brass fittings, glass and plays into curios, a
+  cultural manufactured good (baseFactor 48, tier 4). The output is worth about
+  1.57x its inputs, over the 1.5x floor in `catalogValueInvariants`. Curios
+  carry `productionInfluence`, so each unit yields 48 cultural influence, which
+  keeps one artisan's influence under a dramaturge's.
 - **Salon Host** produces six philosophers' worth of discourse. Its coffee
   is half of what one trade position carries, so one position feeds two hosts.
 - **Researcher** drinks five philosophers' worth of discourse, which is what

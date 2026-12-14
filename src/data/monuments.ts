@@ -174,6 +174,36 @@ export const MONUMENTS: MonumentType[] = [
     influenceType: 'scientific_influence',
     devotion: { name: 'Scientific Devotion', costs: [7, 10] },
   },
+  {
+    id: 'temple_of_the_muse',
+    name: 'Temple of the Muse',
+    description: 'Dedicated to every art your people have learned: the stage, the canvas, the chisel and the workshop. Inspires them to further exploration of art and beauty writ large.',
+    requiresTechs: ['artisans'],
+    // TODO Placeholder bill, sized from roughly 20 minutes of net income in the
+    // brian3SteamSpike debug state (plays ~5/s, sculpture ~2.5/s, painting
+    // ~1/s, concrete ~8.9/s, glass ~2.5/s) with curios at an assumed
+    // 1.5/s, and a cultural influence sink a little above the Unknown's. A
+    // 1% step of every capped line fits that state's storage.
+    baseCost: {
+      plays: 6000,
+      painting: 1500,
+      sculpture: 2000,
+      concrete: 8000,
+      glass: 2500,
+      curios: 1500,
+      cultural_influence: 200_000,
+    },
+    // Placeholder bonuses.
+    storageBonus: {
+      plays: 1000,
+      painting: 50,
+      sculpture: 50,
+      curios: 50,
+    },
+    jobSlots: { artist: 1, sculptor: 1, artisan: 1 },
+    influenceType: 'cultural_influence',
+    devotion: { name: 'Muse Devotion', costs: [8, 12] },
+  },
 ];
 
 const monumentsById = new Map(MONUMENTS.map((m) => [m.id, m]));

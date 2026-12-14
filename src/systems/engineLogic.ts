@@ -812,6 +812,7 @@ export function getMaxStorageState(
     manuscript: 'manuscript_binding',
     painting: 'painting',
     sculpture: 'sculpture',
+    curios: 'artisans',
   };
   if (techGate[resource] && !isTechnologyResearchedState(state, techGate[resource]!)) {
     return 0;
@@ -867,6 +868,7 @@ export function getStorageBreakdownState(
     manuscript: 'manuscript_binding',
     painting: 'painting',
     sculpture: 'sculpture',
+    curios: 'artisans',
   };
   if (techGate[resource] && !isTechnologyResearchedState(state, techGate[resource]!)) {
     return [];

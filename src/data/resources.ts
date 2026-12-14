@@ -471,6 +471,22 @@ export const RESOURCES = {
     unlocksTech: 'sculpture',
     productionInfluence: 'cultural_influence',
   }),
+  curios: makeResource({
+    capped: true,
+    name: 'Curios',
+    description: 'Beautiful pieces for your people. They carry your culture into every room.',
+    // Clears the 1.5x manufactured-value floor over its inputs with a modest
+    // margin; its influence is baseFactor per unit, so it stays below the
+    // painting and sculpture jobs' per-worker influence.
+    baseFactor: 48,
+    baseRarity: 8,
+    tradeable: false,
+    category: 'manufactured',
+    tier: 4,
+    production: 'artisan',
+    unlocksTech: 'artisans',
+    productionInfluence: 'cultural_influence',
+  }),
   /** Accumulated by explorers; measures how much of the world is known. */
   geo_knowledge: makeResource({
     capped: false,

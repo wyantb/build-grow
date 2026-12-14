@@ -168,11 +168,23 @@ at an assumed 4.52/s. It is meant to compete with research spending and the
 other sinks. Placeholder: the research_lab tech gate, the storage bonus and the
 Devotion costs.
 
+### Temple of the Muse
+
+Cultural influence sink, revealed by the `artisans` tech. Per finished copy: the
+same World Influence slots as the other temples (its Devotion is Muse
+Devotion), reading cultural influence; +1 artist, sculptor and artisan slot;
++1000 plays and +50 painting, sculpture and curios storage.
+
+Base bill (the first copy): 6000 plays, 1500 painting, 2000 sculpture, 8000
+concrete, 2500 glass, 1500 curios, 200000 cultural influence. Sized from
+about 20 minutes of net income in the `brian3SteamSpike` debug state, with
+curios at an assumed 1.5/s. Placeholder: the bill, the storage bonus, the
+job slots and the Devotion costs (8 and 12 Faith Power).
+
 More monuments are planned, at minimum one themed per influence.
 
 ### Later/planned
 
-of the Muse, for culture
 of the Arcane, for aether (challenge chain)
 of the Trader, for commerce (challenge chain)
 ?of the Warrior, for military? (evil uni challenge chain, or leviathon battle)

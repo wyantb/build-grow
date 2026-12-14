@@ -149,6 +149,9 @@ are all in hand.
   maker slot.
 - `dramatic_works` (21000, needs Academic Organization): each dramaturge
   lifts artists and sculptors by 0.10.
+- `artisans` (30000, needs Zinc Supply and Dramatic Works; Belle Époque, the
+  era of its latest prerequisite): the Artisan Workshop and the artisan, who
+  makes curios, and the Temple of the Muse.
 - `professional_explorers` (22500, needs Academic Organization): explorers
   produce 3x their base geo-knowledge and consume 0.4 paper/s (0.08/tick)
   each; every Explorer's Guild houses 1 more person.

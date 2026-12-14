@@ -44,6 +44,7 @@ observatory                  1311.5         18489.5        259402.1
 salon                        1570.0          2872.2          5227.2         23388.9        104862.6
 painter_studio                890.0          1629.9          2964.4         13259.5         59442.9
 sculpture_studio             1527.5          2786.5          5077.1         22754.3        102022.1
+artisan_workshop             1922.5          3518.3          6395.6         28648.6        128408.4
 research_club                1930.0          3545.6          6439.5         28751.9        128907.8
 research_lab                 2385.0          4372.0          7949.5         35536.5        159301.0
 school_supply_depot          4650.0         65398.0        919565.0
@@ -55,5 +56,6 @@ exports[`monument effective influence cost snapshot > lists each monument's effe
 monument                             #1            #2            #3            #4            #5            #6            #8           #10
 temple_of_the_grand_forge      211850.0      847400.0     1271100.0     2118500.0     3389600.0     5508100.0    14405800.0    37709300.0
 monument_of_the_unknown        598400.0     2393600.0     3590400.0     5984000.0     9574400.0    15558400.0    40691200.0   106515200.0
+temple_of_the_muse             745250.0     2981000.0     4471500.0     7452500.0    11924000.0    19376500.0    50677000.0   132654500.0
 "
 `;
