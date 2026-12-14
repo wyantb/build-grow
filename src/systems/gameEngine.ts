@@ -59,6 +59,10 @@ import {
   getSmithPerk,
   SMITH_PERK_MAX_LEVEL,
   smithPerkBuyKey,
+  SINGLE_YIELD_MAX_LEVEL,
+  SINGLE_YIELD_RESOURCES,
+  isResourceEverDiscovered,
+  singleYieldBuyKey,
   TRADE_PARTNER_ELIGIBLE_RESOURCES,
   CITY_VAULT_FLAT_STORAGE,
   CITY_VAULT_ELIGIBLE_RESOURCES,
@@ -125,6 +129,8 @@ import {
   getDevotionCostState,
   getSmithPerkLevelState,
   getSmithPerkCostState,
+  getSingleYieldLevelState,
+  getSingleYieldCostState,
   getExtraTradeRouteCapState,
   getMonumentCompleted,
   getMonumentProgress,
@@ -785,7 +791,7 @@ class GameEngine {
     const faithProdMult: Partial<Record<string, number>> = {};
     for (const key of RESOURCE_DISPLAY_ORDER) {
       const category = getResourceCategory(key);
-      faithProdMult[key] = category ? getFaithProductivityMultiplierState(this.state, category) : 1;
+      faithProdMult[key] = category ? getFaithProductivityMultiplierState(this.state, category, key) : 1;
     }
 
     // World Influence production boost (Pillar D): a terminal multiplier on
@@ -1994,6 +2000,47 @@ class GameEngine {
     this.notify();
 
     return true;
+  }
+
+  /** A raw resource's Single Yield level owned (0 to its top level). */
+  getSingleYieldLevel(resource: ResourceEnum): number {
+    return getSingleYieldLevelState(this.state, resource);
+  }
+
+  /** The Faith Power cost of a resource's next Single Yield level (0 when maxed out). */
+  getSingleYieldCost(resource: ResourceEnum): number {
+    return getSingleYieldCostState(this.state, resource);
+  }
+
+  /** Whether a resource's next Single Yield level can be bought: it is a raw resource, not maxed out, and affordable. */
+  canAffordSingleYield(resource: ResourceEnum): boolean {
+    return SINGLE_YIELD_RESOURCES.includes(resource)
+      && this.getSingleYieldLevel(resource) < SINGLE_YIELD_MAX_LEVEL
+      && this.state.prestige.faithPower >= this.getSingleYieldCost(resource);
+  }
+
+  /**
+   * Buy one Single Yield level for a raw resource (+5% of its production;
+   * the last level doubles the boost). Returns false for a non-raw
+   * resource, a maxed-out one, or an unaffordable level.
+   */
+  purchaseSingleYield(resource: ResourceEnum): boolean {
+    if (!this.canAffordSingleYield(resource)) {
+      return false;
+    }
+    this.state.prestige.faithPower -= this.getSingleYieldCost(resource);
+    const key = singleYieldBuyKey(resource);
+    this.state.prestige.purchases[key] = (this.state.prestige.purchases[key] ?? 0) + 1;
+    this.notify();
+
+    return true;
+  }
+
+  /** The raw resources the avatar has ever discovered, in any loop, in catalog order. */
+  getSingleYieldDiscoveredResources(): readonly ResourceEnum[] {
+    const discovered = this.state.prestige.discoveredTechnologies;
+
+    return SINGLE_YIELD_RESOURCES.filter((resource) => isResourceEverDiscovered(resource, discovered));
   }
 
   /** How many Lineage buys the player owns for one species+stat. */
@@ -3674,7 +3721,7 @@ class GameEngine {
         this.getActiveGranters(),
         new Set(this.state.researchedTechnologies),
       ),
-      faith: category ? getFaithProductivityMultiplierState(this.state, category) : 1,
+      faith: category ? getFaithProductivityMultiplierState(this.state, category, resource) : 1,
       worldInfluence: boostable ? getProductionBoostState(this.state) : 1,
       district: getJobShamanBoostState(this.state, jobId),
     };
@@ -4004,7 +4051,7 @@ class GameEngine {
     const faithProdMult: Partial<Record<string, number>> = {};
     for (const key of RESOURCE_DISPLAY_ORDER) {
       const category = getResourceCategory(key);
-      faithProdMult[key] = category ? getFaithProductivityMultiplierState(this.state, category) : 1;
+      faithProdMult[key] = category ? getFaithProductivityMultiplierState(this.state, category, key) : 1;
     }
 
     // World Influence production boost, mirroring the tick path so the rate
@@ -4169,7 +4216,7 @@ class GameEngine {
     const unlockedTechs = new Set(this.state.researchedTechnologies);
     const category = getResourceCategory(resource);
     const faithMult = category
-      ? getFaithProductivityMultiplierState(this.state, category)
+      ? getFaithProductivityMultiplierState(this.state, category, resource)
       : 1;
     // The World Influence boost (raw and manufactured) or the accrual
     // multiplier (influence), the same per-resource term the tick applies.
@@ -4389,7 +4436,7 @@ class GameEngine {
     const faithProdMult: Partial<Record<string, number>> = {};
     for (const key of RESOURCE_DISPLAY_ORDER) {
       const category = getResourceCategory(key);
-      faithProdMult[key] = category ? getFaithProductivityMultiplierState(this.state, category) : 1;
+      faithProdMult[key] = category ? getFaithProductivityMultiplierState(this.state, category, key) : 1;
     }
     const prodBoostMult = this.getProductionBoostMultipliers();
 

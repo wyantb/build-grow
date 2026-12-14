@@ -46,6 +46,10 @@ import {
   SMITH_PERK_MAX_LEVEL,
   smithPerkBuyKey,
   smithPerkCost,
+  SINGLE_YIELD_MAX_LEVEL,
+  singleYieldBuyKey,
+  singleYieldCost,
+  singleYieldMultiplier,
   tradePartnerBuyKey,
   type SimpleFaithBuyId,
 } from '../data/faithBuys.js';
@@ -235,11 +239,13 @@ export function getCityVaultAddendState(state: WorldState, resource: CappedResou
  * consumption, and only to raw-material and manufactured resources
  * (research and other metaphysical production are excluded). Stacks
  * multiplicatively with stat and tool boosts; see `game_design/rebirth.md`
- * (Faith Power).
+ * (Faith Power). Given a raw `resource`, its Single Yield multiplier stacks
+ * on top.
  */
 export function getFaithProductivityMultiplierState(
   state: WorldState,
   category: ResourceCategory,
+  resource?: string,
 ): number {
   if (category !== 'rawMaterial' && category !== 'manufactured') {
     return 1;
@@ -248,8 +254,21 @@ export function getFaithProductivityMultiplierState(
   const perBuy = category === 'rawMaterial'
     ? 0.05 * faithBuyCount(state, 'yield')
     : 0.05 * faithBuyCount(state, 'craftsmanship');
+  const single = category === 'rawMaterial' && resource
+    ? singleYieldMultiplier(getSingleYieldLevelState(state, resource))
+    : 1;
 
-  return 1 + foundation + perBuy;
+  return (1 + foundation + perBuy) * single;
+}
+
+/** A raw resource's Single Yield level: its purchases count, capped at the top level. */
+export function getSingleYieldLevelState(state: WorldState, resource: string): number {
+  return Math.min(state.prestige.purchases[singleYieldBuyKey(resource as ResourceEnum)] ?? 0, SINGLE_YIELD_MAX_LEVEL);
+}
+
+/** The Faith Power cost of a resource's next Single Yield level (0 when maxed out). */
+export function getSingleYieldCostState(state: WorldState, resource: string): number {
+  return singleYieldCost(getSingleYieldLevelState(state, resource));
 }
 
 /** The category of a resource, looked up from the catalog. */

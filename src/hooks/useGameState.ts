@@ -923,6 +923,44 @@ export const useGameState = () => {
     return true;
   };
 
+  /** A raw resource's Single Yield level owned (0 to its top level). */
+  const getSingleYieldLevel = (resource: ResourceEnum): number => {
+    trackFaithLedger();
+
+    return gameEngine.getSingleYieldLevel(resource);
+  };
+
+  /** The Faith Power cost of a resource's next Single Yield level (0 when maxed out). */
+  const getSingleYieldCost = (resource: ResourceEnum): number => {
+    trackFaithLedger();
+
+    return gameEngine.getSingleYieldCost(resource);
+  };
+
+  /** Whether a resource's next Single Yield level can be bought. */
+  const canAffordSingleYield = (resource: ResourceEnum): boolean => {
+    trackFaithLedger();
+
+    return gameEngine.canAffordSingleYield(resource);
+  };
+
+  /** Buy a resource's next Single Yield level. Mirrors the ledger after. */
+  const purchaseSingleYield = (resource: ResourceEnum): boolean => {
+    if (!gameEngine.purchaseSingleYield(resource)) {
+      return false;
+    }
+    mirrorEngineState();
+
+    return true;
+  };
+
+  /** The raw resources ever discovered in any loop. Reads the reactive discovered-tech ledger. */
+  const getSingleYieldDiscoveredResources = (): readonly ResourceEnum[] => {
+    void state.prestige.discoveredTechnologies.length;
+
+    return gameEngine.getSingleYieldDiscoveredResources();
+  };
+
   /** How many Lineage buys the player owns for one species+stat. */
   const getLineageCount = (speciesId: string, stat: StatName): number => {
     trackFaithLedger();
@@ -1635,6 +1673,11 @@ export const useGameState = () => {
     getSmithPerkCost,
     canAffordSmithPerk,
     purchaseSmithPerk,
+    getSingleYieldLevel,
+    getSingleYieldCost,
+    canAffordSingleYield,
+    purchaseSingleYield,
+    getSingleYieldDiscoveredResources,
     getLineageCount,
     getLineageCost,
     canAffordLineage,

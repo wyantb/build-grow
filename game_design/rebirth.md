@@ -158,6 +158,7 @@ to date, read-only, each with its description as a tooltip and a level count
 | Scholarship | 5 | forever | +5% research storage cap per buy |
 | Yield | 2 | forever | +5% raw material productivity per buy |
 | Craftsmanship | 3 | forever | +5% manufactured resource productivity per buy |
+| Single Yield | 1 per level (flat) | 3 levels per raw resource | +5% production of one raw resource per level; the third level doubles the boost (x1.05, x1.10, x1.30) |
 | Lineage | varies | per-species-per-stat | +2 to one species stat |
 | City Vault | exponential | per-resource | +200 flat storage to the city center for one resource |
 | Smith Perks (bronze / iron / steel) | 3 then 6 / 5 then 8 / 6 then 10 | 2 steps per smith perk, bought in order | Step 1 makes the smith's tool improvement compound per worker; step 2 opens a tech in future worlds that extends the improvement to the matching caster |
@@ -190,6 +191,17 @@ to date, read-only, each with its description as a tooltip and a level count
   Lining). Researching it adds the matching caster to the smith's `byTech`
   boost: bronzesmith to Bronze Caster, blacksmith to Iron Smelter, steelsmith to
   Steelworker, at the smith's own rate.
+- **Single Yield** is one row directly below Yield in the Upgrades list. Its
+  button opens a dialog with a row per raw resource the avatar has ever
+  discovered: the resource has no unlock tech, or its unlock (or reveal) tech
+  is in `prestige.discoveredTechnologies`, the cross-loop researched-tech
+  ledger Instinctive Memory reads. Each resource has its own three-level buy
+  (a flat 1 FP per level, in `SINGLE_YIELD_COSTS`). The ledger key is
+  `single_yield:<resource>` and the level is its purchase count, capped at 3.
+  Each level adds +5% to that resource's production, and owning all three
+  doubles the total, so the multiplier is x1.05, x1.10, then x1.30. It
+  multiplies on top of Foundation Productivity and Yield for that resource
+  only, and never applies to consumption.
 - **City Vault** adds `+200` flat storage to the city center for one named
   resource. The *n*-th buy of a given resource costs `3 × 2ⁿ` Faith Power
   (1st: 6, 2nd: 12, 3rd: 24, ...). Different resources track

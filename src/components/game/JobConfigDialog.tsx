@@ -22,7 +22,6 @@ const JobConfigDialog: Component<{
       if (target.enabled !== enabled) gameState.setBoostTarget(props.jobId, target.techId, enabled);
     }
   };
-  const extraPercent = () => Math.round((JOBS[props.jobId]?.targetConfig?.consumptionPerExtraTarget ?? 0) * 100);
 
   return (
     <Dialog
@@ -35,9 +34,7 @@ const JobConfigDialog: Component<{
         fallback={<div class="dialog-row">Research a steam-driven technology to choose what this job powers.</div>}
       >
         <div class="dialog-row">
-          {/* TODO BRIAN */}
           <button class="settings-button" onClick={() => setAll(true)}>Check all</button>
-          {/* TODO BRIAN */}
           <button class="settings-button" onClick={() => setAll(false)}>Uncheck all</button>
         </div>
         <For each={config()?.targets ?? []} keyed={(t) => t.techId}>
@@ -58,7 +55,7 @@ const JobConfigDialog: Component<{
           <span class="dialog-value">{`×${(config()?.consumptionMultiplier ?? 1).toFixed(2)} steam parts`}</span>
         </div>
         <div class="dialog-row">
-          Notes: powered jobs both consume (typically 2x) and produce (typically 2.1x) more.
+          Notes: powered jobs both consume (typically 2x) and produce (typically 2.1-2.25x) more.
         </div>
       </Show>
     </Dialog>

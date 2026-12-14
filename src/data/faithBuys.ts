@@ -12,10 +12,11 @@
  *    Craftsmanship) are keyed by a plain `id`. The repeatable % buys are
  *    flat-cost-forever (per Brian): the cost never rises with the count
  *    owned.
- *  - **Parameterized buys** (Lineage, City Vault, Devotion, smith perks)
- *    are keyed by an `id` carrying a parameter — `lineage:<species>:<stat>`,
- *    `city_vault:<resource>`, `devotion:<monument>` and
- *    `smith_perk:<job>` — so the flat `purchases` ledger can track how
+ *  - **Parameterized buys** (Lineage, City Vault, Devotion, smith perks,
+ *    Single Yield) are keyed by an `id` carrying a parameter —
+ *    `lineage:<species>:<stat>`, `city_vault:<resource>`,
+ *    `devotion:<monument>`, `smith_perk:<job>` and
+ *    `single_yield:<resource>` — so the flat `purchases` ledger can track how
  *    many of each specific buy a player owns. Their cost curves depend on
  *    the parameter and the count already owned.
  */
@@ -319,6 +320,61 @@ export const smithPerkCost = (smithJobId: string, level: number): number =>
   getSmithPerk(smithJobId)?.costs[level] ?? 0;
 
 /**
+ * Single Yield: a leveled buy per raw resource, a +5% production boost to that
+ * one resource per level. The key is `single_yield:<resource>` and the level
+ * is its purchase count. Owning all of a resource's levels doubles its total
+ * boost (1.05, 1.10, then 1.30).
+ */
+export const singleYieldBuyKey = (resource: ResourceEnum): string => `single_yield:${resource}`;
+
+/** The production bonus one Single Yield level grants before the final doubling. */
+export const SINGLE_YIELD_STEP_BONUS = 0.05;
+
+// Flat 1 FP per level (Brian): one resource's boost is narrow next to Yield.
+/** The Faith Power cost of each Single Yield level for one resource; every level costs the same flat amount. */
+export const SINGLE_YIELD_COSTS: readonly number[] = [1, 1, 1];
+
+/** The top Single Yield level of a resource. */
+export const SINGLE_YIELD_MAX_LEVEL = SINGLE_YIELD_COSTS.length;
+
+/** The Faith Power cost of the next Single Yield level at `level` owned (0 when maxed out). */
+export const singleYieldCost = (level: number): number => SINGLE_YIELD_COSTS[level] ?? 0;
+
+/** The production multiplier one resource gets from `level` Single Yield buys. */
+export const singleYieldMultiplier = (level: number): number => {
+  const owned = Math.min(Math.max(level, 0), SINGLE_YIELD_MAX_LEVEL);
+  const bonus = owned * SINGLE_YIELD_STEP_BONUS;
+
+  return 1 + (owned >= SINGLE_YIELD_MAX_LEVEL ? bonus * 2 : bonus);
+};
+
+/**
+ * The raw resources a Single Yield buy may target, in catalog order. The
+ * dialog lists the ones the player has ever discovered.
+ */
+export const SINGLE_YIELD_RESOURCES: readonly ResourceEnum[] = (
+  Object.entries(RESOURCES) as [ResourceEnum, { category: string }][]
+)
+  .filter(([, r]) => r.category === 'rawMaterial')
+  .map(([key]) => key);
+
+/**
+ * Whether a raw resource has ever been discovered, given the techs
+ * researched in any loop: its unlock tech (or reveal tech) is among them, or
+ * it needs no tech at all.
+ */
+export const isResourceEverDiscovered = (
+  resource: ResourceEnum,
+  discoveredTechs: readonly string[],
+): boolean => {
+  const entry = RESOURCES[resource] as { unlocksTech: string | null; revealedByTech?: string };
+  const techs = [entry.unlocksTech, entry.revealedByTech].filter((id): id is string => !!id);
+  if (techs.length === 0) {return true;}
+
+  return techs.some((id) => discoveredTechs.includes(id));
+};
+
+/**
  * The capped resources a City Vault buy may target. Every capped resource
  * the catalog knows about is eligible; gold is uncapped so it is excluded
  * by the `capped` flag rather than a hand-written list.
@@ -376,6 +432,9 @@ export const faithPurchaseName = (key: string): string => {
   if (kind === 'smith_perk' && first) {
     return `${getSmithPerk(first)?.name ?? first} Perk`;
   }
+  if (kind === 'single_yield' && first) {
+    return `Single Yield - ${RESOURCES[first as ResourceEnum]?.name ?? first}`;
+  }
 
   return FAITH_BUYS[key as SimpleFaithBuyId]?.name ?? key;
 };
@@ -432,6 +491,9 @@ export const faithPurchaseDescription = (key: string, count: number): string => 
 
     return steps.join(' ');
   }
+  if (kind === 'single_yield' && first) {
+    return `+${SINGLE_YIELD_STEP_BONUS * 100}% ${RESOURCES[first as ResourceEnum]?.name ?? first} production per buy; the final buy doubles the whole boost.`;
+  }
 
   return FAITH_BUYS[key as SimpleFaithBuyId]?.description ?? '';
 };
@@ -440,7 +502,7 @@ export const faithPurchaseDescription = (key: string, count: number): string => 
 export const isRepeatableFaithPurchase = (key: string): boolean => {
   const kind = key.split(':')[0];
   if (kind === 'trade_partner') return false;
-  if (kind === 'lineage' || kind === 'city_vault' || kind === 'devotion' || kind === 'smith_perk') return true;
+  if (kind === 'lineage' || kind === 'city_vault' || kind === 'devotion' || kind === 'smith_perk' || kind === 'single_yield') return true;
   if (key === EXTRA_TRADE_ROUTES_BUY_ID) return true;
 
   return FAITH_BUYS[key as SimpleFaithBuyId]?.repeatable ?? false;

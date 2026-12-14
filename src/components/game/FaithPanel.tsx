@@ -1,10 +1,11 @@
 import { For, Show, createMemo, createSignal } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
-import { FAITH_BUYS, LINEAGE_STAT_GAIN, DEVOTION_MONUMENT_IDS, devotionMaxLevel, devotionName, devotionDescription, smithPerkStepDescription, SIMPLE_FAITH_BUY_IDS, isSimpleFaithBuyMaxed, simpleFaithBuyCost, SMITH_PERKS, SMITH_PERK_MAX_LEVEL, type SimpleFaithBuyId } from '../../data/faithBuys.js';
+import { FAITH_BUYS, LINEAGE_STAT_GAIN, DEVOTION_MONUMENT_IDS, devotionMaxLevel, devotionName, devotionDescription, smithPerkStepDescription, SIMPLE_FAITH_BUY_IDS, isSimpleFaithBuyMaxed, simpleFaithBuyCost, SMITH_PERKS, SMITH_PERK_MAX_LEVEL, SINGLE_YIELD_MAX_LEVEL, SINGLE_YIELD_STEP_BONUS, singleYieldMultiplier, type SimpleFaithBuyId } from '../../data/faithBuys.js';
 import { RESOURCES, type CappedResource, type ResourceEnum } from '../../data/resources.js';
 import { SPECIES, STAT_NAMES, STAT_LABELS, type StatName } from '../../data/species.js';
 import Tooltip from '../ui/Tooltip.js';
+import Dialog from '../ui/Dialog.js';
 
 /**
  * The Faith Power panel, shown as a tab in the rebirth view.
@@ -43,6 +44,10 @@ const FaithPanel: Component = () => {
 
   // Finished one-time upgrades are tucked away unless the player asks.
   const [showCompleted, setShowCompleted] = createSignal(false);
+
+  // Single Yield: the dialog lists every raw resource ever discovered.
+  const [singleYieldOpen, setSingleYieldOpen] = createSignal(false);
+  const singleYieldResources = createMemo(() => gameState.getSingleYieldDiscoveredResources());
 
   const cityVaultResources = createMemo(() => gameState.getCityVaultEligibleResources());
 
@@ -92,6 +97,7 @@ const FaithPanel: Component = () => {
                 && (entry.requiresBuys ?? []).every((required) => gameState.getFaithBuyCount(required) > 0));
 
               return (
+                <>
                 <Show when={offered() && (!maxed() || showCompleted())}>
                 <div class="faith-buy-row">
                   <div class="faith-buy-info">
@@ -110,11 +116,76 @@ const FaithPanel: Component = () => {
                   </button>
                 </div>
                 </Show>
+                {/* Single Yield sits directly below Yield. */}
+                <Show when={id === 'yield'}>
+                  <div class="faith-buy-row">
+                    <div class="faith-buy-info">
+                      <span class="faith-buy-name">Single Yield</span>
+                      <span class="faith-buy-desc">
+                        +{SINGLE_YIELD_STEP_BONUS * 100}% production of one raw resource per buy, up to {SINGLE_YIELD_MAX_LEVEL} buys each.
+                        Owning all {SINGLE_YIELD_MAX_LEVEL} doubles that resource's boost.
+                      </span>
+                    </div>
+                    <button
+                      class="action-button"
+                      type="button"
+                      onClick={() => setSingleYieldOpen(true)}
+                    >
+                      Choose
+                    </button>
+                  </div>
+                </Show>
+                </>
               );
             }}
           </For>
         </div>
       </section>
+
+      <Dialog
+        open={singleYieldOpen()}
+        onClose={() => setSingleYieldOpen(false)}
+        title="Single Yield"
+        panelId="single-yield-dialog"
+      >
+        <p class="rebirth-hint">
+          Raw resources you've discovered. Each buy adds +{SINGLE_YIELD_STEP_BONUS * 100}% to that resource's
+          production; the last buy doubles the whole boost.
+        </p>
+        <div class="faith-buy-list">
+          <For each={singleYieldResources()}>
+            {(resource) => {
+              const level = createMemo(() => gameState.getSingleYieldLevel(resource));
+              const cost = createMemo(() => gameState.getSingleYieldCost(resource));
+              const affordable = createMemo(() => gameState.canAffordSingleYield(resource));
+
+              return (
+                <div class="faith-buy-row">
+                  <div class="faith-buy-info">
+                    <span class="faith-buy-name">{RESOURCES[resource].name}</span>
+                    <span class="faith-buy-owned">
+                      Level {level()} of {SINGLE_YIELD_MAX_LEVEL} (x{singleYieldMultiplier(level())})
+                    </span>
+                  </div>
+                  <Show
+                    when={level() < SINGLE_YIELD_MAX_LEVEL}
+                    fallback={<span class="faith-buy-owned">Maxed</span>}
+                  >
+                    <button
+                      class="action-button"
+                      type="button"
+                      disabled={!affordable()}
+                      onClick={() => gameState.purchaseSingleYield(resource)}
+                    >
+                      {cost()} FP
+                    </button>
+                  </Show>
+                </div>
+              );
+            }}
+          </For>
+        </div>
+      </Dialog>
 
       {/* Monument Devotion: one buy per monument, gating its production boost and cap bonus. */}
       <section class="faith-section">
