@@ -641,11 +641,11 @@ export const JOBS: Record<string, JobCatalogEntry> = {
       // Targets set their own rates; perWorker is the 100% most of them get.
       perWorker: 1.0,
       byTech: {
-        steam_bronze: { bronze_caster: 1.1 },
-        steam_iron: { iron_caster: 1.1 },
+        steam_bronze: { bronze_caster: 1.25 },
+        steam_iron: { iron_caster: 1.2 },
+        steam_brass: { brass_caster: 1.2 },
         steam_steel: { steelworker: 1.1 },
-        steam_brass: { brass_caster: 1.1 },
-        steam_concrete: { concrete_mixer_job: 1.1 },
+        steam_concrete: { concrete_mixer_job: 1.15 },
         steam_paper: { paper_maker: 0.8 },
       },
     },
