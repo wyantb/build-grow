@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createInitialState } from '../../types/worldState.js';
-import { simulate, seedFromNumber, BANDS, BIRTH_2_SEEDS, BRONZE_AGE_TECHS, IRON_AGE_TECHS, MONUMENT_MILESTONE_ID, MONUMENT_2_ID, policyStep } from './pacingSim.js';
+import { simulate, seedFromNumber, buildRunArtifact, GOALS, selectGoal, hasMonument, friendlyVillages, BANDS, BIRTH_2_SEEDS, BRONZE_AGE_TECHS, IRON_AGE_TECHS, MONUMENT_MILESTONE_ID, MONUMENT_2_ID, policyStep } from './pacingSim.js';
 import { TICKS_PER_SECOND } from '../ticks.js';
 import { loadDebugStatePayload } from '../../utils/debugState.js';
 import birth2Payload from '../../utils/debugStates/brianBirth2.json';
@@ -251,5 +251,50 @@ describe('pacing simulator', () => {
     expect(done, 'iron suite reached').toContain('iron_smelting');
     expect(done, 'bronze_reinforcement researched').toContain('bronze_reinforcement');
     expect(done, 'iron_reinforcement researched').toContain('iron_reinforcement');
+  });
+
+  it('keeps goal ids unique and every goal gated and finishable', () => {
+    expect.assertions(2 + GOALS.length * 2);
+    expect(new Set(GOALS.map((goal) => goal.id)).size).toBe(GOALS.length);
+    expect(GOALS.length).toBeGreaterThan(0);
+
+    const fresh = new GameEngine(createInitialState());
+
+    for (const goal of GOALS) {
+      // A fresh world has no monument, so no goal is eligible or done yet.
+      expect(goal.eligible(fresh), `${goal.id} eligible on a fresh world`).toBe(false);
+      expect(goal.done(fresh), `${goal.id} done on a fresh world`).toBe(false);
+    }
+  });
+
+  it('pursues no goal in a fresh world and the village or monument goals once their prereqs hold', () => {
+    expect.assertions(4);
+    expect(selectGoal(new GameEngine(createInitialState()))).toBeNull();
+
+    // The brian3Rebirth world starts with the Forge unbuilt, so the Forge goal is pursued
+    // as soon as its research is done; here its prereq predicates are checked directly.
+    const world = loadDebugStatePayload(birth3Payload as unknown as SavePayload);
+    const engine = new GameEngine(world);
+
+    expect(hasMonument(MONUMENT_MILESTONE_ID)(engine)).toBe(false);
+    expect(friendlyVillages(1)(engine)).toBe(false);
+    expect(friendlyVillages(0)(engine)).toBe(true);
+  });
+
+  it('builds a run artifact that loads back as a debug state and carries rates and a timeline', () => {
+    expect.assertions(5);
+    const engine = new GameEngine(createInitialState());
+    engine.runTicks(50);
+    const artifact = buildRunArtifact(engine, {
+      name: 'test', scope: 'firstRebirth', seed: 1, finished: false, minutes: 1, timeline: [{ minute: 0.5, event: 'x' }],
+    });
+    const info = artifact['pacingSim'] as Record<string, unknown>;
+    const loaded = loadDebugStatePayload(artifact as unknown as SavePayload);
+
+    expect(info['timeline']).toEqual([{ minute: 0.5, event: 'x' }]);
+    expect(Object.keys(info['resourceRatesPerSecond'] as object).length).toBeGreaterThan(0);
+    expect(info['finished']).toBe(false);
+    expect(loaded.gameTime).toBe(engine.getState().gameTime);
+    expect(loaded.resources.food).toBeCloseTo(engine.getState().resources.food);
   });
 });

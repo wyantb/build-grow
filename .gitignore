@@ -166,3 +166,6 @@ vite.config.ts.timestamp-*
 # GitHub Pages deploy worktree (scripts/deploy.mjs)
 .gh-pages-worktree
 .gh-pages-tmp
+
+# Pacing sim run artifacts (measurements for the dev; never committed)
+src/systems/__tests__/__test_data__/

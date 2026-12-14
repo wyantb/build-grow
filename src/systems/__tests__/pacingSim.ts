@@ -1,4 +1,9 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { expect } from 'vitest';
 import GameEngine from '../gameEngine.js';
+import { serializeState } from '../saveSystem.js';
 import { createInitialState } from '../../types/worldState.js';
 import type { Resource, ResourceOptional, WorldState } from '../../types/worldState.js';
 import { TICKS_PER_SECOND } from '../ticks.js';
@@ -78,6 +83,8 @@ export const VICTORIAN_TECHS = [
   'salon_theatre',
   'learned_society',
   'research_lab',
+  'painting',
+  'sculpture',
   'medicine',
 ] as const;
 
@@ -142,6 +149,8 @@ const POLICY_BUILD_ORDER = [
   'salon',
   'research_club',
   'research_lab',
+  'painter_studio',
+  'sculpture_studio',
 ] as const;
 
 /** Whether `scope` plays the classical-age policy (job priorities, plays floor). */
@@ -187,7 +196,9 @@ const buildCap = (engine: GameEngine, id: string, scope: Scope): number => {
   const forgeDone = engine.getMonumentCompleted(MONUMENT_MILESTONE_ID) > 0;
   const victorian = scope === 'victorian' && forgeDone ? VICTORIAN_BUILD_CAPS[id] : undefined;
 
-  return victorian ?? raised ?? POLICY_BUILD_CAPS[id] ?? 1;
+  const goalRaised = currentGoal(engine)?.buildCaps?.[id];
+
+  return Math.max(victorian ?? raised ?? POLICY_BUILD_CAPS[id] ?? 1, goalRaised ?? 0);
 };
 
 /** Hard cap on copies of a building, so scaling costs stay sane. */
@@ -223,6 +234,251 @@ const POLICY_BUILD_CAPS: Record<string, number> = {
   observatory: 1,
   hut: Infinity,
 };
+
+// ----------------------------------------------------------------- goals
+
+/** A condition on the world; goals compose their gates from these. */
+export type Prereq = (engine: GameEngine) => boolean;
+
+/** At least `n` copies of a building stand. */
+export const hasBuildings = (id: string, n = 1): Prereq => (engine) =>
+  (engine.getState().buildingCounts[id] ?? 0) >= n;
+
+/** The tech is researched. */
+export const hasTech = (id: string): Prereq => (engine) => engine.isTechnologyResearched(id);
+
+/** At least `copies` finished copies of the monument. */
+export const hasMonument = (id: string, copies = 1): Prereq => (engine) =>
+  engine.getMonumentCompleted(id) >= copies;
+
+/** The monument's research is done and its build can start. */
+export const monumentAvailable = (id: string): Prereq => (engine) => engine.isMonumentAvailable(id);
+
+/** At least `n` villages are friendly. */
+export const friendlyVillages = (n: number): Prereq => (engine) => engine.getFriendlyVillageCount() >= n;
+
+/** The village at `index` (0-based, in discovery order) has been discovered. */
+export const villageDiscovered = (index: number): Prereq => (engine) => {
+  const village = engine.getState().exploration.villages[index];
+
+  return village !== undefined && village.status !== 'undiscovered';
+};
+
+/** The market holds at least `n` trade positions (merchants plus caravanserai). */
+export const tradePositionsAtLeast = (n: number): Prereq => (engine) =>
+  getTradeCapacity(engine.getMerchantCount(), engine.getCaravanseraiCount()) >= n;
+
+/** Every prereq holds. */
+export const allOf = (...prereqs: Prereq[]): Prereq => (engine) => prereqs.every((p) => p(engine));
+
+/** The prereq does not hold. */
+export const not = (prereq: Prereq): Prereq => (engine) => !prereq(engine);
+
+/** A market allocation a goal forces while it is active and `when` holds. */
+export interface GoalTrade {
+  when: Prereq;
+  side: 'sell' | 'buy';
+  resource: MarketResource;
+  count: number;
+}
+
+/**
+ * A goal the policy pursues: while it is active, its job caps replace the
+ * status-quo allocation for the jobs it names, its trade holds keep the
+ * market from selling the resources it needs, and its trades are forced.
+ * Everything it does not name keeps the status quo of the scope.
+ */
+export interface Goal {
+  id: string;
+  /** The goal can be pursued: its prereq buildings, techs, monuments and villages stand. */
+  eligible: Prereq;
+  /** The goal's target is met; it is never pursued again. */
+  done: Prereq;
+  /** Job id → cap while the goal is active. A named job is staffed ahead of the status-quo list and ignores its step-aside rules. */
+  jobCaps?: Record<string, number>;
+  /** Job caps that depend on the world, merged over `jobCaps` (e.g. the cheaper smith). */
+  dynamicJobCaps?: (engine: GameEngine) => Record<string, number>;
+  /** Raised building caps while the goal is active. */
+  buildCaps?: Record<string, number>;
+  /** Resources the market never sells while the goal is active. */
+  tradeHold?: readonly string[];
+  /** Market allocations forced while the goal is active. */
+  trades?: readonly GoalTrade[];
+}
+
+/**
+ * The smith that keeps the explorer gate open for the least: the bronzesmith
+ * or the blacksmith, whichever has the longer runway of its metal (stock plus
+ * a minute of net income, both per 0.4 upkeep). Empty when no machete tech is
+ * researched, so a goal never forces a smith that cannot open the gate.
+ */
+const cheaperSmith = (engine: GameEngine): Record<string, number> => {
+  const state = engine.getState();
+  const rates = engine.getResourceRates() as unknown as Record<string, number>;
+  const options = [
+    { jobId: 'brazier_tender', tech: 'bronze_machete', metal: 'bronze' },
+    { jobId: 'blacksmith', tech: 'iron_machete', metal: 'iron' },
+  ].filter((option) => engine.isTechnologyResearched(option.tech) && state.jobs[option.jobId] !== undefined);
+  const runway = (metal: string): number =>
+    ((state.resources as unknown as Record<string, number>)[metal] ?? 0) + 60 * (rates[metal] ?? 0);
+  const best = options.sort((a, b) => runway(b.metal) - runway(a.metal))[0];
+
+  return best ? { [best.jobId]: 1 } : {};
+};
+
+const FORGE_ID = 'temple_of_the_grand_forge';
+const UNKNOWN_ID = 'monument_of_the_unknown';
+
+/** The salon economy's forced trades: four sell positions pay for one coffee buy, with six positions. */
+const SALON_TRADES: readonly GoalTrade[] = [
+  { when: allOf(tradePositionsAtLeast(6), hasBuildings('salon')), side: 'sell', resource: 'bronze', count: 4 },
+  { when: allOf(tradePositionsAtLeast(6), hasBuildings('salon')), side: 'buy', resource: 'coffee', count: 1 },
+];
+
+/**
+ * The goals, in priority order. The first eligible, unfinished goal is
+ * pursued; between goals the status-quo allocation of the scope plays.
+ *
+ * Which jobs matter, from the data: a village's discovery needs geo-knowledge
+ * (explorers), but befriending one needs cultural influence, which plays,
+ * discourse, paintings, sculptures and curios co-produce (playwrights, salon
+ * hosts, artists, sculptors, artisans). The Temple of the Unknown's
+ * scientific influence is research overflow plus manuscript and discourse
+ * co-production (researchers, scribes, philosophers, salon hosts).
+ */
+export const GOALS: readonly Goal[] = [
+  {
+    // Faith Instinct comes with the second village's discovery, and Monuments research needs it.
+    id: 'discover-village-2',
+    eligible: allOf(friendlyVillages(1), hasBuildings('explorers_guild'), hasBuildings('observatory')),
+    done: villageDiscovered(1),
+    jobCaps: { explorer: 6, astronomer: 1 },
+    dynamicJobCaps: cheaperSmith,
+  },
+  {
+    // The Forge's bill is smelted and cast metal, concrete and glass.
+    id: 'forge',
+    eligible: monumentAvailable(FORGE_ID),
+    done: hasMonument(FORGE_ID),
+    jobCaps: {
+      explorer: 1,
+      copper_miner: 4,
+      tin_miner: 4,
+      bronze_caster: 3,
+      iron_miner: 4,
+      iron_caster: 5,
+      lime_miner: 4,
+      sand_miner: 4,
+      concrete_mixer_job: 4,
+      glassblower: 3,
+    },
+    buildCaps: {
+      limestone_quarry: 4,
+      concrete_mixer: 4,
+      sand_quarry: 4,
+      glassworks: 3,
+      iron_mine: 4,
+      iron_smelter: 5,
+      copper_mine: 4,
+      tin_mine: 4,
+    },
+  },
+  {
+    // Astronomers chart the sky for 40 times an explorer's maps and need no forge: the
+    // later villages, behind the Observatory, lean on them.
+    id: 'discover-village-3',
+    eligible: allOf(hasMonument(FORGE_ID), villageDiscovered(1), hasBuildings('observatory')),
+    done: villageDiscovered(2),
+    jobCaps: { explorer: 0, astronomer: 3 },
+  },
+  {
+    id: 'discover-village-4',
+    eligible: allOf(villageDiscovered(2), hasBuildings('observatory')),
+    done: villageDiscovered(3),
+    jobCaps: { explorer: 0, astronomer: 4 },
+  },
+  {
+    // Village 2 waits for the Forge and the salon, painting and sculpture line. Each friendly
+    // village after the first multiplies new influence, which the Unknown's sink then drinks.
+    id: 'befriend-village-2',
+    eligible: allOf(
+      hasMonument(FORGE_ID),
+      hasTech('painting'),
+      hasTech('sculpture'),
+      hasBuildings('salon'),
+      hasBuildings('painter_studio'),
+      hasBuildings('sculpture_studio'),
+    ),
+    done: friendlyVillages(2),
+    jobCaps: { explorer: 1, playwright: 6, salon_host: Infinity, artist: 3, sculptor: 3 },
+    buildCaps: { theatre: 3, painter_studio: 3, sculpture_studio: 3 },
+    tradeHold: ['paper', 'clay'],
+    trades: SALON_TRADES,
+  },
+  {
+    // The Unknown's bill is clay, concrete, glass, research and manuscript.
+    id: 'unknown-copy-1',
+    eligible: allOf(hasMonument(FORGE_ID), monumentAvailable(UNKNOWN_ID)),
+    done: hasMonument(UNKNOWN_ID),
+    jobCaps: {
+      explorer: 1,
+      scribe: 8,
+      philosopher: 6,
+      researcher: Infinity,
+      salon_host: Infinity,
+      ceramist: 13,
+      concrete_mixer_job: 5,
+      glassblower: 4,
+    },
+    trades: SALON_TRADES,
+  },
+  {
+    // Friendliness compares max(cultural, scientific) influence against 16M, so the
+    // research and culture jobs that feed either carry it.
+    id: 'befriend-village-3',
+    eligible: allOf(hasMonument(UNKNOWN_ID), villageDiscovered(2)),
+    done: friendlyVillages(3),
+    jobCaps: { explorer: 0, astronomer: 1, researcher: Infinity, salon_host: Infinity, philosopher: 6, playwright: 4 },
+    trades: SALON_TRADES,
+  },
+  {
+    id: 'befriend-village-4',
+    eligible: allOf(friendlyVillages(3), villageDiscovered(3)),
+    done: friendlyVillages(4),
+    jobCaps: { explorer: 0, astronomer: 1, researcher: Infinity, salon_host: Infinity, philosopher: 6, playwright: 4 },
+    trades: SALON_TRADES,
+  },
+];
+
+/** Policy steps a goal stays active at least, so a gate that flickers cannot thrash the staffing. */
+const GOAL_LATCH_STEPS = 12;
+
+const activeGoals = new WeakMap<GameEngine, { goal: Goal; steps: number }>();
+
+/**
+ * The goal the policy pursues now: the latched one while it is eligible,
+ * unfinished and within its latch, else the first eligible unfinished goal
+ * in priority order. Null between goals.
+ */
+export function selectGoal(engine: GameEngine): Goal | null {
+  const current = activeGoals.get(engine);
+  const pursuable = (goal: Goal): boolean => goal.eligible(engine) && !goal.done(engine);
+
+  if (current && current.steps < GOAL_LATCH_STEPS && pursuable(current.goal)) {
+    current.steps += 1;
+
+    return current.goal;
+  }
+
+  const next = GOALS.find(pursuable) ?? null;
+
+  if (next) {activeGoals.set(engine, { goal: next, steps: 1 });} else {activeGoals.delete(engine);}
+
+  return next;
+}
+
+/** The goal chosen by this step's `selectGoal`, without re-selecting. */
+const currentGoal = (engine: GameEngine): Goal | null => activeGoals.get(engine)?.goal ?? null;
 
 /** A small food stock the policy keeps above any building's cost. */
 const FOOD_RESERVE = 100;
@@ -485,9 +741,11 @@ function marketStep(engine: GameEngine, scope: Scope = 'firstRebirth'): void {
   const CONSTRUCTION_MATERIALS = new Set(['wood', 'stone']);
 
   // The monument scope banks the Forge's bill instead of selling it.
-  const monumentBill = new Set<string>(
-    isMonumentScope(scope) ? pendingMonumentBill(engine, scope) : [],
-  );
+  const goal = currentGoal(engine);
+  const monumentBill = new Set<string>([
+    ...(isMonumentScope(scope) ? pendingMonumentBill(engine, scope) : []),
+    ...(goal?.tradeHold ?? []),
+  ]);
 
   // A material whose reinforcement is still pending is also held back:
   // the market would otherwise sell the stock as surplus (it crosses the
@@ -531,9 +789,12 @@ function marketStep(engine: GameEngine, scope: Scope = 'firstRebirth'): void {
   if (scope === 'victorian') {
     // Coffee is only worth buying with six trade positions: four sell
     // bronze to pay for the one buy. With fewer, every trade sells the surplus.
+    const forced = (goal?.trades ?? []).filter((trade) => trade.when(engine));
     const positions = getTradeCapacity(engine.getMerchantCount(), engine.getCaravanseraiCount());
 
-    if (positions >= 6 && (engine.getState().buildingCounts['salon'] ?? 0) > 0) {
+    if (forced.length > 0) {
+      for (const trade of forced) {engine.setMarketAllocation(trade.side, trade.resource, trade.count);}
+    } else if (positions >= 6 && (engine.getState().buildingCounts['salon'] ?? 0) > 0) {
       engine.setMarketAllocation('sell', 'bronze', 4);
       engine.setMarketAllocation('buy', 'coffee', 1);
     } else if (best) {
@@ -754,7 +1015,17 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
   // Unknown needs no bronze or iron, so the victorian scope relights them.
   const monumentBuilding = isMonumentScope(scope) && engine.isMonumentAvailable(MONUMENT_MILESTONE_ID)
     && !(scope === 'victorian' && forgeDone);
-  const priority = isClassicalScope(scope) ? CLASSICAL_JOB_PRIORITY : POLICY_JOB_PRIORITY;
+  const statusQuo = isClassicalScope(scope) ? CLASSICAL_JOB_PRIORITY : POLICY_JOB_PRIORITY;
+  // The goal's jobs are staffed right after the food and raw-material basics,
+  // ahead of the rest of the status quo.
+  const activeGoal = currentGoal(engine);
+  const goalCaps = { ...activeGoal?.jobCaps, ...activeGoal?.dynamicJobCaps?.(engine) };
+  const firstNonBasic = statusQuo.findIndex((entry) => !GOAL_BASIC_JOBS.has(entry.jobId));
+  const priority = [
+    ...statusQuo.slice(0, firstNonBasic),
+    ...Object.entries(goalCaps).map(([jobId, cap]) => ({ jobId, cap })),
+    ...statusQuo.slice(firstNonBasic).filter((entry) => !(entry.jobId in goalCaps)),
+  ];
   // Everyone is on the default job here, so this is the cap with no librarians.
   const researchTarget = librarianTarget(engine, scope);
   for (const { jobId, cap: wanted } of priority) {
@@ -762,6 +1033,16 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
     const job = live.jobs[jobId];
 
     if (!job) {continue;}
+
+    // A goal's job takes its goal cap and none of the step-aside rules below.
+    if (jobId in goalCaps) {
+      const goalWant = Math.min(job.capacity, wanted) - job.workers;
+
+      if (goalWant > 0) {engine.assignWorkers(jobId, goalWant);}
+
+      continue;
+    }
+
     // Once the Forge is being built, its bill needs the bronze and iron the
     // smiths' upkeep would drain, and the tools are already forged.
     if (monumentBuilding && (jobId === 'brazier_tender' || jobId === 'blacksmith')) {continue;}
@@ -871,6 +1152,9 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
   }
 }
 
+/** The jobs a goal never pushes ahead of: food and the raw materials. */
+const GOAL_BASIC_JOBS: ReadonlySet<string> = new Set(['shaman', 'farmer', 'lumberjack', 'quarrier']);
+
 /** Keep the first monument's build on while it is available and unfinished. */
 function monumentStep(engine: GameEngine, scope: Scope): void {
   for (const id of monumentsInScope(scope)) {
@@ -912,6 +1196,9 @@ export const MONUMENT_2_ID = 'monument_of_the_unknown';
  */
 export function policyStep(engine: GameEngine, scope: Scope = 'firstRebirth'): void {
   const state = engine.getState();
+
+  // The goal this step pursues, if any; the job, build and trade steps below read it.
+  selectGoal(engine);
 
   // The victorian scope sets the shamans' fallback district to Metalworks
   // and leaves everything else to the default auto attunement.
@@ -985,6 +1272,128 @@ export function seedFromNumber(n: number): string {
  * Run the canonical policy until `isDone` holds, at most `maxTicks`.
  * Returns null if the cap was hit without the milestone landing.
  */
+// ------------------------------------------------------------- run artifacts
+
+/**
+ * Where each run writes its measurements: one JSON file per run, overwritten
+ * every time. The folder is gitignored and never committed. The dev can open a
+ * file to see how a run ended (the world, the per-second rates, a timeline of
+ * milestones), or load its `state` as a debug state. Writing is best-effort:
+ * a read-only folder never fails a test, and no test reads these files.
+ */
+const ARTIFACT_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '__test_data__');
+
+/** One milestone in a run's timeline. */
+export interface RunEvent {
+  minute: number;
+  event: string;
+}
+
+/**
+ * A run's artifact: the whole world in the debug-state payload format, plus
+ * the run's own measurements under `pacingSim` (ignored by the loader).
+ */
+export function buildRunArtifact(
+  engine: GameEngine,
+  info: { name: string; scope: Scope; seed: number; finished: boolean; minutes: number; timeline: RunEvent[] },
+): Record<string, unknown> {
+  const state = engine.getState();
+  const rates = engine.getResourceRates() as unknown as Record<string, number>;
+  const jobs = Object.fromEntries(
+    Object.entries(state.jobs).filter(([, job]) => job.workers > 0).map(([id, job]) => [id, job.workers]),
+  );
+
+  return {
+    ...serializeState(state),
+    pacingSim: {
+      name: info.name,
+      scope: info.scope,
+      seed: info.seed,
+      finished: info.finished,
+      minutes: info.minutes,
+      goal: currentGoal(engine)?.id ?? null,
+      timeline: info.timeline,
+      resourceRatesPerSecond: rates,
+      resources: { ...state.resources },
+      workers: jobs,
+      buildings: { ...state.buildingCounts },
+    },
+  };
+}
+
+/** Write a run's artifact; any failure is swallowed. */
+function writeRunArtifact(name: string, artifact: Record<string, unknown>): void {
+  try {
+    fs.mkdirSync(ARTIFACT_DIR, { recursive: true });
+    fs.writeFileSync(path.join(ARTIFACT_DIR, `${name}.json`), JSON.stringify(artifact));
+  } catch {
+    // Best-effort measurement output; a read-only tree must not fail the run.
+  }
+}
+
+/** A file-name-safe name for the running test, or a plain one outside a test. */
+function currentRunName(scope: Scope, seed: number): string {
+  let testName: string | undefined;
+
+  try {
+    testName = expect.getState().currentTestName;
+  } catch {
+    testName = undefined;
+  }
+
+  return (testName ?? `${scope}-seed-${seed}`).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 120);
+}
+
+/** Notes the milestones a run passes: villages, monuments, techs and goal changes. */
+class RunTimeline {
+  readonly events: RunEvent[] = [];
+
+  private readonly villageStatus = new Map<string, string>();
+
+  private readonly monuments = new Map<string, number>();
+
+  private techs = 0;
+
+  private goal: string | null = null;
+
+  note(engine: GameEngine, minute: number): void {
+    const state = engine.getState();
+
+    for (const village of state.exploration.villages) {
+      if (this.villageStatus.get(village.id) !== village.status) {
+        this.villageStatus.set(village.id, village.status);
+
+        if (village.status !== 'undiscovered') {
+          this.events.push({ minute, event: `${village.name} ${village.status}` });
+        }
+      }
+    }
+
+    for (const id of Object.keys(state.monuments ?? {})) {
+      const completed = engine.getMonumentCompleted(id);
+
+      if (completed > (this.monuments.get(id) ?? 0)) {
+        this.monuments.set(id, completed);
+        this.events.push({ minute, event: `${id} copy ${completed} done` });
+      }
+    }
+
+    if (state.researchedTechnologies.length > this.techs) {
+      for (const tech of state.researchedTechnologies.slice(this.techs)) {
+        this.events.push({ minute, event: `researched ${tech}` });
+      }
+      this.techs = state.researchedTechnologies.length;
+    }
+
+    const goal = currentGoal(engine)?.id ?? null;
+
+    if (goal !== this.goal) {
+      this.goal = goal;
+      this.events.push({ minute, event: goal ? `goal ${goal}` : 'goal none' });
+    }
+  }
+}
+
 export function simulate(
   isDone: (engine: GameEngine) => boolean,
   maxTicks: number,
@@ -1005,6 +1414,7 @@ export function simulate(
   }
 
   const engine = new GameEngine(world);
+  const timeline = new RunTimeline();
 
   // One policy step every growth interval (25 ticks).
   const STEP_INTERVAL = 25;
@@ -1018,11 +1428,17 @@ export function simulate(
     engine.runTicks(step);
     elapsed += step;
     policyStep(engine, scope);
+    timeline.note(engine, elapsed / TICKS_PER_SECOND / 60);
   }
 
-  if (!isDone(engine)) {return null;}
+  const finished = isDone(engine);
+  const minutes = elapsed / TICKS_PER_SECOND / 60;
+  const name = currentRunName(scope, seed);
+  writeRunArtifact(name, buildRunArtifact(engine, { name, scope, seed, finished, minutes, timeline: timeline.events }));
 
-  return { ticks: elapsed, minutes: elapsed / TICKS_PER_SECOND / 60 };
+  if (!finished) {return null;}
+
+  return { ticks: elapsed, minutes };
 }
 
 /** Approved bands, in minutes at 1x speed.
@@ -1112,13 +1528,12 @@ export const BANDS = {
    *  available the smiths and the market stand down so the bronze, iron,
    *  concrete and glass bank into its 1% steps.
    *
-   *  ~p75: ~183 min across five seeds (range 166.4-186.3). Very tight: the
-   *  last ~50 min are the 100 steps, throttled by the slowest bill input
-   *  (iron, bronze, concrete and glass income all land within a few percent
-   *  of each other), which is flow-limited and not birth-roll sensitive. The
-   *  variable part is when Monuments research lands (~105 min), gated by the
-   *  paper that the extra libraries cost. Padded to 150-215. */
-  firstMonument: { min: 150, max: 215 },
+   *  ~p75: ~170 min across three seeds (range 150-170). The `forge` goal
+   *  staffs and builds up the bill's chain (metals, concrete, glass), and the
+   *  `discover-village-2` goal puts explorers on village 2 once the
+   *  Observatory stands (discovery near 50-72 min). The last ~50 min are the
+   *  100 steps, throttled by the slowest bill input. Padded to 120-200. */
+  firstMonument: { min: 120, max: 200 },
   /** The classical age complete on the second birth (Birth 2): the same
    *  milestone as `classicalAgeComplete`, started from the brianBirth2 world
    *  with its elf, +10% Foundation Productivity and improved human stats.
@@ -1135,8 +1550,8 @@ export const BANDS = {
    *  Faith Instinct, Inspiring Faith and Steel skills, so Monuments research
    *  is never gated on village 2.
    *
-   *  ~p75: ~103 min across the five seeds (range 90.0-105.0), against the
-   *  first birth's ~183 (`firstMonument`). Padded to 75-125. */
+   *  ~p75: ~103 min across the five seeds (range 87-105), against the
+   *  first birth's ~170 (`firstMonument`). Padded to 75-125. */
   firstMonumentBirth2: { min: 75, max: 125 },
   /** Victorian complete on the second birth: the first Temple of the Grand
    *  Forge and the first Temple of the Unknown both finished, and Medicine
@@ -1145,11 +1560,13 @@ export const BANDS = {
    *  discourse chains, and researches only the chain to Medicine. Coffee is
    *  bought only with six trade positions (four sell bronze, one buys coffee).
    *
-   *  ~p75: ~248 min across the five seeds (range 183.5-248.9). The Temple of
-   *  the Unknown lands first on most seeds and Medicine follows within a few
-   *  minutes; the spread tracks the Forge (88-109 min) and the research
-   *  rate once the research clubs run on the salons' discourse. Padded to
-   *  150-300. */
+   *  ~p75: ~246 min across the five seeds (range 193-246). The Temple of
+   *  the Unknown and Medicine land within a few minutes of each other; the
+   *  spread tracks the Forge (87-106 min) and the research rate once the
+   *  research clubs run on the salons' discourse. Village 2 turns friendly
+   *  near 82-143 min, village 3 is discovered by the astronomers at 104-130
+   *  and turns friendly at 273-396, village 4 is discovered at 190-224. Padded
+   *  to 150-300. */
   victorianCompleteBirth2: { min: 150, max: 300 },
   /** Victorian complete on the third birth: the same milestone and `victorian`
    *  scope as Birth 2, from the brian3Rebirth world, which holds the
@@ -1158,9 +1575,10 @@ export const BANDS = {
    *  20 seconds in, keeps one shaman staffed all run, sets the fallback
    *  district to Metalworks, and leaves the attunement mode on its default.
    *
-   *  ~p75: ~187 min across the five seeds (range 148-194): the Forge lands at
-   *  75-93 min, then Medicine and the Temple of the Unknown follow. Padded to
-   *  120-240. */
+   *  ~p75: ~186 min across the five seeds (range 150-189): the Forge lands at
+   *  70-85 min, village 2 within a few minutes of it, then Medicine and the
+   *  Temple of the Unknown follow. Village 3 is discovered at 86-106 and
+   *  friendly at 152-198, village 4 friendly at 242-329. Padded to 120-240. */
   victorianCompleteBirth3: { min: 120, max: 240 },
 } as const;
 

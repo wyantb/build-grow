@@ -196,6 +196,30 @@ the research ceiling and changes the policy's late-game staffing.
 3. A test in `pacing.test.ts` that runs `simulate` with the band's `max` as the
    tick cap and asserts the result is non-null and inside `[min, max]`.
 
+**Goals.** On top of the status-quo allocation (the job priority lists, build
+order and market rule for the scope), the policy pursues an ordered list of
+`GOALS` in `pacingSim.ts`. A goal has an `eligible` gate (composed from
+`hasBuildings`, `hasTech`, `hasMonument`, `friendlyVillages`,
+`villageDiscovered`, `tradePositionsAtLeast`, `allOf`, `not`), a `done` target,
+`jobCaps` (a named job is staffed right after the food and raw-material basics
+and ignores its step-aside rules), `buildCaps`, `tradeHold` (resources the
+market never sells) and forced `trades`. `selectGoal` runs each policy step and
+picks the first eligible, unfinished goal, keeping it for a short latch so a
+flickering gate cannot thrash the staffing. Between goals the status quo plays.
+Add a goal for a new milestone chain rather than raising a status-quo cap.
+Goals compete for a small population: forcing too many jobs starves paper and
+clay, so raise caps only for the jobs the goal's bill needs.
+
+**Run artifacts.** Every `simulate` run writes one JSON file (named after
+the running test, overwritten each run) to
+`src/systems/__tests__/__test_data__/`, which is gitignored and never
+committed. The file is a debug-state payload (the whole world, loadable like
+`src/utils/debugStates/*.json`) plus a `pacingSim` key: the run's scope, seed,
+finish time, the net per-second rate of every resource (influence included),
+the stocks, workers and buildings, and a timeline of milestones (village
+discoveries and friendships, monument copies, techs, goal changes). Open them
+for debugging or curiosity. Writing is best-effort and no test reads them.
+
 **The policy is canonical, not optimal.** `policyStep` encodes one plausible
 player — build order, job priorities, reserves, market sells. It is tuned to
 be not min-maxed, so the bands reflect a "real" first-loop pace. If a
