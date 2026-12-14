@@ -51,7 +51,8 @@ describe('building effective influence cost snapshot', () => {
 });
 
 /**
- * The same review aid for monuments: each monument's effective influence cost
+ * The same review aid for monuments, in two tables so the pure influence does not
+ * swamp the resources: each monument's effective influence cost
  * at the Nth copy. Resources are `baseCost` times `getMonumentCostMultiplier(N - 1)`
  * and count amount * baseFactor as for buildings; the monument's own influence
  * sink (an entry of `INFLUENCE_KEYS` in its bill) is times
@@ -60,9 +61,20 @@ describe('building effective influence cost snapshot', () => {
  */
 const MONUMENT_COPIES = [1, 2, 3, 4, 5, 6, 8, 10];
 
-const monumentInfluenceCost = (cost: Partial<Record<string, number>>, copyIndex: number): number =>
+type CostPart = 'resources' | 'influence';
+
+/**
+ * One part of a monument's bill at the Nth copy. The resource part is
+ * `baseCost` times `getMonumentCostMultiplier(N - 1)`, counted amount *
+ * baseFactor as for buildings; the influence part is the monument's own
+ * influence sink (an entry of `INFLUENCE_KEYS`) times
+ * `getMonumentInfluenceCostMultiplier(N - 1)`, counted 1:1 since influence
+ * resources have a baseFactor of 0.
+ */
+const monumentCostPart = (cost: Partial<Record<string, number>>, copyIndex: number, part: CostPart): number =>
   Object.entries(cost).reduce((sum, [key, amount]) => {
     const isInfluence = (INFLUENCE_KEYS as readonly string[]).includes(key);
+    if (isInfluence !== (part === 'influence')) {return sum;}
     const factor = isInfluence ? 1 : (RESOURCES[key as ResourceEnum]?.baseFactor ?? 0);
     const multiplier = isInfluence ? getMonumentInfluenceCostMultiplier(copyIndex) : getMonumentCostMultiplier(copyIndex);
 
@@ -71,19 +83,28 @@ const monumentInfluenceCost = (cost: Partial<Record<string, number>>, copyIndex:
 
 const formatMonumentCost = (cost: number): string => (cost > 1e9 ? cost.toExponential(3) : cost.toFixed(1));
 
+const monumentCostTable = (part: CostPart): string => {
+  const nameWidth = Math.max(...MONUMENTS.map((m) => m.id.length), 'monument'.length);
+  const colWidth = 14;
+  const header = 'monument'.padEnd(nameWidth) + MONUMENT_COPIES.map((n) => `#${n}`.padStart(colWidth)).join('');
+  const rows = MONUMENTS.map((monument) => {
+    const cells = MONUMENT_COPIES.map((n) =>
+      formatMonumentCost(monumentCostPart(monument.baseCost, n - 1, part)).padStart(colWidth));
+
+    return monument.id.padEnd(nameWidth) + cells.join('');
+  });
+
+  return `\n${[header, ...rows].join('\n')}\n`;
+};
+
 describe('monument effective influence cost snapshot', () => {
-  it('lists each monument\'s effective influence cost at the Nth copy', () => {
+  it('lists the resource part (amount * baseFactor) at the Nth copy', () => {
     expect.assertions(1);
-    const nameWidth = Math.max(...MONUMENTS.map((m) => m.id.length), 'monument'.length);
-    const colWidth = 14;
-    const header = 'monument'.padEnd(nameWidth) + MONUMENT_COPIES.map((n) => `#${n}`.padStart(colWidth)).join('');
-    const rows = MONUMENTS.map((monument) => {
-      const cells = MONUMENT_COPIES.map((n) =>
-        formatMonumentCost(monumentInfluenceCost(monument.baseCost, n - 1)).padStart(colWidth));
+    expect(monumentCostTable('resources')).toMatchSnapshot();
+  });
 
-      return monument.id.padEnd(nameWidth) + cells.join('');
-    });
-
-    expect(`\n${[header, ...rows].join('\n')}\n`).toMatchSnapshot();
+  it('lists the pure influence part at the Nth copy', () => {
+    expect.assertions(1);
+    expect(monumentCostTable('influence')).toMatchSnapshot();
   });
 });

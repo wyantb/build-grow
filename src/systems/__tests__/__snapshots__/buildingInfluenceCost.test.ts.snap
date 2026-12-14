@@ -51,11 +51,20 @@ school_supply_depot          4650.0         65398.0        919565.0
 "
 `;
 
-exports[`monument effective influence cost snapshot > lists each monument's effective influence cost at the Nth copy 1`] = `
+exports[`monument effective influence cost snapshot > lists the pure influence part at the Nth copy 1`] = `
 "
 monument                             #1            #2            #3            #4            #5            #6            #8           #10
-temple_of_the_grand_forge      211850.0     4297400.0   188321100.0      9.376e+9     4.688e+11     2.344e+13     5.859e+16     1.465e+20
-monument_of_the_unknown        598400.0     9293600.0   377690400.0     1.875e+10     9.375e+11     4.688e+13     1.172e+17     2.930e+20
-temple_of_the_muse             745250.0    12181000.0   503271500.0     2.501e+10     1.250e+12     6.250e+13     1.563e+17     3.906e+20
+temple_of_the_grand_forge       75000.0     3750000.0   187500000.0      9.375e+9     4.688e+11     2.344e+13     5.859e+16     1.465e+20
+monument_of_the_unknown        150000.0     7500000.0   375000000.0     1.875e+10     9.375e+11     4.688e+13     1.172e+17     2.930e+20
+temple_of_the_muse             200000.0    10000000.0   500000000.0     2.500e+10     1.250e+12     6.250e+13     1.563e+17     3.906e+20
+"
+`;
+
+exports[`monument effective influence cost snapshot > lists the resource part (amount * baseFactor) at the Nth copy 1`] = `
+"
+monument                             #1            #2            #3            #4            #5            #6            #8           #10
+temple_of_the_grand_forge      136850.0      547400.0      821100.0     1368500.0     2189600.0     3558100.0     9305800.0    24359300.0
+monument_of_the_unknown        448400.0     1793600.0     2690400.0     4484000.0     7174400.0    11658400.0    30491200.0    79815200.0
+temple_of_the_muse             545250.0     2181000.0     3271500.0     5452500.0     8724000.0    14176500.0    37077000.0    97054500.0
 "
 `;
