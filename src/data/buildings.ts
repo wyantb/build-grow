@@ -168,7 +168,7 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'farm',
     name: 'Farm',
-    description: 'Provides work for a farmer; increasing food production.',
+    description: 'Provides work for farmers, increasing food production.',
     cost: { wood: 35 },
     category: 'Rural Countryside',
     housingBonusUpgrades: [{ requiresTech: 'farm_houses', housing: 2 }],
@@ -181,7 +181,7 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'shed',
     name: 'Shed',
-    description: 'Stores a small amount of productive resources. Bronze and iron reinforcement techs expand what a shed can hold and add to its build cost.',
+    description: 'Stores a small amount of productive resources. Reinforcement techs expand what a shed can hold, raise how many can be built, and add to its build cost.',
     cost: { wood: 50, stone: 35 },
     storageBonus: { wood: 200, stone: 200, clay: 50 },
     storageBonusUpgrades: [
@@ -383,7 +383,7 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'bessemer_converter',
     name: 'Steel Furnace',
-    description: 'Starting with the Bessemer Converter, we make a great tilting vessel that blasts air through molten iron and coal to make steel. Provides work for steelworkers.',
+    description: 'Built around the Bessemer Converter, a great tilting vessel that blasts air through molten iron and coal to make steel. Provides work for steelworkers.',
     cost: { concrete: 550, iron: 600 },
     requiresTechs: ['steel_production'],
     category: 'Metalworks',
@@ -520,7 +520,7 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'artisan_workshop',
     name: 'Artisan Workshop',
-    description: 'A endearingly disorganized workshop of benches, lathes and a small glass kiln. Provides work for an even-better fed artisan, and houses one person.',
+    description: 'An endearingly disorganized workshop of benches, lathes and a small glass kiln. Provides work for an even-better fed artisan, and houses one person.',
     cost: { wood: 500, stone: 350, glass: 40, bronze: 120, brass: 5 },
     requiresTechs: ['artisans'],
     storageBonus: { curios: 5, plays: 12 },
@@ -539,7 +539,7 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'research_lab',
     name: 'Research Lab',
-    description: 'A lab, colocated with an academy for ideas to cross-pollinate and flourish. Provides work for a research assistant, and adds research cap.',
+    description: 'A lab, colocated with an academia for ideas to cross-pollinate and flourish. Provides work for a research assistant, and adds research cap.',
     cost: { steel: 20, glass: 60, concrete: 150, research: 2500 },
     requiresTechs: ['research_lab'],
     storageBonus: { research: 1000 },

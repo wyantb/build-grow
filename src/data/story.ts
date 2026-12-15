@@ -64,7 +64,7 @@ export const STORIES = {
   firstRebirth: {
     id: 'story-first-rebirth',
     text: 'You have done it. Every dictator, every president, every capitalist in your old world would be envious of you now. You\'ve exercised this great power, from the faith your people put in you. You don\'t know how you know, but you know your people will work more smoothly for your works, now.\n\nAnd your other projects have worked out excellently. Whatever these elves are, however they are, you\'ve successfully used their DNA; your people are not just human anymore. These elves seem strong and skilled; you should prioritize key jobs going to them instead of your own.',
-    hint: 'HINT: befriending each village gains you more faith power. The cost to befriend village 2 is more easily reachable after you re-build the Temple of the Grand Forge, with a prior-loop World Influence (WI(1)) in the tank.',
+    hint: 'HINT: befriending each village gains you more faith power. The cost to befriend Hephaestia is more easily reachable after you re-build the Temple of the Grand Forge, with a prior-loop World Influence (WI(1)) in the tank.',
   },
   village2Friendly: {
     id: 'story-village-2-friendly',

@@ -63,7 +63,7 @@ export const SKILLS = {
   shamanism: {
     id: 'shamanism',
     name: 'Shamanist Aether Rituals',
-    description: 'A few gifed people seem to be at one with the Aether in this universe; you\'ve tasked them with empowering others\' works. Opens the Shamanist Aether Rituals tech.',
+    description: 'A few gifted people seem to be at one with the Aether in this universe; you\'ve tasked them with empowering others\' works. Opens the Shamanist Aether Rituals tech.',
   },
   mana_knowledge: {
     id: 'mana_knowledge',

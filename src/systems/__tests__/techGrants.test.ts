@@ -10,7 +10,7 @@ const noCacheRng = () => 0.999;
 
 // astronomy's prereq chain, as ids, so a test world can start with every
 // prerequisite already researched.
-const ASTRONOMY_PREREQS = ['masonry', 'manuscript_binding'];
+const ASTRONOMY_PREREQS = ['masonry', 'glassblowing', 'manuscript_binding'];
 
 describe('technology grant field', () => {
   it('astronomy grants 350 geo-knowledge', () => {

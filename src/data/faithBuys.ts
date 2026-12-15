@@ -495,7 +495,7 @@ export const smithPerkStepDescription = (line: SmithPerk, step: 1 | 2): string =
 export const faithPurchaseDescription = (key: string, count: number): string => {
   const [kind, first, second] = key.split(':');
   if (kind === 'lineage') {
-    return `+${LINEAGE_STAT_GAIN} to ${second ?? 'a stat'} for ${SPECIES.find((s) => s.id === first)?.name ?? first} in every future world.`;
+    return `+${LINEAGE_STAT_GAIN} to ${second ?? 'a stat'} for ${SPECIES.find((s) => s.id === first)?.name ?? first} in every future loop.`;
   }
   if (kind === 'city_vault' && first) {
     return `+${CITY_VAULT_FLAT_STORAGE} flat storage for ${RESOURCES[first as ResourceEnum]?.name ?? first} in the city center.`;

@@ -58,11 +58,11 @@ describe('the glass production chain', () => {
 });
 
 describe('the observatory', () => {
-  it('catalogs the astronomy tech as the Islamic Golden Age capstone', () => {
+  it('catalogs the astronomy tech behind masonry, glassblowing and manuscript_binding', () => {
     expect.assertions(3);
     expect(TECHNOLOGIES.astronomy.period).toBe('islamic_golden_age');
     expect(TECHNOLOGIES.astronomy.researchCost).toBe(4000);
-    expect(TECHNOLOGIES.astronomy.prereqs).toEqual(['masonry', 'manuscript_binding']);
+    expect(TECHNOLOGIES.astronomy.prereqs).toEqual(['masonry', 'glassblowing', 'manuscript_binding']);
   });
 
   it('catalogs the glassblowing tech', () => {

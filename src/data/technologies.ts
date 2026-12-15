@@ -175,7 +175,7 @@ export const TECHNOLOGIES = {
   farm_houses: makeTech({
     id: 'farm_houses',
     name: 'Farm Houses',
-    description: 'Adds housing to every farm. Learn the joys of a short commute by living at work!',
+    description: 'Adds housing and room for a second farmer to every farm. Learn the joys of a short commute by living at work!',
     researchCost: 350,
     prereqs: [],
     period: 'neolithic',
@@ -338,7 +338,7 @@ export const TECHNOLOGIES = {
   iron_machete: makeTech({
     id: 'iron_machete',
     name: 'Iron Machete',
-    description: 'Iron machetes equip explorers as well as bronze, and a blacksmith at work can satisfy the explorer gate. Requires a blacksmith.',
+    description: 'Iron machetes equip explorers better than bronze, and a blacksmith at work can satisfy the explorer gate. Requires a blacksmith.',
     researchCost: 1450,
     prereqs: ['iron_smelting', 'exploration'],
     period: 'iron',
@@ -389,13 +389,13 @@ export const TECHNOLOGIES = {
     name: 'Urbanism',
     description: 'Stack homes four stories high with concrete and clay. Unlocks the Insula, a dense residential block that houses four people.',
     researchCost: 1200,
-    prereqs: ['farm_houses', 'iron_chisel', 'philosophy'],
+    prereqs: ['farm_houses', 'iron_chisel', 'masonry', 'philosophy'],
     period: 'roman',
   }),
   patronage_system: makeTech({
     id: 'patronage_system',
     name: 'Patronage System',
-    description: 'Wealthy patrons fund the workshops and academies, doubling their capacity. Unlocks the Patronize line of follow-on research.',
+    description: 'Wealthy patrons fund the workshops and academies, expanding their capacity. Unlocks the Patronize line of follow-on research.',
     researchCost: 1400,
     prereqs: ['urbanism'],
     period: 'roman',
@@ -438,7 +438,7 @@ export const TECHNOLOGIES = {
     description: 'Cast sheds in reinforced concrete. Every shed gains concrete and glass storage, and holds still more of everything it already stored. New sheds cost concrete to build, and the village can raise 25 of them.',
     researchCost: 3000,
     materialCost: { concrete: 50 },
-    prereqs: ['iron_reinforcement', 'urbanism'],
+    prereqs: ['iron_reinforcement', 'urbanism', 'masonry'],
     period: 'roman',
   }),
   drama_guild: makeTech({
@@ -506,7 +506,7 @@ export const TECHNOLOGIES = {
   steel_production: makeTech({
     id: 'steel_production',
     name: 'Steel Production',
-    description: 'With the Bessemer Converter and the steelworker, you can improve yet more your peoples processes. After affirming your will, they have no resistance to building these technologies.',
+    description: 'With the Bessemer Converter and the steelworker, you can improve yet more your people\'s processes. After affirming your will, they have no resistance to building these technologies.',
     researchCost: 9500,
     prereqs: ['coal_mining'],
     period: 'steel',
@@ -631,7 +631,7 @@ export const TECHNOLOGIES = {
     // also good research/s; bump some research costs for steel/victorian line
     id: 'research_lab',
     name: 'Research Lab',
-    description: 'Research labs - bastions of research, built near academies to encourage cross-polination of ideas. Research assistants will find work here.',
+    description: 'Research labs - bastions of research, built near academias to encourage cross-pollination of ideas. Research assistants will find work here.',
     researchCost: 15000,
     prereqs: ['learned_society'],
     period: 'victorian',
@@ -639,7 +639,7 @@ export const TECHNOLOGIES = {
   salon_theatre: makeTech({
     id: 'salon_theatre',
     name: 'Theatre Audience',
-    description: 'With salons encouraging a flourishing of ideas, theaters find a greater audience, and can employ more playwrights.',
+    description: 'With salons encouraging a flourishing of ideas, theatres find a greater audience, and can employ more playwrights.',
     researchCost: 17500,
     prereqs: ['salon'],
     period: 'victorian',

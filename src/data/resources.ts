@@ -156,7 +156,7 @@ export const RESOURCES = {
   stone: makeResource({
     capped: true,
     name: 'Stone',
-    description: 'Mined for sturdy buildings, clay, and other earthern projects.',
+    description: 'Mined for sturdy buildings, clay, and other earthen projects.',
     baseFactor: 0.65,
     baseRarity: 1,
     tradeable: true,
@@ -524,7 +524,7 @@ export const RESOURCES = {
   production_influence: makeResource({
     capped: false,
     name: 'Production Influence',
-    description: 'Influence accrued when saturated production overflows its storage cap. A component of World Influence.',
+    description: 'Influence accrued by the sheer productivity of your people, building faith in your leadership. A component of World Influence.',
     baseFactor: 0,
     baseRarity: 0,
     tradeable: false,
@@ -544,7 +544,7 @@ export const RESOURCES = {
   scientific_influence: makeResource({
     capped: false,
     name: 'Scientific Influence',
-    description: 'Influence accrued when research overflows its storage cap. A component of World Influence.',
+    description: 'Science inspires faith, influence - all is proper in this universe. Promotes outsider villages to friendly, like cultural influence; a component of World Influence.',
     baseFactor: 0,
     baseRarity: 0,
     tradeable: false,

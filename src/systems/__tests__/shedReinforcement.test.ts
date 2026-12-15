@@ -444,11 +444,11 @@ describe('shed building cap', () => {
 });
 
 describe('reinforced_concrete_shed (third reinforcement tier)', () => {
-  it('has Roman-period prereqs iron_reinforcement and urbanism', () => {
+  it('has Roman-period prereqs iron_reinforcement, urbanism and masonry', () => {
     expect.assertions(3);
     const tech = TECHNOLOGIES.reinforced_concrete_shed;
     expect(tech).toBeDefined();
-    expect(tech.prereqs).toEqual(['iron_reinforcement', 'urbanism']);
+    expect(tech.prereqs).toEqual(['iron_reinforcement', 'urbanism', 'masonry']);
     expect(tech.period).toBe('roman');
   });
 
@@ -578,7 +578,7 @@ describe('reinforced_concrete_shed (third reinforcement tier)', () => {
     expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       resources: { research: 3000, concrete: 100 },
-      researchedTechs: ['iron_reinforcement', 'urbanism'],
+      researchedTechs: ['iron_reinforcement', 'urbanism', 'masonry'],
     }));
 
     expect(engine.researchTechnology('reinforced_concrete_shed')).toBe(true);

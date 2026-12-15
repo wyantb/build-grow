@@ -10,12 +10,12 @@ import { getBuildingType } from '../../data/buildings.js';
  * so it lands firmly in the Roman era. See game_design/buildings.md.
  */
 describe('urbanism and the insula', () => {
-  it('urbanism sits in the Roman period behind farm_houses, iron_chisel and philosophy', () => {
+  it('urbanism sits in the Roman period behind farm_houses, iron_chisel, masonry and philosophy', () => {
     expect.assertions(3);
     const tech = TECHNOLOGIES.urbanism;
     expect(tech).toBeDefined();
     expect(tech.period).toBe('roman');
-    expect(tech.prereqs).toEqual(['farm_houses', 'iron_chisel', 'philosophy']);
+    expect(tech.prereqs).toEqual(['farm_houses', 'iron_chisel', 'masonry', 'philosophy']);
   });
 
   it('the insula costs concrete, plays, stone, clay and wood', () => {

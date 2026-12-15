@@ -206,7 +206,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   copper_miner: {
     id: 'copper_miner',
     name: 'Copper Miner',
-    description: 'Digs deep for copper ore. Converts stone into raw copper.',
+    description: 'Digs deep for copper ore.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'copper_mine',
@@ -324,7 +324,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   iron_caster: {
     id: 'iron_caster',
     name: 'Iron Smelter',
-    description: 'Smelts iron ore in fierce heat to produce workable iron. Consumes 0.3 iron_ore, produces 0.25 iron per tick.',
+    description: 'Smelts iron ore in fierce heat to produce workable iron.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'iron_smelter',
@@ -371,7 +371,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   concrete_mixer_job: {
     id: 'concrete_mixer_job',
     name: 'Concrete Mixer',
-    description: 'Combines burned lime with crushed stone to set concrete. Not improved by metal tools.',
+    description: 'Combines burned lime with crushed stone to set concrete, a solid building material.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'concrete_mixer',
