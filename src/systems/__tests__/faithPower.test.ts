@@ -196,6 +196,36 @@ describe('Faith productivity buys', () => {
     expect(engine.getTickRates().research).toBe(beforeResearch);
   });
 
+  it('Insight boosts research production 5% per buy, flat cost, and not raw production', () => {
+    expect.assertions(6);
+    const engine = worldWithFaith(FAITH_BUYS.insight.cost * 2);
+    const beforeWood = engine.getTickRates().wood;
+    const beforeResearch = engine.getTickRates().research;
+    expect(beforeResearch).toBeGreaterThan(0);
+    expect(engine.purchaseFaithBuy('insight')).toBe(true);
+    expect(engine.getTickRates().research).toBeCloseTo(beforeResearch * 1.05);
+    // Compounds as a multiplier on the base, linear in count.
+    expect(engine.purchaseFaithBuy('insight')).toBe(true);
+    expect(engine.getTickRates().research).toBeCloseTo(beforeResearch * 1.10);
+    expect(engine.getTickRates().wood).toBe(beforeWood);
+  });
+
+  it('Insight stacks multiplicatively with the librarian boost', () => {
+    expect.assertions(2);
+    const engine = new GameEngine(createTestWorld({
+      population: 3,
+      buildings: ['library', 'library'],
+      unlockedBuildings: ['library'],
+      researchedTechs: ['writing'],
+      workers: { librarian: 2 },
+      resources: { paper: 100 },
+    }));
+    const before = engine.getTickRates().research;
+    engine.getState().prestige.purchases.insight = 2;
+    expect(engine.getTickRates().research).toBeCloseTo(before * 1.10);
+    expect(engine.getResourceBreakdown('research').multipliers.map((m) => m.label)).toContain('Insight');
+  });
+
   it('Craftsmanship boosts manufactured production but not raw', () => {
     expect.assertions(1);
     const engine = worldWithFaith(FAITH_BUYS.craftsmanship.cost);

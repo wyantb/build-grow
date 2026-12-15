@@ -8,7 +8,7 @@
  * rebirth view, outside the world.
  *
  * Two shapes:
- *  - **Simple buys** (Foundation, Hoarding, Scholarship, Yield,
+ *  - **Simple buys** (Foundation, Hoarding, Scholarship, Insight, Yield,
  *    Craftsmanship) are keyed by a plain `id`. The repeatable % buys are
  *    flat-cost-forever (per Brian): the cost never rises with the count
  *    owned.
@@ -40,6 +40,7 @@ export type SimpleFaithBuyId =
   | 'instinctive_memory'
   | 'hoarding'
   | 'scholarship'
+  | 'insight'
   | 'yield'
   | 'craftsmanship';
 
@@ -56,6 +57,7 @@ export const SIMPLE_FAITH_BUY_IDS: readonly SimpleFaithBuyId[] = [
   'instinctive_memory',
   'hoarding',
   'scholarship',
+  'insight',
   'yield',
   'craftsmanship',
 ];
@@ -99,6 +101,13 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
     cost: 1,
     repeatable: false,
   },
+  foundation_productivity: {
+    id: 'foundation_productivity',
+    name: 'Foundation Productivity',
+    description: '+10% to raw and manufactured resource production. One-time.',
+    cost: 1,
+    repeatable: false,
+  },
   foundation_craftsmanship: {
     id: 'foundation_craftsmanship',
     name: 'Foundation Craftsmanship',
@@ -120,13 +129,6 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
     name: 'Foundation Research Cap',
     description: '+25% to the research storage cap. One-time.',
     cost: 10,
-    repeatable: false,
-  },
-  foundation_productivity: {
-    id: 'foundation_productivity',
-    name: 'Foundation Productivity',
-    description: '+10% to raw and manufactured resource production. One-time.',
-    cost: 1,
     repeatable: false,
   },
   production_influence: {
@@ -154,7 +156,6 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
     repeatable: false,
     grantsSkill: 'instinctive_memory',
   },
-  // TODO foundation research, as productivity should not boost it; requires instinctive_memory
   hoarding: {
     id: 'hoarding',
     name: 'Hoarding',
@@ -183,7 +184,13 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
     cost: 5,
     repeatable: true,
   },
-  // TODO research; yield/craft should not boost it
+  insight: {
+    id: 'insight',
+    name: 'Insight',
+    description: '+5% research production per buy. Repeatable, flat cost.',
+    cost: 7,
+    repeatable: true,
+  },
 };
 
 /** The flat addend a single City Vault buy grants to one resource. */

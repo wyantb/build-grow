@@ -268,6 +268,16 @@ export function getFaithProductivityMultiplierState(
   return (1 + foundation + perBuy) * single;
 }
 
+/**
+ * The research production multiplier Insight grants: +5% per buy,
+ * repeatable and flat-cost-forever. It multiplies the tick's whole research
+ * yield, like the librarian, and stacks multiplicatively with it. Yield and
+ * Craftsmanship never touch research.
+ */
+export function getFaithResearchMultiplierState(state: WorldState): number {
+  return 1 + 0.05 * faithBuyCount(state, 'insight');
+}
+
 /** A raw resource's Single Yield level: its purchases count, capped at the top level. */
 export function getSingleYieldLevelState(state: WorldState, resource: string): number {
   return Math.min(state.prestige.purchases[singleYieldBuyKey(resource as ResourceEnum)] ?? 0, SINGLE_YIELD_MAX_LEVEL);

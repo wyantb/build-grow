@@ -111,6 +111,7 @@ import {
   meetsTechReqs,
   getFaithPowerGainedState,
   getFaithProductivityMultiplierState,
+  getFaithResearchMultiplierState,
   getResourceCategory,
   canAffordFaithBuyState,
   getWorldInfluenceState,
@@ -998,7 +999,7 @@ class GameEngine {
     // is inactive (counted out by getActiveGranters), so it grants no boost —
     // though it still provides its +100 research storage, which is independent
     // of paper.
-    const researchBoost = this.getResourceBoost('research', activeGranters);
+    const researchBoost = this.getResearchBoost(activeGranters);
     if (researchBoost !== 1) {
       // Boost the research added so far this tick (the job loop's direct
       // production plus natural plus chief) by the librarian's factor. The
@@ -1356,6 +1357,14 @@ class GameEngine {
     }
 
     return 1 + boost;
+  }
+
+  /**
+   * The whole research multiplier this tick: the librarians' boost times the
+   * Insight Faith buy. Both scale the tick's total research yield.
+   */
+  private getResearchBoost(activeGranters: ReadonlyMap<string, number>): number {
+    return this.getResourceBoost('research', activeGranters) * getFaithResearchMultiplierState(this.state);
   }
 
   /**
@@ -4185,7 +4194,7 @@ class GameEngine {
     // not just the natural portion. A librarian that cannot afford its paper
     // grants no boost this tick. Mirrors the tick loop so the rate panel
     // agrees with the realized flow.
-    rates.research *= this.getResourceBoost('research', activeGranters);
+    rates.research *= this.getResearchBoost(activeGranters);
 
     return rates;
   }
@@ -4346,6 +4355,12 @@ class GameEngine {
           label: `${JOBS[granterId]?.name ?? granterId} (${activeWorkers})`,
           value: 1 + activeWorkers * config.perWorker,
         });
+      }
+
+      const insight = getFaithResearchMultiplierState(this.state);
+      if (insight !== 1) {
+        // TODO BRIAN: Claude-written copy, needs a flavor pass.
+        multipliers.push({ label: 'Insight', value: insight });
       }
     }
 
@@ -4584,7 +4599,7 @@ class GameEngine {
       // netPerTick.research already holds the job loop's direct production
       // (the philosopher's, the astronomer's); the multiplier applies to the
       // whole, so fold the natural+chief base in before scaling.
-      const researchBoost = this.getResourceBoost('research', activeGranters);
+      const researchBoost = this.getResearchBoost(activeGranters);
       netPerTick.research = (netPerTick.research + researchDelta) * researchBoost;
     }
 

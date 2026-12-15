@@ -158,6 +158,7 @@ to date, read-only, each with its description as a tooltip and a level count
 | Foundation - Shamanist Aether Rituals | 1 | once | Needs the `mana_instinct` skill to be offered. Grants the `shamanism` skill, which opens the Shamanist Aether Rituals tech (see `mana.md`) |
 | Hoarding | 3 | forever | +5% non-research storage cap per buy |
 | Scholarship | 5 | forever | +5% research storage cap per buy |
+| Insight | 7 | forever | +5% research production per buy; multiplies the tick's whole research yield like the librarian and stacks multiplicatively with it. Yield and Craftsmanship never touch research |
 | Yield | 2 | forever | +5% raw material productivity per buy |
 | Craftsmanship | 3 | forever | +5% manufactured resource productivity per buy |
 | Single Yield | 1 per level (flat) | 3 levels per raw resource | +5% production of one raw resource per level; the third level doubles the boost (x1.05, x1.10, x1.30) |
@@ -169,7 +170,7 @@ to date, read-only, each with its description as a tooltip and a level count
 | Instinctive Memory | 5 | one-time | Grants the hidden `instinctive_memory` skill: every tech researched in any loop shows on the research tab and can be queued (see `technology.md`, "Research queue") |
 | Monument Devotion (Forge Devotion) | 5, then 10 | 2 levels, one buy per monument | Level 1 makes that monument's finished copies Temple Boost slots, level 2 unlocks its cap bonus (with the copies; see `monuments.md`) |
 
-- The repeating % buys (Hoarding, Scholarship, Yield, Craftsmanship) are
+- The repeating % buys (Hoarding, Scholarship, Insight, Yield, Craftsmanship) are
   **flat-cost-forever**: the cost never rises with the count owned.
 - **Lineage** raises a species stat by 2. The cost depends on the stat's
   current value and which 100-point band it sits in: `<100 = 2`,
