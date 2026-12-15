@@ -7,7 +7,7 @@ import { getPinnedTrades } from '../../hooks/useResourceTab.js';
 import type { ResourceTabTarget } from '../../hooks/useResourceTab.js';
 import { getListedTrades } from '../../data/market.js';
 import BuildingButton from './BuildingButton.js';
-import JobRow from './JobRow.js';
+import JobRow, { JobTableHeader } from './JobRow.js';
 import MarketRow from './MarketRow.js';
 import ResearchTechButton, { isUnresearchedTechVisible } from './ResearchTechButton.js';
 
@@ -99,6 +99,7 @@ const ResourceTabPanel: Component<{ resource: ResourceTabTarget }> = (props) => 
           fallback={<div class="resource-tab-empty">No jobs use this resource yet.</div>}
         >
           <div class="job-panel">
+            <JobTableHeader reorderable={false} />
             <For each={jobs()} keyed={(job) => job.id}>
               {(job) => <JobRow job={job} extraClass={() => 'job-row-filtering'} />}
             </For>

@@ -12,7 +12,7 @@ import {
 } from '../../hooks/useJobResourceFilter.js';
 import Tooltip from '../ui/Tooltip.js';
 import { DragHandleIcon } from '../ui/icons.js';
-import JobRow from './JobRow.js';
+import JobRow, { JobTableHeader } from './JobRow.js';
 
 const JobPanel: Component = () => {
   const gameState = getGameState();
@@ -95,6 +95,7 @@ const JobPanel: Component = () => {
           </For>
         </select>
       </div>
+      <JobTableHeader reorderable={!isFiltering()} />
       <dragContext.Provider>
         <For each={jobs()} keyed={(j) => j.id}>
           {(job) => {

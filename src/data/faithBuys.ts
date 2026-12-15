@@ -450,11 +450,13 @@ export const faithPurchaseName = (key: string): string => {
 
 /** What a monument's Devotion buy does. */
 export const devotionDescription = (monumentId: string): string => {
-  const name = getMonumentType(monumentId)?.name ?? 'the monument';
+  const monument = getMonumentType(monumentId);
+  const name = monument?.name ?? 'the monument';
+  const influence = (monument?.influenceType ?? 'influence').replace(/_influence$/, '').replace(/_/g, ' ');
 
   // TODO BRIAN: Claude-written copy, needs a flavor pass.
-  return `Level 1 unlocks the production boost of ${name} (with a second finished copy). `
-    + 'Level 2 unlocks its capped-storage influence bonus (with a third).';
+  return `Level 1 turns each finished copy of ${name} into a Temple Boost slot, which you assign to one job to multiply its production. `
+    + `Level 2 unlocks its capped-storage ${influence} influence bonus (with a third finished copy).`;
 };
 
 /** What one step of a smith perk does (step 1 or 2). */

@@ -494,6 +494,7 @@ const JobRow: Component<{
     const extra = props.extraClass?.();
 
     if (extra) {classes.push(extra);}
+    if (!gameState.hasAnyTempleDevotion()) {classes.push('job-row-no-temple');}
 
     const focused = getFocusedResource();
     if (focused !== null && jobProducesResource(job().id, focused)) {
@@ -529,26 +530,31 @@ const JobRow: Component<{
       style={props.rowStyle?.()}
       >
       {props.leading}
-      <div class="job-row-name">
-        <Tooltip content={getJobTooltip(job().id, job().species, gameState.state, gameState.gameEngine)} placement="top">
-          <span class="job-label">{job().name}</span>
-        </Tooltip>
-        <Show when={jobWarnings().length > 0}>
-          <Tooltip content={warningTooltip()} placement="top">
-            <span class="job-warning-icon" tabindex="0">
-              <WarningIcon />
-            </span>
+      <div class="job-row-job">
+        <div class="job-row-name">
+          <Tooltip content={getJobTooltip(job().id, job().species, gameState.state, gameState.gameEngine)} placement="top">
+            <span class="job-label">{job().name}</span>
           </Tooltip>
-        </Show>
+          <Show when={jobWarnings().length > 0}>
+            <Tooltip content={warningTooltip()} placement="top">
+              <span class="job-warning-icon" tabindex="0">
+                <WarningIcon />
+              </span>
+            </Tooltip>
+          </Show>
+        </div>
+        {renderCategoryPills(job().id)}
       </div>
-      {renderCategoryPills(job().id)}
+      <Show when={gameState.hasAnyTempleDevotion()}>
+        <div class="job-row-temple">
+          <TempleBoostButton jobId={job().id} />
+        </div>
+      </Show>
+      <div class="job-row-spacer" aria-hidden="true" />
       <div class="job-row-count">
         {capacityLabel(job().workers, job().capacity)}
       </div>
       <div class="job-row-controls">
-        <Show when={gameState.hasAnyTempleDevotion()}>
-          <TempleBoostButton jobId={job().id} />
-        </Show>
         <Show when={JOBS[job().id]?.targetConfig}>
           <Tooltip content="Configure this job's output/configuration" placement="top">
             <button
@@ -613,6 +619,44 @@ const JobRow: Component<{
           </button>
         </Tooltip>
       </div>
+    </div>
+  );
+};
+
+/**
+ * The header row of the job table: Job | Temple Boost | spacer | Workers. It
+ * shares the row grid, so its labels sit over the columns of the rows below.
+ * `reorderable` is true when the rows carry the drag handle and order arrows
+ * (the Jobs tab without a filter), which add two empty cells in front.
+ */
+export const JobTableHeader: Component<{ reorderable: boolean }> = (props) => {
+  const gameState = getGameState();
+
+  const headerClass = () => {
+    const classes = ['job-row', 'job-table-header'];
+
+    if (!props.reorderable) {classes.push('job-row-filtering');}
+    if (!gameState.hasAnyTempleDevotion()) {classes.push('job-row-no-temple');}
+
+    return classes.join(' ');
+  };
+
+  return (
+    <div class={headerClass()}>
+      <Show when={props.reorderable}>
+        <div aria-hidden="true" />
+        <div aria-hidden="true" />
+      </Show>
+      <div class="job-header-cell">Job</div>
+      <Show when={gameState.hasAnyTempleDevotion()}>
+        <div class="job-header-cell">
+          <Tooltip content="Give a job one of your temples' boost slots to raise its production." placement="top">
+            <span>Temple Boost</span>
+          </Tooltip>
+        </div>
+      </Show>
+      <div class="job-row-spacer" aria-hidden="true" />
+      <div class="job-header-cell job-header-workers">Workers</div>
     </div>
   );
 };

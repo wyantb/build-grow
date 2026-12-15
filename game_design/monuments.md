@@ -95,7 +95,7 @@ Forge Devotion; see `rebirth.md`):
   outlive the world (`prestige.templeBoostTargets`, by monument and slot), so
   when a copy is rebuilt in a later loop its slot goes straight back to the
   job it had.
-- **3rd finished copy + Forge Devotion level 2: the cap bonus.** Each
+- **3rd finished copy + Devotion level 2: the cap bonus.** Each
   resource whose overflow feeds the monument's influence type and is
   **capped** (overflowing its cap this tick) adds `copies × log10(cap)`
   influence **per second**, before the accrual multiplier. It is a flat add,
@@ -121,9 +121,11 @@ flavor text. The resources panel shows one `WI(1)` row (the latest snapshots
 summed) once a time travel has happened, with the per-type breakdown in its
 tooltip.
 
-**The Temple Boost column.** Once any monument's Devotion level 1 is owned, each
-job row on the Jobs tab shows a Temple Boost button before the worker buttons:
-`-` with no slot on the job, or the job's multiplier (`1.24x`). Clicking it
+**The Temple Boost column.** Once any monument's Devotion level 1 is owned, the
+job table (Jobs tab and resource tabs, header `Job | Temple Boost | Workers`)
+has a Temple Boost column. Each row's cell is a select-style button: `None`
+with no slot on the job, or the temple and multiplier (`Forge 1.24x`); a job
+that cannot be boosted shows `n/a`. See `ux_design/general-ui.md`, "Job table". Clicking it
 opens a list of every slot, as `Forge - 1.24x - Unassigned` or `Forge - 1.24x
 - Paper Maker`; picking a slot moves it to this job, and picking the slot the
 job already holds unassigns it. A job that cannot be boosted lists one disabled

@@ -14,8 +14,8 @@ const slotLabel = (slot: TempleBoostSlot): string =>
   `${shortName(slot.name)} - ${slot.factor.toFixed(2)}x - ${slot.jobId ? (JOBS[slot.jobId]?.name ?? slot.jobId) : 'Unassigned'}`;
 
 /**
- * The Temple Boost cell of a job row: the job's temple boost (`-` when it has
- * none), and a dropdown of every temple boost slot. Picking a slot moves it
+ * The Temple Boost cell of a job row: a select-style button naming the temple
+ * slot this job holds with its factor (`None` when it has none), and a dropdown of every temple boost slot. Picking a slot moves it
  * to this job; picking the slot this job holds unassigns it. A job with no
  * production of its own (a pure booster) lists one disabled "Cannot be
  * boosted" item. See `game_design/monuments.md`, "Temple Boost".
@@ -40,6 +40,14 @@ const TempleBoostButton: Component<{ jobId: string }> = (props) => {
 
   const boost = () => gameState.getJobTempleBoost(props.jobId);
   const boostable = () => isJobTempleBoostable(props.jobId);
+  // The slot this job holds, so the button can name its temple.
+  const heldSlot = () => gameState.getTempleBoostSlots().find((s) => s.jobId === props.jobId);
+  const buttonLabel = () => {
+    if (!boostable()) {return 'n/a';}
+    const held = heldSlot();
+
+    return held ? `${shortName(held.name)} ${held.factor.toFixed(2)}x` : 'None';
+  };
 
   const pick = (slot: TempleBoostSlot) => {
     gameState.setTempleBoost(slot.monumentId, slot.slot, slot.jobId === props.jobId ? null : props.jobId);
@@ -52,13 +60,14 @@ const TempleBoostButton: Component<{ jobId: string }> = (props) => {
       <Tooltip content="Temple Boost: give this job one of your temples' boost slots." placement="top">
         <button
           type="button"
-          class={`job-btn temple-boost-btn${boost() > 1 ? ' temple-boost-active' : ''}`}
+          class={`job-btn temple-boost-btn${boost() > 1 ? ' temple-boost-active' : ''}${boostable() ? '' : ' temple-boost-na'}`}
           onClick={() => setOpen((v) => !v)}
           aria-haspopup="true"
           aria-expanded={open() ? 'true' : 'false'}
           aria-label="Temple Boost"
         >
-          {boost() > 1 ? `${boost().toFixed(2)}x` : '-'}
+          <span class="temple-boost-label">{buttonLabel()}</span>
+          <span class="temple-boost-caret" aria-hidden="true">{'\u25BE'}</span>
         </button>
       </Tooltip>
       <Show when={open()}>

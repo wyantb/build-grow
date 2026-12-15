@@ -1010,11 +1010,42 @@ body.light-mode .resource-rate.resource-rate-capped {
 /* Job UI Styles */
 .job-row {
   display: grid;
-  grid-template-columns: auto auto 1fr auto auto auto;
+  /* handle, order arrows, job (name + pills), temple boost, spacer, count, controls */
+  grid-template-columns: 14px 18px minmax(180px, 300px) 150px minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 12px;
   padding: 8px 0;
   border-bottom: 1px solid #444;
+}
+
+.job-row-job {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.job-row-temple {
+  display: flex;
+}
+
+/* The table header: same grid as the rows, so labels sit over their columns. */
+.job-table-header {
+  font-size: 0.8rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #aaa;
+  border-bottom: 2px solid #666;
+}
+
+body.light-mode .job-table-header {
+  color: #555;
+  border-bottom-color: #999;
+}
+
+.job-header-workers {
+  grid-column: span 2;
 }
 
 .job-drag-handle {
@@ -1262,6 +1293,10 @@ body.light-mode .pill-tier-4 {
   color: #ccc;
 }
 
+body.light-mode .job-row-count {
+  color: #333;
+}
+
 .job-row-controls {
   display: flex;
   align-items: center;
@@ -1358,7 +1393,34 @@ body.light-mode .settings-select {
  * so the row's grid drops its first two columns (auto auto) and the name
  * column expands to fill. */
 .job-row-filtering {
-  grid-template-columns: 1fr auto auto auto;
+  grid-template-columns: minmax(180px, 300px) 150px minmax(0, 1fr) auto auto;
+}
+
+/* Without a Temple Boost column (no Devotion bought yet). */
+.job-row-no-temple {
+  grid-template-columns: 14px 18px minmax(180px, 300px) minmax(0, 1fr) auto auto;
+}
+
+.job-row-filtering.job-row-no-temple {
+  grid-template-columns: minmax(180px, 300px) minmax(0, 1fr) auto auto;
+}
+
+@media (max-width: 700px) {
+  .job-row {
+    grid-template-columns: 14px 18px minmax(0, 1fr) 120px 0 auto auto;
+  }
+
+  .job-row-filtering {
+    grid-template-columns: minmax(0, 1fr) 120px 0 auto auto;
+  }
+
+  .job-row-no-temple {
+    grid-template-columns: 14px 18px minmax(0, 1fr) 0 auto auto;
+  }
+
+  .job-row-filtering.job-row-no-temple {
+    grid-template-columns: minmax(0, 1fr) 0 auto auto;
+  }
 }
 
 .job-btn {
@@ -1383,12 +1445,29 @@ body.light-mode .settings-select {
  * temple boost slots under it. */
 .temple-boost {
   position: relative;
-  display: inline-flex;
-  margin-right: 6px;
+  display: flex;
+  width: 100%;
 }
 
 .temple-boost-btn {
-  min-width: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  border-color: #e0b341;
+  font-weight: normal;
+}
+
+.temple-boost-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.temple-boost-na {
+  border-color: #555;
+  color: #888;
 }
 
 .temple-boost-active {
@@ -1402,7 +1481,7 @@ body.light-mode .temple-boost-active {
 .temple-boost-dropdown {
   position: absolute;
   top: 100%;
-  right: 0;
+  left: 0;
   z-index: 20;
   min-width: 220px;
   display: flex;

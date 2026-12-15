@@ -375,6 +375,25 @@ shared `.dialog-*` classes.
 - Story/Time Travel views and city-center breakdowns all use Dialog, so every
   modal looks the same.
 
+## Job table
+
+The Jobs tab and the resource tab's Jobs section list jobs as a table with a
+header row (`JobTableHeader` in `JobRow.tsx`): **Job | Temple Boost | (spacer) |
+Workers**. Header and rows share one grid (`.job-row`), so the labels sit over
+their columns. The Jobs tab adds the drag handle and order arrows in front
+(empty header cells); the resource tab and a filtered Jobs tab leave them out
+(`.job-row-filtering`).
+
+- **Job** — the name, warning icon and category pills.
+- **Temple Boost** — its own fixed-width column, present only once any
+  Devotion is bought (`.job-row-no-temple` drops the column before that). The
+  cell is a select-style button (`TempleBoostButton.tsx`) with a gold border
+  and a caret: `None ▾`, or the temple and factor it holds (`Grand Forge 1.24x ▾`).
+  A job that cannot be boosted shows a dimmed `n/a`. The dropdown opens under
+  the button, aligned to its left edge.
+- **Spacer** — the flexible column; it collapses on screens under 700px.
+- **Workers** — the count and the worker buttons (wrench, `«`, `‹`, `D`, `›`, `»`).
+
 ## Job configuration
 
 A job whose catalog entry carries `targetConfig` (today the Steam Engineer) has
