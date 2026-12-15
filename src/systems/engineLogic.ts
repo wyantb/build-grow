@@ -15,6 +15,7 @@ import { JOBS } from '../data/jobs.js';
 import {
   getMonumentCostMultiplier,
   getMonumentInfluenceCostMultiplier,
+  INFLUENCE_HISTORY_DEPTH,
   INFLUENCE_KEYS,
   getMonumentType,
   MONUMENT_STEPS,
@@ -379,6 +380,44 @@ export interface WiSlotEffect {
  */
 export function getInfluenceSnapshot(state: WorldState, type: InfluenceKey, lookback = 1): number {
   return state.prestige.influenceHistory[type]?.[lookback - 1] ?? 0;
+}
+
+/** One `WI(N)` row of the resources panel: a snapshot loop and the monuments that read it. */
+export interface WiPanelRow {
+  /** Which loop back the row shows: 1 for WI(1), 2 for WI(2), ... */
+  lookback: number;
+  /** That loop's snapshot of each influence, in `INFLUENCE_KEYS` order. */
+  entries: Array<{ key: InfluenceKey; amount: number }>;
+  /** The snapshots summed. */
+  total: number;
+  /** The monuments in use (built or researched) that read this loop, in catalog order. */
+  readBy: Array<{ monumentId: string; name: string; influenceType: InfluenceKey }>;
+}
+
+/**
+ * The `WI(N)` rows the resources panel shows, nearest loop first. A loop's
+ * row shows when its snapshots sum above 0 and either it is WI(1) or a monument
+ * in use reads it. A monument is in use once it has a finished copy, is being
+ * built, or has its techs researched. One row per loop, never one per monument.
+ */
+export function getWiPanelRows(state: WorldState): WiPanelRow[] {
+  const inUse = MONUMENTS.filter((type) =>
+    getMonumentCompleted(state, type.id) > 0
+    || isMonumentBuilding(state, type.id)
+    || isMonumentAvailableState(state, type.id));
+  const rows: WiPanelRow[] = [];
+  for (let lookback = 1; lookback <= INFLUENCE_HISTORY_DEPTH; lookback++) {
+    const readBy = inUse
+      .filter((type) => type.historyLookback === lookback)
+      .map((type) => ({ monumentId: type.id, name: type.name, influenceType: type.influenceType }));
+    const entries = INFLUENCE_KEYS.map((key) => ({ key, amount: getInfluenceSnapshot(state, key, lookback) }));
+    const total = entries.reduce((sum, entry) => sum + entry.amount, 0);
+    if (total > 0 && (lookback === 1 || readBy.length > 0)) {
+      rows.push({ lookback, entries, total, readBy });
+    }
+  }
+
+  return rows;
 }
 
 /** A monument's Devotion level owned: the purchases count, capped at its top level. */

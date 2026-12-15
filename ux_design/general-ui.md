@@ -223,6 +223,15 @@ influence instead." in place of "Changes by X per second." Below
 the cap the amount reads `X / <cap>` with no pill and the rate keeps its usual
 color.
 
+**World Influence rows.** Below the influence resources the panel shows
+`WI(N)` rows, one per loop back. A row shows the loop's snapshots summed in
+the amount column, with a `-` rate. Its tooltip names the loop, lists the
+monuments that read it (with the influence each reads), and breaks the sum
+down by influence type. `WI(1)` shows whenever it is above 0. A deeper row
+shows only while a monument that reads it is in use (a finished copy, a build
+toggled on, or its techs researched) and the loop has something recorded. Rows
+come from `getWiPanelRows` in `engineLogic.ts`.
+
 ## Resource focus
 
 Hovering a resource row in the resource panel **focuses** that resource,

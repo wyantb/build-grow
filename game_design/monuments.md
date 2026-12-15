@@ -117,9 +117,11 @@ x1. It reads prior loops, so it is x1 in the first life; the cap bonus works fro
 the first life once unlocked. The City Center shows each slot's live values and
 which `WI(n)` it reads and, when locked, whether a finished copy or a Devotion
 level is missing, in the info (i) icon beside the temple's name, along with its
-flavor text. The resources panel shows one `WI(1)` row (the latest snapshots
-summed) once a time travel has happened, with the per-type breakdown in its
-tooltip.
+flavor text. The resources panel shows one `WI(N)` row per loop that a monument in use reads
+(built, being built, or with its techs researched), plus `WI(1)` whenever it is
+above 0. Each row sums that loop's snapshots, and its tooltip lists the
+per-type amounts and the monuments that read it. A loop with nothing recorded
+shows no row.
 
 **The Temple Boost column.** Once any monument's Devotion level 1 is owned, the
 job table (Jobs tab and resource tabs, header `Job | Temple Boost | Workers`)

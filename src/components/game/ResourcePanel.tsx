@@ -417,32 +417,37 @@ const ResourcePanel: Component<{ openTab: (tab: VillageTab) => void }> = (props)
           }}
         </For>
       </Show>
-      <Show when={gameState.getLastRebirthInfluences().some((entry) => entry.amount > 0)}>
-        <div class="resource-row">
-          <Tooltip
-            content={
-              <div class="tooltip-city-item">
-                <div class="tooltip-description">
-                  World Influence at the end of your last loop. Temples read from it.
+      <For each={gameState.getWiPanelRows()}>
+        {(row) => (
+          <div class="resource-row">
+            <Tooltip
+              content={
+                <div class="tooltip-city-item">
+                  <div class="tooltip-description">
+                    World Influence at the end of {row.lookback === 1 ? 'your last loop' : `the loop ${row.lookback} loops back`}.
+                  </div>
+                  <Show when={row.readBy.length > 0}>
+                    <div class="tooltip-description">
+                      Read by: {row.readBy.map((reader) => `${reader.name} (${RESOURCES[reader.influenceType].name})`).join(', ')}
+                    </div>
+                  </Show>
+                  <div class="tooltip-divider" />
+                  <For each={row.entries}>
+                    {(entry) => (
+                      <div>{RESOURCES[entry.key].name}: {formatNumber(entry.amount)}</div>
+                    )}
+                  </For>
                 </div>
-                <div class="tooltip-divider" />
-                <For each={gameState.getLastRebirthInfluences()}>
-                  {(entry) => (
-                    <div>{RESOURCES[entry.key].name}: {formatNumber(entry.amount)}</div>
-                  )}
-                </For>
-              </div>
-            }
-            placement="right"
-          >
-            <span class="resource-name">WI(1)</span>
-          </Tooltip>
-          <span class="resource-amount">
-            {formatNumber(gameState.getLastRebirthInfluences().reduce((sum, entry) => sum + entry.amount, 0))}
-          </span>
-          <span class="resource-rate">-</span>
-        </div>
-      </Show>
+              }
+              placement="right"
+            >
+              <span class="resource-name">WI({row.lookback})</span>
+            </Tooltip>
+            <span class="resource-amount">{formatNumber(row.total)}</span>
+            <span class="resource-rate">-</span>
+          </div>
+        )}
+      </For>
       <Show when={gameState.getFaithPower() > 0}>
         <div class="solid-resource-divider" />
         <div class="resource-row faith-row">

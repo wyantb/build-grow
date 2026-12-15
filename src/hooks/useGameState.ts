@@ -17,14 +17,14 @@ import GameEngine from '../systems/gameEngine.js';
 import { DEBUG } from '../utils/debug.js';
 import { INFLUENCE_KEYS, MONUMENTS } from '../data/monuments.js';
 import { isSkillHidden } from '../data/skills.js';
-import type { InfluenceKey } from '../data/monuments.js';
-import type { WiSlotEffect, ResearchQueueWarning, TempleBoostSlot } from '../systems/engineLogic.js';
+import type { WiSlotEffect, WiPanelRow, ResearchQueueWarning, TempleBoostSlot } from '../systems/engineLogic.js';
 import { getShamanBoostState } from '../systems/manaSystem.js';
 import { buildDebugState, consumeDebugTakeover } from '../utils/debugState.js';
 import {
   canRebirthState,
   isTechnologyResearchedState,
   isResourceRevealedByVillageState,
+  getWiPanelRows as getWiPanelRowsState,
   canResearchState,
   canAffordResearchState,
   canQueueTechState,
@@ -722,11 +722,19 @@ export const useGameState = () => {
   const getInfluenceHistory = (): Record<string, number[]> => gameEngine.getInfluenceHistory();
 
   /**
-   * The latest rebirth's snapshot of each influence, in `INFLUENCE_KEYS`
-   * order, for the WI(1) row. Reads the mirrored rings so it tracks.
+   * The resources panel's WI(N) rows: each loop's per-type snapshots and the
+   * monuments reading it. Tracks the mirrored rings, finished copies, the
+   * building toggles, and researched techs.
    */
-  const getLastRebirthInfluences = (): Array<{ key: InfluenceKey; amount: number }> =>
-    INFLUENCE_KEYS.map((key) => ({ key, amount: state.prestige.influenceHistory[key]?.[0] ?? 0 }));
+  const getWiPanelRows = (): WiPanelRow[] => {
+    void state.researchedTechnologies.length;
+    for (const monument of MONUMENTS) {
+      void state.monuments[monument.id]?.completed;
+      void state.monuments[monument.id]?.building;
+    }
+
+    return getWiPanelRowsState(state);
+  };
 
   /** Each monument slot's WI effect; tracks the finished-copy counts. */
   const getWiSlotEffects = (): WiSlotEffect[] => {
@@ -1738,7 +1746,7 @@ export const useGameState = () => {
     getInfluenceAccrualMultiplier,
     getInfluenceHistory,
     getWiSlotEffects,
-    getLastRebirthInfluences,
+    getWiPanelRows,
     getFaithTabOptions,
     getFaithTabsWithNewOptions,
     isFaithBuyOffered,
