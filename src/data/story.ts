@@ -81,27 +81,30 @@ export const STORIES = {
   },
   electricity: {
     id: 'story-electricity',
-    text: 'Your people are continuing to develop well, reaching new heights in productivity. Your newly professionalized explorers can find rarer resources, such as zinc, to make a simple voltaic pile. With that you figure it\'s time to develop the most generalized technology for energy transmission - electric wires, centralized power stations, all the good things powering modernity. Laying wire should be slow with the size of your civilization as it is, but plausible. You gather some parts from your lab for a demonstration, and task your people with making some wire and gathering other materials. You\'re ready. You connect the wires, preparing to demonstrate a simple spark, a representation of the possible.\n\nIt doesn\'t work. You freeze.\n\nWhat? How? No spark. No measurable effect at all. How?\n\nYou take the device back to your lab, increasingly what you think of as your domain. It works. Back outside. It fails.\n\nNO. You refuse. This is nonsense. This defies all common sense - how could wood and coal burn, how could any chemistry work, how could any biological being function in a universe where electrons cannot charge down a wire. How?\n\nIt takes time, but you find no evidence to the contrary. Electric "doesn\'t work". You...must carry on, with alternatives.',
+    text: 'Your people are continuing to develop well, reaching new heights in productivity. Your newly professionalized explorers can find rarer resources, such as zinc, to make a simple voltaic pile. With that you figure it\'s time to develop the most generalized technology for energy transmission - electric wires, centralized power stations, all the good things powering modernity. Laying wire should be slow with the size of your civilization as it is, but plausible. You gather some parts from your lab for a demonstration, and task your people with making some wire and gathering other materials. You\'re ready. You connect the wires, preparing to demonstrate a simple spark, a representation of the possible.\n\nIt doesn\'t work. You freeze.\n\nWhat? How? No spark. No measurable effect at all. How?\n\nYou take the device back to your lab, increasingly what you think of as your domain. It works. Back outside. It fails.\n\nNO. You refuse. This is nonsense. This defies all common sense - how could wood and coal burn, how could any chemistry work, how could any biological being function in a universe where electrons cannot charge down a wire. How?\n\nIt takes days, you run every experiment you can imagine, but you find no evidence to the contrary. Electric "doesn\'t work". You...simply must carry on, with alternatives.',
   },
   village4: {
     id: 'story-village-4',
-    text: '(Per-Thoth) story-village-4',
+    text: '(Per-Thoth) Your explorers find a village of, seemingly, gnomes. How odd, that yet more fantastical species from your world exist here. No matter. Here, they seem to be of great mind and some fair dexterity. But with that mind, aloof. And they\'re very cautious of a small device in one of their buildings. Curious...',
   },
   village4Friendly: {
     id: 'story-village-4-friendly',
-    text: '(Per-Thoth) story-village-4-friendly',
+    text: '(Per-Thoth) You have impressed yet another people; they feel your influence permeating the land, they willingly submit to your authority, even unto sharing all they know about the device. They were tasked with guarding it by their former "liege", whom you gather is some kind of...demigod? Like yourself. You are unsure if they\'ll make an appearance, but you commit yourself to making great gains in collaborating with these gnomes. You collect DNA; you collect the device; you start running experiments and exploring the functions of this..."influence converter". With this as a foundation, you know you can gauge the depths of this faith, this demi-natural power infusing the world, granted by your people\'s belief in you.',
   },
   village5: {
     id: 'story-village-5',
-    text: '(Srivijaya) story-village-5',
+    // TODO BRIAN
+    text: '(Srivijaya) story-village-5 TODO. Loop 4 - the planned loop for this village - is not worked out yet. More aether and influence works to come!',
   },
   village5Friendly: {
     id: 'story-village-5-friendly',
+    // TODO BRIAN
     text: '(Srivijaya) story-village-5-friendly',
   },
   protoDivinersStaff: {
     id: 'story-proto-diviners-staff',
-    text: 'story-proto-diviners-staff', // TODO BRIAN: placeholder story text.
+    // TODO BRIAN
+    text: 'story-proto-diviners-staff TODO. Meaningful loop 4 content, like the diviner, is yet to come!',
   },
 } as const satisfies Record<string, StoryBeat>;
 
