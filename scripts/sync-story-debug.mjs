@@ -140,7 +140,11 @@ function seedFaithSeen(state) {
       .filter((e) => e.id.startsWith(SKILL_ENTRY_ID_PREFIX) && e.rebirthNumber >= loop)
       .map((e) => e.id.slice(SKILL_ENTRY_ID_PREFIX.length)),
   );
+  // The offered options also read the chooseable species (rebirth pool and
+  // friendly villages), so those come from the world as it is.
   const prior = {
+    rebirthPool: state.rebirthPool ?? {},
+    exploration: state.exploration ?? { villages: [] },
     prestige: {
       skills: (prestige.skills ?? []).filter((id) => !gainedThisLoop.has(id)),
       purchases: prestige.purchases ?? {},
