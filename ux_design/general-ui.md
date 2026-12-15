@@ -105,6 +105,18 @@ Rules:
   skills, as in the time travel view's Avatar column), the storybook opens its
   Story tab. The dialog is twice the default dialog width (capped at 95vw on
   small screens), and story text honors newlines (`white-space: pre-line`).
+  An Equipment tab sits between the Dr Aether and Story tabs, visible only
+  with the `faith_production_knowledge` skill; it lists the equipment the
+  avatar holds (`EquipmentView`, one standard Faith buy row per item: name,
+  description and effects) under a one-line note that all equipment takes
+  compacted influence and lasts one loop. The time travel Confirm tab shows the
+  same view with `allocatable` in an "Influence Equipment" sub-tab, next to a
+  "Species" sub-tab holding the lives picker (the sub-tabs only appear with the
+  same skill gate). Each option row carries `<` and `>` buttons like the species
+  rows; Confirm Time Travel stays disabled, with a reason line, while any
+  compacted influence is unallocated (only the first time travel with the skill compacts automatically, as a one-time story beat that deducts 1 Faith Power; with no compacted influence the options show `0`, `>` is disabled, and the in-game tab says there is no equipment yet). Sub-tabs use the Faith tab's
+  `.faith-tabs` strip (with a margin below it); the species view's per-species
+  tabs use it too, under a one-line note on how stats grow.
   A third Purchases tab lists the Faith Power purchases made to date (name
   with a `(n)` level count from the first buy of a repeatable or leveled buy,
   and the buy's description as a tooltip); it is read-only and hidden until

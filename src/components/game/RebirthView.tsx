@@ -1,4 +1,4 @@
-import { createMemo, createSignal, For } from 'solid-js';
+import { createMemo, createSignal, For, Show } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
 import { SPECIES, STAT_LABELS } from '../../data/species.js';
@@ -10,6 +10,8 @@ import SettingsPanel from './SettingsPanel.js';
 import StoryView from './StoryView.js';
 import FaithPanel from './FaithPanel.js';
 import AvatarSkills from './AvatarSkills.js';
+import EquipmentView from './EquipmentView.js';
+import { EQUIPMENT_SKILL_ID } from '../../data/equipment.js';
 
 type RebirthTab = 'avatar' | 'species' | 'faith' | 'confirm' | 'settings';
 
@@ -133,6 +135,9 @@ const RebirthView: Component = () => {
   };
 
   const [activeTab, setActiveTab] = createSignal<RebirthTab>('avatar');
+  const [confirmSection, setConfirmSection] = createSignal<'species' | 'equipment'>('species');
+  const showEquipment = (): boolean =>
+    gameState.hasSkill(EQUIPMENT_SKILL_ID) && confirmSection() === 'equipment';
 
   return (
     <div class="rebirth-view" id="rebirth-view">
@@ -186,11 +191,11 @@ const RebirthView: Component = () => {
         </div>
 
         <div class={`tab-pane ${activeTab() === 'species' ? 'active' : ''}`} id="rebirth-species-tab">
-          <div class="species-tabs">
+          <div class="faith-tabs">
             <For each={viewableSpecies()}>
               {(species) => (
                 <button
-                  class={`species-tab ${activeSpeciesTab() === species.id ? 'active' : ''}`}
+                  class={`tab ${activeSpeciesTab() === species.id ? 'active' : ''}`}
                   type="button"
                   onClick={() => setActiveSpeciesTab(species.id)}
                 >
@@ -199,6 +204,9 @@ const RebirthView: Component = () => {
               )}
             </For>
           </div>
+          <p class="rebirth-hint">
+            Each pop born in your village rolls for better genes on a more-or-less normally distributed bell curve. The best roll in each species becomes its new stat.
+          </p>
 
           <For each={viewableSpecies()}>
             {(species) => {
@@ -250,98 +258,133 @@ const RebirthView: Component = () => {
         </div>
 
         <div class={`tab-pane ${activeTab() === 'confirm' ? 'active' : ''}`} id="rebirth-confirm-tab">
-          <h2>Confirm</h2>
+          <div class="equipment-panel">
+            <h2>Confirm</h2>
+            <p class="rebirth-hint">
+              Confirm your species, and other allocations, before heading into your next loop.
+            </p>
 
-          <p class="rebirth-hint">
-            Choose the {totalLives()} lives for your next village.
-            {' '}{usedLives()} / {totalLives()} chosen.
-          </p>
+            <Show when={gameState.hasSkill(EQUIPMENT_SKILL_ID)}>
+              <div class="faith-tabs">
+                <button
+                  class={`tab ${!showEquipment() ? 'active' : ''}`}
+                  type="button"
+                  onClick={() => setConfirmSection('species')}
+                >
+                  Species
+                </button>
+                <button
+                  class={`tab ${showEquipment() ? 'active' : ''}`}
+                  id="influence-equipment-tab"
+                  type="button"
+                  onClick={() => setConfirmSection('equipment')}
+                >
+                  Influence Equipment
+                </button>
+              </div>
+            </Show>
+            <Show when={showEquipment()}>
+              <EquipmentView allocatable />
+            </Show>
+            <Show when={!showEquipment()}>
+              <div class="race-selector">
+                <p class="rebirth-hint">
+                  Choose the {totalLives()} lives for your next village.
+                  {' '}{usedLives()} / {totalLives()} chosen.
+                </p>
 
-          <div class="race-selector">
-            <For each={availableRaces()}>
-              {(raceId) => {
-                const species = SPECIES.find((s) => s.id === raceId);
-                if (!species) return null;
+                <For each={availableRaces()}>
+                  {(raceId) => {
+                    const species = SPECIES.find((s) => s.id === raceId);
+                    if (!species) return null;
 
-                const after = createMemo(() => raceAfterStats()[raceId]);
-                const total = createMemo(() => {
-                  const stats = after();
+                    const after = createMemo(() => raceAfterStats()[raceId]);
+                    const total = createMemo(() => {
+                      const stats = after();
 
-                  return stats
-                    ? REBIRTH_DISPLAY_STATS.reduce((s, key) => s + stats[key], 0)
-                    : 0;
-                });
+                      return stats
+                        ? REBIRTH_DISPLAY_STATS.reduce((s, key) => s + stats[key], 0)
+                        : 0;
+                    });
 
-                const count = createMemo(() => composition()[raceId] ?? 0);
-                const poolCount = createMemo(() => {
-                  const p = pool();
+                    const count = createMemo(() => composition()[raceId] ?? 0);
+                    const poolCount = createMemo(() => {
+                      const p = pool();
 
-                  return p[raceId] ?? 0;
-                });
+                      return p[raceId] ?? 0;
+                    });
 
-                return (
-                  <div class="race-row">
-                    <Tooltip
-                      content={
-                        <div class="tooltip-job">
-                          <For each={REBIRTH_DISPLAY_STATS}>
-                            {(key) => (
-                              <div class="tooltip-stat">
-                                {`${STAT_LABELS[key]}: ${after()?.[key] ?? '?'}`}
-                              </div>
-                            )}
-                          </For>
+                    return (
+                      <div class="race-row">
+                        <Tooltip
+                          content={
+                            <div class="tooltip-job">
+                              <For each={REBIRTH_DISPLAY_STATS}>
+                                {(key) => (
+                                  <div class="tooltip-stat">
+                                    {`${STAT_LABELS[key]}: ${after()?.[key] ?? '?'}`}
+                                  </div>
+                                )}
+                              </For>
+                            </div>
+                          }
+                          placement="top"
+                        >
+                          <span class="race-name">
+                            {species.name} ({total()})
+                          </span>
+                        </Tooltip>
+
+                        <div class="race-controls">
+                          <button
+                            class="race-btn"
+                            type="button"
+                            disabled={count() <= 0}
+                            onClick={() => decreaseRace(raceId)}
+                          >
+                            {'\u2039'}
+                          </button>
+                          <span class="race-count">
+                            {count()} / {poolCount()}
+                          </span>
+                          <button
+                            class="race-btn"
+                            type="button"
+                            disabled={usedLives() >= totalLives() || count() >= poolCount()}
+                            onClick={() => increaseRace(raceId)}
+                          >
+                            {'\u203A'}
+                          </button>
                         </div>
-                      }
-                      placement="top"
-                    >
-                      <span class="race-name">
-                        {species.name} ({total()})
-                      </span>
-                    </Tooltip>
+                      </div>
+                    );
+                  }}
+                </For>
+              </div>
+            </Show>
 
-                    <div class="race-controls">
-                      <button
-                        class="race-btn"
-                        type="button"
-                        disabled={count() <= 0}
-                        onClick={() => decreaseRace(raceId)}
-                      >
-                        {'\u2039'}
-                      </button>
-                      <span class="race-count">
-                        {count()} / {poolCount()}
-                      </span>
-                      <button
-                        class="race-btn"
-                        type="button"
-                        disabled={usedLives() >= totalLives() || count() >= poolCount()}
-                        onClick={() => increaseRace(raceId)}
-                      >
-                        {'\u203A'}
-                      </button>
-                    </div>
-                  </div>
-                );
-              }}
-            </For>
-          </div>
+            <Show when={gameState.getUnallocatedCompactedInfluence() > 0}>
+              <p class="rebirth-hint">Allocate all your compacted influence to equipment before you travel.</p>
+            </Show>
 
-          <div class="action-buttons">
-            <Tooltip
-              content="The village is thrown away and a new one starts with your chosen people."
-              placement="top"
-            >
-              <button
-                class="action-button"
-                id="confirm-rebirth-button"
-                type="button"
-                disabled={usedLives() !== totalLives()}
-                onClick={confirm}
+            <div>&nbsp;</div>
+
+            <div class="action-buttons">
+              <Tooltip
+                content="The village is thrown away and a new one starts with your chosen people."
+                placement="top"
               >
-                Confirm Time Travel
-              </button>
-            </Tooltip>
+                <button
+                  class="action-button"
+                  id="confirm-rebirth-button"
+                  type="button"
+                  disabled={usedLives() !== totalLives() || gameState.getUnallocatedCompactedInfluence() > 0}
+                  onClick={confirm}
+                >
+                  Confirm Time Travel
+                </button>
+              </Tooltip>
+            </div>
           </div>
         </div>
 

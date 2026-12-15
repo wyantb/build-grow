@@ -90,6 +90,18 @@ export const STORIES = {
     id: 'story-village-4-friendly',
     text: '(Per-Thoth) story-village-4-friendly',
   },
+  village5: {
+    id: 'story-village-5',
+    text: '(Srivijaya) story-village-5',
+  },
+  village5Friendly: {
+    id: 'story-village-5-friendly',
+    text: '(Srivijaya) story-village-5-friendly',
+  },
+  protoDivinersStaff: {
+    id: 'story-proto-diviners-staff',
+    text: 'story-proto-diviners-staff',
+  },
 } as const satisfies Record<string, StoryBeat>;
 
 /** Id prefix of the log entries written when the avatar gains a skill. */

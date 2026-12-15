@@ -1,0 +1,88 @@
+import { For, Show } from 'solid-js';
+import type { Component } from 'solid-js';
+import { getGameState } from '../../hooks/useGameState.js';
+import { EQUIPMENT, getEquipment } from '../../data/equipment.js';
+import type { EquipmentEffect } from '../../data/equipment.js';
+import { RESOURCES } from '../../data/resources.js';
+
+/** One line describing an equipment effect, derived from its data. */
+const describeEffect = (effect: EquipmentEffect): string =>
+  `x${effect.multiplier} ${RESOURCES[effect.resource].name} production`;
+
+interface EquipmentViewProps {
+  /**
+   * Offer every equipment with `<` and `>` buttons to move compacted
+   * influence onto it (the time travel confirm screen). Without it the view
+   * lists the equipment this world wears.
+   */
+  allocatable?: boolean;
+}
+
+/**
+ * The equipment the avatar holds, as standard Faith buy rows.
+ *
+ * Shared by the info dialog's Equipment tab and the time travel confirm
+ * screen's Influence Equipment tab.
+ */
+const EquipmentView: Component<EquipmentViewProps> = (props) => {
+  const gameState = getGameState();
+  const owned = (): Record<string, number> => gameState.getOwnedEquipment();
+  const ids = (): string[] => props.allocatable
+    ? Object.keys(EQUIPMENT)
+    : Object.entries(owned()).filter(([, count]) => count > 0).map(([id]) => id);
+
+  return (
+    <div class="equipment-view">
+      <p class="rebirth-hint">
+        All equipment takes compacted influence and lasts one loop.
+        <Show when={props.allocatable}>
+          {' '}{gameState.getUnallocatedCompactedInfluence()} unallocated.
+        </Show>
+      </p>
+      <Show
+        when={ids().length > 0}
+        // TODO BRIAN: Claude-written copy, needs a flavor pass.
+        fallback={<p class="rebirth-blob">No equipment yet.</p>}
+      >
+        <div class="faith-buy-list">
+          <For each={ids()}>
+            {(id) => (
+              <div class="faith-buy-row">
+                <div class="faith-buy-info">
+                  <span class="faith-buy-name">{getEquipment(id)?.name ?? id}</span>
+                  <span class="faith-buy-desc">{getEquipment(id)?.description}</span>
+                  <For each={getEquipment(id)?.effects ?? []}>
+                    {(effect) => <span class="faith-buy-owned">{describeEffect(effect)}</span>}
+                  </For>
+                </div>
+                <Show when={props.allocatable}>
+                  <div class="race-controls">
+                    <button
+                      class="race-btn"
+                      type="button"
+                      disabled={(owned()[id] ?? 0) <= 0}
+                      onClick={() => gameState.setEquipmentAllocation(id, (owned()[id] ?? 0) - 1)}
+                    >
+                      {'‹'}
+                    </button>
+                    <span class="race-count">{owned()[id] ?? 0}</span>
+                    <button
+                      class="race-btn"
+                      type="button"
+                      disabled={gameState.getUnallocatedCompactedInfluence() <= 0}
+                      onClick={() => gameState.setEquipmentAllocation(id, (owned()[id] ?? 0) + 1)}
+                    >
+                      {'›'}
+                    </button>
+                  </div>
+                </Show>
+              </div>
+            )}
+          </For>
+        </div>
+      </Show>
+    </div>
+  );
+};
+
+export default EquipmentView;

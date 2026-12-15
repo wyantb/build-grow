@@ -9,6 +9,8 @@ import Tooltip from '../ui/Tooltip.js';
 import Dialog from '../ui/Dialog.js';
 import StoryView from './StoryView.js';
 import AvatarSkills from './AvatarSkills.js';
+import EquipmentView from './EquipmentView.js';
+import { EQUIPMENT_SKILL_ID } from '../../data/equipment.js';
 import FaithPurchases from './FaithPurchases.js';
 import TipsView from './TipsView.js';
 import StoryButtonGlow from './StoryButtonGlow.js';
@@ -168,7 +170,7 @@ const GameHeader: Component = () => {
   const { isPaused, togglePaused } = useSettings();
   // The common dialog behind the person and storybook buttons: `null` is
   // closed, otherwise the tab it opens on.
-  const [dialogTab, setDialogTab] = createSignal<'avatar' | 'story' | 'purchases' | 'tips' | null>(null);
+  const [dialogTab, setDialogTab] = createSignal<'avatar' | 'equipment' | 'story' | 'purchases' | 'tips' | null>(null);
   const hasSkills = createMemo(() => gameState.getVisibleSkills().length > 0);
   const hasPurchases = createMemo(() => gameState.getFaithPurchases().length > 0);
 
@@ -281,6 +283,15 @@ const GameHeader: Component = () => {
           >
             Dr Aether
           </button>
+          <Show when={gameState.hasSkill(EQUIPMENT_SKILL_ID)}>
+            <button
+              class={`tab ${dialogTab() === 'equipment' ? 'active' : ''}`}
+              type="button"
+              onClick={() => setDialogTab('equipment')}
+            >
+              Equipment
+            </button>
+          </Show>
           <button
             class={`tab ${dialogTab() === 'story' ? 'active' : ''}`}
             type="button"
@@ -307,6 +318,9 @@ const GameHeader: Component = () => {
         </div>
         <Show when={dialogTab() === 'avatar'}>
           <AvatarSkills />
+        </Show>
+        <Show when={dialogTab() === 'equipment'}>
+          <EquipmentView />
         </Show>
         <Show when={dialogTab() === 'story'}>
           <StoryView />

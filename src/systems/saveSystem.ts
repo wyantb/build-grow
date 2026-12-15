@@ -15,6 +15,7 @@ import { getSpecies } from '../data/species.js';
 import { withStartingSkills } from '../data/skills.js';
 import { MANA_PULSE_INTERVAL, parseBoostableDistrict } from '../data/mana.js';
 import type { Stats } from '../data/species.js';
+import { getEquipment } from '../data/equipment.js';
 import { GAME_VERSION, isVersionCompatible } from './gameVersion.js';
 import {
   compressToBase64,
@@ -134,6 +135,7 @@ const MIGRATIONS: Migration[] = [
         boostPreferences: {},
         templeBoostTargets: {},
         faithSeenOptions: [],
+        compactionDone: false,
         discoveredTechnologies: [],
       },
     }),
@@ -228,11 +230,14 @@ export const serializeState = (state: WorldState): SavePayload => {
         composition: { ...state.pendingRebirth.composition },
         faithPowerGained: state.pendingRebirth.faithPowerGained ?? 0,
         influenceSnapshot: { ...(state.pendingRebirth.influenceSnapshot ?? {}) },
+        compactedInfluence: state.pendingRebirth.compactedInfluence ?? 0,
+        equipment: { ...(state.pendingRebirth.equipment ?? {}) },
       }
       : undefined,
     // The rebirth pool survives a save so the player can reload mid-game
     // and still see the right races.
     rebirthPool: { ...state.rebirthPool },
+    equipment: { ...state.equipment },
     rebirthSpeciesSeed: state.rebirthSpeciesSeed,
     discoverySeed: state.discoverySeed,
     storyLog: state.storyLog.map((entry) => ({ ...entry })),
@@ -249,6 +254,7 @@ export const serializeState = (state: WorldState): SavePayload => {
       boostPreferences: copyBoostPreferences(state.prestige.boostPreferences),
       templeBoostTargets: copyTempleBoostTargets(state.prestige.templeBoostTargets),
       faithSeenOptions: [...(state.prestige.faithSeenOptions ?? [])],
+      compactionDone: state.prestige.compactionDone ?? false,
       discoveredTechnologies: [...state.prestige.discoveredTechnologies],
     },
     monuments: Object.fromEntries(
@@ -345,6 +351,8 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
       composition,
       faithPowerGained: payload.pendingRebirth.faithPowerGained ?? 0,
       influenceSnapshot: { ...(payload.pendingRebirth.influenceSnapshot ?? {}) },
+      compactedInfluence: payload.pendingRebirth.compactedInfluence ?? 0,
+      equipment: { ...(payload.pendingRebirth.equipment ?? {}) },
     };
   }
 
@@ -358,6 +366,16 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
       continue;
     }
     state.rebirthPool[speciesId] = lives;
+  }
+
+  // Equipment the catalog no longer knows about is dropped.
+  state.equipment = {};
+  for (const [id, count] of Object.entries(payload.equipment ?? {})) {
+    if (!getEquipment(id)) {
+      console.warn(`Save contains unknown equipment "${id}"; it was skipped.`);
+      continue;
+    }
+    state.equipment[id] = count;
   }
 
   state.rebirthSpeciesSeed = isValidSeed(payload.rebirthSpeciesSeed)
@@ -489,6 +507,7 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
       boostPreferences: copyBoostPreferences(payload.prestige.boostPreferences),
       templeBoostTargets: copyTempleBoostTargets(payload.prestige.templeBoostTargets),
       faithSeenOptions: [...(payload.prestige.faithSeenOptions ?? [])],
+      compactionDone: payload.prestige.compactionDone ?? false,
       // A save written before the ledger existed knows only this world's
       // researched techs; the engine folds those in on load.
       discoveredTechnologies: [...(payload.prestige.discoveredTechnologies ?? [])],

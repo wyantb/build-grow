@@ -1,4 +1,5 @@
 import { getBuyPrice, getSellPrice } from '../data/market.js';
+import { getEquipment, COMPACTED_INFLUENCE_EQUIPMENT, COMPACTED_INFLUENCE_PER_COMPACTION, COMPACTION_FAITH_POWER_COST, EQUIPMENT_SKILL_ID, getEquipmentResourceMultiplier } from '../data/equipment.js';
 import { createInitialState } from '../types/worldState.js';
 import type { WorldState, Resource, Stats, Job, PendingRebirth, StoryLogEntry, StorySettings, Settings } from '../types/worldState.js';
 import { getBuildingType, getBuildingScaledCost, getBuildingCap, getEffectiveJobBonus, getExtraJobSlots, EXTRA_SLOT_JOB_IDS, BUILDING_TYPES } from '../data/buildings.js';
@@ -351,6 +352,7 @@ class GameEngine {
     this.state = initialState ?? createInitialState();
     this.state.prestige.boostPreferences ??= {};
     this.state.prestige.templeBoostTargets ??= {};
+    this.state.equipment ??= {};
     this.state.prestige.faithSeenOptions ??= [];
     this.normalizeResearchMemory();
     ensureMonumentEntries(this.state.monuments);
@@ -499,6 +501,7 @@ class GameEngine {
     this.state = state;
     this.state.prestige.boostPreferences ??= {};
     this.state.prestige.templeBoostTargets ??= {};
+    this.state.equipment ??= {};
     this.state.prestige.faithSeenOptions ??= [];
     this.normalizeResearchMemory();
     ensureMonumentEntries(this.state.monuments);
@@ -1445,7 +1448,8 @@ class GameEngine {
     const accrualMult = getInfluenceAccrualMultiplierState(this.state);
     const mult: Partial<Record<string, number>> = {};
     for (const key of RESOURCE_DISPLAY_ORDER) {
-      mult[key] = getResourceCategory(key) === 'influence' ? accrualMult : 1;
+      mult[key] = (getResourceCategory(key) === 'influence' ? accrualMult : 1)
+        * getEquipmentResourceMultiplier(this.state.equipment, key);
     }
 
     return mult;
@@ -2917,6 +2921,7 @@ class GameEngine {
       influenceSnapshot: Object.fromEntries(
         INFLUENCE_KEYS.map((key) => [key, this.state.resources[key]]),
       ),
+      equipment: {},
     };
 
     // The Faith Power this rebirth earns is banked now, not at confirm: the
@@ -2927,6 +2932,11 @@ class GameEngine {
     this.state.prestige.faithPowerEarned
       = (this.state.prestige.faithPowerEarned ?? 0) + this.state.pendingRebirth.faithPowerGained;
 
+    // The Faith Power just banked can pay for the compaction.
+    const compacted = this.compactInfluence();
+    this.state.pendingRebirth.compactedInfluence = compacted;
+    this.state.pendingRebirth.equipment = compacted > 0 ? { [COMPACTED_INFLUENCE_EQUIPMENT]: compacted } : {};
+
     // A rebirth is functionally done the moment the player enters the
     // rebirth view: the world they are leaving is set aside. Record its
     // story entry now, so the history already reflects the rebirth while
@@ -2934,6 +2944,70 @@ class GameEngine {
     // irreversible, so the entry is never rolled back.
     this.recordRebirthBegin();
 
+    this.notify();
+
+    return true;
+  }
+
+  /**
+   * Compact influence as a rebirth begins; returns how much was made.
+   *
+   * The automatic one-Faith-Power deduction is a one-time story beat, not
+   * the compaction mechanic itself: the first time travel with the Faith
+   * Production Knowledge skill and Faith Power to spare spends one Faith
+   * Power, makes one compacted influence and fires the story beat. Other
+   * time travels make no automatic compaction. The
+   * caller allocates it to the Diviner's Staff by default; the player can
+   * move it on the confirm screen.
+   */
+  private compactInfluence(): number {
+    if (this.state.prestige.compactionDone
+      || !this.state.prestige.skills.includes(EQUIPMENT_SKILL_ID)
+      || this.state.prestige.faithPower < COMPACTION_FAITH_POWER_COST) {
+      return 0;
+    }
+
+    this.state.prestige.faithPower -= COMPACTION_FAITH_POWER_COST;
+    this.state.prestige.compactionDone = true;
+    this.fireStoryOnce(STORIES.protoDivinersStaff.id);
+
+    return COMPACTED_INFLUENCE_PER_COMPACTION;
+  }
+
+  /**
+   * Compacted influence the pending rebirth made that no equipment holds yet.
+   * Confirming the rebirth needs this to be zero.
+   */
+  getUnallocatedCompactedInfluence(): number {
+    const pending = this.state.pendingRebirth;
+
+    if (!pending) {return 0;}
+
+    const allocated = Object.values(pending.equipment ?? {}).reduce((sum, n) => sum + n, 0);
+
+    return (pending.compactedInfluence ?? 0) - allocated;
+  }
+
+  /**
+   * Set how much compacted influence one equipment holds in the pending
+   * rebirth. Rejected for an unknown equipment, a negative or fractional
+   * count, or a count that would allocate more than was compacted.
+   */
+  setEquipmentAllocation(equipmentId: string, count: number): boolean {
+    const pending = this.state.pendingRebirth;
+
+    if (!pending || !getEquipment(equipmentId) || !Number.isInteger(count) || count < 0) {
+      return false;
+    }
+
+    const next = { ...(pending.equipment ?? {}), [equipmentId]: count };
+    const total = Object.values(next).reduce((sum, n) => sum + n, 0);
+
+    if (total > (pending.compactedInfluence ?? 0)) {
+      return false;
+    }
+
+    pending.equipment = next;
     this.notify();
 
     return true;
@@ -2981,10 +3055,19 @@ class GameEngine {
       return false;
     }
 
+    // Every compacted influence must be spent on equipment first.
+    if (this.getUnallocatedCompactedInfluence() > 0) {
+      return false;
+    }
+
     const next = createInitialState();
 
     // The pool persists into the new world as the player left it.
     next.rebirthPool = { ...this.state.rebirthPool };
+
+    // The next world wears what this rebirth compacted; this world's
+    // equipment is not preserved.
+    next.equipment = { ...(pending.equipment ?? {}) };
 
     // The birth and discovery seeds carry on from where the old world left it.
     next.rebirthSpeciesSeed = this.state.rebirthSpeciesSeed;
@@ -3101,6 +3184,7 @@ class GameEngine {
         Object.entries(this.state.prestige.templeBoostTargets).map(([id, targets]) => [id, [...targets]]),
       ),
       faithSeenOptions: [...this.state.prestige.faithSeenOptions],
+      compactionDone: this.state.prestige.compactionDone ?? false,
       discoveredTechnologies: [...new Set([
         ...this.state.prestige.discoveredTechnologies,
         ...this.state.researchedTechnologies,
@@ -3253,6 +3337,11 @@ class GameEngine {
     scored.sort((a, b) => b.score - a.score);
 
     return scored.map((entry) => entry.speciesId);
+  }
+
+  /** The equipment this world wears, by equipment id. */
+  getEquipmentOwned(): Record<string, number> {
+    return this.state.equipment;
   }
 
   /**

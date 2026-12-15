@@ -173,6 +173,8 @@ const syncPendingRebirth = (
     snapshot[key] = value;
   }
   state.pendingRebirth.influenceSnapshot = snapshot;
+  state.pendingRebirth.compactedInfluence = pending.compactedInfluence ?? 0;
+  state.pendingRebirth.equipment = { ...(pending.equipment ?? {}) };
 };
 
 /**
@@ -329,6 +331,7 @@ export const useGameState = () => {
 
       // Mirror the rebirth pool, every species in it.
       state.rebirthPool = { ...engineState.rebirthPool };
+      state.equipment = { ...engineState.equipment };
 
       syncArray(state.unlockedBuildings, engineState.unlockedBuildings);
       syncArray(state.researchedTechnologies, engineState.researchedTechnologies);
@@ -444,6 +447,7 @@ export const useGameState = () => {
       state.market.sells = { ...engineState.market.sells };
 
       state.rebirthPool = { ...engineState.rebirthPool };
+      state.equipment = { ...engineState.equipment };
 
       syncPendingRebirth(state, engineState.pendingRebirth);
 
@@ -635,6 +639,26 @@ export const useGameState = () => {
     replaceEngineState();
 
     return true;
+  };
+
+  /** The equipment the next world will wear while a rebirth is pending, else this world's. */
+  const getOwnedEquipment = (): Record<string, number> =>
+    state.pendingRebirth?.equipment ?? state.equipment;
+
+  /** Compacted influence made at time travel and not yet put into equipment. */
+  const getUnallocatedCompactedInfluence = (): number =>
+    (state.pendingRebirth?.compactedInfluence ?? 0)
+    - Object.values(state.pendingRebirth?.equipment ?? {}).reduce((sum, n) => sum + n, 0);
+
+  /** Set how much compacted influence one equipment holds. */
+  const setEquipmentAllocation = (equipmentId: string, count: number): boolean => {
+    const done = gameEngine.setEquipmentAllocation(equipmentId, count);
+
+    if (done) {
+      mirrorEngineState();
+    }
+
+    return done;
   };
 
   /**
@@ -1734,6 +1758,9 @@ export const useGameState = () => {
     beginRebirth,
     confirmRebirth,
     getRebirthPool,
+    getOwnedEquipment,
+    getUnallocatedCompactedInfluence,
+    setEquipmentAllocation,
     setComposition,
     getFaithPower,
     getFaithPowerGained,

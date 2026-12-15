@@ -37,6 +37,7 @@ const VILLAGE_TRADE_PARTNERS: ReadonlyArray<{
   { villageId: 'village-2', resources: ['copper', 'tin', 'bronze', 'coffee'] },
   { villageId: 'village-3', resources: ['paper'] },
   { villageId: 'village-4', resources: ['clay', 'glass'] },
+  { villageId: 'village-5', resources: ['iron_ore', 'iron', 'zinc'] },
 ];
 
 /**
@@ -80,6 +81,9 @@ export const VILLAGE_PARTNERED_RESOURCES: readonly ResourceEnum[] = [
  * The fourth village is found by geo-knowledge alone. *Befriending* it grants
  * the `faith_production_knowledge` skill and offers its gnomes on the time
  * travel screen.
+ *
+ * The fifth village is found by geo-knowledge alone, at four times the fourth
+ * village's threshold. *Befriending* it grants the `mana_knowledge` skill.
  */
 const VILLAGE_DEFS: ReadonlyArray<{
   id: string;
@@ -140,8 +144,7 @@ const VILLAGE_DEFS: ReadonlyArray<{
     name: 'Per-Thoth',
     discoveryThreshold: 60000,
     // Sized so loop 3 reaches it near its end (about 2h10m), under villages 2
-    // and 3's x6.25 and the painting/sculpture influence factors of 35 and 50:
-    // roughly 10 minutes past the brian3SteamSpike debug state.
+    // and 3's x6.25 and the painting/sculpture influence factors of 35 and 50
     friendlyThreshold: 250_000_000,
     discoveryStoryId: STORIES.village4.id,
     // Befriending this village makes its gnomes available on the rebirth
@@ -149,6 +152,22 @@ const VILLAGE_DEFS: ReadonlyArray<{
     friendlyGrantsSkill: 'faith_production_knowledge',
     friendlyStoryId: STORIES.village4Friendly.id,
     friendlyBoost: { rebirthSpecies: { gnome: 1 } },
+  },
+  {
+    id: 'village-5',
+    // Srivijaya: the maritime kingdom of Sumatra, a seat of Buddhist
+    // scholarship and a crossroads of the sea trade, whose rulers were said
+    // to command unseen powers of the sea and sky.
+    // Aside: In the modern world, has great species diversity
+    name: 'Srivijaya',
+    discoveryThreshold: 240000,
+    // 15x village 4.
+    friendlyThreshold: 3_750_000_000,
+    discoveryStoryId: STORIES.village5.id,
+    // Befriending this village teaches the avatar how aether moves through a
+    // people.
+    friendlyGrantsSkill: 'mana_knowledge',
+    friendlyStoryId: STORIES.village5Friendly.id,
   },
 ];
 

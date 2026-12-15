@@ -163,6 +163,18 @@ export const PendingRebirthSchema = z.object({
     (value) => (typeof value === 'object' && value !== null ? value : undefined),
     z.record(z.string(), z.number()).optional(),
   ),
+  /**
+   * The compacted influence the rebirth made when it began (see
+   * `data/equipment.ts`). Every one must be allocated to equipment before
+   * the rebirth can be confirmed. Absent when nothing was compacted.
+   */
+  compactedInfluence: z.number().optional(),
+  /**
+   * The compacted influence allocated to each equipment, by equipment id. It
+   * becomes the next world's `equipment`. It starts with everything on the
+   * Diviner's Staff and the player moves it on the confirm screen.
+   */
+  equipment: z.record(z.string(), z.number()).optional(),
 });
 
 export type PendingRebirth = z.infer<typeof PendingRebirthSchema>;
@@ -478,6 +490,13 @@ export const PrestigeSchema = z.object({
    */
   faithSeenOptions: z.array(z.string()).default([]),
   /**
+   * Whether the one-time compaction (see `data/equipment.ts`) has happened.
+   * It is a story beat and a lesson, not an enduring mechanic, so it fires at
+   * the first time travel with the Faith Production Knowledge skill and never
+   * again. It never resets.
+   */
+  compactionDone: z.boolean().default(false),
+  /**
    * Every technology the avatar has researched in any loop, in the order it
    * was first researched. It never resets. With Instinctive Memory these
    * techs show on the research tab in later loops and can be queued. A save
@@ -594,6 +613,11 @@ export const WorldStateSchema = z.object({
    * elves and grows by one each time the player confirms a rebirth.
    */
   rebirthPool: RebirthPoolSchema,
+  /**
+   * The equipment this world wears, by equipment id (see `data/equipment.ts`).
+   * It lasts one loop: a rebirth replaces it with what that rebirth compacted.
+   */
+  equipment: z.record(z.string(), z.number()),
   /**
    * The seed the births draw from: 12 lowercase alphanumerics. Each birth
    * roll and species pick reads it and writes the next seed back. It carries
@@ -776,6 +800,7 @@ export const createInitialState = (): WorldState => {
     rebirthPool: {
       [DEFAULT_SPECIES_ID]: 5,
     },
+    equipment: {},
     rebirthSpeciesSeed: createRandomSeed(),
     discoverySeed: createRandomSeed(),
     exploration: {
@@ -810,6 +835,7 @@ export const createInitialState = (): WorldState => {
       boostPreferences: {},
       templeBoostTargets: {},
       faithSeenOptions: [],
+      compactionDone: false,
       discoveredTechnologies: [],
     },
     monuments: Object.fromEntries(MONUMENTS.map((m) => [m.id, { completed: 0, progress: 0, building: false }])),

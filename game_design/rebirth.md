@@ -381,12 +381,53 @@ Both multipliers clamp to `≥1` so a fresh player is never penalized.
 **Villages do not gate on World Influence.** A discovered village turns
 friendly when `cultural_influence` **or** `scientific_influence` reaches its
 threshold (whichever is higher; they do not add). The thresholds are
-village 2 at 400,000, village 3 at 16,000,000 and village 4 at 250,000,000,
-sized around the village multiplier: loop 1 befriends village 2 only with a
+village 2 at 400,000, village 3 at 16,000,000, village 4 at 250,000,000 and
+village 5 at 3,750,000,000 (15x village 4; it is found at
+240,000 geo-knowledge, four times village 4's 60,000, and grants
+`mana_knowledge` when friendly), sized around the village multiplier: loop 1 befriends village 2 only with a
 long idle, loop 2 befriends village 3 near its end, and loop 3 village 4 near
 its end. World Influence drives the accrual multiplier and the production
 boost, not village thresholds.
 See `game_design/market.md` for village diplomacy.
+
+## Equipment
+
+Equipment is per-loop gear the avatar carries into the next world
+(`src/data/equipment.ts`). It lasts one loop: it degrades over the loop and is
+not preserved, so the next time travel replaces it with whatever that time
+travel compacts. The world holds it in `equipment` (equipment id to count) and
+the pending time travel holds the next world's in `pendingRebirth.equipment`.
+
+**Compaction.** Compaction turns influence into compacted influence, which
+equipment takes. It is an enduring mechanic; its manual form is not built yet.
+Its first appearance is an automatic story beat that happens once across all
+loops (`prestige.compactionDone`, which never resets). The first time travel
+that begins with the `faith_production_knowledge` skill and at least 1 Faith
+Power (after the gain is banked) deducts 1 Faith Power automatically, makes 1
+compacted influence (`pendingRebirth.compactedInfluence`), and fires
+`story-proto-diviners-staff`.
+It starts allocated to the Diviner's Staff, and the Confirm tab's Influence
+Equipment sub-tab moves it with `<` and `>` buttons like the species lives
+(`setEquipmentAllocation`; an allocation past what was compacted is rejected).
+Confirming is refused, by the engine and the button, while any compacted
+influence is unallocated. Time travels after the beat make no automatic
+compaction, so nothing is unallocated and the next world wears no equipment
+until manual compaction exists.
+
+**Effects are data.** An `EquipmentEffect` is a `resourceProduction`
+multiplier: every job's production of one resource is multiplied (consumption
+is untouched), folded in with the engine's per-resource production
+multipliers. Owned copies multiply. The Diviner's Staff doubles
+`geo_knowledge` (map) production.
+
+**Visibility.** Both views need the `faith_production_knowledge` skill and
+show the pending equipment during time travel, else the world's. The Confirm
+tab has Species and Influence Equipment sub-tabs, the latter listing every
+equipment option; the in-game info dialog has an Equipment tab between Dr Aether
+and Story. See `ux_design/general-ui.md`.
+
+The 1.5B-influence cost and the option menu in `aether-brainstorm.md` are not
+built; the Faith Power spend stands in for them.
 
 ## The seeds
 
@@ -409,7 +450,8 @@ either default.
 ## What this is not yet
 
 The stat rolls use `Math.random`, so they cannot be reproduced. Village 5
-(name, threshold, building prereqs) is not yet built.
+(Srivijaya) has no building prereqs yet, and its friendly threshold is a
+placeholder.
 The reachability of the village-influence curve under the compounding
 accrual multiplier is tech debt to model via playtesting. See
 `tech_debt.md` for the planned work.

@@ -156,7 +156,8 @@ Village 2's discovery grants
 `faith_instinct`; a village names the skill it grants on discovery with
 `grantsSkill`. Village 3 grants `mana_instinct` when it turns *friendly*,
 named with `friendlyGrantsSkill`; village 4 (Per-Thoth) grants
-`faith_production_knowledge` the same way. The **first
+`faith_production_knowledge` the same way; village 5 (Srivijaya) grants
+`mana_knowledge` the same way. The **first
 finished copy** of a monument grants the skill it names with `grantsSkill`
 (the Forge: `inspiring_faith`, which gates `coal_mining`). A save that
 discovered village 2 is granted `faith_instinct` on its next tick, and one
