@@ -381,8 +381,32 @@ The Jobs tab and the resource tab's Jobs section list jobs as a table with a
 header row (`JobTableHeader` in `JobRow.tsx`): **Job | Temple Boost | (spacer) |
 Workers**. Header and rows share one grid (`.job-row`), so the labels sit over
 their columns. The Jobs tab adds the drag handle and order arrows in front
-(empty header cells); the resource tab and a filtered Jobs tab leave them out
-(`.job-row-filtering`).
+(empty header cells); the resource tab and a filtered or sorted Jobs tab leave
+them out (`.job-row-filtering`).
+
+**Filter and sort bar.** Above the table, the Jobs tab has a bar
+(`.job-filter-bar`, wrapping on narrow screens) with three selects:
+
+- **Filter by resource** — every resource the player can see; the list keeps
+  the jobs that produce, consume or affect it.
+- **Filter by category** — the job-row pill categories: Raw, Manufacturing (any
+  tier), Manufacturing T1, T2 and so on, Science, Boost. It lists only
+  categories among the jobs the player can currently see, so a tier the player
+  has not reached is not named. A job matches a tier by its highest
+  manufactured tier, and a job with several pills matches each of them.
+- **Sort** — Priority order (the player's own order), or workers, value
+  produced, or value consumed, each most-first or fewest-first. A value is the
+  job's catalog rate times its workers, each resource weighted by its
+  `baseFactor`; produced ignores consumption and consumed ignores production.
+  Boosts and worker stats are left out. Ties keep priority order. Logic lives
+  in `src/data/jobListing.ts`.
+
+The two filters are exclusive: picking one clears the other. The sort is
+independent of both. While either filter is on, or the sort is not Priority
+order, the list is rearranged, so the drag handle and order arrows are hidden;
+the order the player set is untouched and returns when the filters clear.
+Leaving the Jobs tab for another tab clears the resource filter, the category
+filter and the sort. The state is UI-only, module-scope and never saved (`useJobResourceFilter.ts`).
 
 - **Job** — the name, warning icon and category pills.
 - **Temple Boost** — its own fixed-width column, present only once any

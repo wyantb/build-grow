@@ -25,6 +25,7 @@ import {
 } from './hooks/useResourceTab.js';
 import { WarningIcon } from './components/ui/icons.js';
 import { formatNumber } from './utils/formatNumber.js';
+import { resetJobListView } from './hooks/useJobResourceFilter.js';
 import ResourceTabPanel from './components/game/ResourceTabPanel.js';
 import type GameEngine from './systems/gameEngine.js';
 import type { GameStateReturnType } from './hooks/useGameState.js';
@@ -52,7 +53,13 @@ const App: Component = () => {
   useSaveSystem();
 
   // Tab management
-  const [activeTab, setActiveTab] = createSignal<VillageTab>('buildings');
+  const [activeTab, selectTab] = createSignal<VillageTab>('buildings');
+
+  // Leaving the Jobs tab drops its filters and sort.
+  const setActiveTab = (tab: VillageTab): void => {
+    if (tab !== 'jobs') { resetJobListView(); }
+    selectTab(tab);
+  };
 
   // A pending rebirth takes the player out of the village. The view holds
   // no buildings, no jobs and no resources, so it replaces the whole game

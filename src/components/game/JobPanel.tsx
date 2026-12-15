@@ -9,7 +9,20 @@ import {
   getJobResourceFilter,
   setJobFilter,
   isJobFilterableResource,
+  getJobCategoryFilter,
+  setJobCategory,
+  getJobSort,
+  setJobSort,
+  isJobListRearranged,
 } from '../../hooks/useJobResourceFilter.js';
+import {
+  JOB_SORT_OPTIONS,
+  getJobCategoryFilterOptions,
+  isJobCategoryFilter,
+  isJobSortKey,
+  jobMatchesCategory,
+  sortJobs,
+} from '../../data/jobListing.js';
 import Tooltip from '../ui/Tooltip.js';
 import { DragHandleIcon } from '../ui/icons.js';
 import JobRow, { JobTableHeader } from './JobRow.js';
@@ -33,12 +46,20 @@ const JobPanel: Component = () => {
     // consume it. The filter is read as a reactive leaf so the list rebuilds
     // the moment the player picks (or clears) a resource.
     const filter = getJobResourceFilter();
-    if (filter !== null) {
-      return result.filter((job) => jobUsesResource(job.id, filter));
-    }
+    const category = getJobCategoryFilter();
+    const narrowed = filter !== null
+      ? result.filter((job) => jobUsesResource(job.id, filter))
+      : category !== null
+        ? result.filter((job) => jobMatchesCategory(job.id, category))
+        : result;
 
-    return result;
+    return sortJobs(narrowed, getJobSort());
   });
+
+  // The category select lists only categories among the jobs the player sees.
+  const categoryOptions = createMemo(() => getJobCategoryFilterOptions(
+    getAvailableJobIds(gameState.getBuildingCounts(), gameState.state.jobOrder),
+  ));
 
   // The job that is dragged goes to the place of the job it is dropped on.
   const dragContext = createDragContext({
@@ -74,10 +95,11 @@ const JobPanel: Component = () => {
     }),
   );
 
-  // True while a resource filter narrows the list. The drag handle and the
-  // up/down arrows are hidden in this mode (reordering a filtered list would
-  // be confusing), so the row's grid collapses those two columns away.
-  const isFiltering = createMemo(() => getJobResourceFilter() !== null);
+  // True while a filter narrows the list or a sort reorders it. The drag
+  // handle and the up/down arrows are hidden in this mode (reordering a
+  // rearranged list would be confusing), so the row's grid collapses those
+  // two columns away.
+  const isFiltering = createMemo(() => isJobListRearranged());
 
   return (
     <div class="job-panel">
@@ -92,6 +114,35 @@ const JobPanel: Component = () => {
           <option value="">All resources</option>
           <For each={filterOptions()}>
             {(key) => <option value={key}>{RESOURCES[key].name}</option>}
+          </For>
+        </select>
+        <select
+          id="job-category-filter"
+          class="job-filter-select"
+          aria-label="Filter by category"
+          value={getJobCategoryFilter() ?? ''}
+          onChange={(e) => {
+            const value = e.currentTarget.value;
+            setJobCategory(isJobCategoryFilter(value) ? value : null);
+          }}
+        >
+          <option value="">All categories</option>
+          <For each={categoryOptions()}>
+            {(option) => <option value={option.value}>{option.label}</option>}
+          </For>
+        </select>
+        <label class="job-filter-label" for="job-sort">Sort</label>
+        <select
+          id="job-sort"
+          class="job-filter-select"
+          value={getJobSort()}
+          onChange={(e) => {
+            const value = e.currentTarget.value;
+            setJobSort(isJobSortKey(value) ? value : 'priority');
+          }}
+        >
+          <For each={JOB_SORT_OPTIONS}>
+            {(option) => <option value={option.key}>{option.label}</option>}
           </For>
         </select>
       </div>

@@ -1309,6 +1309,7 @@ body.light-mode .job-row-count {
  * the same affordance family. */
 .job-filter-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   padding: 6px 0;
