@@ -168,6 +168,7 @@ to date, read-only, each with its description as a tooltip and a level count
 | Production Influence | 5 | one-time; needs the `faith_production_knowledge` skill (village 4, friendly) | Raw and manufactured production co-produces production influence at the overflow rate, in place of overflow influence; a source at its cap takes the capped multiplier and cap bonus |
 | Capped Influence | 10, 20, then 50 | 3 levels, bought in order; needs the `faith_production_knowledge` skill | Raises the capped multiplier (every capped resource earns x1.25 from the start) to x1.5, x1.75 and x2.0 |
 | Instinctive Memory | 5 | one-time | Grants the hidden `instinctive_memory` skill: every tech researched in any loop shows on the research tab and can be queued (see `technology.md`, "Research queue") |
+| Birth Policy: Preserved | 15 | one-time; needs 3 chooseable species; Lineage tab | Births go to the species furthest below its starting share, so the starting mix holds at every multiple (see "Birth Policy: Preserved" below) |
 | Monument Devotion (Forge Devotion) | 5, then 10 | 2 levels, one buy per monument | Level 1 makes that monument's finished copies Temple Boost slots, level 2 unlocks its cap bonus (with the copies; see `monuments.md`) |
 
 - The repeating % buys (Hoarding, Scholarship, Insight, Yield, Craftsmanship) are
@@ -192,6 +193,21 @@ to date, read-only, each with its description as a tooltip and a level count
   current value and which 100-point band it sits in: `<100 = 2`,
   `100-199 = 3`, `200-299 = 4`, and so on (`floor(value/100) + 2`).
   Raising **manaSensitivity** costs 5× the other core stats.
+- **Birth Policy: Preserved** is a one-time buy (id `birth_policy_preserved`,
+  15 FP, a later-game quality-of-life buy) at the top of the Lineage tab, above the species sub-tabs.
+  It is offered once the player can choose at least 3 species for a time
+  travel (`BIRTH_POLICY_MIN_SPECIES`): the default species, every species in
+  the rebirth pool, and every species a friendly village's DNA adds
+  (`getChooseableSpeciesState`), so village 4's gnome counts the moment that
+  village is friendly. Once owned, a birth no longer rolls its species.
+  `pickPreservedBirthSpecies` gives the child to the species with the lowest
+  count per person it started the loop with (`startingCount`); ties go to the
+  species that started with more people, then to the one earlier in the roster.
+  A 1/3/1 human/elf/gnome start is therefore 2/6/2 at 10 people and 3/9/3 at 15,
+  and between multiples any species can lead by at most one. Species that
+  started with no one never receive births. The pick draws nothing from the
+  seeded source, and a birth only ever adds a person: nobody is removed or
+  replaced. The game has no deaths today.
 - **Monument Devotion** is the faith-buy section holding one Devotion buy per
   monument that defines `devotion` (name and level costs live on the monument
   in `monuments.ts`): **Forge Devotion** (5 then 10 FP), **Scientific

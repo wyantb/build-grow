@@ -24,7 +24,7 @@ import {
   getBirthChance,
 } from './population.js';
 import { getAverageStats, getJobFactor } from './stats.js';
-import { getRebirthStatsPerSpecies, pickBirthSpecies } from './rebirth.js';
+import { getRebirthStatsPerSpecies, pickBirthSpecies, pickPreservedBirthSpecies } from './rebirth.js';
 import { TICKS_PER_SECOND } from './ticks.js';
 import { DEBUG } from '../utils/debug.js';
 import { getCalendarDate, SECONDS_PER_DAY } from './calendar.js';
@@ -1601,7 +1601,18 @@ class GameEngine {
       counts[speciesId] = entry.count;
     }
 
-    const birthSpecies = pickBirthSpecies(counts, this.birthRandom);
+    // Birth Policy: Preserved replaces the roll with the species furthest
+    // below its share of the starting people. It draws nothing.
+    let birthSpecies: string | undefined;
+    if ((this.state.prestige.purchases['birth_policy_preserved'] ?? 0) > 0) {
+      const starting: Record<string, number> = {};
+
+      for (const [speciesId, entry] of Object.entries(this.state.species)) {
+        starting[speciesId] = entry.startingCount;
+      }
+      birthSpecies = pickPreservedBirthSpecies(counts, starting);
+    }
+    birthSpecies ??= pickBirthSpecies(counts, this.birthRandom);
     if (!birthSpecies) {
       // Fallback: nobody has been counted yet, so use the default.
       if (defaultJob) {

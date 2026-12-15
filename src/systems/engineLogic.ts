@@ -47,6 +47,7 @@ import {
   isSimpleFaithBuyMaxed,
   simpleFaithBuyCost,
   SIMPLE_FAITH_BUY_IDS,
+  LINEAGE_TAB_BUY_IDS,
   SINGLE_YIELD_OPTION_ID,
   FAITH_TAB_IDS,
   CITY_VAULT_ELIGIBLE_RESOURCES,
@@ -65,7 +66,7 @@ import {
   tradePartnerBuyKey,
   type SimpleFaithBuyId,
 } from '../data/faithBuys.js';
-import { STAT_NAMES, type StatName } from '../data/species.js';
+import { DEFAULT_SPECIES_ID, STAT_NAMES, type StatName } from '../data/species.js';
 import { getTradeCapacity, MARKET_RESOURCES } from '../data/market.js';
 import { getVillageTradeResources } from '../data/villages.js';
 import type { MarketAction } from './marketSystem.js';
@@ -585,6 +586,9 @@ export function canAffordFaithBuyState(state: WorldState, id: SimpleFaithBuyId):
     return false;
   }
   if (!hasRequiredSkillsState(state, entry.requiresSkills)) {
+    return false;
+  }
+  if (!isSimpleFaithBuyOfferedState(state, id)) {
     return false;
   }
   if ((entry.requiresBuys ?? []).some((required) => faithBuyCount(state, required) === 0)) {
@@ -1178,7 +1182,32 @@ export function isSimpleFaithBuyOfferedState(state: WorldState, id: SimpleFaithB
   const entry = FAITH_BUYS[id];
 
   return (entry.requiresSkills ?? []).every((skill) => state.prestige.skills.includes(skill))
+    && getChooseableSpeciesState(state).length >= (entry.requiresSpecies ?? 0)
     && (entry.requiresBuys ?? []).every((required) => (state.prestige.purchases[required] ?? 0) > 0);
+}
+
+/**
+ * The species the player can choose for a time travel: the default species,
+ * every species with lives in the rebirth pool, and every species a
+ * friendly village's DNA adds to it. Village 4's gnome counts the moment
+ * the village is friendly, before any time travel is begun.
+ */
+export function getChooseableSpeciesState(state: WorldState): string[] {
+  const ids = new Set<string>([DEFAULT_SPECIES_ID]);
+
+  for (const [speciesId, lives] of Object.entries(state.rebirthPool ?? {})) {
+    if (lives > 0) {ids.add(speciesId);}
+  }
+
+  for (const village of state.exploration.villages) {
+    if (village.status !== 'friendly') {continue;}
+
+    for (const [speciesId, lives] of Object.entries(village.friendlyBoost?.rebirthSpecies ?? {})) {
+      if (lives > 0) {ids.add(speciesId);}
+    }
+  }
+
+  return [...ids];
 }
 
 /** The Lineage stats the Faith screen offers (Aether Efficiency needs mana knowledge). */
@@ -1198,14 +1227,19 @@ export function getFaithTabOptionsState(state: WorldState): Record<FaithTabId, s
   return {
     upgrades: [
       ...SIMPLE_FAITH_BUY_IDS.filter((id) =>
-        isSimpleFaithBuyOfferedState(state, id) && !isSimpleFaithBuyMaxed(id, purchases[id] ?? 0)),
+        !LINEAGE_TAB_BUY_IDS.includes(id)
+        && isSimpleFaithBuyOfferedState(state, id) && !isSimpleFaithBuyMaxed(id, purchases[id] ?? 0)),
       SINGLE_YIELD_OPTION_ID,
     ],
     devotion: DEVOTION_MONUMENT_IDS.map((id) => devotionBuyKey(id)),
     smithing: SMITH_PERKS
       .filter((line) => getSmithPerkLevelState(state, line.smithJobId) < SMITH_PERK_MAX_LEVEL)
       .map((line) => smithPerkBuyKey(line.smithJobId)),
-    lineage: getOfferedLineageStatsState(state).map((stat) => lineageOptionId(stat)),
+    lineage: [
+      ...LINEAGE_TAB_BUY_IDS.filter((id) =>
+        isSimpleFaithBuyOfferedState(state, id) && !isSimpleFaithBuyMaxed(id, purchases[id] ?? 0)),
+      ...getOfferedLineageStatsState(state).map((stat) => lineageOptionId(stat)),
+    ],
     vault: CITY_VAULT_ELIGIBLE_RESOURCES.map((resource) => cityVaultBuyKey(resource)),
     trade: tradeUnlocked
       ? [...TRADE_PARTNER_ELIGIBLE_RESOURCES.map((resource) => tradePartnerBuyKey(resource)), EXTRA_TRADE_ROUTES_BUY_ID]

@@ -117,6 +117,9 @@ seconds of expected time, and going from 10 to 20 takes about 200.
   can make every roll succeed or fail. Without one, the roll and the
   newborn's species draw from the world's `rebirthSpeciesSeed` (see
   `rebirth.md`, "The seeds").
+- With the Birth Policy: Preserved faith buy, the newborn's species is not
+  drawn at all: it goes to the species furthest below its starting share
+  (see `rebirth.md`, Faith buys). The birth roll itself is unchanged.
 - **Every finished monument copy houses 5 people** (`MONUMENT_HOUSING`),
   whichever monument it is. Each monument type with a finished copy is a row
   in the housing breakdown.

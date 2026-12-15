@@ -1,7 +1,7 @@
 import { For, Show, createEffect, createMemo, createSignal } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
-import { FAITH_BUYS, LINEAGE_STAT_GAIN, DEVOTION_MONUMENT_IDS, devotionMaxLevel, devotionName, devotionDescription, smithPerkStepDescription, SIMPLE_FAITH_BUY_IDS, FAITH_TAB_IDS, type FaithTabId, isSimpleFaithBuyMaxed, simpleFaithBuyCost, SMITH_PERKS, SMITH_PERK_MAX_LEVEL, SINGLE_YIELD_MAX_LEVEL, SINGLE_YIELD_STEP_BONUS, singleYieldMultiplier, type SimpleFaithBuyId } from '../../data/faithBuys.js';
+import { FAITH_BUYS, LINEAGE_STAT_GAIN, DEVOTION_MONUMENT_IDS, devotionMaxLevel, devotionName, devotionDescription, smithPerkStepDescription, SIMPLE_FAITH_BUY_IDS, LINEAGE_TAB_BUY_IDS, FAITH_TAB_IDS, type FaithTabId, isSimpleFaithBuyMaxed, simpleFaithBuyCost, SMITH_PERKS, SMITH_PERK_MAX_LEVEL, SINGLE_YIELD_MAX_LEVEL, SINGLE_YIELD_STEP_BONUS, singleYieldMultiplier, type SimpleFaithBuyId } from '../../data/faithBuys.js';
 import { RESOURCES, type CappedResource, type ResourceEnum } from '../../data/resources.js';
 import { SPECIES, STAT_LABELS, type StatName } from '../../data/species.js';
 import Tooltip from '../ui/Tooltip.js';
@@ -125,7 +125,7 @@ const FaithPanel: Component = () => {
 
               return (
                 <>
-                <Show when={offered() && (!maxed() || showCompleted())}>
+                <Show when={!LINEAGE_TAB_BUY_IDS.includes(id) && offered() && (!maxed() || showCompleted())}>
                 <div class="faith-buy-row">
                   <div class="faith-buy-info">
                     <span class="faith-buy-name">{entry.name}</span>
@@ -306,6 +306,38 @@ const FaithPanel: Component = () => {
         <p class="rebirth-hint">
           +2 to a species stat. Cost rises by 100-point band.{hasManaKnowledge() ? ' Aether Efficiency is 5x.' : ''}
         </p>
+        <For each={LINEAGE_TAB_BUY_IDS}>
+          {(id) => {
+            const entry = FAITH_BUYS[id];
+            const owned = createMemo(() => gameState.getFaithBuyCount(id));
+            const maxed = createMemo(() => isSimpleFaithBuyMaxed(id, owned()));
+            const affordable = createMemo(() => gameState.canAffordFaithBuy(id));
+
+            return (
+              <Show when={gameState.isFaithBuyOffered(id) || owned() > 0}>
+                <div class="faith-buy-list">
+                  <div class="faith-buy-row">
+                    <div class="faith-buy-info">
+                      <span class="faith-buy-name">{entry.name}</span>
+                      <span class="faith-buy-desc">{entry.description}</span>
+                      {maxed() && <span class="faith-buy-owned">Owned</span>}
+                    </div>
+                    <Show when={!maxed()}>
+                      <button
+                        class="action-button"
+                        type="button"
+                        disabled={!affordable()}
+                        onClick={() => gameState.purchaseFaithBuy(id)}
+                      >
+                        {simpleFaithBuyCost(id, owned())} FP
+                      </button>
+                    </Show>
+                  </div>
+                </div>
+              </Show>
+            );
+          }}
+        </For>
         <div class="lineage-species-tabs">
           <For each={lineageSpecies()}>
             {(s) => (

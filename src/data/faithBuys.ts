@@ -28,6 +28,9 @@ import { getTechnology } from './technologies.js';
 import type { StatName } from './species.js';
 import { SPECIES } from './species.js';
 
+/** How many species a world needs before Birth Policy: Preserved is offered. */
+export const BIRTH_POLICY_MIN_SPECIES = 3;
+
 export type SimpleFaithBuyId =
   | 'foundation_steel'
   | 'foundation_storage'
@@ -38,6 +41,7 @@ export type SimpleFaithBuyId =
   | 'production_influence'
   | 'capped_influence'
   | 'instinctive_memory'
+  | 'birth_policy_preserved'
   | 'hoarding'
   | 'scholarship'
   | 'insight'
@@ -55,6 +59,7 @@ export const SIMPLE_FAITH_BUY_IDS: readonly SimpleFaithBuyId[] = [
   'production_influence',
   'capped_influence',
   'instinctive_memory',
+  'birth_policy_preserved',
   'hoarding',
   'scholarship',
   'insight',
@@ -75,6 +80,8 @@ export interface FaithBuyEntry {
   grantsSkill?: string;
   /** Skills the avatar must know before the buy is offered at all. */
   requiresSkills?: readonly string[];
+  /** How many species the player must be able to choose for a time travel before the buy is offered. */
+  requiresSpecies?: number;
   /** Buys the avatar must own before this one is offered at all. */
   requiresBuys?: readonly SimpleFaithBuyId[];
   /**
@@ -155,6 +162,14 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
     cost: 5,
     repeatable: false,
     grantsSkill: 'instinctive_memory',
+  },
+  birth_policy_preserved: {
+    id: 'birth_policy_preserved',
+    name: 'Birth Policy: Preserved',
+    description: 'New pops are no longer born by chance. Each birth goes to the species furthest below its share of your starting people, so the starting mix repeats at every multiple of the population. One-time.',
+    cost: 15,
+    repeatable: false,
+    requiresSpecies: BIRTH_POLICY_MIN_SPECIES,
   },
   hoarding: {
     id: 'hoarding',
@@ -547,6 +562,11 @@ export const isSimpleFaithBuyMaxed = (id: SimpleFaithBuyId, owned: number): bool
 
   return !entry.repeatable && owned > 0;
 };
+
+/**
+ * Simple buys that live on the Lineage tab instead of the Upgrades tab.
+ */
+export const LINEAGE_TAB_BUY_IDS: readonly SimpleFaithBuyId[] = ['birth_policy_preserved'];
 
 /** The tabs of the Faith Power screen, in display order. */
 export const FAITH_TAB_IDS = ['upgrades', 'devotion', 'smithing', 'lineage', 'vault', 'trade'] as const;

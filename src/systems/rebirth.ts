@@ -216,6 +216,42 @@ export const pickBirthSpecies = (
 };
 
 /**
+ * Pick the species of the next birth so the starting mix is preserved.
+ *
+ * Every species is measured by how many people it has per person it started
+ * with, and the next child goes to the species furthest behind. Ties go to
+ * the species that started with more people, then to the one earlier in the roster, so the
+ * pick never reads a random source. Starting from a population that matches
+ * the starting mix, every multiple of it is reached with the mix intact: a
+ * 1/3/1 start is 2/6/2 at 10 people and 3/9/3 at 15. Only species that
+ * started with people are considered. Returns undefined when none did.
+ */
+export const pickPreservedBirthSpecies = (
+  speciesCounts: Record<string, number>,
+  startingCounts: Record<string, number>,
+): string | undefined => {
+  let best: string | undefined;
+  let bestShare = Number.POSITIVE_INFINITY;
+
+  for (const [speciesId, starting] of Object.entries(startingCounts)) {
+    if (starting <= 0) {
+      continue;
+    }
+
+    const share = (speciesCounts[speciesId] ?? 0) / starting;
+    const better = share < bestShare
+      || (share === bestShare && best !== undefined && starting > (startingCounts[best] ?? 0));
+
+    if (better) {
+      best = speciesId;
+      bestShare = share;
+    }
+  }
+
+  return best;
+};
+
+/**
  * The stats the player is shown, in the order they are listed.
  *
  * Mana sensitivity is included: it is shown even though a rebirth never

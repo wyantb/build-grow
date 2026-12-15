@@ -2858,12 +2858,13 @@ body.light-mode .faith-buy-row {
 .lineage-species-tabs {
   display: flex;
   gap: 4px;
+  margin-top: 12px;
   margin-bottom: 8px;
 }
 
 .lineage-species-tabs .tab {
   padding: 4px 10px;
-  font-size: 0.85rem;
+  font-size: 0.95rem;
 }
 
 /* --- Research panel --- */
