@@ -547,6 +547,11 @@ export function getJobTempleBoostState(state: WorldState, jobId: string): number
   return boost;
 }
 
+/** Whether a job holds a temple boost slot that is in effect. */
+export function isJobTempleBoostedState(state: WorldState, jobId: string): boolean {
+  return getJobTempleBoostState(state, jobId) > 1;
+}
+
 /**
  * The cap bonus, in influence per second, for one overflowing resource whose
  * overflow feeds `influenceType`: each monument type of that influence with

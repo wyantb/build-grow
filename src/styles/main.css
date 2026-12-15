@@ -31,12 +31,15 @@ body {
 body {
   /* Steam puffs: white on the dark theme, dark gray on the light one. */
   --steam-color: #ffffff;
+  /* Divine light: warm gold, deeper amber on the light theme so it stays readable. */
+  --divine-color: #ffd36b;
 }
 
 body.light-mode {
   background-color: #f0f0f0;
   color: #333;
   --steam-color: #3a3a3a;
+  --divine-color: #d98f00;
 }
 
 .game-container {
@@ -591,6 +594,48 @@ body.light-mode .section-header {
 
 /* A pill-sized, invisible slot that holds the steam particles on a steam job's row. */
 .steam-pill {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 18px;
+  pointer-events: none;
+}
+
+/* Divine light: the anchor sits in a zero-size corner wrapper, like the aether and steam ones. */
+.divine-corner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.research-btn .divine-corner,
+.building-btn .divine-corner {
+  top: 2px;
+  left: 2px;
+}
+
+.divine-anchor {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.divine-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* A pill-sized, invisible slot that holds the divine light on a faith job's row. */
+.divine-pill {
   position: relative;
   display: inline-block;
   width: 40px;

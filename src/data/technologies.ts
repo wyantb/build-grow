@@ -105,6 +105,11 @@ export interface Technology {
    * job flag.
    */
   steamtech?: boolean;
+  /**
+   * Marks a faith or monument tech. Its research button shows the divine
+   * light effect on its upper-left corner until it is researched.
+   */
+  divinetech?: boolean;
 }
 
 /**
@@ -478,6 +483,7 @@ export const TECHNOLOGIES = {
     period: 'islamic_golden_age',
     requiresSkills: ['faith_instinct'],
     skillLockedNote: 'You need to explore and discover something; your people are stuck, and refusing to do more complex work.',
+    divinetech: true,
   }),
   shamanist_expansion_1: makeTech({
     id: 'shamanist_expansion_1',

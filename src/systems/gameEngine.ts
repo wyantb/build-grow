@@ -118,6 +118,7 @@ import {
   canAffordFaithBuyState,
   getWorldInfluenceState,
   getJobTempleBoostState,
+  isJobTempleBoostedState,
   getTempleBoostSlotsState,
   hasAnyTempleDevotionState,
   isJobTempleBoostable,
@@ -1764,7 +1765,12 @@ class GameEngine {
     return hasAnyTempleDevotionState(this.state);
   }
 
-  /** The temple boost on one job's production (1 with no slot assigned). */
+  /** Whether the job holds a temple boost slot that is in effect. */
+  isJobTempleBoosted(jobId: string): boolean {
+    return isJobTempleBoostedState(this.state, jobId);
+  }
+
+  /** The temple boost on one job's production (1 with none). */
   getJobTempleBoost(jobId: string): number {
     return getJobTempleBoostState(this.state, jobId);
   }

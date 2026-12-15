@@ -127,6 +127,17 @@ describe('Temple boost', () => {
     expect(engine.getUnassignedTempleBoostCount()).toBe(1);
   });
 
+  it('counts a job as temple boosted only while it holds a slot in effect', () => {
+    expect.assertions(4);
+    const engine = lumberWorld(1);
+    expect(engine.isJobTempleBoosted('lumberjack')).toBe(false);
+    engine.setTempleBoost(FORGE, 0, 'lumberjack');
+    expect(engine.isJobTempleBoosted('lumberjack')).toBe(true);
+    expect(engine.isJobTempleBoosted('quarrier')).toBe(false);
+    engine.setTempleBoost(FORGE, 0, null);
+    expect(engine.isJobTempleBoosted('lumberjack')).toBe(false);
+  });
+
   it('can be unassigned', () => {
     expect.assertions(2);
     const engine = lumberWorld(1);

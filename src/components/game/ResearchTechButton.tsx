@@ -5,6 +5,7 @@ import type { TechnologyEntry } from '../../data/technologies.js';
 import { getGameState } from '../../hooks/useGameState.js';
 import AetherParticles from './AetherParticles.js';
 import SteamParticles from './SteamParticles.js';
+import DivineParticles from './DivineParticles.js';
 import Tooltip from '../ui/Tooltip.js';
 import { timeToIncome, timeToAvailable, formatTime } from '../../utils/formatTimeToAfford.js';
 import { RESOURCES, type ResourceEnum } from '../../data/resources.js';
@@ -155,6 +156,11 @@ const ResearchTechButton: Component<{ tech: TechnologyEntry }> = (props) => {
         <Show when={props.tech.steamtech && !isResearched()}>
           <span class="steam-corner">
             <SteamParticles radius={14} count={12} />
+          </span>
+        </Show>
+        <Show when={props.tech.divinetech && !isResearched()}>
+          <span class="divine-corner">
+            <DivineParticles radius={16} />
           </span>
         </Show>
         <span class="research-name">{props.tech.name}</span>

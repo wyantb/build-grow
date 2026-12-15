@@ -727,6 +727,13 @@ export const useGameState = () => {
     return gameEngine.getJobTempleBoost(jobId);
   };
 
+  /** Whether the job holds a temple boost slot that is in effect. */
+  const isJobTempleBoosted = (jobId: string): boolean => {
+    trackTempleBoosts();
+
+    return gameEngine.isJobTempleBoosted(jobId);
+  };
+
   /** Temple boost slots that are available but assigned to no job. */
   const getUnassignedTempleBoostCount = (): number =>
     getTempleBoostSlots().filter((slot) => slot.jobId === null).length;
@@ -1777,6 +1784,7 @@ export const useGameState = () => {
     getTempleBoostSlots,
     hasAnyTempleDevotion,
     getJobTempleBoost,
+    isJobTempleBoosted,
     getUnassignedTempleBoostCount,
     setTempleBoost,
     getInfluenceAccrualMultiplier,

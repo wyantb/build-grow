@@ -14,6 +14,7 @@ import type { Resource } from '../../types/worldState.js';
 import { getFocusedResource } from '../../hooks/useResourceFocus.js';
 import { timeToIncome, timeToAvailable, formatTime } from '../../utils/formatTimeToAfford.js';
 import SteamParticles from './SteamParticles.js';
+import DivineParticles from './DivineParticles.js';
 import { BUILDING_JOB_MAP } from '../../data/jobs.js';
 import { RESOURCE_DISPLAY_ORDER, RESOURCES, type ResourceEnum, CAPPED_RESOURCES } from '../../data/resources.js';
 
@@ -95,6 +96,14 @@ const BuildingButton: Component<{ type: BuildingType }> = (props) => {
     const jobId = BUILDING_JOB_MAP[props.type.id as keyof typeof BUILDING_JOB_MAP];
 
     return jobId !== undefined && gameState.isJobSteamPowered(jobId);
+  };
+  // A building whose job holds a temple boost slot shows divine light from
+  // the button's upper-left corner, like a faith tech card; steam keeps its
+  // slots either side of the name.
+  const templeBoosted = () => {
+    const jobId = BUILDING_JOB_MAP[props.type.id as keyof typeof BUILDING_JOB_MAP];
+
+    return jobId !== undefined && gameState.isJobTempleBoosted(jobId);
   };
   const btnClass = () => {
     const classes = ['building-btn'];
@@ -188,6 +197,11 @@ const BuildingButton: Component<{ type: BuildingType }> = (props) => {
         disabled={!canBuild()}
         onClick={() => buildBuilding(props.type.id)}
       >
+        <Show when={templeBoosted()}>
+          <span class="divine-corner">
+            <DivineParticles radius={16} />
+          </span>
+        </Show>
         <Show when={steamPowered()}>
           <span class="steam-pill steam-pill-building">
             <SteamParticles radius={11} count={7} />

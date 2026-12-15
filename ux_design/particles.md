@@ -318,3 +318,39 @@ aether dots: a billowing cloud of soft puffs. The math lives in
   `building-btn-steam` class, which widens it, and a `.steam-pill-building`
   slot (28px wide) on each side of the name holding `<SteamParticles
   radius={11} count={7} />`.
+
+## Divine particles (canvas)
+
+`src/components/game/DivineParticles.tsx` is the faith and monument
+counterpart to the steam and aether effects; its motion math is in
+`src/utils/divineParticles.ts`.
+
+- **Look.** A handful of soft, fairly bright light beams (default 5) fan out diagonally from
+  one corner, from nearly flat to nearly straight down. Each sways slowly and
+  pulses in brightness without ever going dark; a dozen-ish motes (default 10) drift
+  outward along the beams. Two pre-rendered sprites (a beam, a mote) are
+  stamped per frame, at a 30fps cap. `prefers-reduced-motion` draws nothing.
+  Props: `radius` (beam reach, default 14), `rays`, `motes`, `side`
+  (`'left'`, the default, points the beams down and right; `'right'` mirrors
+  them) and `color`.
+- **Theme color.** The CSS variable `--divine-color` on `body`: warm gold
+  (`#ffd36b`) on the dark theme, deeper amber (`#d98f00`) on the light one.
+  The sprites are rebuilt when the `<body>` class changes.
+- **Placement.** Like the aether and steam effects it renders a zero-size
+  `.divine-anchor` with a centered canvas. Put it in a `.divine-corner`
+  wrapper (a zero-size box at the host's upper-left) so the light comes from
+  that corner.
+- **Tech buttons.** A technology with `divinetech: true` (see
+  `data/technologies.ts`; today only Monuments) renders `<span
+  class="divine-corner"><DivineParticles radius={16} /></span>` inside its
+  research button until it is researched.
+- **Job rows.** A job with `divinetech: true` renders a `.divine-pill` slot
+  (40×18px, invisible) after its category pills holding the corner effect.
+  No job carries the flag yet.
+- **Building buttons.** A building whose job holds a temple boost slot that
+  is in effect (`getGameState().isJobTempleBoosted(jobId)`, from
+  `getJobTempleBoostState` above 1) renders `<span class="divine-corner">
+  <DivineParticles radius={16} /></span>` inside its button, at the same
+  upper-left offset as a tech card (`.building-btn .divine-corner`). The
+  button does not widen. A building that is also steam-powered keeps its
+  steam slots and widening; the divine light overlays its upper-left corner.

@@ -24,6 +24,8 @@ type JobCatalogEntry = Omit<Job, 'workers' | 'species' | 'production' | 'consump
   aetherTech?: boolean;
   /** Marks a steam-age job; the Jobs tab's Steam category filter selects it. */
   steamtech?: boolean;
+  /** Marks a faith or influence job; its row shows the divine light effect beside the category pills. */
+  divinetech?: boolean;
   /**
    * Rate changes the job gains once a tech is researched: production is
    * multiplied and consumption is added, each applied on top of the catalog
