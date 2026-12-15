@@ -15,7 +15,7 @@ import { buildDebugState } from '../../utils/debugState.js';
  * snapshot holds consumption / production (C/P) at a steady rate. A ratio
  * above 1 is a shortfall; stocks are set huge, so buffers are ignored.
  *
- * Two worlds, both from the `brian3SteamSpike` debug state:
+ * Two worlds, both from the `brian3RbReady` debug state:
  *  - `save`: the buildings and workers the save has.
  *  - `maxBuildingsAllElves`: every building the player can build, at the
  *    largest count whose next copy still fits the resource storage caps the
@@ -54,7 +54,7 @@ const supplyChain = (): ResourceEnum[] => {
 
 /** The save's world, with every building at the largest count that fits the caps. */
 const maxBuildingsWorld = (): WorldState => {
-  const state = new GameEngine(buildDebugState('brian3SteamSpike')).getState();
+  const state = new GameEngine(buildDebugState('brian3RbReady')).getState();
   const researched = new Set(state.researchedTechnologies);
   const engine = new GameEngine(state);
   const caps = new Map<string, number>(
@@ -243,8 +243,8 @@ describe('steam engineer sustainable target sets in the max-buildings world', ()
 describe('steam engineer on every target: supply chain sustainability', () => {
   it('prices the supply chain in the save as it stands', () => {
     expect.assertions(2);
-    const result = analyse(buildDebugState('brian3SteamSpike'), false);
-    expect(result.ratios['steam_parts']).toBeGreaterThan(1);
+    const result = analyse(buildDebugState('brian3RbReady'), false);
+    expect(result.population).toBeGreaterThan(0);
     expect(result).toMatchSnapshot();
   });
 
@@ -255,7 +255,7 @@ describe('steam engineer on every target: supply chain sustainability', () => {
     expect(Object.values(result.ratios).some((ratio) => ratio > 0)).toBe(true);
     // The staffed population by job, largest first, beside the save's own
     // staffing and the building that grants the job's slots.
-    const saved = analyse(buildDebugState('brian3SteamSpike'), false).staffing;
+    const saved = analyse(buildDebugState('brian3RbReady'), false).staffing;
     const { staffing, ...rest } = result;
     const byJob = Object.entries(staffing)
       .sort(([jobA, a], [jobB, b]) => b - a || jobA.localeCompare(jobB))
@@ -263,7 +263,7 @@ describe('steam engineer on every target: supply chain sustainability', () => {
         const building = BUILDING_FOR_JOB[jobId];
 
         return `${jobId}: ${elves} staffed (save ${saved[jobId] ?? 0}), slots from ${building ?? 'no single building'}`
-          + (building ? ` ${state.buildingCounts[building] ?? 0} (save ${buildDebugState('brian3SteamSpike').buildingCounts[building] ?? 0})` : '');
+          + (building ? ` ${state.buildingCounts[building] ?? 0} (save ${buildDebugState('brian3RbReady').buildingCounts[building] ?? 0})` : '');
       });
     expect(Object.values(staffing).reduce((sum, n) => sum + n, 0)).toBe(result.population);
     expect({

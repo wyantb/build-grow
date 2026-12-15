@@ -10,7 +10,7 @@ import { buildDebugState } from '../../utils/debugState.js';
  * power, how many elf-staffed workers of that job it takes before one
  * engineer pays for itself.
  *
- * The world is the `brian3SteamSpike` debug state (its elf stats, researched
+ * The world is the `brian3RbReady` debug state (its elf stats, researched
  * techs and tool boosts). Every job is emptied, then N elves work the target
  * job beside zero or one steam engineer powering only that target. The
  * engine's own `getTickRates` prices both worlds; the difference, summed as
@@ -18,10 +18,11 @@ import { buildDebugState } from '../../utils/debugState.js';
  * extra output, the extra consumption the boost brings (`consumptiveBoost`)
  * and the engineer's own coal and steam parts upkeep.
  *
- * Two worlds are priced. `isolated` empties every other job, so only the
+ * Three worlds are priced. `isolated` empties every other job, so only the
  * target job and the engineer work. `saved` keeps every other job staffed as
  * the save has it (the smiths, the supply administrator and any other
  * booster), so the engineer's boost stacks on the boosts the job already has.
+ * `saved shaman` is `saved` with the shamans boosting the Metalworks.
  *
  * Two upkeeps are priced. The first target costs the engineer's full upkeep.
  * A marginal case starts from an engineer already powering another target
@@ -36,7 +37,12 @@ import { buildDebugState } from '../../utils/debugState.js';
  */
 
 const ENGINEER = 'steam_engineer';
-const WORLDS = ['isolated', 'saved'] as const;
+const WORLDS = ['isolated', 'saved', 'saved shaman'] as const;
+// The district the save's shamans boost is pinned per world, so the numbers do
+// not depend on which district the debug state happened to hold. `saved` has
+// the casters and the steelworker outside the boosted district; `saved shaman`
+// boosts the Metalworks, where they sit. `isolated` staffs no shaman.
+const SHAMAN_DISTRICT = { isolated: 'Research District', saved: 'Research District', 'saved shaman': 'Metalworks' } as const;
 // The engineer's consumption is scaled by `1 + extra * (targets - 1)`, so a
 // target added to one already powered costs `extra` of the base upkeep
 // (`targetConfig.consumptionPerExtraTarget`), which is the marginal cost.
@@ -69,12 +75,16 @@ const TARGETS = Object.keys(engineerByTech).flatMap((techId) =>
  * baseline target as well.
  */
 const rates = (mode: Mode, techId: string, jobId: string, elves: number, engineers: number, withTarget: boolean): Resource => {
-  const engine = new GameEngine(buildDebugState('brian3SteamSpike'));
+  // A scalar set on `getState()`'s copy would not reach the engine, so the
+  // district goes on the world before the engine takes it.
+  const world = buildDebugState('brian3RbReady');
+  world.shamanDistrict = SHAMAN_DISTRICT[mode.world];
+  const engine = new GameEngine(world);
   const state = engine.getState();
   const baselineTech = mode.marginal ? Object.keys(engineerByTech).find((t) => t !== techId) : undefined;
   const baselineJobs = baselineTech ? jobsOf(baselineTech) : [];
   for (const job of Object.values(state.jobs)) {
-    if (mode.world === 'saved' && job.id !== jobId && job.id !== ENGINEER) {continue;}
+    if (mode.world !== 'isolated' && job.id !== jobId && job.id !== ENGINEER) {continue;}
     job.workers = 0;
     job.species = {};
   }

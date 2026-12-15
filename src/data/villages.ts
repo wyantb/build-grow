@@ -160,7 +160,7 @@ const VILLAGE_DEFS: ReadonlyArray<{
     // to command unseen powers of the sea and sky.
     // Aside: In the modern world, has great species diversity
     name: 'Srivijaya',
-    discoveryThreshold: 240000,
+    discoveryThreshold: 250000,
     // 15x village 4.
     friendlyThreshold: 3_750_000_000,
     discoveryStoryId: STORIES.village5.id,

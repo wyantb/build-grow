@@ -144,6 +144,150 @@ exports[`steam engineer breakeven snapshot > isolated world, 1x engineer consump
 }
 `;
 
+exports[`steam engineer breakeven snapshot > saved shaman world, 0.75x marginal engineer consumption (ad… > brass_caster: elves needed for one engineer to pay off 1`] = `
+{
+  "breakevenElves": 17,
+  "job": "brass_caster",
+  "perElfExtraInputValue": -0.8,
+  "perElfExtraOutputValue": 4.182,
+  "perElfNetValue": 3.382,
+  "tech": "steam_brass",
+  "upkeepValue": -55.538,
+}
+`;
+
+exports[`steam engineer breakeven snapshot > saved shaman world, 0.75x marginal engineer consumption (ad… > bronze_caster: elves needed for one engineer to pay off 1`] = `
+{
+  "breakevenElves": 15,
+  "job": "bronze_caster",
+  "perElfExtraInputValue": -0.825,
+  "perElfExtraOutputValue": 4.61,
+  "perElfNetValue": 3.785,
+  "tech": "steam_bronze",
+  "upkeepValue": -55.538,
+}
+`;
+
+exports[`steam engineer breakeven snapshot > saved shaman world, 0.75x marginal engineer consumption (ad… > concrete_mixer_job: elves needed for one engineer to pay off 1`] = `
+{
+  "breakevenElves": 15,
+  "job": "concrete_mixer_job",
+  "perElfExtraInputValue": -1.085,
+  "perElfExtraOutputValue": 4.897,
+  "perElfNetValue": 3.812,
+  "tech": "steam_concrete",
+  "upkeepValue": -55.538,
+}
+`;
+
+exports[`steam engineer breakeven snapshot > saved shaman world, 0.75x marginal engineer consumption (ad… > iron_caster: elves needed for one engineer to pay off 1`] = `
+{
+  "breakevenElves": 14,
+  "job": "iron_caster",
+  "perElfExtraInputValue": -0.825,
+  "perElfExtraOutputValue": 5.096,
+  "perElfNetValue": 4.271,
+  "tech": "steam_iron",
+  "upkeepValue": -55.538,
+}
+`;
+
+exports[`steam engineer breakeven snapshot > saved shaman world, 0.75x marginal engineer consumption (ad… > paper_maker: elves needed for one engineer to pay off 1`] = `
+{
+  "breakevenElves": 44,
+  "job": "paper_maker",
+  "perElfExtraInputValue": -0.095,
+  "perElfExtraOutputValue": 1.359,
+  "perElfNetValue": 1.264,
+  "tech": "steam_paper",
+  "upkeepValue": -55.538,
+}
+`;
+
+exports[`steam engineer breakeven snapshot > saved shaman world, 0.75x marginal engineer consumption (ad… > steelworker: elves needed for one engineer to pay off 1`] = `
+{
+  "breakevenElves": 8,
+  "job": "steelworker",
+  "perElfExtraInputValue": -3.6,
+  "perElfExtraOutputValue": 11.231,
+  "perElfNetValue": 7.631,
+  "tech": "steam_steel",
+  "upkeepValue": -55.538,
+}
+`;
+
+exports[`steam engineer breakeven snapshot > saved shaman world, 1x engineer consumption (first target) > brass_caster: elves needed for one engineer to pay off 1`] = `
+{
+  "breakevenElves": 22,
+  "job": "brass_caster",
+  "perElfExtraInputValue": -0.8,
+  "perElfExtraOutputValue": 4.182,
+  "perElfNetValue": 3.382,
+  "tech": "steam_brass",
+  "upkeepValue": -74.05,
+}
+`;
+
+exports[`steam engineer breakeven snapshot > saved shaman world, 1x engineer consumption (first target) > bronze_caster: elves needed for one engineer to pay off 1`] = `
+{
+  "breakevenElves": 20,
+  "job": "bronze_caster",
+  "perElfExtraInputValue": -0.825,
+  "perElfExtraOutputValue": 4.61,
+  "perElfNetValue": 3.785,
+  "tech": "steam_bronze",
+  "upkeepValue": -74.05,
+}
+`;
+
+exports[`steam engineer breakeven snapshot > saved shaman world, 1x engineer consumption (first target) > concrete_mixer_job: elves needed for one engineer to pay off 1`] = `
+{
+  "breakevenElves": 20,
+  "job": "concrete_mixer_job",
+  "perElfExtraInputValue": -1.085,
+  "perElfExtraOutputValue": 4.897,
+  "perElfNetValue": 3.812,
+  "tech": "steam_concrete",
+  "upkeepValue": -74.05,
+}
+`;
+
+exports[`steam engineer breakeven snapshot > saved shaman world, 1x engineer consumption (first target) > iron_caster: elves needed for one engineer to pay off 1`] = `
+{
+  "breakevenElves": 18,
+  "job": "iron_caster",
+  "perElfExtraInputValue": -0.825,
+  "perElfExtraOutputValue": 5.096,
+  "perElfNetValue": 4.271,
+  "tech": "steam_iron",
+  "upkeepValue": -74.05,
+}
+`;
+
+exports[`steam engineer breakeven snapshot > saved shaman world, 1x engineer consumption (first target) > paper_maker: elves needed for one engineer to pay off 1`] = `
+{
+  "breakevenElves": 59,
+  "job": "paper_maker",
+  "perElfExtraInputValue": -0.095,
+  "perElfExtraOutputValue": 1.359,
+  "perElfNetValue": 1.264,
+  "tech": "steam_paper",
+  "upkeepValue": -74.05,
+}
+`;
+
+exports[`steam engineer breakeven snapshot > saved shaman world, 1x engineer consumption (first target) > steelworker: elves needed for one engineer to pay off 1`] = `
+{
+  "breakevenElves": 10,
+  "job": "steelworker",
+  "perElfExtraInputValue": -3.6,
+  "perElfExtraOutputValue": 11.231,
+  "perElfNetValue": 7.631,
+  "tech": "steam_steel",
+  "upkeepValue": -74.05,
+}
+`;
+
 exports[`steam engineer breakeven snapshot > saved world, 0.75x marginal engineer consumption (ad… > brass_caster: elves needed for one engineer to pay off 1`] = `
 {
   "breakevenElves": 17,
@@ -152,7 +296,7 @@ exports[`steam engineer breakeven snapshot > saved world, 0.75x marginal enginee
   "perElfExtraOutputValue": 4.182,
   "perElfNetValue": 3.382,
   "tech": "steam_brass",
-  "upkeepValue": -55.537,
+  "upkeepValue": -55.538,
 }
 `;
 
@@ -164,7 +308,7 @@ exports[`steam engineer breakeven snapshot > saved world, 0.75x marginal enginee
   "perElfExtraOutputValue": 3.744,
   "perElfNetValue": 2.919,
   "tech": "steam_bronze",
-  "upkeepValue": -55.537,
+  "upkeepValue": -55.538,
 }
 `;
 
@@ -176,7 +320,7 @@ exports[`steam engineer breakeven snapshot > saved world, 0.75x marginal enginee
   "perElfExtraOutputValue": 4.897,
   "perElfNetValue": 3.812,
   "tech": "steam_concrete",
-  "upkeepValue": -55.537,
+  "upkeepValue": -55.538,
 }
 `;
 
@@ -188,7 +332,7 @@ exports[`steam engineer breakeven snapshot > saved world, 0.75x marginal enginee
   "perElfExtraOutputValue": 4.138,
   "perElfNetValue": 3.313,
   "tech": "steam_iron",
-  "upkeepValue": -55.537,
+  "upkeepValue": -55.538,
 }
 `;
 
@@ -200,7 +344,7 @@ exports[`steam engineer breakeven snapshot > saved world, 0.75x marginal enginee
   "perElfExtraOutputValue": 1.359,
   "perElfNetValue": 1.264,
   "tech": "steam_paper",
-  "upkeepValue": -55.537,
+  "upkeepValue": -55.538,
 }
 `;
 
@@ -212,7 +356,7 @@ exports[`steam engineer breakeven snapshot > saved world, 0.75x marginal enginee
   "perElfExtraOutputValue": 9.121,
   "perElfNetValue": 5.521,
   "tech": "steam_steel",
-  "upkeepValue": -55.537,
+  "upkeepValue": -55.538,
 }
 `;
 
