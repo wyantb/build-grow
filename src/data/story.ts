@@ -6,7 +6,8 @@
  * are meant to repeat (the rebirth entry, the Observatory) are not in this
  * catalog by id; only their text is.
  *
- * An entry still waiting for real copy uses its own story id as its text.
+ * An entry still waiting for real copy uses its own story id as its text, with a
+ * `// TODO BRIAN` comment after it.
  * Claude-written copy carries a `// TODO BRIAN` marker above it.
  */
 
@@ -80,7 +81,7 @@ export const STORIES = {
   },
   electricity: {
     id: 'story-electricity',
-    text: 'story-electricity',
+    text: 'story-electricity', // TODO BRIAN: placeholder story text.
   },
   village4: {
     id: 'story-village-4',
@@ -100,7 +101,7 @@ export const STORIES = {
   },
   protoDivinersStaff: {
     id: 'story-proto-diviners-staff',
-    text: 'story-proto-diviners-staff',
+    text: 'story-proto-diviners-staff', // TODO BRIAN: placeholder story text.
   },
 } as const satisfies Record<string, StoryBeat>;
 

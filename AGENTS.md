@@ -626,7 +626,9 @@ Never ship debug-only code to production; Vite tree-shakes dead branches, so
   flavor pass later. Text Brian wrote verbatim is not marked. When Brian edits a
   line, he removes the marker.
 - **Placeholder story text is the story id.** A story entry awaiting real copy
-  uses its own `id` (e.g. `'story-astronomy'`) as its `text`, never `PLACEHOLDER`.
+  uses its own `id` (e.g. `'story-astronomy'`) as its `text`, never `PLACEHOLDER`, with a
+  `// TODO BRIAN: placeholder story text.` comment after it on the same line, so a
+  grep for TODO finds every placeholder.
 
 ## Troubleshooting
 
