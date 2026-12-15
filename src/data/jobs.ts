@@ -335,8 +335,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   coal_miner: {
     id: 'coal_miner',
     name: 'Coal Miner',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Digs coal from seams beneath the hills. Coal burns hot enough to smelt steel.',
+    description: 'Digs coal from seams beneath the hills, excavating it for use. Coal burns hot enough to smelt steel.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'coal_mine',
@@ -393,8 +392,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   astronomer: {
     id: 'astronomer',
     name: 'Astronomer',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Charts the sky from the Observatory, generating research and a large amount of map knowledge. Works from the Observatory.',
+    description: 'Charts the sky from the Observatory, generating research and a large amount of map knowledge.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'observatory',
@@ -476,8 +474,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   steelworker: {
     id: 'steelworker',
     name: 'Steelworker',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Blows iron and coal into steel in the Bessemer Converter.',
+    description: 'Works the Bessemer Converter, converting stock iron ingots and coal into harder steel.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'bessemer_converter',
