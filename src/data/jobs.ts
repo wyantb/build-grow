@@ -495,10 +495,8 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   },
   artist: {
     id: 'artist',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    name: 'Artist',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Turns paper and the drama of the stage into paintings.',
+    name: 'Painter',
+    description: 'Inspired by scenes from the stage, these artists paint scenes onto paper canvas.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'painter_studio',
@@ -507,10 +505,8 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   },
   sculptor: {
     id: 'sculptor',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     name: 'Sculptor',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Shapes clay into scenes from the stage.',
+    description: 'Shapes clay into terracotta works inspired by scenes from the stage.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'sculpture_studio',
@@ -588,8 +584,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   supply_administrator: {
     id: 'supply_administrator',
     name: 'Supply Administrator',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Keeps the schools, scriptoria and academies stocked, lifting paper maker, philosopher and scribe productivity.',
+    description: 'An administrator tasked with keeping the research clubs and academia well supplied with paper to record any and all ideas and data.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'school_supply_depot',
@@ -606,8 +601,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   zinc_miner: {
     id: 'zinc_miner',
     name: 'Zinc Miner',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Digs zinc from scattered deposits. A slow, patient trade.',
+    description: 'Digs zinc from scattered deposits. A slow, patient profession.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'zinc_mine',
@@ -618,8 +612,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   brass_caster: {
     id: 'brass_caster',
     name: 'Brass Caster',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Melts copper and zinc into brass.',
+    description: 'Melts copper and zinc into brass ingots, ready for working.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'brass_foundry',

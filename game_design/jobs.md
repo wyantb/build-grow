@@ -167,7 +167,7 @@ Three jobs arrive with the Glass / Observatory chain (see
 | Job | Building | Production | Consumption | Stats (primary/secondary) |
 |-----|----------|------------|-------------|---------------------------|
 | Salon Host | Salon | 1.2 discourse/tick | 0.05 coffee/tick | charisma / wisdom |
-| Artist | Painter Studio | 0.1 painting/tick | 0.4 paper + 0.15 plays/tick | dexterity / charisma |
+| Painter | Painter Studio | 0.1 painting/tick | 0.4 paper + 0.15 plays/tick | dexterity / charisma |
 | Sculptor | Sculpture Studio | 0.1 sculpture/tick | 0.6 clay + 0.15 plays/tick | dexterity / strength |
 | Artisan | Artisan Workshop | 0.1 curios/tick | 0.6 wood + 0.08 brass + 0.1 glass + 0.12 plays/tick | dexterity / intelligence |
 | Researcher | Research Club | 8 research/tick | 1.0 discourse/tick | intelligence / wisdom |
