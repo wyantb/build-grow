@@ -103,21 +103,21 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
   },
   foundation_storage: {
     id: 'foundation_storage',
-    name: 'Foundation Storage',
+    name: 'Foundation - Storage',
     description: '+25% to non-research storage caps. One-time.',
     cost: 1,
     repeatable: false,
   },
   foundation_productivity: {
     id: 'foundation_productivity',
-    name: 'Foundation Productivity',
+    name: 'Foundation - Productivity',
     description: '+10% to raw and manufactured resource production. One-time.',
     cost: 1,
     repeatable: false,
   },
   foundation_craftsmanship: {
     id: 'foundation_craftsmanship',
-    name: 'Foundation Craftsmanship',
+    name: 'Foundation - Craftsmanship',
     description: '+5% manufactured resource production. One-time.',
     cost: 2,
     repeatable: false,
@@ -133,7 +133,7 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
   },
   foundation_research_cap: {
     id: 'foundation_research_cap',
-    name: 'Foundation Research Cap',
+    name: 'Foundation - Research Cap',
     description: '+25% to the research storage cap. One-time.',
     cost: 10,
     repeatable: false,

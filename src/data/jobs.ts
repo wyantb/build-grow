@@ -228,7 +228,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   bronze_caster: {
     id: 'bronze_caster',
     name: 'Bronze Caster',
-    description: 'Smelts copper and tin into bronze. Consumes 0.2 copper + 0.1 tin, produces 0.25 bronze per tick.',
+    description: 'Smelts copper and tin into bronze.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'copper_kiln',
@@ -477,7 +477,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     id: 'steelworker',
     name: 'Steelworker',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Blows iron and coal into steel in the Bessemer Converter. Consumes 0.3 iron + 0.25 coal, produces 0.25 steel per tick.',
+    description: 'Blows iron and coal into steel in the Bessemer Converter.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'bessemer_converter',
@@ -622,7 +622,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     id: 'brass_caster',
     name: 'Brass Caster',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Melts copper and zinc into brass. Consumes 0.2 copper + 0.1 zinc, produces 0.2 brass per tick.',
+    description: 'Melts copper and zinc into brass.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'brass_foundry',

@@ -437,7 +437,7 @@ describe('Faith buys that grant skills', () => {
     expect.assertions(6);
     const engine = worldWithFaith(FAITH_BUYS.foundation_steel.cost * 2);
     expect(FAITH_BUYS.foundation_steel.name).toBe('Foundation - Steel');
-    expect(FAITH_BUYS.foundation_storage.name).toBe('Foundation Storage');
+    expect(FAITH_BUYS.foundation_storage.name).toBe('Foundation - Storage');
     expect(engine.hasSkill('steel')).toBe(false);
     expect(engine.purchaseFaithBuy('foundation_steel')).toBe(true);
     expect(engine.hasSkill('steel')).toBe(true);
