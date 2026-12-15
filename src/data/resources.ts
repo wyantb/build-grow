@@ -562,7 +562,7 @@ export const RESOURCES = {
    */
   magical_influence: makeResource({
     capped: false,
-    name: 'Magical Influence',
+    name: 'Aetheric Influence',
     description: 'Influence accrued with the execution of magical works. A component of World Influence.',
     // for mana itself :sweat-smile:, not influence
     //description: 'Aristotle is redeemed; this planet has power infused in the Aether. Making use of it is not easy.',
