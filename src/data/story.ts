@@ -81,7 +81,7 @@ export const STORIES = {
   },
   electricity: {
     id: 'story-electricity',
-    text: 'story-electricity', // TODO BRIAN: placeholder story text.
+    text: 'Your people are continuing to develop well, reaching new heights in productivity. Your newly professionalized explorers can find rarer resources, such as zinc, to make a simple voltaic pile. With that you figure it\'s time to develop the most generalized technology for energy transmission - electric wires, centralized power stations, all the good things powering modernity. Laying wire should be slow with the size of your civilization as it is, but plausible. You gather some parts from your lab for a demonstration, and task your people with making some wire and gathering other materials. You\'re ready. You connect the wires, preparing to demonstrate a simple spark, a representation of the possible.\n\nIt doesn\'t work. You freeze.\n\nWhat? How? No spark. No measurable effect at all. How?\n\nYou take the device back to your lab, increasingly what you think of as your domain. It works. Back outside. It fails.\n\nNO. You refuse. This is nonsense. This defies all common sense - how could wood and coal burn, how could any chemistry work, how could any biological being function in a universe where electrons cannot charge down a wire. How?\n\nIt takes time, but you find no evidence to the contrary. Electric "doesn\'t work". You...must carry on, with alternatives.',
   },
   village4: {
     id: 'story-village-4',
