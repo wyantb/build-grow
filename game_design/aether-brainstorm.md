@@ -216,14 +216,14 @@ and it grows slower than `2^n` at first and faster later.
 | 1 | Research cap, or halve aether tech costs | scientific | Halving aether tech cost reuses the `aetherTech` flag and is cleaner than a cap, since the research cap already has a +25% FP buy. A cap bonus per diviner makes diviners an unusual research source. Recommend halving. |
 | 2 | Boost every "rare" resource | production | Overlaps with the diviner's own boost. Better: it widens the diviner's targets (adds clay, lime, sand, stone) or raises the per-diviner strength. Otherwise it is a flat second diviner boost. |
 | 3 | Exploration | cultural | Multiplies geo-knowledge. It is how you find village 6 and, with option 5, oil. This is the option with a real story hook. |
-| 4 | Slow world aether decay | magical (see below) | The strongest option for the chain: half-life 90 s to 135 s (+50%) roughly multiplies the steady-state pool by 1.5 and every puller's catch by 1.5. Price it above the others, or give it levels. |
+| 4 | Slow world aether decay | aetheric (see below) | The strongest option for the chain: half-life 90 s to 135 s (+50%) roughly multiplies the steady-state pool by 1.5 and every puller's catch by 1.5. Price it above the others, or give it levels. |
 | 5 | Explorers can find oil locations | cultural + scientific | Should probably also need a tech. Fine as a staff option because it is a gate for the oil chain, and a one-loop gate makes it a deliberate decision. |
 
 Open points:
 - **One option per staff, or several charges?** (A staff with levels.)
 - **Can the same option be picked twice?** (Stacking decay by 1.5x twice is
   strong.)
-- **Magical influence.** `magical_influence` exists and nothing produces it.
+- **Aetheric influence.** `aetheric_influence` exists and nothing produces it.
   Option 4 is the natural place to make aether decay feed it (see section 5).
   Until then, option 4 can use scientific.
 - **Where to spend.** The Avatar/lab tab of the time travel screen, a "Staff"
@@ -304,8 +304,8 @@ stated goal:
 
 | Knob | Effect | Cost |
 |---|---|---|
-| **Monument of the Arcane** reading `magical_influence` WI | Multiplies `MANA_PULSE_BASE` by `clamp>=1(log10(WI))`, like the Forge's accrual boost | A fourth monument, and the Arcane needs a way to accrue magical influence. |
-| **Aether decay becomes magical influence** | Pool decay and capped aether feed `magical_influence` at the same rate (and the accrual multiplier) | Needs the unbuilt decay hook. Gives aether a real WI to read. |
+| **Monument of the Arcane** reading `aetheric_influence` WI | Multiplies `MANA_PULSE_BASE` by `clamp>=1(log10(WI))`, like the Forge's accrual boost | A fourth monument, and the Arcane needs a way to accrue aetheric influence. |
+| **Aether decay becomes aetheric influence** | Pool decay and capped aether feed `aetheric_influence` at the same rate (and the accrual multiplier) | Needs the unbuilt decay hook. Gives aether a real WI to read. |
 | **Staff option 4** | Half-life x1.5 | Section 3. |
 | **Aether wells** | A building (a few copies) adding +X to pulse base, built like a shed upgrade or a monument copy | The simplest, no new influence plumbing. |
 | **Gnome tool** ("thing" at village 6) | One-off x2 pulse base | The unlock for the village 6 beat. |
@@ -326,7 +326,7 @@ Four steps, each a building plus a job, in the style of the steam line:
    **Essence** (a bottled, storable unit). Glass gets a late-game sink.
 3. **Bind** (Binding Forge, "Binder" job). Essence + a large, fixed amount
    of metal -> **Charged Ingot**. See below.
-4. **Infuse** (Infusion Tank). Raw oil + Charged Ingots + magical influence ->
+4. **Infuse** (Infusion Tank). Raw oil + Charged Ingots + aetheric influence ->
    **Infused Oil** (the scaling-brainstorm decay and soft-exponential
    storage rules apply).
 
@@ -490,7 +490,7 @@ drop one of them.
 6. Diviner unlock: FP buy, village 5, or both?
 7. Chain: 3, 4 or 5 steps? Binding by capital (M1), carrier (M2) or storage
    (M3)?
-8. Supply: Arcane monument, aether wells, decay to magical influence, or all?
+8. Supply: Arcane monument, aether wells, decay to aetheric influence, or all?
 9. Crystals: one-loop buys, one-loop ambient supply (Brian), or both? Pulse
    base or trickle? Cost tiers? What a challenge keeps.
 10. Launch size in aether, and so how many loops of supply.
@@ -501,7 +501,7 @@ If this ships in pieces, this order keeps each step playable alone:
 
 1. Diviner job, tech and the `divination` FP buy (no staff yet).
 2. Compaction screen with a free first staff (arc B) and options 1 and 4.
-3. Aether decay feeding `magical_influence` and aether wells (supply).
+3. Aether decay feeding `aetheric_influence` and aether wells (supply).
 4. The four-step chain with M2 binding, ending in infused oil.
 5. Crystallizer, burst and oil stabilizer.
 6. Staff options 2, 3 and 5, the Arcane monument, the launch.

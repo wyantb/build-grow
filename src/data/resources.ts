@@ -554,16 +554,16 @@ export const RESOURCES = {
     requiresSkills: ['faith_instinct'],
   }),
   /**
-   * Magical influence, the mana counterpart of the other influence resources.
+   * Aetheric influence, the mana counterpart of the other influence resources.
    *
    * An influence resource that resets each rebirth. Nothing
    * produces it yet; it is visible once the avatar knows both Faith Instinct
    * and Mana Instinct.
    */
-  magical_influence: makeResource({
+  aetheric_influence: makeResource({
     capped: false,
     name: 'Aetheric Influence',
-    description: 'Influence accrued with the execution of magical works. A component of World Influence.',
+    description: 'Influence accrued with the execution of aetheric works. A component of World Influence.',
     // for mana itself :sweat-smile:, not influence
     //description: 'Aristotle is redeemed; this planet has power infused in the Aether. Making use of it is not easy.',
     baseFactor: 0,

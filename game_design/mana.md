@@ -43,7 +43,7 @@ knows the `mana_instinct` skill.
 - **Tick order.** Production reads the pool as the last tick left it. Then the
   tick adds any due pulse, takes the shamans' pull, and decays what is left.
 - **Visibility.** The pool indicator needs only `mana_instinct`. The
-  `magical_influence` resource stays hidden until the avatar knows
+  `aetheric_influence` resource stays hidden until the avatar knows
   `mana_knowledge`.
 - **Seeding.** A new world and a time travel get a fresh seed and an empty pool. A
   save written before aether existed loads with an empty pool, a fresh seed, and

@@ -64,7 +64,7 @@ Space doesn't need straight oil.
   - Aether comes from the shared world pool, so infusion competes with the
     shamans' district boost.
 - More riffs:
-  - Stabilize with magical influence (aether decay → magical influence, not
+  - Stabilize with aetheric influence (aether decay → aetheric influence, not
     built yet). The Monument of the Arcane's WI then makes oil leak less.
   - Infuse only on aether pulses; buffer tanks become worth building.
   - Launch as a 1%-step monument-style project eating infused oil per step;

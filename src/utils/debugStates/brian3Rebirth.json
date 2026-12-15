@@ -32,7 +32,7 @@
     "cultural_influence": 0,
     "production_influence": 0,
     "scientific_influence": 0,
-    "magical_influence": 0,
+    "aetheric_influence": 0,
     "world_influence": 0
   },
   "defaultJob": "unemployed",
