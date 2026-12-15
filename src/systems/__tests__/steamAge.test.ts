@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import GameEngine, { REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
-import { isBoostTargetOnState } from '../engineLogic.js';
+import { isBoostTargetOnState, isJobSteamPoweredState } from '../engineLogic.js';
 import { DEFAULT_SPECIES_ID, SPECIES } from '../../data/species.js';
 import { createTestWorld } from './testWorld.js';
 import { JOBS } from '../../data/jobs.js';
@@ -437,5 +437,33 @@ describe('the steam engineer', () => {
 
     expect(loaded.prestige.boostPreferences['steam_engineer']).toEqual(engine.getState().prestige.boostPreferences['steam_engineer']);
     expect(engineerConsumption(restored).coal).toBeCloseTo(engineerConsumption(engine).coal);
+  });
+});
+
+describe('isJobSteamPoweredState', () => {
+  const powered = (engine: GameEngine, jobId: string) => isJobSteamPoweredState(engine.getState(), jobId);
+
+  it('is true for a target job of a researched, switched-on tech while an engineer works', () => {
+    expect.assertions(2);
+
+    const engine = engineerWorld(['steam_engine', 'steam_bronze']);
+
+    expect(powered(engine, 'bronze_caster')).toBe(true);
+    expect(powered(engine, 'steelworker')).toBe(false);
+  });
+
+  it('is false with no engineer working', () => {
+    expect.assertions(1);
+    expect(powered(engineerWorld(['steam_engine', 'steam_bronze'], 0), 'bronze_caster')).toBe(false);
+  });
+
+  it('is false when the target is switched off or its tech is not researched', () => {
+    expect.assertions(2);
+
+    const engine = engineerWorld(['steam_engine', 'steam_bronze']);
+
+    engine.setBoostTarget('steam_engineer', 'steam_bronze', false);
+    expect(powered(engine, 'bronze_caster')).toBe(false);
+    expect(powered(engineerWorld(['steam_engine']), 'bronze_caster')).toBe(false);
   });
 });

@@ -155,6 +155,7 @@ import {
   hasRequiredSkillsState,
   isTechHiddenBySkillState,
   getEnabledBoostTechsState,
+  isJobSteamPoweredState,
   isBoostTargetOnState,
 } from './engineLogic.js';
 
@@ -4064,6 +4065,11 @@ class GameEngine {
     const count = this.getEnabledBoostTechs(jobId).size;
 
     return count === 0 ? 0 : 1 + extra * (count - 1);
+  }
+
+  /** Whether the steam engineers are powering the job right now. */
+  isJobSteamPowered(jobId: string): boolean {
+    return isJobSteamPoweredState(this.state, jobId);
   }
 
   /**

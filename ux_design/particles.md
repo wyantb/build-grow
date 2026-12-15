@@ -287,3 +287,34 @@ the default) or out of it (`direction="out"`). The math lives in
   `position: relative`, `pointer-events: none` 56×18px slot that takes layout
   space like a pill. It holds `<AetherParticles direction="in" radius={11}
   count={20} />`, two thirds of the default radius and half the default count.
+
+## Steam particles (canvas)
+
+`src/components/game/SteamParticles.tsx` is the steam-tech counterpart to the
+aether dots: a billowing cloud of soft puffs. The math lives in
+`src/utils/steamParticles.ts`.
+
+- **Motion.** Each puff starts below the anchor, rises, swings out to one side
+  and back around (a partial loop plus a steady climb), grows from about a
+  seventh to two fifths of the radius, and fades in quickly and out slowly.
+  Curl direction, speed (3.2-5.4s a trip) and reach are random per puff.
+- **Theme color.** The color is the CSS variable `--steam-color`, set on
+  `body` (white) and `body.light-mode` (dark gray) in `main.css`. The
+  component reads it at mount and rebuilds its sprite when `<body>`'s class
+  changes. The `color` prop overrides it.
+- **Cheap.** One radial-gradient sprite is rendered once, then stamped with
+  `drawImage` per puff, at a 30fps cap. Props: `radius` (default 14), `count`
+  (default 12). `prefers-reduced-motion` draws nothing.
+- **Tech buttons.** A technology with `steamtech: true` (see
+  `data/technologies.ts`) renders `<span class="steam-corner"><SteamParticles
+  radius={14} count={12} /></span>` inside its research button until it is
+  researched. Same positioning rules as `.aether-corner`.
+- **Job rows.** A job with `steamtech: true` (the steam fitter and steam
+  engineer) renders a `.steam-pill` slot (40×18px, invisible) after its
+  category pills holding `<SteamParticles radius={14} count={10} />`.
+- **Building buttons.** A building button whose job the steam engineers are
+  powering (`getGameState().isJobSteamPowered(jobId)`: an engineer is working
+  and a researched, switched-on target tech boosts that job) gets the
+  `building-btn-steam` class, which widens it, and a `.steam-pill-building`
+  slot (28px wide) on each side of the name holding `<SteamParticles
+  radius={11} count={7} />`.

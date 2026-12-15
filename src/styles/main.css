@@ -28,9 +28,15 @@ body {
   margin: 0;
 }
 
+body {
+  /* Steam puffs: white on the dark theme, dark gray on the light one. */
+  --steam-color: #ffffff;
+}
+
 body.light-mode {
   background-color: #f0f0f0;
   color: #333;
+  --steam-color: #3a3a3a;
 }
 
 .game-container {
@@ -549,6 +555,58 @@ body.light-mode .section-header {
   width: 0;
   height: 0;
   pointer-events: none;
+}
+
+/* Steam particles: same anchor idea as the aether ones, with their own classes. */
+.steam-corner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.research-btn .steam-corner {
+  top: 8px;
+  left: 8px;
+}
+
+.steam-anchor {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.steam-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* A pill-sized, invisible slot that holds the steam particles on a steam job's row. */
+.steam-pill {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 18px;
+  pointer-events: none;
+}
+
+/* A building button whose job the steam engineers power: wider, with a steam slot either side of the name. */
+.building-btn-steam {
+  min-width: 190px;
+  gap: 4px;
+}
+
+.steam-pill-building {
+  flex: none;
+  width: 28px;
 }
 
 /* Circular hover area covering the particle radius; no visual. */

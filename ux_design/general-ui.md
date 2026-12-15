@@ -422,7 +422,8 @@ them out (`.job-row-filtering`).
 - **Filter by resource** — every resource the player can see; the list keeps
   the jobs that produce, consume or affect it.
 - **Filter by category** — the job-row pill categories: Raw, Manufacturing (any
-  tier), Manufacturing T1, T2 and so on, Science, Boost. It lists only
+  tier), Manufacturing T1, T2 and so on, Science, Boost, then Aether (jobs flagged
+  `aetherTech`) and Steam (jobs flagged `steamtech`). It lists only
   categories among the jobs the player can currently see, so a tier the player
   has not reached is not named. A job matches a tier by its highest
   manufactured tier, and a job with several pills matches each of them.

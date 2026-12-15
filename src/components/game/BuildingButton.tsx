@@ -13,6 +13,8 @@ import type { BuildingType } from '../../data/buildings.js';
 import type { Resource } from '../../types/worldState.js';
 import { getFocusedResource } from '../../hooks/useResourceFocus.js';
 import { timeToIncome, timeToAvailable, formatTime } from '../../utils/formatTimeToAfford.js';
+import SteamParticles from './SteamParticles.js';
+import { BUILDING_JOB_MAP } from '../../data/jobs.js';
 import { RESOURCE_DISPLAY_ORDER, RESOURCES, type ResourceEnum, CAPPED_RESOURCES } from '../../data/resources.js';
 
 /**
@@ -87,10 +89,18 @@ const BuildingButton: Component<{ type: BuildingType }> = (props) => {
 
     return buildingRelevantToResource(props.type, key, researchedTechs());
   };
+  // A building whose job the steam engineers are powering shows steam on
+  // both sides of its name.
+  const steamPowered = () => {
+    const jobId = BUILDING_JOB_MAP[props.type.id as keyof typeof BUILDING_JOB_MAP];
+
+    return jobId !== undefined && gameState.isJobSteamPowered(jobId);
+  };
   const btnClass = () => {
     const classes = ['building-btn'];
     if (!canBuild()) { classes.push('building-btn-unaffordable'); }
     if (isFocused()) { classes.push('building-btn-focused'); }
+    if (steamPowered()) { classes.push('building-btn-steam'); }
 
     return classes.join(' ');
   };
@@ -178,7 +188,17 @@ const BuildingButton: Component<{ type: BuildingType }> = (props) => {
         disabled={!canBuild()}
         onClick={() => buildBuilding(props.type.id)}
       >
+        <Show when={steamPowered()}>
+          <span class="steam-pill steam-pill-building">
+            <SteamParticles radius={11} count={7} />
+          </span>
+        </Show>
         <span class="building-name">{getBuildingDisplayName(props.type, new Set(gameState.state.researchedTechnologies))}</span>
+        <Show when={steamPowered()}>
+          <span class="steam-pill steam-pill-building">
+            <SteamParticles radius={11} count={7} />
+          </span>
+        </Show>
         <Show when={count() > 0}>
           <span class="building-count">{count()}</span>
         </Show>

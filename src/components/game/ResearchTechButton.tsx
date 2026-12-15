@@ -4,6 +4,7 @@ import type { Resource } from '../../types/worldState.js';
 import type { TechnologyEntry } from '../../data/technologies.js';
 import { getGameState } from '../../hooks/useGameState.js';
 import AetherParticles from './AetherParticles.js';
+import SteamParticles from './SteamParticles.js';
 import Tooltip from '../ui/Tooltip.js';
 import { timeToIncome, timeToAvailable, formatTime } from '../../utils/formatTimeToAfford.js';
 import { RESOURCES, type ResourceEnum } from '../../data/resources.js';
@@ -149,6 +150,11 @@ const ResearchTechButton: Component<{ tech: TechnologyEntry }> = (props) => {
         <Show when={props.tech.aetherTech && !isResearched()}>
           <span class="aether-corner">
             <AetherParticles direction="in" radius={11} />
+          </span>
+        </Show>
+        <Show when={props.tech.steamtech && !isResearched()}>
+          <span class="steam-corner">
+            <SteamParticles radius={14} count={12} />
           </span>
         </Show>
         <span class="research-name">{props.tech.name}</span>

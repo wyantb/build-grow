@@ -95,6 +95,13 @@ the world pool, and the aether caught boosts one district's production. The
 pull scales with the shaman's aether sensitivity, not the job stats. See
 `game_design/mana.md`.
 
+## Job category flags
+
+`aetherTech` and `steamtech` are optional flags on a job in `src/data/jobs.ts`.
+The Jobs tab's Aether and Steam category filters select the jobs carrying them
+(the shaman; the steam fitter and steam engineer). An option appears only when
+a visible job carries the flag.
+
 ## Job warnings
 
 A job warning flags a likely player mistake. The kinds live in

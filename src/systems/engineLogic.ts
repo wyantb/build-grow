@@ -811,6 +811,24 @@ export function getEnabledBoostTechsState(state: WorldState, jobId: string): Set
 }
 
 /**
+ * Whether the steam engineers are powering a job right now: at least one
+ * engineer is working and a switched-on, researched target tech boosts the
+ * job.
+ */
+export function isJobSteamPoweredState(state: WorldState, jobId: string): boolean {
+  if ((state.jobs['steam_engineer']?.workers ?? 0) <= 0) {return false;}
+
+  const byTech = JOBS['steam_engineer']?.boosts?.byTech;
+  if (!byTech) {return false;}
+
+  return [...getEnabledBoostTechsState(state, 'steam_engineer')].some((techId) => {
+    const targets = byTech[techId];
+
+    return targets !== undefined && jobId in targets;
+  });
+}
+
+/**
  * Whether the avatar knows a skill that hides the tech. A tech that is
  * already researched in this world stays researched; the check only keeps it
  * out of reach and out of sight before it is bought.

@@ -22,6 +22,8 @@ type JobCatalogEntry = Omit<Job, 'workers' | 'species' | 'production' | 'consump
    * species with low aether efficiency staffing it raises a job warning.
    */
   aetherTech?: boolean;
+  /** Marks a steam-age job; the Jobs tab's Steam category filter selects it. */
+  steamtech?: boolean;
   /**
    * Rate changes the job gains once a tech is researched: production is
    * multiplied and consumption is added, each applied on top of the catalog
@@ -634,6 +636,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'steam_works',
+    steamtech: true,
     // 0.12 steam_parts/tick → 0.6/s
     production: { steam_parts: 0.11 },
     consumption: { steel: 0.08, coal: 0.2, copper: 0.12, brass: 0.08, bronze: 0.1 },
@@ -645,6 +648,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'steam_engine_house',
+    steamtech: true,
     production: {},
     // Intentionally steep cost; it's hard to sustain even a single steam machine effort
     consumption: { coal: 0.6, steam_parts: 0.85 },

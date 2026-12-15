@@ -1,6 +1,6 @@
 import { RESOURCES } from './resources.js';
 import type { ResourceEnum } from './resources.js';
-import { getJobCategoryPills } from './jobs.js';
+import { JOBS, getJobCategoryPills } from './jobs.js';
 import { TICKS_PER_SECOND } from '../systems/ticks.js';
 
 /**
@@ -12,11 +12,15 @@ import { TICKS_PER_SECOND } from '../systems/ticks.js';
  * A category the Jobs tab can filter by. These are the job-row pill
  * categories; `manufactured` matches every manufactured job, and
  * `manufactured:N` only the jobs whose highest manufactured tier is N.
+ * `aether` and `steam` are not pills: they select the jobs flagged
+ * `aetherTech` and `steamtech`.
  */
 export type JobCategoryFilter =
   | 'raw'
   | 'scientific'
   | 'boost'
+  | 'aether'
+  | 'steam'
   | 'manufactured'
   | `manufactured:${number}`;
 
@@ -43,7 +47,8 @@ export const JOB_SORT_OPTIONS: ReadonlyArray<{ key: JobSortKey; label: string }>
 
 /** True when a string is a category filter value, as a select reports it. */
 export const isJobCategoryFilter = (value: string): value is JobCategoryFilter => {
-  if (value === 'raw' || value === 'scientific' || value === 'boost' || value === 'manufactured') {
+  if (value === 'raw' || value === 'scientific' || value === 'boost'
+    || value === 'aether' || value === 'steam' || value === 'manufactured') {
     return true;
   }
   if (!value.startsWith('manufactured:')) { return false; }
@@ -58,6 +63,9 @@ export const isJobSortKey = (value: string): value is JobSortKey =>
 
 /** True when a job carries a pill the category filter selects. */
 export const jobMatchesCategory = (jobId: string, filter: JobCategoryFilter): boolean => {
+  if (filter === 'aether') { return JOBS[jobId]?.aetherTech === true; }
+  if (filter === 'steam') { return JOBS[jobId]?.steamtech === true; }
+
   const pills = getJobCategoryPills(jobId);
 
   if (filter.startsWith('manufactured:')) {
@@ -73,15 +81,19 @@ export const jobMatchesCategory = (jobId: string, filter: JobCategoryFilter): bo
  * The category select's options for the given jobs: only categories at least
  * one of those jobs belongs to, so the list never names a tier the player has
  * not reached. Ordered like the pills: raw, manufactured (all, then each tier),
- * scientific, boost.
+ * scientific, boost, aether, steam.
  */
 export const getJobCategoryFilterOptions = (
   jobIds: readonly string[],
 ): Array<{ value: JobCategoryFilter; label: string }> => {
   const categories = new Set<string>();
   const tiers = new Set<number>();
+  let hasAether = false;
+  let hasSteam = false;
 
   for (const jobId of jobIds) {
+    if (JOBS[jobId]?.aetherTech) { hasAether = true; }
+    if (JOBS[jobId]?.steamtech) { hasSteam = true; }
     for (const pill of getJobCategoryPills(jobId)) {
       categories.add(pill.category);
       if (pill.category === 'manufactured' && pill.tier !== undefined) {
@@ -97,6 +109,8 @@ export const getJobCategoryFilterOptions = (
   }
   if (categories.has('scientific')) { options.push({ value: 'scientific', label: 'Science' }); }
   if (categories.has('boost')) { options.push({ value: 'boost', label: 'Boost' }); }
+  if (hasAether) { options.push({ value: 'aether', label: 'Aether' }); }
+  if (hasSteam) { options.push({ value: 'steam', label: 'Steam' }); }
   if (categories.has('manufactured')) {
     for (const tier of [...tiers].sort((a, b) => a - b)) {
       options.push({ value: `manufactured:${tier}`, label: `Manufacturing T${tier}` });

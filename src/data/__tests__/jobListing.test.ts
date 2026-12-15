@@ -53,6 +53,32 @@ describe('jobMatchesCategory', () => {
   });
 });
 
+describe('aether and steam filters', () => {
+  it('matches jobs by their catalog flags', () => {
+    expect.assertions(5);
+    expect(jobMatchesCategory('shaman', 'aether')).toBe(true);
+    expect(jobMatchesCategory('lumberjack', 'aether')).toBe(false);
+    expect(jobMatchesCategory('steam_fitter', 'steam')).toBe(true);
+    expect(jobMatchesCategory('steam_engineer', 'steam')).toBe(true);
+    expect(jobMatchesCategory('lumberjack', 'steam')).toBe(false);
+  });
+
+  it('offers each option only when a flagged job is present, after boost', () => {
+    expect.assertions(4);
+    expect(getJobCategoryFilterOptions(['lumberjack']).map((o) => o.value)).toEqual(['raw']);
+    expect(getJobCategoryFilterOptions(['shaman']).map((o) => o.value)).toContain('aether');
+    expect(getJobCategoryFilterOptions(['steam_fitter']).map((o) => o.value)).toContain('steam');
+    const values = getJobCategoryFilterOptions(['shaman', 'steam_fitter', 'brazier_tender']).map((o) => o.value);
+    expect(values.slice(values.indexOf('boost'), values.indexOf('boost') + 3)).toEqual(['boost', 'aether', 'steam']);
+  });
+
+  it('recognises the values as filters', () => {
+    expect.assertions(2);
+    expect(isJobCategoryFilter('aether')).toBe(true);
+    expect(isJobCategoryFilter('steam')).toBe(true);
+  });
+});
+
 describe('getJobCategoryFilterOptions', () => {
   it('lists only the categories the given jobs belong to, tiers ascending', () => {
     expect.assertions(1);
@@ -60,9 +86,9 @@ describe('getJobCategoryFilterOptions', () => {
     expect(options.map((o) => o.value)).toEqual([
       'raw',
       'manufactured',
+      'boost',
       `manufactured:${RESOURCES.clay.tier}`,
       `manufactured:${RESOURCES.iron.tier}`,
-      'boost',
     ]);
   });
 

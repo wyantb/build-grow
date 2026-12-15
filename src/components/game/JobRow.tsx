@@ -19,6 +19,7 @@ import { WarningIcon, WrenchIcon } from '../ui/icons.js';
 import { LOW_MANA_SENSITIVITY_THRESHOLD } from '../../data/jobWarnings.js';
 import Tooltip from '../ui/Tooltip.js';
 import AetherParticles from './AetherParticles.js';
+import SteamParticles from './SteamParticles.js';
 import JobConfigDialog from './JobConfigDialog.js';
 import TempleBoostButton from './TempleBoostButton.js';
 
@@ -83,6 +84,11 @@ const renderCategoryPills = (jobId: string): JSX.Element => {
       <Show when={JOBS[jobId]?.aetherTech}>
         <span class="aether-pill">
           <AetherParticles direction="in" radius={11} count={20} />
+        </span>
+      </Show>
+      <Show when={JOBS[jobId]?.steamtech}>
+        <span class="steam-pill">
+          <SteamParticles radius={14} count={10} />
         </span>
       </Show>
     </div>

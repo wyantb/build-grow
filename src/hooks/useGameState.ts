@@ -1191,6 +1191,15 @@ export const useGameState = () => {
     return gameEngine.getBoostTargets(jobId);
   };
 
+  /** Whether the steam engineers are powering the job right now. */
+  const isJobSteamPowered = (jobId: string): boolean => {
+    void state.prestige.boostPreferences;
+    void state.researchedTechnologies.length;
+    void state.jobs['steam_engineer']?.workers;
+
+    return gameEngine.isJobSteamPowered(jobId);
+  };
+
   /** Turn one target of a configurable booster job on or off. Mirrors after. */
   const setBoostTarget = (jobId: string, techId: string, enabled: boolean) => {
     gameEngine.setBoostTarget(jobId, techId, enabled);
@@ -1829,6 +1838,7 @@ export const useGameState = () => {
     getShamanAttunement,
     setShamanAttunement,
     getBoostTargets,
+    isJobSteamPowered,
     setBoostTarget,
     isStoryHintDismissed,
     dismissStoryHint,

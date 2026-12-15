@@ -99,6 +99,12 @@ export interface Technology {
    * aether particle effect on its upper-left corner until it is researched.
    */
   aetherTech?: boolean;
+  /**
+   * Marks a steam-engine tech. Its research button shows the steam particle
+   * effect on its upper-left corner until it is researched. Same name as the
+   * job flag.
+   */
+  steamtech?: boolean;
 }
 
 /**
@@ -725,6 +731,7 @@ export const TECHNOLOGIES = {
     description: 'Plate, tube, fittings and gauges, all made in one works. Unlocks the Steam Works and its fitters, who turn steel, copper and brass into steam parts.',
     researchCost: 23500,
     prereqs: ['zinc_supply'],
+    steamtech: true,
     period: 'steam_age',
   }),
   steam_engine: makeTech({
@@ -734,6 +741,7 @@ export const TECHNOLOGIES = {
     description: 'If electricity will not do, steam will. Unlocks the Steam Engine House and its engineer, who burn coal and steam parts to power the manufacturers they are configured for. Powerful, and costly to keep running.',
     researchCost: 23500,
     prereqs: ['steam_parts'],
+    steamtech: true,
     period: 'steam_age',
   }),
   steam_bronze: makeTech({
@@ -743,6 +751,7 @@ export const TECHNOLOGIES = {
     description: 'Steam bellows and rollers speed the bronze casters. Lets the steam engineer power bronze casters.',
     researchCost: 24000,
     prereqs: ['steam_engine', 'bronze_alloy'],
+    steamtech: true,
     period: 'steam_age',
   }),
   steam_iron: makeTech({
@@ -752,6 +761,7 @@ export const TECHNOLOGIES = {
     description: 'Steam-blown furnaces smelt iron faster. Lets the steam engineer power iron smelters.',
     researchCost: 25000,
     prereqs: ['steam_engine', 'iron_smelting'],
+    steamtech: true,
     period: 'steam_age',
   }),
   steam_paper: makeTech({
@@ -761,6 +771,7 @@ export const TECHNOLOGIES = {
     description: 'Steam-driven pulpers and presses turn out paper faster. Lets the steam engineer power paper makers.',
     researchCost: 26000,
     prereqs: ['steam_engine', 'paper_making'],
+    steamtech: true,
     period: 'steam_age',
   }),
   steam_concrete: makeTech({
@@ -770,6 +781,7 @@ export const TECHNOLOGIES = {
     description: 'Steam-turned drums mix concrete without rest. Lets the steam engineer power concrete mixers.',
     researchCost: 27000,
     prereqs: ['steam_engine', 'masonry'],
+    steamtech: true,
     period: 'steam_age',
   }),
   steam_steel: makeTech({
@@ -779,6 +791,7 @@ export const TECHNOLOGIES = {
     description: 'Steam-driven blowers feed the converter a stronger blast. Lets the steam engineer power steelworkers.',
     researchCost: 28000,
     prereqs: ['steam_engine', 'steel_production'],
+    steamtech: true,
     period: 'steam_age',
   }),
   optimized_coal: makeTech({
@@ -796,6 +809,7 @@ export const TECHNOLOGIES = {
     description: 'Steam-driven bellows and rollers speed the brass casters. Lets the steam engineer power brass casters.',
     researchCost: 30000,
     prereqs: ['steam_engine', 'zinc_supply'],
+    steamtech: true,
     period: 'steam_age',
   }),
 };
