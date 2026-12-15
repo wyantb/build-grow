@@ -2,9 +2,9 @@
  * Every story beat in one place.
  *
  * The story log (`WorldState.storyLog`) survives rebirth, so an entry with a
- * stable `id` fires once *ever*: the engine dedupes on the log. Beats that
- * are meant to repeat (the rebirth entry, the Observatory) are not in this
- * catalog by id; only their text is.
+ * stable `id` fires once *ever*: the engine dedupes on the log. The rebirth
+ * entry is meant to repeat, so it is not in this catalog by id; only its text
+ * is (`rebirthStoryText`).
  *
  * An entry still waiting for real copy uses its own story id as its text, with a
  * `// TODO BRIAN` comment after it.
