@@ -12,7 +12,7 @@ import AvatarSkills from './AvatarSkills.js';
 import FaithPurchases from './FaithPurchases.js';
 import TipsView from './TipsView.js';
 import StoryButtonGlow from './StoryButtonGlow.js';
-import { DEBUG, nextGameSpeed } from '../../utils/debug.js';
+import { DEBUG, GAME_SPEEDS } from '../../utils/debug.js';
 import { DEBUG_PRESETS } from '../../utils/debugState.js';
 
 const ThemeToggle: Component = () => {
@@ -36,29 +36,69 @@ const ThemeToggle: Component = () => {
   );
 };
 
-const GameSpeedToggle: Component = () => {
+const GameSpeedMenu: Component = () => {
   const gameState = getGameState();
   const [speed, setSpeed] = createSignal(1);
+  const [open, setOpen] = createSignal(false);
+  let rootRef: HTMLDivElement | undefined;
 
-  const cycleSpeed = () => {
-    const next = nextGameSpeed(speed());
+  const choose = (next: number) => {
     setSpeed(next);
     gameState.gameEngine.setTickMultiplier(next);
+    setOpen(false);
   };
 
+  const onDocPointer = (e: PointerEvent) => {
+    if (!rootRef) {return;}
+    if (!rootRef.contains(e.target as Node)) {
+      setOpen(false);
+    }
+  };
+
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') {setOpen(false);}
+  };
+
+  document.addEventListener('pointerdown', onDocPointer);
+  document.addEventListener('keydown', onKey);
+  onCleanup(() => {
+    document.removeEventListener('pointerdown', onDocPointer);
+    document.removeEventListener('keydown', onKey);
+  });
+
   return (
-    <Tooltip content={`Game speed: ${speed()}x`} placement="bottom">
-      <button
-        class="game-speed-toggle"
-        id="game-speed-toggle"
-        type="button"
-        onClick={cycleSpeed}
-        aria-label={`Game speed: ${speed()}x`}
-      >
-        <span class="speed-icon">⏱</span>
-        <span class="speed-label">{speed()}x</span>
-      </button>
-    </Tooltip>
+    <div class="debug-state-menu" ref={rootRef}>
+      <Tooltip content={`Game speed: ${speed()}x`} placement="bottom">
+        <button
+          class="game-speed-toggle"
+          id="game-speed-toggle"
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-haspopup="true"
+          aria-expanded={open() ? 'true' : 'false'}
+          aria-label={`Game speed: ${speed()}x`}
+        >
+          <span class="speed-icon">⏱</span>
+          <span class="speed-label">{speed()}x</span>
+        </button>
+      </Tooltip>
+      {open() && (
+        <div class="debug-state-dropdown" role="menu">
+          <For each={GAME_SPEEDS}>
+            {(option) => (
+              <button
+                type="button"
+                class="debug-state-option"
+                role="menuitem"
+                onClick={() => choose(option)}
+              >
+                {option}x
+              </button>
+            )}
+          </For>
+        </div>
+      )}
+    </div>
   );
 };
 
@@ -141,7 +181,7 @@ const GameHeader: Component = () => {
 
         <ThemeToggle />
 
-        {DEBUG && <GameSpeedToggle />}
+        {DEBUG && <GameSpeedMenu />}
 
         {DEBUG && (
           <Tooltip content="Debug: fill capped resources to storage cap." placement="bottom">
