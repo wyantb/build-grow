@@ -344,12 +344,25 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   lime_miner: {
     id: 'lime_miner',
     name: 'Lime Miner',
-    description: 'Cuts limestone from deep beds and burns it to quicklime. Iron picks, when a blacksmith is staffed, speed the work.',
+    description: 'Cuts limestone from deep beds and burns it to quicklime. Steel picks, when a steelsmith is staffed, speed the work.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'limestone_quarry',
-    // 0.22 lime/tick → 1.1/s (slightly slower than iron mining; hard rock)
-    production: { lime: 0.22 },
+    // 0.3 lime/tick → 1.5/s. Lime arrives after the Iron Age, so iron picks are its
+    // baseline and only steel picks boost it; the base rate carries that.
+    production: { lime: 0.3 },
+    consumption: ZERO,
+  },
+  sand_miner: {
+    id: 'sand_miner',
+    name: 'Sand Miner',
+    description: 'Digs silica-rich sand from open pits. Steel picks, when a steelsmith is staffed, speed the work.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'sand_quarry',
+    // 0.625 sand/tick → 3.125/s. Sand arrives after the Iron Age, so iron picks are its
+    // baseline and only steel picks boost it.
+    production: { sand: 0.625 },
     consumption: ZERO,
   },
   concrete_mixer_job: {
@@ -362,17 +375,6 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     // 0.25 concrete/tick → 1.25/s
     production: { concrete: 0.25 },
     consumption: { lime: 0.3, stone: 0.4 },
-  },
-  sand_miner: {
-    id: 'sand_miner',
-    name: 'Sand Miner',
-    description: 'Digs silica-rich sand from open pits. Iron picks, when a blacksmith is staffed, speed the work.',
-    capacity: 0, // set dynamically from buildings
-    canDefault: false,
-    buildingId: 'sand_quarry',
-    // 0.9 sand/tick → 4.5/s (between quarrier stone and lime miner)
-    production: { sand: 0.9 },
-    consumption: ZERO,
   },
   glassblower: {
     id: 'glassblower',
@@ -412,7 +414,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
         iron_hoe: ['farmer'],
         iron_axe: ['lumberjack'],
         iron_chisel: ['quarrier'],
-        iron_pick: ['copper_miner', 'tin_miner', 'iron_miner', 'lime_miner', 'sand_miner'],
+        iron_pick: ['copper_miner', 'tin_miner', 'iron_miner'],
         iron_machete: ['explorer'],
         iron_kiln: ['ceramist'],
         iron_press: ['paper_maker'],

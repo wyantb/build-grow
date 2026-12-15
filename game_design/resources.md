@@ -147,7 +147,7 @@ Two resources arrive with the Glassblowing tech (Classical era):
 | Glass | manufactured | glassblower (Glassworks) | 0.45 sand + 0.3 wood/tick | 10.5 | 5 |
 
 Both are capped and tradeable. Glass sits between concrete and discourse
-in value — a precious classical material. See `game_design/buildings.md`
+in value — a high-value classical material. See `game_design/buildings.md`
 and `game_design/jobs.md` for the buildings and jobs.
 
 ## Zinc, brass and steam parts (Belle Époque)

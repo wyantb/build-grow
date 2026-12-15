@@ -102,7 +102,7 @@ gate. Each is gated by a Classical tech (see `game_design/technology.md`).
 - **Sand Quarry** mirrors the Limestone Quarry: a Quarries building for
   a bulk raw material (sand, baseFactor 1.75).
 - **Glassworks** mirrors the Concrete Mixer: a converter that consumes
-  sand (~0.8/tick per worker) to produce glass (~0.3/tick), a precious
+  sand (0.45/tick per worker) to produce glass (0.15/tick), a high-value
   manufactured material (baseFactor 10.5).
 - **Observatory** is the classical capstone — the era's terminal landmark.
   It grants `+500` research storage. Building the first one pushes a

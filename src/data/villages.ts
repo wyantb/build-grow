@@ -160,6 +160,7 @@ const VILLAGE_DEFS: ReadonlyArray<{
     // to command unseen powers of the sea and sky.
     // Aside: In the modern world, has great species diversity
     name: 'Srivijaya',
+    // 4x-ish village 4, then rounded off. (should hit normal/consistent exponential after this?)
     discoveryThreshold: 250000,
     // 15x village 4.
     friendlyThreshold: 3_750_000_000,

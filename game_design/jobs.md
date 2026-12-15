@@ -123,12 +123,13 @@ Three jobs arrive with the Glass / Observatory chain (see
 
 | Job | Building | Production | Consumption | Stats (primary/secondary) |
 |-----|----------|------------|-------------|---------------------------|
-| Sand Miner | Sand Quarry | 0.9 sand/tick | — | strength / constitution |
+| Sand Miner | Sand Quarry | 0.6 sand/tick | — | strength / constitution |
 | Glassblower | Glassworks | 0.15 glass/tick | 0.45 sand + 0.3 wood/tick | dexterity / intelligence |
 | Astronomer | Observatory | 0.15 research + 2.0 geo_knowledge/tick | — | intelligence / wisdom |
 
-- **Sand Miner** is a mining job (strength/constitution), sped by an
-  iron pick when a blacksmith is staffed — like the lime miner.
+- **Sand Miner** is a mining job (strength/constitution), sped by a steel
+  pick when a steelsmith is staffed, like the lime miner. Iron picks do not
+  boost it: sand arrives after the Iron Age, so iron tools are its baseline.
 - **Glassblower** is fine handwork (dexterity/intelligence) and is **not**
   improved by metal tools.
 - **Astronomer** needs only the capacity slot the Observatory provides. It produces a large amount of geo_knowledge (10/s) plus

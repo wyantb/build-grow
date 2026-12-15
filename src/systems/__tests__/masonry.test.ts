@@ -3,9 +3,10 @@ import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 import { TECHNOLOGIES } from '../../data/technologies.js';
 import { getBuildingType } from '../../data/buildings.js';
+import { JOBS } from '../../data/jobs.js';
 
 /**
- * The Masonry chain: a limestone quarry (lime miner, boosted by iron_pick)
+ * The Masonry chain: a limestone quarry (lime miner)
  * feeds a concrete mixer (concrete, not tool-boosted). Concrete is the
  * building material for the Insula. See game_design/buildings.md.
  */
@@ -18,7 +19,7 @@ describe('the masonry chain', () => {
     expect(tech.prereqs).toEqual(['iron_chisel']);
   });
 
-  it('a lime miner produces lime, and iron_pick boosts it through a blacksmith', () => {
+  it('a lime miner produces its base lime rate', () => {
     expect.assertions(1);
     const base = new GameEngine(createTestWorld({
       buildings: ['limestone_quarry'],
@@ -28,11 +29,11 @@ describe('the masonry chain', () => {
     }));
 
     const rates = base.getTickRates();
-    // 0.22 lime/tick at neutral stats.
-    expect(rates.lime).toBeCloseTo(0.22, 5);
+    // The catalog rate at neutral stats.
+    expect(rates.lime).toBeCloseTo(JOBS['lime_miner']!.production.lime!, 5);
   });
 
-  it('an iron pick with a staffed blacksmith boosts the lime miner', () => {
+  it('an iron pick with a staffed blacksmith does not boost the lime miner', () => {
     expect.assertions(1);
     const withoutPick = new GameEngine(createTestWorld({
       buildings: ['limestone_quarry', 'blacksmith'],
@@ -50,8 +51,8 @@ describe('the masonry chain', () => {
       resources: { iron: 100 },
     }));
 
-    // The iron_pick boost (0.35 per blacksmith) raises lime output.
-    expect(withPick.getTickRates().lime).toBeGreaterThan(withoutPick.getTickRates().lime);
+    // The lime miner is outside the iron_pick list, so its output stays at base.
+    expect(withPick.getTickRates().lime).toBeCloseTo(withoutPick.getTickRates().lime, 5);
   });
 
   it('a concrete mixer consumes lime and stone to produce concrete', () => {
