@@ -286,7 +286,7 @@ describe('debug state influence history is consistent across loops', () => {
     },
   );
 
-  it.each(['brian3Rebirth', 'brian3Monu2', 'brian3SteamSpike'] as const)(
+  it.each(['brian3Rebirth', 'brian3Monu2', 'brian3SteamSpike', 'brian3RbReady'] as const)(
     'loop-3 state %s has loop 2 as WI(1) and loop 1 as WI(2)',
     (preset) => {
       expect.assertions(influenceKeys.length * 3);
