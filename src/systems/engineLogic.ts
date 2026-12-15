@@ -46,6 +46,15 @@ import {
   getSmithPerk,
   isSimpleFaithBuyMaxed,
   simpleFaithBuyCost,
+  SIMPLE_FAITH_BUY_IDS,
+  SINGLE_YIELD_OPTION_ID,
+  FAITH_TAB_IDS,
+  CITY_VAULT_ELIGIBLE_RESOURCES,
+  TRADE_PARTNER_ELIGIBLE_RESOURCES,
+  DEVOTION_MONUMENT_IDS,
+  SMITH_PERKS,
+  lineageOptionId,
+  type FaithTabId,
   SMITH_PERK_MAX_LEVEL,
   smithPerkBuyKey,
   smithPerkCost,
@@ -56,6 +65,7 @@ import {
   tradePartnerBuyKey,
   type SimpleFaithBuyId,
 } from '../data/faithBuys.js';
+import { STAT_NAMES, type StatName } from '../data/species.js';
 import { getTradeCapacity, MARKET_RESOURCES } from '../data/market.js';
 import { getVillageTradeResources } from '../data/villages.js';
 import type { MarketAction } from './marketSystem.js';
@@ -1161,4 +1171,52 @@ export function getFreeTradesState(state: WorldState): number {
   const used = getUsedTradesState(state, 'buy') + getUsedTradesState(state, 'sell');
 
   return Math.max(0, getMarketTradeCapacityState(state) - used);
+}
+
+/** Whether a simple Faith buy is offered: its required skills and buys are held. */
+export function isSimpleFaithBuyOfferedState(state: WorldState, id: SimpleFaithBuyId): boolean {
+  const entry = FAITH_BUYS[id];
+
+  return (entry.requiresSkills ?? []).every((skill) => state.prestige.skills.includes(skill))
+    && (entry.requiresBuys ?? []).every((required) => (state.prestige.purchases[required] ?? 0) > 0);
+}
+
+/** The Lineage stats the Faith screen offers (Aether Efficiency needs mana knowledge). */
+export function getOfferedLineageStatsState(state: WorldState): readonly StatName[] {
+  return STAT_NAMES.filter((stat) => stat !== 'manaSensitivity' || state.prestige.skills.includes('mana_knowledge'));
+}
+
+/**
+ * The option ids each Faith screen tab offers right now. A tab with an empty
+ * list is not shown. The panel and the unseen-option markers both read this,
+ * so what is listed and what counts as new never disagree.
+ */
+export function getFaithTabOptionsState(state: WorldState): Record<FaithTabId, string[]> {
+  const purchases = state.prestige.purchases;
+  const tradeUnlocked = state.prestige.skills.includes('merchant_expertise');
+
+  return {
+    upgrades: [
+      ...SIMPLE_FAITH_BUY_IDS.filter((id) =>
+        isSimpleFaithBuyOfferedState(state, id) && !isSimpleFaithBuyMaxed(id, purchases[id] ?? 0)),
+      SINGLE_YIELD_OPTION_ID,
+    ],
+    devotion: DEVOTION_MONUMENT_IDS.map((id) => devotionBuyKey(id)),
+    smithing: SMITH_PERKS
+      .filter((line) => getSmithPerkLevelState(state, line.smithJobId) < SMITH_PERK_MAX_LEVEL)
+      .map((line) => smithPerkBuyKey(line.smithJobId)),
+    lineage: getOfferedLineageStatsState(state).map((stat) => lineageOptionId(stat)),
+    vault: CITY_VAULT_ELIGIBLE_RESOURCES.map((resource) => cityVaultBuyKey(resource)),
+    trade: tradeUnlocked
+      ? [...TRADE_PARTNER_ELIGIBLE_RESOURCES.map((resource) => tradePartnerBuyKey(resource)), EXTRA_TRADE_ROUTES_BUY_ID]
+      : [],
+  };
+}
+
+/** The Faith screen tabs holding at least one option the player has never seen. */
+export function getFaithTabsWithNewOptionsState(state: WorldState): FaithTabId[] {
+  const seen = new Set(state.prestige.faithSeenOptions ?? []);
+  const options = getFaithTabOptionsState(state);
+
+  return FAITH_TAB_IDS.filter((tab) => options[tab].some((id) => !seen.has(id)));
 }

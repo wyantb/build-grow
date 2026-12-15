@@ -133,6 +133,7 @@ const MIGRATIONS: Migration[] = [
         skills: [],
         boostPreferences: {},
         templeBoostTargets: {},
+        faithSeenOptions: [],
         discoveredTechnologies: [],
       },
     }),
@@ -247,6 +248,7 @@ export const serializeState = (state: WorldState): SavePayload => {
       skills: [...state.prestige.skills],
       boostPreferences: copyBoostPreferences(state.prestige.boostPreferences),
       templeBoostTargets: copyTempleBoostTargets(state.prestige.templeBoostTargets),
+      faithSeenOptions: [...(state.prestige.faithSeenOptions ?? [])],
       discoveredTechnologies: [...state.prestige.discoveredTechnologies],
     },
     monuments: Object.fromEntries(
@@ -486,6 +488,7 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
       skills: withStartingSkills(payload.prestige.skills ?? []),
       boostPreferences: copyBoostPreferences(payload.prestige.boostPreferences),
       templeBoostTargets: copyTempleBoostTargets(payload.prestige.templeBoostTargets),
+      faithSeenOptions: [...(payload.prestige.faithSeenOptions ?? [])],
       // A save written before the ledger existed knows only this world's
       // researched techs; the engine folds those in on load.
       discoveredTechnologies: [...(payload.prestige.discoveredTechnologies ?? [])],

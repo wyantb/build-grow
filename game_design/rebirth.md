@@ -172,6 +172,22 @@ to date, read-only, each with its description as a tooltip and a level count
 
 - The repeating % buys (Hoarding, Scholarship, Insight, Yield, Craftsmanship) are
   **flat-cost-forever**: the cost never rises with the count owned.
+- **The Faith screen is split into tabs**, one per class of buy: Upgrades (the
+  simple buys and Single Yield), Monument Devotion, Smithing Perks, Lineage,
+  City Vault and Trade (Trade Partners and Extra Trade Routes, once the
+  `merchant_expertise` skill is known). A tab that offers nothing is hidden
+  (Smithing Perks once every line is maxed). Upgrades is the default tab.
+- **Seen options** are tracked in `prestige.faithSeenOptions`, a list of option
+  ids that never resets, so it survives time travel and is saved with the world.
+  The ids are the simple buy id, `single_yield`, `devotion:<monumentId>`,
+  `smith_perk:<jobId>`, `lineage:<stat>` (one per stat, shared by every
+  species), `city_vault:<resource>`, `trade_partner:<resource>` and
+  `extra_trade_routes`. Viewing a tab (the active tab counts as viewed on open,
+  and an option that appears while the tab is open counts at once) marks every
+  option the tab offers as seen. A tab holding an offered option that is not in
+  the list is new, and its label carries "(New!)". The engine derives the
+  offered options per tab (`getFaithTabOptions`) and the panel renders from the
+  same list.
 - **Lineage** raises a species stat by 2. The cost depends on the stat's
   current value and which 100-point band it sits in: `<100 = 2`,
   `100-199 = 3`, `200-299 = 4`, and so on (`floor(value/100) + 2`).

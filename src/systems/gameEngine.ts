@@ -71,6 +71,7 @@ import {
   faithPurchaseDescription,
   isRepeatableFaithPurchase,
   type FaithPurchase,
+  type FaithTabId,
 } from '../data/faithBuys.js';
 import type { StatName } from '../data/species.js';
 import { createSeededSource } from './seededRandom.js';
@@ -133,6 +134,10 @@ import {
   getDevotionLevelState,
   getDevotionCostState,
   getSmithPerkLevelState,
+  getFaithTabOptionsState,
+  getFaithTabsWithNewOptionsState,
+  isSimpleFaithBuyOfferedState,
+  getOfferedLineageStatsState,
   getSmithPerkCostState,
   getSingleYieldLevelState,
   getSingleYieldCostState,
@@ -346,6 +351,7 @@ class GameEngine {
     this.state = initialState ?? createInitialState();
     this.state.prestige.boostPreferences ??= {};
     this.state.prestige.templeBoostTargets ??= {};
+    this.state.prestige.faithSeenOptions ??= [];
     this.normalizeResearchMemory();
     ensureMonumentEntries(this.state.monuments);
     this.marketSystem = new MarketSystem(this.state);
@@ -493,6 +499,7 @@ class GameEngine {
     this.state = state;
     this.state.prestige.boostPreferences ??= {};
     this.state.prestige.templeBoostTargets ??= {};
+    this.state.prestige.faithSeenOptions ??= [];
     this.normalizeResearchMemory();
     ensureMonumentEntries(this.state.monuments);
     this.state.jobOrder = normalizeJobOrder(this.state.jobOrder);
@@ -1808,6 +1815,38 @@ class GameEngine {
     return getFaithPowerGainedState(this.state);
   }
 
+  /** The Faith screen tabs that offer something, with the option ids each offers. */
+  getFaithTabOptions(): Record<FaithTabId, string[]> {
+    return getFaithTabOptionsState(this.state);
+  }
+
+  /** The Faith screen tabs holding an option the player has never seen. */
+  getFaithTabsWithNewOptions(): FaithTabId[] {
+    return getFaithTabsWithNewOptionsState(this.state);
+  }
+
+  /** Whether a simple Faith buy is offered at all. */
+  isFaithBuyOffered(id: SimpleFaithBuyId): boolean {
+    return isSimpleFaithBuyOfferedState(this.state, id);
+  }
+
+  /** The Lineage stats the Faith screen offers. */
+  getOfferedLineageStats(): readonly StatName[] {
+    return getOfferedLineageStatsState(this.state);
+  }
+
+  /**
+   * Record that the player has viewed a Faith screen tab: every option the
+   * tab offers now counts as seen, for every later loop too.
+   */
+  markFaithTabSeen(tab: FaithTabId): void {
+    const seen = this.state.prestige.faithSeenOptions;
+    const fresh = this.getFaithTabOptions()[tab].filter((id) => !seen.includes(id));
+    if (fresh.length === 0) {return;}
+    this.state.prestige.faithSeenOptions = [...seen, ...fresh];
+    this.notify();
+  }
+
   /** How many of a simple Faith buy the player owns. */
   getFaithBuyCount(id: SimpleFaithBuyId): number {
     return this.state.prestige.purchases[id] ?? 0;
@@ -3050,6 +3089,7 @@ class GameEngine {
       templeBoostTargets: Object.fromEntries(
         Object.entries(this.state.prestige.templeBoostTargets).map(([id, targets]) => [id, [...targets]]),
       ),
+      faithSeenOptions: [...this.state.prestige.faithSeenOptions],
       discoveredTechnologies: [...new Set([
         ...this.state.prestige.discoveredTechnologies,
         ...this.state.researchedTechnologies,
@@ -4359,7 +4399,6 @@ class GameEngine {
 
       const insight = getFaithResearchMultiplierState(this.state);
       if (insight !== 1) {
-        // TODO BRIAN: Claude-written copy, needs a flavor pass.
         multipliers.push({ label: 'Insight', value: insight });
       }
     }

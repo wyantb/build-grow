@@ -5,7 +5,7 @@ import type { WorldState, Resource, Stats, Village, Settings } from '../types/wo
 import { createInitialState } from '../types/worldState.js';
 import type { CappedResource, ResourceEnum } from '../data/resources.js';
 import { RESOURCES, EMPTY_RESOURCE_BASE } from '../data/resources.js';
-import type { FaithPurchase, SimpleFaithBuyId } from '../data/faithBuys.js';
+import type { FaithPurchase, FaithTabId, SimpleFaithBuyId } from '../data/faithBuys.js';
 import type { StatName } from '../data/species.js';
 import { BUILDING_TYPES, getBuildingType } from '../data/buildings.js';
 import type { BuildingType } from '../data/buildings.js';
@@ -377,6 +377,7 @@ export const useGameState = () => {
       state.shamanDistrict = engineState.shamanDistrict;
       syncBoostPreferences(state, engineState);
       syncTempleBoostTargets(state, engineState);
+      syncArray(state.prestige.faithSeenOptions, engineState.prestige.faithSeenOptions);
     });
 
     // The market rates come from the engine's plan for the next tick, so
@@ -477,6 +478,7 @@ export const useGameState = () => {
       state.shamanDistrict = engineState.shamanDistrict;
       syncBoostPreferences(state, engineState);
       syncTempleBoostTargets(state, engineState);
+      syncArray(state.prestige.faithSeenOptions, engineState.prestige.faithSeenOptions);
     });
 
     setMarketTickRates(gameEngine.getMarketTickRates());
@@ -738,9 +740,18 @@ export const useGameState = () => {
   // The Faith ledger's counts and costs come from the engine, which the
   // store cannot observe. Every buy spends Faith Power, which is mirrored, so
   // reading it here makes each getter re-run after a purchase.
+  const trackFaithOfferings = (): void => {
+    void state.prestige.skills.length;
+    void state.prestige.faithSeenOptions.length;
+    for (const key of Object.keys(state.prestige.purchases)) {
+      void state.prestige.purchases[key];
+    }
+  };
+
   const trackFaithLedger = (): void => {
     void state.prestige.faithPower;
     void state.prestige.templeBoostTargets;
+    void state.prestige.faithSeenOptions.length;
   };
 
   /**
@@ -755,6 +766,40 @@ export const useGameState = () => {
 
     return gameEngine.getFaithPurchases();
   };
+
+  /**
+   * The option ids each Faith screen tab offers. The offering depends on the
+   * skills and purchases, so those leaves are read to subscribe.
+   */
+  const getFaithTabOptions = (): Record<FaithTabId, string[]> => {
+    trackFaithOfferings();
+
+    return gameEngine.getFaithTabOptions();
+  };
+
+  /** The Faith screen tabs holding an option the player has never seen. */
+  const getFaithTabsWithNewOptions = (): FaithTabId[] => {
+    trackFaithOfferings();
+
+    return gameEngine.getFaithTabsWithNewOptions();
+  };
+
+  /** Whether a simple Faith buy is offered at all. */
+  const isFaithBuyOffered = (id: SimpleFaithBuyId): boolean => {
+    trackFaithOfferings();
+
+    return gameEngine.isFaithBuyOffered(id);
+  };
+
+  /** The Lineage stats the Faith screen offers. */
+  const getOfferedLineageStats = (): readonly StatName[] => {
+    trackFaithOfferings();
+
+    return gameEngine.getOfferedLineageStats();
+  };
+
+  /** Record that a Faith screen tab was viewed. */
+  const markFaithTabSeen = (tab: FaithTabId): void => gameEngine.markFaithTabSeen(tab);
 
   /** How many of a simple Faith buy the player owns. */
   const getFaithBuyCount = (id: SimpleFaithBuyId): number => {
@@ -1694,6 +1739,11 @@ export const useGameState = () => {
     getInfluenceHistory,
     getWiSlotEffects,
     getLastRebirthInfluences,
+    getFaithTabOptions,
+    getFaithTabsWithNewOptions,
+    isFaithBuyOffered,
+    getOfferedLineageStats,
+    markFaithTabSeen,
     getFaithBuyCount,
     getFaithPurchases,
     canAffordFaithBuy,

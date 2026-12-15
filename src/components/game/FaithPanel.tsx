@@ -1,9 +1,9 @@
-import { For, Show, createMemo, createSignal } from 'solid-js';
+import { For, Show, createEffect, createMemo, createSignal } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
-import { FAITH_BUYS, LINEAGE_STAT_GAIN, DEVOTION_MONUMENT_IDS, devotionMaxLevel, devotionName, devotionDescription, smithPerkStepDescription, SIMPLE_FAITH_BUY_IDS, isSimpleFaithBuyMaxed, simpleFaithBuyCost, SMITH_PERKS, SMITH_PERK_MAX_LEVEL, SINGLE_YIELD_MAX_LEVEL, SINGLE_YIELD_STEP_BONUS, singleYieldMultiplier, type SimpleFaithBuyId } from '../../data/faithBuys.js';
+import { FAITH_BUYS, LINEAGE_STAT_GAIN, DEVOTION_MONUMENT_IDS, devotionMaxLevel, devotionName, devotionDescription, smithPerkStepDescription, SIMPLE_FAITH_BUY_IDS, FAITH_TAB_IDS, type FaithTabId, isSimpleFaithBuyMaxed, simpleFaithBuyCost, SMITH_PERKS, SMITH_PERK_MAX_LEVEL, SINGLE_YIELD_MAX_LEVEL, SINGLE_YIELD_STEP_BONUS, singleYieldMultiplier, type SimpleFaithBuyId } from '../../data/faithBuys.js';
 import { RESOURCES, type CappedResource, type ResourceEnum } from '../../data/resources.js';
-import { SPECIES, STAT_NAMES, STAT_LABELS, type StatName } from '../../data/species.js';
+import { SPECIES, STAT_LABELS, type StatName } from '../../data/species.js';
 import Tooltip from '../ui/Tooltip.js';
 import Dialog from '../ui/Dialog.js';
 
@@ -36,10 +36,31 @@ const FaithPanel: Component = () => {
   // Mana-related lineage and the trade options stay hidden until the avatar
   // has learned the matching skill (nothing grants them yet).
   const hasManaKnowledge = createMemo(() => gameState.hasSkill('mana_knowledge'));
-  const hasManaInstinct = createMemo(() => gameState.hasSkill('mana_instinct'));
-  const hasMerchantExpertise = createMemo(() => gameState.hasSkill('merchant_expertise'));
-  const lineageStats = createMemo(() =>
-    STAT_NAMES.filter((stat) => stat !== 'manaSensitivity' || hasManaKnowledge()),
+  const lineageStats = createMemo(() => gameState.getOfferedLineageStats());
+
+  // One tab per class of buy. A tab that offers nothing is not shown.
+  const TAB_LABELS: Record<FaithTabId, string> = {
+    upgrades: 'Upgrades',
+    devotion: 'Monument Devotion',
+    smithing: 'Smithing Perks',
+    lineage: 'Lineage',
+    vault: 'City Vault',
+    trade: 'Trade',
+  };
+  const visibleTabs = createMemo(() => {
+    const options = gameState.getFaithTabOptions();
+
+    return FAITH_TAB_IDS.filter((tab) => options[tab].length > 0);
+  });
+  const newTabs = createMemo(() => gameState.getFaithTabsWithNewOptions());
+  const [activeTab, setActiveTab] = createSignal<FaithTabId>('upgrades');
+  const shownTab = createMemo(() => (visibleTabs().includes(activeTab()) ? activeTab() : 'upgrades'));
+
+  // Viewing a tab marks every option it offers as seen, including one that
+  // appears while the tab is open.
+  createEffect(
+    () => ({ tab: shownTab(), options: gameState.getFaithTabOptions()[shownTab()] }),
+    ({ tab }) => gameState.markFaithTabSeen(tab),
   );
 
   // Finished one-time upgrades are tucked away unless the player asks.
@@ -66,15 +87,23 @@ const FaithPanel: Component = () => {
         Permanent upgrades that apply to every future world. Spent here, in your lab, before beginning the loop anew.
       </p>
 
-      {/* Mana: shown once the avatar has the mana_instinct skill. */}
-      <Show when={hasManaInstinct()}>
-        <section class="faith-section">
-          <h3>Aether</h3>
-          <p>TODO! That's largely what the aether/fantasy system is, right now. You can get shamans, which are designed to help you out in building your monuments; you can keep optimizing loop timings if you feel like it, but there's no village4+, space technologies, other loop types, challenges, etc.</p>
-        </section>
-      </Show>
+      <div class="faith-tabs">
+        <For each={visibleTabs()}>
+          {(tab) => (
+            <button
+              class={`tab ${shownTab() === tab ? 'active' : ''}`}
+              type="button"
+              onClick={() => setActiveTab(tab)}
+            >
+              {TAB_LABELS[tab]}
+              {newTabs().includes(tab) ? ' (New!)' : ''}
+            </button>
+          )}
+        </For>
+      </div>
 
       {/* Simple one-time and repeatable % buys. */}
+      <Show when={shownTab() === 'upgrades'}>
       <section class="faith-section">
         <h3>Upgrades</h3>
         <label class="faith-show-completed">
@@ -92,9 +121,7 @@ const FaithPanel: Component = () => {
               const owned = createMemo(() => gameState.getFaithBuyCount(id));
               const affordable = createMemo(() => gameState.canAffordFaithBuy(id));
               const maxed = createMemo(() => isSimpleFaithBuyMaxed(id, owned()));
-              const offered = createMemo(() =>
-                (entry.requiresSkills ?? []).every((skill) => gameState.hasSkill(skill))
-                && (entry.requiresBuys ?? []).every((required) => gameState.getFaithBuyCount(required) > 0));
+              const offered = createMemo(() => gameState.isFaithBuyOffered(id));
 
               return (
                 <>
@@ -141,6 +168,7 @@ const FaithPanel: Component = () => {
           </For>
         </div>
       </section>
+      </Show>
 
       <Dialog
         open={singleYieldOpen()}
@@ -188,6 +216,7 @@ const FaithPanel: Component = () => {
       </Dialog>
 
       {/* Monument Devotion: one buy per monument, gating its production boost and cap bonus. */}
+      <Show when={shownTab() === 'devotion'}>
       <section class="faith-section">
         <h3>Monument Devotion</h3>
         {/* TODO BRIAN */}
@@ -228,8 +257,9 @@ const FaithPanel: Component = () => {
           }}
         </For>
       </section>
+      </Show>
 
-      <Show when={SMITH_PERKS.some((line) => gameState.getSmithPerkLevel(line.smithJobId) < SMITH_PERK_MAX_LEVEL)}>
+      <Show when={shownTab() === 'smithing'}>
         <section class="faith-section">
           <h3>Smithing Perks</h3>
           <p class="rebirth-hint">
@@ -270,6 +300,7 @@ const FaithPanel: Component = () => {
       </Show>
 
       {/* Lineage: +N to one species stat, cost by band. */}
+      <Show when={shownTab() === 'lineage'}>
       <section class="faith-section">
         <h3>Lineage</h3>
         <p class="rebirth-hint">
@@ -334,8 +365,10 @@ const FaithPanel: Component = () => {
           </For>
         </div>
       </section>
+      </Show>
 
       {/* City Vault: +flat storage to one resource, exponential per resource. */}
+      <Show when={shownTab() === 'vault'}>
       <section class="faith-section">
         <h3>City Vault</h3>
         <p class="rebirth-hint">
@@ -378,8 +411,9 @@ const FaithPanel: Component = () => {
           </For>
         </div>
       </section>
+      </Show>
 
-      <Show when={hasMerchantExpertise()}>
+      <Show when={shownTab() === 'trade'}>
       {/* Trade Partner: guarantee one resource is tradable at market. */}
       <section class="faith-section">
         <h3>Trade Partners</h3>

@@ -221,7 +221,7 @@ describe('Faith productivity buys', () => {
       resources: { paper: 100 },
     }));
     const before = engine.getTickRates().research;
-    engine.getState().prestige.purchases.insight = 2;
+    engine.getState().prestige.purchases['insight'] = 2;
     expect(engine.getTickRates().research).toBeCloseTo(before * 1.10);
     expect(engine.getResourceBreakdown('research').multipliers.map((m) => m.label)).toContain('Insight');
   });

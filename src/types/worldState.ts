@@ -472,6 +472,12 @@ export const PrestigeSchema = z.object({
    */
   templeBoostTargets: z.record(z.string(), z.array(z.string().nullable())).default({}),
   /**
+   * The Faith screen options the player has seen in any loop: an option is
+   * seen once its tab was opened while the option was offered. It never
+   * resets. A tab holding an unseen option is marked new.
+   */
+  faithSeenOptions: z.array(z.string()).default([]),
+  /**
    * Every technology the avatar has researched in any loop, in the order it
    * was first researched. It never resets. With Instinctive Memory these
    * techs show on the research tab in later loops and can be queued. A save
@@ -803,6 +809,7 @@ export const createInitialState = (): WorldState => {
       skills: [...STARTING_SKILL_IDS],
       boostPreferences: {},
       templeBoostTargets: {},
+      faithSeenOptions: [],
       discoveredTechnologies: [],
     },
     monuments: Object.fromEntries(MONUMENTS.map((m) => [m.id, { completed: 0, progress: 0, building: false }])),

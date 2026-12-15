@@ -113,6 +113,17 @@ Rules:
   `TipsView.tsx`, filling the dialog's width and scrolling past
   `65vh`.
 
+## Faith screen tabs
+
+The Faith Power screen keeps its balance header and hint above a strip of tabs
+(`.faith-tabs`, using the shared `.tab` / `.active` styling): Upgrades,
+Monument Devotion, Smithing Perks, Lineage, City Vault and Trade. A tab that
+offers nothing is not shown. Upgrades is the default and the screen never
+switches tab on its own. A tab that holds an option the player has never seen
+(in any loop) shows "(New!)" after its name; opening the tab clears it. The
+Faith entry point itself carries no badge. See `game_design/rebirth.md` for
+what counts as seen.
+
 ## Research queue marks
 
 A queued tech button (`.research-btn-queued`) has an accent border, in light

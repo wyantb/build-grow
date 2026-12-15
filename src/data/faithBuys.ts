@@ -547,3 +547,14 @@ export const isSimpleFaithBuyMaxed = (id: SimpleFaithBuyId, owned: number): bool
 
   return !entry.repeatable && owned > 0;
 };
+
+/** The tabs of the Faith Power screen, in display order. */
+export const FAITH_TAB_IDS = ['upgrades', 'devotion', 'smithing', 'lineage', 'vault', 'trade'] as const;
+
+export type FaithTabId = typeof FAITH_TAB_IDS[number];
+
+/** The id of the Single Yield row among a tab's options. */
+export const SINGLE_YIELD_OPTION_ID = 'single_yield';
+
+/** The id of one Lineage stat among a tab's options (the same for every species). */
+export const lineageOptionId = (stat: StatName): string => `lineage:${stat}`;
