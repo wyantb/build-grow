@@ -195,8 +195,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   shaman: {
     id: 'shaman',
     name: 'Shaman',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Sits with the aether and draws it from the world pool. The aether they catch lifts the output of one district. Produces a little research of their own.',
+    description: 'Somehow attunes to the aether, drawing it from the ambient world pool. Their ongoing ritual benefits all the workers of one district; they feel drawn to empower your monument construction above all other projects.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'shaman_hut',

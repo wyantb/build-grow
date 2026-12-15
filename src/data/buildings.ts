@@ -342,8 +342,7 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'coal_mine',
     name: 'Coal Mine',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Opens seams of coal beneath the hills. Provides work for coal miners.',
+    description: 'Excavates seams of coal beneath the hills. Provides work for coal miners.',
     cost: { wood: 160, stone: 140, iron: 30 },
     requiresTechs: ['coal_mining'],
     category: 'Mines',
@@ -401,7 +400,6 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'zinc_mine',
     name: 'Zinc Mine',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Opens scattered zinc deposits. Provides work for zinc miners.',
     cost: { wood: 200, stone: 180, iron: 60 },
     requiresTechs: ['zinc_supply'],
@@ -410,8 +408,7 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'brass_foundry',
     name: 'Brass Foundry',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'A foundry where copper and zinc are cast into brass. Provides work for brass casters.',
+    description: 'A foundry where copper and zinc are cast into stock brass ingots. Provides work for brass casters.',
     cost: { concrete: 350, iron: 300 },
     requiresTechs: ['zinc_supply'],
     category: 'Steamworks Quarter',
@@ -552,8 +549,7 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'school_supply_depot',
     name: 'School Supply Depot',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'A warehouse and counting-house that keeps the schools supplied. Provides work for a supply administrator and a paper maker.',
+    description: 'A warehouse and administration depot that keeps your research cohort well organized. Provides work for a supply administrator and a paper maker.',
     cost: { concrete: 300, glass: 200 },
     requiresTechs: ['school_supply'],
     extraJobSlots: { paper_maker: 1 },

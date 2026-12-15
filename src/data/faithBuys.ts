@@ -476,7 +476,6 @@ export const devotionDescription = (monumentId: string): string => {
   const name = monument?.name ?? 'the monument';
   const influence = (monument?.influenceType ?? 'influence').replace(/_influence$/, '').replace(/_/g, ' ');
 
-  // TODO BRIAN: Claude-written copy, needs a flavor pass.
   return `Level 1 turns each finished copy of ${name} into a Temple Boost slot, which you assign to one job to multiply its production. `
     + `Level 2 unlocks its capped-storage ${influence} influence bonus (with a third finished copy).`;
 };
@@ -484,13 +483,11 @@ export const devotionDescription = (monumentId: string): string => {
 /** What one step of a smith perk does (step 1 or 2). */
 export const smithPerkStepDescription = (line: SmithPerk, step: 1 | 2): string => {
   if (step === 1) {
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     return `Each ${line.name}'s tool improvement multiplies per worker instead of adding.`;
   }
   const casterName = JOBS[line.casterJobId]?.name ?? line.casterJobId;
   const techName = getTechnology(line.techId)?.name ?? line.techId;
 
-  // TODO BRIAN: Claude-written copy, needs a flavor pass.
   return `Unlocks ${techName}, which boosts the ${casterName} like the ${line.name}'s tools.`;
 };
 
@@ -498,11 +495,9 @@ export const smithPerkStepDescription = (line: SmithPerk, step: 1 | 2): string =
 export const faithPurchaseDescription = (key: string, count: number): string => {
   const [kind, first, second] = key.split(':');
   if (kind === 'lineage') {
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     return `+${LINEAGE_STAT_GAIN} to ${second ?? 'a stat'} for ${SPECIES.find((s) => s.id === first)?.name ?? first} in every future world.`;
   }
   if (kind === 'city_vault' && first) {
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     return `+${CITY_VAULT_FLAT_STORAGE} flat storage for ${RESOURCES[first as ResourceEnum]?.name ?? first} in the city center.`;
   }
   if (kind === 'trade_partner' && first) {

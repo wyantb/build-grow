@@ -221,8 +221,7 @@ export const RESOURCES = {
   zinc: makeResource({
     capped: true,
     name: 'Zinc',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'A bluish-white metal dug from scattered deposits. Alloyed with copper, it makes brass.',
+    description: 'A bluish-white metal dug from scattered deposits. When alloyed with copper, it makes brass.',
     baseFactor: 3,
     baseRarity: 3.5,
     tradeable: true,
@@ -323,8 +322,7 @@ export const RESOURCES = {
   brass: makeResource({
     capped: true,
     name: 'Brass Ingot',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'A bright, workable alloy of copper and zinc. The metal of valves, gauges and fittings.',
+    description: 'A bright, workable alloy of copper and zinc. The metal of valves, gauges, and fittings; so too of beautiful artisanal crafts.',
     baseFactor: 12,
     baseRarity: 5.5,
     tradeable: true,
@@ -443,10 +441,8 @@ export const RESOURCES = {
   }),
   painting: makeResource({
     capped: true,
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     name: 'Painting',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Canvases that carry your culture far beyond the village.',
+    description: 'Canvases of various design that carry your visionary culture into the home and beyond the village.',
     baseFactor: 35,
     baseRarity: 8,
     tradeable: false,
@@ -458,10 +454,8 @@ export const RESOURCES = {
   }),
   sculpture: makeResource({
     capped: true,
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    name: 'Sculpture',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Figures in fired clay that carry your culture far beyond the village.',
+    name: 'Terracotta',
+    description: 'Figures, beautiful pottery, tiles and more, made in fired clay that carry your culture into the home and beyond the village.',
     baseFactor: 50,
     baseRarity: 8,
     tradeable: false,

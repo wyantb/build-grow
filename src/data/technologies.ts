@@ -673,8 +673,7 @@ export const TECHNOLOGIES = {
   academic_organization: makeTech({
     id: 'academic_organization',
     name: 'Academic Organization',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Presses, laboratories and a healthier population make it possible to organize learning on a grand scale. Does nothing by itself, but opens the way for schools, the stage and professional expeditions.',
+    description: 'Increasingly organized by specialized experts, your society looks toward more organization to pursue ever greater goals. Does nothing by itself, but opens the way for schools, the stage and professional expeditions.',
     researchCost: 27500,
     prereqs: ['steel_press', 'medicine', 'research_lab'],
     period: 'belle_epoque',
@@ -682,8 +681,7 @@ export const TECHNOLOGIES = {
   school_supply: makeTech({
     id: 'school_supply',
     name: 'School Supply Network',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'A dedicated supplier keeps schools, scriptoria and academies stocked. Unlocks the School Supply Depot and the supply administrator, who lift paper maker, philosopher and scribe productivity. Each depot also adds a paper maker slot.',
+    description: 'A dedicated supply function keeps scriptoria and academies stocked. Unlocks the School Supply Depot and the supply administrator.',
     researchCost: 19500,
     prereqs: ['academic_organization'],
     period: 'belle_epoque',
@@ -733,8 +731,7 @@ export const TECHNOLOGIES = {
   steam_parts: makeTech({
     id: 'steam_parts',
     name: 'Steam Parts',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Plate, tube, fittings and gauges, all made in one works. Unlocks the Steam Works and its fitters, who turn steel, copper and brass into steam parts.',
+    description: 'If electricity won\'t work, you must make do with steam power. Unlocks the Steam Works and its fitters, who turn a variety of metals into powerful parts for steam driven machines.',
     researchCost: 23500,
     prereqs: ['zinc_supply'],
     steamtech: true,
@@ -743,8 +740,7 @@ export const TECHNOLOGIES = {
   steam_engine: makeTech({
     id: 'steam_engine',
     name: 'Steam Engine',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'If electricity will not do, steam will. Unlocks the Steam Engine House and its engineer, who burn coal and steam parts to power the manufacturers they are configured for. Powerful, and costly to keep running.',
+    description: 'The engine of a steam-powered world. Unlocks the Steam Engine House and its engineer, who burn coal and use steam parts to power your city. Powerful, and extremely costly to keep running; you\'re not sure how or if you can support the supply chain for it with few people.',
     researchCost: 23500,
     prereqs: ['steam_parts'],
     steamtech: true,
@@ -753,8 +749,7 @@ export const TECHNOLOGIES = {
   steam_bronze: makeTech({
     id: 'steam_bronze',
     name: 'Steam-Driven Bronze Casting',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Steam bellows and rollers speed the bronze casters. Lets the steam engineer power bronze casters.',
+    description: 'Steam bellows and rollers support the bronze casters. Lets the steam engineer hypercharge bronze casters.',
     researchCost: 24000,
     prereqs: ['steam_engine', 'bronze_alloy'],
     steamtech: true,
@@ -763,8 +758,7 @@ export const TECHNOLOGIES = {
   steam_iron: makeTech({
     id: 'steam_iron',
     name: 'Steam-Driven Iron Smelting',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Steam-blown furnaces smelt iron faster. Lets the steam engineer power iron smelters.',
+    description: 'Steam-blown furnaces smelt iron faster. Lets the steam engineer hypercharge iron smelters.',
     researchCost: 25000,
     prereqs: ['steam_engine', 'iron_smelting'],
     steamtech: true,
@@ -773,8 +767,7 @@ export const TECHNOLOGIES = {
   steam_paper: makeTech({
     id: 'steam_paper',
     name: 'Steam-Driven Paper Mills',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Steam-driven pulpers and presses turn out paper faster. Lets the steam engineer power paper makers.',
+    description: 'Steam-driven pulpers and presses dry and turn out paper faster. Lets the steam engineer hypercharge paper makers.',
     researchCost: 26000,
     prereqs: ['steam_engine', 'paper_making'],
     steamtech: true,
@@ -783,8 +776,7 @@ export const TECHNOLOGIES = {
   steam_concrete: makeTech({
     id: 'steam_concrete',
     name: 'Steam-Driven Concrete Mixing',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Steam-turned drums mix concrete without rest. Lets the steam engineer power concrete mixers.',
+    description: 'Steam-turned drums mix concrete without the need for rest. Lets the steam engineer hypercharge concrete mixers.',
     researchCost: 27000,
     prereqs: ['steam_engine', 'masonry'],
     steamtech: true,
@@ -793,8 +785,7 @@ export const TECHNOLOGIES = {
   steam_steel: makeTech({
     id: 'steam_steel',
     name: 'Steam-Driven Steelmaking',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Steam-driven blowers feed the converter a stronger blast. Lets the steam engineer power steelworkers.',
+    description: 'Steam-driven blowers feed the converter a stronger blast of air through molten iron. Lets the steam engineer hypercharge steelworkers.',
     researchCost: 28000,
     prereqs: ['steam_engine', 'steel_production'],
     steamtech: true,
@@ -811,8 +802,7 @@ export const TECHNOLOGIES = {
   steam_brass: makeTech({
     id: 'steam_brass',
     name: 'Steam-Driven Brass Casting',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Steam-driven bellows and rollers speed the brass casters. Lets the steam engineer power brass casters.',
+    description: 'Steam-driven stirrers work zinc into copper before it boils away. Lets the steam engineer hypercharge brass casters.',
     researchCost: 30000,
     prereqs: ['steam_engine', 'zinc_supply'],
     steamtech: true,

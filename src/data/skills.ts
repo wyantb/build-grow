@@ -35,26 +35,25 @@ export const SKILLS = {
   steel: {
     id: 'steel',
     name: 'Steel',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'You carry the secret of steel into every life. Later techs past coal mining will ask for it.',
+    description: 'You poured your will into proving that greater works are possible. Your people feel your expertise; they trust; they submit to your ultimate authority.',
   },
   bronze_forging: {
     id: 'bronze_forging',
     name: 'Bronze Forging',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Your bronzesmiths have learned to share their craft with the casters. Opens the Bronze Crucible tech.',
+    hidden: true,
   },
   iron_forging: {
     id: 'iron_forging',
     name: 'Iron Forging',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Your blacksmiths have learned to share their craft with the smelters. Opens the Iron Bellows tech.',
+    hidden: true,
   },
   steel_forging: {
     id: 'steel_forging',
     name: 'Steel Forging',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Your steelsmiths have learned to share their craft with the steelworkers. Opens the Converter Lining tech.',
+    hidden: true,
   },
   mana_instinct: {
     id: 'mana_instinct',
@@ -69,14 +68,12 @@ export const SKILLS = {
   mana_knowledge: {
     id: 'mana_knowledge',
     name: 'Aether Knowledge',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'You understand how aether moves through a people. Opens the aether-related Faith upgrades.',
+    description: 'You have learned. Oh, have you learned. Aristotle can weep or rejoice; one way or another, you can work with this energy of the heavens. Opens the aether-related Faith upgrades.',
   },
   faith_production_knowledge: {
     id: 'faith_production_knowledge',
     name: 'Faith Production Knowledge',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'You see how a people\'s labor feeds their faith in you. Opens the Production Influence Faith upgrade.',
+    description: 'The gnomes of Per-Thoth had been tasked to maintain a device, which you have now taken to your lab for study. Slowly unravelling its secrets, you know this will prove to be a font of knowledge; immediately you expect you could reproduce its effects to convert more of the works of your people to faith, to world influence. Consumption need not prevent your people from bolstering your power.',
   },
   merchant_expertise: {
     id: 'merchant_expertise',
@@ -93,8 +90,7 @@ export const SKILLS = {
   electric_useless: {
     id: 'electric_useless',
     name: 'Electric Useless',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'You have tried to harness electricity, and the world was not ready for it. Hides the Electricity tech in later worlds and opens the zinc line.',
+    description: 'You tried some electric jawn, shit broke. Alas.',
     hidden: true,
   },
   research_skill: {
