@@ -30,10 +30,9 @@ export type JobSortKey =
   | 'consumed-asc'
   | 'consumed-desc';
 
-// TODO BRIAN
 /** The sort select's options, in display order. */
 export const JOB_SORT_OPTIONS: ReadonlyArray<{ key: JobSortKey; label: string }> = [
-  { key: 'priority', label: 'Priority order' },
+  { key: 'priority', label: 'Priority order (default)' },
   { key: 'workers-desc', label: 'Workers (most first)' },
   { key: 'workers-asc', label: 'Workers (fewest first)' },
   { key: 'produced-desc', label: 'Value produced (most first)' },
@@ -91,17 +90,18 @@ export const getJobCategoryFilterOptions = (
     }
   }
 
-  // TODO BRIAN
   const options: Array<{ value: JobCategoryFilter; label: string }> = [];
   if (categories.has('raw')) { options.push({ value: 'raw', label: 'Raw' }); }
   if (categories.has('manufactured')) {
     options.push({ value: 'manufactured', label: 'Manufacturing' });
+  }
+  if (categories.has('scientific')) { options.push({ value: 'scientific', label: 'Science' }); }
+  if (categories.has('boost')) { options.push({ value: 'boost', label: 'Boost' }); }
+  if (categories.has('manufactured')) {
     for (const tier of [...tiers].sort((a, b) => a - b)) {
       options.push({ value: `manufactured:${tier}`, label: `Manufacturing T${tier}` });
     }
   }
-  if (categories.has('scientific')) { options.push({ value: 'scientific', label: 'Science' }); }
-  if (categories.has('boost')) { options.push({ value: 'boost', label: 'Boost' }); }
 
   return options;
 };

@@ -41,8 +41,7 @@ const EquipmentView: Component<EquipmentViewProps> = (props) => {
       </p>
       <Show
         when={ids().length > 0}
-        // TODO BRIAN: Claude-written copy, needs a flavor pass.
-        fallback={<p class="rebirth-blob">No equipment yet.</p>}
+        fallback={<p class="rebirth-hint">No equipment is available for your people to use.</p>}
       >
         <div class="faith-buy-list">
           <For each={ids()}>

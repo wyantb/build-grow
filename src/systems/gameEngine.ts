@@ -4508,9 +4508,7 @@ class GameEngine {
       const flow = this.marketSystem.getFlow(tps);
       const bought = flow.bought[resource];
       const sold = flow.sold[resource];
-      // TODO BRIAN: Claude-written copy, needs a flavor pass.
       if (bought) {producers.push({ label: 'Market purchases', value: bought });}
-      // TODO BRIAN: Claude-written copy, needs a flavor pass.
       if (sold) {consumers.push({ label: 'Market sales', value: sold });}
     }
 
@@ -4529,9 +4527,7 @@ class GameEngine {
     }
 
     return {
-      // TODO BRIAN: Claude-written copy, needs a flavor pass.
       producers: earned > 0 ? [{ label: 'Market sales', value: earned }] : [],
-      // TODO BRIAN: Claude-written copy, needs a flavor pass.
       consumers: spent > 0 ? [{ label: 'Market purchases', value: spent }] : [],
       multipliers: [],
     };

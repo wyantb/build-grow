@@ -56,7 +56,6 @@ const TempleBoostButton: Component<{ jobId: string }> = (props) => {
 
   return (
     <div class="temple-boost" ref={rootRef}>
-      {/* TODO BRIAN */}
       <Tooltip content="Temple Boost: give this job one of your temples' boost slots." placement="top">
         <button
           type="button"

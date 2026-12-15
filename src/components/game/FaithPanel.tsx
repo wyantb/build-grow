@@ -219,11 +219,10 @@ const FaithPanel: Component = () => {
       <Show when={shownTab() === 'devotion'}>
       <section class="faith-section">
         <h3>Monument Devotion</h3>
-        {/* TODO BRIAN */}
         <p class="rebirth-hint">
-          Each monument has its own Devotion. Level 1 unlocks that monument's production boost
-          (with a second finished copy). Level 2 unlocks its capped-storage influence bonus
-          (with a third). Two levels at most.
+          Each monument has its own upgrade series.
+          Level 1 unlocks that monument's Temple Boost slots per instance (which boosts one job's production).
+          Level 2 unlocks its capped-storage influence bonus (with a third monument).
         </p>
         <For each={DEVOTION_MONUMENT_IDS}>
           {(monumentId) => {
