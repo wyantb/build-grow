@@ -16,6 +16,9 @@
  * read so it does not pop up. An entry already in the log has its text
  * refreshed from `story.ts` (or `skills.ts` for a skill-gain entry) by matching
  * id; its read state and timestamps are kept. A second run changes nothing.
+ *
+ * It also fills `prestige.faithSeenOptions` for a world past its first loop
+ * (see `seedFaithSeen`). A first-loop world keeps its list as it is.
  */
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
@@ -47,6 +50,9 @@ const { createInitialVillages } = await import(join(root, 'src/data/villages.ts'
 
 const { SKILL_ENTRY_ID_PREFIX } = await import(join(root, 'src/data/story.ts'));
 const { SKILLS } = await import(join(root, 'src/data/skills.ts'));
+
+const { getFaithTabOptionsState } = await import(join(root, 'src/systems/engineLogic.ts'));
+const { FAITH_TAB_IDS } = await import(join(root, 'src/data/faithBuys.ts'));
 
 const beatById = new Map(Object.values(STORIES).map((beat) => [beat.id, beat]));
 const textById = new Map(Object.values(STORIES).map((beat) => [beat.id, beat.text]));
@@ -113,6 +119,50 @@ function backfill(state) {
   return added;
 }
 
+/**
+ * Fill `prestige.faithSeenOptions` with what the avatar saw on the Faith
+ * screen before the current loop. The Faith screen is only reached in the lab
+ * between loops, so the player has seen every option the knowledge held when
+ * the current loop began. That knowledge is the world's skills minus those
+ * whose skill-gain story entry was logged in the current loop
+ * (`rebirthNumber === rebirthCount`); a skill with no entry is a starting skill.
+ * Purchases are made in the lab, so all of them count as prior. An option
+ * that only the current loop's skills open stays unseen, and "(New!)" shows.
+ * Existing ids are kept; a first-loop world is left alone.
+ */
+function seedFaithSeen(state) {
+  const prestige = state.prestige;
+  const loop = prestige?.rebirthCount ?? 0;
+
+  if (!prestige || loop < 1) {return [];}
+  const gainedThisLoop = new Set(
+    (state.storyLog ?? [])
+      .filter((e) => e.id.startsWith(SKILL_ENTRY_ID_PREFIX) && e.rebirthNumber >= loop)
+      .map((e) => e.id.slice(SKILL_ENTRY_ID_PREFIX.length)),
+  );
+  const prior = {
+    prestige: {
+      skills: (prestige.skills ?? []).filter((id) => !gainedThisLoop.has(id)),
+      purchases: prestige.purchases ?? {},
+    },
+  };
+  const options = getFaithTabOptionsState(prior);
+  const seen = new Set(prestige.faithSeenOptions ?? []);
+  const added = [];
+
+  for (const tab of FAITH_TAB_IDS) {
+    for (const id of options[tab]) {
+      if (!seen.has(id)) {
+        seen.add(id);
+        added.push(id);
+      }
+    }
+  }
+  if (added.length > 0 || !prestige.faithSeenOptions) {prestige.faithSeenOptions = [...seen];}
+
+  return added.length > 0 ? [`seeded ${added.length} faith options seen`] : [];
+}
+
 const args = process.argv.slice(2).map((p) => resolve(root, p));
 const files = args.length > 0
   ? args
@@ -127,7 +177,7 @@ for (const path of files) {
   const doc = JSON.parse((gz ? gunzipSync(bytes) : bytes).toString('utf8'));
   // A save envelope wraps the payload in `state`; a debug state is bare.
   const state = doc.state ?? doc;
-  const added = backfill(state);
+  const added = [...backfill(state), ...seedFaithSeen(state)];
 
   if (added.length > 0) {
     if (gz) {

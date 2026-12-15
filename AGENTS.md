@@ -107,7 +107,7 @@ finished. Stop for ambiguity that must be resolved, not permission to push.
 | `npm run lint:fix` | Apply autofixable fixes (semicolons, whitespace, braces, quotes). |
 | `npm run typecheck` | `tsc --noEmit`: type errors. |
 | `npm run test` | `vitest run` (gated config): the engine test suite, excluding the pacing sim. |
-| `npm run sync:story-debug` | Bring every `src/utils/debugStates/*.json` and root `*.json.gz` save in line with the game data: re-inject `story.ts` / `skills.ts` copy by matching story-log entry ids, and add beats a world has earned (discovered or friendly villages) but never logged. Idempotent; prints what it changed. Run it after any story, skill or village-story edit. |
+| `npm run sync:story-debug` | Bring every `src/utils/debugStates/*.json` and root `*.json.gz` save in line with the game data: re-inject `story.ts` / `skills.ts` copy by matching story-log entry ids, add beats a world has earned (discovered or friendly villages) but never logged, and fill `prestige.faithSeenOptions` for a world past its first loop with the Faith screen options its prior-loop skills and purchases offered (options only the current loop unlocked stay unseen). Idempotent; prints what it changed. Run it after any story, skill, village-story or Faith screen option edit. |
 
 Before pushing to `main`, the working tree must pass `npm run check`. Do not
 push with a failing check; fix the cause instead.
