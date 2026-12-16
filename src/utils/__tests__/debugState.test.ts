@@ -299,4 +299,15 @@ describe('debug state influence history is consistent across loops', () => {
       }
     },
   );
+
+  it('loop-4 state brian4Rebirth has loop 2 as WI(2) and loop 1 as WI(3)', () => {
+    expect.assertions(influenceKeys.length * 3);
+    const ring = stateOf('brian4Rebirth').prestige.influenceHistory;
+
+    for (const key of influenceKeys) {
+      expect(ring[key]).toHaveLength(3);
+      expect(ring[key]?.[1]).toBe(loop2End[key]);
+      expect(ring[key]?.[2]).toBe(loop1End[key]);
+    }
+  });
 });
