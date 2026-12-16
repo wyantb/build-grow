@@ -105,7 +105,8 @@ const App: Component = () => {
       || (el as HTMLElement).isContentEditable;
   };
   // 'b' jumps the resource tab back through the resources the player has
-  // viewed, shift-b forward. Same focus rules as the spacebar.
+  // viewed, shift-b forward; on another tab it first returns to the resource
+  // tab. Same focus rules as the spacebar.
   const onKeydown = (e: KeyboardEvent) => {
     if ((e.key === 'b' || e.key === 'B') && !e.ctrlKey && !e.metaKey && !e.altKey) {
       // A focused button (the clicked resource row) must not block the key.
@@ -114,6 +115,17 @@ const App: Component = () => {
         && (['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName) || active.isContentEditable);
 
       if (e.defaultPrevented || typing) { return; }
+
+      // From any other tab the first press only returns to the resource tab;
+      // the next one moves through the history.
+      if (activeTab() !== 'resource') {
+        if (getResourceTab() !== null) {
+          e.preventDefault();
+          setActiveTab('resource');
+        }
+
+        return;
+      }
 
       const moved = e.shiftKey ? jumpForward() : jumpBack();
 
