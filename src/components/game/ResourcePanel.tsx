@@ -130,11 +130,21 @@ const ResourceRow = (props: {
         </div>
         <div class="tooltip-divider" />
         <div class="tooltip-storage-header">Storage</div>
-        <For each={breakdown}>
+        <For each={breakdown.filter((entry) => entry.percent === undefined)}>
           {(entry) => (
             <div class="tooltip-storage-line">
               +{formatExact(entry.value)} from {entry.label.toLowerCase()}
             </div>
+          )}
+        </For>
+        <For each={breakdown.filter((entry) => entry.percent !== undefined)}>
+          {(entry) => (
+            <>
+              <div class="tooltip-divider" />
+              <div class="tooltip-storage-line">
+                +{formatExact(entry.value)} from {entry.label.toLowerCase()} (+{entry.percent}%)
+              </div>
+            </>
           )}
         </For>
       </div>

@@ -1014,6 +1014,16 @@ export function getMaxStorageState(
 }
 
 /**
+ * One source of a resource's storage cap. `percent` is set on the entry whose
+ * flat `value` comes from a percentage multiplier on the other sources.
+ */
+export interface StorageBreakdownEntry {
+  label: string;
+  value: number;
+  percent?: number;
+}
+
+/**
  * Break down storage capacity by source for a resource.
  *
  * Returns an array of `{ label, value }` pairs, one per source that
@@ -1023,7 +1033,7 @@ export function getMaxStorageState(
 export function getStorageBreakdownState(
   state: WorldState,
   resource: CappedResource,
-): Array<{ label: string; value: number }> {
+): StorageBreakdownEntry[] {
   // Tech gates for resources that must be unlocked.
   const techGate: Partial<Record<CappedResource, string>> = {
     clay: 'clay_making',
@@ -1051,8 +1061,13 @@ export function getStorageBreakdownState(
     return [];
   }
 
-  const entries: Array<{ label: string; value: number }> = [];
+  const entries: StorageBreakdownEntry[] = [];
   entries.push({ label: 'City Center', value: state.cityCenter.storage[resource] });
+
+  const vaultAddend = getCityVaultAddendState(state, resource);
+  if (vaultAddend > 0) {
+    entries.push({ label: 'City Vault', value: vaultAddend });
+  }
 
   for (const type of BUILDING_TYPES) {
     const bonus = type.storageBonus?.[resource];
@@ -1098,6 +1113,18 @@ export function getStorageBreakdownState(
     if (philosopherWorkers > 0) {
       entries.push({ label: 'Philosophers', value: philosopherWorkers * 250 });
     }
+  }
+
+  // Faith storage buys multiply the whole cap; show their share as a flat
+  // line so the entries still sum to `getMaxStorageState`.
+  const faithMultiplier = getFaithStorageMultiplierState(state, resource);
+  if (faithMultiplier !== 1) {
+    const subtotal = entries.reduce((sum, entry) => sum + entry.value, 0);
+    entries.push({
+      label: 'Faith purchases',
+      value: subtotal * (faithMultiplier - 1),
+      percent: Math.round((faithMultiplier - 1) * 1000) / 10,
+    });
   }
 
   return entries;

@@ -153,6 +153,20 @@ describe('Faith storage buys', () => {
     expect(engine.getMaxStorage('wood')).toBe(beforeWood);
   });
 
+  it('the storage breakdown lists faith buys and City Vault so it sums to the cap', () => {
+    expect.assertions(CAPPED_RESOURCES.length + 4);
+    const engine = worldWithFaith(FAITH_BUYS.foundation_research_cap.cost);
+    expect(engine.purchaseFaithBuy('foundation_research_cap')).toBe(true);
+    const research = engine.getStorageBreakdown('research');
+    expect(research.some((entry) => entry.label === 'Faith purchases')).toBe(true);
+    expect(research.at(-1)?.percent).toBe(25);
+    expect(engine.getStorageBreakdown('wood').some((entry) => entry.label === 'Faith purchases')).toBe(false);
+    for (const resource of CAPPED_RESOURCES) {
+      const sum = engine.getStorageBreakdown(resource).reduce((total, entry) => total + entry.value, 0);
+      expect(sum).toBeCloseTo(engine.getMaxStorage(resource));
+    }
+  });
+
   it('Hoarding adds 5% non-research storage per buy, flat and linear', () => {
     expect.assertions(3);
     const engine = worldWithFaith(FAITH_BUYS.hoarding.cost * 3);

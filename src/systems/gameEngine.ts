@@ -110,6 +110,7 @@ import {
   getHousingBreakdownState,
   getMaxStorageState,
   getStorageBreakdownState,
+  type StorageBreakdownEntry,
   meetsTechReqs,
   getFaithPowerGainedState,
   getFaithProductivityMultiplierState,
@@ -1735,7 +1736,7 @@ class GameEngine {
    * contributes (city center always first, then each building with a
    * non-zero count).
    */
-  getStorageBreakdown(resource: CappedResource): Array<{ label: string; value: number }> {
+  getStorageBreakdown(resource: CappedResource): StorageBreakdownEntry[] {
     return getStorageBreakdownState(this.state, resource);
   }
 

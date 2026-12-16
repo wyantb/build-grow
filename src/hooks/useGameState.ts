@@ -35,6 +35,7 @@ import {
   getHousingBreakdownState,
   getMaxStorageState,
   getStorageBreakdownState,
+  type StorageBreakdownEntry,
   isMarketBuiltState,
   getMerchantCountState,
   getCaravanseraiCountState,
@@ -1444,7 +1445,7 @@ export const useGameState = () => {
 
   const getStorageBreakdown = (
     resource: CappedResource,
-  ): Array<{ label: string; value: number }> =>
+  ): StorageBreakdownEntry[] =>
     getStorageBreakdownState(state, resource);
 
   /**
