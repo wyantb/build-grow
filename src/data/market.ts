@@ -96,6 +96,13 @@ export const getListedTrades = (
     pinned.includes(key) || (orders.buys[key] ?? 0) > 0 || (orders.sells[key] ?? 0) > 0,
   );
 
+/** The trades held: every buy and sell order in `orders`, summed over resources. */
+export const getMaintainedTrades = (
+  orders: { buys: Partial<Record<string, number>>; sells: Partial<Record<string, number>> },
+): number =>
+  Object.values(orders.buys).reduce<number>((sum, count) => sum + (count ?? 0), 0)
+  + Object.values(orders.sells).reduce<number>((sum, count) => sum + (count ?? 0), 0);
+
 /** The resources that have a buy or sell order in `orders`. */
 export const getOrderedResources = (
   orders: { buys: Partial<Record<string, number>>; sells: Partial<Record<string, number>> },

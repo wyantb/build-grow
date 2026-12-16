@@ -7,6 +7,7 @@ import MarketRow from './MarketRow.js';
 import {
   getBuyPrice,
   getSellPrice,
+  getMaintainedTrades,
 } from '../../data/market.js';
 import type { MarketResource } from '../../data/market.js';
 
@@ -73,7 +74,7 @@ const MarketPanel: Component = () => {
           placement="top"
         >
           <span>
-            Trades Maintained: <strong>{Object.values(orders().buys).reduce((sum, count) => sum + count, 0) + Object.values(orders().sells).reduce((sum, count) => sum + count, 0)}/{capacity()}</strong>
+            Trades Maintained: <strong>{getMaintainedTrades(orders())}/{capacity()}</strong>
           </span>
         </Tooltip>
         <span>

@@ -5,7 +5,7 @@ import { getAvailableJobIds, getResourceTabEntries, getGoldTabEntries, getAether
 import { buildingProvidesHousing } from '../../data/buildings.js';
 import { getPinnedTrades } from '../../hooks/useResourceTab.js';
 import type { ResourceTabTarget } from '../../hooks/useResourceTab.js';
-import { getListedTrades } from '../../data/market.js';
+import { getListedTrades, getMaintainedTrades } from '../../data/market.js';
 import BuildingButton from './BuildingButton.js';
 import JobRow, { JobTableHeader } from './JobRow.js';
 import MarketRow from './MarketRow.js';
@@ -127,7 +127,7 @@ const ResourceTabPanel: Component<{ resource: ResourceTabTarget }> = (props) => 
         </Show>
       </Show>
       <Show when={isGold()}>
-        <h3 class="category-heading">Active Trades</h3>
+        <h3 class="category-heading">Active Trades (Trades Maintained: {getMaintainedTrades(orders())}/{gameState.getMarketTradeCapacity()})</h3>
         <Show
           when={trades().length > 0}
           fallback={<div class="resource-tab-empty">No trades yet. Set them in the Market.</div>}
