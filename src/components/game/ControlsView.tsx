@@ -9,7 +9,7 @@ import { KEYBINDINGS } from '../../data/keybindings.js';
  */
 const ControlsView: Component = () => (
   <div class="controls-view">
-    <h3>Controls</h3>
+    <h3>Keybindings</h3>
     <ul class="controls-list">
       <For each={KEYBINDINGS}>
         {(binding) => (

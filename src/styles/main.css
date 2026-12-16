@@ -2303,8 +2303,19 @@ body.light-mode .dialog-resource-header {
   border: 1px solid #333333;
   border-radius: 3px;
   background: #1a1a1a;
+  color: #ffffff;
   font-family: inherit;
   font-size: 0.85rem;
+}
+
+body.light-mode .controls-row {
+  border-bottom-color: #cccccc;
+}
+
+body.light-mode .controls-keys kbd {
+  border-color: #cccccc;
+  background: #ffffff;
+  color: #333333;
 }
 
 /* Story history */

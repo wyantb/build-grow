@@ -314,7 +314,7 @@ const GameHeader: Component = () => {
             type="button"
             onClick={() => setDialogTab('controls')}
           >
-            Controls
+            Keybindings
           </button>
           <button
             class={`tab ${dialogTab() === 'tips' ? 'active' : ''}`}
