@@ -12,6 +12,7 @@ import AvatarSkills from './AvatarSkills.js';
 import EquipmentView from './EquipmentView.js';
 import { EQUIPMENT_SKILL_ID } from '../../data/equipment.js';
 import FaithPurchases from './FaithPurchases.js';
+import ControlsView from './ControlsView.js';
 import TipsView from './TipsView.js';
 import StoryButtonGlow from './StoryButtonGlow.js';
 import { DEBUG, GAME_SPEEDS } from '../../utils/debug.js';
@@ -170,7 +171,7 @@ const GameHeader: Component = () => {
   const { isPaused, togglePaused } = useSettings();
   // The common dialog behind the person and storybook buttons: `null` is
   // closed, otherwise the tab it opens on.
-  const [dialogTab, setDialogTab] = createSignal<'avatar' | 'equipment' | 'story' | 'purchases' | 'tips' | null>(null);
+  const [dialogTab, setDialogTab] = createSignal<'avatar' | 'equipment' | 'story' | 'purchases' | 'controls' | 'tips' | null>(null);
   const hasSkills = createMemo(() => gameState.getVisibleSkills().length > 0);
   const hasPurchases = createMemo(() => gameState.getFaithPurchases().length > 0);
 
@@ -309,6 +310,13 @@ const GameHeader: Component = () => {
             </button>
           </Show>
           <button
+            class={`tab ${dialogTab() === 'controls' ? 'active' : ''}`}
+            type="button"
+            onClick={() => setDialogTab('controls')}
+          >
+            Controls
+          </button>
+          <button
             class={`tab ${dialogTab() === 'tips' ? 'active' : ''}`}
             type="button"
             onClick={() => setDialogTab('tips')}
@@ -327,6 +335,9 @@ const GameHeader: Component = () => {
         </Show>
         <Show when={dialogTab() === 'purchases'}>
           <FaithPurchases />
+        </Show>
+        <Show when={dialogTab() === 'controls'}>
+          <ControlsView />
         </Show>
         <Show when={dialogTab() === 'tips'}>
           <TipsView />

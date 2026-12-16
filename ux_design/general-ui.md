@@ -120,7 +120,11 @@ Rules:
   A third Purchases tab lists the Faith Power purchases made to date (name
   with a `(n)` level count from the first buy of a repeatable or leveled buy,
   and the buy's description as a tooltip); it is read-only and hidden until
-  the first purchase. A fourth Tips tab, always present, holds free-form strategy
+  the first purchase. A Controls tab, always present, lists every keyboard shortcut
+  as key labels beside a short description (`ControlsView.tsx`, rendered from
+  the `KEYBINDINGS` catalog in `src/data/keybindings.ts`, which also holds the
+  key maps the global handler reads). It sits immediately before the final
+  Tips tab, which holds free-form strategy
   notes: a heading and `<p>` paragraphs written directly in
   `TipsView.tsx`, filling the dialog's width and scrolling past
   `65vh`.
@@ -160,6 +164,10 @@ entry's space-to-open), so it composes with local keyboard handling
 instead of double-firing. The common case — nothing focused, or focus on a
 non-interactive element — toggles pause, which is the "much anywhere"
 intent.
+
+Every shortcut is listed in the `KEYBINDINGS` catalog (`src/data/keybindings.ts`),
+which the dialog's Controls tab renders. Add a new shortcut there as well as
+to the handler.
 
 ## Pills
 
@@ -325,6 +333,11 @@ row order the panel and these keys share). They skip hidden rows and rows
 without a tab, stop at the ends, and from the Aether tab (or before the tab
 exists) go to the first row. All of these keys are ignored while a text field
 has focus, and all but `b` ignore shift.
+
+`d` moves to the visible tab on the left of the active one and `f` to the
+one on the right (the resource tab, when it exists, is the leftmost). Hidden
+tabs are skipped and the ends do not wrap. `src/hooks/useVillageTabs.ts`
+holds the tab order and visibility the tab bar and these keys share.
 
 The pane has two sections, each a flat `category-heading` followed by its
 list:

@@ -2269,6 +2269,44 @@ body.light-mode .dialog-resource-header {
   margin: 0 0 12px;
 }
 
+/* Controls tab: key labels beside what they do */
+.controls-view {
+  max-height: 65vh;
+  overflow-y: auto;
+  line-height: 1.5;
+}
+
+.controls-view h3 {
+  margin: 0 0 12px;
+}
+
+.controls-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.controls-row {
+  display: flex;
+  gap: 16px;
+  padding: 6px 0;
+  border-bottom: 1px solid #333333;
+}
+
+.controls-keys {
+  flex: 0 0 140px;
+}
+
+.controls-keys kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid #333333;
+  border-radius: 3px;
+  background: #1a1a1a;
+  font-family: inherit;
+  font-size: 0.85rem;
+}
+
 /* Story history */
 .story-scroll {
   max-height: 65vh;

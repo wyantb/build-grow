@@ -23,8 +23,9 @@ import {
   jumpBack, jumpForward, canJumpBack, canJumpForward,
   getResourceTabHistory, getResourceTabIndex, getResourcePanelNeighbour,
 } from './hooks/useResourceTab.js';
-import type { ResourceTabTarget } from './hooks/useResourceTab.js';
 import { getVisibleResourcePanelOrder } from './hooks/useResourceVisible.js';
+import { JUMP_KEY_TARGETS, STEP_KEY_DIRECTIONS, TAB_KEY_DIRECTIONS } from './data/keybindings.js';
+import { getVisibleVillageTabs, getAdjacentTab } from './hooks/useVillageTabs.js';
 import { WarningIcon } from './components/ui/icons.js';
 import { formatNumber } from './utils/formatNumber.js';
 import { resetJobListView } from './hooks/useJobResourceFilter.js';
@@ -43,19 +44,6 @@ declare global {
  * The tabs of the village.
  */
 export type VillageTab = 'resource' | 'buildings' | 'jobs' | 'research' | 'citycenter' | 'market' | 'diplomacy' | 'rebirth' | 'settings';
-
-/** Keys that open the resource tab on a fixed target. */
-const JUMP_KEY_TARGETS: Readonly<Partial<Record<string, ResourceTabTarget>>> = {
-  r: 'research',
-  a: 'aether',
-  q: 'population',
-};
-
-/** Keys that step the resource tab up (-1) or down (1) the resource panel. */
-const STEP_KEY_DIRECTIONS: Readonly<Partial<Record<string, -1 | 1>>> = {
-  w: -1,
-  s: 1,
-};
 
 // A separate component so the theme signal is read inside JSX, which is a
 // tracking scope. Reading it directly in a component body is a
@@ -123,20 +111,35 @@ const App: Component = () => {
   // viewed, shift-b forward; on another tab it first returns to the resource
   // tab. 'r', 'a' and 'q' open the resource tab on Research, Aether and
   // Population ('a' only once the aether counter is visible). 'w' and 's'
-  // move it to the resource above or below in the resource panel. Same focus
-  // rules as the spacebar.
+  // move it to the resource above or below in the resource panel. 'd' and 'f'
+  // move to the visible tab on the left or right. Same focus rules as the
+  // spacebar.
   const onKeydown = (e: KeyboardEvent) => {
     const key = e.key.toLowerCase();
     const jumpTarget = JUMP_KEY_TARGETS[key];
     const stepDirection = STEP_KEY_DIRECTIONS[key];
+    const tabDirection = TAB_KEY_DIRECTIONS[key];
 
-    if ((key === 'b' || jumpTarget !== undefined || stepDirection !== undefined) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    if ((key === 'b' || jumpTarget !== undefined || stepDirection !== undefined || tabDirection !== undefined) && !e.ctrlKey && !e.metaKey && !e.altKey) {
       // A focused button (the clicked resource row) must not block the key.
       const active = document.activeElement as HTMLElement | null;
       const typing = active !== null
         && (['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName) || active.isContentEditable);
 
       if (e.defaultPrevented || typing) { return; }
+
+      if (tabDirection !== undefined) {
+        if (e.shiftKey) { return; }
+
+        const next = getAdjacentTab(getVisibleVillageTabs(), activeTab(), tabDirection);
+
+        if (next !== null) {
+          e.preventDefault();
+          setActiveTab(next);
+        }
+
+        return;
+      }
 
       if (stepDirection !== undefined) {
         if (e.shiftKey) { return; }
@@ -295,14 +298,12 @@ const VillageView: Component<{
   // this component went away.
   const gameState = getGameState();
 
-  // The market tab only appears once a market has been built.
-  const marketBuilt = createMemo(() => (gameState.getBuildingCounts()['market'] ?? 0) > 0);
-
-  // The rebirth tab only appears once the player has the gold for a rebirth.
-  const rebirthReady = createMemo(() => gameState.canRebirth());
-
-  // The Diplomacy tab appears once the exploration technology is researched.
-  const diplomacyUnlocked = createMemo(() => gameState.isTechnologyResearched('exploration'));
+  // The gated tabs show per the shared visible-tab list, which the d/f keys
+  // also walk.
+  const visibleTabs = createMemo(() => new Set(getVisibleVillageTabs()));
+  const marketBuilt = (): boolean => visibleTabs().has('market');
+  const rebirthReady = (): boolean => visibleTabs().has('rebirth');
+  const diplomacyUnlocked = (): boolean => visibleTabs().has('diplomacy');
 
   // Tab-badge counts. Each reads the engine-derived mirror so the badge
   // updates reactively as resources, workers, or research change.
