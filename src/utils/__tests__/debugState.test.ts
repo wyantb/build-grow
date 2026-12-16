@@ -300,9 +300,9 @@ describe('debug state influence history is consistent across loops', () => {
     },
   );
 
-  it('loop-4 state brian4Rebirth has loop 2 as WI(2) and loop 1 as WI(3)', () => {
+  it.each(['brian4Rebirth', 'brian4Monu2StartQuick'] as const)('loop-4 state %s has loop 2 as WI(2) and loop 1 as WI(3)', (preset) => {
     expect.assertions(influenceKeys.length * 3);
-    const ring = stateOf('brian4Rebirth').prestige.influenceHistory;
+    const ring = stateOf(preset).prestige.influenceHistory;
 
     for (const key of influenceKeys) {
       expect(ring[key]).toHaveLength(3);

@@ -18,6 +18,7 @@ import brian3Monu2Payload from './debugStates/brian3Monu2.json';
 import brian3RbReadyPayload from './debugStates/brian3RbReady.json';
 import brian4RebirthPayload from './debugStates/brian4Rebirth.json';
 
+import brian4Monu2StartQuickPayload from './debugStates/brian4Monu2StartQuick.json';
 /**
  * Named debug presets selectable via `?debugState=<name>`.
  *
@@ -28,7 +29,7 @@ import brian4RebirthPayload from './debugStates/brian4Rebirth.json';
  * path so the catalog merge, species rebuild, and story-log defaults all
  * apply.
  */
-export const DEBUG_PRESETS = ['freshGame', 'brianIron', 'brianNearMonu1', 'brianMonuDone1', 'brianRebirth1', 'brianBirth2', 'brianMidMonu2', 'brianRb2Monu2', 'brian2VictorianDone', 'brian2RbReady', 'brian3Rebirth', 'brian3Monu2', 'brian3RbReady', 'brian4Rebirth'] as const;
+export const DEBUG_PRESETS = ['freshGame', 'brianIron', 'brianNearMonu1', 'brianMonuDone1', 'brianRebirth1', 'brianBirth2', 'brianMidMonu2', 'brianRb2Monu2', 'brian2VictorianDone', 'brian2RbReady', 'brian3Rebirth', 'brian3Monu2', 'brian3RbReady', 'brian4Rebirth', 'brian4Monu2StartQuick'] as const;
 export type DebugPreset = (typeof DEBUG_PRESETS)[number];
 
 /**
@@ -155,6 +156,8 @@ export function _resetDebugTakeoverForTests(): void {
  * * brian3RbReady — the third life ready to rebirth again, loaded from
  *   debugStates/brian3RbReady.json.
  * * brian4Rebirth — the fourth life, loaded from debugStates/brian4Rebirth.json.
+ * * brian4Monu2StartQuick — the fourth life as the second monument begins, loaded from
+ *   debugStates/brian4Monu2StartQuick.json.
  */
 export function buildDebugState(preset: DebugPreset): WorldState {
   switch (preset) {
@@ -182,6 +185,8 @@ export function buildDebugState(preset: DebugPreset): WorldState {
       return loadDebugStatePayload(brian3RebirthPayload as unknown as SavePayload);
     case 'brian3RbReady':
       return loadDebugStatePayload(brian3RbReadyPayload as unknown as SavePayload);
+    case 'brian4Monu2StartQuick':
+      return loadDebugStatePayload(brian4Monu2StartQuickPayload as unknown as SavePayload);
     case 'brian4Rebirth':
       return loadDebugStatePayload(brian4RebirthPayload as unknown as SavePayload);
     case 'brian3Monu2':
