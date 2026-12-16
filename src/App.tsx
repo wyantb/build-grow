@@ -21,8 +21,10 @@ import Tooltip from './components/ui/Tooltip.js';
 import {
   getResourceTab, getResourceTabName, openResourceTab,
   jumpBack, jumpForward, canJumpBack, canJumpForward,
-  getResourceTabHistory, getResourceTabIndex,
+  getResourceTabHistory, getResourceTabIndex, getResourcePanelNeighbour,
 } from './hooks/useResourceTab.js';
+import type { ResourceTabTarget } from './hooks/useResourceTab.js';
+import { getVisibleResourcePanelOrder } from './hooks/useResourceVisible.js';
 import { WarningIcon } from './components/ui/icons.js';
 import { formatNumber } from './utils/formatNumber.js';
 import { resetJobListView } from './hooks/useJobResourceFilter.js';
@@ -41,6 +43,19 @@ declare global {
  * The tabs of the village.
  */
 export type VillageTab = 'resource' | 'buildings' | 'jobs' | 'research' | 'citycenter' | 'market' | 'diplomacy' | 'rebirth' | 'settings';
+
+/** Keys that open the resource tab on a fixed target. */
+const JUMP_KEY_TARGETS: Readonly<Partial<Record<string, ResourceTabTarget>>> = {
+  r: 'research',
+  a: 'aether',
+  q: 'population',
+};
+
+/** Keys that step the resource tab up (-1) or down (1) the resource panel. */
+const STEP_KEY_DIRECTIONS: Readonly<Partial<Record<string, -1 | 1>>> = {
+  w: -1,
+  s: 1,
+};
 
 // A separate component so the theme signal is read inside JSX, which is a
 // tracking scope. Reading it directly in a component body is a
@@ -106,15 +121,46 @@ const App: Component = () => {
   };
   // 'b' jumps the resource tab back through the resources the player has
   // viewed, shift-b forward; on another tab it first returns to the resource
-  // tab. Same focus rules as the spacebar.
+  // tab. 'r', 'a' and 'q' open the resource tab on Research, Aether and
+  // Population ('a' only once the aether counter is visible). 'w' and 's'
+  // move it to the resource above or below in the resource panel. Same focus
+  // rules as the spacebar.
   const onKeydown = (e: KeyboardEvent) => {
-    if ((e.key === 'b' || e.key === 'B') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const key = e.key.toLowerCase();
+    const jumpTarget = JUMP_KEY_TARGETS[key];
+    const stepDirection = STEP_KEY_DIRECTIONS[key];
+
+    if ((key === 'b' || jumpTarget !== undefined || stepDirection !== undefined) && !e.ctrlKey && !e.metaKey && !e.altKey) {
       // A focused button (the clicked resource row) must not block the key.
       const active = document.activeElement as HTMLElement | null;
       const typing = active !== null
         && (['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName) || active.isContentEditable);
 
       if (e.defaultPrevented || typing) { return; }
+
+      if (stepDirection !== undefined) {
+        if (e.shiftKey) { return; }
+
+        const next = getResourcePanelNeighbour(getVisibleResourcePanelOrder(), getResourceTab(), stepDirection);
+
+        if (next !== null && openResourceTab(next)) {
+          e.preventDefault();
+          setActiveTab('resource');
+        }
+
+        return;
+      }
+
+      if (jumpTarget !== undefined) {
+        if (e.shiftKey) { return; }
+        if (jumpTarget === 'aether' && !gameState.hasSkill('mana_instinct')) { return; }
+        if (openResourceTab(jumpTarget)) {
+          e.preventDefault();
+          setActiveTab('resource');
+        }
+
+        return;
+      }
 
       // From any other tab the first press only returns to the resource tab;
       // the next one moves through the history.

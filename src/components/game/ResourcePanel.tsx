@@ -6,8 +6,13 @@ import { formatExact, formatNumber } from '../../utils/formatNumber.js';
 import { timeToFull, formatTime } from '../../utils/formatTimeToAfford.js';
 import Tooltip from '../ui/Tooltip.js';
 import { WarningIcon } from '../ui/icons.js';
-import { RESOURCES, RAW_MATERIAL_RESOURCES, MANUFACTURED_RESOURCES, METAPHYSICAL_RESOURCES, INFLUENCE_RESOURCES } from '../../data/resources.js';
-import type { ResourceEnum, ResourceEntry, CappedResource } from '../../data/resources.js';
+import { RESOURCES } from '../../data/resources.js';
+import {
+  STANDARD_PANEL_RESOURCES, RAW_PANEL_RESOURCES, MANUFACTURED_PANEL_RESOURCES,
+  METAPHYSICAL_PANEL_RESOURCES, INFLUENCE_PANEL_RESOURCES,
+} from '../../data/resourcePanel.js';
+import { isResourceVisible } from '../../hooks/useResourceVisible.js';
+import type { ResourceEnum, CappedResource } from '../../data/resources.js';
 import { focusResource, clearResourceFocus } from '../../hooks/useResourceFocus.js';
 import { getResourceTab, openResourceTab, isResourceTabTarget, pinTrades } from '../../hooks/useResourceTab.js';
 import { getOrderedResources } from '../../data/market.js';
@@ -18,44 +23,19 @@ type ResourceRowDef = {
   cappedKey?: CappedResource | undefined;
 };
 
-/**
- * The resource rows above the first divider.
- *
- * Gold and research are the economy; food is sustenance. None of these
- * are production-focused, though food has a rate.
- */
-const STANDARD_ROWS: ResourceRowDef[] = [
-  { key: 'gold' },
-  { key: 'research', cappedKey: 'research' },
-  { key: 'food', cappedKey: 'food' },
-];
+/** A key's row; a capped resource shows its cap and fill. */
+const cappedRow = (key: ResourceEnum): ResourceRowDef => ({ key, cappedKey: key as CappedResource });
 
-/**
- * Raw materials: harvested or gathered directly from the world.
- * Derived from RESOURCES category.
- */
-const RAW_MATERIAL_ROWS: ResourceRowDef[] = RAW_MATERIAL_RESOURCES.map(
-  (key) => ({ key, cappedKey: key as CappedResource }),
+// Gold is uncapped; research and food are capped.
+const STANDARD_ROWS: ResourceRowDef[] = STANDARD_PANEL_RESOURCES.map(
+  (key) => (key === 'gold' ? { key } : cappedRow(key)),
 );
-
-/**
- * Manufactured resources: crafted from raw materials.
- * Derived from RESOURCES category. Clay appears only after clay making is
- * researched; more manufactured resources will appear here later.
- */
-const MANUFACTURED_ROWS: ResourceRowDef[] = MANUFACTURED_RESOURCES.map(
-  (key) => ({ key, cappedKey: key as CappedResource }),
-);
-
-const METAPHYSICAL_ROWS: ResourceRowDef[] = METAPHYSICAL_RESOURCES.map(
+const RAW_MATERIAL_ROWS: ResourceRowDef[] = RAW_PANEL_RESOURCES.map(cappedRow);
+const MANUFACTURED_ROWS: ResourceRowDef[] = MANUFACTURED_PANEL_RESOURCES.map(cappedRow);
+const METAPHYSICAL_ROWS: ResourceRowDef[] = METAPHYSICAL_PANEL_RESOURCES.map(
   (key) => ({ key, cappedKey: RESOURCES[key].capped ? key as CappedResource : undefined }),
 );
-
-// Influence resources (cultural influence, carried across rebirth) are
-// shown only in debug builds, so a developer can watch the production
-// breakdown while tuning the drama chain. They are not part of the shipped
-// resource panel.
-const INFLUENCE_ROWS: ResourceRowDef[] = INFLUENCE_RESOURCES.map((key) => ({ key }));
+const INFLUENCE_ROWS: ResourceRowDef[] = INFLUENCE_PANEL_RESOURCES.map((key) => ({ key }));
 
 const ResourceRow = (props: {
   row: ResourceRowDef;
@@ -300,22 +280,7 @@ const ResourceRow = (props: {
   );
 };
 
-/** Whether the resource's tech and skill gates are all met. */
-const useResourceVisible = (key: ResourceEnum): (() => boolean) => {
-  const gameState = getGameState();
-  const { unlocksTech, requiresSkills, revealedBySkills } = RESOURCES[key] as ResourceEntry;
-
-  const revealed = (): boolean => {
-    if (!unlocksTech && !revealedBySkills) {return true;}
-    if (unlocksTech && gameState.isTechnologyResearched(unlocksTech)) {return true;}
-
-    return (revealedBySkills ?? []).some((skill) => gameState.hasSkill(skill));
-  };
-
-  return () => revealed()
-    && gameState.isResourceRevealedByVillage(key)
-    && (requiresSkills ?? []).every((skill) => gameState.hasSkill(skill));
-};
+const useResourceVisible = (key: ResourceEnum): (() => boolean) => () => isResourceVisible(key);
 
 const ResourcePanel: Component<{ openTab: (tab: VillageTab) => void }> = (props) => {
   const gameState = getGameState();
@@ -383,11 +348,6 @@ const ResourcePanel: Component<{ openTab: (tab: VillageTab) => void }> = (props)
       <div class="solid-resource-divider" />
       <For each={RAW_MATERIAL_ROWS}>
         {(row) => {
-          // already in STANDARD
-          if (row.key === 'food') {
-            return;
-          }
-
           const isVisible = useResourceVisible(row.key);
 
           return <Show when={isVisible()}><ResourceRow row={row} rates={rates} openTab={props.openTab} /></Show>;
@@ -407,10 +367,6 @@ const ResourcePanel: Component<{ openTab: (tab: VillageTab) => void }> = (props)
         <div class="solid-resource-divider" />
         <For each={METAPHYSICAL_ROWS}>
           {(row) => {
-            if (row.key === 'gold' || row.key === 'research') {
-              return;
-            }
-
             const isVisible = useResourceVisible(row.key);
 
             return <Show when={isVisible()}><ResourceRow row={row} rates={rates} openTab={props.openTab} /></Show>;

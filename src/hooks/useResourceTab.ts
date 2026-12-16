@@ -3,6 +3,7 @@ import { RESOURCES } from '../data/resources.js';
 import type { ResourceEnum } from '../data/resources.js';
 import { isResourceFocusable } from './useResourceFocus.js';
 import type { MarketResource } from '../data/market.js';
+import { RESOURCE_PANEL_GROUPS, INFLUENCE_PANEL_RESOURCES } from '../data/resourcePanel.js';
 
 /**
  * What the resource tab can show: a resource, the population (not a
@@ -149,3 +150,42 @@ export function resetResourceTab(): void {
   setHistoryIndex(-1);
   setResourceTab(null);
 }
+
+/**
+ * The targets the resource panel lists, top to bottom: the population row,
+ * then each visible row of each group. Rows that cannot have a tab (the
+ * influences) are left out, so the result is what up/down navigation walks.
+ * `showInfluence` mirrors the panel's gate on the influence group.
+ */
+export const getResourcePanelOrder = (
+  isVisible: (key: ResourceEnum) => boolean,
+  showInfluence: boolean,
+): ResourceTabTarget[] => {
+  const order: ResourceTabTarget[] = ['population'];
+
+  for (const group of RESOURCE_PANEL_GROUPS) {
+    if (group === INFLUENCE_PANEL_RESOURCES && !showInfluence) { continue; }
+    for (const key of group) {
+      if (isVisible(key) && isResourceTabTarget(key)) { order.push(key); }
+    }
+  }
+
+  return order;
+};
+
+/**
+ * The neighbour of `current` in `order`, `step` rows away (-1 up, 1 down).
+ * Stops at the ends. A current target outside the list (the aether, or no
+ * tab yet) goes to the first row. Null when there is nowhere to go.
+ */
+export const getResourcePanelNeighbour = (
+  order: readonly ResourceTabTarget[],
+  current: ResourceTabTarget | null,
+  step: -1 | 1,
+): ResourceTabTarget | null => {
+  const at = current === null ? -1 : order.indexOf(current);
+
+  if (at === -1) { return order[0] ?? null; }
+
+  return order[at + step] ?? null;
+};

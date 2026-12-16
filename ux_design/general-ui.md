@@ -317,7 +317,14 @@ later entries. Jump buttons are small `.action-button`s
 compact "J B" and "J F" follow the tab in the tab row, and full-titled "Jump
 Back" and "Jump Forward" sit beside the pane heading (`.resource-tab-heading`).
 They are disabled at either end of the list. The `b` key jumps back and
-`shift-b` forward (ignored while a text field has focus).
+`shift-b` forward; from another tab the first press only returns to the
+resource tab. The `r`, `a` and `q` keys open the tab on Research, Aether (once the aether
+counter is visible) and Population. `w` and `s` move the tab to the resource
+above or below in the resource panel (`src/data/resourcePanel.ts` holds the
+row order the panel and these keys share). They skip hidden rows and rows
+without a tab, stop at the ends, and from the Aether tab (or before the tab
+exists) go to the first row. All of these keys are ignored while a text field
+has focus, and all but `b` ignore shift.
 
 The pane has two sections, each a flat `category-heading` followed by its
 list:
