@@ -19,7 +19,7 @@ import SettingsPanel from './components/game/SettingsPanel.js';
 import DiplomacyPanel from './components/game/DiplomacyPanel.js';
 import Tooltip from './components/ui/Tooltip.js';
 import {
-  getResourceTab, getResourceTabName,
+  getResourceTab, getResourceTabName, openResourceTab,
   jumpBack, jumpForward, canJumpBack, canJumpForward,
   getResourceTabHistory, getResourceTabIndex,
 } from './hooks/useResourceTab.js';
@@ -296,7 +296,15 @@ const VillageView: Component<{
               placement="bottom"
             >
               <span class="mana-bullet">•</span>
-              <span class="mana-pool" tabindex="0">
+              <span
+                class="mana-pool"
+                tabindex="0"
+                onClick={() => {
+                  if (openResourceTab('aether')) {
+                    props.setActiveTab('resource');
+                  }
+                }}
+              >
                 <svg class="mana-globe" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
                   <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5" />
                   <ellipse cx="8" cy="8" rx="2.8" ry="6.5" fill="none" stroke="currentColor" stroke-width="1" />
@@ -322,9 +330,11 @@ const VillageView: Component<{
                 onClick={() => props.setActiveTab('resource')}
                 tooltip={key() === 'population'
                   ? 'The buildings that house your people.'
-                  : key() === 'gold'
-                    ? 'The merchant buildings, the merchant job and your active trades.'
-                    : `The buildings and jobs that use ${getResourceTabName(key())}.`}
+                  : key() === 'aether'
+                    ? 'The buildings and jobs that draw on the world aether.'
+                    : key() === 'gold'
+                      ? 'The merchant buildings, the merchant job and your active trades.'
+                      : `The buildings and jobs that use ${getResourceTabName(key())}.`}
               />
             )}
           </Show>

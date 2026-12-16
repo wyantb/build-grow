@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   resetResourceTab, getResourceTab, getResourceTabHistory, getResourceTabIndex,
-  jumpBack, jumpForward, openResourceTab, canJumpBack, canJumpForward,
+  jumpBack, jumpForward, openResourceTab, canJumpBack, canJumpForward, getResourceTabName,
 } from '../useResourceTab.js';
 
 describe('resource tab history', () => {
@@ -63,5 +63,15 @@ describe('resource tab history', () => {
     expect(getResourceTab()).toBe('gold');
     expect(getResourceTabHistory()).toEqual(['population', 'gold']);
     expect(getResourceTabIndex()).toBe(1);
+  });
+
+  it('opens the aether tab and jumps between it and a resource', () => {
+    expect.assertions(5);
+    expect(openResourceTab('aether')).toBe(true);
+    openResourceTab('gold');
+    expect(getResourceTabHistory()).toEqual(['aether', 'gold']);
+    expect(jumpBack()).toBe(true);
+    expect(getResourceTab()).toBe('aether');
+    expect(getResourceTabName('aether')).toBe('Aether');
   });
 });

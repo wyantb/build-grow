@@ -1,7 +1,7 @@
 import { For, Show, createMemo } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
-import { getAvailableJobIds, getResourceTabEntries, getGoldTabEntries } from '../../data/jobs.js';
+import { getAvailableJobIds, getResourceTabEntries, getGoldTabEntries, getAetherTabEntries } from '../../data/jobs.js';
 import { buildingProvidesHousing } from '../../data/buildings.js';
 import { getPinnedTrades } from '../../hooks/useResourceTab.js';
 import type { ResourceTabTarget } from '../../hooks/useResourceTab.js';
@@ -28,6 +28,9 @@ import ResearchTechButton, { isUnresearchedTechVisible } from './ResearchTechBut
  * For research the tab also lists the technologies that are visible but not
  * yet researched, as the Research tab shows them.
  *
+ * For the aether the tab lists the jobs that draw on the world aether and
+ * the buildings that house them.
+ *
  * For the population the tab lists the unlocked buildings that provide
  * housing, built or not, and no jobs.
  */
@@ -48,6 +51,10 @@ const ResourceTabPanel: Component<{ resource: ResourceTabTarget }> = (props) => 
 
     if (target === 'gold') {
       return getGoldTabEntries(visibleJobIds);
+    }
+
+    if (target === 'aether') {
+      return getAetherTabEntries(visibleJobIds);
     }
 
     return getResourceTabEntries(target, visibleJobIds);

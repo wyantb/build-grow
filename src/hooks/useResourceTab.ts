@@ -5,20 +5,21 @@ import { isResourceFocusable } from './useResourceFocus.js';
 import type { MarketResource } from '../data/market.js';
 
 /**
- * What the resource tab can show: a resource, or the population (not a
- * resource, but it has a row in the resource panel of its own). Gold is
- * included: its tab lists the merchant buildings, the merchant job and the
- * active trades.
+ * What the resource tab can show: a resource, the population (not a
+ * resource, but it has a row in the resource panel of its own), or the world
+ * aether (a pool, not a resource; its counter in the resource panel heading
+ * opens the tab). Gold is included: its tab lists the merchant buildings, the
+ * merchant job and the active trades.
  */
-export type ResourceTabTarget = ResourceEnum | 'population';
+export type ResourceTabTarget = ResourceEnum | 'population' | 'aether';
 
 /** The tab and pane title for a target. */
 export const getResourceTabName = (target: ResourceTabTarget): string =>
-  target === 'population' ? 'Population' : RESOURCES[target].name;
+  target === 'population' ? 'Population' : target === 'aether' ? 'Aether' : RESOURCES[target].name;
 
-/** True when a target can have a tab: the population, gold, or a focusable resource. */
+/** True when a target can have a tab: the population, the aether, gold, or a focusable resource. */
 export const isResourceTabTarget = (target: ResourceTabTarget): boolean =>
-  target === 'population' || target === 'gold' || isResourceFocusable(target);
+  target === 'population' || target === 'aether' || target === 'gold' || isResourceFocusable(target);
 
 /**
  * The target the resource tab shows, or `null` before the player has

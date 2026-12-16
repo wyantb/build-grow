@@ -1031,6 +1031,28 @@ export const getResourceTabEntries = (
 };
 
 /**
+ * What the aether tab lists: the jobs among `visibleJobIds` flagged
+ * `aetherTech` (the ones that draw on the world aether), and every building
+ * that houses one, built or not.
+ */
+export const getAetherTabEntries = (
+  visibleJobIds: string[],
+): { jobIds: string[]; buildingIds: Set<BuildingId> } => {
+  const jobIds = visibleJobIds.filter((jobId) => JOBS[jobId]?.aetherTech === true);
+  const buildingIds = new Set<BuildingId>();
+
+  for (const jobId of Object.keys(JOBS)) {
+    const buildingId = BUILDING_FOR_JOB[jobId];
+
+    if (buildingId && JOBS[jobId]?.aetherTech === true) {
+      buildingIds.add(buildingId);
+    }
+  }
+
+  return { jobIds, buildingIds };
+};
+
+/**
  * Buildings that carry no merchant job themselves but raise what the
  * merchants can do (the caravanserai adds a trade position per merchant).
  */
