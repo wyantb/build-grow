@@ -19,6 +19,7 @@ import brian3RbReadyPayload from './debugStates/brian3RbReady.json';
 import brian4RebirthPayload from './debugStates/brian4Rebirth.json';
 
 import brian4Monu2StartQuickPayload from './debugStates/brian4Monu2StartQuick.json';
+import brian4Monu3SteamPayload from './debugStates/brian4Monu3Steam.json';
 /**
  * Named debug presets selectable via `?debugState=<name>`.
  *
@@ -29,7 +30,7 @@ import brian4Monu2StartQuickPayload from './debugStates/brian4Monu2StartQuick.js
  * path so the catalog merge, species rebuild, and story-log defaults all
  * apply.
  */
-export const DEBUG_PRESETS = ['freshGame', 'brianIron', 'brianNearMonu1', 'brianMonuDone1', 'brianRebirth1', 'brianBirth2', 'brianMidMonu2', 'brianRb2Monu2', 'brian2VictorianDone', 'brian2RbReady', 'brian3Rebirth', 'brian3Monu2', 'brian3RbReady', 'brian4Rebirth', 'brian4Monu2StartQuick'] as const;
+export const DEBUG_PRESETS = ['freshGame', 'brianIron', 'brianNearMonu1', 'brianMonuDone1', 'brianRebirth1', 'brianBirth2', 'brianMidMonu2', 'brianRb2Monu2', 'brian2VictorianDone', 'brian2RbReady', 'brian3Rebirth', 'brian3Monu2', 'brian3RbReady', 'brian4Rebirth', 'brian4Monu2StartQuick', 'brian4Monu3Steam'] as const;
 export type DebugPreset = (typeof DEBUG_PRESETS)[number];
 
 /**
@@ -158,6 +159,8 @@ export function _resetDebugTakeoverForTests(): void {
  * * brian4Rebirth — the fourth life, loaded from debugStates/brian4Rebirth.json.
  * * brian4Monu2StartQuick — the fourth life as the second monument begins, loaded from
  *   debugStates/brian4Monu2StartQuick.json.
+ * * brian4Monu3Steam — the fourth life in the third monument's steam stage, loaded from
+ *   debugStates/brian4Monu3Steam.json.
  */
 export function buildDebugState(preset: DebugPreset): WorldState {
   switch (preset) {
@@ -187,6 +190,8 @@ export function buildDebugState(preset: DebugPreset): WorldState {
       return loadDebugStatePayload(brian3RbReadyPayload as unknown as SavePayload);
     case 'brian4Monu2StartQuick':
       return loadDebugStatePayload(brian4Monu2StartQuickPayload as unknown as SavePayload);
+    case 'brian4Monu3Steam':
+      return loadDebugStatePayload(brian4Monu3SteamPayload as unknown as SavePayload);
     case 'brian4Rebirth':
       return loadDebugStatePayload(brian4RebirthPayload as unknown as SavePayload);
     case 'brian3Monu2':
