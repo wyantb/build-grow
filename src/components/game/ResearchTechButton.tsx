@@ -9,6 +9,7 @@ import DivineParticles from './DivineParticles.js';
 import Tooltip from '../ui/Tooltip.js';
 import { timeToIncome, timeToAvailable, formatTime } from '../../utils/formatTimeToAfford.js';
 import { RESOURCES, type ResourceEnum } from '../../data/resources.js';
+import { formatNumber } from '../../utils/formatNumber.js';
 import { WarningIcon } from '../ui/icons.js';
 
 /**
@@ -32,6 +33,9 @@ export const isUnresearchedTechVisible = (
     if (!gameState.hasSkill(skill)) {
       return tech.skillLockedNote !== undefined;
     }
+  }
+  if ((tech.requiresEquipment ?? []).some((id) => !gameState.hasEquipment(id))) {
+    return false;
   }
 
   return true;
@@ -74,10 +78,13 @@ const ResearchTechButton: Component<{ tech: TechnologyEntry }> = (props) => {
 
   const cost = (): Partial<Resource> => ({
     research: researchCost(),
-    ...props.tech.materialCost,
+    ...gameState.getTechMaterialCost(props.tech.id),
   });
 
-  const materialCosts = () => Object.entries(props.tech.materialCost ?? {})
+  // An infinite tech's costs grow without bound, so they read in scientific notation when large.
+  const formatCost = (amount: number): string => (props.tech.infinite ? formatNumber(amount) : String(amount));
+
+  const materialCosts = () => Object.entries(gameState.getTechMaterialCost(props.tech.id))
     .filter(([, v]) => v && v > 0) as [ResourceEnum, number][];
 
   const incomeTime = () => {
@@ -113,11 +120,11 @@ const ResearchTechButton: Component<{ tech: TechnologyEntry }> = (props) => {
           <div class="tooltip-divider" />
           <div class="tooltip-costs">
             <Show when={researchCost() > 0}>
-              <span class="cost">{researchCost()} research</span>
+              <span class="cost">{formatCost(researchCost())} research</span>
             </Show>
             <For each={materialCosts()}>
               {([key, amount]) => (
-                <span class="cost">{amount} {RESOURCES[key].name}</span>
+                <span class="cost">{formatCost(amount)} {RESOURCES[key].name}</span>
               )}
             </For>
           </div>

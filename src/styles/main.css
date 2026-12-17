@@ -2222,6 +2222,29 @@ body.light-mode .dialog-total {
   font-weight: 500;
 }
 
+.job-config-target {
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.job-config-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+
+.job-config-jobs {
+  font-size: 0.8rem;
+  color: #aaa;
+}
+
+body.light-mode .job-config-jobs {
+  color: #666;
+}
+
 .dialog-value {
   color: #8ab4f8;
   font-variant-numeric: tabular-nums;
@@ -3268,6 +3291,19 @@ body.light-mode .diplomacy-hint,
 body.light-mode .diplomacy-empty,
 body.light-mode .village-note {
   color: #555;
+}
+
+.village-discovery-hint {
+  margin: 0;
+  padding: 16px 0;
+  text-align: center;
+  font-style: italic;
+  font-size: 0.85rem;
+  color: #777;
+}
+
+body.light-mode .village-discovery-hint {
+  color: #888;
 }
 
 .village-group {

@@ -1,6 +1,7 @@
 import { createSignal } from 'solid-js';
 import type { ResourceEnum } from '../data/resources.js';
-import { INFLUENCE_RESOURCES } from '../data/resources.js';
+import type { ResourceEntry } from '../data/resources.js';
+import { INFLUENCE_RESOURCES, RESOURCES } from '../data/resources.js';
 
 /**
  * The resource the player is currently focusing by hovering a resource row,
@@ -32,7 +33,7 @@ const NON_FOCUSABLE: ReadonlySet<ResourceEnum> = new Set<ResourceEnum>([
 
 /** True when hovering this resource should drive the focus highlight. */
 export const isResourceFocusable = (key: ResourceEnum): boolean =>
-  !NON_FOCUSABLE.has(key);
+  !NON_FOCUSABLE.has(key) && !(RESOURCES[key] as ResourceEntry).hidden;
 
 /** The currently focused resource, or `null`. Read this from any tab. */
 export const getFocusedResource = (): ResourceEnum | null => focusedResource();

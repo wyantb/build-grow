@@ -16,7 +16,8 @@ import type { InfluenceKey } from '../data/monuments.js';
 import { NEUTRAL_STATS } from '../data/species.js';
 import type { WorldState } from '../types/worldState.js';
 import { isTechnologyResearchedState } from './engineLogic.js';
-import { getAverageStats, getStatFactor } from './stats.js';
+import { getAverageStats, getJobFactor, getStatFactor } from './stats.js';
+import { JOB_STATS } from '../data/jobs.js';
 
 /** Whether the compaction tech is researched, so the project shows in the City Center. */
 export function isCompactionAvailableState(state: WorldState): boolean {
@@ -25,8 +26,8 @@ export function isCompactionAvailableState(state: WorldState): boolean {
 
 /**
  * The fraction of one copy the staffed compactors build each second: every
- * worker adds `COMPACTION_PROGRESS_PER_SECOND` scaled by their faith
- * efficiency.
+ * worker adds `COMPACTION_PROGRESS_PER_SECOND` scaled by the job's stat factor
+ * and, as a secondary mechanic, by their faith efficiency.
  */
 export function getCompactionRatePerSecond(state: WorldState): number {
   const job = state.jobs[COMPACTOR_JOB_ID];
@@ -36,7 +37,8 @@ export function getCompactionRatePerSecond(state: WorldState): number {
   const stats = getAverageStats(job.species, (speciesId) =>
     state.species[speciesId]?.stats ?? NEUTRAL_STATS);
 
-  return job.workers * getStatFactor(stats.faithEfficiency) * COMPACTION_PROGRESS_PER_SECOND;
+  return job.workers * (JOB_STATS[COMPACTOR_JOB_ID] ? getJobFactor(JOB_STATS[COMPACTOR_JOB_ID], stats) : 1)
+    * getStatFactor(stats.faithEfficiency) * COMPACTION_PROGRESS_PER_SECOND;
 }
 
 /** The influence bill of the next copy: the base bill times the monument copy ladder. */

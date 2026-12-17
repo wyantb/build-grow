@@ -28,17 +28,19 @@ The one-time story compaction at time travel is separate (see "Equipment" in
 - **Compactor Hut.** Cheap (10 wood), +1 housing, one compactor slot. The
   limit is the tech's level (`maxBuildingsFromTechLevel`, never below
   `maxBuildings` of 1).
-- **Compactor job.** No production or consumption. Its stat is the new
-  **Faith Efficiency** (`faithEfficiency`, see "Species" below), which both
-  ranks species for the job slot (the job order decides who gets the better
-  species first, as for shamans and diviners) and sets the build rate.
+- **Compactor job.** No production or consumption. Its stats are regular ones
+  (intelligence primary, dexterity secondary), which rank species for the job
+  slot (the job order decides who gets the better species first, as for
+  shamans and diviners) and scale the build rate. **Faith Efficiency**
+  (`faithEfficiency`, see "Species" below) scales the build rate as a secondary
+  mechanic, the way aether sensitivity does for a shaman.
 
 ## The project
 
 - **Rate.** Each second the project advances, as a fraction of one copy, by the
   sum over staffed compactors of `COMPACTION_PROGRESS_PER_SECOND` (0.0005)
-  scaled by the worker's faith efficiency ÷ 100. One gnome (100) takes about
-  2000 s per copy; one elf (75) about 2667 s.
+  scaled by the job's stat factor and by the worker's faith efficiency ÷ 100.
+  At neutral stats one gnome-like worker (100) takes about 2000 s per copy.
 - **Bill.** Influence only. A copy costs `COMPACTION_BASE_INFLUENCE_COST`
   (1.5B) times the monument copy ladder (`getMonumentCostMultiplier`: 1, 4, 6,
   10, 16...), indexed by copies completed this loop.

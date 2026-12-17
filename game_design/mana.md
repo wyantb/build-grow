@@ -66,6 +66,48 @@ The shaman job produces 0.15 research per tick. Its stats are wisdom
 (primary) and intelligence (secondary); aether sensitivity governs only the
 pull. See `jobs.md`.
 
+## Diviners
+
+The diviner (job `diviner`, Scrying Pavilion) is a second puller on the same
+pool, flagged `aetherTech`. Its stats are wisdom (primary) and intelligence
+(secondary), like any job: they rank species for the slot and scale its
+divination time; aether sensitivity governs only the pull.
+
+- **Unlock.** The tech **Diviner Dedication** (`diviner_dedication`, Belle
+  Époque, infinite) shows only while the world wears the Diviner's Staff (see
+  `rebirth.md`, Equipment). Level 1 costs `DIVINER_TECH_BASE_COST` (10,000)
+  research and `DIVINER_TECH_INFLUENCE_COST` (20,000,000) scientific influence;
+  each level multiplies both by `DIVINER_TECH_COST_MULTIPLIER` (2.5). It
+  unlocks the **Scrying Pavilion** (Residential Block, 120 clay and 30 glass,
+  +1 housing, one diviner slot); each level allows one more.
+- **Pull order.** The pullers take their share in job priority order: each
+  takes its rate (`MANA_PULL_RATE` 0.25% for a shaman, `DIVINER_PULL_RATE` 0.4%
+  for a diviner) × sensitivity factor × workers of what the pool still holds, so a puller higher in the Jobs tab leaves less to those below. The
+  shamans' boost reads the shamans' own share; the pool is drained by every
+  puller's share.
+- **Working.** The diviners work while each captures on average at least
+  `DIVINER_AETHER_NEED` (0.1) aether per second. Below that they are starved:
+  they boost nothing, produce no divination time, and a `starved_diviner` job
+  warning shows.
+- **Divination time.** Working diviners produce `divination_time`, a hidden,
+  uncapped resource (`hidden` in the catalog): one per second per diviner. It
+  has no panel row, tooltip line, job filter or storage entry.
+- **Divinations.** The diviner is a configurable booster (`targetConfig`): its
+  wrench toggles two divinations, each its own tech researched after Diviner
+  Dedication (`divination_heavens` 12,000 and `divination_deep` 15,000
+  research, placeholder costs), like the tool lines. **Divine the Heavens**
+  adds +0.5 per diviner to the astronomer and explorer; **Divine the Deep**
+  adds +0.1 per diviner to the copper, tin, iron, coal and zinc miners. Boosts
+  from several diviners add. The diviner consumes no resource, so the toggles
+  cost nothing extra.
+- **Village 5.** Srivijaya is found once geo-knowledge crosses its threshold
+  and `VILLAGE_5_DIVINATION_TIME` (300, five minutes) of divination time is
+  present. A village's `requiresResources` is a pile of
+  resources that must be held, not spent. Every village has a
+  `discoveryHint`; the Diplomacy tab shows the next hidden village's under the
+  found ones: "explore more" before villages 1 to 4, "faith works" before village 5. Befriending it
+  grants `mana_knowledge`.
+
 ## Unlock chain
 
 1. The Faith buy **Foundation - Shamanist Aether Rituals** (1 FP, once) is

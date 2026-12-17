@@ -19,6 +19,14 @@ export interface JobStats {
   primary?: StatName;
   /** The stat that counts half. */
   secondary?: StatName;
+  /**
+   * A stat the job's workers should have at least `min` of. It is a priority,
+   * never a gate: when the job is given a worker it always gets someone. Among
+   * the species still free, those that meet the minimum are tried first, then
+   * the rest; each group is ordered by this stat, then the primary stat, then
+   * the secondary stat, highest first.
+   */
+  requires?: { stat: StatName; min: number };
 }
 
 /**

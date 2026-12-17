@@ -7,7 +7,8 @@ import { getGameState } from './useGameState.js';
 /** Whether the resource's tech and skill gates are all met, so its panel row shows. */
 export const isResourceVisible = (key: ResourceEnum): boolean => {
   const gameState = getGameState();
-  const { unlocksTech, requiresSkills, revealedBySkills } = RESOURCES[key] as ResourceEntry;
+  const { unlocksTech, requiresSkills, revealedBySkills, hidden } = RESOURCES[key] as ResourceEntry;
+  if (hidden) { return false; }
   const revealed = (): boolean => {
     if (!unlocksTech && !revealedBySkills) { return true; }
     if (unlocksTech && gameState.isTechnologyResearched(unlocksTech)) { return true; }

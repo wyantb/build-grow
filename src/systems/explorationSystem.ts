@@ -137,6 +137,10 @@ class ExplorationSystem {
       if (village.requiresBuilding && (this.state.buildingCounts[village.requiresBuilding] ?? 0) <= 0) {
         continue;
       }
+      const required = Object.entries(village.requiresResources ?? {});
+      if (required.some(([key, amount]) => (this.state.resources[key as ResourceEnum] ?? 0) < (amount ?? 0))) {
+        continue;
+      }
       if (geo >= village.discoveryThreshold) {
         village.status = 'discovered';
         changed.push(village);

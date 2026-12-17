@@ -1,5 +1,6 @@
 import type { Village } from '../types/worldState.js';
-import type { ResourceEnum } from './resources.js';
+import type { ResourceEnum, ResourceOptional } from './resources.js';
+import { VILLAGE_5_DIVINATION_TIME } from './divination.js';
 import { MARKET_RESOURCES } from './market.js';
 import { STORIES } from './story.js';
 
@@ -56,6 +57,9 @@ export const VILLAGE_PARTNERED_RESOURCES: readonly ResourceEnum[] = [
   ...new Set(VILLAGE_TRADE_PARTNERS.flatMap((v) => v.resources)),
 ].filter((r) => MARKET_RESOURCES.includes(r as (typeof MARKET_RESOURCES)[number]));
 
+const EXPLORE_MORE_HINT = 'Hmm, maybe we could explore more.';
+const FAITH_POWERED_HINT = 'Hmm, maybe we need some faith works to find more.';
+
 /**
  * The outsider villages on the world map.
  *
@@ -82,15 +86,19 @@ export const VILLAGE_PARTNERED_RESOURCES: readonly ResourceEnum[] = [
  * the `faith_production_knowledge` skill and offers its gnomes on the time
  * travel screen.
  *
- * The fifth village is found by geo-knowledge alone, at four times the fourth
- * village's threshold. *Befriending* it grants the `mana_knowledge` skill.
+ * The fifth village is found by geo-knowledge at four times the fourth
+ * village's threshold, and only once the diviners have built up
+ * `VILLAGE_5_DIVINATION_TIME` of divination time. *Befriending* it grants the `mana_knowledge` skill.
  */
 const VILLAGE_DEFS: ReadonlyArray<{
   id: string;
   name: string;
   discoveryThreshold: number;
   friendlyThreshold: number;
+  /** The faint line the Diplomacy tab shows while this is the next village to find. It hints at what finds it without spelling it out. */
+  discoveryHint: string;
   requiresBuilding?: string;
+  requiresResources?: ResourceOptional;
   unlocks?: VillageUnlocks;
   grantsSkill?: string;
   friendlyGrantsSkill?: string;
@@ -104,6 +112,7 @@ const VILLAGE_DEFS: ReadonlyArray<{
     id: 'village-1',
     name: 'Riverrun',
     discoveryThreshold: 50,
+    discoveryHint: EXPLORE_MORE_HINT,
     friendlyThreshold: 50,
     discoveryStoryId: STORIES.village1.id,
     friendlyStoryId: STORIES.village1Friendly.id,
@@ -116,6 +125,7 @@ const VILLAGE_DEFS: ReadonlyArray<{
     id: 'village-2',
     name: 'Hephaestia',
     discoveryThreshold: 350,
+    discoveryHint: EXPLORE_MORE_HINT,
     friendlyThreshold: 400000,
     // Merely discovering this village makes the avatar wonder whether faith
     // is real: the first skill, and the key to Monuments research.
@@ -128,6 +138,7 @@ const VILLAGE_DEFS: ReadonlyArray<{
     name: 'Ásgarth',
     // assumes a decent chunk of astronomer time put into finding them
     discoveryThreshold: 10000,
+    discoveryHint: EXPLORE_MORE_HINT,
     // Sized so loop 2 still befriends it near its end once village 2's x2.5
     // influence multiplier applies (see the village influence multiplier).
     friendlyThreshold: 16_000_000,
@@ -143,6 +154,7 @@ const VILLAGE_DEFS: ReadonlyArray<{
     // writing, science, magic, art and judgement.
     name: 'Per-Thoth',
     discoveryThreshold: 60000,
+    discoveryHint: EXPLORE_MORE_HINT,
     // Sized so loop 3 reaches it near its end (about 2h10m), under villages 2
     // and 3's x6.25 and the painting/sculpture influence factors of 35 and 50
     friendlyThreshold: 250_000_000,
@@ -162,6 +174,9 @@ const VILLAGE_DEFS: ReadonlyArray<{
     name: 'Srivijaya',
     // 4x-ish village 4, then rounded off. (should hit normal/consistent exponential after this?)
     discoveryThreshold: 250000,
+    discoveryHint: FAITH_POWERED_HINT,
+    // Divination time must be present (held, not spent) to find it.
+    requiresResources: { divination_time: VILLAGE_5_DIVINATION_TIME },
     // 15x village 4.
     friendlyThreshold: 3_750_000_000,
     discoveryStoryId: STORIES.village5.id,
@@ -182,6 +197,7 @@ const VILLAGE_DEFS: ReadonlyArray<{
 export function createInitialVillages(): Village[] {
   return VILLAGE_DEFS.map((v) => ({
     ...v,
+    requiresResources: v.requiresResources && { ...v.requiresResources },
     friendlyBoost: v.friendlyBoost && {
       rebirthSpecies: v.friendlyBoost.rebirthSpecies && { ...v.friendlyBoost.rebirthSpecies },
     },

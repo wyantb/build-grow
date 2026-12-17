@@ -38,6 +38,11 @@ export interface ResourceEntry {
    * Omitted (or 0) on non-manufactured resources.
    */
   tier?: number;
+  /**
+   * A bookkeeping resource the player never sees: no panel row, no tooltip
+   * line, no job filter. Jobs and villages still read and write it.
+   */
+  hidden?: boolean;
   /** The job that produces this resource, for informational display. */
   production: string | null;
   /** Tech that must be researched before the resource is visible. */
@@ -494,6 +499,24 @@ export const RESOURCES = {
     unlocksTech: 'exploration',
   }),
   /**
+   * Seconds of divining the diviners have done this loop. A hidden, uncapped
+   * uncapped bookkeeping resource: working diviners produce it, and a village that
+   * needs divination to be found reads it as a pile of resources that must be
+   * present. It is never shown.
+   */
+  divination_time: makeResource({
+    capped: false,
+    hidden: true,
+    name: 'Divination Time',
+    description: 'Time spent reading the unknown.',
+    baseFactor: 0,
+    baseRarity: 0,
+    tradeable: false,
+    category: 'metaphysical',
+    production: 'diviner',
+    unlocksTech: null,
+  }),
+  /**
    * Cultural influence, generated from plays.
    *
    * A true accrued influence resource: it resets each rebirth. It promotes
@@ -664,7 +687,7 @@ export const MANUFACTURED_RESOURCES = (
 export const METAPHYSICAL_RESOURCES = (
   Object.entries(RESOURCES) as [ResourceEnum, ResourceEntry][]
 )
-  .filter(([, r]) => r.category === 'metaphysical')
+  .filter(([, r]) => r.category === 'metaphysical' && !r.hidden)
   .map(([key]) => key);
 
 /** Influence resources: influence-type (reset each rebirth) prestige currencies. */

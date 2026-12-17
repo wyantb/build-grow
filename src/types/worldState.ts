@@ -243,7 +243,14 @@ export const VillageSchema = z.object({
    * even once its geo-knowledge threshold is crossed. The Observatory
    * gates the second village. Optional; village-1 has none.
    */
+  /** The faint Diplomacy tab line hinting at what finds this village while it is the next one hidden. */
+  discoveryHint: z.string(),
   requiresBuilding: z.string().optional(),
+  /**
+   * Resources that must be present (held, not spent) before this village can
+   * be discovered, even once its geo-knowledge threshold is crossed.
+   */
+  requiresResources: z.record(z.string(), z.number()).optional(),
   /**
    * Content this village unlocks when it turns friendly. Per-world: it is
    * re-granted each birth and revoked on rebirth, because villages reset

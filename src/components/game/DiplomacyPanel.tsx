@@ -28,6 +28,13 @@ const DiplomacyPanel: Component = () => {
     return gameState.getVillages().filter((v) => v.status !== 'undiscovered');
   });
 
+  /** The faint hint at what finds the next village, when one is still hidden and has a hint. */
+  const nextVillageHint = createMemo(() => {
+    const next = gameState.getVillages().find((v) => v.status === 'undiscovered');
+
+    return next?.discoveryHint;
+  });
+
   /**
    * Friendly-village count, read from the reactive village store so the
    * multiplier text updates when a village turns friendly or a save loads.
@@ -95,6 +102,10 @@ const DiplomacyPanel: Component = () => {
             </For>
           </div>
         </div>
+      </Show>
+
+      <Show when={nextVillageHint()}>
+        <p class="village-discovery-hint">{nextVillageHint()}</p>
       </Show>
     </div>
   );

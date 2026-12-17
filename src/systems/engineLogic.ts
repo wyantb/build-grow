@@ -10,7 +10,7 @@
  */
 
 import { BUILDING_TYPES, type BuildingType, getBuildingDisplayName, getHousingUpgradeBonus } from '../data/buildings.js';
-import { getTechCostAtLevel, getTechnology } from '../data/technologies.js';
+import { getTechCostAtLevel, getTechCostFactorAtLevel, getTechnology } from '../data/technologies.js';
 import { JOBS } from '../data/jobs.js';
 import {
   getMonumentCostMultiplier,
@@ -683,7 +683,13 @@ export function canResearchState(state: WorldState, techId: string): boolean {
 
   return tech.prereqs.every((prereq) => isTechnologyResearchedState(state, prereq))
     && hasRequiredSkillsState(state, tech.requiresSkills)
+    && hasRequiredEquipmentState(state, tech.requiresEquipment)
     && !isTechHiddenBySkillState(state, tech);
+}
+
+/** Whether the world wears every piece of equipment in the list (an absent list is met). */
+export function hasRequiredEquipmentState(state: WorldState, equipment: readonly string[] | undefined): boolean {
+  return (equipment ?? []).every((id) => (state.equipment?.[id] ?? 0) > 0);
 }
 
 /**
@@ -702,6 +708,21 @@ export function getTechResearchCostState(state: WorldState, techId: string): num
   if (!tech) {return 0;}
 
   return getTechCostAtLevel(tech, getTechLevelState(state, techId) + 1);
+}
+
+/**
+ * The material bill of the tech's next purchase: its `materialCost`, scaled by
+ * the level factor an `infinite` tech carries.
+ */
+export function getTechMaterialCostState(state: WorldState, techId: string): Partial<Record<ResourceEnum, number>> {
+  const tech = getTechnology(techId);
+  if (!tech?.materialCost) {return {};}
+
+  const factor = getTechCostFactorAtLevel(tech, getTechLevelState(state, techId) + 1);
+
+  return Object.fromEntries(
+    Object.entries(tech.materialCost).map(([key, amount]) => [key, (amount ?? 0) * factor]),
+  );
 }
 
 /** The hidden skill the Instinctive Memory Faith buy grants. */
@@ -729,6 +750,7 @@ export function getTechQueuePlanState(state: WorldState, techId: string): string
     const tech = getTechnology(id);
     if (!tech || tech.grantedOnly) {return null;}
     if (!hasRequiredSkillsState(state, tech.requiresSkills) || isTechHiddenBySkillState(state, tech)) {return null;}
+    if (!hasRequiredEquipmentState(state, tech.requiresEquipment)) {return null;}
 
     let depth = 0;
     for (const prereq of tech.prereqs) {
@@ -775,7 +797,7 @@ export function getResearchQueueWarningsState(state: WorldState): ResearchQueueW
 
   const bill: Array<[ResourceEnum, number]> = [
     ['research', getTechResearchCostState(state, tech.id)],
-    ...(Object.entries(tech.materialCost ?? {}) as Array<[ResourceEnum, number | undefined]>)
+    ...(Object.entries(getTechMaterialCostState(state, tech.id)) as Array<[ResourceEnum, number | undefined]>)
       .map(([key, amount]): [ResourceEnum, number] => [key, amount ?? 0]),
   ];
   const resources = bill
@@ -886,11 +908,9 @@ export function canAffordResearchState(
 
   if (state.resources.research < getTechResearchCostState(state, techId)) {return false;}
 
-  if (tech.materialCost) {
-    for (const [key, amount] of Object.entries(tech.materialCost)) {
-      if ((state.resources[key as keyof Resource] ?? 0) < (amount ?? 0)) {
-        return false;
-      }
+  for (const [key, amount] of Object.entries(getTechMaterialCostState(state, techId))) {
+    if ((state.resources[key as keyof Resource] ?? 0) < (amount ?? 0)) {
+      return false;
     }
   }
 

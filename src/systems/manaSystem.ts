@@ -5,6 +5,7 @@
  * rates, tooltips and tests read through here. See `game_design/mana.md`.
  */
 import { MONUMENTS, MONUMENT_STEPS } from '../data/monuments.js';
+import { DIVINER_AETHER_NEED, DIVINER_JOB_ID, DIVINER_PULL_RATE } from '../data/divination.js';
 import { RESOURCES } from '../data/resources.js';
 import type { CappedResource, ResourceEnum } from '../data/resources.js';
 import {
@@ -30,21 +31,75 @@ import {
   isMonumentBuilding,
 } from './engineLogic.js';
 
+/** The jobs that pull aether from the world pool. */
+const PULLER_JOB_IDS: readonly string[] = [SHAMAN_JOB_ID, DIVINER_JOB_ID];
+
+/** The share of the pool one neutral worker of a puller job pulls each second. */
+const PULL_RATES: Readonly<Record<string, number>> = {
+  [SHAMAN_JOB_ID]: MANA_PULL_RATE,
+  [DIVINER_JOB_ID]: DIVINER_PULL_RATE,
+};
+
 /**
- * The mana the staffed shamans pull from the pool each second: every shaman
- * takes `MANA_PULL_RATE` of the current pool, scaled by their mana
- * sensitivity. Never more than the pool holds.
+ * The aether each puller job captures per second. Pullers draw in job
+ * priority order: each takes its rate (`MANA_PULL_RATE` for a shaman,
+ * `DIVINER_PULL_RATE` for a diviner) of what is left in the pool per worker, scaled by the workers' aether sensitivity, so a puller higher in the
+ * job order leaves less for the ones below it. Never more than the pool holds.
  */
+export function getManaCaptures(state: WorldState): Map<string, number> {
+  const captures = new Map<string, number>();
+  const order = state.jobOrder ?? [];
+  const rank = (jobId: string): number => {
+    const index = order.indexOf(jobId);
+
+    return index === -1 ? Number.MAX_SAFE_INTEGER : index;
+  };
+  let remaining = Math.max(0, state.worldMana);
+
+  for (const jobId of [...PULLER_JOB_IDS].sort((a, b) => rank(a) - rank(b))) {
+    const job = state.jobs[jobId];
+
+    if (!job || job.workers <= 0 || remaining <= 0) {
+      captures.set(jobId, 0);
+      continue;
+    }
+
+    const stats = getAverageStats(job.species, (speciesId) =>
+      state.species[speciesId]?.stats ?? NEUTRAL_STATS);
+    const pull = job.workers * getStatFactor(stats.manaSensitivity) * (PULL_RATES[jobId] ?? MANA_PULL_RATE);
+    const captured = Math.min(remaining, Math.max(0, pull) * remaining);
+
+    captures.set(jobId, captured);
+    remaining -= captured;
+  }
+
+  return captures;
+}
+
+/** The mana the staffed shamans pull from the pool each second. */
 export function getManaCapturePerSecond(state: WorldState): number {
-  const job = state.jobs[SHAMAN_JOB_ID];
+  return getManaCaptures(state).get(SHAMAN_JOB_ID) ?? 0;
+}
 
-  if (!job || job.workers <= 0 || state.worldMana <= 0) {return 0;}
+/** The mana every puller (shamans and diviners) pulls from the pool each second. */
+export function getTotalManaCapturePerSecond(state: WorldState): number {
+  let total = 0;
 
-  const stats = getAverageStats(job.species, (speciesId) =>
-    state.species[speciesId]?.stats ?? NEUTRAL_STATS);
-  const pull = job.workers * getStatFactor(stats.manaSensitivity) * MANA_PULL_RATE;
+  for (const captured of getManaCaptures(state).values()) {total += captured;}
 
-  return Math.max(0, pull) * state.worldMana;
+  return total;
+}
+
+/**
+ * Whether the diviners are working: at least one is staffed and each captures
+ * on average at least `DIVINER_AETHER_NEED` aether per second.
+ */
+export function isDivinerWorkingState(state: WorldState): boolean {
+  const workers = state.jobs[DIVINER_JOB_ID]?.workers ?? 0;
+
+  if (workers <= 0) {return false;}
+
+  return (getManaCaptures(state).get(DIVINER_JOB_ID) ?? 0) / workers >= DIVINER_AETHER_NEED;
 }
 
 /** The production multiplier a given capture rate grants the boosted district. */

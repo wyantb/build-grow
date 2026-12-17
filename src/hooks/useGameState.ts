@@ -27,6 +27,7 @@ import {
   canRebirthState,
   isTechnologyResearchedState,
   getTechLevelState,
+  getTechMaterialCostState,
   getTechResearchCostState,
   isResourceRevealedByVillageState,
   getWiPanelRows as getWiPanelRowsState,
@@ -1518,6 +1519,17 @@ export const useGameState = () => {
     techId,
   );
 
+  /** The material bill of a tech's next purchase; reads the store for tracking. */
+  const getTechMaterialCost = (techId: string) => {
+    void state.researchedTechnologies.length;
+    void state.techLevels[techId];
+
+    return getTechMaterialCostState(state, techId);
+  };
+
+  /** Whether this world wears a piece of equipment; reads the store for tracking. */
+  const hasEquipment = (equipmentId: string): boolean => (state.equipment[equipmentId] ?? 0) > 0;
+
   const canResearch = (techId: string): boolean => {
     return canResearchState(state, techId);
   };
@@ -1759,6 +1771,9 @@ export const useGameState = () => {
     }
     // The idle-compactor warning reads the project toggle.
     void state.compaction.building;
+    // The starved-diviner warning reads the pool and the pullers' order.
+    void state.worldMana;
+    void state.jobOrder.join(',');
     // The idle-booster warning reads the booster settings and the researched techs.
     void state.prestige.boostPreferences;
     void state.researchedTechnologies.length;
@@ -1824,6 +1839,8 @@ export const useGameState = () => {
     getTechnologyCatalog,
     isTechnologyResearched,
     getTechLevel,
+    getTechMaterialCost,
+    hasEquipment,
     getTechResearchCost,
     canResearch,
     canAffordResearch,

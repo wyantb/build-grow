@@ -5,6 +5,7 @@ import { getGameState } from '../../hooks/useGameState.js';
 import { JOB_STATS, getJobCategoryPills, jobProducesResource, JOBS } from '../../data/jobs.js';
 import type { JobCategoryPill } from '../../data/jobs.js';
 import { RESOURCES, RESOURCE_DISPLAY_ORDER } from '../../data/resources.js';
+import type { ResourceEntry } from '../../data/resources.js';
 import type { ResourceEnum } from '../../data/resources.js';
 import { getFocusedResource } from '../../hooks/useResourceFocus.js';
 import { SPECIES } from '../../data/species.js';
@@ -139,7 +140,8 @@ const getJobTooltip = (
   // granter that also produces goods (the research assistant) keeps the
   // production tooltip and lists its boosts under it.
   const producesGoods = Object.keys(JOBS[jobId]?.production ?? {})
-    .some((key) => RESOURCES[key as keyof typeof RESOURCES]?.category !== 'influence');
+    .some((key) => RESOURCES[key as keyof typeof RESOURCES]?.category !== 'influence'
+      && !(RESOURCES[key as keyof typeof RESOURCES] as ResourceEntry).hidden);
   const isByTechGranter = Boolean(JOBS[jobId]?.boosts?.byTech) && !producesGoods;
   if (isByTechGranter) {
     const breakdown = engine.getGranterBreakdown(jobId);
@@ -242,7 +244,8 @@ const getJobTooltip = (
   // The first resource in the job's production table is the headline unless
   // the job names one (HEADLINE_RESOURCE); the others are side products,
   // shown as "Also" lines.
-  const producedEntries = Object.entries(job.production).filter(([, rate]) => rate > 0);
+  const producedEntries = Object.entries(job.production)
+    .filter(([key, rate]) => rate > 0 && !(RESOURCES[key as keyof typeof RESOURCES] as ResourceEntry).hidden);
   const headlineKey = HEADLINE_RESOURCE[jobId];
   const producedResource = producedEntries.find(([key]) => key === headlineKey)
     ?? producedEntries[0];
@@ -524,6 +527,11 @@ const JobRow: Component<{
   const warningMessage = (w: ReturnType<typeof jobWarnings>[number]): string => {
     if (w.kind === 'idle_booster') {
       return 'This booster job is doing nothing: no boost target is switched on, so it boosts nothing and consumes nothing. Use the wrench to pick what it boosts.';
+    }
+
+    if (w.kind === 'starved_diviner') {
+      // TODO BRIAN: Claude-written copy, needs a flavor pass.
+      return 'The aether is too thin to divine the unknown: your diviners cannot capture enough of it, so they boost nothing. Wait for the next pulse, staff fewer shamans, or set this job above them in the jobs tab.';
     }
 
     if (w.kind === 'idle_compactor') {

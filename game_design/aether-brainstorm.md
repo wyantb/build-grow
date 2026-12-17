@@ -135,9 +135,7 @@ Efficiency 0.9x shared, not 0.75x. Some divinations draw more than others.
 
 - **A diviner is a puller.** It adds to the same `sum of pull factors` the
   shamans use, so shamans and diviners compete for one pool (and for gnome and
-  elf sensitivity). Shaman prioritization settings could later say who gets fed
-  first. This keeps the world-pool idea honest: the aether you put into
-  divining is aether you did not put into the district boost.
+  elf sensitivity). Pulls processed in job priority order
 - **Threshold in captured/s, not pool size.** Each divination (target) needs
   its own diviner to capture at least `need` aether/s that tick, in the same
   units as the shaman boost. At a pool of 100 a neutral puller gets 0.25/s, so
@@ -145,8 +143,8 @@ Efficiency 0.9x shared, not 0.75x. Some divinations draw more than others.
   Pulse randomness (0.5x to 1.5x) means the pool swings roughly 100 to 160,
   so the higher needs genuinely flicker off after a weak pulse.
 - **Off and warning.** A diviner whose capture fell below a divination's
-  need within the last 5 s shows the idle-style warning ("the air is too thin
-  to read the ground"). Same warning plumbing as the low-aether-efficiency
+  need within the last 5 s shows the idle-style warning ("the aether is too thin
+  to divine the unknown"). Same warning plumbing as the low-aether-efficiency
   species warning; `aetherTech: true` already marks aether jobs.
 - **Targets and strength.** Raw "rare" resources: copper, tin, iron ore,
   coal, zinc (not wood, stone, food, clay, sand, lime). Steam engineers give
@@ -179,9 +177,9 @@ house.
 
 ### The mechanic as described
 
-At the time travel screen the player may **compact** influence into a staff
-for the next loop. Cost is at least 1.5B and `2^n` for more. It does not
-survive loops (spend it on the screen or it goes poof). Each staff picks an
+At the time travel screen the player may **compact** influence. This can be used to build equip e.g. fashioned onto a diviner's staff.
+Cost is at least 1.5B and `100^n` for more. It does not
+survive loops (spend required before looping). Each loop picks an
 option. A gnome device is the in-world explanation (their influence and
 machining knowledge).
 

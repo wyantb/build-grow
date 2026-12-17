@@ -3,7 +3,14 @@ import { RESOURCES, type ResourceEnum } from './resources.js';
 import { getUnitsPerTrade } from './market.js';
 import type { BuildingId } from './buildings.js';
 import type { JobStats } from '../systems/stats.js';
+import { REQUIRED_STAT_MINIMUM } from './jobWarnings.js';
 import { COMPACTOR_BUILDING_ID, COMPACTOR_JOB_ID } from './compaction.js';
+import {
+  DIVINATION_DEEP_TECH_ID,
+  DIVINATION_HEAVENS_TECH_ID,
+  DIVINER_BUILDING_ID,
+  DIVINER_JOB_ID,
+} from './divination.js';
 
 // Per-tick production rates (engine runs at 5 ticks/sec)
 // Settler: 0.2 food/s → 0.04/tick
@@ -212,9 +219,41 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: COMPACTOR_BUILDING_ID,
-    production: ZERO,
+    production: { research: 0.2 },
     consumption: ZERO,
     divinetech: true,
+  },
+  [DIVINER_JOB_ID]: {
+    id: DIVINER_JOB_ID,
+    name: 'Diviner',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Draws on the world aether to read what is hidden. Works only while enough aether reaches them. Choose what they divine with the wrench; each diviner adds to the boost.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: DIVINER_BUILDING_ID,
+    // 0.2 divination time/tick → 1 second of divining per second worked.
+    production: { resource: 0.1, divination_time: 0.2 },
+    consumption: ZERO,
+    aetherTech: true,
+    targetConfig: { consumptionPerExtraTarget: 0.9 },
+    boosts: {
+      perWorker: 0.5,
+      byTech: {
+        // The heavens: +50% per diviner.
+        [DIVINATION_HEAVENS_TECH_ID]: {
+          astronomer: 0.5,
+          explorer: 0.5,
+        },
+        // The deep: +10% per diviner, on the rare raw miners.
+        [DIVINATION_DEEP_TECH_ID]: {
+          copper_miner: 0.1,
+          tin_miner: 0.1,
+          iron_miner: 0.1,
+          coal_miner: 0.1,
+          zinc_miner: 0.1,
+        },
+      },
+    },
   },
   copper_miner: {
     id: 'copper_miner',
@@ -712,8 +751,9 @@ export const JOB_STATS: JobStatsCompleteMap = {
   unemployed: null,
   merchant: null,
   chief: { primary: 'wisdom', secondary: 'charisma' },
-  shaman: { primary: 'charisma', secondary: 'wisdom' },
-  [COMPACTOR_JOB_ID]: { primary: 'faithEfficiency' },
+  shaman: { primary: 'charisma', secondary: 'wisdom', requires: { stat: 'manaSensitivity', min: REQUIRED_STAT_MINIMUM } },
+  [COMPACTOR_JOB_ID]: { primary: 'intelligence', secondary: 'dexterity', requires: { stat: 'faithEfficiency', min: REQUIRED_STAT_MINIMUM } },
+  [DIVINER_JOB_ID]: { primary: 'wisdom', secondary: 'intelligence', requires: { stat: 'manaSensitivity', min: REQUIRED_STAT_MINIMUM } },
   librarian: null,
   explorer: { primary: 'wisdom', secondary: 'constitution' },
   playwright: { primary: 'charisma', secondary: 'intelligence' },

@@ -90,9 +90,9 @@ describe('the faith efficiency stat', () => {
     expect(REBIRTH_STATS).not.toContain('faithEfficiency');
   });
 
-  it('is what the compactor job leans on', () => {
+  it('is a secondary mechanic: the compactor job leans on regular stats', () => {
     expect.assertions(2);
-    expect(JOB_STATS[COMPACTOR_JOB_ID]).toEqual({ primary: 'faithEfficiency' });
+    expect(JOB_STATS[COMPACTOR_JOB_ID]).toEqual({ primary: 'intelligence', secondary: 'dexterity', requires: { stat: 'faithEfficiency', min: 50 } });
     expect(getJobFactor(JOB_STATS[COMPACTOR_JOB_ID]!, getSpecies('gnome')!.baseStats))
       .toBeGreaterThan(getJobFactor(JOB_STATS[COMPACTOR_JOB_ID]!, getSpecies('elf')!.baseStats));
   });

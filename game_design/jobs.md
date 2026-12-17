@@ -99,17 +99,38 @@ pull scales with the shaman's aether sensitivity, not the job stats. See
 
 | Job | Building | Production | Consumption | Stats (primary/secondary) |
 |-----|----------|------------|-------------|---------------------------|
-| Compactor | Compactor Hut | — | — | faith efficiency / — |
+| Compactor | Compactor Hut | — | — | intelligence / dexterity (faith efficiency scales the build rate) |
 
 The compactor makes nothing itself: staffed compactors build the influence
-compaction project in the City Center, at a rate set by their faith
-efficiency. See `game_design/compaction.md`.
+compaction project in the City Center, at a rate set by their stats and, as a
+secondary mechanic, their faith efficiency. See `game_design/compaction.md`.
+
+## Diviner
+
+| Job | Building | Production | Consumption | Stats (primary/secondary) |
+|-----|----------|------------|-------------|---------------------------|
+| Diviner | Scrying Pavilion | divination time (hidden) | — | wisdom / intelligence (aether sensitivity governs the pull) |
+
+The diviner pulls world aether like a shaman and, while it captures enough,
+boosts astronomers and explorers (+0.5 each) and the rare-ore miners (+0.1
+each) by the divinations the wrench switches on. See `game_design/mana.md`.
+
+## Required stats
+
+A job's `JOB_STATS` entry may carry `requires: { stat, min }`
+(`REQUIRED_STAT_MINIMUM`, 50). The shaman and diviner require aether
+sensitivity, the compactor faith efficiency. It is a priority, never a gate: a
+worker given to the job always gets some species. Among the species still free,
+those with at least `min` of the stat are tried first, then the rest, and each
+group is ordered by the required stat, then the primary stat, then the
+secondary stat, highest first. A world of only humans therefore still staffs
+every job. Jobs without `requires` take the species with the best job factor.
 
 ## Job category flags
 
 `aetherTech` and `steamtech` are optional flags on a job in `src/data/jobs.ts`.
 The Jobs tab's Aether and Steam category filters select the jobs carrying them
-(the shaman; the steam fitter and steam engineer). An option appears only when
+(the shaman and diviner; the steam fitter and steam engineer). An option appears only when
 a visible job carries the flag.
 
 ## Job warnings
@@ -127,6 +148,10 @@ every read, and nothing is saved.
 - **Idle booster.** A staffed job with `targetConfig` that powers no target
   (none researched, or every box unchecked) warns once, since it consumes and
   boosts nothing. Unstaffed, or with any target on, it never warns.
+
+- **Starved diviner.** A staffed diviner warns while the aether it captures is
+  below `DIVINER_AETHER_NEED` per diviner (see `mana.md`), since it then boosts
+  nothing.
 
 - **Idle compactor.** A staffed compactor warns while the compaction project
   is toggled off, since it then makes no progress (see `compaction.md`). It

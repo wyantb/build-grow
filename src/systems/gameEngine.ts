@@ -2,6 +2,7 @@ import { getBuyPrice, getSellPrice } from '../data/market.js';
 import { COMPACTION_COMPLETE_EPSILON } from '../data/compaction.js';
 import { getCompactionCopyCostState, getCompactionRatePerSecond, getCompactionSourceState, getCompactionStatusState, getCompactionTickDraw, isCompactionAvailableState } from './compaction.js';
 import type { CompactionStatus } from './compaction.js';
+import { DIVINER_JOB_ID } from '../data/divination.js';
 import { getEquipment, COMPACTED_INFLUENCE_EQUIPMENT, COMPACTED_INFLUENCE_PER_COMPACTION, COMPACTION_FAITH_POWER_COST, EQUIPMENT_SKILL_ID, getEquipmentResourceMultiplier } from '../data/equipment.js';
 import { createInitialState } from '../types/worldState.js';
 import type { WorldState, Resource, Stats, Job, PendingRebirth, StoryLogEntry, StorySettings, Settings } from '../types/worldState.js';
@@ -94,6 +95,8 @@ import { clampTooltipDelay } from '../data/settings.js';
 import {
   getJobShamanBoostState,
   getManaCapturePerSecond,
+  getTotalManaCapturePerSecond,
+  isDivinerWorkingState,
   getShamanBoostState,
   resolveShamanDistrict,
 } from './manaSystem.js';
@@ -106,6 +109,8 @@ import {
   canResearchState as canResearchFn,
   canAffordResearchState as canAffordResearchFn,
   getTechLevelState,
+  getTechMaterialCostState,
+  hasRequiredEquipmentState,
   getTechResearchCostState,
   getTechQueuePlanState,
   hasResearchQueueState,
@@ -720,7 +725,7 @@ class GameEngine {
       pulse();
     }
 
-    state.worldMana -= Math.min(state.worldMana, getManaCapturePerSecond(state) * tickSeconds);
+    state.worldMana -= Math.min(state.worldMana, getTotalManaCapturePerSecond(state) * tickSeconds);
     state.worldMana *= Math.pow(0.5, tickSeconds / MANA_HALF_LIFE);
 
     state.shamanDistrict = resolveShamanDistrict(state);
@@ -915,7 +920,8 @@ class GameEngine {
       const toolBoost = this.getJobToolBoost(job.id, activeGranters, unlockedTechs);
       const consumptionBoost = this.getJobToolBoost(job.id, activeGranters, unlockedTechs, true);
 
-      let canAfford = true;
+      // Diviners that cannot capture enough aether do no divining.
+      let canAfford = job.id !== DIVINER_JOB_ID || isDivinerWorkingState(this.state);
       for (const key of RESOURCE_DISPLAY_ORDER) {
         if (job.consumption[key] && job.consumption[key] * consumptionBoost * job.workers > this.state.resources[key]) {
           canAfford = false;
@@ -1409,6 +1415,8 @@ class GameEngine {
     for (const [jobId, job] of Object.entries(this.state.jobs)) {
       if (!JOBS[jobId]?.boosts) {continue;}
       if (job.workers <= 0) {continue;}
+      // Diviners boost only while enough aether reaches them.
+      if (jobId === DIVINER_JOB_ID && !isDivinerWorkingState(this.state)) {continue;}
 
       let canAfford = true;
       for (const key of RESOURCE_DISPLAY_ORDER) {
@@ -2464,6 +2472,7 @@ class GameEngine {
       // Visible = every prerequisite is already researched.
       if (!tech.prereqs.every((prereq) => this.isTechnologyResearched(prereq))) {continue;}
       if (!hasRequiredSkillsState(this.state, tech.requiresSkills)) {continue;}
+      if (!hasRequiredEquipmentState(this.state, tech.requiresEquipment)) {continue;}
       if (isTechHiddenBySkillState(this.state, tech)) {continue;}
 
       visible++;
@@ -3339,7 +3348,7 @@ class GameEngine {
   ): string[] {
     const jobStats = JOB_STATS[job.id];
 
-    const scored: { speciesId: string; score: number }[] = [];
+    const scored: { speciesId: string; stats: Stats; meets: boolean; score: number }[] = [];
 
     for (const [speciesId, count] of Object.entries(remaining)) {
       if (count <= 0) {
@@ -3352,12 +3361,27 @@ class GameEngine {
         continue;
       }
 
+      const requires = jobStats?.requires;
+      const meets = !requires || stats[requires.stat] >= requires.min;
       const score = jobStats ? getJobFactor(jobStats, stats) : 1;
 
-      scored.push({ speciesId, score });
+      scored.push({ speciesId, stats, meets, score });
     }
 
-    scored.sort((a, b) => b.score - a.score);
+    // A job with a required stat tries the species that meet it first; within a
+    // group the required stat, then the primary, then the secondary decide,
+    // highest first. A job always gets someone: no species is ever ruled out.
+    // Any other job simply takes the best job factor.
+    const required = jobStats?.requires;
+    const statOf = (entry: { stats: Stats }, stat: StatName | undefined): number =>
+      stat ? entry.stats[stat] : 0;
+
+    scored.sort((a, b) => required
+      ? Number(b.meets) - Number(a.meets)
+        || statOf(b, required.stat) - statOf(a, required.stat)
+        || statOf(b, jobStats?.primary) - statOf(a, jobStats?.primary)
+        || statOf(b, jobStats?.secondary) - statOf(a, jobStats?.secondary)
+      : b.score - a.score);
 
     return scored.map((entry) => entry.speciesId);
   }
@@ -4099,7 +4123,7 @@ class GameEngine {
 
     // The same canAfford gate as the tick loop: a granter that cannot pay
     // for its consumption grants (and consumes) nothing this tick.
-    let canAfford = true;
+    let canAfford = jobId !== DIVINER_JOB_ID || isDivinerWorkingState(this.state);
     const consumption = job?.consumption ?? JOBS[jobId]?.consumption ?? {};
     for (const key of RESOURCE_DISPLAY_ORDER) {
       if (consumption[key] && consumption[key] * workers > this.state.resources[key]) {
@@ -4375,7 +4399,8 @@ class GameEngine {
       const toolBoost = this.getJobToolBoost(job.id, activeGranters, unlockedTechs);
       const consumptionBoost = this.getJobToolBoost(job.id, activeGranters, unlockedTechs, true);
 
-      let canAfford = true;
+      // Diviners that cannot capture enough aether do no divining.
+      let canAfford = job.id !== DIVINER_JOB_ID || isDivinerWorkingState(this.state);
       for (const key of RESOURCE_DISPLAY_ORDER) {
         if (job.consumption[key] && job.consumption[key] * consumptionBoost * job.workers > this.state.resources[key]) {
           canAfford = false;
@@ -4537,7 +4562,8 @@ class GameEngine {
 
       // A job that cannot pay for its consumption is skipped entirely, so
       // it contributes neither production nor consumption this tick.
-      let canAfford = true;
+      // Diviners that cannot capture enough aether do no divining.
+      let canAfford = job.id !== DIVINER_JOB_ID || isDivinerWorkingState(this.state);
       for (const key of RESOURCE_DISPLAY_ORDER) {
         if (job.consumption[key] && job.consumption[key] * consumptionBoost * job.workers > this.state.resources[key]) {
           canAfford = false;
@@ -4750,7 +4776,8 @@ class GameEngine {
       const factor = this.getJobFactor(job);
       const toolBoost = this.getJobToolBoost(job.id, activeGranters, unlockedTechs);
       const consumptionBoost = this.getJobToolBoost(job.id, activeGranters, unlockedTechs, true);
-      let canAfford = true;
+      // Diviners that cannot capture enough aether do no divining.
+      let canAfford = job.id !== DIVINER_JOB_ID || isDivinerWorkingState(this.state);
       for (const key of RESOURCE_DISPLAY_ORDER) {
         if (job.consumption[key] && job.consumption[key] * consumptionBoost * job.workers > this.state.resources[key]) {
           canAfford = false;
@@ -4978,10 +5005,8 @@ class GameEngine {
 
     // A tech may carry an optional materialCost — physical resources
     // charged on top of the research points. See canAffordResearchState.
-    if (tech.materialCost) {
-      for (const [key, amount] of Object.entries(tech.materialCost)) {
-        this.state.resources[key as keyof typeof this.state.resources] -= amount ?? 0;
-      }
+    for (const [key, amount] of Object.entries(getTechMaterialCostState(this.state, techId))) {
+      this.state.resources[key as keyof typeof this.state.resources] -= amount ?? 0;
     }
 
     // A tech may carry an optional grant — resources credited the instant

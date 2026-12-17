@@ -31,7 +31,7 @@ const JobConfigDialog: Component<{
       >
       <Show
         when={(config()?.targets.length ?? 0) > 0}
-        fallback={<div class="dialog-row">Research a steam-driven technology to choose what this job powers.</div>}
+        fallback={<div class="dialog-row">Research a technology that gives this job something to boost.</div>}
       >
         <div class="dialog-row">
           <button class="settings-button" onClick={() => setAll(true)}>Check all</button>
@@ -39,24 +39,29 @@ const JobConfigDialog: Component<{
         </div>
         <For each={config()?.targets ?? []} keyed={(t) => t.techId}>
           {(target) => (
-            <label class="research-toggle dialog-row">
+            <label class="research-toggle dialog-row job-config-target">
               <input
                 type="checkbox"
                 checked={target().enabled}
                 onChange={(e) => gameState.setBoostTarget(props.jobId, target().techId, e.currentTarget.checked)}
               />
-              <span class="dialog-label">{target().jobNames.join(', ')}</span>
+              &nbsp;
+              <span class="job-config-text">
+                <span class="job-config-jobs">{target().jobNames.join(', ')}</span>
+              </span>
             </label>
           )}
         </For>
-        <div class="dialog-divider" />
-        <div class="dialog-row">
-          <span class="dialog-label">Engineer Upkeep</span>
-          <span class="dialog-value">{`×${(config()?.consumptionMultiplier ?? 1).toFixed(2)} steam parts`}</span>
-        </div>
-        <div class="dialog-row">
-          Notes: powered jobs both consume (typically 2x) and produce (typically 2.1-2.25x) more.
-        </div>
+        <Show when={props.jobId === 'steam_engineer'}>
+          <div class="dialog-divider" />
+          <div class="dialog-row">
+            <span class="dialog-label">Engineer Upkeep</span>
+            <span class="dialog-value">{`×${(config()?.consumptionMultiplier ?? 1).toFixed(2)} steam parts`}</span>
+          </div>
+          <div class="dialog-row">
+            Notes: powered jobs both consume (typically 2x) and produce (typically 2.1-2.25x) more.
+          </div>
+        </Show>
       </Show>
     </Dialog>
   );

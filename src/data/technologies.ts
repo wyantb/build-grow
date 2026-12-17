@@ -1,5 +1,14 @@
 import type { ResourceOptional } from '../types/worldState.js';
 import { COMPACTION_TECH_BASE_COST, COMPACTION_TECH_COST_MULTIPLIER, COMPACTION_TECH_ID } from './compaction.js';
+import {
+  DIVINATION_DEEP_TECH_ID,
+  DIVINATION_HEAVENS_TECH_ID,
+  DIVINER_EQUIPMENT_ID,
+  DIVINER_TECH_BASE_COST,
+  DIVINER_TECH_COST_MULTIPLIER,
+  DIVINER_TECH_ID,
+  DIVINER_TECH_INFLUENCE_COST,
+} from './divination.js';
 
 /**
  * Technologies the player can research.
@@ -90,6 +99,12 @@ export interface Technology {
    */
   skillLockedNote?: string;
   /**
+   * Equipment the world must wear before this tech can be researched or even
+   * appears. Equipment is per-loop gear made at the time travel screen (see
+   * `data/equipment.ts`).
+   */
+  requiresEquipment?: string[];
+  /**
    * Skills that hide this tech once the avatar knows any of them. A tech the
    * avatar has already tried and abandoned stays out of the research panel
    * and cannot be researched in later worlds.
@@ -119,7 +134,7 @@ export interface Technology {
    * queues level 1.
    */
   infinite?: boolean;
-  /** The cost multiplier per level of an `infinite` tech. */
+  /** The cost multiplier per level of an `infinite` tech, applied to its research and its `materialCost`. */
   scaleFactor?: number;
 }
 
@@ -694,6 +709,40 @@ export const TECHNOLOGIES = {
     scaleFactor: COMPACTION_TECH_COST_MULTIPLIER,
     divinetech: true,
   }),
+  [DIVINER_TECH_ID]: makeTech({
+    id: DIVINER_TECH_ID,
+    name: 'Diviner Dedication',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Your staff hums when the right villager holds it. Dedicate your people to reading the unknown: unlocks the Scrying Pavilion and the diviner, who draws on the world aether to sharpen the work of astronomers, explorers and the miners of rare ores. Each further level allows one more Scrying Pavilion.',
+    researchCost: DIVINER_TECH_BASE_COST,
+    materialCost: { scientific_influence: DIVINER_TECH_INFLUENCE_COST },
+    prereqs: [],
+    period: 'belle_epoque',
+    requiresEquipment: [DIVINER_EQUIPMENT_ID],
+    infinite: true,
+    scaleFactor: DIVINER_TECH_COST_MULTIPLIER,
+    divinetech: true,
+  }),
+  [DIVINATION_HEAVENS_TECH_ID]: makeTech({
+    id: DIVINATION_HEAVENS_TECH_ID,
+    name: 'Divine the Heavens',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Diviners read the sky and the far horizon, sharpening astronomers and explorers. Switch it on with the diviner\'s wrench.',
+    // TODO BRIAN: placeholder research cost.
+    researchCost: 12000,
+    prereqs: [DIVINER_TECH_ID],
+    period: 'belle_epoque',
+  }),
+  [DIVINATION_DEEP_TECH_ID]: makeTech({
+    id: DIVINATION_DEEP_TECH_ID,
+    name: 'Divine the Deep',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Diviners read the ground, sharpening the miners of copper, tin, iron, coal and zinc. Switch it on with the diviner\'s wrench.',
+    // TODO BRIAN: placeholder research cost.
+    researchCost: 15000,
+    prereqs: [DIVINER_TECH_ID],
+    period: 'belle_epoque',
+  }),
   academic_organization: makeTech({
     id: 'academic_organization',
     name: 'Academic Organization',
@@ -842,10 +891,14 @@ const technologiesById = new Map(technologyEntries.map((t) => [t.id, t]));
 
 export const getTechnology = (id: TechnologyId | string): TechnologyEntry | undefined => technologiesById.get(id as TechnologyId);
 
+/** The factor a tech's costs (research and material) are multiplied by at a level: 1 for a one-shot tech. */
+export const getTechCostFactorAtLevel = (tech: TechnologyEntry, level: number): number =>
+  tech.infinite ? (tech.scaleFactor ?? 1) ** Math.max(0, level - 1) : 1;
+
 /**
  * The research cost of buying a tech at a level (1 is the first purchase). A
  * one-shot tech always costs `researchCost`; an `infinite` tech multiplies it
  * by `scaleFactor` for each level after the first.
  */
 export const getTechCostAtLevel = (tech: TechnologyEntry, level: number): number =>
-  tech.infinite ? tech.researchCost * (tech.scaleFactor ?? 1) ** Math.max(0, level - 1) : tech.researchCost;
+  tech.researchCost * getTechCostFactorAtLevel(tech, level);

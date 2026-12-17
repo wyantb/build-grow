@@ -211,18 +211,23 @@ when its first tech lands.
 
 Most techs are one-shot. A tech with `infinite: true` and a `scaleFactor`
 (`src/data/technologies.ts`) can be bought again: level N costs
-`researchCost × scaleFactor^(N-1)`. Levels live on the world
+`researchCost × scaleFactor^(N-1)`, and its `materialCost` scales by the same
+factor. Levels live on the world
 (`WorldState.techLevels`, optional in saves) and reset with it. A tech counts
 as researched from level 1, so prerequisites are unaffected, and a researched
 tech with no recorded level is level 1. The tech sits in `researchedTechnologies`
 once however many levels it has. A building can take its limit from a level
-(`maxBuildingsFromTechLevel`). Today the only such tech is Influence
-Compaction (see `compaction.md`).
+(`maxBuildingsFromTechLevel`). Today the infinite techs are Influence
+Compaction (see `compaction.md`) and Diviner Dedication (see `mana.md`).
 
 Instinctive Memory covers level 1 only: later levels are not remembered across
 loops and cannot be queued, and each loop offers level 1 at the base price. The
 research button of an infinite tech never shows as finished: it shows its level
 and the next level's price.
+
+A tech may also carry `requiresEquipment`: it neither shows nor can be bought
+until the world wears the piece of equipment (Diviner Dedication needs the
+Diviner's Staff).
 
 ## Research queue
 

@@ -12,6 +12,7 @@ import { STARTING_SKILL_IDS } from '../../data/skills.js';
 const startsVisible = (t: TechnologyEntry): boolean =>
   !t.grantedOnly
   && t.prereqs.length === 0
+  && (t.requiresEquipment ?? []).length === 0
   && (t.requiresSkills ?? []).every((id) => (STARTING_SKILL_IDS as readonly string[]).includes(id));
 
 // The starting world unlocks hut, lumberjack, quarry, farm, shed and gives

@@ -4,8 +4,11 @@
  * `systems/jobWarnings.ts`. See `game_design/jobs.md`.
  */
 
+/** The stat minimum a job's `requires` rule asks of its workers. */
+export const REQUIRED_STAT_MINIMUM = 50;
+
 /** A species with aether efficiency (`manaSensitivity`) below this is a poor fit for an aether job. */
-export const LOW_MANA_SENSITIVITY_THRESHOLD = 50;
+export const LOW_MANA_SENSITIVITY_THRESHOLD = REQUIRED_STAT_MINIMUM;
 
 export const JOB_WARNING_KINDS = {
   low_mana_sensitivity: {
@@ -15,6 +18,10 @@ export const JOB_WARNING_KINDS = {
   idle_booster: {
     id: 'idle_booster',
     label: 'Booster doing nothing',
+  },
+  starved_diviner: {
+    id: 'starved_diviner',
+    label: 'Diviner starved of aether',
   },
   idle_compactor: {
     id: 'idle_compactor',
