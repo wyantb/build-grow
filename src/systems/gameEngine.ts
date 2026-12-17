@@ -2,19 +2,11 @@ import { getBuyPrice, getSellPrice } from '../data/market.js';
 import { COMPACTION_COMPLETE_EPSILON } from '../data/compaction.js';
 import { getCompactionCopyCostState, getCompactionRatePerSecond, getCompactionSourceState, getCompactionStatusState, getCompactionTickDraw, isCompactionAvailableState } from './compaction.js';
 import type { CompactionStatus } from './compaction.js';
-import { DIVINER_JOB_ID } from '../data/divination.js';
 import { getEquipment, COMPACTED_INFLUENCE_EQUIPMENT, COMPACTED_INFLUENCE_PER_COMPACTION, COMPACTION_FAITH_POWER_COST, EQUIPMENT_SKILL_ID, getEquipmentResourceMultiplier } from '../data/equipment.js';
 import { createInitialState } from '../types/worldState.js';
 import type { WorldState, Resource, Stats, Job, PendingRebirth, StoryLogEntry, StorySettings, Settings } from '../types/worldState.js';
 import { getBuildingType, getBuildingScaledCost, getBuildingCap, getEffectiveJobBonus, getExtraJobSlots, EXTRA_SLOT_JOB_IDS, BUILDING_TYPES } from '../data/buildings.js';
-import {
-  BUILDING_FOR_JOB,
-  BUILDING_JOB_MAP,
-  getAvailableJobIds,
-  JOB_STATS,
-  JOBS,
-  normalizeJobOrder,
-} from '../data/jobs.js';
+import { BUILDING_FOR_JOB, BUILDING_JOB_MAP, getAvailableJobIds, JOB_STATS, JOBS, normalizeJobOrder } from '../data/jobs.js';
 import { MARKET_RESOURCES } from '../data/market.js';
 import type { MarketResource } from '../data/market.js';
 import { DEFAULT_SPECIES_ID, NEUTRAL_STATS, SPECIES, STAT_NAMES } from '../data/species.js';
@@ -22,12 +14,7 @@ import MarketSystem from './marketSystem.js';
 import type { MarketAction, MarketFlow, MarketOrders } from './marketSystem.js';
 import ExplorationSystem, { CACHE_CHANCE_PER_TICK } from './explorationSystem.js';
 import type { Village } from '../types/worldState.js';
-import {
-  GROWTH_INTERVAL_TICKS,
-  MEDICINE_GROWTH_INTERVAL_TICKS,
-  MEDICINE_RESEARCH_MULTIPLIER,
-  getBirthChance,
-} from './population.js';
+import { GROWTH_INTERVAL_TICKS, MEDICINE_GROWTH_INTERVAL_TICKS, MEDICINE_RESEARCH_MULTIPLIER, getBirthChance } from './population.js';
 import { getAverageStats, getJobFactor } from './stats.js';
 import { getRebirthStatsPerSpecies, pickBirthSpecies, pickPreservedBirthSpecies } from './rebirth.js';
 import { TICKS_PER_SECOND } from './ticks.js';
@@ -35,141 +22,21 @@ import { DEBUG } from '../utils/debug.js';
 import { getCalendarDate, SECONDS_PER_DAY } from './calendar.js';
 import { rebirthStoryText, SKILL_ENTRY_ID_PREFIX, STORIES } from '../data/story.js';
 import { getSkill } from '../data/skills.js';
-import {
-  ensureMonumentEntries,
-  getMonumentType,
-  INFLUENCE_HISTORY_DEPTH,
-  INFLUENCE_KEYS,
-  type InfluenceKey,
-  monumentGrantsFaith,
-  MONUMENT_STEPS,
-  MONUMENTS,
-} from '../data/monuments.js';
+import { ensureMonumentEntries, getMonumentType, INFLUENCE_HISTORY_DEPTH, INFLUENCE_KEYS, type InfluenceKey, monumentGrantsFaith, MONUMENT_STEPS, MONUMENTS } from '../data/monuments.js';
 import { TECHNOLOGIES, getTechnology } from '../data/technologies.js';
 import type { TechnologyEntry } from '../data/technologies.js';
 import { CAPPED_RESOURCES, type CappedResource, EMPTY_RESOURCE_BASE, getProductionInfluenceShares, RESOURCES, RESOURCE_DISPLAY_ORDER, type ResourceEnum, type ResourceEntry } from '../data/resources.js';
-import {
-  FAITH_BUYS,
-  simpleFaithBuyCost,
-  type SimpleFaithBuyId,
-  cityVaultBuyKey,
-  cityVaultCost,
-  lineageBuyKey,
-  lineageCost,
-  tradePartnerBuyKey,
-  tradePartnerCost,
-  EXTRA_TRADE_ROUTES_BUY_ID,
-  devotionBuyKey,
-  devotionMaxLevel,
-  getSmithPerk,
-  SMITH_PERK_MAX_LEVEL,
-  smithPerkBuyKey,
-  SINGLE_YIELD_MAX_LEVEL,
-  SINGLE_YIELD_RESOURCES,
-  isResourceEverDiscovered,
-  singleYieldBuyKey,
-  TRADE_PARTNER_ELIGIBLE_RESOURCES,
-  CITY_VAULT_FLAT_STORAGE,
-  CITY_VAULT_ELIGIBLE_RESOURCES,
-  LINEAGE_STAT_GAIN,
-  faithPurchaseName,
-  faithPurchaseDescription,
-  isRepeatableFaithPurchase,
-  type FaithPurchase,
-  type FaithTabId,
-} from '../data/faithBuys.js';
+import { FAITH_BUYS, simpleFaithBuyCost, type SimpleFaithBuyId, cityVaultBuyKey, cityVaultCost, lineageBuyKey, lineageCost, tradePartnerBuyKey, tradePartnerCost, EXTRA_TRADE_ROUTES_BUY_ID, devotionBuyKey, devotionMaxLevel, getSmithPerk, SMITH_PERK_MAX_LEVEL, smithPerkBuyKey, SINGLE_YIELD_MAX_LEVEL, SINGLE_YIELD_RESOURCES, isResourceEverDiscovered, singleYieldBuyKey, TRADE_PARTNER_ELIGIBLE_RESOURCES, CITY_VAULT_FLAT_STORAGE, CITY_VAULT_ELIGIBLE_RESOURCES, LINEAGE_STAT_GAIN, faithPurchaseName, faithPurchaseDescription, isRepeatableFaithPurchase, type FaithPurchase, type FaithTabId } from '../data/faithBuys.js';
 import type { StatName } from '../data/species.js';
 import { createSeededSource } from './seededRandom.js';
-import {
-  MANA_FIRST_PULSE_TIME,
-  MANA_HALF_LIFE,
-  MANA_PULSE_BASE,
-  MANA_PULSE_INTERVAL,
-  MANA_PULSE_SPREAD,
-  isAttunementMode,
-  isBoostableDistrict,
-} from '../data/mana.js';
+import { MANA_FIRST_PULSE_TIME, MANA_HALF_LIFE, MANA_PULSE_BASE, MANA_PULSE_INTERVAL, MANA_PULSE_SPREAD, isAttunementMode, isBoostableDistrict } from '../data/mana.js';
 import type { ResearchQueueWarning } from './engineLogic.js';
 import type { ShamanAttunement } from '../data/mana.js';
 import { clampTooltipDelay } from '../data/settings.js';
-import {
-  getJobShamanBoostState,
-  getManaCapturePerSecond,
-  getTotalManaCapturePerSecond,
-  isDivinerWorkingState,
-  getShamanBoostState,
-  resolveShamanDistrict,
-} from './manaSystem.js';
+import { getJobShamanBoostState, getManaCapturePerSecond, getTotalManaCapturePerSecond, isDivinerWorkingState, getShamanBoostState, resolveShamanDistrict } from './manaSystem.js';
 import { getJobWarnings } from './jobWarnings.js';
 import type { JobWarning } from './jobWarnings.js';
-import {
-  REBIRTH_SPRING_DAY_TIME as _REBIRTH_SPRING_DAY_TIME,
-  canRebirthState as canRebirthFn,
-  isTechnologyResearchedState as isTechnologyResearchedFn,
-  canResearchState as canResearchFn,
-  canAffordResearchState as canAffordResearchFn,
-  getTechLevelState,
-  getTechMaterialCostState,
-  hasRequiredEquipmentState,
-  getTechResearchCostState,
-  getTechQueuePlanState,
-  hasResearchQueueState,
-  getResearchQueueWarningsState,
-  canQueueTechState,
-  getPopulationCapacityState,
-  getHousingBreakdownState,
-  getMaxStorageState,
-  getStorageBreakdownState,
-  type StorageBreakdownEntry,
-  meetsTechReqs,
-  getFaithPowerGainedState,
-  getFaithProductivityMultiplierState,
-  getFaithResearchMultiplierState,
-  getResourceCategory,
-  canAffordFaithBuyState,
-  getWorldInfluenceState,
-  getJobTempleBoostState,
-  isJobTempleBoostedState,
-  getTempleBoostSlotsState,
-  hasAnyTempleDevotionState,
-  isJobTempleBoostable,
-  type TempleBoostSlot,
-  getCapInfluenceBonusPerSecond,
-  getCappedInfluenceMultiplier,
-  hasProductionInfluenceState,
-  getWiSlotEffects,
-  type WiSlotEffect,
-  getInfluenceAccrualMultiplierState,
-  hasTradePartnerState,
-  getTradableResourcesState,
-  getExtraTradeRoutesState,
-  getExtraTradeRoutesCostState,
-  getDevotionLevelState,
-  getDevotionCostState,
-  getSmithPerkLevelState,
-  getFaithTabOptionsState,
-  getFaithTabsWithNewOptionsState,
-  isSimpleFaithBuyOfferedState,
-  getOfferedLineageStatsState,
-  getSmithPerkCostState,
-  getSingleYieldLevelState,
-  getSingleYieldCostState,
-  getExtraTradeRouteCapState,
-  getMonumentCompleted,
-  getMonumentProgress,
-  isMonumentBuilding,
-  isMonumentAvailableState,
-  getMonumentCopyCostState,
-  getMonumentStepCostState,
-  canAffordMonumentStepState,
-  hasStorageForMonumentStepState,
-  getMonumentJobSlots,
-  hasRequiredSkillsState,
-  isTechHiddenBySkillState,
-  getEnabledBoostTechsState,
-  isJobSteamPoweredState,
-  isBoostTargetOnState,
-} from './engineLogic.js';
+import { REBIRTH_SPRING_DAY_TIME as _REBIRTH_SPRING_DAY_TIME, canRebirthState as canRebirthFn, isTechnologyResearchedState as isTechnologyResearchedFn, canResearchState as canResearchFn, canAffordResearchState as canAffordResearchFn, getTechLevelState, getTechMaterialCostState, hasRequiredEquipmentState, getTechResearchCostState, getTechQueuePlanState, hasResearchQueueState, getResearchQueueWarningsState, canQueueTechState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, meetsTechReqs, getFaithPowerGainedState, getFaithProductivityMultiplierState, getFaithResearchMultiplierState, getResourceCategory, canAffordFaithBuyState, getWorldInfluenceState, getJobTempleBoostState, isJobTempleBoostedState, getTempleBoostSlotsState, hasAnyTempleDevotionState, isJobTempleBoostable, type TempleBoostSlot, getCapInfluenceBonusPerSecond, getCappedInfluenceMultiplier, hasProductionInfluenceState, getWiSlotEffects, type WiSlotEffect, getInfluenceAccrualMultiplierState, hasTradePartnerState, getTradableResourcesState, getExtraTradeRoutesState, getExtraTradeRoutesCostState, getDevotionLevelState, getDevotionCostState, getSmithPerkLevelState, getFaithTabOptionsState, getFaithTabsWithNewOptionsState, isSimpleFaithBuyOfferedState, getOfferedLineageStatsState, getSmithPerkCostState, getSingleYieldLevelState, getSingleYieldCostState, getExtraTradeRouteCapState, getMonumentCompleted, getMonumentProgress, isMonumentBuilding, isMonumentAvailableState, getMonumentCopyCostState, getMonumentStepCostState, canAffordMonumentStepState, hasStorageForMonumentStepState, getMonumentJobSlots, hasRequiredSkillsState, isTechHiddenBySkillState, getEnabledBoostTechsState, isJobSteamPoweredState, isBoostTargetOnState } from './engineLogic.js';
 
 // Re-export so existing consumers (tests, RebirthPanel) keep working
 export { _REBIRTH_SPRING_DAY_TIME as REBIRTH_SPRING_DAY_TIME };
@@ -921,7 +788,7 @@ class GameEngine {
       const consumptionBoost = this.getJobToolBoost(job.id, activeGranters, unlockedTechs, true);
 
       // Diviners that cannot capture enough aether do no divining.
-      let canAfford = job.id !== DIVINER_JOB_ID || isDivinerWorkingState(this.state);
+      let canAfford = job.id !== 'diviner' || isDivinerWorkingState(this.state);
       for (const key of RESOURCE_DISPLAY_ORDER) {
         if (job.consumption[key] && job.consumption[key] * consumptionBoost * job.workers > this.state.resources[key]) {
           canAfford = false;
@@ -1416,7 +1283,7 @@ class GameEngine {
       if (!JOBS[jobId]?.boosts) {continue;}
       if (job.workers <= 0) {continue;}
       // Diviners boost only while enough aether reaches them.
-      if (jobId === DIVINER_JOB_ID && !isDivinerWorkingState(this.state)) {continue;}
+      if (jobId === 'diviner' && !isDivinerWorkingState(this.state)) {continue;}
 
       let canAfford = true;
       for (const key of RESOURCE_DISPLAY_ORDER) {
@@ -4123,7 +3990,7 @@ class GameEngine {
 
     // The same canAfford gate as the tick loop: a granter that cannot pay
     // for its consumption grants (and consumes) nothing this tick.
-    let canAfford = jobId !== DIVINER_JOB_ID || isDivinerWorkingState(this.state);
+    let canAfford = jobId !== 'diviner' || isDivinerWorkingState(this.state);
     const consumption = job?.consumption ?? JOBS[jobId]?.consumption ?? {};
     for (const key of RESOURCE_DISPLAY_ORDER) {
       if (consumption[key] && consumption[key] * workers > this.state.resources[key]) {
@@ -4400,7 +4267,7 @@ class GameEngine {
       const consumptionBoost = this.getJobToolBoost(job.id, activeGranters, unlockedTechs, true);
 
       // Diviners that cannot capture enough aether do no divining.
-      let canAfford = job.id !== DIVINER_JOB_ID || isDivinerWorkingState(this.state);
+      let canAfford = job.id !== 'diviner' || isDivinerWorkingState(this.state);
       for (const key of RESOURCE_DISPLAY_ORDER) {
         if (job.consumption[key] && job.consumption[key] * consumptionBoost * job.workers > this.state.resources[key]) {
           canAfford = false;
@@ -4563,7 +4430,7 @@ class GameEngine {
       // A job that cannot pay for its consumption is skipped entirely, so
       // it contributes neither production nor consumption this tick.
       // Diviners that cannot capture enough aether do no divining.
-      let canAfford = job.id !== DIVINER_JOB_ID || isDivinerWorkingState(this.state);
+      let canAfford = job.id !== 'diviner' || isDivinerWorkingState(this.state);
       for (const key of RESOURCE_DISPLAY_ORDER) {
         if (job.consumption[key] && job.consumption[key] * consumptionBoost * job.workers > this.state.resources[key]) {
           canAfford = false;
@@ -4777,7 +4644,7 @@ class GameEngine {
       const toolBoost = this.getJobToolBoost(job.id, activeGranters, unlockedTechs);
       const consumptionBoost = this.getJobToolBoost(job.id, activeGranters, unlockedTechs, true);
       // Diviners that cannot capture enough aether do no divining.
-      let canAfford = job.id !== DIVINER_JOB_ID || isDivinerWorkingState(this.state);
+      let canAfford = job.id !== 'diviner' || isDivinerWorkingState(this.state);
       for (const key of RESOURCE_DISPLAY_ORDER) {
         if (job.consumption[key] && job.consumption[key] * consumptionBoost * job.workers > this.state.resources[key]) {
           canAfford = false;

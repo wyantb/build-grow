@@ -14,12 +14,12 @@ The one-time story compaction at time travel is separate (see "Equipment" in
 ## Unlocking
 
 - **The tech.** `influence_compaction` (Belle Époque) costs
-  `COMPACTION_TECH_BASE_COST` research, needs only the
+  25,000 research, needs only the
   `faith_production_knowledge` skill (no tech prerequisite), and unlocks the Compactor Hut and the
   project.
 - **Levels.** The tech is `infinite`: it can be bought again, and each level
   allows one more Compactor Hut. Level N costs
-  `COMPACTION_TECH_BASE_COST × COMPACTION_TECH_COST_MULTIPLIER^(N-1)` (25k,
+  25,000 × 2.5^(N-1) (25k,
   62.5k, 156.25k, ...), so more compactors need more research cap, which gives
   the research cap Faith buys a use. See "Tech levels" in `technology.md`.
 

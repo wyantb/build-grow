@@ -5,16 +5,7 @@ import type { WorldOverrides } from './testWorld.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
 import { getJobFactor } from '../stats.js';
 import { isTechRememberedState } from '../engineLogic.js';
-import {
-  COMPACTION_BASE_INFLUENCE_COST,
-  COMPACTION_PROGRESS_PER_SECOND,
-  COMPACTION_SOURCE_INFLUENCES,
-  COMPACTION_TECH_BASE_COST,
-  COMPACTION_TECH_COST_MULTIPLIER,
-  COMPACTION_TECH_ID,
-  COMPACTOR_BUILDING_ID,
-  COMPACTOR_JOB_ID,
-} from '../../data/compaction.js';
+import { COMPACTION_BASE_INFLUENCE_COST, COMPACTION_PROGRESS_PER_SECOND, COMPACTION_SOURCE_INFLUENCES } from '../../data/compaction.js';
 import { JOB_STATS, JOBS } from '../../data/jobs.js';
 import { getBuildingType } from '../../data/buildings.js';
 import { SPECIES, STAT_NAMES, getSpecies } from '../../data/species.js';
@@ -33,9 +24,9 @@ const compactionWorld = (
 ) => {
   const world = createTestWorld({
     population: Math.max(5, workers + 2),
-    buildings: Array.from({ length: workers }, () => COMPACTOR_BUILDING_ID),
-    workers: { [COMPACTOR_JOB_ID]: workers },
-    researchedTechs: [COMPACTION_TECH_ID],
+    buildings: Array.from({ length: workers }, () => 'compactor_hut'),
+    workers: { 'compactor': workers },
+    researchedTechs: ['influence_compaction'],
     ...extra,
   });
 
@@ -91,9 +82,9 @@ describe('the faith efficiency stat', () => {
 
   it('is a secondary mechanic: the compactor job leans on regular stats', () => {
     expect.assertions(2);
-    expect(JOB_STATS[COMPACTOR_JOB_ID]).toEqual({ primary: 'intelligence', secondary: 'dexterity', requires: { stat: 'faithEfficiency', min: 50 } });
-    expect(getJobFactor(JOB_STATS[COMPACTOR_JOB_ID]!, getSpecies('gnome')!.baseStats))
-      .toBeGreaterThan(getJobFactor(JOB_STATS[COMPACTOR_JOB_ID]!, getSpecies('elf')!.baseStats));
+    expect(JOB_STATS['compactor']).toEqual({ primary: 'intelligence', secondary: 'dexterity', requires: { stat: 'faithEfficiency', min: 50 } });
+    expect(getJobFactor(JOB_STATS['compactor']!, getSpecies('gnome')!.baseStats))
+      .toBeGreaterThan(getJobFactor(JOB_STATS['compactor']!, getSpecies('elf')!.baseStats));
   });
 
   it('loads from a save written before the stat existed with the catalog value', () => {
@@ -114,22 +105,22 @@ describe('the faith efficiency stat', () => {
 describe('the compactor hut and its techs', () => {
   it('is a cheap one-pop house with a single compactor slot', () => {
     expect.assertions(4);
-    const hut = getBuildingType(COMPACTOR_BUILDING_ID)!;
+    const hut = getBuildingType('compactor_hut')!;
 
     expect(hut.housingBonus).toBe(1);
     expect(hut.maxBuildings).toBe(1);
-    expect(hut.requiresTechs).toEqual([COMPACTION_TECH_ID]);
-    expect(JOBS[COMPACTOR_JOB_ID]!.buildingId).toBe(COMPACTOR_BUILDING_ID);
+    expect(hut.requiresTechs).toEqual(['influence_compaction']);
+    expect(JOBS['compactor']!.buildingId).toBe('compactor_hut');
   });
 
   it('raises the hut limit by one with each level of the compaction tech', () => {
     expect.assertions(4);
     const limit = (level: number) => {
-      const world = createTestWorld({ researchedTechs: level > 0 ? [COMPACTION_TECH_ID] : [] });
+      const world = createTestWorld({ researchedTechs: level > 0 ? ['influence_compaction'] : [] });
 
-      if (level > 0) {world.techLevels[COMPACTION_TECH_ID] = level;}
+      if (level > 0) {world.techLevels['influence_compaction'] = level;}
 
-      return new GameEngine(world).getBuildingCap(COMPACTOR_BUILDING_ID);
+      return new GameEngine(world).getBuildingCap('compactor_hut');
     };
 
     expect(limit(1)).toBe(1);
@@ -140,7 +131,7 @@ describe('the compactor hut and its techs', () => {
 
   it('is one infinite tech that costs the scale factor times the level before', () => {
     expect.assertions(5);
-    const tech = TECHNOLOGIES[COMPACTION_TECH_ID];
+    const tech = TECHNOLOGIES['influence_compaction'];
     const world = createTestWorld({ skills: ['faith_production_knowledge'] });
 
     world.resources.research = 1e9;
@@ -149,38 +140,40 @@ describe('the compactor hut and its techs', () => {
     const engine = new GameEngine(world);
 
     expect(tech.infinite).toBe(true);
-    expect(tech.scaleFactor).toBe(COMPACTION_TECH_COST_MULTIPLIER);
+    expect(tech.scaleFactor).toBeGreaterThan(1);
 
     const costs: number[] = [];
 
     for (let level = 1; level <= 3; level++) {
-      costs.push(engine.getTechResearchCost(COMPACTION_TECH_ID));
-      engine.researchTechnology(COMPACTION_TECH_ID);
+      costs.push(engine.getTechResearchCost('influence_compaction'));
+      engine.researchTechnology('influence_compaction');
     }
 
     expect(costs).toEqual([
-      COMPACTION_TECH_BASE_COST,
-      COMPACTION_TECH_BASE_COST * COMPACTION_TECH_COST_MULTIPLIER,
-      COMPACTION_TECH_BASE_COST * COMPACTION_TECH_COST_MULTIPLIER ** 2,
+      tech.researchCost,
+      tech.researchCost * tech.scaleFactor!,
+      tech.researchCost * tech.scaleFactor! ** 2,
     ]);
-    expect(engine.getTechLevel(COMPACTION_TECH_ID)).toBe(3);
-    expect(engine.getBuildingCap(COMPACTOR_BUILDING_ID)).toBe(3);
+    expect(engine.getTechLevel('influence_compaction')).toBe(3);
+    expect(engine.getBuildingCap('compactor_hut')).toBe(3);
   });
 
   it('charges the level price from research and counts as researched from level 1', () => {
     expect.assertions(4);
     const world = createTestWorld({ skills: ['faith_production_knowledge'] });
 
-    world.resources.research = COMPACTION_TECH_BASE_COST * (1 + COMPACTION_TECH_COST_MULTIPLIER) - 1;
+    const tech = TECHNOLOGIES['influence_compaction'];
+
+    world.resources.research = tech.researchCost * (1 + tech.scaleFactor!) - 1;
     world.cityCenter.storage.research = 1e9;
 
     const engine = new GameEngine(world);
 
-    expect(engine.isTechnologyResearched(COMPACTION_TECH_ID)).toBe(false);
-    expect(engine.researchTechnology(COMPACTION_TECH_ID)).toBe(true);
-    expect(engine.isTechnologyResearched(COMPACTION_TECH_ID)).toBe(true);
+    expect(engine.isTechnologyResearched('influence_compaction')).toBe(false);
+    expect(engine.researchTechnology('influence_compaction')).toBe(true);
+    expect(engine.isTechnologyResearched('influence_compaction')).toBe(true);
     // One research short of the level 2 price.
-    expect(engine.canAffordResearch(COMPACTION_TECH_ID)).toBe(false);
+    expect(engine.canAffordResearch('influence_compaction')).toBe(false);
   });
 
   it('keeps the tech in the researched list once, however many levels', () => {
@@ -192,15 +185,15 @@ describe('the compactor hut and its techs', () => {
 
     const engine = new GameEngine(world);
 
-    engine.researchTechnology(COMPACTION_TECH_ID);
-    engine.researchTechnology(COMPACTION_TECH_ID);
+    engine.researchTechnology('influence_compaction');
+    engine.researchTechnology('influence_compaction');
 
-    expect(engine.getState().researchedTechnologies.filter((id) => id === COMPACTION_TECH_ID)).toHaveLength(1);
+    expect(engine.getState().researchedTechnologies.filter((id) => id === 'influence_compaction')).toHaveLength(1);
   });
 
   it('is locked behind the Faith Production Knowledge skill', () => {
     expect.assertions(3);
-    expect(TECHNOLOGIES[COMPACTION_TECH_ID].prereqs).toEqual([]);
+    expect(TECHNOLOGIES['influence_compaction'].prereqs).toEqual([]);
 
     const world = (skills: string[]) => {
       const w = createTestWorld({ skills });
@@ -210,8 +203,8 @@ describe('the compactor hut and its techs', () => {
       return new GameEngine(w);
     };
 
-    expect(world([]).canResearch(COMPACTION_TECH_ID)).toBe(false);
-    expect(world(['faith_production_knowledge']).canResearch(COMPACTION_TECH_ID)).toBe(true);
+    expect(world([]).canResearch('influence_compaction')).toBe(false);
+    expect(world(['faith_production_knowledge']).canResearch('influence_compaction')).toBe(true);
   });
 });
 
@@ -222,7 +215,7 @@ describe('the compaction rate', () => {
     const gnome = getSpecies('gnome')!.baseStats.faithEfficiency;
     const engine = new GameEngine(compactionWorld(2, {
       species: { elf: { faithEfficiency: elf }, gnome: { faithEfficiency: gnome } },
-      jobSpecies: { [COMPACTOR_JOB_ID]: { elf: 1, gnome: 1 } },
+      jobSpecies: { 'compactor': { elf: 1, gnome: 1 } },
     }));
 
     expect(engine.getCompactionRatePerSecond())
@@ -429,52 +422,52 @@ describe('compaction tech levels and Instinctive Memory', () => {
     expect.assertions(4);
     const engine = memoryWorld();
 
-    expect(engine.canQueueTechnology(COMPACTION_TECH_ID)).toBe(true);
-    expect(engine.queueTechnology(COMPACTION_TECH_ID)).toBe(true);
+    expect(engine.canQueueTechnology('influence_compaction')).toBe(true);
+    expect(engine.queueTechnology('influence_compaction')).toBe(true);
 
-    engine.getState().resources.research = COMPACTION_TECH_BASE_COST;
+    engine.getState().resources.research = TECHNOLOGIES['influence_compaction'].researchCost;
     engine.runTicks(1);
 
-    expect(engine.getTechLevel(COMPACTION_TECH_ID)).toBe(1);
-    expect(engine.canQueueTechnology(COMPACTION_TECH_ID)).toBe(false);
+    expect(engine.getTechLevel('influence_compaction')).toBe(1);
+    expect(engine.canQueueTechnology('influence_compaction')).toBe(false);
   });
 
   it('does not track levels across loops: the next loop re-offers level 1 at the base price', () => {
     expect.assertions(9);
     const engine = memoryWorld(1e9);
 
-    engine.researchTechnology(COMPACTION_TECH_ID);
-    engine.researchTechnology(COMPACTION_TECH_ID);
+    engine.researchTechnology('influence_compaction');
+    engine.researchTechnology('influence_compaction');
 
-    expect(engine.getTechLevel(COMPACTION_TECH_ID)).toBe(2);
-    expect(engine.getDiscoveredTechnologies().filter((id) => id === COMPACTION_TECH_ID)).toHaveLength(1);
+    expect(engine.getTechLevel('influence_compaction')).toBe(2);
+    expect(engine.getDiscoveredTechnologies().filter((id) => id === 'influence_compaction')).toHaveLength(1);
     expect(engine.beginRebirth()).toBe(true);
     expect(engine.confirmRebirth()).toBe(true);
 
     expect(engine.getState().techLevels).toEqual({});
-    expect(engine.getTechLevel(COMPACTION_TECH_ID)).toBe(0);
-    expect(isTechRememberedState(engine.getState(), COMPACTION_TECH_ID)).toBe(true);
-    expect(engine.getTechResearchCost(COMPACTION_TECH_ID)).toBe(COMPACTION_TECH_BASE_COST);
-    expect(engine.canQueueTechnology(COMPACTION_TECH_ID)).toBe(true);
+    expect(engine.getTechLevel('influence_compaction')).toBe(0);
+    expect(isTechRememberedState(engine.getState(), 'influence_compaction')).toBe(true);
+    expect(engine.getTechResearchCost('influence_compaction')).toBe(TECHNOLOGIES['influence_compaction'].researchCost);
+    expect(engine.canQueueTechnology('influence_compaction')).toBe(true);
   });
 
   it('saves and loads the level, and reads a researched tech with no level as level 1', () => {
     expect.assertions(3);
     const engine = memoryWorld(1e9);
 
-    engine.researchTechnology(COMPACTION_TECH_ID);
-    engine.researchTechnology(COMPACTION_TECH_ID);
+    engine.researchTechnology('influence_compaction');
+    engine.researchTechnology('influence_compaction');
 
     const payload = serializeState(engine.getState());
 
-    expect(deserializePayload(payload).techLevels).toEqual({ [COMPACTION_TECH_ID]: 2 });
+    expect(deserializePayload(payload).techLevels).toEqual({ influence_compaction: 2 });
 
     delete payload.techLevels;
 
     const loaded = deserializePayload(payload);
 
     expect(loaded.techLevels).toEqual({});
-    expect(new GameEngine(loaded).getTechLevel(COMPACTION_TECH_ID)).toBe(1);
+    expect(new GameEngine(loaded).getTechLevel('influence_compaction')).toBe(1);
   });
 });
 
@@ -492,7 +485,7 @@ describe('the idle compactor warning', () => {
     const warnings = idleWarnings(1, false);
 
     expect(warnings).toHaveLength(1);
-    expect(warnings[0]!.jobId).toBe(COMPACTOR_JOB_ID);
+    expect(warnings[0]!.jobId).toBe('compactor');
   });
 
   it('does not warn while the project is toggled on', () => {
@@ -503,7 +496,7 @@ describe('the idle compactor warning', () => {
   it('does not warn with no staffed compactor', () => {
     expect.assertions(2);
     expect(idleWarnings(0, false)).toHaveLength(0);
-    expect(new GameEngine(createTestWorld({ buildings: [COMPACTOR_BUILDING_ID] }))
+    expect(new GameEngine(createTestWorld({ buildings: ['compactor_hut'] }))
       .getJobWarnings()).toHaveLength(0);
   });
 

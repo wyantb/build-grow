@@ -1,14 +1,4 @@
 import type { ResourceOptional } from '../types/worldState.js';
-import { COMPACTION_TECH_BASE_COST, COMPACTION_TECH_COST_MULTIPLIER, COMPACTION_TECH_ID } from './compaction.js';
-import {
-  DIVINATION_DEEP_TECH_ID,
-  DIVINATION_HEAVENS_TECH_ID,
-  DIVINER_EQUIPMENT_ID,
-  DIVINER_TECH_BASE_COST,
-  DIVINER_TECH_COST_MULTIPLIER,
-  DIVINER_TECH_ID,
-  DIVINER_TECH_INFLUENCE_COST,
-} from './divination.js';
 
 /**
  * Technologies the player can research.
@@ -696,52 +686,41 @@ export const TECHNOLOGIES = {
     period: 'victorian',
     aetherTech: true,
   }),
-  [COMPACTION_TECH_ID]: makeTech({
-    id: COMPACTION_TECH_ID,
-    name: 'Influence Compaction',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'The device the gnomes maintained taught you to press influence into something denser. Unlocks the Compactor Hut and the compactor, and the compaction project in the City Center. Each further level allows one more Compactor Hut.',
-    researchCost: COMPACTION_TECH_BASE_COST,
-    prereqs: [],
-    period: 'belle_epoque',
-    requiresSkills: ['faith_production_knowledge'],
-    infinite: true,
-    scaleFactor: COMPACTION_TECH_COST_MULTIPLIER,
-    divinetech: true,
-  }),
-  [DIVINER_TECH_ID]: makeTech({
-    id: DIVINER_TECH_ID,
+  diviner_dedication: makeTech({
+    id: 'diviner_dedication',
     name: 'Diviner Dedication',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Your staff hums when the right villager holds it. Dedicate your people to reading the unknown: unlocks the Scrying Pavilion and the diviner, who draws on the world aether to sharpen the work of astronomers, explorers and the miners of rare ores. Each further level allows one more Scrying Pavilion.',
-    researchCost: DIVINER_TECH_BASE_COST,
-    materialCost: { scientific_influence: DIVINER_TECH_INFLUENCE_COST },
+    researchCost: 10_000,
+    materialCost: { scientific_influence: 20_000_000 },
     prereqs: [],
     period: 'belle_epoque',
-    requiresEquipment: [DIVINER_EQUIPMENT_ID],
+    requiresEquipment: ['proto_diviners_staff'],
     infinite: true,
-    scaleFactor: DIVINER_TECH_COST_MULTIPLIER,
-    divinetech: true,
+    scaleFactor: 2.5,
+    aetherTech: true,
   }),
-  [DIVINATION_HEAVENS_TECH_ID]: makeTech({
-    id: DIVINATION_HEAVENS_TECH_ID,
+  divination_heavens: makeTech({
+    id: 'divination_heavens',
     name: 'Divine the Heavens',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Diviners read the sky and the far horizon, sharpening astronomers and explorers. Switch it on with the diviner\'s wrench.',
     // TODO BRIAN: placeholder research cost.
     researchCost: 12000,
-    prereqs: [DIVINER_TECH_ID],
+    prereqs: ['diviner_dedication'],
     period: 'belle_epoque',
+    aetherTech: true,
   }),
-  [DIVINATION_DEEP_TECH_ID]: makeTech({
-    id: DIVINATION_DEEP_TECH_ID,
+  divination_deep: makeTech({
+    id: 'divination_deep',
     name: 'Divine the Deep',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Diviners read the ground, sharpening the miners of copper, tin, iron, coal and zinc. Switch it on with the diviner\'s wrench.',
     // TODO BRIAN: placeholder research cost.
     researchCost: 15000,
-    prereqs: [DIVINER_TECH_ID],
+    prereqs: ['diviner_dedication'],
     period: 'belle_epoque',
+    aetherTech: true,
   }),
   academic_organization: makeTech({
     id: 'academic_organization',
@@ -880,6 +859,19 @@ export const TECHNOLOGIES = {
     prereqs: ['steam_engine', 'zinc_supply'],
     steamtech: true,
     period: 'steam_age',
+  }),
+  influence_compaction: makeTech({
+    id: 'influence_compaction',
+    name: 'Influence Compaction',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'The device the gnomes maintained taught you to press influence into something denser. Unlocks the Compactor Hut and the compactor, and the compaction project in the City Center. Each further level allows one more Compactor Hut.',
+    researchCost: 25_000,
+    prereqs: [],
+    period: 'belle_epoque',
+    requiresSkills: ['faith_production_knowledge'],
+    infinite: true,
+    scaleFactor: 2.5,
+    divinetech: true,
   }),
 };
 

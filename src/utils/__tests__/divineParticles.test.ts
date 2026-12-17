@@ -1,16 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TECHNOLOGIES } from '../../data/technologies.js';
 import { JOBS } from '../../data/jobs.js';
-import { COMPACTION_TECH_ID, COMPACTOR_JOB_ID } from '../../data/compaction.js';
-import { DIVINER_TECH_ID } from '../../data/divination.js';
-import {
-  DIVINE_ANGLE_RANGE,
-  DIVINE_MIN_ALPHA,
-  createDivineMotes,
-  createDivineRays,
-  getDivineMoteFrame,
-  getDivineRayFrame,
-} from '../divineParticles.js';
+import { DIVINE_ANGLE_RANGE, DIVINE_MIN_ALPHA, createDivineMotes, createDivineRays, getDivineMoteFrame, getDivineRayFrame } from '../divineParticles.js';
 
 const sequence = (values: number[]) => {
   let i = 0;
@@ -77,11 +68,11 @@ describe('divineParticles', () => {
     expect(getDivineMoteFrame(mote, ray, -1, 14).alpha).toBeGreaterThanOrEqual(0);
   });
 
-  it('tags the monuments, compaction and diviner techs and the compactor job', () => {
+  it('tags the monuments and compaction techs and the compactor job', () => {
     expect.assertions(2);
     const tagged = Object.values(TECHNOLOGIES).filter((t) => 'divinetech' in t && t.divinetech).map((t) => t.id);
 
-    expect(tagged).toEqual(['monuments', COMPACTION_TECH_ID, DIVINER_TECH_ID]);
-    expect(Object.values(JOBS).filter((j) => j.divinetech).map((j) => j.id)).toEqual([COMPACTOR_JOB_ID]);
+    expect(tagged).toEqual(['monuments', 'influence_compaction']);
+    expect(Object.values(JOBS).filter((j) => j.divinetech).map((j) => j.id)).toEqual(['compactor']);
   });
 });

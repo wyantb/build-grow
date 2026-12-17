@@ -4,14 +4,7 @@
  * a tick's bill is drawn from. The engine owns the writes. See
  * `game_design/compaction.md`.
  */
-import {
-  COMPACTION_BASE_INFLUENCE_COST,
-  COMPACTION_PROGRESS_PER_SECOND,
-  COMPACTION_SOURCE_INFLUENCES,
-  COMPACTION_TECH_ID,
-  COMPACTION_COPY_COST_MULTIPLIER,
-  COMPACTOR_JOB_ID,
-} from '../data/compaction.js';
+import { COMPACTION_BASE_INFLUENCE_COST, COMPACTION_PROGRESS_PER_SECOND, COMPACTION_SOURCE_INFLUENCES, COMPACTION_COPY_COST_MULTIPLIER } from '../data/compaction.js';
 import type { InfluenceKey } from '../data/monuments.js';
 import { NEUTRAL_STATS } from '../data/species.js';
 import type { WorldState } from '../types/worldState.js';
@@ -21,7 +14,7 @@ import { JOB_STATS } from '../data/jobs.js';
 
 /** Whether the compaction tech is researched, so the project shows in the City Center. */
 export function isCompactionAvailableState(state: WorldState): boolean {
-  return isTechnologyResearchedState(state, COMPACTION_TECH_ID);
+  return isTechnologyResearchedState(state, 'influence_compaction');
 }
 
 /**
@@ -30,14 +23,14 @@ export function isCompactionAvailableState(state: WorldState): boolean {
  * and, as a secondary mechanic, by their faith efficiency.
  */
 export function getCompactionRatePerSecond(state: WorldState): number {
-  const job = state.jobs[COMPACTOR_JOB_ID];
+  const job = state.jobs['compactor'];
 
   if (!job || job.workers <= 0) {return 0;}
 
   const stats = getAverageStats(job.species, (speciesId) =>
     state.species[speciesId]?.stats ?? NEUTRAL_STATS);
 
-  return job.workers * (JOB_STATS[COMPACTOR_JOB_ID] ? getJobFactor(JOB_STATS[COMPACTOR_JOB_ID], stats) : 1)
+  return job.workers * (JOB_STATS['compactor'] ? getJobFactor(JOB_STATS['compactor'], stats) : 1)
     * getStatFactor(stats.faithEfficiency) * COMPACTION_PROGRESS_PER_SECOND;
 }
 

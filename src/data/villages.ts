@@ -1,6 +1,5 @@
 import type { Village } from '../types/worldState.js';
 import type { ResourceEnum, ResourceOptional } from './resources.js';
-import { VILLAGE_5_DIVINATION_TIME } from './divination.js';
 import { MARKET_RESOURCES } from './market.js';
 import { STORIES } from './story.js';
 
@@ -88,7 +87,7 @@ const FAITH_POWERED_HINT = 'Hmm, maybe we need some faith works to find more.';
  *
  * The fifth village is found by geo-knowledge at four times the fourth
  * village's threshold, and only once the diviners have built up
- * `VILLAGE_5_DIVINATION_TIME` of divination time. *Befriending* it grants the `mana_knowledge` skill.
+ * `300` of divination time. *Befriending* it grants the `mana_knowledge` skill.
  */
 const VILLAGE_DEFS: ReadonlyArray<{
   id: string;
@@ -176,7 +175,7 @@ const VILLAGE_DEFS: ReadonlyArray<{
     discoveryThreshold: 250000,
     discoveryHint: FAITH_POWERED_HINT,
     // Divination time must be present (held, not spent) to find it.
-    requiresResources: { divination_time: VILLAGE_5_DIVINATION_TIME },
+    requiresResources: { divination_time: 300 },
     // 15x village 4.
     friendlyThreshold: 3_750_000_000,
     discoveryStoryId: STORIES.village5.id,

@@ -9,13 +9,7 @@ import { CAPPED_RESOURCES, RESOURCES } from '../../data/resources.js';
 import type { ResourceEnum } from '../../data/resources.js';
 import type { Resource } from '../../types/worldState.js';
 import { timeToIncome, timeToAvailable, formatTime } from '../../utils/formatTimeToAfford.js';
-import { COMPACTOR_JOB_ID } from '../../data/compaction.js';
-import {
-  MONUMENTS,
-  MONUMENT_STEPS,
-  getMonumentType,
-  WI_TEMPLE_BOOST_DIVISOR,
-} from '../../data/monuments.js';
+import { MONUMENTS, MONUMENT_STEPS, getMonumentType, WI_TEMPLE_BOOST_DIVISOR } from '../../data/monuments.js';
 
 /** The City Center's sections: everything, just the monuments, or just the projects. */
 type CityCenterTab = 'all' | 'monuments' | 'projects';
@@ -226,7 +220,7 @@ const CompactionGroup: Component = () => {
                   The compactors press influence into something denser. Each finished copy is a charge you carry into your next loop. Compactors build continuously, and every tick's share of the bill is drawn from your largest non-world influence.
                 </div>
                 <div class="tooltip-divider" />
-                <div>Staffed {gameState.state.jobs[COMPACTOR_JOB_ID]?.name ?? 'compactors'} build {formatRatePercent(rate())} of a copy per second.</div>
+                <div>Staffed {gameState.state.jobs['compactor']?.name ?? 'compactors'} build {formatRatePercent(rate())} of a copy per second.</div>
               </div>
             }
             placement="right"

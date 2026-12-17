@@ -1,6 +1,4 @@
 import { JOBS } from '../data/jobs.js';
-import { COMPACTOR_JOB_ID } from '../data/compaction.js';
-import { DIVINER_JOB_ID } from '../data/divination.js';
 import { isDivinerWorkingState } from './manaSystem.js';
 import { getEnabledBoostTechsState } from './engineLogic.js';
 import { LOW_MANA_SENSITIVITY_THRESHOLD } from '../data/jobWarnings.js';
@@ -39,10 +37,10 @@ export function getJobWarnings(state: WorldState): JobWarning[] {
     if (JOBS[job.id]?.targetConfig && job.workers > 0 && getEnabledBoostTechsState(state, job.id).size === 0) {
       warnings.push({ kind: 'idle_booster', jobId: job.id });
     }
-    if (job.id === COMPACTOR_JOB_ID && job.workers > 0 && !state.compaction.building) {
+    if (job.id === 'compactor' && job.workers > 0 && !state.compaction.building) {
       warnings.push({ kind: 'idle_compactor', jobId: job.id });
     }
-    if (job.id === DIVINER_JOB_ID && job.workers > 0 && !isDivinerWorkingState(state)) {
+    if (job.id === 'diviner' && job.workers > 0 && !isDivinerWorkingState(state)) {
       warnings.push({ kind: 'starved_diviner', jobId: job.id });
     }
     if (!JOBS[job.id]?.aetherTech) {continue;}

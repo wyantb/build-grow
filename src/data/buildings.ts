@@ -3,8 +3,6 @@ import type { TechnologyId } from './technologies.js';
 import { fillResource } from './resources.js';
 import { getTechnology } from './technologies.js';
 import { BUILDING_FOR_JOB, JOBS_BY_RESOURCE } from './jobs.js';
-import { COMPACTION_TECH_ID, COMPACTOR_BUILDING_ID } from './compaction.js';
-import { DIVINER_BUILDING_ID, DIVINER_TECH_ID } from './divination.js';
 
 export type BuildingCategory = 'Residential Block' | 'Commercial Core' | 'Rural Countryside' | 'Mines' | 'Quarries' | 'Metalworks' | 'Steamworks Quarter' | 'Kilns & Masonry' | 'Crafts' | 'Cultural District' | 'Research District' | 'Storage';
 
@@ -150,26 +148,26 @@ export const BUILDING_TYPES: BuildingType[] = [
     category: 'Residential Block',
   },
   {
-    id: COMPACTOR_BUILDING_ID,
+    id: 'compactor_hut',
     name: 'Compactor Hut',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'A plain hut where a compactor presses influence into something denser. Provides work for a compactor, who builds the compaction project in the City Center.',
     cost: { wood: 10 },
-    requiresTechs: [COMPACTION_TECH_ID],
+    requiresTechs: ['influence_compaction'],
     housingBonus: 1,
     maxBuildings: 1,
-    maxBuildingsFromTechLevel: COMPACTION_TECH_ID,
+    maxBuildingsFromTechLevel: 'influence_compaction',
     category: 'Residential Block',
   },
   {
-    id: DIVINER_BUILDING_ID,
+    id: 'scrying_pavilion',
     name: 'Scrying Pavilion',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'A clay-walled pavilion open to the sky, with a glass lens set in the roof. Provides work for a diviner, who draws on the world aether to read the unknown.',
     cost: { wood: 50, stone: 50, clay: 120, glass: 30 },
-    requiresTechs: [DIVINER_TECH_ID],
+    requiresTechs: ['diviner_dedication'],
     maxBuildings: 1,
-    maxBuildingsFromTechLevel: DIVINER_TECH_ID,
+    maxBuildingsFromTechLevel: 'diviner_dedication',
     category: 'Residential Block',
   },
   {

@@ -75,9 +75,8 @@ divination time; aether sensitivity governs only the pull.
 
 - **Unlock.** The tech **Diviner Dedication** (`diviner_dedication`, Belle
   Époque, infinite) shows only while the world wears the Diviner's Staff (see
-  `rebirth.md`, Equipment). Level 1 costs `DIVINER_TECH_BASE_COST` (10,000)
-  research and `DIVINER_TECH_INFLUENCE_COST` (20,000,000) scientific influence;
-  each level multiplies both by `DIVINER_TECH_COST_MULTIPLIER` (2.5). It
+  `rebirth.md`, Equipment). Level 1 costs 10,000 research and
+  20,000,000 scientific influence; each level multiplies both by 2.5. It
   unlocks the **Scrying Pavilion** (Residential Block, 120 clay and 30 glass,
   +1 housing, one diviner slot); each level allows one more.
 - **Pull order.** The pullers take their share in job priority order: each
@@ -101,7 +100,7 @@ divination time; aether sensitivity governs only the pull.
   from several diviners add. The diviner consumes no resource, so the toggles
   cost nothing extra.
 - **Village 5.** Srivijaya is found once geo-knowledge crosses its threshold
-  and `VILLAGE_5_DIVINATION_TIME` (300, five minutes) of divination time is
+  and 300 (five minutes) of divination time is
   present. A village's `requiresResources` is a pile of
   resources that must be held, not spent. Every village has a
   `discoveryHint`; the Diplomacy tab shows the next hidden village's under the

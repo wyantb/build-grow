@@ -4,13 +4,6 @@ import { getUnitsPerTrade } from './market.js';
 import type { BuildingId } from './buildings.js';
 import type { JobStats } from '../systems/stats.js';
 import { REQUIRED_STAT_MINIMUM } from './jobWarnings.js';
-import { COMPACTOR_BUILDING_ID, COMPACTOR_JOB_ID } from './compaction.js';
-import {
-  DIVINATION_DEEP_TECH_ID,
-  DIVINATION_HEAVENS_TECH_ID,
-  DIVINER_BUILDING_ID,
-  DIVINER_JOB_ID,
-} from './divination.js';
 
 // Per-tick production rates (engine runs at 5 ticks/sec)
 // Settler: 0.2 food/s → 0.04/tick
@@ -211,26 +204,26 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     consumption: ZERO,
     aetherTech: true,
   },
-  [COMPACTOR_JOB_ID]: {
-    id: COMPACTOR_JOB_ID,
+  'compactor': {
+    id: 'compactor',
     name: 'Compactor',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Presses the influence your people have made into something denser. Works the compaction project in the City Center, faster the more faith efficient they are.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
-    buildingId: COMPACTOR_BUILDING_ID,
+    buildingId: 'compactor_hut',
     production: { research: 0.2 },
     consumption: ZERO,
     divinetech: true,
   },
-  [DIVINER_JOB_ID]: {
-    id: DIVINER_JOB_ID,
+  'diviner': {
+    id: 'diviner',
     name: 'Diviner',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Draws on the world aether to read what is hidden. Works only while enough aether reaches them. Choose what they divine with the wrench; each diviner adds to the boost.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
-    buildingId: DIVINER_BUILDING_ID,
+    buildingId: 'scrying_pavilion',
     // 0.2 divination time/tick → 1 second of divining per second worked.
     production: { research: 0.1, divination_time: 0.2 },
     consumption: ZERO,
@@ -240,12 +233,12 @@ export const JOBS: Record<string, JobCatalogEntry> = {
       perWorker: 0.5,
       byTech: {
         // The heavens: +50% per diviner.
-        [DIVINATION_HEAVENS_TECH_ID]: {
+        divination_heavens: {
           astronomer: 0.5,
           explorer: 0.5,
         },
         // The deep: +10% per diviner, on the rare raw miners.
-        [DIVINATION_DEEP_TECH_ID]: {
+        divination_deep: {
           copper_miner: 0.1,
           tin_miner: 0.1,
           iron_miner: 0.1,
@@ -752,8 +745,8 @@ export const JOB_STATS: JobStatsCompleteMap = {
   merchant: null,
   chief: { primary: 'wisdom', secondary: 'charisma' },
   shaman: { primary: 'charisma', secondary: 'wisdom', requires: { stat: 'manaSensitivity', min: REQUIRED_STAT_MINIMUM } },
-  [COMPACTOR_JOB_ID]: { primary: 'intelligence', secondary: 'dexterity', requires: { stat: 'faithEfficiency', min: REQUIRED_STAT_MINIMUM } },
-  [DIVINER_JOB_ID]: { primary: 'wisdom', secondary: 'intelligence', requires: { stat: 'manaSensitivity', min: REQUIRED_STAT_MINIMUM } },
+  'compactor': { primary: 'intelligence', secondary: 'dexterity', requires: { stat: 'faithEfficiency', min: REQUIRED_STAT_MINIMUM } },
+  'diviner': { primary: 'wisdom', secondary: 'intelligence', requires: { stat: 'manaSensitivity', min: REQUIRED_STAT_MINIMUM } },
   librarian: null,
   explorer: { primary: 'wisdom', secondary: 'constitution' },
   playwright: { primary: 'charisma', secondary: 'intelligence' },

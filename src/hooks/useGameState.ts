@@ -15,7 +15,7 @@ import type { MarketAction, MarketFlow } from '../systems/marketSystem.js';
 import type { ResourceBreakdown, BreakdownEntry, ProductionStall } from '../systems/gameEngine.js';
 import GameEngine from '../systems/gameEngine.js';
 import { DEBUG } from '../utils/debug.js';
-import { COMPACTION_SOURCE_INFLUENCES, COMPACTOR_JOB_ID } from '../data/compaction.js';
+import { COMPACTION_SOURCE_INFLUENCES } from '../data/compaction.js';
 import { INFLUENCE_KEYS, MONUMENTS } from '../data/monuments.js';
 import type { InfluenceKey } from '../data/monuments.js';
 import type { CompactionStatus } from '../systems/compaction.js';
@@ -23,31 +23,7 @@ import { isSkillHidden } from '../data/skills.js';
 import type { WiSlotEffect, WiPanelRow, ResearchQueueWarning, TempleBoostSlot } from '../systems/engineLogic.js';
 import { getShamanBoostState } from '../systems/manaSystem.js';
 import { buildDebugState, consumeDebugTakeover } from '../utils/debugState.js';
-import {
-  canRebirthState,
-  isTechnologyResearchedState,
-  getTechLevelState,
-  getTechMaterialCostState,
-  getTechResearchCostState,
-  isResourceRevealedByVillageState,
-  getWiPanelRows as getWiPanelRowsState,
-  canResearchState,
-  canAffordResearchState,
-  canQueueTechState,
-  isTechRememberedState,
-  hasResearchQueueState,
-  getResearchQueueWarningsState,
-  getPopulationCapacityState,
-  getHousingBreakdownState,
-  getMaxStorageState,
-  getStorageBreakdownState,
-  type StorageBreakdownEntry,
-  isMarketBuiltState,
-  getMerchantCountState,
-  getCaravanseraiCountState,
-  getMarketTradeCapacityState,
-  getFreeTradesState,
-} from '../systems/engineLogic.js';
+import { canRebirthState, isTechnologyResearchedState, getTechLevelState, getTechMaterialCostState, getTechResearchCostState, isResourceRevealedByVillageState, getWiPanelRows as getWiPanelRowsState, canResearchState, canAffordResearchState, canQueueTechState, isTechRememberedState, hasResearchQueueState, getResearchQueueWarningsState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, isMarketBuiltState, getMerchantCountState, getCaravanseraiCountState, getMarketTradeCapacityState, getFreeTradesState } from '../systems/engineLogic.js';
 
 /** Write the settings into the store leaf by leaf, so every reader reacts. */
 const mirrorSettingsLeaves = (target: Settings, source: Settings): void => {
@@ -1677,7 +1653,7 @@ export const useGameState = () => {
 
   /** The build rate, per second; tracks the staffing and the stats it reads. */
   const getCompactionRatePerSecond = (): number => {
-    const job = state.jobs[COMPACTOR_JOB_ID];
+    const job = state.jobs['compactor'];
     void job?.workers;
     for (const speciesId of Object.keys(job?.species ?? {})) {
       void job?.species[speciesId];
