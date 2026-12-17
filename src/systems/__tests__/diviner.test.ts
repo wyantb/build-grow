@@ -41,7 +41,7 @@ describe('Diviner Dedication', () => {
     expect(bare.canResearch('diviner_dedication')).toBe(false);
     expect(bare.researchTechnology('diviner_dedication')).toBe(false);
 
-    const world = createTestWorld({ resources: { research: 1e9, scientific_influence: 1e12 } });
+    const world = createTestWorld({ researchedTechs: ['salon'], resources: { research: 1e9, scientific_influence: 1e12 } });
     world.equipment = { 'proto_diviners_staff': 1 };
     const engine = new GameEngine(world);
 
@@ -52,7 +52,7 @@ describe('Diviner Dedication', () => {
   it('costs research and scientific influence, each 2.5x the last per level', () => {
     expect.assertions(8);
     const divinerTech = TECHNOLOGIES['diviner_dedication'];
-    const world = createTestWorld({ resources: { research: 1e9, scientific_influence: 1e12 } });
+    const world = createTestWorld({ researchedTechs: ['salon'], resources: { research: 1e9, scientific_influence: 1e12 } });
     world.equipment = { 'proto_diviners_staff': 1 };
     const engine = new GameEngine(world);
 
@@ -79,7 +79,7 @@ describe('Diviner Dedication', () => {
   it('cannot be bought without the influence', () => {
     expect.assertions(1);
     const divinerTech = TECHNOLOGIES['diviner_dedication'];
-    const world = createTestWorld({ resources: { research: 1e9, scientific_influence: divinerTech.materialCost!.scientific_influence - 1 } });
+    const world = createTestWorld({ researchedTechs: ['salon'], resources: { research: 1e9, scientific_influence: divinerTech.materialCost!.scientific_influence - 1 } });
     world.equipment = { 'proto_diviners_staff': 1 };
 
     expect(new GameEngine(world).canAffordResearch('diviner_dedication')).toBe(false);
@@ -87,7 +87,7 @@ describe('Diviner Dedication', () => {
 
   it('leads to two divinations, researched like any tech, and allows a Scrying Pavilion per level', () => {
     expect.assertions(5);
-    const world = createTestWorld({ resources: { research: 1e9, scientific_influence: 1e12 } });
+    const world = createTestWorld({ researchedTechs: ['salon'], resources: { research: 1e9, scientific_influence: 1e12 } });
     world.equipment = { 'proto_diviners_staff': 1 };
     const engine = new GameEngine(world);
 

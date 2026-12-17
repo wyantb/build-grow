@@ -11,8 +11,8 @@ const children = ['school_supply', 'dramatic_works', 'professional_explorers'] a
 const steamLine = ['electricity', 'zinc_supply'] as const;
 // The influence compaction tech shares the era too.
 const compactionLine = ['influence_compaction'] as const;
-// The diviner dedication tech and the two divinations it grants share it too.
-const divinerLine = ['diviner_dedication', 'divination_heavens', 'divination_deep'] as const;
+// The two divinations behind the diviner dedication tech share it too.
+const divinerLine = ['divination_heavens', 'divination_deep'] as const;
 
 describe('the academic organization line', () => {
   it('sits in the era after the victorian age, behind three victorian-era techs', () => {

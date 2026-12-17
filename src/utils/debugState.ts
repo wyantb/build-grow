@@ -20,6 +20,7 @@ import brian4RebirthPayload from './debugStates/brian4Rebirth.json';
 
 import brian4Monu2StartQuickPayload from './debugStates/brian4Monu2StartQuick.json';
 import brian4Monu3SteamPayload from './debugStates/brian4Monu3Steam.json';
+import brian4InfSpikePayload from './debugStates/brian4InfSpike.json';
 /**
  * Named debug presets selectable via `?debugState=<name>`.
  *
@@ -30,7 +31,7 @@ import brian4Monu3SteamPayload from './debugStates/brian4Monu3Steam.json';
  * path so the catalog merge, species rebuild, and story-log defaults all
  * apply.
  */
-export const DEBUG_PRESETS = ['freshGame', 'brianIron', 'brianNearMonu1', 'brianMonuDone1', 'brianRebirth1', 'brianBirth2', 'brianMidMonu2', 'brianRb2Monu2', 'brian2VictorianDone', 'brian2RbReady', 'brian3Rebirth', 'brian3Monu2', 'brian3RbReady', 'brian4Rebirth', 'brian4Monu2StartQuick', 'brian4Monu3Steam'] as const;
+export const DEBUG_PRESETS = ['freshGame', 'brianIron', 'brianNearMonu1', 'brianMonuDone1', 'brianRebirth1', 'brianBirth2', 'brianMidMonu2', 'brianRb2Monu2', 'brian2VictorianDone', 'brian2RbReady', 'brian3Rebirth', 'brian3Monu2', 'brian3RbReady', 'brian4Rebirth', 'brian4Monu2StartQuick', 'brian4Monu3Steam', 'brian4InfSpike'] as const;
 export type DebugPreset = (typeof DEBUG_PRESETS)[number];
 
 /**
@@ -192,6 +193,8 @@ export function buildDebugState(preset: DebugPreset): WorldState {
       return loadDebugStatePayload(brian4Monu2StartQuickPayload as unknown as SavePayload);
     case 'brian4Monu3Steam':
       return loadDebugStatePayload(brian4Monu3SteamPayload as unknown as SavePayload);
+    case 'brian4InfSpike':
+      return loadDebugStatePayload(brian4InfSpikePayload as unknown as SavePayload);
     case 'brian4Rebirth':
       return loadDebugStatePayload(brian4RebirthPayload as unknown as SavePayload);
     case 'brian3Monu2':
