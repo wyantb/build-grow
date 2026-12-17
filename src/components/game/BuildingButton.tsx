@@ -33,7 +33,7 @@ const BuildingButton: Component<{ type: BuildingType }> = (props) => {
     const res = resources();
 
     return Object.entries(cost).every(
-      ([key, value]) => (value ?? 0) <= (res[key as keyof Resource] ?? 0),
+      ([key, value]) => (value ?? 0) <= 0 || (value ?? 0) <= (res[key as keyof Resource] ?? 0),
     );
   };
 

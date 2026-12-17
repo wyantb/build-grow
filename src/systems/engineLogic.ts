@@ -89,8 +89,26 @@ export const REBIRTH_SPRING_DAY_TIME = 780;
  *   1. At least one monument is complete (100%). Building the first monument
  *      is what makes the rebirth method available at all.
  *   2. The world has reached Spring day 14 (`gameTime >= 780`).
+ *   3. The people have food (`food > 0`).
  */
+/**
+ * Whether the people have no food. Births stall and time travel is locked
+ * while this holds (see `population.md`).
+ */
+export function isFoodStarvedState(state: WorldState): boolean {
+  return state.resources.food <= 0;
+}
+
 export function canRebirthState(state: WorldState): boolean {
+  return isRebirthUnlockedState(state) && !isFoodStarvedState(state);
+}
+
+/**
+ * Whether the world has earned time travel (conditions 1 and 2 above), food
+ * aside. The Time Travel tab shows from here, so a starving world sees the tab
+ * and the unmet food line instead of the tab vanishing.
+ */
+export function isRebirthUnlockedState(state: WorldState): boolean {
   if (state.gameTime < REBIRTH_SPRING_DAY_TIME) {
     return false;
   }

@@ -265,6 +265,11 @@ const ResourceRow = (props: {
             ? '-'
             : <>{props.rates()[props.row.key] >= 0 ? '+' : ''}{formatNumber(props.rates()[props.row.key])}/s</>
           }
+          <Show when={props.row.key === 'food' && gameState.getResources().food <= 0}>
+            <span class="resource-stall-icon">
+              <WarningIcon title="No food: population growth is stalled and time travel is locked" />
+            </span>
+          </Show>
           <Show when={isStalled()}>
             <span class="resource-stall-icon">
               <WarningIcon title={

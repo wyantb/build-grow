@@ -40,7 +40,7 @@ export const getVisibleVillageTabs = (): VillageTab[] => {
     resource: getResourceTab() !== null,
     market: (gameState.getBuildingCounts()['market'] ?? 0) > 0,
     diplomacy: gameState.isTechnologyResearched('exploration'),
-    rebirth: gameState.canRebirth(),
+    rebirth: gameState.isRebirthUnlocked(),
   });
 };
 

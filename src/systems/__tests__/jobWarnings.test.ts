@@ -63,3 +63,16 @@ describe('job warnings: low mana sensitivity', () => {
     expect(JOBS['shaman']?.aetherTech).toBe(true);
   });
 });
+
+describe('job warnings: no food', () => {
+  it('warns on the farmer while food is at or below zero, staffed or not', () => {
+    expect.assertions(2);
+    const starved = createTestWorld({ resources: { food: 0 } });
+
+    expect(getJobWarnings(starved)).toContainEqual({ kind: 'no_food', jobId: 'farmer' });
+
+    starved.resources.food = 10;
+
+    expect(getJobWarnings(starved).some((w) => w.kind === 'no_food')).toBe(false);
+  });
+});

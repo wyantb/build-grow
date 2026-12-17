@@ -1,6 +1,6 @@
 import { JOBS } from '../data/jobs.js';
 import { isDivinerWorkingState } from './manaSystem.js';
-import { getEnabledBoostTechsState } from './engineLogic.js';
+import { getEnabledBoostTechsState, isFoodStarvedState } from './engineLogic.js';
 import { LOW_MANA_SENSITIVITY_THRESHOLD } from '../data/jobWarnings.js';
 import type { JobWarningKind } from '../data/jobWarnings.js';
 import type { WorldState } from '../types/worldState.js';
@@ -27,6 +27,9 @@ export interface JobWarning {
  * A staffed diviner warns while the aether reaching them is below what they
  * need to work, since they then boost nothing.
  *
+ * The farmer warns while the people have no food, since births stall and
+ * time travel is locked until they eat again.
+ *
  * A staffed configurable booster (`targetConfig`) that powers no target
  * warns once: it consumes nothing and boosts nothing.
  */
@@ -36,6 +39,9 @@ export function getJobWarnings(state: WorldState): JobWarning[] {
   for (const job of Object.values(state.jobs)) {
     if (JOBS[job.id]?.targetConfig && job.workers > 0 && getEnabledBoostTechsState(state, job.id).size === 0) {
       warnings.push({ kind: 'idle_booster', jobId: job.id });
+    }
+    if (job.id === 'farmer' && isFoodStarvedState(state)) {
+      warnings.push({ kind: 'no_food', jobId: job.id });
     }
     if (job.id === 'compactor' && job.workers > 0 && !state.compaction.building) {
       warnings.push({ kind: 'idle_compactor', jobId: job.id });

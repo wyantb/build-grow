@@ -18,6 +18,7 @@ import { getGameState, resetGameState } from '../../hooks/useGameState.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
 import { MONUMENT_HOUSING } from '../../data/monuments.js';
 import { createTestWorld } from './testWorld.js';
+import type { Resource } from '../../types/worldState.js';
 
 /**
  * A roll that always succeeds, so a birth happens on every check.
@@ -95,6 +96,35 @@ describe('population growth', () => {
 
     // City center (5) + one hut (2) = 7 capacity.
     expect(engine.getPopulation()).toBe(7);
+  });
+
+  it('stalls while there is no food and resumes when there is some', () => {
+    expect.assertions(2);
+    const engine = new GameEngine(createTestWorld({
+      population: 6,
+      buildings: ['hut'],
+      resources: { food: 0 },
+    }), alwaysBirths);
+
+    engine.runTicks(GROWTH_INTERVAL_TICKS);
+
+    expect(engine.getPopulation()).toBe(6);
+
+    engine.getState().resources.food = 1000;
+    engine.runTicks(GROWTH_INTERVAL_TICKS);
+
+    expect(engine.getPopulation()).toBe(7);
+  });
+
+  it('lets buildings be built while the food stock is negative, unless they cost food', () => {
+    expect.assertions(3);
+    const engine = new GameEngine(createTestWorld({
+      resources: { food: -27_000, wood: 1000, stone: 1000 },
+    }));
+
+    expect(engine.addBuilding('hut')).toBe(true);
+    expect(engine.getBuildableBuildingCount()).toBeGreaterThan(0);
+    expect(engine.addBuilding('hut', { food: 15 } as Resource)).toBe(false);
   });
 
   it('grows by one person per check, not by more', () => {

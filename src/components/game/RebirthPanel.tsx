@@ -22,6 +22,7 @@ const RebirthPanel: Component = () => {
   const ready = () => gameState.canRebirth();
   const hasMonument = () =>
     MONUMENTS.some((m) => gameState.getMonumentCompleted(m.id) > 0);
+  const hasFood = () => gameState.getResources().food > 0;
   const reachedSpringDay14 = () =>
     gameState.getGameTime() >= REBIRTH_SPRING_DAY_TIME;
 
@@ -84,6 +85,9 @@ const RebirthPanel: Component = () => {
           </li>
           <li class={reachedSpringDay14() ? 'met' : 'unmet'}>
             Reached Spring day 14: {reachedSpringDay14() ? 'yes' : 'no'}
+          </li>
+          <li class={hasFood() ? 'met' : 'unmet'}>
+            Food in stock: {hasFood() ? 'yes' : 'no'}
           </li>
         </ul>
       )}

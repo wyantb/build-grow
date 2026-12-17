@@ -12,17 +12,19 @@ ascension arrives, the tab can be relabeled and loops wrapped by it.
 
 ## The rules
 
-- **A time travel is earned, not bought.** The gold cost is gone. A time travel opens
-  once two things are true at once:
+- **A time travel is earned, not bought.** A time travel opens
+  once three things are true at once:
   1. **A monument is complete (100%)** — building the first monument opens the
      time travel (see `monuments.md`). Unfinished progress does not count.
   2. **The world has reached Spring day 14** — `gameTime >= 780` seconds (13
      full days, so the calendar reads day 14 of Spring, the first season).
+  3. **The people have food** — the food stock is above zero, so a starving
+     world cannot time travel.
 
   A friendly village is not required (it still drives the Faith Power a
   time travel earns).
 - **The Time Travel tab appears once the world can time travel.** It is hidden until
-  both conditions are met, so the mechanic stays out of the way until it
+  the first two conditions are met (a starving world keeps the tab, with the food line unmet), so the mechanic stays out of the way until it
   matters. The panel lists the conditions and which are still unmet.
 - **The button takes two clicks.** The first click on "Time Travel" reveals a
   second button, "Really Time Travel?". The second click starts the time travel. A

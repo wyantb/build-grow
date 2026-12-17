@@ -153,6 +153,10 @@ every read, and nothing is saved.
   below `DIVINER_AETHER_NEED` per diviner (see `mana.md`), since it then boosts
   nothing.
 
+- **No food.** The farmer warns while the food stock is at or below zero,
+  since births stall and time travel is locked until the people eat again (see
+  `population.md`). It shows whether or not the job is staffed.
+
 - **Idle compactor.** A staffed compactor warns while the compaction project
   is toggled off, since it then makes no progress (see `compaction.md`). It
   also shows on the City Center tab, the City Center's Projects tab and the

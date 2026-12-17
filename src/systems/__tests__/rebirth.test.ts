@@ -65,6 +65,22 @@ const worldReadyForRebirth = (): GameEngine =>
 const defaultStats = (engine: GameEngine): Stats =>
   engine.getState().species[DEFAULT_SPECIES_ID]?.stats ?? NEUTRAL_STATS;
 
+describe('the time travel food gate', () => {
+  it('locks time travel while food is at or below zero', () => {
+    expect.assertions(3);
+    const engine = worldReadyForRebirth();
+
+    engine.getState().resources.food = 100;
+
+    expect(engine.canRebirth()).toBe(true);
+
+    engine.getState().resources.food = 0;
+
+    expect(engine.canRebirth()).toBe(false);
+    expect(engine.beginRebirth()).toBe(false);
+  });
+});
+
 describe('a stat roll', () => {
   it('gives the biggest improvement for the smallest roll', () => {
     expect.assertions(2);

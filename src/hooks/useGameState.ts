@@ -23,7 +23,7 @@ import { isSkillHidden } from '../data/skills.js';
 import type { WiSlotEffect, WiPanelRow, ResearchQueueWarning, TempleBoostSlot } from '../systems/engineLogic.js';
 import { getShamanBoostState } from '../systems/manaSystem.js';
 import { buildDebugState, consumeDebugTakeover } from '../utils/debugState.js';
-import { canRebirthState, isTechnologyResearchedState, getTechLevelState, getTechMaterialCostState, getTechResearchCostState, isResourceRevealedByVillageState, getWiPanelRows as getWiPanelRowsState, canResearchState, canAffordResearchState, canQueueTechState, isTechRememberedState, hasResearchQueueState, getResearchQueueWarningsState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, isMarketBuiltState, getMerchantCountState, getCaravanseraiCountState, getMarketTradeCapacityState, getFreeTradesState } from '../systems/engineLogic.js';
+import { canRebirthState, isRebirthUnlockedState, isTechnologyResearchedState, getTechLevelState, getTechMaterialCostState, getTechResearchCostState, isResourceRevealedByVillageState, getWiPanelRows as getWiPanelRowsState, canResearchState, canAffordResearchState, canQueueTechState, isTechRememberedState, hasResearchQueueState, getResearchQueueWarningsState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, isMarketBuiltState, getMerchantCountState, getCaravanseraiCountState, getMarketTradeCapacityState, getFreeTradesState } from '../systems/engineLogic.js';
 
 /** Write the settings into the store leaf by leaf, so every reader reacts. */
 const mirrorSettingsLeaves = (target: Settings, source: Settings): void => {
@@ -587,7 +587,13 @@ export const useGameState = () => {
    *
    * Reads from the reactive store so the memo re-runs when gold changes.
    */
-  const canRebirth = (): boolean => canRebirthState(state);
+  const isRebirthUnlocked = (): boolean => isRebirthUnlockedState(state);
+
+  const canRebirth = (): boolean => {
+    void state.resources.food;
+
+    return canRebirthState(state);
+  };
 
   /**
    * The rebirth the player is in the middle of, if any.
@@ -1745,6 +1751,8 @@ export const useGameState = () => {
         void state.species[speciesId]?.stats.manaSensitivity;
       }
     }
+    // The no-food warning reads the food stock.
+    void state.resources.food;
     // The idle-compactor warning reads the project toggle.
     void state.compaction.building;
     // The starved-diviner warning reads the pool and the pullers' order.
@@ -1866,6 +1874,7 @@ export const useGameState = () => {
     moveJob,
     reorderJob,
     canRebirth,
+    isRebirthUnlocked,
     getPendingRebirth,
     beginRebirth,
     confirmRebirth,

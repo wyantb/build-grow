@@ -534,6 +534,11 @@ const JobRow: Component<{
       return 'The aether is too thin to divine the unknown: your diviners cannot capture enough of it, so they boost nothing. Wait for the next pulse, staff fewer shamans, or set this job above them in the jobs tab.';
     }
 
+    if (w.kind === 'no_food') {
+      // TODO BRIAN: Claude-written copy, needs a flavor pass.
+      return 'Your people have no food. Population growth is stalled and you cannot time travel until the food stock is above zero. Staff more farmers.';
+    }
+
     if (w.kind === 'idle_compactor') {
       // TODO BRIAN: Claude-written copy, needs a flavor pass.
       return 'Your compactors are idle: the compaction project in the City Center is switched off. Switch it on to start compacting.';
