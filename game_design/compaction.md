@@ -42,8 +42,8 @@ The one-time story compaction at time travel is separate (see "Equipment" in
   scaled by the job's stat factor and by the worker's faith efficiency ÷ 100.
   At neutral stats one gnome-like worker (100) takes about 2000 s per copy.
 - **Bill.** Influence only. A copy costs `COMPACTION_BASE_INFLUENCE_COST`
-  (1.5B) times the monument copy ladder (`getMonumentCostMultiplier`: 1, 4, 6,
-  10, 16...), indexed by copies completed this loop.
+  (1.5B) times `COMPACTION_COPY_COST_MULTIPLIER` (10) per copy completed this
+  loop: 1.5B, 15B, 150B...
 - **Drawing.** Progress is not stepped: every tick bills that tick's progress
   (its share of the copy's cost) from the **single largest** of cultural,
   production and scientific influence (live stocks; the first listed wins a

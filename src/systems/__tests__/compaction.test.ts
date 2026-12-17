@@ -15,7 +15,6 @@ import {
   COMPACTOR_BUILDING_ID,
   COMPACTOR_JOB_ID,
 } from '../../data/compaction.js';
-import { getMonumentCostMultiplier } from '../../data/monuments.js';
 import { JOB_STATS, JOBS } from '../../data/jobs.js';
 import { getBuildingType } from '../../data/buildings.js';
 import { SPECIES, STAT_NAMES, getSpecies } from '../../data/species.js';
@@ -299,7 +298,7 @@ describe('the compaction bill', () => {
     expect(engine.getCompactionStatus()).toBe('waiting');
   });
 
-  it('prices each further copy by the monument copy ladder', () => {
+  it('prices each further copy at 10x the last', () => {
     expect.assertions(4);
     for (const copies of [0, 1, 2, 3]) {
       const world = compactionWorld(1, {}, (w) => {
@@ -307,7 +306,7 @@ describe('the compaction bill', () => {
       });
 
       expect(new GameEngine(world).getCompactionCopyCost())
-        .toBe(COMPACTION_BASE_INFLUENCE_COST * getMonumentCostMultiplier(copies));
+        .toBe(COMPACTION_BASE_INFLUENCE_COST * 10 ** copies);
     }
   });
 });

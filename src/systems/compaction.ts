@@ -9,9 +9,9 @@ import {
   COMPACTION_PROGRESS_PER_SECOND,
   COMPACTION_SOURCE_INFLUENCES,
   COMPACTION_TECH_ID,
+  COMPACTION_COPY_COST_MULTIPLIER,
   COMPACTOR_JOB_ID,
 } from '../data/compaction.js';
-import { getMonumentCostMultiplier } from '../data/monuments.js';
 import type { InfluenceKey } from '../data/monuments.js';
 import { NEUTRAL_STATS } from '../data/species.js';
 import type { WorldState } from '../types/worldState.js';
@@ -41,9 +41,9 @@ export function getCompactionRatePerSecond(state: WorldState): number {
     * getStatFactor(stats.faithEfficiency) * COMPACTION_PROGRESS_PER_SECOND;
 }
 
-/** The influence bill of the next copy: the base bill times the monument copy ladder. */
+/** The influence bill of the next copy: the base bill times `COMPACTION_COPY_COST_MULTIPLIER` per copy already made. */
 export function getCompactionCopyCostState(state: WorldState): number {
-  return COMPACTION_BASE_INFLUENCE_COST * getMonumentCostMultiplier(state.compaction.completed);
+  return COMPACTION_BASE_INFLUENCE_COST * COMPACTION_COPY_COST_MULTIPLIER ** state.compaction.completed;
 }
 
 /**

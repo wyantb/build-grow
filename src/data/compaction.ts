@@ -21,8 +21,11 @@ export const COMPACTOR_JOB_ID = 'compactor';
  */
 export const COMPACTION_PROGRESS_PER_SECOND = 0.0005;
 
-/** The influence bill of the first copy; later copies multiply it by the monument copy ladder. */
+/** The influence bill of the first copy. */
 export const COMPACTION_BASE_INFLUENCE_COST = 1_500_000_000;
+
+/** Each further copy's bill is this many times the last one's: copy N (0-based) costs `base × 10^N`. */
+export const COMPACTION_COPY_COST_MULTIPLIER = 10;
 
 /**
  * The influences a compaction can draw from: the non-world influences. Each
