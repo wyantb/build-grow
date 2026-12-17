@@ -45,6 +45,8 @@ Limit: 10 repeat count.
 Reward: +1% manufactured resource production per challenge completed.
 Doubled upon hitting the 10th completion.
 
+AI Ideas: Let each completion also lower the research cost of one era a little, so ten clears feel like mastery of the whole tree rather than only a production bump. Pace the clears with a par time (reach space in under X hours) and give a small bonus for beating it, so repeat runs have a reason to be tighter.
+
 ## Restricted Pop Challenge
 
 Type: Standard challenge reset.
@@ -55,6 +57,8 @@ Limit: one completion per cap step, in order.
 Reward: big reward at the end of the sequence; bonus is increased housing.
 // TODO BRIAN: per-step reward and the final housing bonus.
 
+AI Ideas: Pay a small housing bonus (+1 per Hut, say) at every third step, with the full multiplier on the final 5-person run. Cap the species roster at the cap size, so the 5-person run forces the player to pick their five best species and jobs. A completed run could also unlock a skill that keeps one worker per job productive while housing is short.
+
 ## Great Influence Challenge
 
 Type: Standard challenge reset.
@@ -63,6 +67,8 @@ Goal: reach the influence target.
 Limit: unlimited runs. The World Influence required to clear it rises 10x
 each time.
 Reward: // TODO BRIAN: reward per clear, open.
+
+AI Ideas: Make the target read total World Influence at the end of a loop, starting at one monument copy and rising 10x per clear. The reward could be a permanent bump to the influence accrual multiplier (+2% per clear), which feeds the next attempt and so rewards the player who keeps going. Keep a soft ceiling by letting the reward shrink in log terms, so the tenth clear is not worth ten times the first.
 
 ## Sparse Aether Challenge
 
@@ -74,3 +80,77 @@ Goal: // TODO BRIAN: goal open (reach space, or an aether threshold).
 Limit: a series.
 Reward: each completion boosts human aether efficiency; a skill or unlock at
 the end of the series.
+
+AI Ideas: The goal could be to hold a target aether captured per second for a full day, with the target rising each clear. It teaches the aether pool without a species crutch. The final reward could be the skill that unlocks the next step of the aether chain (the one Village 5 hints at), so this series is the in-world proof the avatar can work aether with plain humans.
+
+----------
+
+# (AI)
+# Capstone challenges
+
+These are meant to be very hard: each assumes most or all of the challenges
+above are already done, because the rules strip away the boosts those
+challenges award. Each one unlocks one of the planned monuments from
+`monuments.md`.
+// TODO BRIAN: numbers, limits and rewards below are all guesses.
+
+## The Arcane Ascent (unlocks the Monument of the Arcane)
+
+Type: Standard challenge reset.
+Restrictions: Sparse Aether rules, plus no shamans at all; only diviners and
+syphons draw aether. Every permanent aether boost earned elsewhere is off.
+Goal: sustain a target aether captured per second while building a Mana
+Syphon (see the aether brainstorm) without finishing it.
+Limit: 3 clears, with the target tripling each time.
+Reward: unlocks the Monument of the Arcane, whose Pulse scaling reads
+aetheric influence.
+
+AI Ideas: Needs the Sparse Aether series for the humans-only aether skill and
+the Great Influence series for the accrual multiplier, or the target is out
+of reach. The twist is holding the syphon at one step short of the breach for
+the whole run, so every extra aether is a temptation.
+
+## The Merchant Prince's Gauntlet (unlocks the Monument of the Trader)
+
+Type: Standard challenge reset.
+Restrictions: no gold income from jobs, only the market; merchant trade
+positions are capped at the number of friendly villages; prices swing wider
+each in-game year.
+Goal: finish the market tech chain and accumulate a large gold hoard
+without letting any resource sit at zero for a whole season.
+Limit: 5 clears, with the hoard target rising 10x per clear.
+Reward: unlocks the Monument of the Trader, a commerce monument that
+reads production influence.
+
+AI Ideas: Pair it with the Restricted Pop series, since a small population
+forces fewer, better trades. The hard part is a market that punishes the
+canonical sell-everything policy, so a player has to plan trade holds.
+
+## The Mystic's Vigil (unlocks the Monument of the Mystic)
+
+Type: Standard challenge reset.
+Restrictions: Faith Power is frozen at zero, every monument copy costs the
+next copy's resources up front, and no village will reach friendly status.
+Goal: complete every monument type at least once in a single loop.
+Limit: 3 clears.
+Reward: unlocks the Monument of the Mystic, a faith monument that reads
+cultural influence.
+
+AI Ideas: This is the one that asks for everything: the accrual multipliers
+from Great Influence, the housing from Restricted Pop, and the aether pulse
+from the Arcane Ascent. Treat a clear as the proof of mastery rather than a
+repeatable grind.
+
+## The Warlord's Reckoning (maybe; unlocks the Monument of the Warrior)
+
+Type: Standard challenge reset.
+Restrictions: a military upkeep resource that grows each season and eats
+food and gold; no friendly villages.
+Goal: survive a fixed number of years against the upkeep while still
+reaching space.
+Limit: 1 clear.
+Reward: unlocks the Monument of the Warrior, if the game ever adds one.
+
+AI Ideas: Only worth building if combat arrives for some other reason, since
+the game has no military system. If it never does, drop this entry and let
+the Mystic's Vigil be the last capstone.
