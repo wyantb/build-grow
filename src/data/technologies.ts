@@ -610,6 +610,20 @@ export const TECHNOLOGIES = {
     requiresSkills: ['inspiring_faith'],
     period: 'victorian',
   }),
+  diviner_dedication: makeTech({
+    id: 'diviner_dedication',
+    name: 'Diviner Dedication',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Your staff hums when the right villager holds it. Dedicate your people to reading the unknown: unlocks the Scrying Pavilion and the diviner, who draws on the world aether to sharpen the work of astronomers, explorers and the miners of rare ores. Each further level allows one more Scrying Pavilion.',
+    researchCost: 15_000,
+    materialCost: { scientific_influence: 20_000_000 },
+    prereqs: ['salon'],
+    period: 'victorian',
+    requiresEquipment: ['proto_diviners_staff'],
+    infinite: true,
+    scaleFactor: 2.5,
+    aetherTech: true,
+  }),
   learned_society: makeTech({
     // rb2 brian threshold: comfortably hit 15.38k w/ this; started at 12.15k
     // rb3 observation: really gunning for a lot of production co-produced with monu1, I hit 9.82k in research cap; 15% research cap boost brings this in range then steel can be done pre-monument
@@ -684,20 +698,6 @@ export const TECHNOLOGIES = {
     researchCost: 45000,
     prereqs: ['medicine', 'shamanist_expansion_1'],
     period: 'victorian',
-    aetherTech: true,
-  }),
-  diviner_dedication: makeTech({
-    id: 'diviner_dedication',
-    name: 'Diviner Dedication',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Your staff hums when the right villager holds it. Dedicate your people to reading the unknown: unlocks the Scrying Pavilion and the diviner, who draws on the world aether to sharpen the work of astronomers, explorers and the miners of rare ores. Each further level allows one more Scrying Pavilion.',
-    researchCost: 10_000,
-    materialCost: { scientific_influence: 20_000_000 },
-    prereqs: [],
-    period: 'belle_epoque',
-    requiresEquipment: ['proto_diviners_staff'],
-    infinite: true,
-    scaleFactor: 2.5,
     aetherTech: true,
   }),
   divination_heavens: makeTech({
