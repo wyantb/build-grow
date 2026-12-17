@@ -21,8 +21,6 @@ ascension arrives, the tab can be relabeled and loops wrapped by it.
   3. **The people have food** — the food stock is above zero, so a starving
      world cannot time travel.
 
-  A friendly village is not required (it still drives the Faith Power a
-  time travel earns).
 - **The Time Travel tab appears once the world can time travel.** It is hidden until
   the first two conditions are met (a starving world keeps the tab, with the food line unmet), so the mechanic stays out of the way until it
   matters. The panel lists the conditions and which are still unmet.

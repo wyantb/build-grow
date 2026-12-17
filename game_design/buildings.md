@@ -6,7 +6,7 @@ new capabilities.
 
 ## Core Rules
 
-- **Buildings provide job slots.** Each building of a given type adds one
+- **Buildings provide job slots.** Each building of a given type generally adds one
   capacity slot for its associated job. E.g., one Lumberjack Camp → one
   Lumberjack job slot.
 - **Some buildings grant no job slot.** A building that improves something

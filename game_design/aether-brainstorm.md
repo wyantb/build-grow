@@ -10,6 +10,11 @@ its banked charges in `compaction.md`, the monument and WI rules in
 Numbers come from the current data files and are back-of-envelope. No pacing
 sim was run.
 
+## Offtopic idea
+
+From old research chain; a deep influence job that improves stat gains after this loop
+requires exponential influence cost. (alt: Compaction spend option?)
+
 ## 1. The supply constraint
 
 - A pulse is 60 aether x [0.5, 1.5] every 60 s, so the **whole world makes
