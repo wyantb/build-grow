@@ -136,6 +136,7 @@ const MIGRATIONS: Migration[] = [
         templeBoostTargets: {},
         faithSeenOptions: [],
         compactionDone: false,
+        compactionCharges: 0,
         discoveredTechnologies: [],
       },
     }),
@@ -216,6 +217,7 @@ export const serializeState = (state: WorldState): SavePayload => {
     buildingCounts: { ...state.buildingCounts },
     unlockedBuildings: [...state.unlockedBuildings],
     researchedTechnologies: [...state.researchedTechnologies],
+    techLevels: { ...state.techLevels },
     researchQueue: [...state.researchQueue],
     market: {
       buys: { ...state.market.buys },
@@ -255,11 +257,13 @@ export const serializeState = (state: WorldState): SavePayload => {
       templeBoostTargets: copyTempleBoostTargets(state.prestige.templeBoostTargets),
       faithSeenOptions: [...(state.prestige.faithSeenOptions ?? [])],
       compactionDone: state.prestige.compactionDone ?? false,
+      compactionCharges: state.prestige.compactionCharges ?? 0,
       discoveredTechnologies: [...state.prestige.discoveredTechnologies],
     },
     monuments: Object.fromEntries(
       Object.entries(state.monuments).map(([id, m]) => [id, { ...m }]),
     ),
+    compaction: { ...state.compaction },
     worldMana: state.worldMana,
     worldManaSeed: state.worldManaSeed,
     lastPulseTime: state.lastPulseTime,
@@ -314,6 +318,11 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
   state.researchedTechnologies = payload.researchedTechnologies
     ? [...payload.researchedTechnologies]
     : [];
+  // Levels of techs the world holds; a researched tech with no entry is level 1.
+  state.techLevels = Object.fromEntries(
+    Object.entries(payload.techLevels ?? {})
+      .filter(([id, level]) => state.researchedTechnologies.includes(id) && level >= 1),
+  );
   state.researchQueue = [...(payload.researchQueue ?? [])];
   state.market = {
     buys: { ...payload.market.buys },
@@ -440,7 +449,10 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
       id: catalogSpecies.id,
       name: catalogSpecies.name,
       description: catalogSpecies.description,
-      stats: { ...savedSpecies.stats },
+      stats: {
+        ...savedSpecies.stats,
+        faithEfficiency: savedSpecies.stats.faithEfficiency ?? catalogSpecies.baseStats.faithEfficiency,
+      },
       count,
       // A save without the record: humans began with the starting lives,
       // and any other species arrived by later choice.
@@ -508,6 +520,7 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
       templeBoostTargets: copyTempleBoostTargets(payload.prestige.templeBoostTargets),
       faithSeenOptions: [...(payload.prestige.faithSeenOptions ?? [])],
       compactionDone: payload.prestige.compactionDone ?? false,
+      compactionCharges: payload.prestige.compactionCharges ?? 0,
       // A save written before the ledger existed knows only this world's
       // researched techs; the engine folds those in on load.
       discoveredTechnologies: [...(payload.prestige.discoveredTechnologies ?? [])],
@@ -523,6 +536,11 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
     }
   }
   ensureMonumentEntries(state.monuments);
+
+  // A save written before the compaction project existed loads it unbuilt.
+  state.compaction = payload.compaction
+    ? { ...payload.compaction }
+    : { completed: 0, progress: 0, building: false };
 
   // Village status is restored from the save, matched by id against the
   // fresh villages a new game creates. A save written before villages were

@@ -20,6 +20,7 @@ before modifying the systems it describes:
 | Market | `game_design/market.md` | Tick-based orders, merchant trade capacity, prices, rates |
 | Population | `game_design/population.md` | Housing capacity, the birth roll, the growth curve |
 | Monuments | `game_design/monuments.md` | Monuments built 1% at a time in the City Center, the cost curve, the influence sink, Faith Power milestones, skills, the WI boost lock |
+| Compaction | `game_design/compaction.md` | The compactor hut and job, the Faith Efficiency stat, the influence compaction project in the City Center, its draw from the largest influence, the per-loop charges it banks at time travel |
 | Time Travel | `game_design/rebirth.md` | Player-facing terms are "Time Travel" (the act and tab) and "Loop" (one run); code, saves and the file name keep "rebirth". The time travel gate (a finished monument, Spring day 14), the time travel view, the gene roll, the prestige ledger, Faith Power, World Influence |
 | Aether | `game_design/mana.md` | The world aether pool, pulses and decay, shamans, the Faith/tech/building unlock chain, the district boost and how its district is chosen |
 | Resources | `game_design/resources.md` | Capped resources, job-based production, species consumption, resource lifetimes across loops, sand/glass/World Influence |

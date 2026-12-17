@@ -406,7 +406,7 @@ describe('Lineage', () => {
   });
 
   it('every core stat is buyable', () => {
-    expect.assertions(14);
+    expect.assertions(STAT_NAMES.length * 2);
     const engine = worldWithFaith(200);
     engine.beginRebirth();
     for (const stat of STAT_NAMES) {

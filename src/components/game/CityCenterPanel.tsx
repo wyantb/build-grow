@@ -1,19 +1,30 @@
 import { createMemo, For, createSignal, Show } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
-import { formatNumber } from '../../utils/formatNumber.js';
+import { formatNumber, formatPercent, formatRatePercent } from '../../utils/formatNumber.js';
 import Tooltip from '../ui/Tooltip.js';
 import Dialog from '../ui/Dialog.js';
+import { WarningIcon } from '../ui/icons.js';
 import { CAPPED_RESOURCES, RESOURCES } from '../../data/resources.js';
 import type { ResourceEnum } from '../../data/resources.js';
 import type { Resource } from '../../types/worldState.js';
 import { timeToIncome, timeToAvailable, formatTime } from '../../utils/formatTimeToAfford.js';
+import { COMPACTOR_JOB_ID } from '../../data/compaction.js';
 import {
   MONUMENTS,
   MONUMENT_STEPS,
   getMonumentType,
   WI_TEMPLE_BOOST_DIVISOR,
 } from '../../data/monuments.js';
+
+/** The City Center's sections: everything, just the monuments, or just the projects. */
+type CityCenterTab = 'all' | 'monuments' | 'projects';
+
+const CITY_CENTER_TABS: ReadonlyArray<{ id: CityCenterTab; label: string }> = [
+  { id: 'all', label: 'All' },
+  { id: 'monuments', label: 'Monuments' },
+  { id: 'projects', label: 'Projects' },
+];
 
 /** A shared dialog that is currently open. */
 type ActiveDialog = 'housing' | 'storage' | 'research' | null;
@@ -177,9 +188,110 @@ const MonumentGroup: Component<{ id: string }> = (props) => {
   );
 };
 
+/**
+ * The influence compaction project: copies finished this loop, progress on the
+ * next, its influence bill and the build toggle. The engine owns every rule;
+ * this only reads and toggles.
+ */
+const CompactionGroup: Component = () => {
+  const gameState = getGameState();
+  const idle = createMemo(() => gameState.getJobWarnings().some((w) => w.kind === 'idle_compactor'));
+
+  const completed = createMemo(() => gameState.getCompactionCompleted());
+  const progress = createMemo(() => gameState.getCompactionProgress());
+  const building = createMemo(() => gameState.isCompactionBuilding());
+  const rate = createMemo(() => gameState.getCompactionRatePerSecond());
+  const cost = createMemo(() => gameState.getCompactionCopyCost());
+  const status = createMemo(() => gameState.getCompactionStatus());
+
+  const statusText = () => {
+    switch (status()) {
+      case 'paused': return 'Paused';
+      case 'unstaffed': return 'No compactor at work';
+      case 'waiting': return 'Waiting for influence';
+      default: return 'Compacting';
+    }
+  };
+
+  return (
+    <Show when={gameState.isCompactionAvailable()}>
+      <section class="city-section monument-group">
+        <h3 class="city-section-heading">
+          Influence Compaction
+          <Tooltip
+            content={
+              <div class="tooltip-city-item">
+                {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+                <div class="tooltip-description">
+                  The compactors press influence into something denser. Each finished copy is a charge you carry into your next loop. Compactors build continuously, and every tick's share of the bill is drawn from your largest non-world influence.
+                </div>
+                <div class="tooltip-divider" />
+                <div>Staffed {gameState.state.jobs[COMPACTOR_JOB_ID]?.name ?? 'compactors'} build {formatRatePercent(rate())} of a copy per second.</div>
+              </div>
+            }
+            placement="right"
+          >
+            <span class="info-icon" tabindex="0" aria-label="About Influence Compaction">i</span>
+          </Tooltip>
+          <Show when={idle()}>
+            {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+            <Tooltip content="Your compactors are idle: switch the compaction project on." placement="right">
+              <span class="job-warning-icon" tabindex="0"><WarningIcon /></span>
+            </Tooltip>
+          </Show>
+        </h3>
+        <div class="monument-status">
+          <span>Compacted this loop: {completed()}</span>
+          <span>Charges for next loop: {completed()}</span>
+        </div>
+        <div class="monument-cost">
+          <span class="monument-cost-item">
+            {formatNumber(cost())} influence, from your largest{status() === 'waiting' ? ' (Waiting for influence)' : ''}
+          </span>
+        </div>
+        <Tooltip
+          content={
+            <div class="tooltip-city-item">
+              <div class="tooltip-description">
+                {building()
+                  ? 'Compacting: progress is kept when paused. Click to pause.'
+                  : 'Click to start compacting. The toggle turns itself off when a copy finishes.'}
+              </div>
+              <div class="tooltip-divider" />
+              <div>Rate: {formatRatePercent(rate())} of a copy per second</div>
+              <Show when={rate() > 0}>
+                <div>Time per copy: {formatTime(1 / rate())}</div>
+              </Show>
+            </div>
+          }
+          placement="top"
+        >
+          <button
+            class={`city-source-btn monument-toggle ${building() ? 'active' : ''}`}
+            onClick={() => gameState.setCompactionBuilding(!building())}
+          >
+            <span
+              class="monument-toggle-fill"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.floor(progress() * 100)}
+              style={{ width: `${progress() * 100}%` }}
+            />
+            <span class="city-source-name monument-toggle-text">{statusText()}</span>
+            <span class="city-source-value monument-toggle-text">{formatPercent(progress())} · {building() ? 'click to pause' : 'click to build'}</span>
+          </button>
+        </Tooltip>
+      </section>
+    </Show>
+  );
+};
+
 const CityCenterPanel: Component = () => {
   const gameState = getGameState();
   const [activeDialog, setActiveDialog] = createSignal<ActiveDialog>(null);
+  const [activeTab, setActiveTab] = createSignal<CityCenterTab>('all');
+  const compactionIdle = createMemo(() => gameState.getJobWarnings().some((w) => w.kind === 'idle_compactor'));
 
   const popCapacity = createMemo(() => gameState.getPopulationCapacity());
   const cityHousing = createMemo(() => gameState.state.cityCenter.housing);
@@ -189,7 +301,23 @@ const CityCenterPanel: Component = () => {
 
   return (
     <div class="city-center-panel">
+      <div class="faith-tabs">
+        <For each={CITY_CENTER_TABS}>
+          {(tab) => (
+            <button
+              class={`tab ${activeTab() === tab.id ? 'active' : ''}`}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+            >
+              {tab.label}
+              {tab.id === 'projects' && compactionIdle() ? <span class="tab-warning"><WarningIcon size={14} /></span> : null}
+            </button>
+          )}
+        </For>
+      </div>
+
       {/* The City Center's own buttons share one group. */}
+      <Show when={activeTab() === 'all'}>
       <section class="city-section">
         <h3 class="city-section-heading">City Center</h3>
         <div class="city-source-row">
@@ -255,11 +383,19 @@ const CityCenterPanel: Component = () => {
         </Tooltip>
         </div>
       </section>
+      </Show>
 
       {/* One group per monument that is available. */}
-      <For each={MONUMENTS}>
-        {(monument) => <MonumentGroup id={monument.id} />}
-      </For>
+      <Show when={activeTab() !== 'projects'}>
+        <For each={MONUMENTS}>
+          {(monument) => <MonumentGroup id={monument.id} />}
+        </For>
+      </Show>
+
+      {/* Projects: incrementally built things that are not monuments. */}
+      <Show when={activeTab() !== 'monuments'}>
+        <CompactionGroup />
+      </Show>
 
       {/* Population Breakdown Dialog */}
       <Dialog

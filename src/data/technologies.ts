@@ -1,4 +1,5 @@
 import type { ResourceOptional } from '../types/worldState.js';
+import { COMPACTION_TECH_BASE_COST, COMPACTION_TECH_COST_MULTIPLIER, COMPACTION_TECH_ID } from './compaction.js';
 
 /**
  * Technologies the player can research.
@@ -110,6 +111,16 @@ export interface Technology {
    * light effect on its upper-left corner until it is researched.
    */
   divinetech?: boolean;
+  /**
+   * A tech with purchase levels: it can be bought again after the first time.
+   * Level N costs `researchCost × scaleFactor^(N-1)`. It counts as researched
+   * from level 1, so prerequisites are unaffected. Levels live on the world
+   * (`techLevels`) and reset with it; Instinctive Memory only ever offers and
+   * queues level 1.
+   */
+  infinite?: boolean;
+  /** The cost multiplier per level of an `infinite` tech. */
+  scaleFactor?: number;
 }
 
 /**
@@ -670,6 +681,19 @@ export const TECHNOLOGIES = {
     period: 'victorian',
     aetherTech: true,
   }),
+  [COMPACTION_TECH_ID]: makeTech({
+    id: COMPACTION_TECH_ID,
+    name: 'Influence Compaction',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'The device the gnomes maintained taught you to press influence into something denser. Unlocks the Compactor Hut and the compactor, and the compaction project in the City Center. Each further level allows one more Compactor Hut.',
+    researchCost: COMPACTION_TECH_BASE_COST,
+    prereqs: [],
+    period: 'belle_epoque',
+    requiresSkills: ['faith_production_knowledge'],
+    infinite: true,
+    scaleFactor: COMPACTION_TECH_COST_MULTIPLIER,
+    divinetech: true,
+  }),
   academic_organization: makeTech({
     id: 'academic_organization',
     name: 'Academic Organization',
@@ -817,3 +841,11 @@ const technologyEntries = Object.values(TECHNOLOGIES) as TechnologyEntry[];
 const technologiesById = new Map(technologyEntries.map((t) => [t.id, t]));
 
 export const getTechnology = (id: TechnologyId | string): TechnologyEntry | undefined => technologiesById.get(id as TechnologyId);
+
+/**
+ * The research cost of buying a tech at a level (1 is the first purchase). A
+ * one-shot tech always costs `researchCost`; an `infinite` tech multiplies it
+ * by `scaleFactor` for each level after the first.
+ */
+export const getTechCostAtLevel = (tech: TechnologyEntry, level: number): number =>
+  tech.infinite ? tech.researchCost * (tech.scaleFactor ?? 1) ** Math.max(0, level - 1) : tech.researchCost;

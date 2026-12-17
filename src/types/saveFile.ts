@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   MarketSchema,
+  CompactionProgressSchema,
   MonumentProgressSchema,
   PendingRebirthSchema,
   StoryLogEntrySchema,
@@ -95,6 +96,8 @@ export const SavePayloadSchema = z.object({
       wisdom: z.number(),
       charisma: z.number(),
       manaSensitivity: z.number(),
+      /** A save written before this stat existed takes the catalog species' value on load. */
+      faithEfficiency: z.number().optional(),
     }),
     /**
      * How many of this species are in the world.
@@ -121,6 +124,8 @@ export const SavePayloadSchema = z.object({
    * so it is optional and defaults to none.
    */
   researchedTechnologies: z.array(z.string()).optional(),
+  /** Purchase levels of infinite techs. Optional: a save without it reads every researched tech as level 1. */
+  techLevels: z.record(z.string(), z.number()).optional(),
   /**
    * The research queue, front first. A save written before the queue existed
    * does not have it, so it is optional and loads empty.
@@ -184,6 +189,8 @@ export const SavePayloadSchema = z.object({
    * existed has none, and every monument loads unbuilt.
    */
   monuments: z.record(z.string(), MonumentProgressSchema).optional(),
+  /** Influence compaction progress. Optional: a save without it loads unbuilt. */
+  compaction: CompactionProgressSchema.optional(),
   /**
    * Mana: the pool, the seed its pulses draw from, the game time of the last
    * pulse, the shaman settings and the boosted district. All optional: a

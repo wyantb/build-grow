@@ -89,6 +89,7 @@ export const getAverageStats = (
     wisdom: 0,
     charisma: 0,
     manaSensitivity: 0,
+    faithEfficiency: 0,
   };
 
   const names = Object.keys(average) as (keyof Stats)[];

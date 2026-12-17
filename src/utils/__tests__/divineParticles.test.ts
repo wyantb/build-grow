@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TECHNOLOGIES } from '../../data/technologies.js';
 import { JOBS } from '../../data/jobs.js';
+import { COMPACTION_TECH_ID, COMPACTOR_JOB_ID } from '../../data/compaction.js';
 import {
   DIVINE_ANGLE_RANGE,
   DIVINE_MIN_ALPHA,
@@ -75,11 +76,11 @@ describe('divineParticles', () => {
     expect(getDivineMoteFrame(mote, ray, -1, 14).alpha).toBeGreaterThanOrEqual(0);
   });
 
-  it('tags the monuments tech and no job yet', () => {
+  it('tags the monuments and compaction techs and the compactor job', () => {
     expect.assertions(2);
     const tagged = Object.values(TECHNOLOGIES).filter((t) => 'divinetech' in t && t.divinetech).map((t) => t.id);
 
-    expect(tagged).toEqual(['monuments']);
-    expect(Object.values(JOBS).some((j) => j.divinetech)).toBe(false);
+    expect(tagged).toEqual(['monuments', COMPACTION_TECH_ID]);
+    expect(Object.values(JOBS).filter((j) => j.divinetech).map((j) => j.id)).toEqual([COMPACTOR_JOB_ID]);
   });
 });

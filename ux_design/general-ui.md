@@ -140,6 +140,34 @@ switches tab on its own. A tab that holds an option the player has never seen
 Faith entry point itself carries no badge. See `game_design/rebirth.md` for
 what counts as seen.
 
+## City Center tabs
+
+The City Center keeps a strip of tabs (`.faith-tabs`, the shared `.tab` /
+`.active` styling) above its content: **All**, **Monuments** and **Projects**.
+All shows everything: the City Center's own buttons (housing, storage,
+library), every available monument and every available project. Monuments
+shows only the monuments. Projects shows only incrementally built things that
+are not monuments (today the influence compaction project; later crystals or
+oil launch). A project reuses the monument group's look: a heading with an
+info tooltip, a status line, its bill, and a toggle button that is also its
+progress bar. The tab strip is always shown and All is the default. See
+`game_design/compaction.md`.
+
+## Infinite tech buttons
+
+A tech with purchase levels (`infinite`) keeps its research button after the
+first purchase: it shows its level in the circled yellow corner count badge a building button uses (`.building-count`) where a one-shot tech shows a check mark, never
+takes the finished style, stays in the list without "Show completed", and its
+tooltip lists the next level's price. It is queueable at level 1 only.
+
+## City Center warning
+
+While the `idle_compactor` job warning is active (see `game_design/jobs.md`,
+Job warnings), the City Center tab in the main tab bar shows the standard
+`.tab-warning` icon with a line in its tooltip, the Projects tab of the City
+Center carries the same icon, and the compaction project's heading shows the
+`.job-warning-icon` with a tooltip.
+
 ## Research queue marks
 
 A queued tech button (`.research-btn-queued`) has an accent border, in light

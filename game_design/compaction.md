@@ -1,0 +1,96 @@
+# Influence compaction
+
+Compaction turns influence into a **charge** the avatar carries into the next
+loop. It is a *project*: a build in the City Center, worked by staffed
+compactors, with continuous progress. Constants live in
+`src/data/compaction.ts`; the read-only rules in `src/systems/compaction.ts`;
+the writes in `GameEngine.processCompaction`.
+
+The option menu for spending charges (the Diviner's Staff screen and its
+options) is **not built**. See `aether-brainstorm.md` for the design thinking.
+The one-time story compaction at time travel is separate (see "Equipment" in
+`rebirth.md`).
+
+## Unlocking
+
+- **The tech.** `influence_compaction` (Belle Époque) costs
+  `COMPACTION_TECH_BASE_COST` research, needs only the
+  `faith_production_knowledge` skill (no tech prerequisite), and unlocks the Compactor Hut and the
+  project.
+- **Levels.** The tech is `infinite`: it can be bought again, and each level
+  allows one more Compactor Hut. Level N costs
+  `COMPACTION_TECH_BASE_COST × COMPACTION_TECH_COST_MULTIPLIER^(N-1)` (25k,
+  62.5k, 156.25k, ...), so more compactors need more research cap, which gives
+  the research cap Faith buys a use. See "Tech levels" in `technology.md`.
+
+## The compactor
+
+- **Compactor Hut.** Cheap (10 wood), +1 housing, one compactor slot. The
+  limit is the tech's level (`maxBuildingsFromTechLevel`, never below
+  `maxBuildings` of 1).
+- **Compactor job.** No production or consumption. Its stat is the new
+  **Faith Efficiency** (`faithEfficiency`, see "Species" below), which both
+  ranks species for the job slot (the job order decides who gets the better
+  species first, as for shamans and diviners) and sets the build rate.
+
+## The project
+
+- **Rate.** Each second the project advances, as a fraction of one copy, by the
+  sum over staffed compactors of `COMPACTION_PROGRESS_PER_SECOND` (0.0005)
+  scaled by the worker's faith efficiency ÷ 100. One gnome (100) takes about
+  2000 s per copy; one elf (75) about 2667 s.
+- **Bill.** Influence only. A copy costs `COMPACTION_BASE_INFLUENCE_COST`
+  (1.5B) times the monument copy ladder (`getMonumentCostMultiplier`: 1, 4, 6,
+  10, 16...), indexed by copies completed this loop.
+- **Drawing.** Progress is not stepped: every tick bills that tick's progress
+  (its share of the copy's cost) from the **single largest** of cultural,
+  production and scientific influence (live stocks; the first listed wins a
+  tie). If that stock cannot cover the tick's bill the tick makes no progress;
+  the stocks are never pooled. World Influence is never drawn.
+- **Toggle.** Like a monument's: on to build, off to pause. Progress is kept
+  while paused. It turns itself off when a copy completes. It can only be
+  turned on once the tech is researched. The status is Paused, No compactor at
+  work, Waiting for influence, or Compacting.
+- **Idle warning.** With at least one staffed compactor and the project toggled
+  off (including after a copy finishes and turns it off), the `idle_compactor`
+  job warning is active (see "Job warnings" in `jobs.md`). It shows on the
+  compactor's job row and the Jobs tab like any job warning, and also as a
+  warning icon on the City Center tab, on its Projects tab and on the
+  project's heading. An unstaffed hut never warns; a project that is on but
+  waiting for influence does not warn.
+- **Per-world.** Copies completed and progress live on `WorldState.compaction`
+  and reset at time travel.
+- **Rates.** The draw is a purchase, like a monument step: it does not appear in
+  the resource rates.
+
+## Charges
+
+Each copy completed in a loop is a charge for the next one. At time travel
+`prestige.compactionCharges` is **replaced** with the count of copies the ended
+loop completed; charges left unspent from the loop before are lost, not added.
+A charge therefore lives for one loop. Charges are **unspent and open**:
+nothing consumes them yet. The Time Travel view's Confirm tab shows the copies
+finished this loop and the charges held from the last one.
+
+## Species
+
+`faithEfficiency` is a species stat beside `manaSensitivity`, shown the same
+way (Faith Efficiency in the stat tables and Lineage). A time travel never
+rolls it. Lineage offers it once the avatar knows
+`faith_production_knowledge`, at the same 5x price as Aether Efficiency.
+
+| Species | Aether | Faith |
+|---------|--------|-------|
+| Human | 5 | 50 |
+| Elf | 100 | 75 |
+| Gnome | 75 | 100 |
+
+A save written before the stat existed loads the catalog value.
+
+## Known interactions
+
+- The draw competes with the village 5 threshold (the live maximum of
+  cultural and scientific influence) and with the Unknown and Muse monuments'
+  influence sinks.
+- The compactor competes with the shaman for the better species through the
+  job priority order.

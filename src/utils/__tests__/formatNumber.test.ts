@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatExact, formatNumber } from '../formatNumber.js';
+import { formatExact, formatNumber, formatPercent, formatRatePercent } from '../formatNumber.js';
 
 describe('formatNumber', () => {
   it('formats zero as 0.00', () => {
@@ -102,5 +102,20 @@ describe('formatExact', () => {
   it('shows a very large number in full rather than shortening it', () => {
     expect.assertions(1);
     expect(formatExact(1e9)).toBe(exact(1e9));
+  });
+});
+
+describe('formatPercent and formatRatePercent', () => {
+  it('floors a progress fraction to one decimal', () => {
+    expect.assertions(3);
+    expect(formatPercent(0)).toBe('0.0%');
+    expect(formatPercent(0.4567)).toBe('45.6%');
+    expect(formatPercent(0.9999)).toBe('99.9%');
+  });
+
+  it('shows a small per-second rate to two decimals', () => {
+    expect.assertions(2);
+    expect(formatRatePercent(0.0005)).toBe('0.05%');
+    expect(formatRatePercent(0.0005 * 0.75)).toBe('0.04%');
   });
 });

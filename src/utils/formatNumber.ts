@@ -69,3 +69,11 @@ const formatter = new Intl.NumberFormat(undefined, {
  */
 export const formatExact = (num: number): string =>
   formatter.format(num);
+
+/** The percent a fraction stands for, floored to one decimal (a progress read-out). */
+export const formatPercent = (fraction: number): string =>
+  `${(Math.floor(fraction * 1000) / 10).toFixed(1)}%`;
+
+/** The percent a small per-second fraction stands for, to two decimals. */
+export const formatRatePercent = (fraction: number): string =>
+  `${(fraction * 100).toFixed(2)}%`;

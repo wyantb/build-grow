@@ -16,6 +16,10 @@ export const JOB_WARNING_KINDS = {
     id: 'idle_booster',
     label: 'Booster doing nothing',
   },
+  idle_compactor: {
+    id: 'idle_compactor',
+    label: 'Compactor not compacting',
+  },
 } as const;
 
 export type JobWarningKind = keyof typeof JOB_WARNING_KINDS;

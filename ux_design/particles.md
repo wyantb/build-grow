@@ -341,12 +341,13 @@ counterpart to the steam and aether effects; its motion math is in
   wrapper (a zero-size box at the host's upper-left) so the light comes from
   that corner.
 - **Tech buttons.** A technology with `divinetech: true` (see
-  `data/technologies.ts`; today only Monuments) renders `<span
+  `data/technologies.ts`; today Monuments and Influence Compaction) renders `<span
   class="divine-corner"><DivineParticles radius={16} /></span>` inside its
-  research button until it is researched.
+  research button until it is researched (an infinite tech is never finished, so
+  it keeps the effect).
 - **Job rows.** A job with `divinetech: true` renders a `.divine-pill` slot
   (40×18px, invisible) after its category pills holding the corner effect.
-  No job carries the flag yet.
+  Today only the compactor carries it.
 - **Building buttons.** A building whose job holds a temple boost slot that
   is in effect (`getGameState().isJobTempleBoosted(jobId)`, from
   `getJobTempleBoostState` above 1) renders `<span class="divine-corner">

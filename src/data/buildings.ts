@@ -3,6 +3,7 @@ import type { TechnologyId } from './technologies.js';
 import { fillResource } from './resources.js';
 import { getTechnology } from './technologies.js';
 import { BUILDING_FOR_JOB, JOBS_BY_RESOURCE } from './jobs.js';
+import { COMPACTION_TECH_ID, COMPACTOR_BUILDING_ID } from './compaction.js';
 
 export type BuildingCategory = 'Residential Block' | 'Commercial Core' | 'Rural Countryside' | 'Mines' | 'Quarries' | 'Metalworks' | 'Steamworks Quarter' | 'Kilns & Masonry' | 'Crafts' | 'Cultural District' | 'Research District' | 'Storage';
 
@@ -112,6 +113,11 @@ export interface BuildingType {
    */
   maxBuildingUpgrades?: Array<{ max: number; requiresTech: TechnologyId }>;
   /**
+   * An `infinite` tech whose level is this building's limit: the cap is the
+   * larger of `maxBuildings` and the tech's level.
+   */
+  maxBuildingsFromTechLevel?: TechnologyId;
+  /**
    * A building type id: this building may never have more copies than that
    * one. Absent means no such limit.
    */
@@ -140,6 +146,18 @@ export const BUILDING_TYPES: BuildingType[] = [
       { requiresTech: 'shamanist_expansion_1', max: 2 },
       { requiresTech: 'shamanist_expansion_2', max: 3 },
     ],
+    category: 'Residential Block',
+  },
+  {
+    id: COMPACTOR_BUILDING_ID,
+    name: 'Compactor Hut',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'A plain hut where a compactor presses influence into something denser. Provides work for a compactor, who builds the compaction project in the City Center.',
+    cost: { wood: 10 },
+    requiresTechs: [COMPACTION_TECH_ID],
+    housingBonus: 1,
+    maxBuildings: 1,
+    maxBuildingsFromTechLevel: COMPACTION_TECH_ID,
     category: 'Residential Block',
   },
   {
@@ -697,6 +715,7 @@ export function getBuildingCap(
   type: BuildingType,
   researchedTechs: Set<string>,
   buildingCounts: Record<string, number> = {},
+  techLevels: Record<string, number> = {},
 ): number {
   const buildingLimit = type.maxBuildingsFromBuilding === undefined
     ? Number.POSITIVE_INFINITY
@@ -715,6 +734,13 @@ export function getBuildingCap(
         cap = upgrade.max;
       }
     }
+  }
+
+  if (type.maxBuildingsFromTechLevel !== undefined) {
+    const tech = type.maxBuildingsFromTechLevel;
+    const level = techLevels[tech] ?? (researchedTechs.has(tech) ? 1 : 0);
+
+    cap = Math.max(cap, level);
   }
 
   return Math.min(cap, buildingLimit);

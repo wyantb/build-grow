@@ -95,6 +95,16 @@ the world pool, and the aether caught boosts one district's production. The
 pull scales with the shaman's aether sensitivity, not the job stats. See
 `game_design/mana.md`.
 
+## Compactor
+
+| Job | Building | Production | Consumption | Stats (primary/secondary) |
+|-----|----------|------------|-------------|---------------------------|
+| Compactor | Compactor Hut | — | — | faith efficiency / — |
+
+The compactor makes nothing itself: staffed compactors build the influence
+compaction project in the City Center, at a rate set by their faith
+efficiency. See `game_design/compaction.md`.
+
 ## Job category flags
 
 `aetherTech` and `steamtech` are optional flags on a job in `src/data/jobs.ts`.
@@ -117,6 +127,11 @@ every read, and nothing is saved.
 - **Idle booster.** A staffed job with `targetConfig` that powers no target
   (none researched, or every box unchecked) warns once, since it consumes and
   boosts nothing. Unstaffed, or with any target on, it never warns.
+
+- **Idle compactor.** A staffed compactor warns while the compaction project
+  is toggled off, since it then makes no progress (see `compaction.md`). It
+  also shows on the City Center tab, the City Center's Projects tab and the
+  project's heading. Unstaffed, or with the project on, it never warns.
 
 The Jobs tab shows a warning icon while any warning is active and its tooltip
 gives the count. The job's row shows the icon beside its name, with a tooltip

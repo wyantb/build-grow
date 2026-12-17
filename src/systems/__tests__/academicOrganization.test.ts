@@ -9,6 +9,8 @@ import { getBuildingType } from '../../data/buildings.js';
 const children = ['school_supply', 'dramatic_works', 'professional_explorers'] as const;
 // Electricity and zinc share the era; the steam techs after them live in the Steam Age.
 const steamLine = ['electricity', 'zinc_supply'] as const;
+// The influence compaction tech shares the era too.
+const compactionLine = ['influence_compaction'] as const;
 
 describe('the academic organization line', () => {
   it('sits in the era after the victorian age, behind three victorian-era techs', () => {
@@ -18,7 +20,7 @@ describe('the academic organization line', () => {
     expect(root.period).toBe('belle_epoque');
     expect(TECH_PERIODS.belle_epoque.order).toBeGreaterThan(TECH_PERIODS.victorian.order);
     expect(Object.values(TECHNOLOGIES).filter((t) => t.period === 'belle_epoque').map((t) => t.id).sort())
-      .toEqual(['academic_organization', 'artisans', ...children, ...steamLine].sort());
+      .toEqual(['academic_organization', 'artisans', ...children, ...steamLine, ...compactionLine].sort());
     expect(root.researchCost).toBeGreaterThan(0);
   });
 

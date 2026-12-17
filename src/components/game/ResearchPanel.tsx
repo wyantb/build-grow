@@ -45,7 +45,7 @@ const ResearchPanel: Component = () => {
     const showAll = showAllDebug();
 
     return catalog.filter((t) => {
-      if (researched(t.id)) {return show || showAll;}
+      if (researched(t.id) && !t.infinite) {return show || showAll;}
       // Debug override: ignore every visibility/prereq rule and force the
       // full catalog to render.
       if (showAll) {return true;}

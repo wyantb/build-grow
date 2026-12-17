@@ -311,6 +311,7 @@ const VillageView: Component<{
   const monumentCounts = createMemo(() => gameState.getMonumentCounts());
   const idleCount = createMemo(() => gameState.getUnlimitedJobWorkerCount());
   const warningCount = createMemo(() => gameState.getJobWarnings().length);
+  const compactionIdle = createMemo(() => gameState.getJobWarnings().some((w) => w.kind === 'idle_compactor'));
   const unassignedTempleBoosts = createMemo(() => gameState.getUnassignedTempleBoostCount());
 
   const jobsTabTooltip = createMemo(() => {
@@ -458,12 +459,26 @@ const VillageView: Component<{
             label="City Center"
             active={props.activeTab() === 'citycenter'}
             onClick={() => props.setActiveTab('citycenter')}
-            tooltip={monumentCounts().startable > 0
-              ? `${monumentCounts().building} of ${monumentCounts().startable} monument${monumentCounts().startable === 1 ? '' : 's'} currently being built (toggled on)`
-              : 'Housing, storage and library at the heart of the village.'}
-            badge={monumentCounts().startable > 0
-              ? <TabBadge value={`${monumentCounts().building} / ${monumentCounts().startable}`} />
-              : undefined}
+            tooltip={(
+              <>
+                {monumentCounts().startable > 0
+                  ? `${monumentCounts().building} of ${monumentCounts().startable} monument${monumentCounts().startable === 1 ? '' : 's'} currently being built (toggled on)`
+                  : 'Housing, storage and library at the heart of the village.'}
+                <Show when={compactionIdle()}>
+                  <div class="tooltip-divider" />
+                  {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+                  Your compactors are idle: switch the compaction project on.
+                </Show>
+              </>
+            )}
+            badge={(
+              <>
+                {compactionIdle() ? <span class="tab-warning"><WarningIcon size={14} /></span> : null}
+                {monumentCounts().startable > 0
+                  ? <TabBadge value={`${monumentCounts().building} / ${monumentCounts().startable}`} />
+                  : null}
+              </>
+            )}
           />
           <TabButton
             label="Market"

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import GameEngine, { REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
 import { createTestWorld } from './testWorld.js';
-import { DEFAULT_SPECIES_ID } from '../../data/species.js';
+import { DEFAULT_SPECIES_ID, STAT_NAMES } from '../../data/species.js';
 import { STORIES, getStoryHint } from '../../data/story.js';
 import type { WorldState } from '../../types/worldState.js';
 
@@ -211,8 +211,8 @@ describe('rebirth entry recording', () => {
 
   it('records the species life-weighted average of summed stats', () => {
     expect.assertions(2);
-    // Two humans (each stat 100, total 700) and one elf (each stat 100 too
-    // in a test world): (700*2 + 700*1) / 3 = 700.
+    // Two humans (each stat 100) and one elf (each stat 100 too in a test
+    // world): every species totals STAT_NAMES.length * 100, so so does the average.
     const world = createTestWorld({ population: 3, maxPopulation: 50 });
     world.species['human']!.count = 2;
     world.species['elf']!.count = 1;
@@ -223,11 +223,11 @@ describe('rebirth entry recording', () => {
     engine.beginRebirth();
 
     const rebirth = engine.getStoryLog()[0];
-    expect(rebirth!.stats?.weightedAvgStatTotal).toBe(700);
+    expect(rebirth!.stats?.weightedAvgStatTotal).toBe(STAT_NAMES.length * 100);
 
     // A mixed stat pool: humans stay at 100 each, elves get strength 200
-    // (rest 100). Elf stat total = 200 + 100*6 = 800.
-    // Weighted: (700*2 + 800*1) / 3 = 733.33...
+    // (rest 100). Weighted over the stat total of each species.
+    const statTotal = STAT_NAMES.length * 100;
     const mixed = createTestWorld({
       population: 3,
       maxPopulation: 50,
@@ -242,7 +242,7 @@ describe('rebirth entry recording', () => {
     mixedEngine.beginRebirth();
 
     expect(mixedEngine.getStoryLog()[0]!.stats?.weightedAvgStatTotal)
-      .toBeCloseTo((700 * 2 + 800) / 3, 5);
+      .toBeCloseTo((statTotal * 2 + (statTotal + 100)) / 3, 5);
   });
 
   it('lists the species in the village and in the entry text', () => {

@@ -10,7 +10,7 @@
  */
 
 import { BUILDING_TYPES, type BuildingType, getBuildingDisplayName, getHousingUpgradeBonus } from '../data/buildings.js';
-import { getTechnology } from '../data/technologies.js';
+import { getTechCostAtLevel, getTechnology } from '../data/technologies.js';
 import { JOBS } from '../data/jobs.js';
 import {
   getMonumentCostMultiplier,
@@ -686,6 +686,24 @@ export function canResearchState(state: WorldState, techId: string): boolean {
     && !isTechHiddenBySkillState(state, tech);
 }
 
+/**
+ * A tech's purchase level in this world: 0 unresearched, 1 once researched,
+ * and the saved level for an `infinite` tech bought again.
+ */
+export function getTechLevelState(state: WorldState, techId: string): number {
+  if (!isTechnologyResearchedState(state, techId)) {return 0;}
+
+  return state.techLevels?.[techId] ?? 1;
+}
+
+/** The research cost of the tech's next purchase (its level + 1). */
+export function getTechResearchCostState(state: WorldState, techId: string): number {
+  const tech = getTechnology(techId);
+  if (!tech) {return 0;}
+
+  return getTechCostAtLevel(tech, getTechLevelState(state, techId) + 1);
+}
+
 /** The hidden skill the Instinctive Memory Faith buy grants. */
 export const RESEARCH_QUEUE_SKILL = 'instinctive_memory';
 
@@ -756,7 +774,7 @@ export function getResearchQueueWarningsState(state: WorldState): ResearchQueueW
   if (!tech) {return [];}
 
   const bill: Array<[ResourceEnum, number]> = [
-    ['research', tech.researchCost],
+    ['research', getTechResearchCostState(state, tech.id)],
     ...(Object.entries(tech.materialCost ?? {}) as Array<[ResourceEnum, number | undefined]>)
       .map(([key, amount]): [ResourceEnum, number] => [key, amount ?? 0]),
   ];
@@ -866,7 +884,7 @@ export function canAffordResearchState(
   const tech = getTechnology(techId);
   if (!tech) {return false;}
 
-  if (state.resources.research < tech.researchCost) {return false;}
+  if (state.resources.research < getTechResearchCostState(state, techId)) {return false;}
 
   if (tech.materialCost) {
     for (const [key, amount] of Object.entries(tech.materialCost)) {
@@ -1299,9 +1317,14 @@ export function getChooseableSpeciesState(state: WorldState): string[] {
   return [...ids];
 }
 
-/** The Lineage stats the Faith screen offers (Aether Efficiency needs mana knowledge). */
+/**
+ * The Lineage stats the Faith screen offers: Aether Efficiency needs mana
+ * knowledge and Faith Efficiency needs Faith Production Knowledge.
+ */
 export function getOfferedLineageStatsState(state: WorldState): readonly StatName[] {
-  return STAT_NAMES.filter((stat) => stat !== 'manaSensitivity' || state.prestige.skills.includes('mana_knowledge'));
+  return STAT_NAMES.filter((stat) =>
+    (stat !== 'manaSensitivity' || state.prestige.skills.includes('mana_knowledge'))
+    && (stat !== 'faithEfficiency' || state.prestige.skills.includes('faith_production_knowledge')));
 }
 
 /**

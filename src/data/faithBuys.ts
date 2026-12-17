@@ -219,8 +219,8 @@ export const LINEAGE_STAT_GAIN = 2;
 
 /** The Faith Power cost of a Lineage buy for one stat at its current value. */
 export const lineageCost = (stat: StatName, currentValue: number): number => {
-  // manaSensitivity is 5x the cost of the other core stats.
-  const base = stat === 'manaSensitivity' ? 5 : 1;
+  // The aether and faith efficiencies are 5x the cost of the other core stats.
+  const base = stat === 'manaSensitivity' || stat === 'faithEfficiency' ? 5 : 1;
   // < 100 = 2, 100-199 = 3, 200-299 = 4, ... so floor(value/100) + 2.
   const band = Math.floor(Math.max(0, currentValue) / 100);
 

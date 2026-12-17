@@ -1,4 +1,5 @@
 import { JOBS } from '../data/jobs.js';
+import { COMPACTOR_JOB_ID } from '../data/compaction.js';
 import { getEnabledBoostTechsState } from './engineLogic.js';
 import { LOW_MANA_SENSITIVITY_THRESHOLD } from '../data/jobWarnings.js';
 import type { JobWarningKind } from '../data/jobWarnings.js';
@@ -20,6 +21,9 @@ export interface JobWarning {
  * An aether job (`aetherTech`) warns once per species that has at least one worker
  * staffed on it and a `manaSensitivity` below the threshold.
  *
+ * A staffed compactor warns while the compaction project is toggled off, since
+ * the compactor then makes no progress.
+ *
  * A staffed configurable booster (`targetConfig`) that powers no target
  * warns once: it consumes nothing and boosts nothing.
  */
@@ -29,6 +33,9 @@ export function getJobWarnings(state: WorldState): JobWarning[] {
   for (const job of Object.values(state.jobs)) {
     if (JOBS[job.id]?.targetConfig && job.workers > 0 && getEnabledBoostTechsState(state, job.id).size === 0) {
       warnings.push({ kind: 'idle_booster', jobId: job.id });
+    }
+    if (job.id === COMPACTOR_JOB_ID && job.workers > 0 && !state.compaction.building) {
+      warnings.push({ kind: 'idle_compactor', jobId: job.id });
     }
     if (!JOBS[job.id]?.aetherTech) {continue;}
 

@@ -695,7 +695,7 @@ body.light-mode .resource-tab-empty {
 .building-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
   /* The resource-focus ring is an outset box-shadow that extends ~2px
    * beyond the button box. Left/right padding gives it room so the
    * leftmost/topmost buttons' rings are not clipped by the container. */
@@ -3054,7 +3054,7 @@ body.light-mode .research-period-header {
 .research-period-techs {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
 }
 
 /* --- Research toolbar --- */

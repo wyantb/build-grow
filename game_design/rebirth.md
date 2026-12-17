@@ -65,8 +65,9 @@ Five tabs:
   first village has one).
 - **Settings.** Save/load and reset controls, available mid-rebirth.
 
-The stats shown are all seven: strength, dexterity, constitution,
-intelligence, wisdom, charisma and aether efficiency.
+The stats shown are all eight: strength, dexterity, constitution,
+intelligence, wisdom, charisma, aether efficiency and faith efficiency. A time
+travel rolls only the first six.
 
 ## Choosing better genes
 
@@ -426,8 +427,12 @@ tab has Species and Influence Equipment sub-tabs, the latter listing every
 equipment option; the in-game info dialog has an Equipment tab between Dr Aether
 and Story. See `ux_design/general-ui.md`.
 
-The 1.5B-influence cost and the option menu in `aether-brainstorm.md` are not
-built; the Faith Power spend stands in for them.
+The manual form of compaction is the influence compaction project in the City
+Center (see `game_design/compaction.md`), whose finished copies are banked as
+unspent charges. The option menu in `aether-brainstorm.md` and the spending of
+those charges are not built; the Faith Power spend stands in for them. The
+Confirm tab shows the copies finished this loop and the charges held from the
+last.
 
 ## The seeds
 

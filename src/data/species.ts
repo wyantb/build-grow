@@ -21,6 +21,8 @@ export interface Stats {
   charisma: number;
   /** Affinity for magic. Handling mana and casting spells. */
   manaSensitivity: number;
+  /** Affinity for faith. Working the influence your people's devotion makes. */
+  faithEfficiency: number;
 }
 
 /** The stat names, in the order they are listed to the player. */
@@ -32,6 +34,7 @@ export const STAT_NAMES = [
   'wisdom',
   'charisma',
   'manaSensitivity',
+  'faithEfficiency',
 ] as const;
 
 export type StatName = typeof STAT_NAMES[number];
@@ -47,6 +50,7 @@ export const STAT_LABELS: Record<StatName, string> = {
   wisdom: 'Wisdom',
   charisma: 'Charisma',
   manaSensitivity: 'Aether Efficiency',
+  faithEfficiency: 'Faith Efficiency',
 };
 
 /**
@@ -85,6 +89,7 @@ export const NEUTRAL_STATS: Stats = {
   wisdom: NEUTRAL_STAT,
   charisma: NEUTRAL_STAT,
   manaSensitivity: NEUTRAL_STAT,
+  faithEfficiency: NEUTRAL_STAT,
 };
 
 /**
@@ -103,6 +108,7 @@ export const SPECIES: SpeciesType[] = [
       wisdom: 80,
       charisma: 80,
       manaSensitivity: 5,
+      faithEfficiency: 5,
     },
     foodConsumption: 0.025,
     baseResearch: 0.02,
@@ -119,6 +125,7 @@ export const SPECIES: SpeciesType[] = [
       wisdom: 120,
       charisma: 120,
       manaSensitivity: 100,
+      faithEfficiency: 75,
     },
     foodConsumption: 0.020,
     baseResearch: 0.022,
@@ -135,6 +142,7 @@ export const SPECIES: SpeciesType[] = [
       wisdom: 140,
       charisma: 100,
       manaSensitivity: 75,
+      faithEfficiency: 100,
     },
     foodConsumption: 0.019,
     baseResearch: 0.024,

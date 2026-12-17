@@ -207,6 +207,23 @@ when its first tech lands.
 - **Material costs.** A tech may charge physical resources on top of
   research (reinforcement techs, reinforced concrete).
 
+## Tech levels
+
+Most techs are one-shot. A tech with `infinite: true` and a `scaleFactor`
+(`src/data/technologies.ts`) can be bought again: level N costs
+`researchCost × scaleFactor^(N-1)`. Levels live on the world
+(`WorldState.techLevels`, optional in saves) and reset with it. A tech counts
+as researched from level 1, so prerequisites are unaffected, and a researched
+tech with no recorded level is level 1. The tech sits in `researchedTechnologies`
+once however many levels it has. A building can take its limit from a level
+(`maxBuildingsFromTechLevel`). Today the only such tech is Influence
+Compaction (see `compaction.md`).
+
+Instinctive Memory covers level 1 only: later levels are not remembered across
+loops and cannot be queued, and each loop offers level 1 at the base price. The
+research button of an infinite tech never shows as finished: it shows its level
+and the next level's price.
+
 ## Research queue
 
 The prestige ledger keeps `discoveredTechnologies`: every tech the avatar has

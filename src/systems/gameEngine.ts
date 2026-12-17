@@ -1,4 +1,7 @@
 import { getBuyPrice, getSellPrice } from '../data/market.js';
+import { COMPACTION_COMPLETE_EPSILON } from '../data/compaction.js';
+import { getCompactionCopyCostState, getCompactionRatePerSecond, getCompactionSourceState, getCompactionStatusState, getCompactionTickDraw, isCompactionAvailableState } from './compaction.js';
+import type { CompactionStatus } from './compaction.js';
 import { getEquipment, COMPACTED_INFLUENCE_EQUIPMENT, COMPACTED_INFLUENCE_PER_COMPACTION, COMPACTION_FAITH_POWER_COST, EQUIPMENT_SKILL_ID, getEquipmentResourceMultiplier } from '../data/equipment.js';
 import { createInitialState } from '../types/worldState.js';
 import type { WorldState, Resource, Stats, Job, PendingRebirth, StoryLogEntry, StorySettings, Settings } from '../types/worldState.js';
@@ -102,6 +105,8 @@ import {
   isTechnologyResearchedState as isTechnologyResearchedFn,
   canResearchState as canResearchFn,
   canAffordResearchState as canAffordResearchFn,
+  getTechLevelState,
+  getTechResearchCostState,
   getTechQueuePlanState,
   hasResearchQueueState,
   getResearchQueueWarningsState,
@@ -356,6 +361,9 @@ class GameEngine {
     this.state.prestige.boostPreferences ??= {};
     this.state.prestige.templeBoostTargets ??= {};
     this.state.equipment ??= {};
+    this.state.compaction ??= { completed: 0, progress: 0, building: false };
+    this.state.techLevels ??= {};
+    this.state.prestige.compactionCharges ??= 0;
     this.state.prestige.faithSeenOptions ??= [];
     this.normalizeResearchMemory();
     ensureMonumentEntries(this.state.monuments);
@@ -505,6 +513,9 @@ class GameEngine {
     this.state.prestige.boostPreferences ??= {};
     this.state.prestige.templeBoostTargets ??= {};
     this.state.equipment ??= {};
+    this.state.compaction ??= { completed: 0, progress: 0, building: false };
+    this.state.techLevels ??= {};
+    this.state.prestige.compactionCharges ??= 0;
     this.state.prestige.faithSeenOptions ??= [];
     this.normalizeResearchMemory();
     ensureMonumentEntries(this.state.monuments);
@@ -640,6 +651,7 @@ class GameEngine {
     // and the clamp lands on the cap rather than cap-minus-trade.
     this.processResourceGeneration();
     this.processMonuments();
+    this.processCompaction();
     this.marketSystem.processTrades();
     this.clampResources();
 
@@ -2155,7 +2167,7 @@ class GameEngine {
   /**
    * The Faith Power cost of the next Lineage buy for a species+stat, based
    * on the stat's value after the Lineage gains already purchased
-   * (manaSensitivity is 5x the core stats). Buys apply to the next world,
+   * (the aether and faith efficiencies are 5x the core stats). Buys apply to the next world,
    * so the cost band tracks the post-purchase stat, not the live one.
    */
   getLineageCost(speciesId: string, stat: StatName): number {
@@ -3193,6 +3205,9 @@ class GameEngine {
       ),
       faithSeenOptions: [...this.state.prestige.faithSeenOptions],
       compactionDone: this.state.prestige.compactionDone ?? false,
+      // The compactions finished in this loop replace whatever charges were
+      // left unspent: a charge lives for one loop.
+      compactionCharges: this.state.compaction.completed,
       discoveredTechnologies: [...new Set([
         ...this.state.prestige.discoveredTechnologies,
         ...this.state.researchedTechnologies,
@@ -3752,6 +3767,97 @@ class GameEngine {
     }
   }
 
+  // ---------------------------------------------------------------------
+  // Influence compaction (see game_design/compaction.md)
+  // ---------------------------------------------------------------------
+
+  /** Whether the compaction tech is researched, so the project shows in the City Center. */
+  isCompactionAvailable(): boolean {
+    return isCompactionAvailableState(this.state);
+  }
+
+  /** Copies finished this loop; each is a charge for the next loop. */
+  getCompactionCompleted(): number {
+    return this.state.compaction.completed;
+  }
+
+  /** Progress (0 to under 1) on the copy being built. */
+  getCompactionProgress(): number {
+    return this.state.compaction.progress;
+  }
+
+  isCompactionBuilding(): boolean {
+    return this.state.compaction.building;
+  }
+
+  /** The fraction of a copy the staffed compactors build each second. */
+  getCompactionRatePerSecond(): number {
+    return getCompactionRatePerSecond(this.state);
+  }
+
+  /** The influence bill of the next copy. */
+  getCompactionCopyCost(): number {
+    return getCompactionCopyCostState(this.state);
+  }
+
+  /** The influence the next tick's bill is drawn from: the largest non-world stock. */
+  getCompactionSource(): InfluenceKey {
+    return getCompactionSourceState(this.state);
+  }
+
+  /** Whether the project is paused, has no compactor, is waiting on influence, or is building. */
+  getCompactionStatus(): CompactionStatus {
+    return getCompactionStatusState(this.state, this.tickRate / 1000);
+  }
+
+  /** Charges carried in from the loop before this one: unspent, replaced at the next time travel. */
+  getCompactionCharges(): number {
+    return this.state.prestige.compactionCharges ?? 0;
+  }
+
+  /**
+   * Toggle the compaction build on or off. Turning on needs the tech;
+   * turning off always works. Returns whether it is building afterward.
+   */
+  setCompactionBuilding(on: boolean): boolean {
+    if (on && !this.isCompactionAvailable()) {return this.state.compaction.building;}
+
+    this.state.compaction = { ...this.state.compaction, building: on };
+    this.notify();
+
+    return on;
+  }
+
+  /**
+   * Advance the compaction build by one tick. The staffed compactors' progress
+   * for the tick (never more than the copy has left) is billed in influence,
+   * drawn from the single largest non-world stock; when that stock cannot
+   * cover the bill the tick makes no progress. A finished copy counts toward
+   * the next loop's charges and turns the toggle off.
+   */
+  private processCompaction(): void {
+    const compaction = this.state.compaction;
+
+    if (!compaction.building) {return;}
+
+    const { delta, draw } = getCompactionTickDraw(this.state, this.tickRate / 1000);
+
+    if (delta <= 0) {return;}
+
+    const source = getCompactionSourceState(this.state);
+
+    if (this.state.resources[source] < draw) {return;}
+
+    this.state.resources[source] -= draw;
+    compaction.progress += delta;
+
+    if (compaction.progress >= 1 - COMPACTION_COMPLETE_EPSILON) {
+      compaction.progress = 0;
+      compaction.completed += 1;
+      compaction.building = false;
+    }
+  }
+
   /** Fire a catalog story beat once ever, deduped against the surviving log. */
   private fireStoryOnce(storyId: string | undefined): void {
     if (!storyId || this.hasStoryEntry(storyId)) {return;}
@@ -3842,7 +3948,7 @@ class GameEngine {
       return Number.POSITIVE_INFINITY;
     }
 
-    return getBuildingCap(type, new Set(this.state.researchedTechnologies), this.state.buildingCounts);
+    return getBuildingCap(type, new Set(this.state.researchedTechnologies), this.state.buildingCounts, this.state.techLevels);
   }
 
   /**
@@ -4832,6 +4938,16 @@ class GameEngine {
     return isTechnologyResearchedFn(this.state, techId);
   }
 
+  /** A tech's purchase level: 0 unresearched, 1 once researched, more for an `infinite` tech bought again. */
+  getTechLevel(techId: string): number {
+    return getTechLevelState(this.state, techId);
+  }
+
+  /** The research cost of a tech's next purchase. */
+  getTechResearchCost(techId: string): number {
+    return getTechResearchCostState(this.state, techId);
+  }
+
   /**
    * Whether a technology's prereqs are all met.
    */
@@ -4858,7 +4974,7 @@ class GameEngine {
     if (!this.canResearch(techId)) {return false;}
     if (!this.canAffordResearch(techId)) {return false;}
 
-    this.state.resources.research -= tech.researchCost;
+    this.state.resources.research -= getTechResearchCostState(this.state, techId);
 
     // A tech may carry an optional materialCost — physical resources
     // charged on top of the research points. See canAffordResearchState.
@@ -4878,7 +4994,13 @@ class GameEngine {
       this.clampResources();
     }
 
-    this.state.researchedTechnologies.push(techId);
+    // An `infinite` tech bought again gains a level instead of a second entry.
+    if (tech.infinite) {
+      this.state.techLevels = { ...this.state.techLevels, [techId]: getTechLevelState(this.state, techId) + 1 };
+    }
+    if (!this.state.researchedTechnologies.includes(techId)) {
+      this.state.researchedTechnologies.push(techId);
+    }
     this.recordDiscovered(techId);
     this.state.researchQueue = this.state.researchQueue.filter((id) => id !== techId);
 

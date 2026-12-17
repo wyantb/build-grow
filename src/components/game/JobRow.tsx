@@ -211,6 +211,7 @@ const getJobTooltip = (
       wisdom: NEUTRAL_STAT,
       charisma: NEUTRAL_STAT,
       manaSensitivity: NEUTRAL_STAT,
+      faithEfficiency: NEUTRAL_STAT,
     },
   );
 
@@ -523,6 +524,11 @@ const JobRow: Component<{
   const warningMessage = (w: ReturnType<typeof jobWarnings>[number]): string => {
     if (w.kind === 'idle_booster') {
       return 'This booster job is doing nothing: no boost target is switched on, so it boosts nothing and consumes nothing. Use the wrench to pick what it boosts.';
+    }
+
+    if (w.kind === 'idle_compactor') {
+      // TODO BRIAN: Claude-written copy, needs a flavor pass.
+      return 'Your compactors are idle: the compaction project in the City Center is switched off. Switch it on to start compacting.';
     }
 
     return `One or more workers have a low aether efficiency (${w.value} < ${LOW_MANA_SENSITIVITY_THRESHOLD}). Consider setting this job to the topmost position in the jobs tab to prioritize it for a mana sensitive species to work.`;

@@ -3,6 +3,7 @@ import { RESOURCES, type ResourceEnum } from './resources.js';
 import { getUnitsPerTrade } from './market.js';
 import type { BuildingId } from './buildings.js';
 import type { JobStats } from '../systems/stats.js';
+import { COMPACTOR_BUILDING_ID, COMPACTOR_JOB_ID } from './compaction.js';
 
 // Per-tick production rates (engine runs at 5 ticks/sec)
 // Settler: 0.2 food/s → 0.04/tick
@@ -202,6 +203,18 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     production: { research: 0.15 },
     consumption: ZERO,
     aetherTech: true,
+  },
+  [COMPACTOR_JOB_ID]: {
+    id: COMPACTOR_JOB_ID,
+    name: 'Compactor',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Presses the influence your people have made into something denser. Works the compaction project in the City Center, faster the more faith efficient they are.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: COMPACTOR_BUILDING_ID,
+    production: ZERO,
+    consumption: ZERO,
+    divinetech: true,
   },
   copper_miner: {
     id: 'copper_miner',
@@ -700,6 +713,7 @@ export const JOB_STATS: JobStatsCompleteMap = {
   merchant: null,
   chief: { primary: 'wisdom', secondary: 'charisma' },
   shaman: { primary: 'charisma', secondary: 'wisdom' },
+  [COMPACTOR_JOB_ID]: { primary: 'faithEfficiency' },
   librarian: null,
   explorer: { primary: 'wisdom', secondary: 'constitution' },
   playwright: { primary: 'charisma', secondary: 'intelligence' },

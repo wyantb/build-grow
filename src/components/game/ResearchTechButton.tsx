@@ -44,7 +44,10 @@ export const isUnresearchedTechVisible = (
 const ResearchTechButton: Component<{ tech: TechnologyEntry }> = (props) => {
   const gameState = getGameState();
 
-  const isResearched = () => gameState.isTechnologyResearched(props.tech.id);
+  // An infinite tech is never finished: it stays buyable at its next level.
+  const isResearched = () => gameState.isTechnologyResearched(props.tech.id) && !props.tech.infinite;
+  const level = () => gameState.getTechLevel(props.tech.id);
+  const researchCost = () => gameState.getTechResearchCost(props.tech.id);
   const prereqsMet = () => gameState.canResearch(props.tech.id);
   // Shown, but blocked by a skill the avatar has yet to earn.
   const skillBlocked = () => props.tech.skillLockedNote !== undefined
@@ -70,7 +73,7 @@ const ResearchTechButton: Component<{ tech: TechnologyEntry }> = (props) => {
   };
 
   const cost = (): Partial<Resource> => ({
-    research: props.tech.researchCost,
+    research: researchCost(),
     ...props.tech.materialCost,
   });
 
@@ -101,10 +104,16 @@ const ResearchTechButton: Component<{ tech: TechnologyEntry }> = (props) => {
           <Show when={skillBlocked()}>
             <div class="tooltip-requirement">{props.tech.skillLockedNote}</div>
           </Show>
+          <Show when={props.tech.infinite}>
+            {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+            <div class="tooltip-description">
+              Level {level()}. Can be bought again; each level costs {props.tech.scaleFactor}x the last. Later levels are not remembered or queued.
+            </div>
+          </Show>
           <div class="tooltip-divider" />
           <div class="tooltip-costs">
-            <Show when={props.tech.researchCost > 0}>
-              <span class="cost">{props.tech.researchCost} research</span>
+            <Show when={researchCost() > 0}>
+              <span class="cost">{researchCost()} research</span>
             </Show>
             <For each={materialCosts()}>
               {([key, amount]) => (
@@ -164,6 +173,9 @@ const ResearchTechButton: Component<{ tech: TechnologyEntry }> = (props) => {
           </span>
         </Show>
         <span class="research-name">{props.tech.name}</span>
+        <Show when={props.tech.infinite && level() > 0}>
+          <span class="building-count" aria-label={`Level ${level()}`}>{level()}</span>
+        </Show>
         <Show when={isResearched()}>
           <span class="research-status">✓</span>
         </Show>

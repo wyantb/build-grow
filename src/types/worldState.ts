@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { createRandomSeed } from '../systems/seededRandom.js';
 import { DEFAULT_JOB_ORDER, JOBS } from '../data/jobs.js';
 import { MARKET_RESOURCES } from '../data/market.js';
-import { DEFAULT_SPECIES_ID, SPECIES, STARTING_SPECIES_IDS } from '../data/species.js';
+import { DEFAULT_SPECIES_ID, NEUTRAL_STAT, SPECIES, STARTING_SPECIES_IDS } from '../data/species.js';
 import { GAME_VERSION } from '../systems/gameVersion.js';
 import { EMPTY_RESOURCE_BASE, RESOURCES, fillResource } from '../data/resources.js';
 import { createInitialVillages } from '../data/villages.js';
@@ -56,6 +56,8 @@ export const StatsSchema = z.object({
   wisdom: z.number(),
   charisma: z.number(),
   manaSensitivity: z.number(),
+  /** A save or pending rebirth written before this stat existed reads it as the average. */
+  faithEfficiency: z.number().default(NEUTRAL_STAT),
 });
 
 export type Stats = z.infer<typeof StatsSchema>;
@@ -497,6 +499,15 @@ export const PrestigeSchema = z.object({
    */
   compactionDone: z.boolean().default(false),
   /**
+   * Influence compaction charges the avatar carries in this loop: the
+   * compactions finished in the loop before it. They are unspent and open:
+   * spending is not built yet, so they sit here until a later feature
+   * consumes them. A time travel replaces them with the compactions finished
+   * in the loop it ends, so a charge never lives past one loop. See
+   * `game_design/compaction.md`.
+   */
+  compactionCharges: z.number().default(0),
+  /**
    * Every technology the avatar has researched in any loop, in the order it
    * was first researched. It never resets. With Instinctive Memory these
    * techs show on the research tab in later loops and can be queued. A save
@@ -524,6 +535,21 @@ export const MonumentProgressSchema = z.object({
 });
 
 export type MonumentProgress = z.infer<typeof MonumentProgressSchema>;
+
+/**
+ * Progress on the influence compaction project in this world. Per-world: it
+ * resets on rebirth with the rest of the world. See `game_design/compaction.md`.
+ */
+export const CompactionProgressSchema = z.object({
+  /** Copies finished this loop. Each becomes a charge for the next loop. */
+  completed: z.number(),
+  /** Continuous progress (0 to under 1) on the copy being built. */
+  progress: z.number(),
+  /** Whether the build is toggled on. */
+  building: z.boolean(),
+});
+
+export type CompactionProgress = z.infer<typeof CompactionProgressSchema>;
 
 /**
  * The player's shaman settings: how the district to boost is chosen, and
@@ -583,6 +609,11 @@ export const WorldStateSchema = z.object({
   unlockedBuildings: z.array(z.string()),
   /** Technologies the player has researched. */
   researchedTechnologies: z.array(z.string()),
+  /**
+   * Purchase levels of `infinite` techs, by tech id. Per-world: it resets with
+   * the world. A researched tech with no entry is level 1.
+   */
+  techLevels: z.record(z.string(), z.number()).default({}),
   /**
    * The research queue, front first: technologies bought automatically as
    * their costs are met. Every queued tech's unresearched prerequisites sit
@@ -676,6 +707,8 @@ export const WorldStateSchema = z.object({
    * time a monument is toggled on. Resets each rebirth.
    */
   monuments: z.record(z.string(), MonumentProgressSchema),
+  /** The influence compaction project. Resets each rebirth. */
+  compaction: CompactionProgressSchema,
   /**
    * The latent mana in the aether around the village: the world mana pool.
    * Pulses fill it, decay drains it, and staffed shamans pull from it. A
@@ -752,6 +785,7 @@ export const createInitialState = (): WorldState => {
     ),
     unlockedBuildings: ['hut', 'lumberjack', 'quarry', 'farm', 'shed'],
     researchedTechnologies: [],
+    techLevels: {},
     researchQueue: [],
     gameTime: 0,
     defaultJob: 'unemployed',
@@ -836,9 +870,11 @@ export const createInitialState = (): WorldState => {
       templeBoostTargets: {},
       faithSeenOptions: [],
       compactionDone: false,
+      compactionCharges: 0,
       discoveredTechnologies: [],
     },
     monuments: Object.fromEntries(MONUMENTS.map((m) => [m.id, { completed: 0, progress: 0, building: false }])),
+    compaction: { completed: 0, progress: 0, building: false },
     worldMana: 0,
     worldManaSeed: createRandomSeed(),
     lastPulseTime: 0,

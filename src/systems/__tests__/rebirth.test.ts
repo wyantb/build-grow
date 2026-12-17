@@ -149,7 +149,7 @@ describe('the stats after a rebirth', () => {
   });
 
   it('never lowers a stat', () => {
-    expect.assertions(7);
+    expect.assertions(Object.keys(NEUTRAL_STATS).length);
     const next = getRebirthStats(NEUTRAL_STATS, 50, constantRandom(0.99));
 
     for (const name of Object.keys(NEUTRAL_STATS) as (keyof Stats)[]) {
@@ -404,7 +404,7 @@ describe('a multi-race rebirth', () => {
       id: 'elf',
       name: 'Elf',
       description: 'Long-lived and quick to learn.',
-      stats: { strength: 95, dexterity: 120, constitution: 105, intelligence: 120, wisdom: 120, charisma: 120, manaSensitivity: 100 },
+      stats: { strength: 95, dexterity: 120, constitution: 105, intelligence: 120, wisdom: 120, charisma: 120, manaSensitivity: 100, faithEfficiency: 75 },
       count: 0,
       startingCount: 0,
     };
@@ -435,7 +435,7 @@ describe('a multi-race rebirth', () => {
       id: 'elf',
       name: 'Elf',
       description: 'Long-lived and quick to learn.',
-      stats: { strength: 95, dexterity: 120, constitution: 105, intelligence: 120, wisdom: 120, charisma: 120, manaSensitivity: 100 },
+      stats: { strength: 95, dexterity: 120, constitution: 105, intelligence: 120, wisdom: 120, charisma: 120, manaSensitivity: 100, faithEfficiency: 75 },
       count: 1,
       startingCount: 0,
     };
@@ -509,7 +509,7 @@ describe('a multi-race rebirth', () => {
       id: 'elf',
       name: 'Elf',
       description: 'Long-lived and quick to learn.',
-      stats: { strength: 95, dexterity: 120, constitution: 105, intelligence: 120, wisdom: 120, charisma: 120, manaSensitivity: 100 },
+      stats: { strength: 95, dexterity: 120, constitution: 105, intelligence: 120, wisdom: 120, charisma: 120, manaSensitivity: 100, faithEfficiency: 75 },
       count: 0,
       startingCount: 0,
     };
@@ -545,7 +545,7 @@ describe('a multi-race rebirth', () => {
       id: 'elf',
       name: 'Elf',
       description: 'Long-lived and quick to learn.',
-      stats: { strength: 95, dexterity: 120, constitution: 105, intelligence: 120, wisdom: 120, charisma: 120, manaSensitivity: 100 },
+      stats: { strength: 95, dexterity: 120, constitution: 105, intelligence: 120, wisdom: 120, charisma: 120, manaSensitivity: 100, faithEfficiency: 75 },
       count: 0,
       startingCount: 0,
     };

@@ -15,7 +15,10 @@ import type { MarketAction, MarketFlow } from '../systems/marketSystem.js';
 import type { ResourceBreakdown, BreakdownEntry, ProductionStall } from '../systems/gameEngine.js';
 import GameEngine from '../systems/gameEngine.js';
 import { DEBUG } from '../utils/debug.js';
+import { COMPACTION_SOURCE_INFLUENCES, COMPACTOR_JOB_ID } from '../data/compaction.js';
 import { INFLUENCE_KEYS, MONUMENTS } from '../data/monuments.js';
+import type { InfluenceKey } from '../data/monuments.js';
+import type { CompactionStatus } from '../systems/compaction.js';
 import { isSkillHidden } from '../data/skills.js';
 import type { WiSlotEffect, WiPanelRow, ResearchQueueWarning, TempleBoostSlot } from '../systems/engineLogic.js';
 import { getShamanBoostState } from '../systems/manaSystem.js';
@@ -23,6 +26,8 @@ import { buildDebugState, consumeDebugTakeover } from '../utils/debugState.js';
 import {
   canRebirthState,
   isTechnologyResearchedState,
+  getTechLevelState,
+  getTechResearchCostState,
   isResourceRevealedByVillageState,
   getWiPanelRows as getWiPanelRowsState,
   canResearchState,
@@ -316,6 +321,7 @@ export const useGameState = () => {
           state.species[speciesId].stats.wisdom = species.stats.wisdom;
           state.species[speciesId].stats.charisma = species.stats.charisma;
           state.species[speciesId].stats.manaSensitivity = species.stats.manaSensitivity;
+          state.species[speciesId].stats.faithEfficiency = species.stats.faithEfficiency;
         } else {
           state.species[speciesId] = { ...species, stats: { ...species.stats } };
         }
@@ -336,6 +342,7 @@ export const useGameState = () => {
 
       syncArray(state.unlockedBuildings, engineState.unlockedBuildings);
       syncArray(state.researchedTechnologies, engineState.researchedTechnologies);
+      syncRecord(state.techLevels, engineState.techLevels);
 
       syncPendingRebirth(state, engineState.pendingRebirth);
 
@@ -357,6 +364,10 @@ export const useGameState = () => {
           state.monuments[id] = { ...monument };
         }
       }
+      state.compaction.completed = engineState.compaction.completed;
+      state.compaction.progress = engineState.compaction.progress;
+      state.compaction.building = engineState.compaction.building;
+      state.prestige.compactionCharges = engineState.prestige.compactionCharges;
       state.prestige.faithPower = engineState.prestige.faithPower;
       syncRecord(state.prestige.purchases, engineState.prestige.purchases);
       syncArray(state.prestige.skills, engineState.prestige.skills);
@@ -456,6 +467,8 @@ export const useGameState = () => {
       for (const [id, monument] of Object.entries(engineState.monuments)) {
         state.monuments[id] = { ...monument };
       }
+      state.compaction = { ...engineState.compaction };
+      state.prestige.compactionCharges = engineState.prestige.compactionCharges;
       state.prestige.faithPower = engineState.prestige.faithPower;
       syncRecord(state.prestige.purchases, engineState.prestige.purchases);
       syncArray(state.prestige.skills, engineState.prestige.skills);
@@ -1369,6 +1382,8 @@ export const useGameState = () => {
   const getBuildingCap = (buildingId: string): number => {
     // The engine reads its own state, so subscribe to what the cap follows.
     void state.researchedTechnologies.length;
+    const levelTech = getBuildingType(buildingId)?.maxBuildingsFromTechLevel;
+    if (levelTech) {void state.techLevels[levelTech];}
     const source = getBuildingType(buildingId)?.maxBuildingsFromBuilding;
     if (source) {void state.buildingCounts[source];}
 
@@ -1488,6 +1503,20 @@ export const useGameState = () => {
   // research points change or a technology is completed.
   const isTechnologyResearched = (techId: string): boolean =>
     isTechnologyResearchedState(state, techId);
+
+  /** A tech's purchase level (0 unresearched); reads the store for tracking. */
+  const getTechLevel = (techId: string): number => {
+    void state.researchedTechnologies.length;
+    void state.techLevels[techId];
+
+    return getTechLevelState(state, techId);
+  };
+
+  /** The research cost of a tech's next purchase. */
+  const getTechResearchCost = (techId: string): number => getTechResearchCostState(
+    state,
+    techId,
+  );
 
   const canResearch = (techId: string): boolean => {
     return canResearchState(state, techId);
@@ -1622,6 +1651,65 @@ export const useGameState = () => {
     return result;
   };
 
+  // Influence compaction. The engine owns every rule; these read the
+  // mirrored progress and delegate the rest.
+  const isCompactionAvailable = (): boolean => {
+    void state.researchedTechnologies.length;
+
+    return gameEngine.isCompactionAvailable();
+  };
+  const getCompactionCompleted = (): number => state.compaction.completed;
+  const getCompactionProgress = (): number => state.compaction.progress;
+  const isCompactionBuilding = (): boolean => state.compaction.building;
+  const getCompactionCharges = (): number => state.prestige.compactionCharges ?? 0;
+
+  /** The build rate, per second; tracks the staffing and the stats it reads. */
+  const getCompactionRatePerSecond = (): number => {
+    const job = state.jobs[COMPACTOR_JOB_ID];
+    void job?.workers;
+    for (const speciesId of Object.keys(job?.species ?? {})) {
+      void job?.species[speciesId];
+      void state.species[speciesId]?.stats.faithEfficiency;
+    }
+
+    return gameEngine.getCompactionRatePerSecond();
+  };
+
+  /** The bill of the next copy; recomputed when the completed count moves. */
+  const getCompactionCopyCost = (): number => {
+    void state.compaction.completed;
+
+    return gameEngine.getCompactionCopyCost();
+  };
+
+  /** The influence the bill is drawn from; tracks the three stocks it compares. */
+  const getCompactionSource = (): InfluenceKey => {
+    for (const key of COMPACTION_SOURCE_INFLUENCES) {
+      void state.resources[key];
+    }
+
+    return gameEngine.getCompactionSource();
+  };
+
+  /** The project's status; tracks the toggle, the staffing and the stocks it compares. */
+  const getCompactionStatus = (): CompactionStatus => {
+    void state.compaction.building;
+    void state.compaction.progress;
+    void getCompactionRatePerSecond();
+    for (const key of COMPACTION_SOURCE_INFLUENCES) {
+      void state.resources[key];
+    }
+
+    return gameEngine.getCompactionStatus();
+  };
+
+  const setCompactionBuilding = (on: boolean): boolean => {
+    const result = gameEngine.setCompactionBuilding(on);
+    mirrorEngineState();
+
+    return result;
+  };
+
   const doResearch = (techId: string): boolean => {
     const researched = gameEngine.researchTechnology(techId);
     if (researched) {
@@ -1669,6 +1757,8 @@ export const useGameState = () => {
         void state.species[speciesId]?.stats.manaSensitivity;
       }
     }
+    // The idle-compactor warning reads the project toggle.
+    void state.compaction.building;
     // The idle-booster warning reads the booster settings and the researched techs.
     void state.prestige.boostPreferences;
     void state.researchedTechnologies.length;
@@ -1733,6 +1823,8 @@ export const useGameState = () => {
     getBuildingCatalog,
     getTechnologyCatalog,
     isTechnologyResearched,
+    getTechLevel,
+    getTechResearchCost,
     canResearch,
     canAffordResearch,
     doResearch,
@@ -1760,6 +1852,16 @@ export const useGameState = () => {
     getMonumentCopyCost,
     hasStorageForMonumentStep,
     setMonumentBuilding,
+    isCompactionAvailable,
+    getCompactionCompleted,
+    getCompactionProgress,
+    isCompactionBuilding,
+    getCompactionCharges,
+    getCompactionRatePerSecond,
+    getCompactionCopyCost,
+    getCompactionSource,
+    getCompactionStatus,
+    setCompactionBuilding,
     getBuildableBuildingCount,
     getMonumentCounts,
     getMonumentLastStepAgo,
