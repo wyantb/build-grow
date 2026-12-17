@@ -88,6 +88,9 @@ Use sed, not str_replace, on this platform. str_replace often fails due to missi
   ambiguity in the given spec, stop and ask the prompter for more examples to resolve
   the ambiguity. If you've looped with yourself 5 or 6 times on how a topic works,
   that's an additional sign to stop and ask the prompter.
+- **Keep src/data files readable** Use tests and the type system to enforce invariants
+  and cross-reference validity (e.g. jobs requiring a building to exist); e.g. a
+  byTech entry that looks like `{ bronze_hoe: ['farmer'] }` maximizes human readability
 
 ### Wording
 - Do not use "dear", "dearer" or "dearest" for cost or scarcity, in code, comments,
