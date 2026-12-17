@@ -3,7 +3,7 @@ import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 import { getManaCaptures, isDivinerWorkingState } from '../manaSystem.js';
 import { getJobWarnings } from '../jobWarnings.js';
-import { DIVINER_AETHER_NEED, DIVINER_PULL_RATE, MANA_PULL_RATE } from '../../data/mana.js';
+import { DIVINER_AETHER_NEED, DIVINER_PULL_RATE, SHAMAN_PULL_RATE } from '../../data/mana.js';
 import { TECHNOLOGIES } from '../../data/technologies.js';
 import { createInitialVillages } from '../../data/villages.js';
 import { SPECIES } from '../../data/species.js';
@@ -115,7 +115,7 @@ describe('the diviner', () => {
     const captures = getManaCaptures(first);
 
     expect(captures.get('diviner')).toBeCloseTo(DIVINER_PULL_RATE * pool, 8);
-    expect(captures.get('shaman')).toBeCloseTo(MANA_PULL_RATE * (pool - DIVINER_PULL_RATE * pool), 8);
+    expect(captures.get('shaman')).toBeCloseTo(SHAMAN_PULL_RATE * (pool - DIVINER_PULL_RATE * pool), 8);
 
     const second = divinerWorld(1, pool, {
       workers: { 'diviner': 1, shaman: 1 },
@@ -123,8 +123,8 @@ describe('the diviner', () => {
       jobOrder: ['shaman', 'diviner'],
     });
 
-    expect(getManaCaptures(second).get('shaman')).toBeCloseTo(MANA_PULL_RATE * pool, 8);
-    expect(getManaCaptures(second).get('diviner')).toBeCloseTo(DIVINER_PULL_RATE * (pool - MANA_PULL_RATE * pool), 8);
+    expect(getManaCaptures(second).get('shaman')).toBeCloseTo(SHAMAN_PULL_RATE * pool, 8);
+    expect(getManaCaptures(second).get('diviner')).toBeCloseTo(DIVINER_PULL_RATE * (pool - SHAMAN_PULL_RATE * pool), 8);
   });
 
   describe('species for a required-stat job', () => {

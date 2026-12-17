@@ -161,8 +161,8 @@ exports[`steam engineer breakeven snapshot > saved shaman world, 0.75x marginal 
   "breakevenElves": 15,
   "job": "bronze_caster",
   "perElfExtraInputValue": -0.825,
-  "perElfExtraOutputValue": 4.61,
-  "perElfNetValue": 3.785,
+  "perElfExtraOutputValue": 4.676,
+  "perElfNetValue": 3.851,
   "tech": "steam_bronze",
   "upkeepValue": -55.538,
 }
@@ -182,11 +182,11 @@ exports[`steam engineer breakeven snapshot > saved shaman world, 0.75x marginal 
 
 exports[`steam engineer breakeven snapshot > saved shaman world, 0.75x marginal engineer consumption (ad… > iron_caster: elves needed for one engineer to pay off 1`] = `
 {
-  "breakevenElves": 14,
+  "breakevenElves": 13,
   "job": "iron_caster",
   "perElfExtraInputValue": -0.825,
-  "perElfExtraOutputValue": 5.096,
-  "perElfNetValue": 4.271,
+  "perElfExtraOutputValue": 5.169,
+  "perElfNetValue": 4.344,
   "tech": "steam_iron",
   "upkeepValue": -55.538,
 }
@@ -209,8 +209,8 @@ exports[`steam engineer breakeven snapshot > saved shaman world, 0.75x marginal 
   "breakevenElves": 8,
   "job": "steelworker",
   "perElfExtraInputValue": -3.6,
-  "perElfExtraOutputValue": 11.231,
-  "perElfNetValue": 7.631,
+  "perElfExtraOutputValue": 11.392,
+  "perElfNetValue": 7.792,
   "tech": "steam_steel",
   "upkeepValue": -55.538,
 }
@@ -233,8 +233,8 @@ exports[`steam engineer breakeven snapshot > saved shaman world, 1x engineer con
   "breakevenElves": 20,
   "job": "bronze_caster",
   "perElfExtraInputValue": -0.825,
-  "perElfExtraOutputValue": 4.61,
-  "perElfNetValue": 3.785,
+  "perElfExtraOutputValue": 4.676,
+  "perElfNetValue": 3.851,
   "tech": "steam_bronze",
   "upkeepValue": -74.05,
 }
@@ -257,8 +257,8 @@ exports[`steam engineer breakeven snapshot > saved shaman world, 1x engineer con
   "breakevenElves": 18,
   "job": "iron_caster",
   "perElfExtraInputValue": -0.825,
-  "perElfExtraOutputValue": 5.096,
-  "perElfNetValue": 4.271,
+  "perElfExtraOutputValue": 5.169,
+  "perElfNetValue": 4.344,
   "tech": "steam_iron",
   "upkeepValue": -74.05,
 }
@@ -281,8 +281,8 @@ exports[`steam engineer breakeven snapshot > saved shaman world, 1x engineer con
   "breakevenElves": 10,
   "job": "steelworker",
   "perElfExtraInputValue": -3.6,
-  "perElfExtraOutputValue": 11.231,
-  "perElfNetValue": 7.631,
+  "perElfExtraOutputValue": 11.392,
+  "perElfNetValue": 7.792,
   "tech": "steam_steel",
   "upkeepValue": -74.05,
 }

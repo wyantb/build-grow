@@ -32,27 +32,14 @@ export const MANA_PULSE_SPREAD = 0.5;
 export const MANA_HALF_LIFE = 90;
 
 /** The share of the pool one neutral shaman pulls each second. */
-export const MANA_PULL_RATE = 0.0025;
-
-/**
- * The share of the pool one neutral diviner pulls each second. Higher than a
- * shaman's (`MANA_PULL_RATE`).
- */
-export const DIVINER_PULL_RATE = 0.004;
-
-/**
- * The aether per second each staffed diviner must capture, on average, for
- * the diviners to work. Below it the diviners are starved: they boost nothing
- * and produce no divinationtime, no research
- */
-export const DIVINER_AETHER_NEED = 0.15;
+export const SHAMAN_PULL_RATE = 0.00325;
 
 /**
  * The strength of the district boost:
- * `1 + MANA_BOOST_COEF × log10(1 + capturedPerSecond)`.
+ * `1 + SHAMAN_BOOST_COEF × log10(1 + capturedPerSecond)`.
  * A placeholder until the boost is balanced.
  */
-export const MANA_BOOST_COEF = 1.5;
+export const SHAMAN_BOOST_COEF = 1.3;
 
 /**
  * How far ahead a new top district must be of the boosted one before the
@@ -73,6 +60,19 @@ export const SHAMAN_NEAR_CAP_FRACTION = 0.85;
  * near the cap, for that resource to stop steering the attunement.
  */
 export const SHAMAN_STEP_STOCK_MULTIPLE = 2;
+
+/**
+ * The share of the pool one neutral diviner pulls each second. Higher than a
+ * shaman's (`SHAMAN_PULL_RATE`).
+ */
+export const DIVINER_PULL_RATE = 0.0045;
+
+/**
+ * The aether per second each staffed diviner must capture, on average, for
+ * the diviners to work. Below it the diviners are starved: they boost nothing
+ * and produce no divinationtime, no research
+ */
+export const DIVINER_AETHER_NEED = 0.17;
 
 /** The building categories a shaman boost can never land on. */
 type UnboostableCategory = 'Residential Block' | 'Storage' | 'Commercial Core';

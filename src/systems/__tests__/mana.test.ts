@@ -11,10 +11,10 @@ import {
   DEFAULT_ATTUNEMENT_MODE,
   DEFAULT_FALLBACK_DISTRICT,
   JOB_DISTRICT,
-  MANA_BOOST_COEF,
+  SHAMAN_BOOST_COEF,
   MANA_FIRST_PULSE_TIME,
   MANA_HALF_LIFE,
-  MANA_PULL_RATE,
+  SHAMAN_PULL_RATE,
   MANA_PULSE_BASE,
   MANA_PULSE_INTERVAL,
   MANA_PULSE_SPREAD,
@@ -256,12 +256,12 @@ describe('the world mana pool', () => {
 
     const perSecond = getManaCapturePerSecond(engine.getState());
 
-    expect(perSecond).toBeCloseTo(100 * MANA_PULL_RATE, 10);
+    expect(perSecond).toBeCloseTo(100 * SHAMAN_PULL_RATE, 10);
 
     engine.runTicks(1);
 
     expect(engine.getWorldMana()).toBeCloseTo((100 - perSecond * TICK_SECONDS) * decayPerTick, 10);
-    expect(engine.getManaCapturePerSecond()).toBeCloseTo(engine.getWorldMana() * MANA_PULL_RATE, 10);
+    expect(engine.getManaCapturePerSecond()).toBeCloseTo(engine.getWorldMana() * SHAMAN_PULL_RATE, 10);
   });
 
   it('scales the pull by the shaman\'s mana sensitivity', () => {
@@ -273,8 +273,8 @@ describe('the world mana pool', () => {
       jobSpecies: { shaman: { [elf.id]: 1 } },
     }, 100));
 
-    expect(neutral.getManaCapturePerSecond()).toBeCloseTo(100 * MANA_PULL_RATE, 10);
-    expect(gifted.getManaCapturePerSecond()).toBeCloseTo(2.5 * 100 * MANA_PULL_RATE, 10);
+    expect(neutral.getManaCapturePerSecond()).toBeCloseTo(100 * SHAMAN_PULL_RATE, 10);
+    expect(gifted.getManaCapturePerSecond()).toBeCloseTo(2.5 * 100 * SHAMAN_PULL_RATE, 10);
   });
 
   it('pulls nothing without a staffed shaman', () => {
@@ -292,7 +292,7 @@ describe('the world mana pool', () => {
   it.each([1, 2, 4, 8])('with %i shaman(s) catches k / (k + λ) of what the pool loses', (shamans) => {
     expect.assertions(3);
     const ticks = 100;
-    const pull = shamans * MANA_PULL_RATE;
+    const pull = shamans * SHAMAN_PULL_RATE;
     const expected = pull / (pull + Math.LN2 / MANA_HALF_LIFE);
 
     for (const pool of [10, 100, 1000]) {
@@ -789,8 +789,8 @@ describe('the district boost', () => {
   it('is 1 + the coefficient times log10(1 + captured per second)', () => {
     expect.assertions(3);
     expect(getManaBoostFor(0)).toBe(1);
-    expect(getManaBoostFor(9)).toBeCloseTo(1 + MANA_BOOST_COEF, 10);
-    expect(getManaBoostFor(99)).toBeCloseTo(1 + 2 * MANA_BOOST_COEF, 10);
+    expect(getManaBoostFor(9)).toBeCloseTo(1 + SHAMAN_BOOST_COEF, 10);
+    expect(getManaBoostFor(99)).toBeCloseTo(1 + 2 * SHAMAN_BOOST_COEF, 10);
   });
 
   it('multiplies only the jobs whose building is in the boosted district', () => {
@@ -798,7 +798,7 @@ describe('the district boost', () => {
     const control = lumberjackAndQuarrier(0, 0, 'Rural Countryside');
     const boosted = lumberjackAndQuarrier(1, 200, 'Rural Countryside');
 
-    const expected = getManaBoostFor(200 * MANA_PULL_RATE);
+    const expected = getManaBoostFor(200 * SHAMAN_PULL_RATE);
 
     expect(expected).toBeGreaterThan(1);
     expect(boosted.getShamanBoost()).toEqual({ district: 'Rural Countryside', boost: expected });
@@ -815,7 +815,7 @@ describe('the district boost', () => {
     expect.assertions(3);
     const control = lumberjackAndQuarrier(0, 0, 'Quarries');
     const boosted = lumberjackAndQuarrier(1, 200, 'Quarries');
-    const expected = getManaBoostFor(200 * MANA_PULL_RATE);
+    const expected = getManaBoostFor(200 * SHAMAN_PULL_RATE);
 
     const controlRate = control.getTickRates();
     const boostedRate = boosted.getTickRates();

@@ -21,16 +21,16 @@ catalog resource and not a prestige resource: it resets to 0 every loop.
 It is shown in the Resources header (`Resources • <globe> 140`) once the avatar
 knows the `mana_instinct` skill.
 
-- **Pulses.** Every `MANA_PULSE_INTERVAL` (60 s of game time) a pulse adds
-  `MANA_PULSE_BASE` (60) × a random factor in `[0.5, 1.5]`.
+- **Pulses.** Every `MANA_PULSE_INTERVAL` of game time a pulse adds
+  `MANA_PULSE_BASE` × a random factor in `[1 - MANA_PULSE_SPREAD, 1 + MANA_PULSE_SPREAD]`.
   `lastPulseTime` holds the game time of the last regular pulse.
 - **First pulse.** A new world also gets one early pulse at
-  `MANA_FIRST_PULSE_TIME` (15 s), drawn like any other pulse, so the pool is
+  `MANA_FIRST_PULSE_TIME`, drawn like any other pulse, so the pool is
   not empty for the first minute. It fires only if the avatar knows
   `mana_instinct` at that moment (the same gate as the pool indicator). It is
   spent at the mark either way (`firstManaPulseDone`), so gaining the skill
   later does not bring it back. It does not move the regular grid: the next
-  regular pulse is still at 60 s. A time travel starts a new world and gets its
+  regular pulse is still at `MANA_PULSE_INTERVAL`. A time travel starts a new world and gets its
   own first pulse. A save made before the mark fires it once on load; a save
   made after, and a save written before this existed, never fire it.
 - **Randomness.** The size comes from the Mersenne twister seeded by
@@ -38,8 +38,8 @@ knows the `mana_instinct` skill.
   the size, then write the generator's next output back as the new seed. The
   seed and `lastPulseTime` are saved, so a reload and an offline catch-up draw
   the same pulses. A catch-up steps through every owed pulse in order.
-- **Decay.** The pool halves every `MANA_HALF_LIFE` (90 s): each tick it is
-  multiplied by `0.5^(tickSeconds / 90)`.
+- **Decay.** The pool halves every `MANA_HALF_LIFE`: each tick it is
+  multiplied by `0.5^(tickSeconds / MANA_HALF_LIFE)`.
 - **Tick order.** Production reads the pool as the last tick left it. Then the
   tick adds any due pulse, takes the shamans' pull, and decays what is left.
 - **Visibility.** The pool indicator needs only `mana_instinct`. The
@@ -51,16 +51,17 @@ knows the `mana_instinct` skill.
 
 ## Shamans
 
-Every staffed shaman pulls `MANA_PULL_RATE` (0.25%) of the current pool per
+Every staffed shaman pulls `SHAMAN_PULL_RATE` of the current pool per
 second, multiplied by the stat factor of the shaman's **manaSensitivity**
-(stat ÷ 100; humans carry 5, elves 100). The pull drains the pool: per tick
-`pull = MANA_PULL_RATE × tickSeconds × pool × Σ factor`. In the long run
+(stat ÷ 100; the species catalog sets each species' value). The pull drains the pool: per tick
+`pull = SHAMAN_PULL_RATE × tickSeconds × pool × Σ factor`. In the long run
 `shamans × rate` against the decay rate (ln 2 / half-life) splits the inflow:
-the shamans catch `k / (k + λ)` of it, with `k = shamans × MANA_PULL_RATE` and
-`λ = ln 2 / MANA_HALF_LIFE`. At the current rate one neutral shaman catches
-about 24%, two about 39%, four about 56% and eight about 72%.
+the shamans catch `k / (k + λ)` of it, with `k = shamans × SHAMAN_PULL_RATE` and
+`λ = ln 2 / MANA_HALF_LIFE`. Each added shaman catches a larger share of the
+inflow, with diminishing returns. `aetherUptime.test.ts` snapshots how the
+puller combinations fare against the pulsing pool.
 
-A shaman whose species has a `manaSensitivity` under 50 raises a job warning (see `game_design/jobs.md`).
+A shaman whose species has a `manaSensitivity` under `LOW_MANA_SENSITIVITY_THRESHOLD` raises a job warning (see `game_design/jobs.md`).
 
 The shaman job produces 0.15 research per tick. Its stats are wisdom
 (primary) and intelligence (secondary); aether sensitivity governs only the
@@ -75,32 +76,33 @@ divination time; aether sensitivity governs only the pull.
 
 - **Unlock.** The tech **Diviner Dedication** (`diviner_dedication`, Belle
   Époque, infinite) shows only while the world wears the Diviner's Staff (see
-  `rebirth.md`, Equipment). Level 1 costs 10,000 research and
-  20,000,000 scientific influence; each level multiplies both by 2.5. It
-  unlocks the **Scrying Pavilion** (Residential Block, 120 clay and 30 glass,
-  +1 housing, one diviner slot); each level allows one more.
+  `rebirth.md`, Equipment). Level 1 costs research and
+  scientific influence, and each level multiplies both by the tech's `scaleFactor`
+  (see `technologies.ts`). It
+  unlocks the **Scrying Pavilion** (Residential Block, +1 housing, one diviner slot; see `buildings.ts` for the cost); each level allows one more.
 - **Pull order.** The pullers take their share in job priority order: each
-  takes its rate (`MANA_PULL_RATE` 0.25% for a shaman, `DIVINER_PULL_RATE` 0.4%
+  takes its rate (`SHAMAN_PULL_RATE` for a shaman, `DIVINER_PULL_RATE`
   for a diviner) × sensitivity factor × workers of what the pool still holds, so a puller higher in the Jobs tab leaves less to those below. The
   shamans' boost reads the shamans' own share; the pool is drained by every
   puller's share.
 - **Working.** The diviners work while each captures on average at least
-  `DIVINER_AETHER_NEED` (0.1) aether per second. Below that they are starved:
+  `DIVINER_AETHER_NEED` aether per second. Below that they are starved:
   they boost nothing, produce no divination time, and a `starved_diviner` job
   warning shows.
 - **Divination time.** Working diviners produce `divination_time`, a hidden,
-  uncapped resource (`hidden` in the catalog): one per second per diviner. It
+  uncapped resource (`hidden` in the catalog), at the rate the diviner job's
+  production sets. It
   has no panel row, tooltip line, job filter or storage entry.
 - **Divinations.** The diviner is a configurable booster (`targetConfig`): its
   wrench toggles two divinations, each its own tech researched after Diviner
-  Dedication (`divination_heavens` 12,000 and `divination_deep` 15,000
-  research, placeholder costs), like the tool lines. **Divine the Heavens**
-  adds +0.5 per diviner to the astronomer and explorer; **Divine the Deep**
-  adds +0.1 per diviner to the copper, tin, iron, coal and zinc miners. Boosts
+  Dedication (`divination_heavens` and `divination_deep`), like the tool lines. **Divine the Heavens**
+  adds a per-diviner boost to the astronomer and explorer; **Divine the Deep**
+  adds one to the copper, tin, iron, coal and zinc miners (the rates are the
+  diviner's `boosts.byTech` in `jobs.ts`). Boosts
   from several diviners add. The diviner consumes no resource, so the toggles
   cost nothing extra.
 - **Village 5.** Srivijaya is found once geo-knowledge crosses its threshold
-  and 300 (five minutes) of divination time is
+  and the village's `requiresResources` amount of divination time is
   present. A village's `requiresResources` is a pile of
   resources that must be held, not spent. Every village has a
   `discoveryHint`; the Diplomacy tab shows the next hidden village's under the
@@ -125,11 +127,11 @@ divination time; aether sensitivity governs only the pull.
 Aether the shamans capture each second gives a production multiplier:
 
 ```
-boost = 1 + MANA_BOOST_COEF × log10(1 + capturedPerSecond)
+boost = 1 + SHAMAN_BOOST_COEF × log10(1 + capturedPerSecond)
 ```
 
 `capturedPerSecond` is the pull rate above, read from the pool as it stands.
-`MANA_BOOST_COEF` is 1.5. With no staffed shaman or an empty
+With no staffed shaman or an empty
 pool the boost is ×1.
 
 The boost is a terminal multiplier on the production of every job whose
@@ -173,8 +175,8 @@ the district used otherwise (default Metalworks).
 - **Resources that need no help.** A capped resource in the bill counts for 0
   (in the district values and in the cheapest/most-expensive comparison, for
   both the total and the remaining reading) when either its stock is at its
-  cap, or its stock is at least `SHAMAN_NEAR_CAP_FRACTION` (85%) of the cap and
-  also at least `SHAMAN_STEP_STOCK_MULTIPLE` (2) steps of that resource, where a
+  cap, or its stock is at least `SHAMAN_NEAR_CAP_FRACTION` of the cap and
+  also at least `SHAMAN_STEP_STOCK_MULTIPLE` steps of that resource, where a
   step is 1% of the resource's amount in the copy's whole bill. Uncapped
   resources always count. This only changes which district or monument the
   attunement picks: the boost on that district and the overflow into influence
@@ -187,7 +189,7 @@ the district used otherwise (default Metalworks).
 - **Ties** between monuments go to the earliest in the catalog; ties between
   districts to the earlier in category order.
 - **Hysteresis.** The boost only leaves its current district when the new top
-  district's value is at least `SHAMAN_SWITCH_MARGIN` (10%) above the current
+  district's value is at least `SHAMAN_SWITCH_MARGIN` above the current
   district's, so near-equal districts do not trade the boost back and forth
   as the remaining bills shrink. The fallback district applies at once.
 

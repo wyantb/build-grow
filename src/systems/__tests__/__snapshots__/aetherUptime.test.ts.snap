@@ -1,0 +1,25 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`aether puller uptime > snapshots the uptime and boost of each puller combination 1`] = `
+{
+  "1 diviner": {
+    "diviner_uptime_pct": 100,
+  },
+  "1 shaman": {
+    "shaman_mean_boost": 1.15,
+  },
+  "2 diviners": {
+    "diviner_uptime_pct": 91.96,
+  },
+  "2 shamans": {
+    "shaman_mean_boost": 1.22,
+  },
+  "2 shamans, 2 diviners": {
+    "diviner_uptime_pct": 57.69,
+    "shaman_mean_boost": 1.15,
+  },
+  "3 shamans": {
+    "shaman_mean_boost": 1.26,
+  },
+}
+`;

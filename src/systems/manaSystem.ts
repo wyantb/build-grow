@@ -7,7 +7,7 @@
 import { MONUMENTS, MONUMENT_STEPS } from '../data/monuments.js';
 import { RESOURCES } from '../data/resources.js';
 import type { CappedResource, ResourceEnum } from '../data/resources.js';
-import { BOOSTABLE_DISTRICTS, DIVINER_AETHER_NEED, DIVINER_PULL_RATE, JOB_DISTRICT, MANA_BOOST_COEF, MANA_PULL_RATE, RESOURCE_DISTRICTS, SHAMAN_NEAR_CAP_FRACTION, SHAMAN_STEP_STOCK_MULTIPLE, SHAMAN_SWITCH_MARGIN, getAttunementMode } from '../data/mana.js';
+import { BOOSTABLE_DISTRICTS, DIVINER_AETHER_NEED, DIVINER_PULL_RATE, JOB_DISTRICT, SHAMAN_BOOST_COEF, SHAMAN_PULL_RATE, RESOURCE_DISTRICTS, SHAMAN_NEAR_CAP_FRACTION, SHAMAN_STEP_STOCK_MULTIPLE, SHAMAN_SWITCH_MARGIN, getAttunementMode } from '../data/mana.js';
 import type { BoostableDistrict } from '../data/mana.js';
 import type { WorldState } from '../types/worldState.js';
 import { NEUTRAL_STATS } from '../data/species.js';
@@ -19,13 +19,13 @@ const PULLER_JOB_IDS: readonly string[] = ['shaman', 'diviner'];
 
 /** The share of the pool one neutral worker of a puller job pulls each second. */
 const PULL_RATES: Readonly<Record<string, number>> = {
-  'shaman': MANA_PULL_RATE,
+  'shaman': SHAMAN_PULL_RATE,
   'diviner': DIVINER_PULL_RATE,
 };
 
 /**
  * The aether each puller job captures per second. Pullers draw in job
- * priority order: each takes its rate (`MANA_PULL_RATE` for a shaman,
+ * priority order: each takes its rate (`SHAMAN_PULL_RATE` for a shaman,
  * `DIVINER_PULL_RATE` for a diviner) of what is left in the pool per worker, scaled by the workers' aether sensitivity, so a puller higher in the
  * job order leaves less for the ones below it. Never more than the pool holds.
  */
@@ -49,7 +49,7 @@ export function getManaCaptures(state: WorldState): Map<string, number> {
 
     const stats = getAverageStats(job.species, (speciesId) =>
       state.species[speciesId]?.stats ?? NEUTRAL_STATS);
-    const pull = job.workers * getStatFactor(stats.manaSensitivity) * (PULL_RATES[jobId] ?? MANA_PULL_RATE);
+    const pull = job.workers * getStatFactor(stats.manaSensitivity) * (PULL_RATES[jobId] ?? SHAMAN_PULL_RATE);
     const captured = Math.min(remaining, Math.max(0, pull) * remaining);
 
     captures.set(jobId, captured);
@@ -87,7 +87,7 @@ export function isDivinerWorkingState(state: WorldState): boolean {
 
 /** The production multiplier a given capture rate grants the boosted district. */
 export function getManaBoostFor(capturedPerSecond: number): number {
-  return 1 + MANA_BOOST_COEF * Math.log10(1 + Math.max(0, capturedPerSecond));
+  return 1 + SHAMAN_BOOST_COEF * Math.log10(1 + Math.max(0, capturedPerSecond));
 }
 
 /** The production multiplier the shamans give their district right now. */
