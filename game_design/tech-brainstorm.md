@@ -1,7 +1,6 @@
 # Tech / Job / Building Brainstorm
 
-Status: brainstorm, not a decided design. Nothing here is in the catalogs;
-built ideas are described in the other design docs.
+Status: ideas only, nothing here is in the catalogs.
 Tiers are rough research-cost guesses; all numbers are placeholders.
 
 ## Goal
@@ -44,8 +43,7 @@ chains.
 
 ## Steam and aether, toward space
 
-Electricity is a story dead end and the steam line (Steam Engineer) is built;
-see `technology.md` and `jobs.md`. The space-age gate is the oil and
+Electricity is a story dead end. The space-age gate is the oil and
 aether-infused oil idea in `scaling-brainstorm.md`.
 
 - **Aether-charged boilers.** Captured aether is spent as boiler pressure,

@@ -185,7 +185,7 @@ which stays in the Belle Époque.
 *Assumes:* a steady supply of coal, steel, copper and brass.
 
 Later eras (oil and gas, space, anything aether-related) are planned in
-`rebirth.md` and `game_plan.md` but not built; each will get a section here
+`rebirth.md` but not built; each will get a section here
 when its first tech lands.
 
 ## Patterns

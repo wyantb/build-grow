@@ -25,6 +25,7 @@ before modifying the systems it describes:
 | Aether | `game_design/mana.md` | The world aether pool, pulses and decay, shamans, the Faith/tech/building unlock chain, the district boost and how its district is chosen |
 | Resources | `game_design/resources.md` | Capped resources, job-based production, species consumption, resource lifetimes across loops, sand/glass/World Influence |
 | Technology | `game_design/technology.md` | Per-person research generation, research storage, period tags (incl. Classical/Steel), the Glass/Observatory chain |
+| Challenges | `game_design/challenges.md` | Challenge ideas (not built): type, restrictions, goal, limit, reward; the village/monument tech gates |
 
 When implementing or refactoring features that touch buildings, jobs, markets etc read
 the matching doc first and keep the implementation consistent with it. If the
