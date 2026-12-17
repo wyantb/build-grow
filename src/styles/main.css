@@ -383,6 +383,9 @@ body.light-mode header {
 .resources-scroll {
   flex: 1 1 auto;
   min-height: 0;
+  /* Right padding keeps the scrollbar off the amounts, rates and icons; the
+     header carries the same padding so the columns line up. */
+  padding-right: 12px;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -890,7 +893,7 @@ body.light-mode .resource-value {
 .resource-header {
   display: flex;
   justify-content: space-between;
-  padding: 8px 0;
+  padding: 8px 12px 8px 0;
   font-weight: bold;
   border-bottom: 2px solid #555;
   font-size: 0.9rem;
@@ -1107,6 +1110,11 @@ body.light-mode .resource-rate.resource-rate-capped {
     min-height: 0;
     display: block;
     overflow: visible;
+    padding-right: 0;
+  }
+
+  .resource-header {
+    padding-right: 0;
   }
 }
 
