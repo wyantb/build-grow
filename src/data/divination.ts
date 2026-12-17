@@ -34,9 +34,9 @@ export const DIVINER_PULL_RATE = 0.004;
 /**
  * The aether per second each staffed diviner must capture, on average, for
  * the diviners to work. Below it the diviners are starved: they boost nothing
- * and a village that needs a working diviner stays hidden.
+ * and produce no divinationtime, no research
  */
-export const DIVINER_AETHER_NEED = 0.1;
+export const DIVINER_AETHER_NEED = 0.15;
 
 /** The divination time (seconds of divining) village 5 needs present before it can be found. */
 export const VILLAGE_5_DIVINATION_TIME = 300;

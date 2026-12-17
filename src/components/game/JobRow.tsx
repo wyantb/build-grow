@@ -141,7 +141,7 @@ const getJobTooltip = (
   // production tooltip and lists its boosts under it.
   const producesGoods = Object.keys(JOBS[jobId]?.production ?? {})
     .some((key) => RESOURCES[key as keyof typeof RESOURCES]?.category !== 'influence'
-      && !(RESOURCES[key as keyof typeof RESOURCES] as ResourceEntry).hidden);
+      && !(RESOURCES[key as keyof typeof RESOURCES] as ResourceEntry | undefined)?.hidden);
   const isByTechGranter = Boolean(JOBS[jobId]?.boosts?.byTech) && !producesGoods;
   if (isByTechGranter) {
     const breakdown = engine.getGranterBreakdown(jobId);
@@ -245,7 +245,7 @@ const getJobTooltip = (
   // the job names one (HEADLINE_RESOURCE); the others are side products,
   // shown as "Also" lines.
   const producedEntries = Object.entries(job.production)
-    .filter(([key, rate]) => rate > 0 && !(RESOURCES[key as keyof typeof RESOURCES] as ResourceEntry).hidden);
+    .filter(([key, rate]) => rate > 0 && !(RESOURCES[key as keyof typeof RESOURCES] as ResourceEntry | undefined)?.hidden);
   const headlineKey = HEADLINE_RESOURCE[jobId];
   const producedResource = producedEntries.find(([key]) => key === headlineKey)
     ?? producedEntries[0];

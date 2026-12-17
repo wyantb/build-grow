@@ -232,7 +232,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     canDefault: false,
     buildingId: DIVINER_BUILDING_ID,
     // 0.2 divination time/tick → 1 second of divining per second worked.
-    production: { resource: 0.1, divination_time: 0.2 },
+    production: { research: 0.1, divination_time: 0.2 },
     consumption: ZERO,
     aetherTech: true,
     targetConfig: { consumptionPerExtraTarget: 0.9 },
