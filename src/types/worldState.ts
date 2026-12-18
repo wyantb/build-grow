@@ -506,15 +506,6 @@ export const PrestigeSchema = z.object({
    */
   compactionDone: z.boolean().default(false),
   /**
-   * Influence compaction charges the avatar carries in this loop: the
-   * compactions finished in the loop before it. They are unspent and open:
-   * spending is not built yet, so they sit here until a later feature
-   * consumes them. A time travel replaces them with the compactions finished
-   * in the loop it ends, so a charge never lives past one loop. See
-   * `game_design/compaction.md`.
-   */
-  compactionCharges: z.number().default(0),
-  /**
    * Every technology the avatar has researched in any loop, in the order it
    * was first researched. It never resets. With Instinctive Memory these
    * techs show on the research tab in later loops and can be queued. A save
@@ -548,7 +539,7 @@ export type MonumentProgress = z.infer<typeof MonumentProgressSchema>;
  * resets on rebirth with the rest of the world. See `game_design/compaction.md`.
  */
 export const CompactionProgressSchema = z.object({
-  /** Copies finished this loop. Each becomes a charge for the next loop. */
+  /** Copies finished this loop. Each is compacted influence to spend at time travel. */
   completed: z.number(),
   /** Continuous progress (0 to under 1) on the copy being built. */
   progress: z.number(),
@@ -878,7 +869,6 @@ export const createInitialState = (): WorldState => {
       templeBoostTargets: {},
       faithSeenOptions: [],
       compactionDone: false,
-      compactionCharges: 0,
       discoveredTechnologies: [],
     },
     monuments: Object.fromEntries(MONUMENTS.map((m) => [m.id, { completed: 0, progress: 0, building: false }])),

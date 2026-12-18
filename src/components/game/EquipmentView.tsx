@@ -68,7 +68,7 @@ const EquipmentView: Component<EquipmentViewProps> = (props) => {
                     <button
                       class="race-btn"
                       type="button"
-                      disabled={gameState.getUnallocatedCompactedInfluence() <= 0}
+                      disabled={gameState.getUnallocatedCompactedInfluence() <= 0 || (owned()[id] ?? 0) >= (getEquipment(id)?.maxCount ?? Infinity)}
                       onClick={() => gameState.setEquipmentAllocation(id, (owned()[id] ?? 0) + 1)}
                     >
                       {'›'}

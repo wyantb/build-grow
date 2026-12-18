@@ -8,6 +8,7 @@ import { RESOURCES, EMPTY_RESOURCE_BASE } from '../data/resources.js';
 import type { FaithPurchase, FaithTabId, SimpleFaithBuyId } from '../data/faithBuys.js';
 import type { StatName } from '../data/species.js';
 import { BUILDING_TYPES, getBuildingType } from '../data/buildings.js';
+import { EQUIPMENT } from '../data/equipment.js';
 import type { BuildingType } from '../data/buildings.js';
 import type { TechnologyEntry } from '../data/technologies.js';
 import type { MarketResource } from '../data/market.js';
@@ -344,7 +345,6 @@ export const useGameState = () => {
       state.compaction.completed = engineState.compaction.completed;
       state.compaction.progress = engineState.compaction.progress;
       state.compaction.building = engineState.compaction.building;
-      state.prestige.compactionCharges = engineState.prestige.compactionCharges;
       state.prestige.faithPower = engineState.prestige.faithPower;
       syncRecord(state.prestige.purchases, engineState.prestige.purchases);
       syncArray(state.prestige.skills, engineState.prestige.skills);
@@ -445,7 +445,6 @@ export const useGameState = () => {
         state.monuments[id] = { ...monument };
       }
       state.compaction = { ...engineState.compaction };
-      state.prestige.compactionCharges = engineState.prestige.compactionCharges;
       state.prestige.faithPower = engineState.prestige.faithPower;
       syncRecord(state.prestige.purchases, engineState.prestige.purchases);
       syncArray(state.prestige.skills, engineState.prestige.skills);
@@ -643,9 +642,12 @@ export const useGameState = () => {
     state.pendingRebirth?.equipment ?? state.equipment;
 
   /** Compacted influence made at time travel and not yet put into equipment. */
-  const getUnallocatedCompactedInfluence = (): number =>
-    (state.pendingRebirth?.compactedInfluence ?? 0)
-    - Object.values(state.pendingRebirth?.equipment ?? {}).reduce((sum, n) => sum + n, 0);
+  const getUnallocatedCompactedInfluence = (): number => {
+    void state.pendingRebirth?.compactedInfluence;
+    for (const id of Object.keys(EQUIPMENT)) {void state.pendingRebirth?.equipment?.[id];}
+
+    return gameEngine.getUnallocatedCompactedInfluence();
+  };
 
   /** Set how much compacted influence one equipment holds. */
   const setEquipmentAllocation = (equipmentId: string, count: number): boolean => {
@@ -1655,7 +1657,6 @@ export const useGameState = () => {
   const getCompactionCompleted = (): number => state.compaction.completed;
   const getCompactionProgress = (): number => state.compaction.progress;
   const isCompactionBuilding = (): boolean => state.compaction.building;
-  const getCompactionCharges = (): number => state.prestige.compactionCharges ?? 0;
 
   /** The build rate, per second; tracks the staffing and the stats it reads. */
   const getCompactionRatePerSecond = (): number => {
@@ -1857,7 +1858,6 @@ export const useGameState = () => {
     getCompactionCompleted,
     getCompactionProgress,
     isCompactionBuilding,
-    getCompactionCharges,
     getCompactionRatePerSecond,
     getCompactionCopyCost,
     getCompactionSource,

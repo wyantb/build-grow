@@ -363,11 +363,10 @@ const RebirthView: Component = () => {
               </div>
             </Show>
 
-            <Show when={gameState.isCompactionAvailable() || gameState.getCompactionCharges() > 0}>
+            <Show when={gameState.isCompactionAvailable() || gameState.getCompactionCompleted() > 0}>
               {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
               <p class="rebirth-hint">
-                Influence compaction: {gameState.getCompactionCompleted()} finished this loop, carried into your next loop as charges.
-                {' '}You hold {gameState.getCompactionCharges()} unspent from the last loop; traveling replaces them.
+                Influence compaction: {gameState.getCompactionCompleted()} finished this loop, each ready to spend as compacted influence on equipment before you travel.
               </p>
             </Show>
 

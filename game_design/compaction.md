@@ -1,6 +1,6 @@
 # Influence compaction
 
-Compaction turns influence into a **charge** the avatar carries into the next
+Compaction turns influence into **compacted influence** the avatar spends at time travel on equipment for the next
 loop. It is a *project*: a build in the City Center, worked by staffed
 compactors, with continuous progress. Constants live in
 `src/data/compaction.ts`; the read-only rules in `src/systems/compaction.ts`;
@@ -65,14 +65,16 @@ The one-time story compaction at time travel is separate (see "Equipment" in
 - **Rates.** The draw is a purchase, like a monument step: it does not appear in
   the resource rates.
 
-## Charges
+## Compacted influence at time travel
 
-Each copy completed in a loop is a charge for the next one. At time travel
-`prestige.compactionCharges` is **replaced** with the count of copies the ended
-loop completed; charges left unspent from the loop before are lost, not added.
-A charge therefore lives for one loop. Charges are **unspent and open**:
-nothing consumes them yet. The Time Travel view's Confirm tab shows the copies
-finished this loop and the charges held from the last one.
+Each copy the loop completed is one **compacted influence** at time travel,
+added to pending time travel's `compactedInfluence` beside the one-time story
+compaction (see "Equipment" in `rebirth.md`). The player spends it on the
+Confirm tab's Influence Equipment sub-tab, and time travel stays locked while
+any compacted influence is unspent. This is the only place finished copies are
+spent; nothing carries into the next loop. The Diviner's Staff costs 1 and can
+be worn at most once (`maxCount`), so until other options exist a copy past the
+first has nowhere to go. Other compacted influence options are planned.
 
 ## Species
 

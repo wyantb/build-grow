@@ -23,6 +23,8 @@ export interface EquipmentType {
   name: string;
   description: string;
   effects: readonly EquipmentEffect[];
+  /** The most copies one world can wear, i.e. the most compacted influence it takes. Omitted for no limit. */
+  maxCount?: number;
 }
 
 export const EQUIPMENT = {
@@ -31,6 +33,7 @@ export const EQUIPMENT = {
     name: 'Diviner\'s Staff',
     description: 'A manifestation of your will to seek, to know, to understand; while you were studying the influence converter the gnomes maintained, your frustration spilled out as a gem. You call it compacted influence, and topped a staff with it. A more aether-aware villager can use it to divine the unknown and uncertain.',
     effects: [{ kind: 'resourceProduction', resource: 'geo_knowledge', multiplier: 2 }],
+    maxCount: 1,
   },
 } as const satisfies Record<string, EquipmentType>;
 

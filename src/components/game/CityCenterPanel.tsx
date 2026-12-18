@@ -217,7 +217,7 @@ const CompactionGroup: Component = () => {
               <div class="tooltip-city-item">
                 {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
                 <div class="tooltip-description">
-                  The compactors press influence into something denser. Each finished copy is a charge you carry into your next loop. Compactors build continuously, and every tick's share of the bill is drawn from your largest non-world influence.
+                  The compactors press influence into something denser. Each finished copy is compacted influence you spend on equipment at time travel. Compactors build continuously, and every tick's share of the bill is drawn from your largest non-world influence.
                 </div>
                 <div class="tooltip-divider" />
                 <div>Staffed {gameState.state.jobs['compactor']?.name ?? 'compactors'} build {formatRatePercent(rate())} of a copy per second.</div>

@@ -235,7 +235,6 @@ class GameEngine {
     this.state.equipment ??= {};
     this.state.compaction ??= { completed: 0, progress: 0, building: false };
     this.state.techLevels ??= {};
-    this.state.prestige.compactionCharges ??= 0;
     this.state.prestige.faithSeenOptions ??= [];
     this.normalizeResearchMemory();
     ensureMonumentEntries(this.state.monuments);
@@ -387,7 +386,6 @@ class GameEngine {
     this.state.equipment ??= {};
     this.state.compaction ??= { completed: 0, progress: 0, building: false };
     this.state.techLevels ??= {};
-    this.state.prestige.compactionCharges ??= 0;
     this.state.prestige.faithSeenOptions ??= [];
     this.normalizeResearchMemory();
     ensureMonumentEntries(this.state.monuments);
@@ -2879,10 +2877,12 @@ class GameEngine {
     this.state.prestige.faithPowerEarned
       = (this.state.prestige.faithPowerEarned ?? 0) + this.state.pendingRebirth.faithPowerGained;
 
-    // The Faith Power just banked can pay for the compaction.
-    const compacted = this.compactInfluence();
-    this.state.pendingRebirth.compactedInfluence = compacted;
-    this.state.pendingRebirth.equipment = compacted > 0 ? { [COMPACTED_INFLUENCE_EQUIPMENT]: compacted } : {};
+    // The story compaction (paid in Faith Power just banked) is forced onto
+    // the Diviner's Staff. Every compaction this loop finished is further
+    // compacted influence, left for the player to spend.
+    const storyCompacted = this.compactInfluence();
+    this.state.pendingRebirth.compactedInfluence = storyCompacted + this.state.compaction.completed;
+    this.state.pendingRebirth.equipment = storyCompacted > 0 ? { [COMPACTED_INFLUENCE_EQUIPMENT]: storyCompacted } : {};
 
     // A rebirth is functionally done the moment the player enters the
     // rebirth view: the world they are leaving is set aside. Record its
@@ -2897,15 +2897,14 @@ class GameEngine {
   }
 
   /**
-   * Compact influence as a rebirth begins; returns how much was made.
+   * The story compaction as a rebirth begins; returns how much it made.
    *
    * The automatic one-Faith-Power deduction is a one-time story beat, not
    * the compaction mechanic itself: the first time travel with the Faith
    * Production Knowledge skill and Faith Power to spare spends one Faith
    * Power, makes one compacted influence and fires the story beat. Other
-   * time travels make no automatic compaction. The
-   * caller allocates it to the Diviner's Staff by default; the player can
-   * move it on the confirm screen.
+   * time travels make no automatic compaction. The caller forces it onto the
+   * Diviner's Staff; the player can move it on the confirm screen.
    */
   private compactInfluence(): number {
     if (this.state.prestige.compactionDone
@@ -2944,6 +2943,9 @@ class GameEngine {
     const pending = this.state.pendingRebirth;
 
     if (!pending || !getEquipment(equipmentId) || !Number.isInteger(count) || count < 0) {
+      return false;
+    }
+    if (count > (getEquipment(equipmentId)?.maxCount ?? Infinity)) {
       return false;
     }
 
@@ -3132,9 +3134,6 @@ class GameEngine {
       ),
       faithSeenOptions: [...this.state.prestige.faithSeenOptions],
       compactionDone: this.state.prestige.compactionDone ?? false,
-      // The compactions finished in this loop replace whatever charges were
-      // left unspent: a charge lives for one loop.
-      compactionCharges: this.state.compaction.completed,
       discoveredTechnologies: [...new Set([
         ...this.state.prestige.discoveredTechnologies,
         ...this.state.researchedTechnologies,
@@ -3718,7 +3717,7 @@ class GameEngine {
     return isCompactionAvailableState(this.state);
   }
 
-  /** Copies finished this loop; each is a charge for the next loop. */
+  /** Copies finished this loop; each is compacted influence to spend at time travel. */
   getCompactionCompleted(): number {
     return this.state.compaction.completed;
   }
@@ -3750,11 +3749,6 @@ class GameEngine {
   /** Whether the project is paused, has no compactor, is waiting on influence, or is building. */
   getCompactionStatus(): CompactionStatus {
     return getCompactionStatusState(this.state, this.tickRate / 1000);
-  }
-
-  /** Charges carried in from the loop before this one: unspent, replaced at the next time travel. */
-  getCompactionCharges(): number {
-    return this.state.prestige.compactionCharges ?? 0;
   }
 
   /**

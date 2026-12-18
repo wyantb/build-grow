@@ -8,6 +8,7 @@ import { isTechRememberedState } from '../engineLogic.js';
 import { COMPACTION_BASE_INFLUENCE_COST, COMPACTION_PROGRESS_PER_SECOND, COMPACTION_SOURCE_INFLUENCES } from '../../data/compaction.js';
 import { JOB_STATS, JOBS } from '../../data/jobs.js';
 import { getBuildingType } from '../../data/buildings.js';
+import { COMPACTED_INFLUENCE_EQUIPMENT } from '../../data/equipment.js';
 import { SPECIES, STAT_NAMES, getSpecies } from '../../data/species.js';
 import { TECHNOLOGIES } from '../../data/technologies.js';
 import { TICKS_PER_SECOND } from '../ticks.js';
@@ -351,48 +352,39 @@ describe('the compaction toggle', () => {
 describe('compaction across time travel', () => {
   const travel = (engine: GameEngine) => {
     expect(engine.beginRebirth()).toBe(true);
+    // Finished copies are compacted influence to spend before time travel.
+    if (engine.getUnallocatedCompactedInfluence() > 0) {
+      engine.setEquipmentAllocation(COMPACTED_INFLUENCE_EQUIPMENT, 1);
+    }
     expect(engine.confirmRebirth()).toBe(true);
   };
 
-  const gatedWorld = (completed: number, charges: number) => {
+  const gatedWorld = (completed: number) => {
     const world = compactionWorld(1, { monuments: { [FORGE]: 1 }, gameTime: REBIRTH_SPRING_DAY_TIME, friendlyVillages: 1 }, (w) => {
       w.compaction.completed = completed;
       w.compaction.progress = 0.4;
-      w.prestige.compactionCharges = charges;
     });
 
     return new GameEngine(world);
   };
 
-  it('turns this loop\'s finished copies into the next loop\'s charges and resets the project', () => {
-    expect.assertions(7);
-    const engine = gatedWorld(2, 0);
+  it('spends this loop\'s finished copies at time travel and resets the project', () => {
+    expect.assertions(5);
+    const engine = gatedWorld(1);
 
     travel(engine);
 
-    expect(engine.getCompactionCharges()).toBe(2);
     expect(engine.getCompactionCompleted()).toBe(0);
     expect(engine.getCompactionProgress()).toBe(0);
     expect(engine.isCompactionBuilding()).toBe(false);
-    expect(engine.getState().prestige.compactionCharges).toBe(2);
   });
 
-  it('replaces unspent charges at the following time travel instead of stacking them', () => {
+  it('saves and loads the project', () => {
     expect.assertions(3);
-    const engine = gatedWorld(0, 4);
-
-    travel(engine);
-
-    expect(engine.getCompactionCharges()).toBe(0);
-  });
-
-  it('saves and loads the project and the charges', () => {
-    expect.assertions(4);
-    const engine = gatedWorld(2, 3);
+    const engine = gatedWorld(2);
     const loaded = deserializePayload(serializeState(engine.getState()));
 
     expect(loaded.compaction).toEqual({ completed: 2, progress: 0.4, building: true });
-    expect(loaded.prestige.compactionCharges).toBe(3);
 
     const payload = serializeState(engine.getState());
 

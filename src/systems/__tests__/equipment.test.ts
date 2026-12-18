@@ -121,6 +121,47 @@ describe('compacting influence at time travel', () => {
     expect(later.confirmRebirth()).toBe(true);
   });
 
+  it('leaves compactions finished this loop to spend: one buys the staff, and time travel stays locked until it does', () => {
+    expect.assertions(7);
+    const engine = readyWorld([EQUIPMENT_SKILL_ID], 0);
+    Object.assign(engine.getState().prestige, { compactionDone: true });
+    engine.getState().compaction.completed = 1;
+    engine.beginRebirth();
+
+    expect(engine.getPendingRebirth()?.compactedInfluence).toBe(1);
+    expect(engine.getPendingRebirth()?.equipment).toEqual({});
+    expect(engine.getUnallocatedCompactedInfluence()).toBe(1);
+    expect(engine.confirmRebirth()).toBe(false);
+    expect(engine.setEquipmentAllocation(COMPACTED_INFLUENCE_EQUIPMENT, 1)).toBe(true);
+    expect(engine.getUnallocatedCompactedInfluence()).toBe(0);
+    expect(engine.confirmRebirth()).toBe(true);
+  });
+
+  it('limits the staff to one, and keeps time travel locked while any compacted influence is unspent', () => {
+    expect.assertions(5);
+    const engine = readyWorld([EQUIPMENT_SKILL_ID], 0);
+    Object.assign(engine.getState().prestige, { compactionDone: true });
+    engine.getState().compaction.completed = 3;
+    engine.beginRebirth();
+
+    expect(engine.getPendingRebirth()?.compactedInfluence).toBe(3);
+    expect(engine.setEquipmentAllocation(COMPACTED_INFLUENCE_EQUIPMENT, 2)).toBe(false);
+    expect(engine.setEquipmentAllocation(COMPACTED_INFLUENCE_EQUIPMENT, 1)).toBe(true);
+    expect(engine.getUnallocatedCompactedInfluence()).toBe(2);
+    expect(engine.confirmRebirth()).toBe(false);
+  });
+
+  it('adds the finished copies to the story compaction in the first compaction loop', () => {
+    expect.assertions(3);
+    const engine = readyWorld([EQUIPMENT_SKILL_ID], 1);
+    engine.getState().compaction.completed = 3;
+    engine.beginRebirth();
+
+    expect(engine.getPendingRebirth()?.compactedInfluence).toBe(4);
+    expect(engine.getPendingRebirth()?.equipment).toEqual({ [COMPACTED_INFLUENCE_EQUIPMENT]: 1 });
+    expect(engine.getUnallocatedCompactedInfluence()).toBe(3);
+  });
+
   it('does nothing without the skill', () => {
     expect.assertions(2);
     const engine = readyWorld([]);

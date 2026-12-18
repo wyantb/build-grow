@@ -400,20 +400,22 @@ travel compacts. The world holds it in `equipment` (equipment id to count) and
 the pending time travel holds the next world's in `pendingRebirth.equipment`.
 
 **Compaction.** Compaction turns influence into compacted influence, which
-equipment takes. It is an enduring mechanic; its manual form is not built yet.
-Its first appearance is an automatic story beat that happens once across all
-loops (`prestige.compactionDone`, which never resets). The first time travel
-that begins with the `faith_production_knowledge` skill and at least 1 Faith
-Power (after the gain is banked) deducts 1 Faith Power automatically, makes 1
-compacted influence (`pendingRebirth.compactedInfluence`), and fires
-`story-proto-diviners-staff`.
-It starts allocated to the Diviner's Staff, and the Confirm tab's Influence
-Equipment sub-tab moves it with `<` and `>` buttons like the species lives
-(`setEquipmentAllocation`; an allocation past what was compacted is rejected).
-Confirming is refused, by the engine and the button, while any compacted
-influence is unallocated. Time travels after the beat make no automatic
-compaction, so nothing is unallocated and the next world wears no equipment
-until manual compaction exists.
+equipment takes. Its first appearance is an automatic story beat that happens
+once across all loops (`prestige.compactionDone`, which never resets). The
+first time travel that begins with the `faith_production_knowledge` skill and
+at least 1 Faith Power (after the gain is banked) deducts 1 Faith Power
+automatically, makes 1 compacted influence (`pendingRebirth.compactedInfluence`),
+and fires `story-proto-diviners-staff`. That one is forced onto the Diviner's
+Staff. In every loop, each copy the influence compaction project finished (see
+`game_design/compaction.md`) adds 1 more compacted influence, left unspent.
+
+The Confirm tab's Influence Equipment sub-tab spends it with `<` and `>`
+buttons like the species lives (`setEquipmentAllocation`; an allocation past
+what was compacted, or past an equipment's `maxCount`, is rejected). The
+Diviner's Staff costs 1 and `maxCount` is 1, so a later loop may spend 1 on it
+or none. Confirming is refused, by the engine and the button, while any
+compacted influence is unallocated and some equipment could still take it.
+More equipment options are planned.
 
 **Effects are data.** An `EquipmentEffect` is a `resourceProduction`
 multiplier: every job's production of one resource is multiplied (consumption
@@ -427,12 +429,8 @@ tab has Species and Influence Equipment sub-tabs, the latter listing every
 equipment option; the in-game info dialog has an Equipment tab between Dr Aether
 and Story. See `ux_design/general-ui.md`.
 
-The manual form of compaction is the influence compaction project in the City
-Center (see `game_design/compaction.md`), whose finished copies are banked as
-unspent charges. The option menu in `aether-brainstorm.md` and the spending of
-those charges are not built; the Faith Power spend stands in for them. The
-Confirm tab shows the copies finished this loop and the charges held from the
-last.
+The option menu in `aether-brainstorm.md` is not built. The Confirm tab shows
+the copies finished this loop and the copies the last loop finished.
 
 ## The seeds
 
