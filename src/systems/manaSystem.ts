@@ -5,14 +5,15 @@
  * rates, tooltips and tests read through here. See `game_design/mana.md`.
  */
 import { MONUMENTS, MONUMENT_STEPS } from '../data/monuments.js';
+import { JOBS } from '../data/jobs.js';
 import { RESOURCES } from '../data/resources.js';
 import type { CappedResource, ResourceEnum } from '../data/resources.js';
-import { BOOSTABLE_DISTRICTS, DIVINER_AETHER_NEED, DIVINER_PULL_RATE, JOB_DISTRICT, SHAMAN_BOOST_COEF, SHAMAN_PULL_RATE, RESOURCE_DISTRICTS, SHAMAN_NEAR_CAP_FRACTION, SHAMAN_STEP_STOCK_MULTIPLE, SHAMAN_SWITCH_MARGIN, getAttunementMode } from '../data/mana.js';
+import { BOOSTABLE_DISTRICTS, DIVINER_AETHER_NEED, DIVINER_FULL_EFFICIENCY_MULTIPLE, DIVINER_MIN_EFFICIENCY, DIVINER_PULL_RATE, JOB_DISTRICT, SHAMAN_BOOST_COEF, SHAMAN_PULL_RATE, RESOURCE_DISTRICTS, SHAMAN_NEAR_CAP_FRACTION, SHAMAN_STEP_STOCK_MULTIPLE, SHAMAN_SWITCH_MARGIN, getAttunementMode } from '../data/mana.js';
 import type { BoostableDistrict } from '../data/mana.js';
 import type { WorldState } from '../types/worldState.js';
 import { NEUTRAL_STATS } from '../data/species.js';
 import { getAverageStats, getStatFactor } from './stats.js';
-import { getMaxStorageState, getMonumentCopyCostState, getMonumentProgress, isMonumentBuilding } from './engineLogic.js';
+import { getEnabledBoostTechsState, getMaxStorageState, getMonumentCopyCostState, getMonumentProgress, isMonumentBuilding } from './engineLogic.js';
 
 /** The jobs that pull aether from the world pool. */
 const PULLER_JOB_IDS: readonly string[] = ['shaman', 'diviner'];
@@ -22,6 +23,21 @@ const PULL_RATES: Readonly<Record<string, number>> = {
   'shaman': SHAMAN_PULL_RATE,
   'diviner': DIVINER_PULL_RATE,
 };
+
+/**
+ * The multiplier a puller's aether pull is scaled by: each divination
+ * (target) past the first adds `consumptionPerExtraTarget` of the base, so N
+ * targets scale it by `1 + extra × (N - 1)`. 1 for a job with no target
+ * choice, or with at most one target on.
+ */
+export function getAetherPullMultiplierState(state: WorldState, jobId: string): number {
+  const extra = JOBS[jobId]?.targetConfig?.consumptionPerExtraTarget;
+  if (extra === undefined) {return 1;}
+
+  const count = getEnabledBoostTechsState(state, jobId).size;
+
+  return count <= 1 ? 1 : 1 + extra * (count - 1);
+}
 
 /**
  * The aether each puller job captures per second. Pullers draw in job
@@ -49,7 +65,8 @@ export function getManaCaptures(state: WorldState): Map<string, number> {
 
     const stats = getAverageStats(job.species, (speciesId) =>
       state.species[speciesId]?.stats ?? NEUTRAL_STATS);
-    const pull = job.workers * getStatFactor(stats.manaSensitivity) * (PULL_RATES[jobId] ?? SHAMAN_PULL_RATE);
+    const pull = job.workers * getStatFactor(stats.manaSensitivity) * (PULL_RATES[jobId] ?? SHAMAN_PULL_RATE)
+      * getAetherPullMultiplierState(state, jobId);
     const captured = Math.min(remaining, Math.max(0, pull) * remaining);
 
     captures.set(jobId, captured);
@@ -82,7 +99,28 @@ export function isDivinerWorkingState(state: WorldState): boolean {
 
   if (workers <= 0) {return false;}
 
-  return (getManaCaptures(state).get('diviner') ?? 0) / workers >= DIVINER_AETHER_NEED;
+  return (getManaCaptures(state).get('diviner') ?? 0) / workers >= DIVINER_AETHER_NEED * getAetherPullMultiplierState(state, 'diviner');
+}
+
+/**
+ * How well the diviners are working, from 0 to 1: 0 while they are not
+ * working, `DIVINER_MIN_EFFICIENCY` while each captures just
+ * `DIVINER_AETHER_NEED`, rising linearly to 1 at
+ * `DIVINER_FULL_EFFICIENCY_MULTIPLE` times that. A job a diviner powers (the
+ * oil driller) scales its production by it.
+ */
+export function getDivinerEfficiencyState(state: WorldState): number {
+  const workers = state.jobs['diviner']?.workers ?? 0;
+
+  if (workers <= 0) {return 0;}
+
+  const multiple = (getManaCaptures(state).get('diviner') ?? 0) / workers / (DIVINER_AETHER_NEED * getAetherPullMultiplierState(state, 'diviner'));
+
+  if (multiple < 1) {return 0;}
+
+  const progress = Math.min(1, (multiple - 1) / (DIVINER_FULL_EFFICIENCY_MULTIPLE - 1));
+
+  return DIVINER_MIN_EFFICIENCY + (1 - DIVINER_MIN_EFFICIENCY) * progress;
 }
 
 /** The production multiplier a given capture rate grants the boosted district. */

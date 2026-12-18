@@ -76,7 +76,7 @@ describe('steamParticles', () => {
     const tagged = Object.values(TECHNOLOGIES).filter((t) => 'steamtech' in t && t.steamtech);
 
     expect(tagged.length).toBeGreaterThan(0);
-    expect(tagged.every((t) => t.period === 'steam_age')).toBe(true);
+    expect(tagged.every((t) => t.period === 'steam_age' || t.period === 'fusion_age')).toBe(true);
     expect(JOBS['steam_fitter']?.steamtech).toBe(true);
     expect(JOBS['steam_engineer']?.steamtech).toBe(true);
   });

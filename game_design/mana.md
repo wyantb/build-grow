@@ -99,8 +99,15 @@ divination time; aether sensitivity governs only the pull.
   adds a per-diviner boost to the astronomer and explorer; **Divine the Deep**
   adds one to the copper, tin, iron, coal and zinc miners (the rates are the
   diviner's `boosts.byTech` in `jobs.ts`). Boosts
-  from several diviners add. The diviner consumes no resource, so the toggles
-  cost nothing extra.
+  from several diviners add. The diviner consumes no resource; instead each
+  divination past the first adds `consumptionPerExtraTarget` (0.9) of the base
+  to its aether pull and to the aether each diviner needs, so one divination
+  pulls 1x, two 1.9x, three 2.8x. The wrench dialog's footer shows this
+  "Aether pull rate".
+- **Oil.** A third divination, **Divine for Oil** (`divination_oil`), lists the
+  oil driller at rate 0: it boosts nothing but lets the driller work, and
+  the diviners' working efficiency scales the driller's oil (see `jobs.md`,
+  Oil driller).
 - **Village 5.** Srivijaya is found once geo-knowledge crosses its threshold
   and the village's `requiresResources` amount of divination time is
   present. A village's `requiresResources` is a pile of

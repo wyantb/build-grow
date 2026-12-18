@@ -33,6 +33,7 @@ export const TECH_PERIODS = {
   victorian: { name: 'Victorian Age', order: 7 },
   belle_epoque: { name: 'Belle Époque', order: 8 },
   steam_age: { name: 'Steam Age', order: 9 },
+  fusion_age: { name: 'Fusion Age', order: 10 },
 } as const;
 
 export type PeriodId = keyof typeof TECH_PERIODS;
@@ -859,6 +860,26 @@ export const TECHNOLOGIES = {
     prereqs: ['steam_engine', 'zinc_supply'],
     steamtech: true,
     period: 'steam_age',
+  }),
+  divination_oil: makeTech({
+    id: 'divination_oil',
+    name: 'Divine for Oil',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Diviners read the ground for what lies far below the ore: pools of oil. Switch it on with the diviner\'s wrench; an oil driller works only with a diviner and a steam engineer both powering it. The better the aether reaching the diviners, the more oil each driller pulls.',
+    researchCost: 42500,
+    prereqs: ['professional_explorers', 'steam_engine', 'divination_deep'],
+    period: 'fusion_age',
+    aetherTech: true,
+  }),
+  drill_oil: makeTech({
+    id: 'drill_oil',
+    name: 'Drill for Oil',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Now that the diviners know where it lies, sink a steam-driven drill to reach it. Unlocks the Steam Drill Derrick, its oil driller and the oil they bring up, and lets the steam engineer power the drillers. Oil dissipates quickly in storage.',
+    researchCost: 35000,
+    prereqs: ['divination_oil'],
+    period: 'fusion_age',
+    steamtech: true,
   }),
   influence_compaction: makeTech({
     id: 'influence_compaction',

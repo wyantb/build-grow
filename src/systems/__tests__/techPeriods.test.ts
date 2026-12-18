@@ -3,7 +3,7 @@ import { TECHNOLOGIES, TECH_PERIODS } from '../../data/technologies.js';
 
 describe('technology period tags', () => {
   it('a tech\'s period is never earlier than any of its prereqs\'', () => {
-    expect.assertions(124);
+    expect.assertions(128);
     const order = (id: string): number => TECH_PERIODS[
       TECHNOLOGIES[id as keyof typeof TECHNOLOGIES].period
     ].order;

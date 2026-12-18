@@ -833,6 +833,7 @@ export const createInitialState = (): WorldState => {
         discourse: 100,
         manuscript: 80,
         coffee: 100,
+        oil: 500,
         painting: 10,
         sculpture: 10,
         curios: 10,

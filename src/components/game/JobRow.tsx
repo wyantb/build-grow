@@ -544,6 +544,11 @@ const JobRow: Component<{
       return 'Your compactors are idle: the compaction project in the City Center is switched off. Switch it on to start compacting.';
     }
 
+    if (w.kind === 'unpowered_driller') {
+      // TODO BRIAN: Claude-written copy, needs a flavor pass.
+      return 'This driller is bringing up no oil. It needs a working steam engineer and a working diviner, each working its oil driller option.';
+    }
+
     return `One or more workers have a low aether efficiency (${w.value} < ${LOW_MANA_SENSITIVITY_THRESHOLD}). Consider setting this job to the topmost position in the jobs tab to prioritize it for a mana sensitive species to work.`;
   };
 

@@ -892,6 +892,25 @@ export function isJobSteamPoweredState(state: WorldState, jobId: string): boolea
 }
 
 /**
+ * Whether a booster job is set to power a job: it is staffed and has a
+ * researched, switched-on target tech whose entry lists the job (a rate of 0
+ * still lists it). Whether the booster can pay its upkeep this tick is the
+ * engine's active-granter check, not this one.
+ */
+export function isJobPoweredByState(state: WorldState, boosterId: string, jobId: string): boolean {
+  if ((state.jobs[boosterId]?.workers ?? 0) <= 0) {return false;}
+
+  const byTech = JOBS[boosterId]?.boosts?.byTech;
+  if (!byTech) {return false;}
+
+  return [...getEnabledBoostTechsState(state, boosterId)].some((techId) => {
+    const targets = byTech[techId];
+
+    return targets !== undefined && (Array.isArray(targets) ? targets.includes(jobId) : jobId in targets);
+  });
+}
+
+/**
  * Whether the avatar knows a skill that hides the tech. A tech that is
  * already researched in this world stays researched; the check only keeps it
  * out of reach and out of sight before it is bought.
@@ -1046,6 +1065,7 @@ export function getMaxStorageState(
     painting: 'painting',
     sculpture: 'sculpture',
     curios: 'artisans',
+    oil: 'drill_oil',
   };
   if (techGate[resource] && !isTechnologyResearchedState(state, techGate[resource]!)) {
     return 0;
@@ -1112,6 +1132,7 @@ export function getStorageBreakdownState(
     painting: 'painting',
     sculpture: 'sculpture',
     curios: 'artisans',
+    oil: 'drill_oil',
   };
   if (techGate[resource] && !isTechnologyResearchedState(state, techGate[resource]!)) {
     return [];

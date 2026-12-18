@@ -33,10 +33,10 @@ import { MANA_FIRST_PULSE_TIME, MANA_HALF_LIFE, MANA_PULSE_BASE, MANA_PULSE_INTE
 import type { ResearchQueueWarning } from './engineLogic.js';
 import type { ShamanAttunement } from '../data/mana.js';
 import { clampTooltipDelay } from '../data/settings.js';
-import { getJobShamanBoostState, getManaCapturePerSecond, getTotalManaCapturePerSecond, isDivinerWorkingState, getShamanBoostState, resolveShamanDistrict } from './manaSystem.js';
+import { getJobShamanBoostState, getManaCapturePerSecond, getTotalManaCapturePerSecond, getDivinerEfficiencyState, getAetherPullMultiplierState, isDivinerWorkingState, getShamanBoostState, resolveShamanDistrict } from './manaSystem.js';
 import { getJobWarnings } from './jobWarnings.js';
 import type { JobWarning } from './jobWarnings.js';
-import { REBIRTH_SPRING_DAY_TIME as _REBIRTH_SPRING_DAY_TIME, isFoodStarvedState, canRebirthState as canRebirthFn, isTechnologyResearchedState as isTechnologyResearchedFn, canResearchState as canResearchFn, canAffordResearchState as canAffordResearchFn, getTechLevelState, getTechMaterialCostState, hasRequiredEquipmentState, getTechResearchCostState, getTechQueuePlanState, hasResearchQueueState, getResearchQueueWarningsState, canQueueTechState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, meetsTechReqs, getFaithPowerGainedState, getFaithProductivityMultiplierState, getFaithResearchMultiplierState, getResourceCategory, canAffordFaithBuyState, getWorldInfluenceState, getJobTempleBoostState, isJobTempleBoostedState, getTempleBoostSlotsState, hasAnyTempleDevotionState, isJobTempleBoostable, type TempleBoostSlot, getCapInfluenceBonusPerSecond, getCappedInfluenceMultiplier, hasProductionInfluenceState, getWiSlotEffects, type WiSlotEffect, getInfluenceAccrualMultiplierState, hasTradePartnerState, getTradableResourcesState, getExtraTradeRoutesState, getExtraTradeRoutesCostState, getDevotionLevelState, getDevotionCostState, getSmithPerkLevelState, getFaithTabOptionsState, getFaithTabsWithNewOptionsState, isSimpleFaithBuyOfferedState, getOfferedLineageStatsState, getSmithPerkCostState, getSingleYieldLevelState, getSingleYieldCostState, getExtraTradeRouteCapState, getMonumentCompleted, getMonumentProgress, isMonumentBuilding, isMonumentAvailableState, getMonumentCopyCostState, getMonumentStepCostState, canAffordMonumentStepState, hasStorageForMonumentStepState, getMonumentJobSlots, hasRequiredSkillsState, isTechHiddenBySkillState, getEnabledBoostTechsState, isJobSteamPoweredState, isBoostTargetOnState } from './engineLogic.js';
+import { REBIRTH_SPRING_DAY_TIME as _REBIRTH_SPRING_DAY_TIME, isFoodStarvedState, canRebirthState as canRebirthFn, isTechnologyResearchedState as isTechnologyResearchedFn, canResearchState as canResearchFn, canAffordResearchState as canAffordResearchFn, getTechLevelState, getTechMaterialCostState, hasRequiredEquipmentState, getTechResearchCostState, getTechQueuePlanState, hasResearchQueueState, getResearchQueueWarningsState, canQueueTechState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, meetsTechReqs, getFaithPowerGainedState, getFaithProductivityMultiplierState, getFaithResearchMultiplierState, getResourceCategory, canAffordFaithBuyState, getWorldInfluenceState, getJobTempleBoostState, isJobTempleBoostedState, getTempleBoostSlotsState, hasAnyTempleDevotionState, isJobTempleBoostable, type TempleBoostSlot, getCapInfluenceBonusPerSecond, getCappedInfluenceMultiplier, hasProductionInfluenceState, getWiSlotEffects, type WiSlotEffect, getInfluenceAccrualMultiplierState, hasTradePartnerState, getTradableResourcesState, getExtraTradeRoutesState, getExtraTradeRoutesCostState, getDevotionLevelState, getDevotionCostState, getSmithPerkLevelState, getFaithTabOptionsState, getFaithTabsWithNewOptionsState, isSimpleFaithBuyOfferedState, getOfferedLineageStatsState, getSmithPerkCostState, getSingleYieldLevelState, getSingleYieldCostState, getExtraTradeRouteCapState, getMonumentCompleted, getMonumentProgress, isMonumentBuilding, isMonumentAvailableState, getMonumentCopyCostState, getMonumentStepCostState, canAffordMonumentStepState, hasStorageForMonumentStepState, getMonumentJobSlots, hasRequiredSkillsState, isTechHiddenBySkillState, getEnabledBoostTechsState, isJobSteamPoweredState, isJobPoweredByState, isBoostTargetOnState } from './engineLogic.js';
 
 // Re-export so existing consumers (tests, RebirthPanel) keep working
 export { _REBIRTH_SPRING_DAY_TIME as REBIRTH_SPRING_DAY_TIME };
@@ -521,6 +521,7 @@ class GameEngine {
     // settles both. Order matters: the market settles after production so a
     // sell drains from the post-production stock, not the pre-production one,
     // and the clamp lands on the cap rather than cap-minus-trade.
+    this.processDecay();
     this.processResourceGeneration();
     this.processMonuments();
     this.processCompaction();
@@ -634,6 +635,38 @@ class GameEngine {
     this.state.settings.shamanAttunement = next;
     this.state.shamanDistrict = resolveShamanDistrict(this.state);
     this.notify();
+  }
+
+  /**
+   * The share of its stock an unstable resource loses each tick: `1 - 0.5 ^
+   * (1 / (halfLifeSeconds × ticksPerSecond))`. Zero for a stable resource.
+   */
+  private getDecayShare(key: ResourceEnum): number {
+    const halfLife = (RESOURCES[key] as ResourceEntry).halfLifeSeconds;
+    if (!halfLife) {return 0;}
+
+    return 1 - 0.5 ** (1 / (halfLife * this.ticksPerSecond()));
+  }
+
+  /**
+   * What an unstable resource loses this tick from a stock: its share, but at
+   * least `minDecayPerTick`, and never more than the stock holds.
+   */
+  private getDecayAmount(key: ResourceEnum, stock: number): number {
+    const share = this.getDecayShare(key);
+    if (share <= 0 || stock <= 0) {return 0;}
+
+    return Math.min(stock, Math.max(stock * share, (RESOURCES[key] as ResourceEntry).minDecayPerTick ?? 0));
+  }
+
+  /**
+   * Unstable resources (those with a `halfLifeSeconds`) dissipate. Runs before
+   * the tick's production, so fresh output is never decayed the tick it is made.
+   */
+  private processDecay(): void {
+    for (const key of RESOURCE_DISPLAY_ORDER) {
+      this.state.resources[key] -= this.getDecayAmount(key, this.state.resources[key]);
+    }
   }
 
   // Process resource generation from jobs
@@ -1224,6 +1257,21 @@ class GameEngine {
 
       if (granterBoost > 0) {
         multiplier *= 1 + granterBoost;
+      }
+    }
+
+    // A job that needs its boosters (the oil driller) does nothing unless
+    // every one is active and powering it, and a powering diviner scales its
+    // output by how well the diviners work.
+    const poweredBy = configurableOnly ? undefined : JOBS[jobId]?.poweredBy;
+    if (poweredBy) {
+      for (const boosterId of poweredBy) {
+        if ((activeGranters.get(boosterId) ?? 0) <= 0 || !isJobPoweredByState(this.state, boosterId, jobId)) {
+          return 0;
+        }
+      }
+      if (poweredBy.includes('diviner')) {
+        multiplier *= getDivinerEfficiencyState(this.state);
       }
     }
 
@@ -4088,6 +4136,7 @@ class GameEngine {
   getBoostTargets(jobId: string): {
     targets: Array<{ techId: string; techName: string; jobNames: string[]; enabled: boolean }>;
     consumptionMultiplier: number;
+    aetherPullMultiplier: number;
   } | null {
     const catalog = JOBS[jobId];
     if (!catalog?.targetConfig || !catalog.boosts?.byTech) {return null;}
@@ -4103,7 +4152,11 @@ class GameEngine {
         enabled: enabled.has(techId),
       }));
 
-    return { targets, consumptionMultiplier: this.getTargetConsumptionMultiplier(jobId) };
+    return {
+      targets,
+      consumptionMultiplier: this.getTargetConsumptionMultiplier(jobId),
+      aetherPullMultiplier: getAetherPullMultiplierState(this.state, jobId),
+    };
   }
 
   /**
@@ -4313,6 +4366,7 @@ class GameEngine {
     const marketRates = this.marketSystem.getTickRates();
     for (const key of RESOURCE_DISPLAY_ORDER) {
       rates[key] += marketRates[key];
+      rates[key] -= this.getDecayAmount(key, this.state.resources[key]);
     }
 
     // Species-based consumption and research from the whole population.
@@ -4457,6 +4511,12 @@ class GameEngine {
           consumers.push({ label: JOBS[job.id]?.name ?? job.id, value: perTick * tps });
         }
       }
+    }
+
+    // An unstable resource dissipates from its stock.
+    const dissipated = this.getDecayAmount(resource, this.state.resources[resource]);
+    if (dissipated > 0) {
+      consumers.push({ label: 'Dissipation', value: dissipated * tps });
     }
 
     // Food: every person of every species eats, employed or not.
@@ -4949,6 +5009,10 @@ class GameEngine {
     if (techId === 'electricity') {
       this.fireStoryOnce(STORIES.electricity.id);
       this.grantSkill('electric_useless');
+    }
+
+    if (techId === 'divination_oil') {
+      this.fireStoryOnce(STORIES.divineOil.id);
     }
 
     this.notify();

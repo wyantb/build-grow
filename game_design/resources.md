@@ -164,6 +164,22 @@ sits between iron and steel in value; steam parts are the most expensive
 manufactured good that is not a cultural product. Each job clears the 1.5x
 manufactured-value floor in `catalogValueInvariants`.
 
+## Oil (Fusion Age)
+
+| Resource | Category | Produced by | baseFactor | baseRarity | City Center storage | Half-life | Tradeable |
+|----------|----------|-------------|-----------:|-----------:|--------------------:|----------:|-----------|
+| Oil | rawMaterial | oil_driller (Steam Drill Derrick) | 9 | 5 | 500 | 10 s | no |
+
+Oil is revealed, and has storage, once Drill for Oil is researched. It is
+unstable: a resource entry may carry `halfLifeSeconds`, and each tick the stock
+is scaled by `0.5 ^ (1 / (halfLifeSeconds × ticksPerSecond))`, before that
+tick's production. The decay acts on the stock as a whole; no per-batch
+bookkeeping is kept. A resource may also set `minDecayPerTick` (oil: 0.001), the
+least it loses each tick, so a small stock drains to 0; the loss never exceeds
+the stock. The rate panel and the resource breakdown show it as a
+loss (the breakdown's "Dissipation" consumer), so a stock settles where
+production balances dissipation. A stabilization tech is not built yet.
+
 ## Coffee, paintings and sculptures (Victorian Age)
 
 | Resource | Source | baseFactor | City Center storage | Tradeable |

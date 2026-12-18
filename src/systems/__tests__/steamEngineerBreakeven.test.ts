@@ -65,9 +65,10 @@ const jobsOf = (techId: string): string[] => {
 
   return Array.isArray(targets) ? targets : Object.keys(targets);
 };
+// A target with a rate of 0 only lets a job work (the oil driller); it is not a boost to price.
 const TARGETS = Object.keys(engineerByTech).flatMap((techId) =>
   jobsOf(techId).map((jobId) => ({ techId, jobId })),
-);
+).filter(({ techId, jobId }) => ((engineerByTech[techId] as Record<string, number>)[jobId] ?? 0) > 0);
 
 /**
  * The engine's per-tick rates with `elves` elves on the target job. The

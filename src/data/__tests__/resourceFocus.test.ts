@@ -107,7 +107,7 @@ describe('PRODUCER_BUILDINGS_BY_RESOURCE', () => {
   });
 
   it('does not list storage-only or jobless buildings', () => {
-    expect.assertions(58);
+    expect.assertions(60);
     // The shed stores resources but has no mapped producer job, so it is not
     // a producer building for any resource.
     for (const set of PRODUCER_BUILDINGS_BY_RESOURCE.values()) {

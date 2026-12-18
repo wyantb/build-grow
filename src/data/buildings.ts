@@ -460,6 +460,15 @@ export const BUILDING_TYPES: BuildingType[] = [
     scaleFactor: 3.75,
   },
   {
+    id: 'steam_drill_derrick',
+    name: 'Steam Drill Derrick',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'A steam-driven derrick that sinks a drill into the deep. Provides work for oil drillers.',
+    cost: { concrete: 650, steel: 150, steam_parts: 25 },
+    requiresTechs: ['drill_oil'],
+    category: 'Steamworks Quarter',
+  },
+  {
     id: 'academia',
     name: 'Academia',
     description: 'The greatest minds of the age debate, and form their own schools for educating the next generation. Also adds research cap.',
@@ -551,7 +560,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'An endearingly disorganized workshop of benches, lathes and a small glass kiln. Provides work for an even-better fed artisan, and houses one person.',
     cost: { wood: 500, stone: 350, glass: 40, bronze: 120, brass: 5 },
     requiresTechs: ['artisans'],
-    storageBonus: { curios: 5, plays: 12 },
+    storageBonus: { curios: 5, plays: 12, brass: 5 },
     housingBonus: 1,
     category: 'Cultural District',
   },

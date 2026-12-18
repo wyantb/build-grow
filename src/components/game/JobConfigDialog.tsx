@@ -62,6 +62,13 @@ const JobConfigDialog: Component<{
             Notes: powered jobs both consume (typically 2x) and produce (typically 2.1-2.25x) more.
           </div>
         </Show>
+        <Show when={props.jobId === 'diviner'}>
+          <div class="dialog-divider" />
+          <div class="dialog-row">
+            <span class="dialog-label">Aether pull rate</span>
+            <span class="dialog-value">{`${parseFloat((config()?.aetherPullMultiplier ?? 1).toFixed(2))}x`}</span>
+          </div>
+        </Show>
       </Show>
     </Dialog>
   );

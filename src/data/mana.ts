@@ -74,6 +74,19 @@ export const DIVINER_PULL_RATE = 0.0045;
  */
 export const DIVINER_AETHER_NEED = 0.17;
 
+/**
+ * The share of its full yield a job that a diviner powers (the oil driller)
+ * gives while each diviner captures just `DIVINER_AETHER_NEED`.
+ */
+export const DIVINER_MIN_EFFICIENCY = 0.25;
+
+/**
+ * The capture, as a multiple of `DIVINER_AETHER_NEED` per diviner, at which a
+ * diviner-powered job reaches its full yield. Between the need and this
+ * multiple the efficiency rises linearly from `DIVINER_MIN_EFFICIENCY` to 1.
+ */
+export const DIVINER_FULL_EFFICIENCY_MULTIPLE = 3;
+
 /** The building categories a shaman boost can never land on. */
 type UnboostableCategory = 'Residential Block' | 'Storage' | 'Commercial Core';
 

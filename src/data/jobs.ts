@@ -73,6 +73,16 @@ type JobCatalogEntry = Omit<Job, 'workers' | 'species' | 'production' | 'consump
     byTech: Record<string, Record<string, number>>;
   };
   /**
+   * Booster jobs (ids) that must each be active and powering this job, or it
+   * does nothing: the engine gives it a zero production multiplier. A booster
+   * powers a job when it is working and has a researched, switched-on target
+   * tech that lists the job (a rate of 0 lists a job without boosting it).
+   * The oil driller needs both a steam engineer and a diviner. When the
+   * diviner is a required booster, how much aether reaches the diviners also
+   * scales the job's production (see `getDivinerEfficiencyState`).
+   */
+  poweredBy?: string[];
+  /**
    * A productivity multiplier this job grants to other jobs, or a rate
    * multiplier it grants to a resource, while it has active workers
    * (workers that can afford their consumption).
@@ -212,7 +222,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'compactor_hut',
-    production: { research: 0.2 },
+    production: {},
     consumption: ZERO,
     divinetech: true,
   },
@@ -244,6 +254,10 @@ export const JOBS: Record<string, JobCatalogEntry> = {
           iron_miner: 0.1,
           coal_miner: 0.1,
           zinc_miner: 0.1,
+        },
+        // Oil: no boost of its own; it lets an oil driller work at all.
+        divination_oil: {
+          oil_driller: 0,
         },
       },
     },
@@ -700,6 +714,8 @@ export const JOBS: Record<string, JobCatalogEntry> = {
         steam_steel: { steelworker: 1.1 },
         steam_concrete: { concrete_mixer_job: 1.15 },
         steam_paper: { paper_maker: 0.8 },
+        // Oil: no boost of its own; it lets an oil driller work at all.
+        drill_oil: { oil_driller: 0 },
       },
     },
     // Per engineer, a powered job consumes a little less extra than it
@@ -712,8 +728,23 @@ export const JOBS: Record<string, JobCatalogEntry> = {
         steam_brass: { brass_caster: 1.0 },
         steam_concrete: { concrete_mixer_job: 1.0 },
         steam_paper: { paper_maker: 0.7 },
+        drill_oil: { oil_driller: 0 },
       },
     },
+  },
+  oil_driller: {
+    id: 'oil_driller',
+    name: 'Oil Driller',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Sinks a steam-driven drill to the pools the diviners found. Works only while a steam engineer powers the drill and a diviner reads the ground, both set with their wrenches; the more aether the diviners capture, the more oil each driller brings up. Oil dissipates in storage.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'steam_drill_derrick',
+    steamtech: true,
+    poweredBy: ['steam_engineer', 'diviner'],
+    // Placeholder rate. 1.0 oil/tick → 5/s at full diviner efficiency.
+    production: { oil: 1.0 },
+    consumption: ZERO,
   },
 };
 
@@ -776,6 +807,7 @@ export const JOB_STATS: JobStatsCompleteMap = {
   brass_caster: { primary: 'wisdom', secondary: 'constitution' },
   steam_fitter: { primary: 'intelligence', secondary: 'dexterity' },
   steam_engineer: null,
+  oil_driller: { primary: 'constitution', secondary: 'intelligence' },
 };
 
 /**

@@ -184,7 +184,22 @@ which stays in the Belle Époque.
   step). It is not a steam engineer target.
 *Assumes:* a steady supply of coal, steel, copper and brass.
 
-Later eras (oil and gas, space, anything aether-related) are planned in
+### Fusion Age (~35000-42500)
+*Vibe:* the deep ground read by aether and tapped by steam; the first
+resource that cannot simply be stockpiled.
+- `divination_oil` (Divine for Oil, 42500; needs Professional Explorers, Steam
+  Engine and Divine the Deep): a diviner divination, switched on with the
+  diviner's wrench. Researching it fires a story beat (`story-divine-oil`).
+- `drill_oil` (Drill for Oil, 35000; needs Divine for Oil): unlocks the Steam
+  Drill Derrick, the oil driller and oil, and adds an entry to the steam
+  engineer's wrench. It costs less than the tech that unlocks it.
+- The oil driller works only while a steam engineer and a diviner both power
+  it, each with its oil option switched on; the two entries are boosts of rate
+  0, which list the driller without boosting it. See `jobs.md`.
+*Assumes:* a steady supply of steam parts and coal for the engineer, and
+aether for the diviner.
+
+Later eras (gas, space, anything aether-related beyond this) are planned in
 `rebirth.md` but not built; each will get a section here
 when its first tech lands.
 

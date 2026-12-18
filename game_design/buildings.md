@@ -143,7 +143,9 @@ that a late save holds; raw materials are no longer part of the bill.
 | Steam Works | Steamworks Quarter | 650 concrete, 500 iron, 25 brass | Steam Parts | steam_fitter (1) |
 | Steam Engine House | Steamworks Quarter | 800 concrete, 600 iron, 40 brass | Steam Engine | steam_engineer (1) |
 
-- The three steam buildings form their own district, the Steamworks Quarter, so
+| Steam Drill Derrick | Steamworks Quarter | 650 concrete, 150 steel, 25 steam parts | Drill for Oil | oil_driller (1) |
+
+- The four steam buildings form their own district, the Steamworks Quarter, so
   the shaman's aether boost never lands on them and the metals together.
 - **Steam Engine House** carries the smiths' `scaleFactor` of 3.75: a second
   engine house is a deliberate, expensive choice. The other three escalate at
@@ -156,7 +158,7 @@ that a late save holds; raw materials are no longer part of the bill.
 | Salon | 300 wood, 300 stone, 200 clay, 30 glass, 50 plays | Salon | salon_host (1) | +20 coffee, +50 discourse storage |
 | Painter Studio | 400 wood, 250 stone, 20 glass, 150 paper | Painting | artist (1) | +5 painting, +12 plays storage, 1 housing |
 | Sculpture Studio | 250 wood, 500 stone, 250 clay, 40 concrete | Sculpture | sculptor (1) | +5 sculpture, +12 plays storage, 1 housing |
-| Artisan Workshop | 500 wood, 350 stone, 40 glass, 120 bronze, 5 brass | Artisans | artisan (1) | +5 curios, +12 plays storage, 1 housing |
+| Artisan Workshop | 500 wood, 350 stone, 40 glass, 120 bronze, 5 brass | Artisans | artisan (1) | +5 curios, +12 plays, +5 brass storage, 1 housing |
 | Research Club | 400 wood, 500 stone, 40 glass, 300 paper, 10 manuscript | Learned Society | researcher (1) | +500 research, +25 discourse storage |
 | Research Lab | 20 steel, 60 glass, 150 concrete, 2500 research | Research Lab | research_assistant (1) | +1000 research storage |
 

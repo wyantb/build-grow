@@ -101,6 +101,10 @@ export const STORIES = {
     // TODO BRIAN
     text: '(Srivijaya) story-village-5-friendly',
   },
+  divineOil: {
+    id: 'story-divine-oil',
+    text: 'story-divine-oil', // TODO BRIAN: placeholder story text.
+  },
   protoDivinersStaff: {
     id: 'story-proto-diviners-staff',
     // TODO BRIAN

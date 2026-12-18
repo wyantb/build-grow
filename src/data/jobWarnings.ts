@@ -27,6 +27,11 @@ export const JOB_WARNING_KINDS = {
     id: 'no_food',
     label: 'No food',
   },
+  unpowered_driller: {
+    id: 'unpowered_driller',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    label: 'Driller needs a steam engineer and a diviner',
+  },
   idle_compactor: {
     id: 'idle_compactor',
     label: 'Compactor not compacting',

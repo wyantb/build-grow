@@ -18,7 +18,10 @@ import { deserializePayload, serializeState } from '../saveSystem.js';
 
 const HUMAN_BASE_STATS = SPECIES.find((s) => s.id === DEFAULT_SPECIES_ID)!.baseStats;
 const ENGINEER = JOBS['steam_engineer']!;
-const TARGET_TECHS = Object.keys(ENGINEER.boosts!.byTech!);
+// A tech whose rates are all 0 only lets a job work (the oil driller); it is not a manufacturer boost.
+const TARGET_TECHS = Object.entries(ENGINEER.boosts!.byTech!)
+  .filter(([, targets]) => Object.values(targets).some((rate) => rate > 0))
+  .map(([techId]) => techId);
 const EXTRA = ENGINEER.targetConfig!.consumptionPerExtraTarget;
 
 /** A world with the steam targets researched and an engineer on the clock. */
@@ -299,7 +302,7 @@ describe('the steam engineer', () => {
     const consumptive = ENGINEER.consumptiveBoost!.byTech;
 
     for (const [tech, targets] of Object.entries(output)) {
-      for (const [jobId, rate] of Object.entries(targets)) {
+      for (const [jobId, rate] of Object.entries(targets).filter(([, r]) => r > 0)) {
         expect(consumptive[tech]![jobId]!).toBeGreaterThan(0);
         expect(consumptive[tech]![jobId]!).toBeLessThan(rate);
       }

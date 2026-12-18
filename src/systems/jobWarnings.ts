@@ -1,6 +1,6 @@
 import { JOBS } from '../data/jobs.js';
 import { isDivinerWorkingState } from './manaSystem.js';
-import { getEnabledBoostTechsState, isFoodStarvedState } from './engineLogic.js';
+import { getEnabledBoostTechsState, isFoodStarvedState, isJobPoweredByState } from './engineLogic.js';
 import { LOW_MANA_SENSITIVITY_THRESHOLD } from '../data/jobWarnings.js';
 import type { JobWarningKind } from '../data/jobWarnings.js';
 import type { WorldState } from '../types/worldState.js';
@@ -30,6 +30,9 @@ export interface JobWarning {
  * The farmer warns while the people have no food, since births stall and
  * time travel is locked until they eat again.
  *
+ * A staffed job that needs its boosters (`poweredBy`, the oil driller) warns
+ * while any of them is not staffed and powering it.
+ *
  * A staffed configurable booster (`targetConfig`) that powers no target
  * warns once: it consumes nothing and boosts nothing.
  */
@@ -48,6 +51,11 @@ export function getJobWarnings(state: WorldState): JobWarning[] {
     }
     if (job.id === 'diviner' && job.workers > 0 && !isDivinerWorkingState(state)) {
       warnings.push({ kind: 'starved_diviner', jobId: job.id });
+    }
+    const poweredBy = JOBS[job.id]?.poweredBy;
+    if (poweredBy && job.workers > 0
+      && !poweredBy.every((boosterId) => isJobPoweredByState(state, boosterId, job.id) && (boosterId !== 'diviner' || isDivinerWorkingState(state)))) {
+      warnings.push({ kind: 'unpowered_driller', jobId: job.id });
     }
     if (!JOBS[job.id]?.aetherTech) {continue;}
 

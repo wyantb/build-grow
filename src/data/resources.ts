@@ -84,6 +84,20 @@ export interface ResourceEntry {
    * `getProductionInfluenceShares`.
    */
   productionInfluence?: string | Readonly<Record<string, number>>;
+  /**
+   * Seconds for the stock to lose half of what it holds. An unstable resource
+   * dissipates while it sits in storage: each tick the stock is scaled by
+   * `0.5 ^ (1 / (halfLifeSeconds × ticksPerSecond))`. The decay acts on the
+   * stock as a whole, so no per-batch bookkeeping is kept. Omitted for a
+   * stable resource.
+   */
+  halfLifeSeconds?: number;
+  /**
+   * The least an unstable resource loses each tick (while any is held), so a
+   * small stock drains to nothing instead of shrinking forever. Only
+   * meaningful with `halfLifeSeconds`.
+   */
+  minDecayPerTick?: number;
 }
 
 /**
@@ -443,6 +457,22 @@ export const RESOURCES = {
     unlocksTech: null,
     revealedByVillage: 'village-2',
     revealedByTech: 'salon',
+  }),
+  /** Drilled by oil drillers; unstable until a stabilization tech exists, so it dissipates in storage. */
+  oil: makeResource({
+    capped: true,
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    name: 'Oil',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Crude oil drawn from deep reservoirs. Unstable: with no means to stabilize it, it dissipates from storage.',
+    baseFactor: 9,
+    baseRarity: 5,
+    tradeable: false,
+    category: 'rawMaterial',
+    production: 'oil_driller',
+    unlocksTech: 'drill_oil',
+    halfLifeSeconds: 10,
+    minDecayPerTick: 0.001,
   }),
   painting: makeResource({
     capped: true,

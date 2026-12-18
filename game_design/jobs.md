@@ -115,6 +115,27 @@ The diviner pulls world aether like a shaman and, while it captures enough,
 boosts astronomers and explorers (+0.5 each) and the rare-ore miners (+0.1
 each) by the divinations the wrench switches on. See `game_design/mana.md`.
 
+## Oil driller
+
+| Job | Building | Production | Consumption | Stats (primary/secondary) |
+|-----|----------|------------|-------------|---------------------------|
+| Oil Driller | Steam Drill Derrick | 1.0 oil/tick (placeholder) | — | constitution / intelligence |
+
+A job may list `poweredBy`: booster jobs that must each be working and
+powering it, or it does nothing. The oil driller lists the steam engineer and
+the diviner. A booster powers a job when it is staffed, has a researched,
+switched-on target tech that lists the job (the steam engineer's `drill_oil`,
+the diviner's `divination_oil`; both are entries of rate 0), and, for a
+diviner, is working (see `mana.md`). The engine gives an unpowered job a
+production multiplier of 0, and a `unpowered_driller` job warning shows
+while the driller is staffed and not powered. The engineer's upkeep (coal and
+steam parts) is what the powered job costs; the driller consumes nothing itself.
+
+When the diviner powers a job, how well the diviners work scales its
+production (`getDivinerEfficiencyState`): `DIVINER_MIN_EFFICIENCY` (0.25) while
+each diviner captures just what it needs, rising linearly to full yield at
+`DIVINER_FULL_EFFICIENCY_MULTIPLE` (3) times that need.
+
 ## Required stats
 
 A job's `JOB_STATS` entry may carry `requires: { stat, min }`
@@ -130,7 +151,7 @@ every job. Jobs without `requires` take the species with the best job factor.
 
 `aetherTech` and `steamtech` are optional flags on a job in `src/data/jobs.ts`.
 The Jobs tab's Aether and Steam category filters select the jobs carrying them
-(the shaman and diviner; the steam fitter and steam engineer). An option appears only when
+(the shaman and diviner; the steam fitter, steam engineer and oil driller). An option appears only when
 a visible job carries the flag.
 
 ## Job warnings

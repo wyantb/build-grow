@@ -4,6 +4,7 @@ import { createTestWorld } from './testWorld.js';
 import { getManaCaptures, isDivinerWorkingState } from '../manaSystem.js';
 import { getJobWarnings } from '../jobWarnings.js';
 import { DIVINER_AETHER_NEED, DIVINER_PULL_RATE, SHAMAN_PULL_RATE } from '../../data/mana.js';
+import { JOBS } from '../../data/jobs.js';
 import { TECHNOLOGIES } from '../../data/technologies.js';
 import { createInitialVillages } from '../../data/villages.js';
 import { SPECIES } from '../../data/species.js';
@@ -112,6 +113,7 @@ describe('the diviner', () => {
       buildings: ['scrying_pavilion', 'shaman_hut'],
       jobOrder: ['diviner', 'shaman'],
     });
+    first.prestige.boostPreferences = { 'diviner': { divination_heavens: true, divination_deep: false } };
     const captures = getManaCaptures(first);
 
     expect(captures.get('diviner')).toBeCloseTo(DIVINER_PULL_RATE * pool, 8);
@@ -122,6 +124,8 @@ describe('the diviner', () => {
       buildings: ['scrying_pavilion', 'shaman_hut'],
       jobOrder: ['shaman', 'diviner'],
     });
+
+    second.prestige.boostPreferences = { 'diviner': { divination_heavens: true, divination_deep: false } };
 
     expect(getManaCaptures(second).get('shaman')).toBeCloseTo(SHAMAN_PULL_RATE * pool, 8);
     expect(getManaCaptures(second).get('diviner')).toBeCloseTo(DIVINER_PULL_RATE * (pool - SHAMAN_PULL_RATE * pool), 8);
@@ -285,5 +289,27 @@ describe('village 5', () => {
 
     expect(villages.every((v) => v.discoveryHint.length > 0)).toBe(true);
     expect(villages[4]?.discoveryHint).not.toBe(villages[3]?.discoveryHint);
+  });
+});
+
+describe('the diviner aether pull rate', () => {
+  it('grows by consumptionPerExtraTarget for each divination past the first', () => {
+    expect.assertions(4);
+    const extra = JOBS['diviner']!.targetConfig!.consumptionPerExtraTarget;
+    const pool = 100;
+    const pull = (prefs: Record<string, boolean>): number => {
+      const world = divinerWorld(1, pool);
+      world.prestige.boostPreferences = { 'diviner': prefs };
+
+      return getManaCaptures(world).get('diviner') ?? 0;
+    };
+    const one = pull({ divination_heavens: true, divination_deep: false });
+    const two = pull({ divination_heavens: true, divination_deep: true });
+
+    expect(one).toBeCloseTo(DIVINER_PULL_RATE * pool, 8);
+    expect(two / one).toBeCloseTo(1 + extra, 8);
+    expect(new GameEngine(divinerWorld(1, pool)).getBoostTargets('diviner')?.aetherPullMultiplier)
+      .toBeCloseTo(1 + extra, 8);
+    expect(extra).toBeCloseTo(0.9, 8);
   });
 });

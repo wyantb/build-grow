@@ -81,7 +81,10 @@ const maxBuildingsWorld = (): WorldState => {
   return state;
 };
 
-const ALL_TECHS = Object.keys(JOBS[ENGINEER]?.boosts?.byTech ?? {});
+// A tech whose rates are all 0 only lets a job work (the oil driller); it is not a manufacturer boost.
+const ALL_TECHS = Object.entries(JOBS[ENGINEER]?.boosts?.byTech ?? {})
+  .filter(([, targets]) => Object.values(targets).some((rate) => rate > 0))
+  .map(([techId]) => techId);
 
 const analyse = (state: WorldState, staffWithElves: boolean, techs: string[] = ALL_TECHS) => {
   const engine = new GameEngine(state);
