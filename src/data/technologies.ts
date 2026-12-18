@@ -633,6 +633,28 @@ export const TECHNOLOGIES = {
     scaleFactor: 2.5,
     aetherTech: true,
   }),
+  divination_heavens: makeTech({
+    id: 'divination_heavens',
+    name: 'Divine the Heavens',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Diviners read the sky and the far horizon, sharpening astronomers and explorers. Switch it on with the diviner\'s wrench.',
+    // TODO BRIAN: placeholder research cost.
+    researchCost: 17500,
+    prereqs: ['diviner_dedication'],
+    period: 'belle_epoque',
+    aetherTech: true,
+  }),
+  divination_deep: makeTech({
+    id: 'divination_deep',
+    name: 'Divine the Deep',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Diviners read the ground, sharpening the miners of copper, tin, iron, coal and zinc. Switch it on with the diviner\'s wrench.',
+    // TODO BRIAN: placeholder research cost.
+    researchCost: 20000,
+    prereqs: ['diviner_dedication'],
+    period: 'belle_epoque',
+    aetherTech: true,
+  }),
   learned_society: makeTech({
     // rb2 brian threshold: comfortably hit 15.38k w/ this; started at 12.15k
     // rb3 observation: really gunning for a lot of production co-produced with monu1, I hit 9.82k in research cap; 15% research cap boost brings this in range then steel can be done pre-monument
@@ -707,28 +729,6 @@ export const TECHNOLOGIES = {
     researchCost: 45000,
     prereqs: ['medicine', 'shamanist_expansion_1'],
     period: 'victorian',
-    aetherTech: true,
-  }),
-  divination_heavens: makeTech({
-    id: 'divination_heavens',
-    name: 'Divine the Heavens',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Diviners read the sky and the far horizon, sharpening astronomers and explorers. Switch it on with the diviner\'s wrench.',
-    // TODO BRIAN: placeholder research cost.
-    researchCost: 12000,
-    prereqs: ['diviner_dedication'],
-    period: 'belle_epoque',
-    aetherTech: true,
-  }),
-  divination_deep: makeTech({
-    id: 'divination_deep',
-    name: 'Divine the Deep',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Diviners read the ground, sharpening the miners of copper, tin, iron, coal and zinc. Switch it on with the diviner\'s wrench.',
-    // TODO BRIAN: placeholder research cost.
-    researchCost: 15000,
-    prereqs: ['diviner_dedication'],
-    period: 'belle_epoque',
     aetherTech: true,
   }),
   academic_organization: makeTech({
