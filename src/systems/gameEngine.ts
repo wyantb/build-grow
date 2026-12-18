@@ -5003,18 +5003,10 @@ class GameEngine {
       });
     }
 
-    // Electricity fails: the story beat fires once ever, and the avatar
-    // keeps the lesson (a hidden skill that hides the tech from now on and
-    // opens the zinc line).
-    if (techId === 'electricity') {
-      this.fireStoryOnce(STORIES.electricity.id);
-      this.grantSkill('electric_useless');
-    }
-
-    if (techId === 'divination_oil') {
-      this.fireStoryOnce(STORIES.divineOil.id);
-      this.grantSkill('knows_oil_dissipates');
-    }
+    // A tech's own story beat (once ever) and skill grant.
+    const researched = getTechnology(techId);
+    this.fireStoryOnce(researched?.triggersStory);
+    if (researched?.grantsSkill) {this.grantSkill(researched.grantsSkill);}
 
     this.notify();
 

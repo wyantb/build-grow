@@ -1,4 +1,5 @@
 import type { ResourceOptional } from '../types/worldState.js';
+import { STORIES } from './story.js';
 
 /**
  * Technologies the player can research.
@@ -76,6 +77,13 @@ export interface Technology {
    * `researchedTechnologies` when its grant fires.
    */
   grantedOnly?: boolean;
+  /**
+   * A story beat (its id, see `data/story.ts`) that fires the first time the
+   * tech is researched in any loop.
+   */
+  triggersStory?: string;
+  /** A skill (its id, see `data/skills.ts`) the avatar gains when the tech is researched. */
+  grantsSkill?: string;
   /**
    * Skills the avatar must know before this tech can be researched or even
    * appears. Skills are permanent (see `data/skills.ts`).
@@ -763,6 +771,10 @@ export const TECHNOLOGIES = {
     prereqs: ['professional_explorers'],
     period: 'belle_epoque',
     hiddenBySkills: ['electric_useless'],
+    // Electricity fails: the avatar keeps the lesson, a hidden skill that
+    // hides the tech from now on and opens the zinc line.
+    triggersStory: STORIES.electricity.id,
+    grantsSkill: 'electric_useless',
   }),
   zinc_supply: makeTech({
     id: 'zinc_supply',
@@ -872,6 +884,8 @@ export const TECHNOLOGIES = {
     prereqs: ['professional_explorers', 'steam_engine', 'divination_deep'],
     period: 'fusion_age',
     aetherTech: true,
+    triggersStory: STORIES.divineOil.id,
+    grantsSkill: 'knows_oil_dissipates',
   }),
   drill_oil: makeTech({
     id: 'drill_oil',
