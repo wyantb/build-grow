@@ -36,7 +36,7 @@ See src/data/buildings.ts
 |----------|----------|
 | Residential Block | Hut, Insula, Shaman Hut |
 | Rural Countryside | Lumberjack Post, Farm |
-| Mines | Copper Mine, Tin Mine, Iron Mine, Coal Mine, Zinc Mine |
+| Mines | Copper Mine, Tin Mine, Iron Mine, Coal Mine, Zinc Mine, Steam Drill Derrick |
 | Quarries | Quarry, Limestone Quarry, Sand Quarry |
 | Metalworks | Copper Kiln, Bronzesmith, Iron Smelter, Steel Furnace, Blacksmith, Steelsmith |
 | Steamworks Quarter | Brass Foundry, Steam Works, Steam Engine House |
@@ -143,9 +143,9 @@ that a late save holds; raw materials are no longer part of the bill.
 | Steam Works | Steamworks Quarter | 650 concrete, 500 iron, 25 brass | Steam Parts | steam_fitter (1) |
 | Steam Engine House | Steamworks Quarter | 800 concrete, 600 iron, 40 brass | Steam Engine | steam_engineer (1) |
 
-| Steam Drill Derrick | Steamworks Quarter | 650 concrete, 150 steel, 25 steam parts | Drill for Oil | oil_driller (1) |
+| Steam Drill Derrick | Mines | 650 concrete, 150 steel, 25 steam parts | Drill for Oil | oil_driller (1) |
 
-- The four steam buildings form their own district, the Steamworks Quarter, so
+- The three steam buildings form their own district, the Steamworks Quarter, so
   the shaman's aether boost never lands on them and the metals together.
 - **Steam Engine House** carries the smiths' `scaleFactor` of 3.75: a second
   engine house is a deliberate, expensive choice. The other three escalate at

@@ -466,7 +466,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'A steam-driven derrick that sinks a drill into the deep. Provides work for oil drillers.',
     cost: { concrete: 650, steel: 150, steam_parts: 25 },
     requiresTechs: ['drill_oil'],
-    category: 'Steamworks Quarter',
+    category: 'Mines',
   },
   {
     id: 'academia',

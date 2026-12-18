@@ -97,6 +97,31 @@ describe('the Fusion Age oil line', () => {
     expect(oilRate(new GameEngine(oilWorld({ divinerOn: false })))).toBe(0);
   });
 
+  it('is not powered by Divine the Deep, even though the derrick sits in the Mines district', () => {
+    expect.assertions(2);
+    const world = oilWorld();
+    world.prestige.boostPreferences = {
+      steam_engineer: { drill_oil: true },
+      diviner: { divination_deep: true, divination_oil: false },
+    };
+    const engine = new GameEngine(world);
+
+    expect(oilRate(engine)).toBe(0);
+    expect(engine.getBoostTargets('diviner')?.targets.find((t) => t.techId === 'divination_deep')?.jobNames).not.toContain('Oil Driller');
+  });
+
+  it('counts Divine for Oil as an extra divination in the diviner\'s aether pull', () => {
+    expect.assertions(1);
+    const world = oilWorld();
+    world.prestige.boostPreferences = {
+      steam_engineer: { drill_oil: true },
+      diviner: { divination_deep: true, divination_oil: true },
+    };
+
+    expect(new GameEngine(world).getBoostTargets('diviner')?.aetherPullMultiplier)
+      .toBeCloseTo(1 + JOBS['diviner']!.targetConfig!.consumptionPerExtraTarget, 8);
+  });
+
   it('produces oil with both boosters powering the driller, at the catalog rate when the diviners are well fed', () => {
     expect.assertions(2);
     const engine = new GameEngine(oilWorld());
