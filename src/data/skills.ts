@@ -93,6 +93,13 @@ export const SKILLS = {
     description: 'You tried some electric jawn, shit broke. Alas.',
     hidden: true,
   },
+  knows_oil_dissipates: {
+    id: 'knows_oil_dissipates',
+    name: 'Knows Oil Dissipates',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'You learned, divining for oil, that it will not keep: left unstabilized it dissipates from storage.',
+    hidden: true,
+  },
   research_skill: {
     id: 'research_skill',
     name: 'Research',

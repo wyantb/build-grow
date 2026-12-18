@@ -4,6 +4,7 @@ import { createTestWorld } from './testWorld.js';
 import { getDivinerEfficiencyState } from '../manaSystem.js';
 import { getJobWarnings } from '../jobWarnings.js';
 import { JOBS } from '../../data/jobs.js';
+import { isSkillHidden } from '../../data/skills.js';
 import { RESOURCES } from '../../data/resources.js';
 import { STORIES } from '../../data/story.js';
 import { TECHNOLOGIES, TECH_PERIODS } from '../../data/technologies.js';
@@ -65,6 +66,19 @@ describe('the Fusion Age oil line', () => {
     expect(engine.hasStoryEntry(STORIES.divineOil.id)).toBe(false);
     engine.researchTechnology('divination_oil');
     expect(engine.hasStoryEntry(STORIES.divineOil.id)).toBe(true);
+  });
+
+  it('grants the hidden knows_oil_dissipates skill when Divine for Oil is researched', () => {
+    expect.assertions(3);
+    const engine = new GameEngine(createTestWorld({
+      researchedTechs: ['professional_explorers', 'steam_engine', 'divination_deep'],
+      resources: { research: 1e9 },
+    }));
+
+    expect(engine.hasSkill('knows_oil_dissipates')).toBe(false);
+    engine.researchTechnology('divination_oil');
+    expect(engine.hasSkill('knows_oil_dissipates')).toBe(true);
+    expect(isSkillHidden('knows_oil_dissipates')).toBe(true);
   });
 
   it('gives the oil driller no production without a steam engineer', () => {

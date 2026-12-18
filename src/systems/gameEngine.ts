@@ -5013,6 +5013,7 @@ class GameEngine {
 
     if (techId === 'divination_oil') {
       this.fireStoryOnce(STORIES.divineOil.id);
+      this.grantSkill('knows_oil_dissipates');
     }
 
     this.notify();
