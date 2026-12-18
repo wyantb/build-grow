@@ -23,8 +23,12 @@ export interface EquipmentType {
   name: string;
   description: string;
   effects: readonly EquipmentEffect[];
-  /** The most copies one world can wear, i.e. the most compacted influence it takes. Omitted for no limit. */
+  /** The most copies one world can wear. Omitted for no limit. */
   maxCount?: number;
+  /** The compacted influence one copy takes. Omitted for 1. */
+  cost?: number;
+  /** Skills the avatar must know before the equipment is offered. */
+  requiresSkills?: readonly string[];
 }
 
 export const EQUIPMENT = {
@@ -34,6 +38,15 @@ export const EQUIPMENT = {
     description: 'A manifestation of your will to seek, to know, to understand; while you were studying the influence converter the gnomes maintained, your frustration spilled out as a gem. You call it compacted influence, and topped a staff with it. A more aether-aware villager can use it to divine the unknown and uncertain.',
     effects: [{ kind: 'resourceProduction', resource: 'geo_knowledge', multiplier: 2 }],
     maxCount: 1,
+  },
+  aether_crystallizer: {
+    id: 'aether_crystallizer',
+    name: 'Aether Crystallizer',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'A lattice of gem and glass that hums when the world aether is thick. Each one the loop wears lets your people research Aether Crystallization one level deeper, to build a Crystallization Hall and set crystallizers to coax the aether into crystals.',
+    effects: [],
+    cost: 2,
+    requiresSkills: ['mana_knowledge'],
   },
 } as const satisfies Record<string, EquipmentType>;
 
@@ -53,6 +66,13 @@ export const COMPACTED_INFLUENCE_PER_COMPACTION = 1;
 
 export const getEquipment = (id: string): EquipmentType | undefined =>
   (EQUIPMENT as Record<string, EquipmentType>)[id];
+
+/** The compacted influence one copy of the equipment takes. */
+export const getEquipmentCost = (id: string): number => getEquipment(id)?.cost ?? 1;
+
+/** The compacted influence a set of equipment holds, by equipment id and copies. */
+export const getEquipmentInfluenceSpent = (equipment: Readonly<Record<string, number>>): number =>
+  Object.entries(equipment).reduce((sum, [id, count]) => sum + count * getEquipmentCost(id), 0);
 
 /**
  * The combined production multiplier the owned equipment gives one resource.

@@ -12,6 +12,7 @@ import FaithPanel from './FaithPanel.js';
 import AvatarSkills from './AvatarSkills.js';
 import EquipmentView from './EquipmentView.js';
 import { EQUIPMENT_SKILL_ID } from '../../data/equipment.js';
+import { getAetherFloorCost } from '../../data/mana.js';
 
 type RebirthTab = 'avatar' | 'species' | 'faith' | 'confirm' | 'settings';
 
@@ -135,9 +136,12 @@ const RebirthView: Component = () => {
   };
 
   const [activeTab, setActiveTab] = createSignal<RebirthTab>('avatar');
-  const [confirmSection, setConfirmSection] = createSignal<'species' | 'equipment'>('species');
+  const [confirmSection, setConfirmSection] = createSignal<'species' | 'equipment' | 'aether'>('species');
   const showEquipment = (): boolean =>
     gameState.hasSkill(EQUIPMENT_SKILL_ID) && confirmSection() === 'equipment';
+  const hasAetherFloorSection = (): boolean => gameState.getAetherCrystals() > 0 || gameState.getPendingAetherFloor() > 0;
+  const showAetherFloor = (): boolean => hasAetherFloorSection() && confirmSection() === 'aether';
+  const crystalsLeft = (): number => gameState.getAetherCrystals() - getAetherFloorCost(gameState.getPendingAetherFloor());
 
   return (
     <div class="rebirth-view" id="rebirth-view">
@@ -264,10 +268,10 @@ const RebirthView: Component = () => {
               Confirm your species, and other allocations, before heading into your next loop.
             </p>
 
-            <Show when={gameState.hasSkill(EQUIPMENT_SKILL_ID)}>
+            <Show when={gameState.hasSkill(EQUIPMENT_SKILL_ID) || hasAetherFloorSection()}>
               <div class="faith-tabs">
                 <button
-                  class={`tab ${!showEquipment() ? 'active' : ''}`}
+                  class={`tab ${!showEquipment() && !showAetherFloor() ? 'active' : ''}`}
                   type="button"
                   onClick={() => setConfirmSection('species')}
                 >
@@ -281,12 +285,57 @@ const RebirthView: Component = () => {
                 >
                   Influence Equipment
                 </button>
+                <Show when={hasAetherFloorSection()}>
+                  <button
+                    class={`tab ${showAetherFloor() ? 'active' : ''}`}
+                    id="aether-floor-tab"
+                    type="button"
+                    onClick={() => setConfirmSection('aether')}
+                  >
+                    Aether Floor
+                  </button>
+                </Show>
               </div>
             </Show>
             <Show when={showEquipment()}>
               <EquipmentView allocatable />
             </Show>
-            <Show when={!showEquipment()}>
+            <Show when={showAetherFloor()}>
+              {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+              <div class="equipment-view">
+                <p class="rebirth-hint">
+                  Spend aether crystals to leave aether in the next world that never fades: your pullers always draw on the pool plus this floor.
+                  The first point costs a little over 2 crystals, and every further point costs more.
+                </p>
+                <div class="faith-buy-row">
+                  <div class="faith-buy-info">
+                    <span class="faith-buy-name">Aether floor</span>
+                    <span class="faith-buy-owned">{Math.floor(gameState.getAetherCrystals())} crystals held, {Math.floor(crystalsLeft())} left after this</span>
+                    <span class="faith-buy-desc">Next point costs {getAetherFloorCost(gameState.getPendingAetherFloor() + 1) - getAetherFloorCost(gameState.getPendingAetherFloor())} crystals.</span>
+                  </div>
+                  <div class="race-controls">
+                    <button
+                      class="race-btn"
+                      type="button"
+                      disabled={gameState.getPendingAetherFloor() <= 0}
+                      onClick={() => gameState.setAetherFloor(gameState.getPendingAetherFloor() - 1)}
+                    >
+                      {'‹'}
+                    </button>
+                    <span class="race-count">{gameState.getPendingAetherFloor()}</span>
+                    <button
+                      class="race-btn"
+                      type="button"
+                      disabled={getAetherFloorCost(gameState.getPendingAetherFloor() + 1) > gameState.getAetherCrystals()}
+                      onClick={() => gameState.setAetherFloor(gameState.getPendingAetherFloor() + 1)}
+                    >
+                      {'›'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </Show>
+            <Show when={!showEquipment() && !showAetherFloor()}>
               <div class="race-selector">
                 <p class="rebirth-hint">
                   Choose the {totalLives()} lives for your next village.

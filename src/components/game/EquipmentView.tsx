@@ -1,7 +1,7 @@
 import { For, Show } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
-import { EQUIPMENT, getEquipment } from '../../data/equipment.js';
+import { EQUIPMENT, getEquipment, getEquipmentCost } from '../../data/equipment.js';
 import type { EquipmentEffect } from '../../data/equipment.js';
 import { RESOURCES } from '../../data/resources.js';
 
@@ -28,13 +28,13 @@ const EquipmentView: Component<EquipmentViewProps> = (props) => {
   const gameState = getGameState();
   const owned = (): Record<string, number> => gameState.getOwnedEquipment();
   const ids = (): string[] => props.allocatable
-    ? Object.keys(EQUIPMENT)
+    ? Object.keys(EQUIPMENT).filter((id) => (getEquipment(id)?.requiresSkills ?? []).every((skill) => gameState.hasSkill(skill)))
     : Object.entries(owned()).filter(([, count]) => count > 0).map(([id]) => id);
 
   return (
     <div class="equipment-view">
       <p class="rebirth-hint">
-        All equipment takes compacted influence and lasts one loop.
+        Equipment takes compacted influence and lasts one loop.
         <Show when={props.allocatable}>
           {' '}{gameState.getUnallocatedCompactedInfluence()} unallocated.
         </Show>
@@ -49,6 +49,7 @@ const EquipmentView: Component<EquipmentViewProps> = (props) => {
               <div class="faith-buy-row">
                 <div class="faith-buy-info">
                   <span class="faith-buy-name">{getEquipment(id)?.name ?? id}</span>
+                  <span class="faith-buy-owned">{getEquipmentCost(id)} compacted influence each</span>
                   <span class="faith-buy-desc">{getEquipment(id)?.description}</span>
                   <For each={getEquipment(id)?.effects ?? []}>
                     {(effect) => <span class="faith-buy-owned">{describeEffect(effect)}</span>}
@@ -68,7 +69,7 @@ const EquipmentView: Component<EquipmentViewProps> = (props) => {
                     <button
                       class="race-btn"
                       type="button"
-                      disabled={gameState.getUnallocatedCompactedInfluence() <= 0 || (owned()[id] ?? 0) >= (getEquipment(id)?.maxCount ?? Infinity)}
+                      disabled={gameState.getUnallocatedCompactedInfluence() < getEquipmentCost(id) || (owned()[id] ?? 0) >= (getEquipment(id)?.maxCount ?? Infinity)}
                       onClick={() => gameState.setEquipmentAllocation(id, (owned()[id] ?? 0) + 1)}
                     >
                       {'›'}

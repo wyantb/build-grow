@@ -266,6 +266,7 @@ export const serializeState = (state: WorldState): SavePayload => {
     worldManaSeed: state.worldManaSeed,
     lastPulseTime: state.lastPulseTime,
     firstManaPulseDone: state.firstManaPulseDone,
+    aetherFloor: state.aetherFloor,
     shamanDistrict: state.shamanDistrict,
     // Only each village's status is saved; the rest comes from the village
     // catalog on load. A village the catalog no longer knows about is
@@ -403,6 +404,7 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
   state.lastPulseTime = payload.lastPulseTime
     ?? Math.floor(payload.gameTime / MANA_PULSE_INTERVAL) * MANA_PULSE_INTERVAL;
   state.firstManaPulseDone = payload.firstManaPulseDone ?? true;
+  state.aetherFloor = payload.aetherFloor ?? 0;
   state.settings = copySettings(payload.settings);
   state.shamanDistrict = parseBoostableDistrict(payload.shamanDistrict)
     ?? state.settings.shamanAttunement.fallbackDistrict;

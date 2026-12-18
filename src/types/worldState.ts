@@ -177,6 +177,11 @@ export const PendingRebirthSchema = z.object({
    * Diviner's Staff and the player moves it on the confirm screen.
    */
   equipment: z.record(z.string(), z.number()).optional(),
+  /**
+   * The aether floor bought with aether crystals for the next world (see
+   * `data/mana.ts`, `getAetherFloorCost`). 0 when none is bought.
+   */
+  aetherFloor: z.number().optional(),
 });
 
 export type PendingRebirth = z.infer<typeof PendingRebirthSchema>;
@@ -726,6 +731,12 @@ export const WorldStateSchema = z.object({
    */
   firstManaPulseDone: z.boolean(),
   /**
+   * Aether that is always in the world: the pullers draw on the pool plus
+   * this floor, and it is never drawn down or decayed. Bought with aether
+   * crystals on the time travel screen; fixed for the loop.
+   */
+  aetherFloor: z.number(),
+  /**
    * The district the shamans boost right now. Kept on the world so the
    * boost only moves when a new top district clears the switch margin.
    */
@@ -825,6 +836,7 @@ export const createInitialState = (): WorldState => {
         manuscript: 80,
         coffee: 100,
         oil: 500,
+        infused_oil: 1000,
         painting: 10,
         sculpture: 10,
         curios: 10,
@@ -877,6 +889,7 @@ export const createInitialState = (): WorldState => {
     worldManaSeed: createRandomSeed(),
     lastPulseTime: 0,
     firstManaPulseDone: false,
+    aetherFloor: 0,
     shamanDistrict: DEFAULT_FALLBACK_DISTRICT,
   };
 

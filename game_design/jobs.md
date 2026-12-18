@@ -115,6 +115,27 @@ The diviner pulls world aether like a shaman and, while it captures enough,
 boosts astronomers and explorers (+0.5 each) and the rare-ore miners (+0.1
 each) by the divinations the wrench switches on. See `game_design/mana.md`.
 
+## Infuser
+
+| Job | Building | Production | Consumption | Stats (primary/secondary) |
+|-----|----------|------------|-------------|---------------------------|
+| Infuser | Infusion Chamber | 0.0042 infused oil/tick (placeholder) | 0.021 oil/tick (placeholder) | intelligence / wisdom; needs aether sensitivity |
+
+An aether job (`aetherTech`, `aetherScaled`): it pulls aether, works only
+while each worker captures its need, and scales its production by the aether
+efficiency. See `mana.md`, Infusers. A `starved_infuser` job warning shows
+while it is staffed and not working.
+
+## Crystallizer
+
+| Job | Building | Production | Consumption | Stats (primary/secondary) |
+|-----|----------|------------|-------------|---------------------------|
+| Crystallizer | Crystallization Hall | 0.008 aether crystals/tick per aether captured per second (placeholder) | none | wisdom / intelligence; needs aether sensitivity |
+
+An aether job with `aetherProportional`: it makes crystals in proportion to the
+aether each worker captures, with no minimum. See `mana.md`, Crystallizers and
+the aether floor.
+
 ## Oil driller
 
 | Job | Building | Production | Consumption | Stats (primary/secondary) |

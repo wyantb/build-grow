@@ -196,6 +196,15 @@ resource that cannot simply be stockpiled.
 - The oil driller works only while a steam engineer and a diviner both power
   it, each with its oil option switched on; the two entries are boosts of rate
   0, which list the driller without boosting it. See `jobs.md`.
+- `aether_infusion` (Aether Infusion, 40000 placeholder; needs Drill for Oil
+  and the `mana_knowledge` skill from befriending village 5): unlocks the
+  Infusion Chamber, the infuser and infused oil.
+- `aether_crystallization` (Aether Crystallization, 50000 placeholder; needs
+  Divine for Oil, the `mana_knowledge` skill and the Aether Crystallizer
+  equipment): an `infinite` tech whose level is capped by the copies of Aether
+  Crystallizer equipment the world wears (`levelCapEquipment`). Each level
+  allows one more Crystallization Hall (`maxBuildingsFromTechLevel`) and
+  unlocks the crystallizer and aether crystals.
 *Assumes:* a steady supply of steam parts and coal for the engineer, and
 aether for the diviner.
 

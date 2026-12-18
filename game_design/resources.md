@@ -129,11 +129,20 @@ The first three are true accrued resources; `world_influence` is derived:
   scientific_influence`. Its per-run amount resets each loop; only its
   history snapshots persist. See `game_design/rebirth.md`.
 
+## Aether crystals
+
+`aether_crystals` is an uncapped, untraded metaphysical resource made by
+crystallizers (Crystallization Hall) once Aether Crystallization is researched.
+It lives on `resources` but is carried through time travel: the next world
+starts with the crystals the player held, less the cost of the aether floor
+bought on the time travel screen. See `mana.md`.
+
 ## World aether
 
 The world aether pool is a per-world value kept beside the resources, not a
 catalog resource: it has no cap, no market and no row in the resource list.
-It resets each loop and is not a prestige resource. It is shown in the
+It resets each loop and is not a prestige resource. A purchased `aetherFloor`
+(see `mana.md`) is added to what the pullers draw on, outside the pool. It is shown in the
 Resources header once the avatar knows `mana_instinct`. See
 `game_design/mana.md`.
 
@@ -169,6 +178,7 @@ manufactured-value floor in `catalogValueInvariants`.
 | Resource | Category | Produced by | baseFactor | baseRarity | City Center storage | Half-life | Tradeable |
 |----------|----------|-------------|-----------:|-----------:|--------------------:|----------:|-----------|
 | Oil | rawMaterial | oil_driller (Steam Drill Derrick) | 9 | 5 | 500 | 10 s | no |
+| Infused Oil | manufactured (tier 4) | infuser (Infusion Chamber) | 70 | 8 | 1000 | — | no |
 
 Oil is revealed, and has storage, once Drill for Oil is researched. It is
 unstable: a resource entry may carry `halfLifeSeconds`, and each tick the stock

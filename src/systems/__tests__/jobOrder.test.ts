@@ -14,7 +14,7 @@ const visibleJobs = (engine: GameEngine): string[] =>
   );
 
 // After normalization, defaultable jobs (settler, unemployed) are at the end.
-const normalizedDefaultOrder = ['lumberjack', 'quarrier', 'farmer', 'merchant', 'ceramist', 'chief', 'shaman', 'compactor', 'diviner', 'copper_miner', 'tin_miner', 'bronze_caster', 'paper_maker', 'librarian', 'brazier_tender', 'explorer', 'playwright', 'iron_miner', 'iron_caster', 'coal_miner', 'lime_miner', 'sand_miner', 'concrete_mixer_job', 'glassblower', 'astronomer', 'blacksmith', 'philosopher', 'scribe', 'dramaturge', 'steelworker', 'salon_host', 'artist', 'sculptor', 'artisan', 'researcher', 'research_assistant', 'steelsmith', 'supply_administrator', 'zinc_miner', 'brass_caster', 'steam_fitter', 'steam_engineer', 'oil_driller', 'settler', 'unemployed'];
+const normalizedDefaultOrder = ['lumberjack', 'quarrier', 'farmer', 'merchant', 'ceramist', 'chief', 'shaman', 'compactor', 'diviner', 'copper_miner', 'tin_miner', 'bronze_caster', 'paper_maker', 'librarian', 'brazier_tender', 'explorer', 'playwright', 'iron_miner', 'iron_caster', 'coal_miner', 'lime_miner', 'sand_miner', 'concrete_mixer_job', 'glassblower', 'astronomer', 'blacksmith', 'philosopher', 'scribe', 'dramaturge', 'steelworker', 'salon_host', 'artist', 'sculptor', 'artisan', 'researcher', 'research_assistant', 'steelsmith', 'supply_administrator', 'zinc_miner', 'brass_caster', 'steam_fitter', 'steam_engineer', 'infuser', 'crystallizer', 'oil_driller', 'settler', 'unemployed'];
 
 describe('the priority order of the jobs', () => {
   it('starts with the normalized catalog order', () => {
@@ -295,7 +295,7 @@ describe('the priority order through a save', () => {
     expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['lumberjack', 'farm'],
-      jobOrder: ['farmer', 'lumberjack', 'quarrier', 'merchant', 'ceramist', 'chief', 'copper_miner', 'tin_miner', 'bronze_caster', 'paper_maker', 'librarian', 'brazier_tender', 'explorer', 'playwright', 'iron_miner', 'iron_caster', 'coal_miner', 'lime_miner', 'sand_miner', 'concrete_mixer_job', 'glassblower', 'astronomer', 'blacksmith', 'philosopher', 'scribe', 'dramaturge', 'steelworker', 'salon_host', 'artist', 'sculptor', 'researcher', 'research_assistant', 'steelsmith', 'supply_administrator', 'zinc_miner', 'brass_caster', 'steam_fitter', 'steam_engineer', 'oil_driller', 'settler', 'unemployed'],
+      jobOrder: ['farmer', 'lumberjack', 'quarrier', 'merchant', 'ceramist', 'chief', 'copper_miner', 'tin_miner', 'bronze_caster', 'paper_maker', 'librarian', 'brazier_tender', 'explorer', 'playwright', 'iron_miner', 'iron_caster', 'coal_miner', 'lime_miner', 'sand_miner', 'concrete_mixer_job', 'glassblower', 'astronomer', 'blacksmith', 'philosopher', 'scribe', 'dramaturge', 'steelworker', 'salon_host', 'artist', 'sculptor', 'researcher', 'research_assistant', 'steelsmith', 'supply_administrator', 'zinc_miner', 'brass_caster', 'steam_fitter', 'steam_engineer', 'infuser', 'crystallizer', 'oil_driller', 'settler', 'unemployed'],
     }));
 
     const payload = serializeState(engine.getState());
@@ -340,6 +340,8 @@ describe('the priority order through a save', () => {
       'brass_caster',
       'steam_fitter',
       'steam_engineer',
+      'infuser',
+      'crystallizer',
       'oil_driller',
       'shaman',
       'compactor',

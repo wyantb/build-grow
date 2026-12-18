@@ -41,7 +41,7 @@ describe('equipment effects', () => {
   it('multiplies only the resource the effect names', () => {
     expect.assertions(3);
     const owned = { [COMPACTED_INFLUENCE_EQUIPMENT]: 1 };
-    const effect = EQUIPMENT[COMPACTED_INFLUENCE_EQUIPMENT].effects[0];
+    const effect = EQUIPMENT.proto_diviners_staff.effects[0];
 
     expect(getEquipmentResourceMultiplier(owned, effect.resource)).toBe(effect.multiplier);
     expect(getEquipmentResourceMultiplier(owned, 'wood')).toBe(1);
@@ -51,7 +51,7 @@ describe('equipment effects', () => {
   it('scales the engine\'s production of that resource', () => {
     expect.assertions(2);
     const base = geoRate({});
-    const effect = EQUIPMENT[COMPACTED_INFLUENCE_EQUIPMENT].effects[0];
+    const effect = EQUIPMENT.proto_diviners_staff.effects[0];
 
     expect(base).toBeGreaterThan(0);
     expect(geoRate({ [COMPACTED_INFLUENCE_EQUIPMENT]: 1 })).toBeCloseTo(base * effect.multiplier);

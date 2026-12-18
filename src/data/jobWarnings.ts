@@ -23,6 +23,10 @@ export const JOB_WARNING_KINDS = {
     id: 'starved_diviner',
     label: 'Diviner starved of aether',
   },
+  starved_infuser: {
+    id: 'starved_infuser',
+    label: 'Infuser starved of aether',
+  },
   no_food: {
     id: 'no_food',
     label: 'No food',

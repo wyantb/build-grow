@@ -83,6 +83,18 @@ type JobCatalogEntry = Omit<Job, 'workers' | 'species' | 'production' | 'consump
    */
   poweredBy?: string[];
   /**
+   * Marks a job whose production scales with its own aether efficiency (see
+   * `getAetherEfficiencyState`): the infuser. The diviner's efficiency, by
+   * contrast, only scales the jobs it powers.
+   */
+  aetherScaled?: boolean;
+  /**
+   * Marks a job whose production is proportional to the aether each worker
+   * captures per second: the crystallizer. Its `production` is what one worker
+   * yields per tick for each aether it captures per second.
+   */
+  aetherProportional?: boolean;
+  /**
    * A productivity multiplier this job grants to other jobs, or a rate
    * multiplier it grants to a resource, while it has active workers
    * (workers that can afford their consumption).
@@ -687,8 +699,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     canDefault: false,
     buildingId: 'steam_works',
     steamtech: true,
-    // 0.12 steam_parts/tick → 0.6/s
-    production: { steam_parts: 0.11 },
+    production: { steam_parts: 0.10 },
     consumption: { steel: 0.08, coal: 0.2, copper: 0.12, brass: 0.08, bronze: 0.1 },
   },
   steam_engineer: {
@@ -731,6 +742,39 @@ export const JOBS: Record<string, JobCatalogEntry> = {
         drill_oil: { oil_driller: 0 },
       },
     },
+  },
+  infuser: {
+    id: 'infuser',
+    name: 'Infuser',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Steeps oil in the world aether until it holds its shape. Pulls harder on the aether pool than any other job, and works only while enough of it reaches them; the more they capture, the more they make. Needs oil on hand.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'infusion_chamber',
+    aetherTech: true,
+    aetherScaled: true,
+    // Placeholder rates (see `game_design/mana.md`, Infusers). Production is
+    // sized so one infuser, competing with a shaman and a diviner for aether,
+    // takes about two real days to fill the 1000 cap. Consumption is 5 oil per
+    // unit made at full efficiency, and it is paid whenever the job works.
+    production: { infused_oil: 0.0042 },
+    consumption: { oil: 0.021 },
+  },
+  crystallizer: {
+    id: 'crystallizer',
+    name: 'Crystallizer',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Coaxes the world aether to settle into crystals. The more aether they capture, the more crystals they make; they have no minimum, so even a thin pool yields some. Aether crystals survive time travel.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'crystallization_hall',
+    aetherTech: true,
+    aetherProportional: true,
+    // Placeholder rate (see `game_design/mana.md`, Crystallizers): 1 crystal
+    // per 25 aether captured is 0.04 crystals per aether per second, or 0.008
+    // per tick for each aether a worker captures per second.
+    production: { aether_crystals: 0.008 },
+    consumption: {},
   },
   oil_driller: {
     id: 'oil_driller',
@@ -808,6 +852,8 @@ export const JOB_STATS: JobStatsCompleteMap = {
   steam_fitter: { primary: 'intelligence', secondary: 'dexterity' },
   steam_engineer: null,
   oil_driller: { primary: 'constitution', secondary: 'intelligence' },
+  'crystallizer': { primary: 'wisdom', secondary: 'intelligence', requires: { stat: 'manaSensitivity', min: REQUIRED_STAT_MINIMUM } },
+  'infuser': { primary: 'intelligence', secondary: 'wisdom', requires: { stat: 'manaSensitivity', min: REQUIRED_STAT_MINIMUM } },
 };
 
 /**

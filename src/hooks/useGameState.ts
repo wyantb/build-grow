@@ -159,6 +159,7 @@ const syncPendingRebirth = (
   state.pendingRebirth.influenceSnapshot = snapshot;
   state.pendingRebirth.compactedInfluence = pending.compactedInfluence ?? 0;
   state.pendingRebirth.equipment = { ...(pending.equipment ?? {}) };
+  state.pendingRebirth.aetherFloor = pending.aetherFloor ?? 0;
 };
 
 /**
@@ -366,6 +367,7 @@ export const useGameState = () => {
       state.peakPopulation = engineState.peakPopulation;
       state.cumulativeGameDays = engineState.cumulativeGameDays;
       state.worldMana = engineState.worldMana;
+      state.aetherFloor = engineState.aetherFloor;
       state.shamanDistrict = engineState.shamanDistrict;
       syncBoostPreferences(state, engineState);
       syncTempleBoostTargets(state, engineState);
@@ -469,6 +471,7 @@ export const useGameState = () => {
       state.peakPopulation = engineState.peakPopulation;
       state.cumulativeGameDays = engineState.cumulativeGameDays;
       state.worldMana = engineState.worldMana;
+      state.aetherFloor = engineState.aetherFloor;
       state.shamanDistrict = engineState.shamanDistrict;
       syncBoostPreferences(state, engineState);
       syncTempleBoostTargets(state, engineState);
@@ -652,6 +655,23 @@ export const useGameState = () => {
   /** Set how much compacted influence one equipment holds. */
   const setEquipmentAllocation = (equipmentId: string, count: number): boolean => {
     const done = gameEngine.setEquipmentAllocation(equipmentId, count);
+
+    if (done) {
+      mirrorEngineState();
+    }
+
+    return done;
+  };
+
+  /** The aether crystals held, which carry through time travel. */
+  const getAetherCrystals = (): number => state.resources.aether_crystals;
+
+  /** The aether floor the pending time travel leaves in the next world. */
+  const getPendingAetherFloor = (): number => state.pendingRebirth?.aetherFloor ?? 0;
+
+  /** Set the aether floor the pending time travel buys with crystals. */
+  const setAetherFloor = (floor: number): boolean => {
+    const done = gameEngine.setAetherFloor(floor);
 
     if (done) {
       mirrorEngineState();
@@ -1882,6 +1902,9 @@ export const useGameState = () => {
     getOwnedEquipment,
     getUnallocatedCompactedInfluence,
     setEquipmentAllocation,
+    getAetherCrystals,
+    getPendingAetherFloor,
+    setAetherFloor,
     setComposition,
     getFaithPower,
     getFaithPowerGained,

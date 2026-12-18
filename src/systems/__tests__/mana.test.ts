@@ -404,7 +404,7 @@ describe('the unlock chain', () => {
 
 describe('the boostable districts', () => {
   it('hold the buildings of each finer category', () => {
-    expect.assertions(6);
+    expect.assertions(7);
     const ids = (category: string) => BUILDING_TYPES.filter((b) => b.category === category).map((b) => b.id).sort();
 
     expect(ids('Mines')).toEqual(['coal_mine', 'copper_mine', 'iron_mine', 'steam_drill_derrick', 'tin_mine', 'zinc_mine']);
@@ -413,6 +413,7 @@ describe('the boostable districts', () => {
     expect(ids('Steamworks Quarter')).toEqual(['brass_foundry', 'steam_engine_house', 'steam_works']);
     expect(ids('Kilns & Masonry')).toEqual(['concrete_mixer', 'glassworks']);
     expect(ids('Crafts')).toEqual(['paper_mill', 'pottery_studio', 'school_supply_depot']);
+    expect(ids('Mystic Circle')).toEqual(['compactor_hut', 'crystallization_hall', 'infusion_chamber', 'scrying_pavilion']);
   });
 
   it('read a district straight from the building category', () => {

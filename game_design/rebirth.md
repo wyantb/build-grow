@@ -415,7 +415,17 @@ what was compacted, or past an equipment's `maxCount`, is rejected). The
 Diviner's Staff costs 1 and `maxCount` is 1, so a later loop may spend 1 on it
 or none. Confirming is refused, by the engine and the button, while any
 compacted influence is unallocated and some equipment could still take it.
-More equipment options are planned.
+An equipment may carry a `cost` (compacted influence per copy, default 1) and
+`requiresSkills`: the **Aether Crystallizer** costs 2 and needs the village 5
+skill (`mana_knowledge`); it is not offered without it, and unlocks the
+Aether Crystallization tech (see `technology.md`). More equipment options are
+planned.
+
+**Aether floor.** When the world holds aether crystals, the Confirm tab also
+has an Aether Floor section: `<` and `>` choose a floor (`setAetherFloor`),
+priced in crystals by `getAetherFloorCost` (see `mana.md`), held on
+`pendingRebirth.aetherFloor`. Confirming carries the crystals, less the floor's
+cost, and starts the next world with `aetherFloor`.
 
 **Effects are data.** An `EquipmentEffect` is a `resourceProduction`
 multiplier: every job's production of one resource is multiplied (consumption
@@ -425,7 +435,7 @@ multipliers. Owned copies multiply. The Diviner's Staff doubles
 
 **Visibility.** Both views need the `faith_production_knowledge` skill and
 show the pending equipment during time travel, else the world's. The Confirm
-tab has Species and Influence Equipment sub-tabs, the latter listing every
+tab has Species, Influence Equipment and Aether Floor sub-tabs, the latter listing every
 equipment option; the in-game info dialog has an Equipment tab between Dr Aether
 and Story. See `ux_design/general-ui.md`.
 

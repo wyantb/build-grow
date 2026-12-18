@@ -202,6 +202,8 @@ export const SavePayloadSchema = z.object({
   lastPulseTime: z.number().optional(),
   /** Whether the early first pulse is spent; a save without it counts as spent. */
   firstManaPulseDone: z.boolean().optional(),
+  /** The aether floor of the world; a save without it has none. */
+  aetherFloor: z.number().optional(),
   shamanDistrict: z.string().optional(),
   /**
    * Exploration state — the discovery/friendly status of each village.

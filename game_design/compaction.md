@@ -25,7 +25,7 @@ The one-time story compaction at time travel is separate (see "Equipment" in
 
 ## The compactor
 
-- **Compactor Hut.** Cheap (10 wood), +1 housing, one compactor slot. The
+- **Compactor Hut.** Cheap (10 wood), +1 housing, one compactor slot. A Mystic Circle building. The
   limit is the tech's level (`maxBuildingsFromTechLevel`, never below
   `maxBuildings` of 1).
 - **Compactor job.** No production or consumption. Its stats are regular ones

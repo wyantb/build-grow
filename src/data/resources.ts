@@ -474,6 +474,22 @@ export const RESOURCES = {
     halfLifeSeconds: 10,
     minDecayPerTick: 0.001,
   }),
+  /** Oil an infuser has steeped in aether; stable, so it keeps. */
+  infused_oil: makeResource({
+    capped: true,
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    name: 'Infused Oil',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Oil steeped in aether until it holds its shape. Unlike raw oil it does not dissipate.',
+    // Five oil per unit (see the infuser), at 1.5x the oil's value with margin.
+    baseFactor: 70,
+    baseRarity: 8,
+    tradeable: false,
+    category: 'manufactured',
+    tier: 4,
+    production: 'infuser',
+    unlocksTech: 'aether_infusion',
+  }),
   painting: makeResource({
     capped: true,
     name: 'Painting',
@@ -545,6 +561,23 @@ export const RESOURCES = {
     category: 'metaphysical',
     production: 'diviner',
     unlocksTech: null,
+  }),
+  /**
+   * Aether crystals, formed by crystallizers from the aether they capture.
+   * Uncapped, and carried through time travel: the player spends them on the
+   * time travel screen for a starting aether floor in the next loop.
+   */
+  aether_crystals: makeResource({
+    capped: false,
+    name: 'Aether Crystals',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Aether settled into stone. They survive time travel, and can be spent before a loop begins to leave a little aether in the world that never fades.',
+    baseFactor: 0,
+    baseRarity: 0,
+    tradeable: false,
+    category: 'metaphysical',
+    production: 'crystallizer',
+    unlocksTech: 'aether_crystallization',
   }),
   /**
    * Cultural influence, generated from plays.

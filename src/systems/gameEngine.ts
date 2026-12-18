@@ -2,7 +2,7 @@ import { getBuyPrice, getSellPrice } from '../data/market.js';
 import { COMPACTION_COMPLETE_EPSILON } from '../data/compaction.js';
 import { getCompactionCopyCostState, getCompactionRatePerSecond, getCompactionSourceState, getCompactionStatusState, getCompactionTickDraw, isCompactionAvailableState } from './compaction.js';
 import type { CompactionStatus } from './compaction.js';
-import { getEquipment, COMPACTED_INFLUENCE_EQUIPMENT, COMPACTED_INFLUENCE_PER_COMPACTION, COMPACTION_FAITH_POWER_COST, EQUIPMENT_SKILL_ID, getEquipmentResourceMultiplier } from '../data/equipment.js';
+import { getEquipment, getEquipmentInfluenceSpent, COMPACTED_INFLUENCE_EQUIPMENT, COMPACTED_INFLUENCE_PER_COMPACTION, COMPACTION_FAITH_POWER_COST, EQUIPMENT_SKILL_ID, getEquipmentResourceMultiplier } from '../data/equipment.js';
 import { createInitialState } from '../types/worldState.js';
 import type { WorldState, Resource, Stats, Job, PendingRebirth, StoryLogEntry, StorySettings, Settings } from '../types/worldState.js';
 import { getBuildingType, getBuildingScaledCost, getBuildingCap, getEffectiveJobBonus, getExtraJobSlots, EXTRA_SLOT_JOB_IDS, BUILDING_TYPES } from '../data/buildings.js';
@@ -29,11 +29,11 @@ import { CAPPED_RESOURCES, type CappedResource, EMPTY_RESOURCE_BASE, getProducti
 import { FAITH_BUYS, simpleFaithBuyCost, type SimpleFaithBuyId, cityVaultBuyKey, cityVaultCost, lineageBuyKey, lineageCost, tradePartnerBuyKey, tradePartnerCost, EXTRA_TRADE_ROUTES_BUY_ID, devotionBuyKey, devotionMaxLevel, getSmithPerk, SMITH_PERK_MAX_LEVEL, smithPerkBuyKey, SINGLE_YIELD_MAX_LEVEL, SINGLE_YIELD_RESOURCES, isResourceEverDiscovered, singleYieldBuyKey, TRADE_PARTNER_ELIGIBLE_RESOURCES, CITY_VAULT_FLAT_STORAGE, CITY_VAULT_ELIGIBLE_RESOURCES, LINEAGE_STAT_GAIN, faithPurchaseName, faithPurchaseDescription, isRepeatableFaithPurchase, type FaithPurchase, type FaithTabId } from '../data/faithBuys.js';
 import type { StatName } from '../data/species.js';
 import { createSeededSource } from './seededRandom.js';
-import { MANA_FIRST_PULSE_TIME, MANA_HALF_LIFE, MANA_PULSE_BASE, MANA_PULSE_INTERVAL, MANA_PULSE_SPREAD, isAttunementMode, isBoostableDistrict } from '../data/mana.js';
+import { getAetherFloorCost, MANA_FIRST_PULSE_TIME, MANA_HALF_LIFE, MANA_PULSE_BASE, MANA_PULSE_INTERVAL, MANA_PULSE_SPREAD, isAttunementMode, isBoostableDistrict } from '../data/mana.js';
 import type { ResearchQueueWarning } from './engineLogic.js';
 import type { ShamanAttunement } from '../data/mana.js';
 import { clampTooltipDelay } from '../data/settings.js';
-import { getJobShamanBoostState, getManaCapturePerSecond, getTotalManaCapturePerSecond, getDivinerEfficiencyState, getAetherPullMultiplierState, isDivinerWorkingState, getShamanBoostState, resolveShamanDistrict } from './manaSystem.js';
+import { getJobShamanBoostState, getManaCapturePerSecond, getTotalManaCapturePerSecond, getAetherCapturePerWorkerState, getAetherEfficiencyState, getDivinerEfficiencyState, getAetherPullMultiplierState, isAetherJobWorkingState, getShamanBoostState, resolveShamanDistrict } from './manaSystem.js';
 import { getJobWarnings } from './jobWarnings.js';
 import type { JobWarning } from './jobWarnings.js';
 import { REBIRTH_SPRING_DAY_TIME as _REBIRTH_SPRING_DAY_TIME, isFoodStarvedState, canRebirthState as canRebirthFn, isTechnologyResearchedState as isTechnologyResearchedFn, canResearchState as canResearchFn, canAffordResearchState as canAffordResearchFn, getTechLevelState, getTechMaterialCostState, hasRequiredEquipmentState, getTechResearchCostState, getTechQueuePlanState, hasResearchQueueState, getResearchQueueWarningsState, canQueueTechState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, meetsTechReqs, getFaithPowerGainedState, getFaithProductivityMultiplierState, getFaithResearchMultiplierState, getResourceCategory, canAffordFaithBuyState, getWorldInfluenceState, getJobTempleBoostState, isJobTempleBoostedState, getTempleBoostSlotsState, hasAnyTempleDevotionState, isJobTempleBoostable, type TempleBoostSlot, getCapInfluenceBonusPerSecond, getCappedInfluenceMultiplier, hasProductionInfluenceState, getWiSlotEffects, type WiSlotEffect, getInfluenceAccrualMultiplierState, hasTradePartnerState, getTradableResourcesState, getExtraTradeRoutesState, getExtraTradeRoutesCostState, getDevotionLevelState, getDevotionCostState, getSmithPerkLevelState, getFaithTabOptionsState, getFaithTabsWithNewOptionsState, isSimpleFaithBuyOfferedState, getOfferedLineageStatsState, getSmithPerkCostState, getSingleYieldLevelState, getSingleYieldCostState, getExtraTradeRouteCapState, getMonumentCompleted, getMonumentProgress, isMonumentBuilding, isMonumentAvailableState, getMonumentCopyCostState, getMonumentStepCostState, canAffordMonumentStepState, hasStorageForMonumentStepState, getMonumentJobSlots, hasRequiredSkillsState, isTechHiddenBySkillState, getEnabledBoostTechsState, isJobSteamPoweredState, isJobPoweredByState, isBoostTargetOnState } from './engineLogic.js';
@@ -819,7 +819,7 @@ class GameEngine {
       const consumptionBoost = this.getJobToolBoost(job.id, activeGranters, unlockedTechs, true);
 
       // Diviners that cannot capture enough aether do no divining.
-      let canAfford = job.id !== 'diviner' || isDivinerWorkingState(this.state);
+      let canAfford = isAetherJobWorkingState(this.state, job.id);
       for (const key of RESOURCE_DISPLAY_ORDER) {
         if (job.consumption[key] && job.consumption[key] * consumptionBoost * job.workers > this.state.resources[key]) {
           canAfford = false;
@@ -1258,6 +1258,18 @@ class GameEngine {
       }
     }
 
+    // A job whose yield follows its own aether capture (the infuser) is
+    // scaled by how well it is working.
+    if (!configurableOnly && JOBS[jobId]?.aetherScaled) {
+      multiplier *= getAetherEfficiencyState(this.state, jobId);
+    }
+
+    // A job whose yield follows the aether each worker captures (the
+    // crystallizer) makes that much in proportion, with no minimum.
+    if (!configurableOnly && JOBS[jobId]?.aetherProportional) {
+      multiplier *= getAetherCapturePerWorkerState(this.state, jobId);
+    }
+
     // A job that needs its boosters (the oil driller) does nothing unless
     // every one is active and powering it, and a powering diviner scales its
     // output by how well the diviners work.
@@ -1329,7 +1341,7 @@ class GameEngine {
       if (!JOBS[jobId]?.boosts) {continue;}
       if (job.workers <= 0) {continue;}
       // Diviners boost only while enough aether reaches them.
-      if (jobId === 'diviner' && !isDivinerWorkingState(this.state)) {continue;}
+      if (!isAetherJobWorkingState(this.state, jobId)) {continue;}
 
       let canAfford = true;
       for (const key of RESOURCE_DISPLAY_ORDER) {
@@ -2929,9 +2941,7 @@ class GameEngine {
 
     if (!pending) {return 0;}
 
-    const allocated = Object.values(pending.equipment ?? {}).reduce((sum, n) => sum + n, 0);
-
-    return (pending.compactedInfluence ?? 0) - allocated;
+    return (pending.compactedInfluence ?? 0) - getEquipmentInfluenceSpent(pending.equipment ?? {});
   }
 
   /**
@@ -2948,15 +2958,37 @@ class GameEngine {
     if (count > (getEquipment(equipmentId)?.maxCount ?? Infinity)) {
       return false;
     }
+    if (count > 0 && !(getEquipment(equipmentId)?.requiresSkills ?? []).every((skill) => this.hasSkill(skill))) {
+      return false;
+    }
 
     const next = { ...(pending.equipment ?? {}), [equipmentId]: count };
-    const total = Object.values(next).reduce((sum, n) => sum + n, 0);
-
-    if (total > (pending.compactedInfluence ?? 0)) {
+    if (getEquipmentInfluenceSpent(next) > (pending.compactedInfluence ?? 0)) {
       return false;
     }
 
     pending.equipment = next;
+    this.notify();
+
+    return true;
+  }
+
+  /** The aether crystals this world holds (they carry through time travel). */
+  getAetherCrystals(): number {
+    return this.state.resources.aether_crystals;
+  }
+
+  /**
+   * Set the aether floor the pending rebirth leaves in the next world. Rejected
+   * for a negative or fractional floor, or one the crystals cannot pay for.
+   */
+  setAetherFloor(floor: number): boolean {
+    const pending = this.state.pendingRebirth;
+
+    if (!pending || !Number.isInteger(floor) || floor < 0) {return false;}
+    if (getAetherFloorCost(floor) > this.state.resources.aether_crystals) {return false;}
+
+    pending.aetherFloor = floor;
     this.notify();
 
     return true;
@@ -3017,6 +3049,13 @@ class GameEngine {
     // The next world wears what this rebirth compacted; this world's
     // equipment is not preserved.
     next.equipment = { ...(pending.equipment ?? {}) };
+
+    // The aether crystals carry, less what bought the next world's aether
+    // floor.
+    const floor = pending.aetherFloor ?? 0;
+
+    next.aetherFloor = floor;
+    next.resources.aether_crystals = this.state.resources.aether_crystals - getAetherFloorCost(floor);
 
     // The birth and discovery seeds carry on from where the old world left it.
     next.rebirthSpeciesSeed = this.state.rebirthSpeciesSeed;
@@ -4035,7 +4074,7 @@ class GameEngine {
 
     // The same canAfford gate as the tick loop: a granter that cannot pay
     // for its consumption grants (and consumes) nothing this tick.
-    let canAfford = jobId !== 'diviner' || isDivinerWorkingState(this.state);
+    let canAfford = isAetherJobWorkingState(this.state, jobId);
     const consumption = job?.consumption ?? JOBS[jobId]?.consumption ?? {};
     for (const key of RESOURCE_DISPLAY_ORDER) {
       if (consumption[key] && consumption[key] * workers > this.state.resources[key]) {
@@ -4317,7 +4356,7 @@ class GameEngine {
       const consumptionBoost = this.getJobToolBoost(job.id, activeGranters, unlockedTechs, true);
 
       // Diviners that cannot capture enough aether do no divining.
-      let canAfford = job.id !== 'diviner' || isDivinerWorkingState(this.state);
+      let canAfford = isAetherJobWorkingState(this.state, job.id);
       for (const key of RESOURCE_DISPLAY_ORDER) {
         if (job.consumption[key] && job.consumption[key] * consumptionBoost * job.workers > this.state.resources[key]) {
           canAfford = false;
@@ -4481,7 +4520,7 @@ class GameEngine {
       // A job that cannot pay for its consumption is skipped entirely, so
       // it contributes neither production nor consumption this tick.
       // Diviners that cannot capture enough aether do no divining.
-      let canAfford = job.id !== 'diviner' || isDivinerWorkingState(this.state);
+      let canAfford = isAetherJobWorkingState(this.state, job.id);
       for (const key of RESOURCE_DISPLAY_ORDER) {
         if (job.consumption[key] && job.consumption[key] * consumptionBoost * job.workers > this.state.resources[key]) {
           canAfford = false;
@@ -4701,7 +4740,7 @@ class GameEngine {
       const toolBoost = this.getJobToolBoost(job.id, activeGranters, unlockedTechs);
       const consumptionBoost = this.getJobToolBoost(job.id, activeGranters, unlockedTechs, true);
       // Diviners that cannot capture enough aether do no divining.
-      let canAfford = job.id !== 'diviner' || isDivinerWorkingState(this.state);
+      let canAfford = isAetherJobWorkingState(this.state, job.id);
       for (const key of RESOURCE_DISPLAY_ORDER) {
         if (job.consumption[key] && job.consumption[key] * consumptionBoost * job.workers > this.state.resources[key]) {
           canAfford = false;

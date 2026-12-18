@@ -11,6 +11,7 @@
 
 import { BUILDING_TYPES, type BuildingType, getBuildingDisplayName, getHousingUpgradeBonus } from '../data/buildings.js';
 import { getTechCostAtLevel, getTechCostFactorAtLevel, getTechnology } from '../data/technologies.js';
+import type { Technology } from '../data/technologies.js';
 import { JOBS } from '../data/jobs.js';
 import {
   getMonumentCostMultiplier,
@@ -702,7 +703,18 @@ export function canResearchState(state: WorldState, techId: string): boolean {
   return tech.prereqs.every((prereq) => isTechnologyResearchedState(state, prereq))
     && hasRequiredSkillsState(state, tech.requiresSkills)
     && hasRequiredEquipmentState(state, tech.requiresEquipment)
-    && !isTechHiddenBySkillState(state, tech);
+    && !isTechHiddenBySkillState(state, tech)
+    && isBelowTechLevelCapState(state, tech);
+}
+
+/**
+ * Whether an `infinite` tech whose level the worn equipment caps
+ * (`levelCapEquipment`) can still gain a level. True for every other tech.
+ */
+export function isBelowTechLevelCapState(state: WorldState, tech: Technology): boolean {
+  if (!tech.levelCapEquipment) {return true;}
+
+  return getTechLevelState(state, tech.id) < (state.equipment?.[tech.levelCapEquipment] ?? 0);
 }
 
 /** Whether the world wears every piece of equipment in the list (an absent list is met). */
@@ -1066,6 +1078,7 @@ export function getMaxStorageState(
     sculpture: 'sculpture',
     curios: 'artisans',
     oil: 'drill_oil',
+    infused_oil: 'aether_infusion',
   };
   if (techGate[resource] && !isTechnologyResearchedState(state, techGate[resource]!)) {
     return 0;
@@ -1133,6 +1146,7 @@ export function getStorageBreakdownState(
     sculpture: 'sculpture',
     curios: 'artisans',
     oil: 'drill_oil',
+    infused_oil: 'aether_infusion',
   };
   if (techGate[resource] && !isTechnologyResearchedState(state, techGate[resource]!)) {
     return [];

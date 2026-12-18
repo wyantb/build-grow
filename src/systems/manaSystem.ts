@@ -8,7 +8,7 @@ import { MONUMENTS, MONUMENT_STEPS } from '../data/monuments.js';
 import { JOBS } from '../data/jobs.js';
 import { RESOURCES } from '../data/resources.js';
 import type { CappedResource, ResourceEnum } from '../data/resources.js';
-import { BOOSTABLE_DISTRICTS, DIVINER_AETHER_NEED, DIVINER_FULL_EFFICIENCY_MULTIPLE, DIVINER_MIN_EFFICIENCY, DIVINER_PULL_RATE, JOB_DISTRICT, SHAMAN_BOOST_COEF, SHAMAN_PULL_RATE, RESOURCE_DISTRICTS, SHAMAN_NEAR_CAP_FRACTION, SHAMAN_STEP_STOCK_MULTIPLE, SHAMAN_SWITCH_MARGIN, getAttunementMode } from '../data/mana.js';
+import { AETHER_JOB_NEEDS, BOOSTABLE_DISTRICTS, DIVINER_PULL_RATE, CRYSTALLIZER_PULL_RATE, INFUSER_PULL_RATE, JOB_DISTRICT, SHAMAN_BOOST_COEF, SHAMAN_PULL_RATE, RESOURCE_DISTRICTS, SHAMAN_NEAR_CAP_FRACTION, SHAMAN_STEP_STOCK_MULTIPLE, SHAMAN_SWITCH_MARGIN, getAttunementMode } from '../data/mana.js';
 import type { BoostableDistrict } from '../data/mana.js';
 import type { WorldState } from '../types/worldState.js';
 import { NEUTRAL_STATS } from '../data/species.js';
@@ -16,12 +16,14 @@ import { getAverageStats, getStatFactor } from './stats.js';
 import { getEnabledBoostTechsState, getMaxStorageState, getMonumentCopyCostState, getMonumentProgress, isMonumentBuilding } from './engineLogic.js';
 
 /** The jobs that pull aether from the world pool. */
-const PULLER_JOB_IDS: readonly string[] = ['shaman', 'diviner'];
+const PULLER_JOB_IDS: readonly string[] = ['shaman', 'diviner', 'infuser', 'crystallizer'];
 
 /** The share of the pool one neutral worker of a puller job pulls each second. */
 const PULL_RATES: Readonly<Record<string, number>> = {
   'shaman': SHAMAN_PULL_RATE,
   'diviner': DIVINER_PULL_RATE,
+  'infuser': INFUSER_PULL_RATE,
+  'crystallizer': CRYSTALLIZER_PULL_RATE,
 };
 
 /**
@@ -53,7 +55,9 @@ export function getManaCaptures(state: WorldState): Map<string, number> {
 
     return index === -1 ? Number.MAX_SAFE_INTEGER : index;
   };
-  let remaining = Math.max(0, state.worldMana);
+  // Pullers draw on the pool plus the floor the player bought; the floor is
+  // never drawn down.
+  let remaining = Math.max(0, state.worldMana) + Math.max(0, state.aetherFloor ?? 0);
 
   for (const jobId of [...PULLER_JOB_IDS].sort((a, b) => rank(a) - rank(b))) {
     const job = state.jobs[jobId];
@@ -91,36 +95,66 @@ export function getTotalManaCapturePerSecond(state: WorldState): number {
 }
 
 /**
- * Whether the diviners are working: at least one is staffed and each captures
- * on average at least `DIVINER_AETHER_NEED` aether per second.
+ * Whether an aether job is working: for a job that needs aether (the diviner,
+ * the infuser), at least one is staffed and each captures on average at least
+ * its need per second (scaled by its aether pull multiplier). True for any
+ * other job.
  */
-export function isDivinerWorkingState(state: WorldState): boolean {
-  const workers = state.jobs['diviner']?.workers ?? 0;
+export function isAetherJobWorkingState(state: WorldState, jobId: string): boolean {
+  const needs = AETHER_JOB_NEEDS[jobId];
+
+  if (!needs) {return true;}
+
+  const workers = state.jobs[jobId]?.workers ?? 0;
 
   if (workers <= 0) {return false;}
 
-  return (getManaCaptures(state).get('diviner') ?? 0) / workers >= DIVINER_AETHER_NEED * getAetherPullMultiplierState(state, 'diviner');
+  return (getManaCaptures(state).get(jobId) ?? 0) / workers >= needs.need * getAetherPullMultiplierState(state, jobId);
 }
 
 /**
- * How well the diviners are working, from 0 to 1: 0 while they are not
- * working, `DIVINER_MIN_EFFICIENCY` while each captures just
- * `DIVINER_AETHER_NEED`, rising linearly to 1 at
- * `DIVINER_FULL_EFFICIENCY_MULTIPLE` times that. A job a diviner powers (the
- * oil driller) scales its production by it.
+ * How well an aether job is working, from 0 to 1: 0 while it is not working,
+ * its `minEfficiency` while each worker captures just its need, rising
+ * linearly to 1 at `fullMultiple` times that. 1 for a job that needs no
+ * aether. A job a diviner powers (the oil driller) and the infuser scale
+ * their production by it.
  */
-export function getDivinerEfficiencyState(state: WorldState): number {
-  const workers = state.jobs['diviner']?.workers ?? 0;
+export function getAetherEfficiencyState(state: WorldState, jobId: string): number {
+  const needs = AETHER_JOB_NEEDS[jobId];
+
+  if (!needs) {return 1;}
+
+  const workers = state.jobs[jobId]?.workers ?? 0;
 
   if (workers <= 0) {return 0;}
 
-  const multiple = (getManaCaptures(state).get('diviner') ?? 0) / workers / (DIVINER_AETHER_NEED * getAetherPullMultiplierState(state, 'diviner'));
+  const multiple = (getManaCaptures(state).get(jobId) ?? 0) / workers / (needs.need * getAetherPullMultiplierState(state, jobId));
 
   if (multiple < 1) {return 0;}
 
-  const progress = Math.min(1, (multiple - 1) / (DIVINER_FULL_EFFICIENCY_MULTIPLE - 1));
+  const progress = Math.min(1, (multiple - 1) / (needs.fullMultiple - 1));
 
-  return DIVINER_MIN_EFFICIENCY + (1 - DIVINER_MIN_EFFICIENCY) * progress;
+  return needs.minEfficiency + (1 - needs.minEfficiency) * progress;
+}
+
+/**
+ * The aether one worker of a job captures per second, 0 for an unstaffed job.
+ * A job with `aetherProportional` yields in proportion to it.
+ */
+export function getAetherCapturePerWorkerState(state: WorldState, jobId: string): number {
+  const workers = state.jobs[jobId]?.workers ?? 0;
+
+  return workers <= 0 ? 0 : (getManaCaptures(state).get(jobId) ?? 0) / workers;
+}
+
+/** Whether the diviners are working (see `isAetherJobWorkingState`). */
+export function isDivinerWorkingState(state: WorldState): boolean {
+  return isAetherJobWorkingState(state, 'diviner');
+}
+
+/** How well the diviners are working, from 0 to 1 (see `getAetherEfficiencyState`). */
+export function getDivinerEfficiencyState(state: WorldState): number {
+  return getAetherEfficiencyState(state, 'diviner');
 }
 
 /** The production multiplier a given capture rate grants the boosted district. */

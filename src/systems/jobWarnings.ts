@@ -1,5 +1,5 @@
 import { JOBS } from '../data/jobs.js';
-import { isDivinerWorkingState } from './manaSystem.js';
+import { isAetherJobWorkingState, isDivinerWorkingState } from './manaSystem.js';
 import { getEnabledBoostTechsState, isFoodStarvedState, isJobPoweredByState } from './engineLogic.js';
 import { LOW_MANA_SENSITIVITY_THRESHOLD } from '../data/jobWarnings.js';
 import type { JobWarningKind } from '../data/jobWarnings.js';
@@ -51,6 +51,9 @@ export function getJobWarnings(state: WorldState): JobWarning[] {
     }
     if (job.id === 'diviner' && job.workers > 0 && !isDivinerWorkingState(state)) {
       warnings.push({ kind: 'starved_diviner', jobId: job.id });
+    }
+    if (job.id === 'infuser' && job.workers > 0 && !isAetherJobWorkingState(state, job.id)) {
+      warnings.push({ kind: 'starved_infuser', jobId: job.id });
     }
     const poweredBy = JOBS[job.id]?.poweredBy;
     if (poweredBy && job.workers > 0

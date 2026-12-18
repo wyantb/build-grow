@@ -42,6 +42,7 @@ See src/data/buildings.ts
 | Steamworks Quarter | Brass Foundry, Steam Works, Steam Engine House |
 | Kilns & Masonry | Concrete Mixer, Glassworks |
 | Crafts | Pottery Studio, Paper Mill, School Supply Depot |
+| Mystic Circle | Compactor Hut, Scrying Pavilion, Infusion Chamber, Crystallization Hall |
 | Research District | Estate, Library, Academia, Scriptorium, Observatory, Research Club, Research Lab |
 | Cultural District | Theatre, Drama Guild, Salon, Painter Studio, Sculpture Studio |
 | Commercial Core | Market, Caravanserai |
@@ -144,6 +145,8 @@ that a late save holds; raw materials are no longer part of the bill.
 | Steam Engine House | Steamworks Quarter | 800 concrete, 600 iron, 40 brass | Steam Engine | steam_engineer (1) |
 
 | Steam Drill Derrick | Mines | 650 concrete, 150 steel, 25 steam parts | Drill for Oil | oil_driller (1) |
+| Infusion Chamber | Mystic Circle | 500 concrete, 100 steel, 100 glass (placeholder) | Aether Infusion | infuser (1) |
+| Crystallization Hall | Mystic Circle | 300 concrete, 80 brass, 150 glass (placeholder) | Aether Crystallization | crystallizer (2), no housing |
 
 - The three steam buildings form their own district, the Steamworks Quarter, so
   the shaman's aether boost never lands on them and the metals together.

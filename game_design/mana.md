@@ -79,7 +79,7 @@ divination time; aether sensitivity governs only the pull.
   `rebirth.md`, Equipment). Level 1 costs research and
   scientific influence, and each level multiplies both by the tech's `scaleFactor`
   (see `technologies.ts`). It
-  unlocks the **Scrying Pavilion** (Residential Block, +1 housing, one diviner slot; see `buildings.ts` for the cost); each level allows one more.
+  unlocks the **Scrying Pavilion** (Mystic Circle, +1 housing, one diviner slot; see `buildings.ts` for the cost); each level allows one more.
 - **Pull order.** The pullers take their share in job priority order: each
   takes its rate (`SHAMAN_PULL_RATE` for a shaman, `DIVINER_PULL_RATE`
   for a diviner) × sensitivity factor × workers of what the pool still holds, so a puller higher in the Jobs tab leaves less to those below. The
@@ -116,6 +116,76 @@ divination time; aether sensitivity governs only the pull.
   found ones: "explore more" before villages 1 to 4, "faith works" before village 5. Befriending it
   grants `mana_knowledge`.
 
+## Infusers
+
+The infuser (Infusion Chamber, Mystic Circle) turns oil into infused oil and is the
+strongest aether puller: it pulls `INFUSER_PULL_RATE` (0.012) of the pool a
+second per worker, against the diviner's 0.0045 and the shaman's 0.00325. The
+pool is shared in job-priority order, so with the default order the shaman and
+diviner take their share first and the infuser gets what remains.
+
+Like the diviner, the infuser works only while each worker captures at least
+its need (`AETHER_JOB_NEEDS`, in `data/mana.ts`): 0.45 aether a second, with a
+minimum efficiency of 0.1 at that need rising linearly to 1 at 3x the need.
+`getAetherEfficiencyState` is the one function for both jobs, and
+`isAetherJobWorkingState` gates every consumption and production path. A job's
+`aetherScaled` flag multiplies its production by that efficiency (the
+infuser); the oil driller scales by its diviners' efficiency instead.
+
+**The fill-time design.** One infuser should take about two real days (172,800
+s at 1x) to fill the 1000 cap of infused oil, with one shaman and one diviner
+competing for the pool, so filling it is possible and a bad idea. A loop is
+about four hours, so an infuser banks roughly 80 to 85 infused oil a loop.
+
+| Number | Value | Source |
+|--------|-------|--------|
+| Pulse | 60 aether x 0.5 to 1.5, every 60 s; half-life 90 s | code (`MANA_*`) |
+| Mean efficiency, shaman + diviner + infuser, all elves | 0.126 to 0.132 | derived: 24-seed pool simulation, and the real engine on a loop-4 save |
+| Diviner uptime, same setup | 92% without the infuser, about 39% with it | derived |
+| Efficiency, infuser alone / best case | about 0.255 mean (uptime 68%) | derived |
+| Elf stat factor for intelligence / wisdom | 1.395 | save |
+| Production, infuser | 0.0042 infused oil per tick | placeholder, sized so the competing setup fills in about 174,500 s |
+| Consumption, infuser | 0.021 oil per tick (5 oil per infused oil) | placeholder |
+| Fill time at efficiency 1, stat factor 1 | 1000 / (0.0042 x 5) = 47,600 s (13 h) | derived |
+
+Efficiency does not depend on the production rate, so retuning production
+rescales the fill time without touching the aether constants.
+
+## Crystallizers and the aether floor
+
+The crystallizer (Crystallization Hall, Mystic Circle) is a fourth puller. It
+pulls `CRYSTALLIZER_PULL_RATE` (0.012, a placeholder) of the pool per worker,
+last in the default job order, and turns what it captures into aether
+crystals: its production in `jobs.ts` is 0.008 crystals per tick for each aether a worker
+captures per second (`aetherProportional`), which is 1 crystal per 25 aether. Unlike
+the infuser it has no need and no minimum: any capture makes crystals.
+
+**Aether crystals** (`aether_crystals`) are uncapped, never traded, and carry
+through time travel. On the time travel screen's Aether Floor section the
+player spends them on a **floor**: a fixed amount of aether (`aetherFloor`)
+that is always in the next world. Pullers draw on the pool plus the floor, and
+the floor is never drawn down and never decays; the pulses and the 90 s
+half-life act on the dynamic pool alone. Cost, for a floor of `f`:
+`ceil(2f + 0.1f²)` crystals (`getAetherFloorCost`): the first point is a little
+over 2 crystals, each point costs 0.2 more than the last, and 30 costs 150.
+The floor is fixed for the loop, and bought afresh each time travel.
+
+**Design numbers** (code = in the repo, derived = computed, placeholder = tunable):
+
+| Number | Value | Source |
+|--------|-------|--------|
+| Crystallizers per hall | 2 | code (`extraJobSlots` + the base slot) |
+| Pull rate | 0.012 per worker per second | placeholder |
+| Aether captured by 2 crystallizers alone in 5,400 s (1.5 h), neutral stats | 4,064 (sd 125, 40 seeds) | derived: pool simulation |
+| Crystals made in 5,400 s, same setup | about 164 (161 to 168, 4 engine runs) | derived: real engine |
+| Crystal yield | 1 per 25 aether | placeholder |
+| Floor of 30 | 150 crystals | derived from the cost curve |
+
+So 1.5 hours of dedicated crystallizing (no other pullers) buys a floor of
+about 30 with 10 to 15 crystals to spare. A floor of 30 alone gives each
+infuser 0.012 × 30 = 0.36 aether/s, short of its 0.45 need, so it helps the
+pool without carrying the infuser on its own.
+
 ## Unlock chain
 
 1. The Faith buy **Foundation - Shamanist Aether Rituals** (1 FP, once) is
@@ -151,7 +221,8 @@ A district is a building category on the Buildings tab: the category headings
 are the options in the shaman fallback dropdown/prioritization. A building belongs to its category's
 district (`getBuildingDistrict` in `src/data/mana.ts`). The smiths sit in the
 category of the casters they boost, since they make nothing for the boost to
-multiply. The boost can never land on the Residential Block, Storage or
+multiply. The boost can never land on the Residential Block, Mystic Circle (Compactor
+Hut, Scrying Pavilion, Infusion Chamber, Crystallization Hall), Storage or
 Commercial Core categories. The Steamworks Quarter (Brass Foundry, Steam Works,
 Steam Engine House) is a district of its own, apart from Metalworks, so one boost
 never covers the metals and the steam line at once.

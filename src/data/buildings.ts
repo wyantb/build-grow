@@ -4,7 +4,7 @@ import { fillResource } from './resources.js';
 import { getTechnology } from './technologies.js';
 import { BUILDING_FOR_JOB, JOBS_BY_RESOURCE } from './jobs.js';
 
-export type BuildingCategory = 'Residential Block' | 'Commercial Core' | 'Rural Countryside' | 'Mines' | 'Quarries' | 'Metalworks' | 'Steamworks Quarter' | 'Kilns & Masonry' | 'Crafts' | 'Cultural District' | 'Research District' | 'Storage';
+export type BuildingCategory = 'Residential Block' | 'Commercial Core' | 'Rural Countryside' | 'Mines' | 'Quarries' | 'Metalworks' | 'Steamworks Quarter' | 'Kilns & Masonry' | 'Crafts' | 'Mystic Circle' | 'Cultural District' | 'Research District' | 'Storage';
 
 export interface BuildingType {
   id: string;
@@ -157,7 +157,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     housingBonus: 1,
     maxBuildings: 1,
     maxBuildingsFromTechLevel: 'influence_compaction',
-    category: 'Residential Block',
+    category: 'Mystic Circle',
   },
   {
     id: 'scrying_pavilion',
@@ -168,7 +168,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     requiresTechs: ['diviner_dedication'],
     maxBuildings: 1,
     maxBuildingsFromTechLevel: 'diviner_dedication',
-    category: 'Residential Block',
+    category: 'Mystic Circle',
   },
   {
     id: 'insula',
@@ -469,6 +469,29 @@ export const BUILDING_TYPES: BuildingType[] = [
     category: 'Mines',
   },
   {
+    id: 'infusion_chamber',
+    name: 'Infusion Chamber',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'A sealed chamber where oil is steeped in the world aether. Provides work for infusers.',
+    // Placeholder cost.
+    cost: { concrete: 500, steel: 100, glass: 100 },
+    requiresTechs: ['aether_infusion'],
+    category: 'Mystic Circle',
+  },
+  {
+    id: 'crystallization_hall',
+    name: 'Crystallization Hall',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'A high hall of glass and brass where the world aether is coaxed to settle as crystals. Provides work for two crystallizers. Adds no housing. You may build as many as you have levels of Aether Crystallization.',
+    // Placeholder cost.
+    cost: { concrete: 300, brass: 80, glass: 150 },
+    requiresTechs: ['aether_crystallization'],
+    extraJobSlots: { crystallizer: 1 },
+    maxBuildings: 1,
+    maxBuildingsFromTechLevel: 'aether_crystallization',
+    category: 'Mystic Circle',
+  },
+  {
     id: 'academia',
     name: 'Academia',
     description: 'The greatest minds of the age debate, and form their own schools for educating the next generation. Also adds research cap.',
@@ -612,6 +635,7 @@ export const BUILDING_CATEGORY_ORDER: BuildingCategory[] = [
   'Steamworks Quarter',
   'Kilns & Masonry',
   'Crafts',
+  'Mystic Circle',
   'Research District',
   'Cultural District',
   'Commercial Core',

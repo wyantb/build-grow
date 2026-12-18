@@ -68,7 +68,7 @@ describe('JOBS_BY_RESOURCE (producer map)', () => {
   });
 
   it('every entry points at a job with a positive production rate for that resource', () => {
-    expect.assertions(42);
+    expect.assertions(44);
     // The chief is the one exception: its research is engine-computed
     // (from population), not a per-tick production rate, so it is
     // special-cased into the map rather than discovered by the rate scan.
@@ -107,7 +107,7 @@ describe('PRODUCER_BUILDINGS_BY_RESOURCE', () => {
   });
 
   it('does not list storage-only or jobless buildings', () => {
-    expect.assertions(60);
+    expect.assertions(64);
     // The shed stores resources but has no mapped producer job, so it is not
     // a producer building for any resource.
     for (const set of PRODUCER_BUILDINGS_BY_RESOURCE.values()) {

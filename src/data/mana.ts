@@ -87,13 +87,55 @@ export const DIVINER_MIN_EFFICIENCY = 0.25;
  */
 export const DIVINER_FULL_EFFICIENCY_MULTIPLE = 3;
 
+/**
+ * The share of the pool one neutral infuser pulls each second: the strongest
+ * puller (placeholder, see `game_design/mana.md`, Infusers).
+ */
+export const INFUSER_PULL_RATE = 0.012;
+
+/**
+ * The aether per second each staffed infuser must capture, on average, to
+ * work: higher than a diviner's `DIVINER_AETHER_NEED`.
+ */
+export const INFUSER_AETHER_NEED = 0.45;
+
+/** The share of its full yield an infuser gives while it captures just `INFUSER_AETHER_NEED`. */
+export const INFUSER_MIN_EFFICIENCY = 0.1;
+
+/** The capture, as a multiple of `INFUSER_AETHER_NEED` per infuser, at which it reaches full yield. */
+export const INFUSER_FULL_EFFICIENCY_MULTIPLE = 3;
+
+/**
+ * The jobs that pull aether and only work while each worker captures enough
+ * of it: the capture they need per worker per second, and how their yield
+ * scales above it (from `minEfficiency` at the need to 1 at `fullMultiple`
+ * times the need).
+ */
+export const AETHER_JOB_NEEDS: Readonly<Record<string, { need: number; minEfficiency: number; fullMultiple: number }>> = {
+  'diviner': { need: DIVINER_AETHER_NEED, minEfficiency: DIVINER_MIN_EFFICIENCY, fullMultiple: DIVINER_FULL_EFFICIENCY_MULTIPLE },
+  'infuser': { need: INFUSER_AETHER_NEED, minEfficiency: INFUSER_MIN_EFFICIENCY, fullMultiple: INFUSER_FULL_EFFICIENCY_MULTIPLE },
+};
+
+/** The share of the pool one neutral crystallizer pulls each second. */
+export const CRYSTALLIZER_PULL_RATE = 0.012;
+
+/**
+ * The aether floor a player can leave in the next world, bought with aether
+ * crystals on the time travel screen. The floor is never drawn down and
+ * never decays: pullers draw on the pool plus the floor. `floor` aether costs
+ * `ceil(2 × floor + floor² × 0.1)` crystals, so the first point is a little
+ * over 2 crystals and each further point costs 0.2 crystals more.
+ */
+export const getAetherFloorCost = (floor: number): number =>
+  floor <= 0 ? 0 : Math.ceil(2 * floor + 0.1 * floor * floor);
+
 /** The building categories a shaman boost can never land on. */
-type UnboostableCategory = 'Residential Block' | 'Storage' | 'Commercial Core';
+type UnboostableCategory = 'Residential Block' | 'Mystic Circle' | 'Storage' | 'Commercial Core';
 
 /** A district the shamans can boost: a building category on the Buildings tab. */
 export type BoostableDistrict = Exclude<BuildingCategory, UnboostableCategory>;
 
-const UNBOOSTABLE_CATEGORIES: readonly BuildingCategory[] = ['Residential Block', 'Storage', 'Commercial Core'];
+const UNBOOSTABLE_CATEGORIES: readonly BuildingCategory[] = ['Residential Block', 'Mystic Circle', 'Storage', 'Commercial Core'];
 
 /** Every district a boost can land on, in display order. */
 export const BOOSTABLE_DISTRICTS: readonly BoostableDistrict[] = BUILDING_CATEGORY_ORDER.filter(

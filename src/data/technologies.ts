@@ -104,6 +104,12 @@ export interface Technology {
    */
   requiresEquipment?: string[];
   /**
+   * For an `infinite` tech: the equipment whose copies this world wears cap its
+   * level. Level N needs N copies, so the tech stops being offered once the
+   * level matches the number worn.
+   */
+  levelCapEquipment?: string;
+  /**
    * Skills that hide this tech once the avatar knows any of them. A tech the
    * avatar has already tried and abandoned stays out of the research panel
    * and cannot be researched in later worlds.
@@ -896,6 +902,34 @@ export const TECHNOLOGIES = {
     prereqs: ['divination_oil'],
     period: 'fusion_age',
     steamtech: true,
+  }),
+  aether_infusion: makeTech({
+    id: 'aether_infusion',
+    name: 'Aether Infusion',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'What you learned of the aether lets you steep oil in it until it holds its shape. Unlocks the Infusion Chamber, its infuser and infused oil. Infusers pull hard on the aether pool and need a lot of it, so they starve the shaman and diviner.',
+    // TODO BRIAN: placeholder research cost.
+    researchCost: 40000,
+    prereqs: ['drill_oil'],
+    period: 'fusion_age',
+    requiresSkills: ['mana_knowledge'],
+    aetherTech: true,
+  }),
+  aether_crystallization: makeTech({
+    id: 'aether_crystallization',
+    name: 'Aether Crystallization',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'The Aether Crystallizer you carry lets your people settle the world aether into stone. Unlocks the Crystallization Hall, its crystallizers and aether crystals. Each level allows one more hall, and needs one more Aether Crystallizer worn this loop.',
+    // TODO BRIAN: placeholder research cost.
+    researchCost: 50000,
+    prereqs: ['divination_oil'],
+    period: 'fusion_age',
+    requiresSkills: ['mana_knowledge'],
+    requiresEquipment: ['aether_crystallizer'],
+    levelCapEquipment: 'aether_crystallizer',
+    infinite: true,
+    scaleFactor: 2,
+    aetherTech: true,
   }),
   influence_compaction: makeTech({
     id: 'influence_compaction',
