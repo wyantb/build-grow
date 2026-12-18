@@ -1,42 +1,43 @@
 {
   "version": "0.3.1",
-  "tick": 23996,
-  "gameTime": 4799.199999997826,
-  "population": 222,
+  "tick": 69865,
+  "gameTime": 13973.00000001577,
+  "population": 250,
   "resources": {
     "gold": 22.275000000000002,
-    "research": 37073.88351348279,
+    "research": 55031.25,
     "food": 6750,
-    "wood": 14320,
-    "stone": 9455.022100099852,
-    "copper": 6870.6455124999775,
-    "tin": 6852.367812500015,
-    "iron_ore": 4849.30371749997,
+    "wood": 19765,
+    "stone": 19765,
+    "copper": 9725,
+    "tin": 9675,
+    "iron_ore": 6495,
     "coal": 1400,
-    "zinc": 288.857401599975,
+    "zinc": 1450,
     "lime": 1550,
     "sand": 1650,
-    "clay": 1594.8185336250426,
-    "paper": 2464.0141736998585,
-    "bronze": 2612.765938762726,
-    "iron": 2390,
-    "steel": 300,
-    "brass": 100,
-    "steam_parts": 0,
-    "concrete": 1185.2775605468703,
-    "glass": 1059.524999999997,
-    "plays": 1280,
-    "discourse": 2025,
-    "manuscript": 545,
+    "clay": 9940,
+    "paper": 9975,
+    "bronze": 4995,
+    "iron": 3380,
+    "steel": 236.85195312501872,
+    "brass": 155,
+    "steam_parts": 180.1452836039255,
+    "concrete": 3380,
+    "glass": 1766,
+    "plays": 1316,
+    "discourse": 3250,
+    "manuscript": 910,
     "coffee": 200,
-    "painting": 215,
+    "oil": 6.166027063041659,
+    "painting": 225,
     "sculpture": 205,
-    "curios": 210,
-    "geo_knowledge": 162721.11444719142,
-    "divination_time": 22.12000000000001,
-    "cultural_influence": 828474413.9442934,
-    "production_influence": 274646348.29147404,
-    "scientific_influence": 620321434.949926,
+    "curios": 215,
+    "geo_knowledge": 1789160.0466070904,
+    "divination_time": 10508.680000002982,
+    "cultural_influence": 26067543142.54331,
+    "production_influence": 22891401796.67215,
+    "scientific_influence": 34201558280.347836,
     "aetheric_influence": 0,
     "world_influence": 0
   },
@@ -47,29 +48,29 @@
       "species": {}
     },
     "settler": {
-      "workers": 5,
+      "workers": 4,
       "species": {
-        "human": 5,
+        "human": 4,
         "elf": 0,
         "gnome": 0
       }
     },
     "lumberjack": {
+      "workers": 5,
+      "species": {
+        "elf": 5
+      }
+    },
+    "quarrier": {
       "workers": 7,
       "species": {
         "elf": 7
       }
     },
-    "quarrier": {
-      "workers": 9,
-      "species": {
-        "elf": 9
-      }
-    },
     "farmer": {
-      "workers": 9,
+      "workers": 10,
       "species": {
-        "elf": 9
+        "elf": 10
       }
     },
     "merchant": {
@@ -79,16 +80,14 @@
       }
     },
     "ceramist": {
-      "workers": 12,
+      "workers": 18,
       "species": {
-        "elf": 12
+        "elf": 18
       }
     },
     "chief": {
-      "workers": 5,
-      "species": {
-        "elf": 5
-      }
+      "workers": 0,
+      "species": {}
     },
     "shaman": {
       "workers": 2,
@@ -97,10 +96,8 @@
       }
     },
     "compactor": {
-      "workers": 1,
-      "species": {
-        "gnome": 1
-      }
+      "workers": 0,
+      "species": {}
     },
     "diviner": {
       "workers": 1,
@@ -109,15 +106,15 @@
       }
     },
     "copper_miner": {
-      "workers": 2,
+      "workers": 3,
       "species": {
-        "elf": 2
+        "elf": 3
       }
     },
     "tin_miner": {
-      "workers": 2,
+      "workers": 1,
       "species": {
-        "elf": 2
+        "elf": 1
       }
     },
     "bronze_caster": {
@@ -127,15 +124,15 @@
       }
     },
     "paper_maker": {
-      "workers": 22,
+      "workers": 21,
       "species": {
-        "elf": 22
+        "elf": 21
       }
     },
     "librarian": {
-      "workers": 4,
+      "workers": 15,
       "species": {
-        "human": 4
+        "human": 15
       }
     },
     "brazier_tender": {
@@ -151,27 +148,28 @@
       }
     },
     "playwright": {
-      "workers": 20,
+      "workers": 15,
       "species": {
-        "elf": 20
+        "elf": 15
       }
     },
     "iron_miner": {
-      "workers": 7,
+      "workers": 6,
       "species": {
-        "elf": 7
+        "elf": 6
       }
     },
     "iron_caster": {
-      "workers": 7,
+      "workers": 10,
       "species": {
-        "gnome": 7
+        "gnome": 8,
+        "elf": 2
       }
     },
     "coal_miner": {
-      "workers": 3,
+      "workers": 11,
       "species": {
-        "elf": 3
+        "elf": 11
       }
     },
     "lime_miner": {
@@ -181,15 +179,14 @@
       }
     },
     "sand_miner": {
-      "workers": 4,
+      "workers": 5,
       "species": {
-        "elf": 4
+        "elf": 5
       }
     },
     "concrete_mixer_job": {
-      "workers": 8,
+      "workers": 7,
       "species": {
-        "gnome": 1,
         "elf": 7
       }
     },
@@ -212,9 +209,9 @@
       }
     },
     "philosopher": {
-      "workers": 7,
+      "workers": 6,
       "species": {
-        "elf": 7
+        "elf": 6
       }
     },
     "scribe": {
@@ -230,9 +227,9 @@
       }
     },
     "steelworker": {
-      "workers": 2,
+      "workers": 3,
       "species": {
-        "elf": 2
+        "elf": 3
       }
     },
     "salon_host": {
@@ -248,28 +245,27 @@
       }
     },
     "sculptor": {
-      "workers": 5,
+      "workers": 3,
       "species": {
-        "elf": 5
+        "elf": 3
       }
     },
     "artisan": {
-      "workers": 4,
+      "workers": 2,
       "species": {
-        "human": 4
+        "elf": 2
       }
     },
     "researcher": {
-      "workers": 7,
+      "workers": 8,
       "species": {
-        "elf": 7
+        "elf": 8
       }
     },
     "research_assistant": {
-      "workers": 7,
+      "workers": 9,
       "species": {
-        "elf": 2,
-        "human": 5
+        "elf": 9
       }
     },
     "steelsmith": {
@@ -279,36 +275,48 @@
       }
     },
     "supply_administrator": {
-      "workers": 1,
+      "workers": 2,
       "species": {
-        "human": 1
+        "human": 2
       }
     },
     "zinc_miner": {
       "workers": 5,
       "species": {
-        "human": 5
+        "elf": 5
       }
     },
     "brass_caster": {
-      "workers": 3,
+      "workers": 4,
       "species": {
-        "human": 3
+        "elf": 3,
+        "human": 1
       }
     },
     "steam_fitter": {
-      "workers": 0,
-      "species": {}
+      "workers": 7,
+      "species": {
+        "human": 7
+      }
     },
     "steam_engineer": {
-      "workers": 0,
-      "species": {}
+      "workers": 1,
+      "species": {
+        "human": 1
+      }
+    },
+    "oil_driller": {
+      "workers": 1,
+      "species": {
+        "gnome": 1
+      }
     }
   },
   "jobOrder": [
     "shaman",
     "compactor",
     "diviner",
+    "oil_driller",
     "ceramist",
     "salon_host",
     "paper_maker",
@@ -363,7 +371,7 @@
         "manaSensitivity": 5,
         "faithEfficiency": 5
       },
-      "count": 38,
+      "count": 41,
       "startingCount": 1
     },
     "elf": {
@@ -377,7 +385,7 @@
         "manaSensitivity": 100,
         "faithEfficiency": 75
       },
-      "count": 173,
+      "count": 191,
       "startingCount": 3
     },
     "gnome": {
@@ -1523,55 +1531,201 @@
     },
     "shed-13": {
       "id": "shed"
+    },
+    "insula-14": {
+      "id": "insula"
+    },
+    "shed-14": {
+      "id": "shed"
+    },
+    "market-4": {
+      "id": "market"
+    },
+    "caravanserai-4": {
+      "id": "caravanserai"
+    },
+    "lumberjack-14": {
+      "id": "lumberjack"
+    },
+    "quarry-13": {
+      "id": "quarry"
+    },
+    "research_club-9": {
+      "id": "research_club"
+    },
+    "academia-7": {
+      "id": "academia"
+    },
+    "research_lab-7": {
+      "id": "research_lab"
+    },
+    "steam_engine_house-0": {
+      "id": "steam_engine_house"
+    },
+    "library-15": {
+      "id": "library"
+    },
+    "glassworks-9": {
+      "id": "glassworks"
+    },
+    "pottery_studio-16": {
+      "id": "pottery_studio"
+    },
+    "explorers_guild-15": {
+      "id": "explorers_guild"
+    },
+    "farm-20": {
+      "id": "farm"
+    },
+    "library-16": {
+      "id": "library"
+    },
+    "school_supply_depot-1": {
+      "id": "school_supply_depot"
+    },
+    "research_club-10": {
+      "id": "research_club"
+    },
+    "research_club-11": {
+      "id": "research_club"
+    },
+    "shed-15": {
+      "id": "shed"
+    },
+    "painter_studio-11": {
+      "id": "painter_studio"
+    },
+    "steam_drill_derrick-0": {
+      "id": "steam_drill_derrick"
+    },
+    "shed-16": {
+      "id": "shed"
+    },
+    "painter_studio-12": {
+      "id": "painter_studio"
+    },
+    "steam_works-1": {
+      "id": "steam_works"
+    },
+    "coal_mine-6": {
+      "id": "coal_mine"
+    },
+    "coal_mine-7": {
+      "id": "coal_mine"
+    },
+    "academia-8": {
+      "id": "academia"
+    },
+    "steam_works-2": {
+      "id": "steam_works"
+    },
+    "coal_mine-8": {
+      "id": "coal_mine"
+    },
+    "coal_mine-9": {
+      "id": "coal_mine"
+    },
+    "research_lab-8": {
+      "id": "research_lab"
+    },
+    "scriptorium-8": {
+      "id": "scriptorium"
+    },
+    "iron_smelter-9": {
+      "id": "iron_smelter"
+    },
+    "steam_works-3": {
+      "id": "steam_works"
+    },
+    "explorers_guild-16": {
+      "id": "explorers_guild"
+    },
+    "steam_works-4": {
+      "id": "steam_works"
+    },
+    "brass_foundry-3": {
+      "id": "brass_foundry"
+    },
+    "shaman_hut-2": {
+      "id": "shaman_hut"
+    },
+    "pottery_studio-17": {
+      "id": "pottery_studio"
+    },
+    "steam_works-5": {
+      "id": "steam_works"
+    },
+    "artisan_workshop-10": {
+      "id": "artisan_workshop"
+    },
+    "steam_works-6": {
+      "id": "steam_works"
+    },
+    "coal_mine-10": {
+      "id": "coal_mine"
+    },
+    "coal_mine-11": {
+      "id": "coal_mine"
+    },
+    "hut-22": {
+      "id": "hut"
+    },
+    "academia-9": {
+      "id": "academia"
+    },
+    "research_lab-9": {
+      "id": "research_lab"
     }
   },
   "buildingCounts": {
-    "hut": 22,
-    "lumberjack": 14,
-    "farm": 20,
-    "quarry": 13,
-    "shaman_hut": 2,
-    "shed": 14,
+    "hut": 23,
+    "lumberjack": 15,
+    "farm": 21,
+    "quarry": 14,
+    "shaman_hut": 3,
+    "shed": 17,
     "estate": 5,
-    "pottery_studio": 16,
+    "pottery_studio": 18,
     "paper_mill": 15,
-    "library": 15,
+    "library": 17,
     "tin_mine": 6,
     "copper_mine": 6,
     "grain_silo": 10,
     "copper_kiln": 13,
     "brazier": 4,
-    "explorers_guild": 15,
+    "explorers_guild": 17,
     "theatre": 12,
-    "academia": 7,
+    "academia": 10,
     "iron_mine": 10,
-    "iron_smelter": 9,
+    "iron_smelter": 10,
     "blacksmith": 3,
-    "market": 4,
-    "caravanserai": 4,
+    "market": 5,
+    "caravanserai": 5,
     "concrete_mixer": 10,
     "limestone_quarry": 7,
-    "insula": 14,
+    "insula": 15,
     "drama_guild": 2,
-    "scriptorium": 8,
+    "scriptorium": 9,
     "sand_quarry": 8,
-    "glassworks": 9,
+    "glassworks": 10,
     "observatory": 3,
-    "coal_mine": 6,
+    "coal_mine": 12,
     "bessemer_converter": 3,
     "salon": 5,
     "steelsmith": 1,
-    "research_club": 9,
-    "research_lab": 7,
-    "painter_studio": 11,
+    "research_club": 12,
+    "research_lab": 10,
+    "painter_studio": 13,
     "sculpture_studio": 9,
-    "school_supply_depot": 1,
-    "brass_foundry": 3,
+    "school_supply_depot": 2,
+    "brass_foundry": 4,
     "zinc_mine": 7,
-    "artisan_workshop": 10,
-    "steam_works": 1,
+    "artisan_workshop": 11,
+    "steam_works": 7,
     "compactor_hut": 1,
-    "scrying_pavilion": 2
+    "scrying_pavilion": 2,
+    "steam_engine_house": 1,
+    "steam_drill_derrick": 1
   },
   "unlockedBuildings": [
     "hut",
@@ -1620,7 +1774,8 @@
     "steam_engine_house",
     "artisan_workshop",
     "compactor_hut",
-    "scrying_pavilion"
+    "scrying_pavilion",
+    "steam_drill_derrick"
   ],
   "researchedTechnologies": [
     "shamanist_mana_rituals",
@@ -1702,7 +1857,10 @@
     "influence_compaction",
     "diviner_dedication",
     "divination_heavens",
-    "divination_deep"
+    "divination_deep",
+    "divination_oil",
+    "drill_oil",
+    "shamanist_expansion_2"
   ],
   "techLevels": {
     "influence_compaction": 1,
@@ -1725,9 +1883,44 @@
   "equipment": {
     "proto_diviners_staff": 1
   },
-  "rebirthSpeciesSeed": "bqw3asq75eva",
-  "discoverySeed": "wsbjxb85enly",
+  "rebirthSpeciesSeed": "v4iqmj1k6kev",
+  "discoverySeed": "q7gv9a3q4hka",
   "storyLog": [
+    {
+      "id": "story-divine-oil",
+      "type": "story",
+      "text": "story-divine-oil",
+      "gameTime": 11937.800000008367,
+      "rebirthNumber": 3,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-village-5-friendly",
+      "type": "story",
+      "text": "(Srivijaya) story-village-5-friendly",
+      "gameTime": 5607.9999999970905,
+      "rebirthNumber": 3,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "skill-gained-mana_knowledge",
+      "type": "skill",
+      "text": "Gained skill: Aether Knowledge",
+      "gameTime": 5607.9999999970905,
+      "rebirthNumber": 3,
+      "read": true
+    },
+    {
+      "id": "story-village-5",
+      "type": "story",
+      "text": "(Srivijaya) story-village-5 TODO. Loop 4 - the planned loop for this village - is not worked out yet. More aether and influence works to come!",
+      "gameTime": 5344.79999999733,
+      "rebirthNumber": 3,
+      "autoShow": true,
+      "read": true
+    },
     {
       "id": "1d22c3f4-bf75-47aa-87d7-16e336e884c6",
       "type": "rebirth",
@@ -1992,21 +2185,21 @@
   ],
   "settings": {
     "tooltipDelay": 0,
-    "paused": true,
+    "paused": false,
     "saveOnExit": true,
     "researchQueueAnyOrder": false,
     "shamanAttunement": {
       "mode": "all_remaining",
-      "fallbackDistrict": "Metalworks"
+      "fallbackDistrict": "Steamworks Quarter"
     },
     "story": {
       "maxRebirthEntries": 100
     }
   },
-  "peakPopulation": 229,
+  "peakPopulation": 250,
   "cumulativeGameDays": 344,
   "prestige": {
-    "faithPower": 3,
+    "faithPower": 4,
     "purchases": {
       "foundation_steel": 1,
       "foundation_productivity": 1,
@@ -2032,7 +2225,7 @@
       ]
     },
     "rebirthCount": 3,
-    "faithPowerEarned": 17,
+    "faithPowerEarned": 18,
     "skills": [
       "faith_instinct",
       "inspiring_faith",
@@ -2041,7 +2234,8 @@
       "shamanism",
       "research_skill",
       "electric_useless",
-      "faith_production_knowledge"
+      "faith_production_knowledge",
+      "mana_knowledge"
     ],
     "boostPreferences": {
       "steam_engineer": {
@@ -2050,11 +2244,13 @@
         "steam_paper": false,
         "steam_concrete": false,
         "steam_steel": false,
-        "steam_brass": false
+        "steam_brass": false,
+        "drill_oil": true
       },
       "diviner": {
         "divination_heavens": false,
-        "divination_deep": false
+        "divination_deep": false,
+        "divination_oil": true
       }
     },
     "templeBoostTargets": {},
@@ -2108,7 +2304,10 @@
       "city_vault:sculpture",
       "city_vault:curios",
       "production_influence",
-      "capped_influence"
+      "capped_influence",
+      "birth_policy_preserved",
+      "lineage:faithEfficiency",
+      "city_vault:oil"
     ],
     "compactionDone": true,
     "compactionCharges": 0,
@@ -2193,7 +2392,10 @@
       "influence_compaction",
       "diviner_dedication",
       "divination_heavens",
-      "divination_deep"
+      "divination_deep",
+      "divination_oil",
+      "drill_oil",
+      "shamanist_expansion_2"
     ]
   },
   "monuments": {
@@ -2204,10 +2406,10 @@
       "lastStepTime": 2417.599999999992
     },
     "monument_of_the_unknown": {
-      "completed": 1,
+      "completed": 2,
       "progress": 0,
       "building": false,
-      "lastStepTime": 3789.1999999987447
+      "lastStepTime": 13183.600000012899
     },
     "temple_of_the_muse": {
       "completed": 1,
@@ -2217,15 +2419,15 @@
     }
   },
   "compaction": {
-    "completed": 0,
-    "progress": 0.008053500000000009,
-    "building": true
+    "completed": 3,
+    "progress": 0,
+    "building": false
   },
-  "worldMana": 65.0204518106539,
-  "worldManaSeed": "ibn3fyvfr45c",
-  "lastPulseTime": 4740,
+  "worldMana": 23.93975481399312,
+  "worldManaSeed": "k7xuv7f27my3",
+  "lastPulseTime": 13920,
   "firstManaPulseDone": true,
-  "shamanDistrict": "Metalworks",
+  "shamanDistrict": "Steamworks Quarter",
   "exploration": {
     "villages": [
       {
@@ -2246,7 +2448,7 @@
       },
       {
         "id": "village-5",
-        "status": "undiscovered"
+        "status": "friendly"
       }
     ]
   }
