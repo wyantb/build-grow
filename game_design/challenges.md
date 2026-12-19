@@ -12,6 +12,7 @@ the last completion of a sequence pays extra.
 
 Misc reward ideas:
 allow temple boost to affect aetheric jobs (series; acts as increase on each job's COEF)
+unlock a new species (species will start getting FP buys to multiply against their stat base)
 
 ## Shared rules
 
