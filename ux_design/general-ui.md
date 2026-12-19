@@ -382,18 +382,22 @@ list:
   building that houses a job producing or consuming the resource. A building
   qualifies by the job it would add, so one that is not built yet still
   lists. Not grouped by district.
-- **Jobs** — the `JobRow`s (the same row as the Jobs tab) for the visible
-  jobs that produce *or consume* the resource, in the player's job order,
-  without the drag handle and order arrows. `getResourceTabEntries` in
-  `data/jobs.ts` picks both lists: the jobs from the visible jobs, the
-  buildings from the whole job catalog.
+- **Producer Jobs** and **Consumer Jobs** — the `JobRow`s (the same row as
+  the Jobs tab) for the visible jobs that produce or help produce the
+  resource (production, a boost of its rate, or `affectsResources`), and for
+  those that consume it, in the player's job order, without the drag handle
+  and order arrows. A job that does both is in both sections. The aether tab
+  lists every `aetherTech` job as a consumer and has no producer section; the gold tab lists the merchant as a
+  producer. `getResourceTabEntries` in `data/jobs.ts` picks the lists: the
+  jobs from the visible jobs, the buildings from the whole job catalog.
 
-The Buildings section is left out when there is nothing to list. The Jobs header
-always shows; with no jobs it carries a line of plain text underneath. The Jobs tab's own resource
+The Buildings section is left out when there is nothing to list, and so is
+either jobs section when empty. With no jobs at all a plain `Jobs` header
+carries a line of text underneath. The Jobs tab's own resource
 `<select>` filter is separate state and is not affected by the resource tab.
 
-**Population.** The Population tab has a Buildings section only, with no Jobs
-header. It lists every unlocked building that provides housing, built or not:
+**Population.** The Population tab has a Buildings section only, with no jobs
+sections. It lists every unlocked building that provides housing, built or not:
 the hut, and each building with a base `housingBonus` or a researched
 `housingBonusUpgrades` entry, so a farm lists once farm houses is researched.
 `buildingProvidesHousing` in `data/buildings.ts` decides, mirroring the

@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach } from 'vitest';
-import { JOBS, JOBS_BY_RESOURCE, jobProducesResource, jobUsesResource, getResourceTabEntries, getAvailableJobIds, getGoldTabEntries } from '../jobs.js';
+import { JOBS, JOBS_BY_RESOURCE, jobProducesResource, jobUsesResource, getResourceTabEntries, getGoldTabEntries, getAetherTabEntries, getAvailableJobIds } from '../jobs.js';
 import {
   BUILDING_TYPES,
   PRODUCER_BUILDINGS_BY_RESOURCE,
@@ -505,5 +505,46 @@ describe('gold tab', () => {
     pinTrades([MARKET_RESOURCES[0]!]);
     resetResourceTab();
     expect(getPinnedTrades()).toHaveLength(0);
+  });
+});
+
+describe('producer and consumer jobs on a resource tab', () => {
+  const allJobs = Object.keys(JOBS);
+
+  it('lists a job in both sections when it produces and boosts, and consumes', () => {
+    expect.assertions(4);
+    const paper = getResourceTabEntries('paper', allJobs);
+    expect(paper.producerJobIds).toContain('supply_administrator');
+    expect(paper.consumerJobIds).toContain('supply_administrator');
+    expect(paper.producerJobIds).toContain('paper_maker');
+    expect(paper.consumerJobIds).not.toContain('paper_maker');
+  });
+
+  it('lists a booster that consumes nothing of the resource as a producer only', () => {
+    expect.assertions(2);
+    const maps = getResourceTabEntries('geo_knowledge', allJobs);
+    expect(maps.producerJobIds).toContain('diviner');
+    expect(maps.consumerJobIds).toEqual([]);
+  });
+
+  it('lists the merchant as the gold producer', () => {
+    expect.assertions(2);
+    const gold = getGoldTabEntries(allJobs);
+    expect(gold.producerJobIds).toEqual(['merchant']);
+    expect(gold.consumerJobIds).toEqual([]);
+  });
+
+  it('lists every aether job as a consumer of the pool', () => {
+    expect.assertions(2);
+    const aether = getAetherTabEntries(allJobs);
+    expect(aether.producerJobIds).toEqual([]);
+    expect(aether.consumerJobIds).toEqual(allJobs.filter((id) => JOBS[id]!.aetherTech));
+  });
+
+  it('leaves a section empty when no job fits it', () => {
+    expect.assertions(2);
+    const food = getResourceTabEntries('food', allJobs);
+    expect(food.producerJobIds.length).toBeGreaterThan(0);
+    expect(food.consumerJobIds).toEqual([]);
   });
 });

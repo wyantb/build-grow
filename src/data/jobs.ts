@@ -1139,9 +1139,43 @@ export const jobUsesResource = (jobId: string, key: ResourceEnum): boolean => {
   return rate !== undefined && rate > 0;
 };
 
+/** What a resource tab lists: its producer and consumer jobs (a job may be in both) and its buildings. */
+export interface ResourceTabEntries {
+  /** Jobs that produce or help produce the resource, in the order given. */
+  producerJobIds: string[];
+  /** Jobs that consume the resource, in the order given. */
+  consumerJobIds: string[];
+  /** Every job listed under either heading, once. */
+  jobIds: string[];
+  buildingIds: Set<BuildingId>;
+}
+
+const buildTabEntries = (
+  visibleJobIds: string[],
+  isProducer: (jobId: string) => boolean,
+  isConsumer: (jobId: string) => boolean,
+): ResourceTabEntries => {
+  const producerJobIds = visibleJobIds.filter(isProducer);
+  const consumerJobIds = visibleJobIds.filter(isConsumer);
+  const jobIds = visibleJobIds.filter((jobId) => isProducer(jobId) || isConsumer(jobId));
+  const buildingIds = new Set<BuildingId>();
+
+  for (const jobId of Object.keys(JOBS)) {
+    const buildingId = BUILDING_FOR_JOB[jobId];
+
+    if (buildingId && (isProducer(jobId) || isConsumer(jobId))) {
+      buildingIds.add(buildingId);
+    }
+  }
+
+  return { producerJobIds, consumerJobIds, jobIds, buildingIds };
+};
+
 /**
  * What the resource tab lists for a resource: the jobs among `visibleJobIds`
- * that use it, and every building that houses a job using it.
+ * that produce or help produce it (production, a boost of its rate, or
+ * `affectsResources`) and those that consume it, and every building that
+ * houses either kind.
  *
  * `visibleJobIds` is the visible job order, so the jobs keep the player's job
  * order and never include a job whose building is not up yet. The buildings
@@ -1151,42 +1185,24 @@ export const jobUsesResource = (jobId: string, key: ResourceEnum): boolean => {
 export const getResourceTabEntries = (
   key: ResourceEnum,
   visibleJobIds: string[],
-): { jobIds: string[]; buildingIds: Set<BuildingId> } => {
-  const jobIds = visibleJobIds.filter((jobId) => jobUsesResource(jobId, key));
-  const buildingIds = new Set<BuildingId>();
-
-  for (const jobId of Object.keys(JOBS)) {
-    const buildingId = BUILDING_FOR_JOB[jobId];
-
-    if (buildingId && jobUsesResource(jobId, key)) {
-      buildingIds.add(buildingId);
-    }
-  }
-
-  return { jobIds, buildingIds };
-};
+): ResourceTabEntries => buildTabEntries(
+  visibleJobIds,
+  (jobId) => jobProducesResource(jobId, key) || JOBS[jobId]?.affectsResources?.includes(key) === true,
+  (jobId) => (JOBS[jobId]?.consumption[key] ?? 0) > 0,
+);
 
 /**
- * What the aether tab lists: the jobs among `visibleJobIds` flagged
- * `aetherTech` (the ones that draw on the world aether), and every building
- * that houses one, built or not.
+ * What the aether tab lists: the `aetherTech` jobs among `visibleJobIds`, all
+ * of them consumers of the pool, and every building that houses one, built or
+ * not. No job produces aether, so there is no producer list.
  */
 export const getAetherTabEntries = (
   visibleJobIds: string[],
-): { jobIds: string[]; buildingIds: Set<BuildingId> } => {
-  const jobIds = visibleJobIds.filter((jobId) => JOBS[jobId]?.aetherTech === true);
-  const buildingIds = new Set<BuildingId>();
-
-  for (const jobId of Object.keys(JOBS)) {
-    const buildingId = BUILDING_FOR_JOB[jobId];
-
-    if (buildingId && JOBS[jobId]?.aetherTech === true) {
-      buildingIds.add(buildingId);
-    }
-  }
-
-  return { jobIds, buildingIds };
-};
+): ResourceTabEntries => buildTabEntries(
+  visibleJobIds,
+  () => false,
+  (jobId) => JOBS[jobId]?.aetherTech === true,
+);
 
 /**
  * Buildings that carry no merchant job themselves but raise what the
@@ -1201,14 +1217,12 @@ export const MERCHANT_BOOST_BUILDINGS: readonly BuildingId[] = ['caravanserai'];
  */
 export const getGoldTabEntries = (
   visibleJobIds: string[],
-): { jobIds: string[]; buildingIds: Set<BuildingId> } => {
-  const jobIds = visibleJobIds.filter((jobId) => jobId === 'merchant');
-  const buildingIds = new Set<BuildingId>(MERCHANT_BOOST_BUILDINGS);
-  const merchantBuilding = BUILDING_FOR_JOB['merchant'];
+): ResourceTabEntries => {
+  const entries = buildTabEntries(visibleJobIds, (jobId) => jobId === 'merchant', () => false);
 
-  if (merchantBuilding) {
-    buildingIds.add(merchantBuilding);
+  for (const id of MERCHANT_BOOST_BUILDINGS) {
+    entries.buildingIds.add(id);
   }
 
-  return { jobIds, buildingIds };
+  return entries;
 };

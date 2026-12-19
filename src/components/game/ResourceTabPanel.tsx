@@ -17,8 +17,9 @@ import ResearchTechButton, { isUnresearchedTechVisible } from './ResearchTechBut
  *
  * The buildings are one flat list, not grouped by district, and include
  * unlocked buildings that are not built yet (they would add a job using the
- * resource). The jobs are the ones the Jobs tab filters to for the same
- * resource, in the player's job order, without the reorder controls.
+ * resource). The jobs are split into Producer Jobs and Consumer Jobs (a job
+ * that does both is in both), in the player's job order, without the reorder
+ * controls; a section with no jobs is left out.
  *
  * For gold the tab lists the market and the buildings that boost merchants,
  * the merchant job, and the trades: those active when the tab was opened
@@ -45,7 +46,7 @@ const ResourceTabPanel: Component<{ resource: ResourceTabTarget }> = (props) => 
     const target = props.resource;
 
     if (target === 'population') {
-      return { jobIds: [], buildingIds: new Set<string>() };
+      return { producerJobIds: [], consumerJobIds: [], jobIds: [], buildingIds: new Set<string>() };
     }
 
     const visibleJobIds = getAvailableJobIds(gameState.getBuildingCounts(), gameState.state.jobOrder);
@@ -73,13 +74,16 @@ const ResourceTabPanel: Component<{ resource: ResourceTabTarget }> = (props) => 
     return catalog.filter((type) => entries().buildingIds.has(type.id));
   });
 
-  const jobs = createMemo(() => {
+  const jobsOf = (jobIds: string[]) => {
     const all = gameState.getJobs();
 
-    return entries().jobIds
+    return jobIds
       .map((jobId) => all[jobId])
       .filter((job) => job !== undefined);
-  });
+  };
+
+  const producerJobs = createMemo(() => jobsOf(entries().producerJobIds));
+  const consumerJobs = createMemo(() => jobsOf(entries().consumerJobIds));
 
   const isResearch = () => props.resource === 'research';
 
@@ -105,19 +109,27 @@ const ResourceTabPanel: Component<{ resource: ResourceTabTarget }> = (props) => 
           </For>
         </div>
       </Show>
-      <Show when={!isPopulation()}>
+      <Show when={!isPopulation() && producerJobs().length + consumerJobs().length === 0}>
         <h3 class="category-heading">Jobs</h3>
-        <Show
-          when={jobs().length > 0}
-          fallback={<div class="resource-tab-empty">No jobs use this resource yet.</div>}
-        >
-          <div class="job-panel">
-            <JobTableHeader reorderable={false} />
-            <For each={jobs()} keyed={(job) => job.id}>
-              {(job) => <JobRow job={job} extraClass={() => 'job-row-filtering'} />}
-            </For>
-          </div>
-        </Show>
+        <div class="resource-tab-empty">No jobs use this resource yet.</div>
+      </Show>
+      <Show when={producerJobs().length > 0}>
+        <h3 class="category-heading">Producer Jobs</h3>
+        <div class="job-panel">
+          <JobTableHeader reorderable={false} />
+          <For each={producerJobs()} keyed={(job) => job.id}>
+            {(job) => <JobRow job={job} extraClass={() => 'job-row-filtering'} />}
+          </For>
+        </div>
+      </Show>
+      <Show when={consumerJobs().length > 0}>
+        <h3 class="category-heading">Consumer Jobs</h3>
+        <div class="job-panel">
+          <JobTableHeader reorderable={false} />
+          <For each={consumerJobs()} keyed={(job) => job.id}>
+            {(job) => <JobRow job={job} extraClass={() => 'job-row-filtering'} />}
+          </For>
+        </div>
       </Show>
       <Show when={isResearch()}>
         <h3 class="category-heading">Research</h3>
