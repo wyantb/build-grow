@@ -378,6 +378,14 @@ const CityCenterPanel: Component = () => {
   const gameState = getGameState();
   const [activeDialog, setActiveDialog] = createSignal<ActiveDialog>(null);
   const [activeTab, setActiveTab] = createSignal<CityCenterTab>('all');
+  // The Projects tab shows once a project is available; Diffusing Aether once a floor was bought.
+  const visibleTabs = createMemo(() => CITY_CENTER_TABS.filter((tab) => {
+    if (tab.id === 'projects') {return gameState.isCompactionAvailable();}
+    if (tab.id === 'diffusing') {return gameState.getAetherFloorSchedule().purchased > 0;}
+
+    return true;
+  }));
+  const shownTab = createMemo<CityCenterTab>(() => visibleTabs().some((tab) => tab.id === activeTab()) ? activeTab() : 'all');
   const compactionIdle = createMemo(() => gameState.getJobWarnings().some((w) => w.kind === 'idle_compactor'));
 
   const popCapacity = createMemo(() => gameState.getPopulationCapacity());
@@ -389,10 +397,10 @@ const CityCenterPanel: Component = () => {
   return (
     <div class="city-center-panel">
       <div class="faith-tabs">
-        <For each={CITY_CENTER_TABS.filter((tab) => tab.id !== 'diffusing' || gameState.getAetherFloorSchedule().purchased > 0)}>
+        <For each={visibleTabs()}>
           {(tab) => (
             <button
-              class={`tab ${activeTab() === tab.id ? 'active' : ''}`}
+              class={`tab ${shownTab() === tab.id ? 'active' : ''}`}
               type="button"
               onClick={() => setActiveTab(tab.id)}
             >
@@ -404,7 +412,7 @@ const CityCenterPanel: Component = () => {
       </div>
 
       {/* The City Center's own buttons share one group. */}
-      <Show when={activeTab() === 'all'}>
+      <Show when={shownTab() === 'all'}>
       <section class="city-section">
         <h3 class="city-section-heading">City Center</h3>
         <div class="city-source-row">
@@ -472,19 +480,19 @@ const CityCenterPanel: Component = () => {
       </section>
       </Show>
 
-      <Show when={activeTab() === 'diffusing'}>
+      <Show when={shownTab() === 'diffusing'}>
         <DiffusingAether />
       </Show>
 
       {/* One group per monument that is available. */}
-      <Show when={activeTab() === 'all' || activeTab() === 'monuments'}>
+      <Show when={shownTab() === 'all' || shownTab() === 'monuments'}>
         <For each={MONUMENTS}>
           {(monument) => <MonumentGroup id={monument.id} />}
         </For>
       </Show>
 
       {/* Projects: incrementally built things that are not monuments. */}
-      <Show when={activeTab() === 'all' || activeTab() === 'projects'}>
+      <Show when={shownTab() === 'all' || shownTab() === 'projects'}>
         <CompactionGroup />
       </Show>
 

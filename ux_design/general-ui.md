@@ -143,7 +143,7 @@ what counts as seen.
 ## City Center tabs
 
 The City Center keeps a strip of tabs (`.faith-tabs`, the shared `.tab` /
-`.active` styling) above its content: **All**, **Monuments**, **Projects** and, while an aether floor was bought for the loop, **Diffusing Aether** (the floor's starting and current value, the time to its first drop, the crystals spent and a table of the curve).
+`.active` styling) above its content: **All**, **Monuments**, **Projects** (only once a project is available, today the influence compaction tech) and, while an aether floor was bought for the loop, **Diffusing Aether** (the floor's starting and current value, the time to its first drop, the crystals spent and a table of the curve).
 All shows everything: the City Center's own buttons (housing, storage,
 library), every available monument and every available project. Monuments
 shows only the monuments. Projects shows only incrementally built things that
