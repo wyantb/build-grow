@@ -26,7 +26,8 @@ import ResearchTechButton, { isUnresearchedTechVisible } from './ResearchTechBut
  * since.
  *
  * For research the tab also lists the technologies that are visible but not
- * yet researched, as the Research tab shows them.
+ * yet researched, as the Research tab shows them, then the `infinite` techs
+ * already bought at least once, under the same visibility rule.
  *
  * For the aether the tab lists the jobs that draw on the world aether and
  * the buildings that house them.
@@ -85,6 +86,11 @@ const ResourceTabPanel: Component<{ resource: ResourceTabTarget }> = (props) => 
   const techs = createMemo(() => gameState.getTechnologyCatalog().filter((tech) =>
     !gameState.isTechnologyResearched(tech.id) && isUnresearchedTechVisible(tech, gameState)));
 
+  // An infinite tech stays buyable after its first level, so it moves from the
+  // Research section into the list under the technologies.
+  const infiniteTechs = createMemo(() => gameState.getTechnologyCatalog().filter((tech) =>
+    tech.infinite && gameState.isTechnologyResearched(tech.id) && isUnresearchedTechVisible(tech, gameState)));
+
   const orders = createMemo(() => gameState.getMarketOrders());
 
   const trades = createMemo(() => getListedTrades(getPinnedTrades(), orders()));
@@ -125,6 +131,14 @@ const ResourceTabPanel: Component<{ resource: ResourceTabTarget }> = (props) => 
             </For>
           </div>
         </Show>
+      </Show>
+      <Show when={isResearch() && infiniteTechs().length > 0}>
+        <h3 class="category-heading">Repeatable Research</h3>
+        <div class="research-period-techs">
+          <For each={infiniteTechs()} keyed={(tech) => tech.id}>
+            {(tech) => <ResearchTechButton tech={tech()} />}
+          </For>
+        </div>
       </Show>
       <Show when={isGold()}>
         <h3 class="category-heading">Active Trades (Trades Maintained: {getMaintainedTrades(orders())}/{gameState.getMarketTradeCapacity()})</h3>

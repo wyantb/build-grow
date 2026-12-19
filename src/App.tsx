@@ -1,4 +1,4 @@
-import { createSignal, createMemo, createEffect, Show, onSettled } from 'solid-js';
+import { createSignal, createMemo, createEffect, For, Show, onSettled } from 'solid-js';
 import type { Component } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { useGameLoop } from './hooks/useGameLoop.js';
@@ -29,6 +29,7 @@ import { JUMP_KEY_TARGETS, STEP_KEY_DIRECTIONS, TAB_KEY_DIRECTIONS } from './dat
 import { getVisibleVillageTabs, getAdjacentTab } from './hooks/useVillageTabs.js';
 import { WarningIcon } from './components/ui/icons.js';
 import { formatNumber } from './utils/formatNumber.js';
+import { JOBS } from './data/jobs.js';
 import { resetJobListView } from './hooks/useJobResourceFilter.js';
 import ResourceTabPanel from './components/game/ResourceTabPanel.js';
 import type GameEngine from './systems/gameEngine.js';
@@ -324,16 +325,17 @@ const VillageView: Component<{
   const compactionIdle = createMemo(() => gameState.getJobWarnings().some((w) => w.kind === 'idle_compactor'));
   const unassignedTempleBoosts = createMemo(() => gameState.getUnassignedTempleBoostCount());
 
-  const jobsTabTooltip = createMemo(() => {
-    const parts: string[] = [];
-    if (idleCount() > 0) {
-      parts.push(`${idleCount()} ${idleCount() === 1 ? 'life is' : 'lives are'} assigned to the unlimited settler / unemployed jobs`);
-    }
-    if (warningCount() > 0) {
-      parts.push(`${warningCount()} ${warningCount() === 1 ? 'warning' : 'warnings'}`);
-    }
+  const idleTooltip = createMemo(() => (
+    idleCount() > 0
+      ? `${idleCount()} ${idleCount() === 1 ? 'life is' : 'lives are'} assigned to the unlimited settler / unemployed jobs`
+      : ''
+  ));
 
-    return parts.length > 0 ? parts.join('. ') : 'Assign your people to work.';
+  // Each job that is the source of a warning, once, by name only.
+  const warningJobNames = createMemo(() => {
+    const ids = new Set(gameState.getJobWarnings().map((w) => w.jobId));
+
+    return [...ids].map((id) => JOBS[id]?.name ?? id);
   });
 
   const villageCounts = createMemo(() => gameState.getVillageCounts());
@@ -435,7 +437,17 @@ const VillageView: Component<{
             onClick={() => props.setActiveTab('jobs')}
             tooltip={(
               <>
-                {jobsTabTooltip()}
+                <Show when={idleTooltip() !== ''}>
+                  <div>{idleTooltip()}</div>
+                </Show>
+                <Show when={idleTooltip() === ''}>
+                  Assign your people to work.
+                </Show>
+                <Show when={warningCount() > 0}>
+                  <div class="tooltip-divider" />
+                  <div>{warningCount()} {warningCount() === 1 ? 'warning:' : 'warnings:'}</div>
+                  <For each={warningJobNames()}>{(name) => <div>{name}</div>}</For>
+                </Show>
                 <Show when={unassignedTempleBoosts() > 0}>
                   <div class="tooltip-divider" />
                   {unassignedTempleBoosts()} temple {unassignedTempleBoosts() === 1 ? 'boost is' : 'boosts are'} not assigned to a job

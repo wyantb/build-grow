@@ -163,6 +163,10 @@ first purchase: it shows its level in the circled yellow corner count badge a bu
 takes the finished style, stays in the list without "Show completed", and its
 tooltip lists the next level's price. It is queueable at level 1 only.
 
+The research resource tab lists an `infinite` tech's button while it is visible
+by the Research tab's rule, in its Research section until the first level and
+under Technologies after.
+
 ## City Center warning
 
 While the `idle_compactor` job warning is active (see `game_design/jobs.md`,
