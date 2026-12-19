@@ -38,7 +38,7 @@ per worker, a capacity (often tied to buildings), and optional default status.
   snapshot of the resource amounts: that lags a tick behind and folds
   one-off events such as building costs into the rate. Market flows are
   included in these rates; see `game_design/market.md`.
-- **Temple Boost column.** Once any monument's Devotion level 1 is owned, each
+- **Temple Boost column.** Once any monument has a finished copy, each
   job row has a Temple Boost button that assigns one of the temples' boost
   slots to the job, multiplying its production. Pure boosters cannot take one.
   See `game_design/monuments.md`, "World Influence boosts".

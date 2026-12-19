@@ -18,6 +18,7 @@ import RebirthView from './components/game/RebirthView.js';
 import SettingsPanel from './components/game/SettingsPanel.js';
 import DiplomacyPanel from './components/game/DiplomacyPanel.js';
 import Tooltip from './components/ui/Tooltip.js';
+import { useDiffusingAetherSummary } from './components/game/DiffusingAether.js';
 import {
   getResourceTab, getResourceTabName, openResourceTab,
   jumpBack, jumpForward, canJumpBack, canJumpForward,
@@ -297,6 +298,7 @@ const VillageView: Component<{
   // app, and a second one would subscribe twice and stop the engine when
   // this component went away.
   const gameState = getGameState();
+  const diffusingAetherSummary = useDiffusingAetherSummary();
 
   // The gated tabs show per the shared visible-tab list, which the d/f keys
   // also walk.
@@ -352,7 +354,15 @@ const VillageView: Component<{
           Resources
           <Show when={gameState.hasSkill('mana_instinct')}>
             <Tooltip
-              content="The latent aether infusing the air around your village. Pulses of it drift in, and it fades again; shamans and other mages can make use of it."
+              content={(
+                <>
+                  <div>The latent aether infusing the air around your village. Pulses of it drift in, and it fades again; shamans and other mages can make use of it.</div>
+                  <Show when={diffusingAetherSummary() !== ''}>
+                    <div class="tooltip-divider" />
+                    <div>{diffusingAetherSummary()}</div>
+                  </Show>
+                </>
+              )}
               placement="bottom"
             >
               <span class="mana-bullet">•</span>

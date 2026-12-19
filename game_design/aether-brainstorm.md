@@ -281,6 +281,30 @@ world*, inside one loop, and the loop pays for it.
   need the aether chain, or stand alone? Debuff on pulse base or on
   half-life? Is the last syphon a goal, or a trap?**
 
+## 5b. Aether drill and stepped decay (idea, not built, undecided)
+
+Brian's idea (2026-12-19), recorded only; nothing here is built or decided.
+
+- **Aether drill job.** A second drill-type job that produces aether, as the
+  oil driller does for oil. Drilled aether diffuses into the air, so it acts
+  as a per-second input to the shared pool. It decays and is split among every
+  puller, like the Diviner's per-pulse add. It is not an additive floor like
+  crystallization: a floor never runs out and each infuser draws on it
+  separately, while drilled aether settles near rate / decay rate and is
+  diluted by more pullers. Drilling would compete with the diviner and shaman
+  for its own output unless it feeds infusers directly.
+- **Stepped extra decay (only if the drill is added).** Natural aether decay
+  rises in chunks above thresholds: above 115 = +10% decay, above 125 = +20%,
+  above 135 = +30%, and so on. Brian rejected superlinear (aether-squared)
+  decay and wants no other contention mechanic for now.
+- **Why.** A guard against a runaway aether loop. The current proportional
+  decay already bounds the pool at inputs / decay rate unless an input grows
+  with aether itself; the steps would only matter once a linear source like a
+  drill exists.
+- **Not simulated.** The reasoning uses the current model, which runs on
+  placeholder constants. The thresholds and percentages are Brian's numbers,
+  unvalidated.
+
 ## 6. Open decisions, in one list
 
 1. Staff options: one per charge or levels? Pooled or typed cost?

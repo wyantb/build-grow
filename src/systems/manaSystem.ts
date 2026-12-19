@@ -8,7 +8,7 @@ import { MONUMENTS, MONUMENT_STEPS } from '../data/monuments.js';
 import { JOBS } from '../data/jobs.js';
 import { RESOURCES } from '../data/resources.js';
 import type { CappedResource, ResourceEnum } from '../data/resources.js';
-import { AETHER_JOB_NEEDS, BOOSTABLE_DISTRICTS, DIVINER_PULL_RATE, CRYSTALLIZER_PULL_RATE, INFUSER_PULL_RATE, JOB_DISTRICT, SHAMAN_BOOST_COEF, SHAMAN_PULL_RATE, RESOURCE_DISTRICTS, SHAMAN_NEAR_CAP_FRACTION, SHAMAN_STEP_STOCK_MULTIPLE, SHAMAN_SWITCH_MARGIN, getAttunementMode } from '../data/mana.js';
+import { getAetherFloorSchedule, getDiffusedAetherFloor, AETHER_JOB_NEEDS, BOOSTABLE_DISTRICTS, DIVINER_PULL_RATE, CRYSTALLIZER_PULL_RATE, INFUSER_PULL_RATE, JOB_DISTRICT, SHAMAN_BOOST_COEF, SHAMAN_PULL_RATE, RESOURCE_DISTRICTS, SHAMAN_NEAR_CAP_FRACTION, SHAMAN_STEP_STOCK_MULTIPLE, SHAMAN_SWITCH_MARGIN, getAttunementMode } from '../data/mana.js';
 import type { BoostableDistrict } from '../data/mana.js';
 import type { WorldState } from '../types/worldState.js';
 import { NEUTRAL_STATS } from '../data/species.js';
@@ -55,9 +55,9 @@ export function getManaCaptures(state: WorldState): Map<string, number> {
 
     return index === -1 ? Number.MAX_SAFE_INTEGER : index;
   };
-  // Pullers draw on the pool plus the floor the player bought; the floor is
-  // never drawn down.
-  let remaining = Math.max(0, state.worldMana) + Math.max(0, state.aetherFloor ?? 0);
+  // Pullers draw on the pool plus what is left of the floor the player bought;
+  // the floor is never drawn down.
+  let remaining = Math.max(0, state.worldMana) + getDiffusedAetherFloor(state.aetherFloor ?? 0, state.gameTime);
 
   for (const jobId of [...PULLER_JOB_IDS].sort((a, b) => rank(a) - rank(b))) {
     const job = state.jobs[jobId];
@@ -135,6 +135,11 @@ export function getAetherEfficiencyState(state: WorldState, jobId: string): numb
   const progress = Math.min(1, (multiple - 1) / (needs.fullMultiple - 1));
 
   return needs.minEfficiency + (1 - needs.minEfficiency) * progress;
+}
+
+/** The purchased aether floor, what is left of it now, and when it next steps. */
+export function getAetherFloorScheduleState(state: WorldState): ReturnType<typeof getAetherFloorSchedule> {
+  return getAetherFloorSchedule(state.aetherFloor ?? 0, state.gameTime);
 }
 
 /**

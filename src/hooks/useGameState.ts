@@ -665,6 +665,14 @@ export const useGameState = () => {
     return done;
   };
 
+  /** The aether floor this loop: purchased, what is left, and when it next steps. */
+  const getAetherFloorSchedule = () => {
+    void state.aetherFloor;
+    void state.gameTime;
+
+    return gameEngine.getAetherFloorSchedule();
+  };
+
   /** The aether crystals held, which carry through time travel. */
   const getAetherCrystals = (): number => state.resources.aether_crystals;
 
@@ -734,11 +742,11 @@ export const useGameState = () => {
     return gameEngine.getTempleBoostSlots();
   });
 
-  /** Whether any monument's Devotion level 1 is owned (the Temple Boost column shows). */
-  const hasAnyTempleDevotion = createMemo((): boolean => {
+  /** Whether any monument has a finished copy (the Temple Boost column shows). */
+  const hasAnyMonumentBuilt = createMemo((): boolean => {
     void state.prestige.faithPower;
 
-    return gameEngine.hasAnyTempleDevotion();
+    return gameEngine.hasAnyMonumentBuilt();
   });
 
   /** The temple boost on one job's production (1 with no slot assigned). */
@@ -1939,6 +1947,7 @@ export const useGameState = () => {
     getUnallocatedCompactedInfluence,
     setEquipmentAllocation,
     getAetherCrystals,
+    getAetherFloorSchedule,
     getPendingAetherFloor,
     setAetherFloor,
     setComposition,
@@ -1946,7 +1955,7 @@ export const useGameState = () => {
     getFaithPowerGained,
     getWorldInfluence,
     getTempleBoostSlots,
-    hasAnyTempleDevotion,
+    hasAnyMonumentBuilt,
     getJobTempleBoost,
     isJobTempleBoosted,
     getUnassignedTempleBoostCount,

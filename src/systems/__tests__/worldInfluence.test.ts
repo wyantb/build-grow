@@ -86,7 +86,13 @@ describe('Temple boost', () => {
     expect.assertions(3);
     expect(lumberWorld(2, 0).getTempleBoostSlots()).toEqual([]);
     expect(lumberWorld(0, 1).getTempleBoostSlots()).toEqual([]);
-    expect(lumberWorld(0, 1).hasAnyTempleDevotion()).toBe(true);
+    expect(lumberWorld(0, 1).hasAnyMonumentBuilt()).toBe(false);
+  });
+
+  it('shows the Temple Boost column once a monument copy is finished, Devotion or not', () => {
+    expect.assertions(2);
+    expect(lumberWorld(1, 0).hasAnyMonumentBuilt()).toBe(true);
+    expect(lumberWorld(0, 0).hasAnyMonumentBuilt()).toBe(false);
   });
 
   it('gives one slot per finished copy, from the first, at 1 + log10(WI)/WI_TEMPLE_BOOST_DIVISOR', () => {
@@ -124,6 +130,16 @@ describe('Temple boost', () => {
     engine.setTempleBoost(FORGE, 1, 'lumberjack');
     expect(engine.getTempleBoostSlots().map((slot) => slot.jobId)).toEqual([null, 'lumberjack']);
     expect(engine.getJobTempleBoost('lumberjack')).toBeCloseTo(1 + STEP_10K);
+    expect(engine.getUnassignedTempleBoostCount()).toBe(1);
+  });
+
+  it('counts only usable, unassigned slots as available', () => {
+    expect.assertions(4);
+    expect(lumberWorld(0, 1).getUnassignedTempleBoostCount()).toBe(0);
+    expect(lumberWorld(1, 0).getUnassignedTempleBoostCount()).toBe(0);
+    const engine = lumberWorld(2);
+    expect(engine.getUnassignedTempleBoostCount()).toBe(2);
+    engine.setTempleBoost(FORGE, 0, 'lumberjack');
     expect(engine.getUnassignedTempleBoostCount()).toBe(1);
   });
 

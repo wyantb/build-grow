@@ -1122,7 +1122,7 @@ body.light-mode .resource-rate.resource-rate-capped {
 .job-row {
   display: grid;
   /* handle, order arrows, job (name + pills), temple boost, spacer, count, controls */
-  grid-template-columns: 14px 18px minmax(180px, 300px) 150px minmax(0, 1fr) auto auto;
+  grid-template-columns: 14px 18px minmax(180px, 300px) 190px minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 12px;
   padding: 8px 0;
@@ -1505,10 +1505,10 @@ body.light-mode .settings-select {
  * so the row's grid drops its first two columns (auto auto) and the name
  * column expands to fill. */
 .job-row-filtering {
-  grid-template-columns: minmax(180px, 300px) 150px minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(180px, 300px) 190px minmax(0, 1fr) auto auto;
 }
 
-/* Without a Temple Boost column (no Devotion bought yet). */
+/* Without a Temple Boost column (no monument built yet). */
 .job-row-no-temple {
   grid-template-columns: 14px 18px minmax(180px, 300px) minmax(0, 1fr) auto auto;
 }
@@ -1567,7 +1567,6 @@ body.light-mode .settings-select {
   justify-content: space-between;
   gap: 6px;
   width: 100%;
-  border-color: #e0b341;
   font-weight: normal;
 }
 
@@ -1582,7 +1581,9 @@ body.light-mode .settings-select {
   color: #888;
 }
 
+/* Only a job holding a boost in effect gets the gold border. */
 .temple-boost-active {
+  border-color: #e0b341;
   color: #e0b341;
 }
 

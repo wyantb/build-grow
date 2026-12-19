@@ -426,7 +426,7 @@ Aether Crystallization tech (see `technology.md`). More equipment options are
 planned.
 
 **Aether floor.** When the world holds aether crystals, the Confirm tab also
-has an Aether Floor section: `<` and `>` choose a floor (`setAetherFloor`),
+has a Diffusing Aether section: `<` and `>` choose a floor (`setAetherFloor`),
 priced in crystals by `getAetherFloorCost` (see `mana.md`), held on
 `pendingRebirth.aetherFloor`. Confirming carries the crystals, less the floor's
 cost, and starts the next world with `aetherFloor`.
@@ -440,7 +440,7 @@ Crystallizer only the Aether Crystallization tech.
 
 **Visibility.** Both views need the `faith_production_knowledge` skill and
 show the pending equipment during time travel, else the world's. The Confirm
-tab has Species, Influence Equipment and Aether Floor sub-tabs, the latter listing every
+tab has Species, Influence Equipment and Diffusing Aether sub-tabs, the latter listing every
 equipment option; the in-game info dialog has an Equipment tab between Dr Aether
 and Story. See `ux_design/general-ui.md`.
 

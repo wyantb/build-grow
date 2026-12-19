@@ -122,12 +122,66 @@ export const CRYSTALLIZER_PULL_RATE = 0.012;
 /**
  * The aether floor a player can leave in the next world, bought with aether
  * crystals on the time travel screen. The floor is never drawn down and
- * never decays: pullers draw on the pool plus the floor. `floor` aether costs
+ * is never drawn down, but it diffuses over the loop (see
+ * `getDiffusedAetherFloor`): pullers draw on the pool plus the diffused floor.
+ * `floor` aether costs
  * `ceil(2 × floor + floor² × 0.1)` crystals, so the first point is a little
  * over 2 crystals and each further point costs 0.2 crystals more.
  */
 export const getAetherFloorCost = (floor: number): number =>
   floor <= 0 ? 0 : Math.ceil(2 * floor + 0.1 * floor * floor);
+
+/**
+ * The aether floor still in the world `gameSeconds` into a loop, for a
+ * purchased `floor`. The clock steps once per whole game hour `h`:
+ *
+ *  - up to hour 6 the floor holds at `floor`;
+ *  - hours 6 to 168 (day 7) it diffuses as `floor / (1 + 0.0326 × (h - 6))`,
+ *    about 63% left at 24 h and 16% at 168 h;
+ *  - after day 7 it falls in a straight line from the day 7 value to 0 at
+ *    hour 336 (day 14), losing the same amount every hour.
+ */
+export function getDiffusedAetherFloor(floor: number, gameSeconds: number): number {
+  if (floor <= 0) {return 0;}
+
+  const hour = Math.floor(Math.max(0, gameSeconds) / 3600);
+
+  if (hour <= 6) {return floor;}
+
+  if (hour <= 168) {return floor / (1 + 0.0326 * (hour - 6));}
+
+  const daySeven = floor / (1 + 0.0326 * (168 - 6));
+
+  return Math.max(0, daySeven * (336 - hour) / 168);
+}
+
+/**
+ * Where the floor stands `gameSeconds` into a loop: the purchased floor, what is
+ * left of it, the game seconds until its first drop at hour 7 (0 once it has
+ * begun) and until the next hourly step (0 once the floor is gone). `holding`
+ * is true until hour 6 has passed.
+ */
+export function getAetherFloorSchedule(floor: number, gameSeconds: number): {
+  purchased: number;
+  current: number;
+  holding: boolean;
+  gone: boolean;
+  secondsToDiffusion: number;
+  secondsToNextStep: number;
+} {
+  const current = getDiffusedAetherFloor(floor, gameSeconds);
+  const hour = Math.floor(Math.max(0, gameSeconds) / 3600);
+  const gone = floor > 0 && current <= 0;
+
+  return {
+    purchased: floor,
+    current,
+    holding: floor > 0 && hour <= 6,
+    gone,
+    secondsToDiffusion: floor > 0 && hour <= 6 ? 7 * 3600 - gameSeconds : 0,
+    secondsToNextStep: gone ? 0 : (hour + 1) * 3600 - gameSeconds,
+  };
+}
 
 /** The building categories a shaman boost can never land on. */
 type UnboostableCategory = 'Residential Block' | 'Mystic Circle' | 'Storage' | 'Commercial Core';

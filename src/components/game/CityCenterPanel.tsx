@@ -8,16 +8,18 @@ import { WarningIcon } from '../ui/icons.js';
 import { CAPPED_RESOURCES, RESOURCES } from '../../data/resources.js';
 import type { ResourceEnum } from '../../data/resources.js';
 import type { Resource } from '../../types/worldState.js';
+import DiffusingAether from './DiffusingAether.js';
 import { timeToIncome, timeToAvailable, formatTime } from '../../utils/formatTimeToAfford.js';
 import { MONUMENTS, MONUMENT_STEPS, getMonumentType, WI_TEMPLE_BOOST_DIVISOR } from '../../data/monuments.js';
 
 /** The City Center's sections: everything, just the monuments, or just the projects. */
-type CityCenterTab = 'all' | 'monuments' | 'projects';
+type CityCenterTab = 'all' | 'monuments' | 'projects' | 'diffusing';
 
 const CITY_CENTER_TABS: ReadonlyArray<{ id: CityCenterTab; label: string }> = [
   { id: 'all', label: 'All' },
   { id: 'monuments', label: 'Monuments' },
   { id: 'projects', label: 'Projects' },
+  { id: 'diffusing', label: 'Diffusing Aether' },
 ];
 
 /** A shared dialog that is currently open. */
@@ -387,7 +389,7 @@ const CityCenterPanel: Component = () => {
   return (
     <div class="city-center-panel">
       <div class="faith-tabs">
-        <For each={CITY_CENTER_TABS}>
+        <For each={CITY_CENTER_TABS.filter((tab) => tab.id !== 'diffusing' || gameState.getAetherFloorSchedule().purchased > 0)}>
           {(tab) => (
             <button
               class={`tab ${activeTab() === tab.id ? 'active' : ''}`}
@@ -470,15 +472,19 @@ const CityCenterPanel: Component = () => {
       </section>
       </Show>
 
+      <Show when={activeTab() === 'diffusing'}>
+        <DiffusingAether />
+      </Show>
+
       {/* One group per monument that is available. */}
-      <Show when={activeTab() !== 'projects'}>
+      <Show when={activeTab() === 'all' || activeTab() === 'monuments'}>
         <For each={MONUMENTS}>
           {(monument) => <MonumentGroup id={monument.id} />}
         </For>
       </Show>
 
       {/* Projects: incrementally built things that are not monuments. */}
-      <Show when={activeTab() !== 'monuments'}>
+      <Show when={activeTab() === 'all' || activeTab() === 'projects'}>
         <CompactionGroup />
       </Show>
 

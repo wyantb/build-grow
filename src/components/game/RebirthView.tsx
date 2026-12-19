@@ -292,7 +292,7 @@ const RebirthView: Component = () => {
                     type="button"
                     onClick={() => setConfirmSection('aether')}
                   >
-                    Aether Floor
+                    Diffusing Aether
                   </button>
                 </Show>
               </div>
@@ -304,12 +304,12 @@ const RebirthView: Component = () => {
               {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
               <div class="equipment-view">
                 <p class="rebirth-hint">
-                  Spend aether crystals to leave aether in the next world that never fades: your pullers always draw on the pool plus this floor.
+                  Spend aether crystals to settle aether into the next world: your pullers draw on the pool plus this floor. It holds for the first six hours of the loop, then diffuses away over about two weeks.
                   The first point costs a little over 2 crystals, and every further point costs more.
                 </p>
                 <div class="faith-buy-row">
                   <div class="faith-buy-info">
-                    <span class="faith-buy-name">Aether floor</span>
+                    <span class="faith-buy-name">Diffusing aether</span>
                     <span class="faith-buy-owned">{Math.floor(gameState.getAetherCrystals())} crystals held, {Math.floor(crystalsLeft())} left after this</span>
                     <span class="faith-buy-desc">Next point costs {getAetherFloorCost(gameState.getPendingAetherFloor() + 1) - getAetherFloorCost(gameState.getPendingAetherFloor())} crystals.</span>
                   </div>

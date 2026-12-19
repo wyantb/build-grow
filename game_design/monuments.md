@@ -141,8 +141,8 @@ above 0. Each row sums that loop's snapshots, and its tooltip lists the
 per-type amounts and the monuments that read it. A loop with nothing recorded
 shows no row.
 
-**The Temple Boost column.** Once any monument's Devotion level 1 is owned, the
-job table (Jobs tab and resource tabs, header `Job | Temple Boost | Workers`)
+**The Temple Boost column.** Once any monument has a finished copy, the
+job table (Jobs tab and resource tabs, header `Job | Temple Boost (x available) | Workers`, x being the unassigned slots)
 has a Temple Boost column. Each row's cell is a select-style button: `None`
 with no slot on the job, or the temple and multiplier (`Forge 1.24x`); a job
 that cannot be boosted shows `n/a`. See `ux_design/general-ui.md`, "Job table". Clicking it

@@ -512,7 +512,7 @@ const JobRow: Component<{
     const extra = props.extraClass?.();
 
     if (extra) {classes.push(extra);}
-    if (!gameState.hasAnyTempleDevotion()) {classes.push('job-row-no-temple');}
+    if (!gameState.hasAnyMonumentBuilt()) {classes.push('job-row-no-temple');}
 
     const focused = getFocusedResource();
     if (focused !== null && jobProducesResource(job().id, focused)) {
@@ -588,7 +588,7 @@ const JobRow: Component<{
         </div>
         {renderCategoryPills(job().id)}
       </div>
-      <Show when={gameState.hasAnyTempleDevotion()}>
+      <Show when={gameState.hasAnyMonumentBuilt()}>
         <div class="job-row-temple">
           <TempleBoostButton jobId={job().id} />
         </div>
@@ -679,7 +679,7 @@ export const JobTableHeader: Component<{ reorderable: boolean }> = (props) => {
     const classes = ['job-row', 'job-table-header'];
 
     if (!props.reorderable) {classes.push('job-row-filtering');}
-    if (!gameState.hasAnyTempleDevotion()) {classes.push('job-row-no-temple');}
+    if (!gameState.hasAnyMonumentBuilt()) {classes.push('job-row-no-temple');}
 
     return classes.join(' ');
   };
@@ -691,10 +691,10 @@ export const JobTableHeader: Component<{ reorderable: boolean }> = (props) => {
         <div aria-hidden="true" />
       </Show>
       <div class="job-header-cell">Job</div>
-      <Show when={gameState.hasAnyTempleDevotion()}>
+      <Show when={gameState.hasAnyMonumentBuilt()}>
         <div class="job-header-cell">
           <Tooltip content="Give a job one of your temples' boost slots to raise its production." placement="top">
-            <span>Temple Boost</span>
+            <span>{`Temple Boost (${gameState.getUnassignedTempleBoostCount()} available)`}</span>
           </Tooltip>
         </div>
       </Show>

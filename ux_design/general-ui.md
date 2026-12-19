@@ -143,7 +143,7 @@ what counts as seen.
 ## City Center tabs
 
 The City Center keeps a strip of tabs (`.faith-tabs`, the shared `.tab` /
-`.active` styling) above its content: **All**, **Monuments** and **Projects**.
+`.active` styling) above its content: **All**, **Monuments**, **Projects** and, while an aether floor was bought for the loop, **Diffusing Aether** (the floor's starting and current value, the time to its first drop, the crystals spent and a table of the curve).
 All shows everything: the City Center's own buttons (housing, storage,
 library), every available monument and every available project. Monuments
 shows only the monuments. Projects shows only incrementally built things that
@@ -493,10 +493,10 @@ Leaving the Jobs tab for another tab clears the resource filter, the category
 filter and the sort. The state is UI-only, module-scope and never saved (`useJobResourceFilter.ts`).
 
 - **Job** — the name, warning icon and category pills.
-- **Temple Boost** — its own fixed-width column, present only once any
-  Devotion is bought (`.job-row-no-temple` drops the column before that). The
-  cell is a select-style button (`TempleBoostButton.tsx`) with a gold border
-  and a caret: `None ▾`, or the temple and factor it holds (`Grand Forge 1.24x ▾`).
+- **Temple Boost** — its own fixed-width column, headed `Temple Boost (x available)` where x counts the usable slots not yet assigned to a job, present only once any
+  monument has a finished copy (`.job-row-no-temple` drops the column before that). The
+  cell is a select-style button (`TempleBoostButton.tsx`) with a caret (gold
+  border and text only while the job holds a boost in effect): `None ▾`, or the temple and factor it holds (`Grand Forge 1.24x ▾`).
   A job that cannot be boosted shows a dimmed `n/a`. The dropdown opens under
   the button, aligned to its left edge.
 - **Spacer** — the flexible column; it collapses on screens under 700px.

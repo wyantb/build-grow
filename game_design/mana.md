@@ -161,14 +161,31 @@ captures per second (`aetherProportional`), which is 1 crystal per 25 aether. Un
 the infuser it has no need and no minimum: any capture makes crystals.
 
 **Aether crystals** (`aether_crystals`) are uncapped, never traded, and carry
-through time travel. On the time travel screen's Aether Floor section the
-player spends them on a **floor**: a fixed amount of aether (`aetherFloor`)
-that is always in the next world. Pullers draw on the pool plus the floor, and
-the floor is never drawn down and never decays; the pulses and the 90 s
-half-life act on the dynamic pool alone. Cost, for a floor of `f`:
+through time travel. On the time travel screen's Diffusing Aether section the
+player spends them on a **floor**: an amount of aether (`aetherFloor`) settled
+into the next world. Pullers draw on the pool plus what is left of the floor,
+and the floor is never drawn down; the pulses and the 90 s half-life act on the
+dynamic pool alone. Cost, for a floor of `f`:
 `ceil(2f + 0.1f²)` crystals (`getAetherFloorCost`): the first point is a little
 over 2 crystals, each point costs 0.2 more than the last, and 30 costs 150.
-The floor is fixed for the loop, and bought afresh each time travel.
+The floor is bought afresh each time travel.
+
+**Diffusing.** The floor fades over the loop (`getDiffusedAetherFloor`, in
+`data/mana.ts`), on a clock that steps once per whole game hour `h` since the
+loop began:
+
+| Hours into the loop | Floor left |
+|---------------------|------------|
+| up to 6 | all of it |
+| 6 to 168 (day 7) | `floor / (1 + 0.0326 × (h − 6))`: about 63% at 24 h, 16% at 168 h |
+| 168 to 336 (day 14) | a straight line from the day 7 value to 0, the same amount every hour |
+
+For a floor of 10, a day is 6.3 left, day 6 is 1.8 and day 7 is 1.6. A normal
+loop lasts about 4 hours, so the fade is felt only in long loops. The curve is
+a placeholder rule. The Resources header's aether tooltip carries one line (what is left and
+when it next drops), and the City Center's Diffusing Aether tab, shown while a
+floor was bought, has the starting and current floor, the time until the first
+drop, the crystals spent and a table of the curve.
 
 **Design numbers** (code = in the repo, derived = computed, placeholder = tunable):
 
