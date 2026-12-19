@@ -36,7 +36,7 @@ export const EQUIPMENT = {
     id: 'proto_diviners_staff',
     name: 'Diviner\'s Staff',
     description: 'A manifestation of your will to seek, to know, to understand; while you were studying the influence converter the gnomes maintained, your frustration spilled out as a gem. You call it compacted influence, and topped a staff with it. A more aether-aware villager can use it to divine the unknown and uncertain.',
-    effects: [{ kind: 'resourceProduction', resource: 'geo_knowledge', multiplier: 2 }],
+    effects: [],
     maxCount: 1,
   },
   aether_crystallizer: {

@@ -38,23 +38,13 @@ const geoRate = (equipment: Record<string, number>): number => {
 };
 
 describe('equipment effects', () => {
-  it('multiplies only the resource the effect names', () => {
+  it('gives the Diviner\'s Staff no production effect of its own', () => {
     expect.assertions(3);
     const owned = { [COMPACTED_INFLUENCE_EQUIPMENT]: 1 };
-    const effect = EQUIPMENT.proto_diviners_staff.effects[0];
 
-    expect(getEquipmentResourceMultiplier(owned, effect.resource)).toBe(effect.multiplier);
-    expect(getEquipmentResourceMultiplier(owned, 'wood')).toBe(1);
-    expect(getEquipmentResourceMultiplier({}, effect.resource)).toBe(1);
-  });
-
-  it('scales the engine\'s production of that resource', () => {
-    expect.assertions(2);
-    const base = geoRate({});
-    const effect = EQUIPMENT.proto_diviners_staff.effects[0];
-
-    expect(base).toBeGreaterThan(0);
-    expect(geoRate({ [COMPACTED_INFLUENCE_EQUIPMENT]: 1 })).toBeCloseTo(base * effect.multiplier);
+    expect(EQUIPMENT.proto_diviners_staff.effects).toEqual([]);
+    expect(getEquipmentResourceMultiplier(owned, 'geo_knowledge')).toBe(1);
+    expect(geoRate(owned)).toBeCloseTo(geoRate({}));
   });
 });
 

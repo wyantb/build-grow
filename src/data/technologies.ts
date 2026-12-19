@@ -881,7 +881,7 @@ export const TECHNOLOGIES = {
   }),
   divination_oil: makeTech({
     // NOTE: in brian's save, deep into loop4, I hit 55k research cap w/o academia and research labs quite maxed out yet. stretchy but possible
-    //  two temples of the unknown; didn't even double up on forge yet
+    //  58.2k with first 2 temples to 2, all buildings built
     id: 'divination_oil',
     name: 'Divine for Oil',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.

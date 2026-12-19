@@ -430,8 +430,9 @@ cost, and starts the next world with `aetherFloor`.
 **Effects are data.** An `EquipmentEffect` is a `resourceProduction`
 multiplier: every job's production of one resource is multiplied (consumption
 is untouched), folded in with the engine's per-resource production
-multipliers. Owned copies multiply. The Diviner's Staff doubles
-`geo_knowledge` (map) production.
+multipliers. Owned copies multiply. No equipment carries an effect today: the
+Diviner's Staff only opens the Diviner Dedication tech, and the Aether
+Crystallizer only the Aether Crystallization tech.
 
 **Visibility.** Both views need the `faith_production_knowledge` skill and
 show the pending equipment during time travel, else the world's. The Confirm
