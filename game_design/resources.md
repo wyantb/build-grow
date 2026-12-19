@@ -66,19 +66,18 @@ Resources split into two lifetimes, decided by what survives a time travel:
 - **World resources** — everything on the `resources` record. They reset to
   a fresh world's amounts on every loop: raw materials, manufactured
   goods, food, gold, research, geo_knowledge, plays, discourse,
-  cultural_influence, production_influence, scientific_influence, and the
-  derived world_influence.
+  cultural_influence, production_influence, scientific_influence,
+  aetheric_influence, and the derived world_influence.
 - **Prestige resources** — `faithPower` and the influence-history ring.
   They live on the `prestige` subtree of `WorldState`, not on `resources`,
   and survive time travel wholesale. See `game_design/rebirth.md`.
 
-`cultural_influence`, `production_influence`, `scientific_influence`, and
-`world_influence` are all **influence-type** world resources: they reset
+`cultural_influence`, `production_influence`, `scientific_influence`,
+`aetheric_influence`, and `world_influence` are all **influence-type** world resources: they reset
 each birth. `cultural_influence` is the village-diplomacy currency (it
 promotes outsider villages to friendly, including village-2).
 `production_influence` and `scientific_influence` are accrued every tick
-from overflow; `world_influence` is their derived sum (plus
-`cultural_influence`), and its history compounds into faster influence and
+from overflow; `world_influence` is the derived sum of all four accrued influences, and its history compounds into faster influence and
 the monuments' Temple Boosts. None of them is a village gate. Monuments are an
 **influence sink**: each names one influence component it deducts from, at the
 same time as its other costs (see `game_design/monuments.md`). See
@@ -86,8 +85,9 @@ same time as its other costs (see `game_design/monuments.md`). See
 
 ## The influence resources
 
-`aetheric_influence` is the aether-side influence resource; nothing produces it
-yet.
+`aetheric_influence` is the aether-side influence resource. Every job that
+pulls aether from the pool produces it, at 10 per unit of aether drawn, scaled
+by the accrual multiplier (see `game_design/mana.md`).
 
 In the resource panel, every influence (including `world_influence`) is hidden
 until the avatar knows `faith_instinct`; `aetheric_influence` also needs
@@ -96,8 +96,8 @@ researched. Gold appears once Exploration is researched or the avatar knows
 `merchant_expertise`. Entries declare these gates with `requiresSkills` and `unlocksTech` / `revealedBySkills`.
 
 The influence resources (`cultural_influence`, `production_influence`,
-`scientific_influence`, `world_influence`) are uncapped and not traded.
-The first three are true accrued resources; `world_influence` is derived:
+`scientific_influence`, `aetheric_influence`, `world_influence`) are uncapped
+and not traded. The first four are true accrued resources; `world_influence` is derived:
 
 - **Cultural Influence** is co-produced by the Theatre/Drama Guild chain:
   `plays` carries a `productionInfluence` flag that yields
@@ -126,7 +126,7 @@ The first three are true accrued resources; `world_influence` is derived:
   `overflow × SCIENTIFIC_INFLUENCE_FACTOR` (0.5, i.e. overflow ÷ 2) of this resource, scaled by the accrual multiplier.
 - **World Influence** is **not** accrued. It is a derived value, read
   live as `cultural_influence + production_influence +
-  scientific_influence`. Its per-run amount resets each loop; only its
+  scientific_influence + aetheric_influence`. Its per-run amount resets each loop; only its
   history snapshots persist. See `game_design/rebirth.md`.
 
 ## Aether crystals

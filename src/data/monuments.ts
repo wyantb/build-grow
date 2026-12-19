@@ -1,8 +1,8 @@
 import type { ResourceOptional } from './resources.js';
 import { STORIES } from './story.js';
 
-/** The three accrued influences whose rebirth snapshots are tracked. */
-export const INFLUENCE_KEYS = ['cultural_influence', 'production_influence', 'scientific_influence'] as const;
+/** The accrued influences whose rebirth snapshots are tracked. */
+export const INFLUENCE_KEYS = ['cultural_influence', 'production_influence', 'scientific_influence', 'aetheric_influence'] as const;
 export type InfluenceKey = typeof INFLUENCE_KEYS[number];
 
 /** Rebirths of history kept per influence type, most recent first. */

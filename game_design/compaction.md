@@ -46,7 +46,7 @@ The one-time story compaction at time travel is separate (see "Equipment" in
   loop: 1.5B, 15B, 150B...
 - **Drawing.** Progress is not stepped: every tick bills that tick's progress
   (its share of the copy's cost) from the **single largest** of cultural,
-  production and scientific influence (live stocks; the first listed wins a
+  production, scientific and aetheric influence (live stocks; the first listed wins a
   tie). If that stock cannot cover the tick's bill the tick makes no progress;
   the stocks are never pooled. World Influence is never drawn.
 - **Toggle.** Like a monument's: on to build, off to pause. Progress is kept

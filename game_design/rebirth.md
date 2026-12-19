@@ -108,7 +108,7 @@ the tick; it is a ledger. It holds:
   never resets).
 - `purchases` — which Faith buys are owned, and to what tier/count.
 - `influenceHistory` — per influence type (`cultural_influence`,
-  `production_influence`, `scientific_influence`), a depth-10 ring
+  `production_influence`, `scientific_influence`, `aetheric_influence`), a depth-10 ring
   (`INFLUENCE_HISTORY_DEPTH`) of prior births' snapshots, most-recent first:
   `WI(1)` is the latest loop, `WI(2)` the one before, and so on. A first-ever loop has empty rings.
 - `rebirthCount` — display only; not a gate.
@@ -128,8 +128,8 @@ the tick; it is a ledger. It holds:
   time travel; see `jobs.md`.
 
 The per-run influence resources (`cultural_influence`,
-`production_influence`, `scientific_influence`, and the derived
-`world_influence`) live on `resources` (so they reset each birth); only
+`production_influence`, `scientific_influence`, `aetheric_influence`, and the
+derived `world_influence`) live on `resources` (so they reset each birth); only
 their history snapshots persist, on `prestige`.
 
 ## Faith Power
@@ -270,14 +270,14 @@ across, never reset.
 ## World Influence
 
 A second prestige layer, but unlike Faith Power it is **derived, not
-banked**: World Influence is the live sum of three accrued influence
+banked**: World Influence is the live sum of four accrued influence
 resources, read at the moment it is needed, never accumulated tick by
 tick. Prior births' influences compound into faster influence and the
 monuments' Temple Boosts.
 
-### The three accrued influence resources
+### The four accrued influence resources
 
-Three influence resources are **true accrued resources** — they reset
+Four influence resources are **true accrued resources** — they reset
 each loop and accumulate tick by tick:
 
 - **`cultural_influence`** — co-produced: a resource's `productionInfluence`
@@ -307,12 +307,18 @@ each loop and accumulate tick by tick:
   co-produced: `manuscript` feeds it fully and `discourse` feeds half of its
   influence, at `1 unit per baseFactor` of net production.
 
+- **`aetheric_influence`** — accrued every tick by the jobs that pull aether
+  from the pool: 10 per unit of aether actually drawn (see
+  `game_design/mana.md`). It has its own history ring and is a component of
+  World Influence, but no monument reads it yet: the monuments' influence sinks
+  and their `historyLookback` reads are on the other three influence types.
+
 A co-producing source (plays, discourse, manuscript) that sits at its cap at
 the start of the tick multiplies its co-produced influence by the same capped
 multiplier (x1.25, up to x2.0) and adds the monuments' cap bonus.
 
 The accrual (`production_influence` and `scientific_influence`), cap bonus
-included, is multiplied by an **accrual multiplier** (below) before it is added.
+included, and the aether pull's `aetheric_influence` are multiplied by an **accrual multiplier** (below) before it is added.
 Co-produced influence (the cultural share and the scientific share from
 plays, discourse and manuscripts) arrives at the realized net production rate
 (each job's production minus consumption, summed per source), not from
@@ -327,13 +333,13 @@ the multiplier.
 property, computed at the point of read:
 
 ```
-world_influence = cultural_influence + production_influence + scientific_influence
+world_influence = cultural_influence + production_influence + scientific_influence + aetheric_influence
 ```
 
-It is never written by the tick. Its value follows the three components
+It is never written by the tick. Its value follows the four components
 live, so a snapshot taken at time travel captures the world's total momentum
 at that instant. Only the snapshot survives, on
-`prestige.influenceHistory`; the three components (and the derived
+`prestige.influenceHistory`; the four components (and the derived
 value) reset each loop. Faith Power is the only resource that never
 resets.
 

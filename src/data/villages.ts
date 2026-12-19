@@ -57,7 +57,7 @@ export const VILLAGE_PARTNERED_RESOURCES: readonly ResourceEnum[] = [
 ].filter((r) => MARKET_RESOURCES.includes(r as (typeof MARKET_RESOURCES)[number]));
 
 const EXPLORE_MORE_HINT = 'Hmm, maybe we could explore more.';
-const FAITH_POWERED_HINT = 'Hmm, maybe we need some faith works to find more.';
+const FAITH_POWERED_HINT = 'Hmm, maybe we need some faith works and exploration to find more.';
 
 /**
  * The outsider villages on the world map.
@@ -171,8 +171,8 @@ const VILLAGE_DEFS: ReadonlyArray<{
     // to command unseen powers of the sea and sky.
     // Aside: In the modern world, has great species diversity
     name: 'Srivijaya',
-    // 4x-ish village 4, then rounded off. (should hit normal/consistent exponential after this?)
-    discoveryThreshold: 250000,
+    // 3x-ish village 4, then rounded off. (should hit normal/consistent exponential after this?)
+    discoveryThreshold: 200000,
     discoveryHint: FAITH_POWERED_HINT,
     // Divination time must be present (held, not spent) to find it.
     requiresResources: { divination_time: 300 },

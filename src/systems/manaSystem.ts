@@ -8,7 +8,7 @@ import { MONUMENTS, MONUMENT_STEPS } from '../data/monuments.js';
 import { JOBS } from '../data/jobs.js';
 import { RESOURCES } from '../data/resources.js';
 import type { CappedResource, ResourceEnum } from '../data/resources.js';
-import { getAetherFloorSchedule, getDiffusedAetherFloor, AETHER_JOB_NEEDS, BOOSTABLE_DISTRICTS, DIVINER_PULL_RATE, CRYSTALLIZER_PULL_RATE, INFUSER_PULL_RATE, JOB_DISTRICT, SHAMAN_BOOST_COEF, SHAMAN_PULL_RATE, RESOURCE_DISTRICTS, SHAMAN_NEAR_CAP_FRACTION, SHAMAN_STEP_STOCK_MULTIPLE, SHAMAN_SWITCH_MARGIN, getAttunementMode } from '../data/mana.js';
+import { AETHERIC_INFLUENCE_PER_AETHER, getAetherFloorSchedule, getDiffusedAetherFloor, AETHER_JOB_NEEDS, BOOSTABLE_DISTRICTS, DIVINER_PULL_RATE, CRYSTALLIZER_PULL_RATE, INFUSER_PULL_RATE, JOB_DISTRICT, SHAMAN_BOOST_COEF, SHAMAN_PULL_RATE, RESOURCE_DISTRICTS, SHAMAN_NEAR_CAP_FRACTION, SHAMAN_STEP_STOCK_MULTIPLE, SHAMAN_SWITCH_MARGIN, getAttunementMode } from '../data/mana.js';
 import type { BoostableDistrict } from '../data/mana.js';
 import type { WorldState } from '../types/worldState.js';
 import { NEUTRAL_STATS } from '../data/species.js';
@@ -78,6 +78,22 @@ export function getManaCaptures(state: WorldState): Map<string, number> {
   }
 
   return captures;
+}
+
+/**
+ * The aetheric influence each puller job earns per second at its base rate:
+ * the aether it actually draws (`getManaCaptures`) times
+ * `AETHERIC_INFLUENCE_PER_AETHER`, before the influence accrual multiplier.
+ * Only jobs that drew something are listed.
+ */
+export function getAethericInfluenceBases(state: WorldState): Map<string, number> {
+  const bases = new Map<string, number>();
+
+  for (const [jobId, captured] of getManaCaptures(state)) {
+    if (captured > 0) {bases.set(jobId, captured * AETHERIC_INFLUENCE_PER_AETHER);}
+  }
+
+  return bases;
 }
 
 /** The mana the staffed shamans pull from the pool each second. */

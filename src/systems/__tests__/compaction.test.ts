@@ -276,6 +276,18 @@ describe('the compaction bill', () => {
       .toBeGreaterThan(0);
   });
 
+  it('draws from aetheric influence when it is the largest', () => {
+    expect.assertions(2);
+    const build = () => compactionWorld(1, {}, (world) => {
+      world.resources.aetheric_influence = 9e12;
+    });
+    const { engine, control } = tickWithControl(build);
+
+    expect(engine.getCompactionSource()).toBe('aetheric_influence');
+    expect(control.getState().resources.aetheric_influence - engine.getState().resources.aetheric_influence)
+      .toBeGreaterThan(0);
+  });
+
   it('makes no progress when the largest stock cannot cover the tick, even if the three together could', () => {
     expect.assertions(3);
     const draw = COMPACTION_BASE_INFLUENCE_COST * COMPACTION_PROGRESS_PER_SECOND * TICK_SECONDS;
@@ -283,6 +295,7 @@ describe('the compaction bill', () => {
       world.resources.cultural_influence = draw * 0.9;
       world.resources.production_influence = draw * 0.8;
       world.resources.scientific_influence = draw * 0.7;
+      world.resources.aetheric_influence = draw * 0.6;
     }));
 
     engine.runTicks(1);

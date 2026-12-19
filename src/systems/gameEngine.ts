@@ -33,7 +33,7 @@ import { getAetherFloorCost, MANA_FIRST_PULSE_TIME, MANA_HALF_LIFE, MANA_PULSE_B
 import type { ResearchQueueWarning } from './engineLogic.js';
 import type { ShamanAttunement } from '../data/mana.js';
 import { clampTooltipDelay } from '../data/settings.js';
-import { getJobShamanBoostState, getManaCapturePerSecond, getTotalManaCapturePerSecond, getAetherCapturePerWorkerState, getAetherFloorScheduleState, getAetherEfficiencyState, getDivinerEfficiencyState, getAetherPullMultiplierState, isAetherJobWorkingState, getShamanBoostState, resolveShamanDistrict } from './manaSystem.js';
+import { getAethericInfluenceBases, getJobShamanBoostState, getManaCapturePerSecond, getTotalManaCapturePerSecond, getAetherCapturePerWorkerState, getAetherFloorScheduleState, getAetherEfficiencyState, getDivinerEfficiencyState, getAetherPullMultiplierState, isAetherJobWorkingState, getShamanBoostState, resolveShamanDistrict } from './manaSystem.js';
 import { getJobWarnings } from './jobWarnings.js';
 import type { JobWarning } from './jobWarnings.js';
 import { REBIRTH_SPRING_DAY_TIME as _REBIRTH_SPRING_DAY_TIME, isFoodStarvedState, canRebirthState as canRebirthFn, isTechnologyResearchedState as isTechnologyResearchedFn, canResearchState as canResearchFn, canAffordResearchState as canAffordResearchFn, getTechLevelState, getTechMaterialCostState, hasRequiredEquipmentState, getTechResearchCostState, getTechQueuePlanState, hasResearchQueueState, getResearchQueueWarningsState, canQueueTechState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, meetsTechReqs, getFaithPowerGainedState, getFaithProductivityMultiplierState, getFaithResearchMultiplierState, getResourceCategory, canAffordFaithBuyState, getWorldInfluenceState, getJobTempleBoostState, isJobTempleBoostedState, getTempleBoostSlotsState, hasAnyMonumentBuiltState, isJobTempleBoostable, type TempleBoostSlot, getCapInfluenceBonusPerSecond, getCappedInfluenceMultiplier, hasProductionInfluenceState, getWiSlotEffects, type WiSlotEffect, getInfluenceAccrualMultiplierState, hasTradePartnerState, getTradableResourcesState, getExtraTradeRoutesState, getExtraTradeRoutesCostState, getDevotionLevelState, getDevotionCostState, getSmithPerkLevelState, getFaithTabOptionsState, getFaithTabsWithNewOptionsState, isSimpleFaithBuyOfferedState, getOfferedLineageStatsState, getSmithPerkCostState, getSingleYieldLevelState, getSingleYieldCostState, getExtraTradeRouteCapState, getMonumentCompleted, getMonumentProgress, isMonumentBuilding, isMonumentAvailableState, getMonumentCopyCostState, getMonumentStepCostState, getMonumentMaxTargetState, canAffordMonumentStepState, hasStorageForMonumentStepState, getMonumentJobSlots, hasRequiredSkillsState, isTechHiddenBySkillState, getEnabledBoostTechsState, isJobSteamPoweredState, isJobPoweredByState, isBoostTargetOnState } from './engineLogic.js';
@@ -594,10 +594,30 @@ class GameEngine {
       pulse();
     }
 
+    // The aether drawn this tick pays aetheric influence, before the pool
+    // shrinks by the same draw.
+    for (const amount of this.getAethericInfluencePerTick().values()) {
+      state.resources.aetheric_influence += amount;
+    }
+
     state.worldMana -= Math.min(state.worldMana, getTotalManaCapturePerSecond(state) * tickSeconds);
     state.worldMana *= Math.pow(0.5, tickSeconds / MANA_HALF_LIFE);
 
     state.shamanDistrict = resolveShamanDistrict(state);
+  }
+
+  /**
+   * The aetheric influence each puller job earns this tick: its base (the
+   * aether it actually draws, times `AETHERIC_INFLUENCE_PER_AETHER`) scaled by
+   * the influence accrual multiplier, like every other influence source.
+   */
+  private getAethericInfluencePerTick(): Map<string, number> {
+    const accrualMult = getInfluenceAccrualMultiplierState(this.state);
+    const tickSeconds = this.tickRate / 1000;
+
+    return new Map(
+      [...getAethericInfluenceBases(this.state)].map(([jobId, base]) => [jobId, base * tickSeconds * accrualMult]),
+    );
   }
 
   /** The latent mana in the world pool. */
@@ -4466,10 +4486,14 @@ class GameEngine {
     const overflow = this.computeOverflowAccrual();
     rates.production_influence += overflow.productionGain;
     rates.scientific_influence += overflow.scientificGain;
-    // world_influence is derived (the live sum of the three), not accrued;
-    // its rate is the sum of the three component rates.
+    // Aetheric influence: the aether the pullers draw (matches processMana).
+    for (const amount of this.getAethericInfluencePerTick().values()) {
+      rates.aetheric_influence += amount;
+    }
+    // world_influence is derived (the live sum of the four), not accrued;
+    // its rate is the sum of the four component rates.
     rates.world_influence
-      = rates.cultural_influence + rates.production_influence + rates.scientific_influence;
+      = rates.cultural_influence + rates.production_influence + rates.scientific_influence + rates.aetheric_influence;
 
     const marketRates = this.marketSystem.getTickRates();
     for (const key of RESOURCE_DISPLAY_ORDER) {
@@ -4732,6 +4756,8 @@ class GameEngine {
    *   With Production Influence owned the co-produced entries are listed too.
    * - `scientific_influence`: a single entry for research overflow, valued
    *   at `(overflow × SCIENTIFIC_INFLUENCE_FACTOR × cappedMultiplier + capBonus) × accrualMultiplier`.
+   * - `aetheric_influence`: one entry per puller job, valued at
+   *   `aether drawn × AETHERIC_INFLUENCE_PER_AETHER × accrualMultiplier`.
    *
    * The overflow-based entries project the post-production stock
    * (`state + netPerTickProduction`) to recover the overflow the tick sees
@@ -4745,11 +4771,18 @@ class GameEngine {
       resource !== 'cultural_influence'
       && resource !== 'production_influence'
       && resource !== 'scientific_influence'
+      && resource !== 'aetheric_influence'
     ) {
       return [];
     }
 
     const tps = this.ticksPerSecond();
+
+    if (resource === 'aetheric_influence') {
+      return [...this.getAethericInfluencePerTick()]
+        .map(([jobId, amount]) => ({ label: JOBS[jobId]?.name ?? jobId, value: amount * tps }))
+        .sort((a, b) => b.value - a.value);
+    }
 
     // Co-produced influence: the per-source entries of the same derivation
     // the rate path uses (net per-job rates, catalog share, accrual

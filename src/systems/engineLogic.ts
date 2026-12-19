@@ -358,8 +358,8 @@ export function getResourceCategory(resource: string): ResourceCategory | undefi
 // World Influence (Pillar D) — the compounding prestige layer.
 //
 // World Influence is a *derived* per-world value, not an accrued resource.
-// It is the sum of the three accrued influence resources at the moment it is
-// read: cultural_influence + production_influence + scientific_influence.
+// It is the sum of the four accrued influence resources at the moment it is
+// read: cultural + production + scientific + aetheric influence.
 // It resets each rebirth, and only its history snapshots (taken at
 // beginRebirth, one ring per influence type) survive on
 // `prestige.influenceHistory`. Each monument type reads one snapshot of its
@@ -377,8 +377,8 @@ export function getResourceCategory(resource: string): ResourceCategory | undefi
 // ---------------------------------------------------------------------------
 
 /**
- * The current World Influence: the sum of the three accrued influence
- * resources (cultural + production + scientific), read live. World Influence
+ * The current World Influence: the sum of the four accrued influence
+ * resources (cultural + production + scientific + aetheric), read live. World Influence
  * is never accumulated tick by tick — it is derived at the point of read.
  */
 export function getWorldInfluenceState(state: WorldState): number {
@@ -386,6 +386,7 @@ export function getWorldInfluenceState(state: WorldState): number {
     state.resources.cultural_influence
     + state.resources.production_influence
     + state.resources.scientific_influence
+    + state.resources.aetheric_influence
   );
 }
 

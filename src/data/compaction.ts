@@ -29,13 +29,14 @@ export const COMPACTION_BASE_INFLUENCE_COST = 1_500_000_000;
 export const COMPACTION_COPY_COST_MULTIPLIER = 10;
 
 /**
- * The influences a compaction can draw from: the non-world influences. Each
+ * The influences a compaction can draw from: the non-world influences (cultural, production, scientific, aetheric). Each
  * tick's bill comes from whichever holds the most at that moment.
  */
 export const COMPACTION_SOURCE_INFLUENCES: readonly InfluenceKey[] = [
   'cultural_influence',
   'production_influence',
   'scientific_influence',
+  'aetheric_influence',
 ];
 
 /** Progress within this of a whole copy counts as finished, so float drift never strands a copy. */

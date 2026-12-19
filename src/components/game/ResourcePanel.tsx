@@ -53,7 +53,7 @@ const ResourceRow = (props: {
   const isStalled = () => stall() !== undefined;
 
   // World Influence is derived (the live sum of cultural + production +
-  // scientific influence), never stored in state.resources. Read the three
+  // scientific + aetheric influence), never stored in state.resources. Read the three
   // component leaves from the reactive store so the amount updates each
   // tick — delegating to the engine would read its plain state, which is
   // invisible to the Solid store and would freeze the counter.
@@ -61,7 +61,7 @@ const ResourceRow = (props: {
     if (props.row.key === 'world_influence') {
       const r = gameState.getResources();
 
-      return r.cultural_influence + r.production_influence + r.scientific_influence;
+      return r.cultural_influence + r.production_influence + r.scientific_influence + r.aetheric_influence;
     }
 
     return gameState.getResources()[props.row.key];
@@ -177,7 +177,7 @@ const ResourceRow = (props: {
       }
     }
 
-    // Accrued influence resources (cultural / production / scientific): a
+    // Accrued influence resources (cultural / production / scientific / aetheric): a
     // per-source breakdown of what feeds this component of World Influence.
     // world_influence is derived and returns no breakdown.
     const influenceSources = gameState.getInfluenceBreakdown(props.row.key);

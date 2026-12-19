@@ -262,9 +262,10 @@ describe('debug-state takeover', () => {
  * N-1 most recent snapshots, most-recent first.
  */
 describe('debug state influence history is consistent across loops', () => {
-  const influenceKeys = INFLUENCE_KEYS;
   const loop1End = (brianRebirth1Payload as unknown as { pendingRebirth: { influenceSnapshot: Record<string, number> } })
     .pendingRebirth.influenceSnapshot;
+  // The recorded states carry rings only for the influences their snapshots hold.
+  const influenceKeys = INFLUENCE_KEYS.filter((key) => key in loop1End);
   const loop2End = loadDebugStatePayload(
     brian2RbReadyPayload as unknown as Parameters<typeof loadDebugStatePayload>[0],
   ).resources as unknown as Record<string, number>;

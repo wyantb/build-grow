@@ -542,6 +542,7 @@ describe('World Influence — history snapshot at rebirth', () => {
     r.cultural_influence = 1000;
     r.production_influence = 200;
     r.scientific_influence = 34;
+    r.aetheric_influence = 5;
     expect(engine.getInfluenceHistory()).toEqual({});
 
     engine.beginRebirth();
@@ -549,6 +550,7 @@ describe('World Influence — history snapshot at rebirth', () => {
       cultural_influence: 1000,
       production_influence: 200,
       scientific_influence: 34,
+      aetheric_influence: 5,
     });
     engine.confirmRebirth();
 
@@ -556,6 +558,7 @@ describe('World Influence — history snapshot at rebirth', () => {
       cultural_influence: [1000],
       production_influence: [200],
       scientific_influence: [34],
+      aetheric_influence: [5],
     });
     // The new world's influence components reset to 0, so the derived sum is 0.
     expect(engine.getWorldInfluence()).toBe(0);

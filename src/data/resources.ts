@@ -642,9 +642,11 @@ export const RESOURCES = {
   /**
    * Aetheric influence, the mana counterpart of the other influence resources.
    *
-   * An influence resource that resets each rebirth. Nothing
-   * produces it yet; it is visible once the avatar knows both Faith Instinct
-   * and Mana Instinct.
+   * An accrued influence resource that resets each rebirth. Every job that
+   * pulls aether from the pool earns it: `AETHERIC_INFLUENCE_PER_AETHER` per
+   * unit of aether actually drawn, scaled by the influence accrual
+   * multiplier. It is visible once the avatar knows both Faith Instinct and
+   * Mana Instinct.
    */
   aetheric_influence: makeResource({
     capped: false,
@@ -664,8 +666,9 @@ export const RESOURCES = {
    * World Influence, the compounding prestige layer (Pillar D).
    *
    * A *derived* influence resource — not accrued tick by tick. It is the
-   * sum of the three accrued influence resources at the moment it is read:
-   * `cultural_influence + production_influence + scientific_influence`.
+   * sum of the four accrued influence resources at the moment it is read:
+   * `cultural_influence + production_influence + scientific_influence +
+   * aetheric_influence`.
    * It resets each rebirth; only its history snapshots (taken at each
    * rebirth) survive, on `prestige.influenceHistory`, and those drive the
    * production boost and the accrual multiplier for future worlds.

@@ -35,6 +35,12 @@ export const MANA_HALF_LIFE = 90;
 export const SHAMAN_PULL_RATE = 0.00325;
 
 /**
+ * Aetheric influence a puller job earns per unit of aether it actually draws
+ * from the pool, before the influence accrual multiplier.
+ */
+export const AETHERIC_INFLUENCE_PER_AETHER = 10;
+
+/**
  * The strength of the district boost:
  * `1 + SHAMAN_BOOST_COEF × log10(1 + capturedPerSecond)`.
  * A placeholder until the boost is balanced.

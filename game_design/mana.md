@@ -42,6 +42,16 @@ knows the `mana_instinct` skill.
   multiplied by `0.5^(tickSeconds / MANA_HALF_LIFE)`.
 - **Tick order.** Production reads the pool as the last tick left it. Then the
   tick adds any due pulse, takes the shamans' pull, and decays what is left.
+- **Aetheric influence.** Every job that pulls from the pool (shaman, diviner,
+  infuser, crystallizer) earns `aetheric_influence` at
+  `AETHERIC_INFLUENCE_PER_AETHER` (10) per unit of aether it actually draws:
+  its capture for the tick (never more than the pool plus the floor leaves it
+  after the pullers above it), not the amount it asked for. That base is scaled by the influence accrual
+  multiplier (friendly villages, monument accrual), like every other
+  influence. It is accrued in the tick's mana step, and the rate and the
+  resource tooltip's Contributions list (one line per puller job) read the
+  same derivation. A puller that draws nothing earns nothing. The resource
+  is a component of World Influence.
 - **Visibility.** The pool indicator needs only `mana_instinct`. The
   `aetheric_influence` resource stays hidden until the avatar knows
   `mana_knowledge`.
