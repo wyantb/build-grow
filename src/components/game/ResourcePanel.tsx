@@ -3,7 +3,7 @@ import type { Component } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { getGameState } from '../../hooks/useGameState.js';
 import { formatExact, formatNumber } from '../../utils/formatNumber.js';
-import { timeToFull, formatTime } from '../../utils/formatTimeToAfford.js';
+import { timeToEmpty, timeToFull, formatTime } from '../../utils/formatTimeToAfford.js';
 import Tooltip from '../ui/Tooltip.js';
 import { WarningIcon } from '../ui/icons.js';
 import { RESOURCES } from '../../data/resources.js';
@@ -207,10 +207,18 @@ const ResourceRow = (props: {
     if (props.row.cappedKey) {
       const amount = gameState.getResources()[props.row.key];
       const maxStorage = gameState.getMaxStorage(props.row.cappedKey);
-      const ttf = timeToFull(amount, maxStorage, rate);
-
       parts.push(<div class="tooltip-divider" />);
-      parts.push(<div>Time to full: {formatTime(ttf ?? 0)}</div>);
+      if (rate < 0) {
+        // Draining: count down to empty. At or below zero (food can go
+        // negative on purpose) there is nothing left to count, so no line.
+        const tte = timeToEmpty(amount, rate);
+        if (tte !== undefined) {
+          parts.push(<div>Time to empty: {formatTime(tte)}</div>);
+        }
+      } else {
+        const ttf = timeToFull(amount, maxStorage, rate);
+        parts.push(<div>Time to full: {formatTime(ttf ?? 0)}</div>);
+      }
     }
 
     return <>{parts}</>;

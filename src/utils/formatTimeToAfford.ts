@@ -87,6 +87,24 @@ export function timeToFull(
 }
 
 /**
+ * How many seconds until a draining resource runs out at the current
+ * negative rate.
+ *
+ * Returns `undefined` when the resource is not draining (rate is zero or
+ * positive) or is already at or below zero, so there is nothing left to
+ * count down.
+ */
+export function timeToEmpty(
+  amount: number,
+  rate: number,
+): number | undefined {
+  if (rate >= 0) {return undefined;}
+  if (amount <= 0) {return undefined;}
+
+  return amount / -rate;
+}
+
+/**
  * Format a duration in seconds for display.
  *
  * <= 0: "now"

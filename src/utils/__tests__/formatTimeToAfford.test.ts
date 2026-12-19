@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { timeToFull, timeToIncome, timeToAvailable, formatTime } from '../formatTimeToAfford.js';
+import { timeToEmpty, timeToFull, timeToIncome, timeToAvailable, formatTime } from '../formatTimeToAfford.js';
 import type { Resource } from '../../types/worldState.js';
 import { EMPTY_RESOURCE_BASE, fillResource } from '../../data/resources.js';
 
@@ -44,6 +44,25 @@ describe('timeToFull', () => {
     expect.assertions(1);
     // 0/10000 at 5/s → 2000s
     expect(timeToFull(0, 10000, 5)).toBe(2000);
+  });
+});
+
+describe('timeToEmpty', () => {
+  it('divides the amount by the drain rate', () => {
+    expect.assertions(1);
+    expect(timeToEmpty(100, -5)).toBe(20);
+  });
+
+  it('returns undefined when the rate is not negative', () => {
+    expect.assertions(2);
+    expect(timeToEmpty(100, 0)).toBeUndefined();
+    expect(timeToEmpty(100, 5)).toBeUndefined();
+  });
+
+  it('returns undefined when the amount is at or below zero', () => {
+    expect.assertions(2);
+    expect(timeToEmpty(0, -5)).toBeUndefined();
+    expect(timeToEmpty(-20, -5)).toBeUndefined();
   });
 });
 
