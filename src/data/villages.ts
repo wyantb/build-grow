@@ -192,8 +192,7 @@ const VILLAGE_DEFS: ReadonlyArray<{
   },
   {
     id: 'village-6',
-    // TODO BRIAN: placeholder name.
-    name: 'Village 6',
+    name: 'Atlantis',
     discoveryThreshold: 400000,
     discoveryHint: FAITH_POWERED_HINT,
     requiresResources: { divination_time: 600 },

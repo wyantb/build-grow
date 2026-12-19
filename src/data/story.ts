@@ -112,11 +112,11 @@ export const STORIES = {
   },
   village6: {
     id: 'story-village-6',
-    text: '(Village 6) story-village-6', // TODO BRIAN: placeholder story text.
+    text: '(Atlantis) story-village-6', // TODO BRIAN: placeholder story text.
   },
   village6Friendly: {
     id: 'story-village-6-friendly',
-    text: '(Village 6) story-village-6-friendly', // TODO BRIAN: placeholder story text.
+    text: '(Atlantis) story-village-6-friendly', // TODO BRIAN: placeholder story text.
   },
 } as const satisfies Record<string, StoryBeat>;
 
