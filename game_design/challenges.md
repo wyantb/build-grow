@@ -10,6 +10,9 @@ Each challenge lists its **Type** (what the loop resets), **Restrictions**,
 Rewards read as permanent bonuses, so the per-completion bonus is small and
 the last completion of a sequence pays extra.
 
+Misc reward ideas:
+allow temple boost to affect aetheric jobs (series; acts as increase on each job's COEF)
+
 ## Shared rules
 
 - **A standard challenge reset** clears World Influence from prior loops
