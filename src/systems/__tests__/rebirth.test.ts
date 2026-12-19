@@ -822,3 +822,31 @@ describe('the first village friendlyBoost', () => {
     expect(engine.getPendingRebirth()?.composition['elf']).toBeUndefined();
   });
 });
+
+describe('the pause in the time travel view', () => {
+  it('pauses the game when time travel begins', () => {
+    expect.assertions(2);
+    const engine = worldReadyForRebirth();
+
+    expect(engine.getSettings().paused).toBe(false);
+
+    engine.beginRebirth();
+
+    expect(engine.getSettings().paused).toBe(true);
+  });
+
+  it('refuses to resume while a rebirth is pending', () => {
+    expect.assertions(2);
+    const engine = worldReadyForRebirth();
+
+    engine.beginRebirth();
+    engine.setPaused(false);
+
+    expect(engine.getSettings().paused).toBe(true);
+
+    engine.confirmRebirth();
+    engine.setPaused(false);
+
+    expect(engine.getSettings().paused).toBe(false);
+  });
+});

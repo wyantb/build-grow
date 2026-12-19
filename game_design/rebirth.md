@@ -38,6 +38,10 @@ ascension arrives, the tab can be relabeled and loops wrapped by it.
 
 ## The time travel view
 
+Entering the view pauses the game, and the pause cannot be lifted while the
+view is open (the header button and the space bar do nothing), so no game time
+passes there. The new loop starts paused.
+
 Five tabs:
 
 - **Avatar.** The text "This is You!" and the avatar's **skills**: permanent

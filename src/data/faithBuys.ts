@@ -105,7 +105,7 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
     id: 'foundation_storage',
     name: 'Foundation - Storage',
     description: '+25% to non-research storage caps. One-time.',
-    cost: 1,
+    cost: 3,
     repeatable: false,
   },
   foundation_productivity: {

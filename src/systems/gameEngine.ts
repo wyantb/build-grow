@@ -464,9 +464,12 @@ class GameEngine {
     this.notify();
   }
 
-  /** Hold the game clock still, or let it run. */
+  /**
+   * Hold the game clock still, or let it run. While a rebirth is pending the
+   * clock stays held: no game time passes in the Time Travel view.
+   */
   setPaused(paused: boolean): void {
-    this.state.settings.paused = paused;
+    this.state.settings.paused = paused || this.getPendingRebirth() !== null;
     this.notify();
   }
 
@@ -2880,6 +2883,10 @@ class GameEngine {
       ),
       equipment: {},
     };
+
+    // Entering the Time Travel view holds the clock. The new loop inherits
+    // the pause, so the player starts it paused.
+    this.state.settings.paused = true;
 
     // The Faith Power this rebirth earns is banked now, not at confirm: the
     // rebirth is irreversible, and the player spends it in this very view
