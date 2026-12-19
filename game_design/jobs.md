@@ -80,7 +80,7 @@ position.
 
 A job may list `affectsResources`: resources it influences without producing
 or consuming them. The Supply Administrator lists paper and research, since it
-lifts the output of paper makers, philosophers and scribes. A resource's tab
+lifts the output of paper makers, philosophers and scribes. The Diviner lists geo knowledge (maps), since it boosts explorers. A resource's tab
 and the Jobs-tab resource filter treat such a job as using every resource it
 lists, so it appears (with its building) under each of them.
 

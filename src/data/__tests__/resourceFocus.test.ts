@@ -224,16 +224,21 @@ describe('useResourceFocus (eligibility + signal)', () => {
 });
 
 describe('affectsResources', () => {
-  it('lists the supply administrator for every resource it affects', () => {
-    expect.assertions(1 + 3 * (JOBS['supply_administrator']!.affectsResources?.length ?? 0));
-    const affected = JOBS['supply_administrator']!.affectsResources ?? [];
+  it.each(['supply_administrator', 'diviner'])('lists %s for every resource it affects', (jobId) => {
+    expect.assertions(1 + 3 * (JOBS[jobId]!.affectsResources?.length ?? 0));
+    const affected = JOBS[jobId]!.affectsResources ?? [];
 
     expect(affected.length).toBeGreaterThan(0);
     for (const key of affected) {
-      expect(jobUsesResource('supply_administrator', key)).toBe(true);
-      expect(getResourceTabEntries(key, ['supply_administrator']).jobIds).toEqual(['supply_administrator']);
-      expect(getResourceTabEntries(key, []).buildingIds.has(JOBS['supply_administrator']!.buildingId!)).toBe(true);
+      expect(jobUsesResource(jobId, key)).toBe(true);
+      expect(getResourceTabEntries(key, [jobId]).jobIds).toEqual([jobId]);
+      expect(getResourceTabEntries(key, []).buildingIds.has(JOBS[jobId]!.buildingId!)).toBe(true);
     }
+  });
+
+  it('lists the diviner on the maps tab', () => {
+    expect.assertions(1);
+    expect(JOBS['diviner']!.affectsResources).toContain('geo_knowledge');
   });
 
   it('leaves a job without the field unaffected', () => {

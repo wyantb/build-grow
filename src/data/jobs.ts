@@ -258,6 +258,8 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     consumption: ZERO,
     aetherTech: true,
     noTempleBoost: true,
+    // The heavens boost explorers, who draw the maps.
+    affectsResources: ['geo_knowledge'],
     targetConfig: { consumptionPerExtraTarget: 0.9 },
     boosts: {
       perWorker: 0.5,
@@ -753,7 +755,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   },
   infuser: {
     id: 'infuser',
-    name: 'Infuser',
+    name: 'Oil Infuser',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Steeps oil in the world aether until it holds its shape. Pulls harder on the aether pool than any other job, and works only while enough of it reaches them; the more they capture, the more they make. Needs oil on hand.',
     capacity: 0, // set dynamically from buildings
