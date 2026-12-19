@@ -254,9 +254,10 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     canDefault: false,
     buildingId: 'scrying_pavilion',
     // 0.2 divination time/tick → 1 second of divining per second worked.
-    production: { research: 0.1, divination_time: 0.2 },
+    production: { divination_time: 0.2 },
     consumption: ZERO,
     aetherTech: true,
+    noTempleBoost: true,
     targetConfig: { consumptionPerExtraTarget: 0.9 },
     boosts: {
       perWorker: 0.5,
@@ -776,8 +777,8 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     canDefault: false,
     buildingId: 'crystallization_hall',
     aetherTech: true,
-    aetherProportional: true,
     noTempleBoost: true,
+    aetherProportional: true,
     // Placeholder rate (see `game_design/mana.md`, Crystallizers): 1 crystal
     // per 25 aether captured is 0.04 crystals per aether per second, or 0.008
     // per tick for each aether a worker captures per second.
