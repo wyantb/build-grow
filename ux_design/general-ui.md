@@ -430,7 +430,10 @@ explains the counts after a `.tooltip-divider`.
 A discovered (not yet friendly) village's trade line reads "Will open to
 trade when friendly (at N cultural or scientific influence):" followed by
 the resources. N is the village's `friendlyThreshold`; the larger of the
-two influences is compared, never their sum.
+two influences is compared, never their sum. A village with
+`friendlyRequiresResources` appends ", while holding" and those resources
+(held, not spent). A village with no trade resources shows the same condition
+as "Turns friendly at ...". `describeFriendlyCondition` words it.
 
 ## Tooltips
 

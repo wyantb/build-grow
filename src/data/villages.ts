@@ -1,5 +1,7 @@
 import type { Village } from '../types/worldState.js';
+import { RESOURCES } from './resources.js';
 import type { ResourceEnum, ResourceOptional } from './resources.js';
+import { formatNumber } from '../utils/formatNumber.js';
 import { MARKET_RESOURCES } from './market.js';
 import { STORIES } from './story.js';
 
@@ -38,6 +40,7 @@ const VILLAGE_TRADE_PARTNERS: ReadonlyArray<{
   { villageId: 'village-3', resources: ['paper'] },
   { villageId: 'village-4', resources: ['clay', 'glass'] },
   { villageId: 'village-5', resources: ['iron_ore', 'iron', 'zinc'] },
+  { villageId: 'village-6', resources: ['coal', 'lime', 'sand', 'steel', 'brass'] },
 ];
 
 /**
@@ -222,4 +225,18 @@ export function createInitialVillages(): Village[] {
     },
     status: 'undiscovered' as const,
   }));
+}
+
+/**
+ * The condition for a village to turn friendly, as the Diplomacy tab words it:
+ * the influence threshold, plus any resources that must be held (not spent).
+ */
+export function describeFriendlyCondition(
+  village: Pick<Village, 'friendlyThreshold' | 'friendlyRequiresResources'>,
+): string {
+  const held = Object.entries(village.friendlyRequiresResources ?? {})
+    .map(([key, amount]) => `${formatNumber(amount)} ${RESOURCES[key as ResourceEnum]?.name ?? key}`);
+  const influence = `${formatNumber(village.friendlyThreshold)} cultural or scientific influence`;
+
+  return held.length > 0 ? `${influence}, while holding ${held.join(', ')}` : influence;
 }

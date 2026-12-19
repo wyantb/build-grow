@@ -6,7 +6,9 @@ import { getJobWarnings } from '../jobWarnings.js';
 import { DIVINER_AETHER_NEED, DIVINER_PULL_RATE, SHAMAN_PULL_RATE } from '../../data/mana.js';
 import { JOBS } from '../../data/jobs.js';
 import { TECHNOLOGIES } from '../../data/technologies.js';
-import { createInitialVillages } from '../../data/villages.js';
+import { formatNumber } from '../../utils/formatNumber.js';
+import { RESOURCES } from '../../data/resources.js';
+import { createInitialVillages, describeFriendlyCondition } from '../../data/villages.js';
 import { SPECIES } from '../../data/species.js';
 import { TICKS_PER_SECOND } from '../ticks.js';
 import type { WorldState } from '../../types/worldState.js';
@@ -333,6 +335,15 @@ describe('village 6', () => {
       .toBe(villages.findIndex((v) => v.id === village5().id) + 1);
     expect(village6().discoveryHint).toBe(village5().discoveryHint);
     expect(village6().friendlyThreshold).toBe(village5().friendlyThreshold * 15);
+  });
+
+  it('words the oil requirement into its friendly condition, and leaves plain villages without one', () => {
+    expect.assertions(3);
+    const oil = RESOURCES['infused_oil']!.name;
+
+    expect(describeFriendlyCondition(village6())).toContain(`${formatNumber(oilNeeded())} ${oil}`);
+    expect(describeFriendlyCondition(village6())).toContain('while holding');
+    expect(describeFriendlyCondition(village5())).not.toContain('holding');
   });
 
   it('is found on divination time alone, without needing infused oil', () => {

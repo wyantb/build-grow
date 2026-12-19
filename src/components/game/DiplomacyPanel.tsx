@@ -3,7 +3,7 @@ import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
 import { formatNumber } from '../../utils/formatNumber.js';
 import { RESOURCES } from '../../data/resources.js';
-import { getVillageTradeResources } from '../../data/villages.js';
+import { describeFriendlyCondition, getVillageTradeResources } from '../../data/villages.js';
 import { getVillageInfluenceMultiplier, VILLAGE_INFLUENCE_MULTIPLIER } from '../../data/monuments.js';
 import type { Village } from '../../types/worldState.js';
 
@@ -88,10 +88,18 @@ const DiplomacyPanel: Component = () => {
                         <span class="village-trades-label">
                           {friendly
                             ? 'Opens to trade:'
-                            : `Will open to trade when friendly (at ${formatNumber(village.friendlyThreshold)} cultural or scientific influence):`}
+                            : `Will open to trade when friendly (at ${describeFriendlyCondition(village)}):`}
                         </span>
                         <span class="village-trades-list">
                           {tradeResources.map((r) => RESOURCES[r]?.name ?? r).join(', ')}
+                        </span>
+                      </div>
+                    </Show>
+
+                    <Show when={!friendly && tradeResources.length === 0}>
+                      <div class="village-trades">
+                        <span class="village-trades-label">
+                          {`Turns friendly at ${describeFriendlyCondition(village)}.`}
                         </span>
                       </div>
                     </Show>
