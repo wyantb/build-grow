@@ -207,7 +207,7 @@ export const MONUMENTS: MonumentType[] = [
     jobSlots: { philosopher: 1, research_assistant: 1, librarian: 1 },
     influenceType: 'scientific_influence',
     historyLookback: 2,
-    devotion: { name: 'Scientific Devotion', costs: [12, 17] },
+    devotion: { name: 'Scientific Devotion', costs: [10, 15] },
   },
   {
     id: 'temple_of_the_muse',
@@ -237,7 +237,7 @@ export const MONUMENTS: MonumentType[] = [
     jobSlots: { artist: 1, sculptor: 1, artisan: 1 },
     influenceType: 'cultural_influence',
     historyLookback: 3,
-    devotion: { name: 'Muse Devotion', costs: [13, 20] },
+    devotion: { name: 'Muse Devotion', costs: [15, 20] },
   },
 ];
 
