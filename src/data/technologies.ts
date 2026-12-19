@@ -937,7 +937,7 @@ export const TECHNOLOGIES = {
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'The device the gnomes maintained taught you to press influence into something denser. Unlocks the Compactor Hut and the compactor, and the compaction project in the City Center. Each further level allows one more Compactor Hut.',
     researchCost: 25_000,
-    prereqs: [],
+    prereqs: ['monuments'],
     period: 'belle_epoque',
     requiresSkills: ['faith_production_knowledge'],
     infinite: true,
