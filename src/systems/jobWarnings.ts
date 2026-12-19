@@ -1,4 +1,5 @@
 import { JOBS } from '../data/jobs.js';
+import { COMPACTION_PROJECT } from '../data/compaction.js';
 import { isAetherJobWorkingState, isDivinerWorkingState } from './manaSystem.js';
 import { getEnabledBoostTechsState, isFoodStarvedState, isJobPoweredByState } from './engineLogic.js';
 import { LOW_MANA_SENSITIVITY_THRESHOLD } from '../data/jobWarnings.js';
@@ -24,6 +25,10 @@ export interface JobWarning {
  * A staffed compactor warns while the compaction project is toggled off, since
  * the compactor then makes no progress.
  *
+ * A project that is switched on or has a target (the compaction project) while
+ * the job that builds it has no workers warns on that job, since it makes no
+ * progress.
+ *
  * A staffed diviner warns while the aether reaching them is below what they
  * need to work, since they then boost nothing.
  *
@@ -46,7 +51,7 @@ export function getJobWarnings(state: WorldState): JobWarning[] {
     if (job.id === 'farmer' && isFoodStarvedState(state)) {
       warnings.push({ kind: 'no_food', jobId: job.id });
     }
-    if (job.id === 'compactor' && job.workers > 0 && !state.compaction.building) {
+    if (job.id === COMPACTION_PROJECT.jobId && job.workers > 0 && !state.compaction.building) {
       warnings.push({ kind: 'idle_compactor', jobId: job.id });
     }
     if (job.id === 'diviner' && job.workers > 0 && !isDivinerWorkingState(state)) {
@@ -71,6 +76,12 @@ export function getJobWarnings(state: WorldState): JobWarning[] {
         warnings.push({ kind: 'low_mana_sensitivity', jobId: job.id, speciesId, value });
       }
     }
+  }
+
+  const compaction = state.compaction;
+
+  if ((compaction.building || compaction.target !== undefined) && !((state.jobs[COMPACTION_PROJECT.jobId]?.workers ?? 0) > 0)) {
+    warnings.push({ kind: 'unstaffed_project', jobId: COMPACTION_PROJECT.jobId });
   }
 
   return warnings;

@@ -549,6 +549,11 @@ const JobRow: Component<{
       return 'Your compactors are idle: the compaction project in the City Center is switched off. Switch it on to start compacting.';
     }
 
+    if (w.kind === 'unstaffed_project') {
+      // TODO BRIAN: Claude-written copy, needs a flavor pass.
+      return 'A project in the City Center is switched on, but nobody works this job, so it makes no progress. Assign workers here.';
+    }
+
     if (w.kind === 'unpowered_driller') {
       // TODO BRIAN: Claude-written copy, needs a flavor pass.
       return 'This driller is bringing up no oil. It needs a working steam engineer and a working diviner, each working its oil driller option.';

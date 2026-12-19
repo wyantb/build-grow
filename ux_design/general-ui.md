@@ -175,6 +175,12 @@ Job warnings), the City Center tab in the main tab bar shows the standard
 Center carries the same icon, and the compaction project's heading shows the
 `.job-warning-icon` with a tooltip.
 
+The `unstaffed_project` job warning (a project switched on or with a target,
+and no workers on the job that builds it) uses the same three places: the City
+Center tab (its tooltip gains a line saying to assign workers), the Projects
+tab and the project's heading, where its own tooltip tells the player to assign
+compactors on the Jobs tab. Either warning lights those icons.
+
 ## Research queue marks
 
 A queued tech button (`.research-btn-queued`) has an accent border, in light

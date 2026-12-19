@@ -278,6 +278,7 @@ const MonumentGroup: Component<{ id: string }> = (props) => {
 const CompactionGroup: Component = () => {
   const gameState = getGameState();
   const idle = createMemo(() => gameState.getJobWarnings().some((w) => w.kind === 'idle_compactor'));
+  const unstaffed = createMemo(() => gameState.getJobWarnings().some((w) => w.kind === 'unstaffed_project'));
 
   const completed = createMemo(() => gameState.getCompactionCompleted());
   const progress = createMemo(() => gameState.getCompactionProgress());
@@ -318,6 +319,12 @@ const CompactionGroup: Component = () => {
           <Show when={idle()}>
             {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
             <Tooltip content="Your compactors are idle: switch the compaction project on." placement="right">
+              <span class="job-warning-icon" tabindex="0"><WarningIcon /></span>
+            </Tooltip>
+          </Show>
+          <Show when={unstaffed()}>
+            {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+            <Tooltip content="Nobody is working as a compactor, so this project makes no progress. Assign compactors on the Jobs tab." placement="right">
               <span class="job-warning-icon" tabindex="0"><WarningIcon /></span>
             </Tooltip>
           </Show>
@@ -386,7 +393,7 @@ const CityCenterPanel: Component = () => {
     return true;
   }));
   const shownTab = createMemo<CityCenterTab>(() => visibleTabs().some((tab) => tab.id === activeTab()) ? activeTab() : 'all');
-  const compactionIdle = createMemo(() => gameState.getJobWarnings().some((w) => w.kind === 'idle_compactor'));
+  const compactionIdle = createMemo(() => gameState.getJobWarnings().some((w) => w.kind === 'idle_compactor' || w.kind === 'unstaffed_project'));
 
   const popCapacity = createMemo(() => gameState.getPopulationCapacity());
   const cityHousing = createMemo(() => gameState.state.cityCenter.housing);

@@ -70,6 +70,10 @@ The one-time story compaction at time travel is separate (see "Equipment" in
   warning icon on the City Center tab, on its Projects tab and on the
   project's heading. An unstaffed hut never warns; a project that is on but
   waiting for influence does not warn.
+- **Unstaffed warning.** With the toggle on or a target set and no one working
+  the compactor job (`COMPACTION_PROJECT.jobId`), the `unstaffed_project` job
+  warning is active (see "Job warnings" in `jobs.md`). It shows on the
+  compactor job's row and in the same City Center places as the idle warning.
 - **Per-world.** Copies completed and progress live on `WorldState.compaction`
   and reset at time travel.
 - **Rates.** The draw is a purchase, like a monument step: it does not appear in

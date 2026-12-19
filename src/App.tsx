@@ -323,6 +323,7 @@ const VillageView: Component<{
   const idleCount = createMemo(() => gameState.getUnlimitedJobWorkerCount());
   const warningCount = createMemo(() => gameState.getJobWarnings().length);
   const compactionIdle = createMemo(() => gameState.getJobWarnings().some((w) => w.kind === 'idle_compactor'));
+  const projectUnstaffed = createMemo(() => gameState.getJobWarnings().some((w) => w.kind === 'unstaffed_project'));
   const unassignedTempleBoosts = createMemo(() => gameState.getUnassignedTempleBoostCount());
 
   const idleTooltip = createMemo(() => (
@@ -499,11 +500,16 @@ const VillageView: Component<{
                   {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
                   Your compactors are idle: switch the compaction project on.
                 </Show>
+                <Show when={projectUnstaffed()}>
+                  <div class="tooltip-divider" />
+                  {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+                  A project is switched on but nobody works the job that builds it: assign workers on the Jobs tab.
+                </Show>
               </>
             )}
             badge={(
               <>
-                {compactionIdle() ? <span class="tab-warning"><WarningIcon size={14} /></span> : null}
+                {compactionIdle() || projectUnstaffed() ? <span class="tab-warning"><WarningIcon size={14} /></span> : null}
                 {monumentCounts().startable > 0
                   ? <TabBadge value={`${monumentCounts().building} / ${monumentCounts().startable}`} />
                   : null}

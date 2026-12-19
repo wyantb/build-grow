@@ -4,6 +4,7 @@ import { createTestWorld } from './testWorld.js';
 import { JOBS } from '../../data/jobs.js';
 import { LOW_MANA_SENSITIVITY_THRESHOLD } from '../../data/jobWarnings.js';
 import { DEFAULT_SPECIES_ID, SPECIES } from '../../data/species.js';
+import { COMPACTION_PROJECT } from '../../data/compaction.js';
 
 const OTHER_SPECIES = SPECIES.find((s) => s.id !== DEFAULT_SPECIES_ID)!.id;
 const LOW = LOW_MANA_SENSITIVITY_THRESHOLD - 1;
@@ -74,5 +75,39 @@ describe('job warnings: no food', () => {
     starved.resources.food = 10;
 
     expect(getJobWarnings(starved).some((w) => w.kind === 'no_food')).toBe(false);
+  });
+});
+
+describe('job warnings: unstaffed project', () => {
+  const jobId = COMPACTION_PROJECT.jobId;
+  const unstaffed = { kind: 'unstaffed_project', jobId };
+
+  it('warns while the project is on and nobody works its job', () => {
+    expect.assertions(2);
+    const state = createTestWorld({});
+
+    state.compaction = { completed: 0, progress: 0, building: true };
+
+    expect(getJobWarnings(state)).toContainEqual(unstaffed);
+
+    state.jobs[jobId]!.workers = 1;
+
+    expect(getJobWarnings(state)).not.toContainEqual(unstaffed);
+  });
+
+  it('warns for a target set in advance even with the toggle off', () => {
+    expect.assertions(1);
+    const state = createTestWorld({});
+
+    state.compaction = { completed: 0, progress: 0, building: false, target: 2 };
+
+    expect(getJobWarnings(state)).toContainEqual(unstaffed);
+  });
+
+  it('does not warn while the project is off with no target', () => {
+    expect.assertions(1);
+    const state = createTestWorld({});
+
+    expect(getJobWarnings(state).some((w) => w.kind === 'unstaffed_project')).toBe(false);
   });
 });

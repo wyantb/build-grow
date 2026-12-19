@@ -204,6 +204,13 @@ every read, and nothing is saved.
   also shows on the City Center tab, the City Center's Projects tab and the
   project's heading. Unstaffed, or with the project on, it never warns.
 
+- **Unstaffed project.** A project that is switched on or has a target (the
+  compaction project) while the job that builds it has no workers warns on that
+  job, since it makes no progress. The project def names the job
+  (`COMPACTION_PROJECT.jobId`). It shows on the job's row, the City Center tab,
+  the City Center's Projects tab and the project's heading. A project that is
+  off with no target never warns.
+
 The Jobs tab shows a warning icon while any warning is active and its tooltip
 gives the count. The job's row shows the icon beside its name, with a tooltip
 naming the species and its value, or, for an idle booster, saying the booster

@@ -36,6 +36,11 @@ export const JOB_WARNING_KINDS = {
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     label: 'Driller needs a steam engineer and a diviner',
   },
+  unstaffed_project: {
+    id: 'unstaffed_project',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    label: 'Project has no workers',
+  },
   idle_compactor: {
     id: 'idle_compactor',
     label: 'Compactor not compacting',
