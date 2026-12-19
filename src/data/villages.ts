@@ -200,7 +200,8 @@ const VILLAGE_DEFS: ReadonlyArray<{
     discoveryHint: FAITH_POWERED_HINT,
     requiresResources: { divination_time: 600 },
     // Infused oil must be present (held, not spent) to befriend it.
-    friendlyRequiresResources: { infused_oil: 10 },
+    // ~10min of production w/ _no_ aether boosts, powering 1div 2infusers
+    friendlyRequiresResources: { infused_oil: 5 },
     // 15x village 5.
     friendlyThreshold: 56_250_000_000,
     discoveryStoryId: STORIES.village6.id,
