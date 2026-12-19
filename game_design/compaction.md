@@ -50,9 +50,19 @@ The one-time story compaction at time travel is separate (see "Equipment" in
   tie). If that stock cannot cover the tick's bill the tick makes no progress;
   the stocks are never pooled. World Influence is never drawn.
 - **Toggle.** Like a monument's: on to build, off to pause. Progress is kept
-  while paused. It turns itself off when a copy completes. It can only be
+  while paused. It turns itself off when the target is reached. It can only be
   turned on once the tech is researched. The status is Paused, No compactor at
   work, Waiting for influence, or Compacting.
+- **Target.** The project has a target, the copy count this loop it runs up to
+  (`CompactionProgress.target`). Turning the toggle on with no target, or one
+  at or below the copies finished, sets it to `completed + 1`. A target set in
+  advance keeps the toggle on from copy to copy until the count is reached,
+  then the target clears and the toggle goes off. A target at or below the
+  copies finished clears. There is no maximum (influence is not capped); an
+  unaffordable tick just waits. Pausing keeps the target. It is per world and
+  resets at time travel. The City Center shows a text box with a dropdown
+  beside the compacted count (empty reads "next"); the dropdown lists the next
+  10 counts and typing any whole number also works.
 - **Idle warning.** With at least one staffed compactor and the project toggled
   off (including after a copy finishes and turns it off), the `idle_compactor`
   job warning is active (see "Job warnings" in `jobs.md`). It shows on the

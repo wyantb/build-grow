@@ -194,6 +194,36 @@ export function hasStorageForMonumentStepState(state: WorldState, monumentId: st
   return true;
 }
 
+/**
+ * The highest target the player may set for a monument: the most finished
+ * copies whose every remaining step still fits in storage. Each further copy
+ * counts the storage its predecessors add (`storageBonus`), and the bills use
+ * the copy's own cost multiplier. Equals `completed` when the next copy's step
+ * does not fit, so no target is on offer.
+ */
+export function getMonumentMaxTargetState(state: WorldState, monumentId: string): number {
+  const type = getMonumentType(monumentId);
+  const completed = getMonumentCompleted(state, monumentId);
+  if (!type) {return completed;}
+
+  let target = completed;
+  for (let copy = completed; copy < completed + 60; copy++) {
+    const multiplier = getMonumentCostMultiplier(copy);
+    const fits = Object.entries(type.baseCost).every(([key, amount]) => {
+      const resource = key as ResourceEnum;
+      if (!RESOURCES[resource]?.capped || (INFLUENCE_KEYS as readonly string[]).includes(key)) {return true;}
+      const storage = getMaxStorageState(state, resource as CappedResource)
+        + (copy - completed) * (type.storageBonus?.[resource] ?? 0);
+
+      return storage >= amount * multiplier / MONUMENT_STEPS;
+    });
+    if (!fits) {break;}
+    target = copy + 1;
+  }
+
+  return target;
+}
+
 /** Total flat storage finished monuments add for one resource. */
 export function getMonumentStorageBonus(state: WorldState, resource: ResourceEnum): number {
   let total = 0;

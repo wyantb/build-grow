@@ -2076,6 +2076,45 @@ body.light-mode .monument-toggle-fill {
   font-size: 0.85rem;
 }
 
+.build-target {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-size: 0.85rem;
+}
+
+.build-target input {
+  width: 5em;
+  background: #1a1a1a;
+  color: inherit;
+  border: 1px solid #333333;
+  padding: 1px 4px;
+}
+
+.build-target-toggle {
+  background: #333333;
+  color: inherit;
+  border: 1px solid #333333;
+  padding: 1px 6px;
+  cursor: pointer;
+}
+
+.build-target input:disabled,
+.build-target-toggle:disabled {
+  cursor: not-allowed;
+  color: #888888;
+}
+
+.build-target-dropdown {
+  left: auto;
+  right: 0;
+  min-width: 6em;
+  max-height: 14em;
+  overflow-y: auto;
+}
+
 .monument-cost-short {
   color: #e0b84d;
 }

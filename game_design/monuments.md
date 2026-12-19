@@ -28,6 +28,24 @@ is what opens the time travel (see `rebirth.md`).
 - The toggle can only be turned **on** if storage can hold one step of every
   capped resource in the bill. It turns itself **off** when a copy completes,
   and can be paused by hand at any time; progress is kept.
+- **Target.** Each monument has a target: the finished-copy count its build
+  runs up to (`MonumentProgress.target`, per world). Turning the build on with
+  no target, or one at or below the finished copies, sets it to `completed + 1`.
+  A target set in advance makes the build carry on from copy to copy, with the
+  toggle staying on, until the count is reached; then the target clears and the
+  toggle goes off. A copy that finishes short of the target also turns the
+  toggle off (keeping the target) when storage cannot hold the next copy's
+  step. Pausing keeps the target; an unaffordable step just waits. A target at
+  or below the finished copies clears. The settable maximum is the largest
+  count whose every remaining copy still fits in storage: each copy's 1% step
+  of every capped resource must fit in the current cap plus the `storageBonus`
+  the lower copies of that type would add (influence sinks are not capped and
+  are ignored). When even the next copy's step does not fit it equals `completed`, so
+  no target is on offer. The City Center shows a text box with a dropdown
+  beside the Built count (empty reads "next"); the dropdown lists every count
+  from `completed + 1` to the maximum, typing any whole number also works, and
+  the field is disabled when nothing is on offer.
+  The target is per world and resets on time travel.
 - Progress on an unfinished copy grants **nothing**. Bonuses apply only to
   finished copies.
 - Every finished copy of every monument also houses 5 people

@@ -338,6 +338,7 @@ export const useGameState = () => {
           mirrored.completed = monument.completed;
           mirrored.progress = monument.progress;
           mirrored.building = monument.building;
+          mirrored.target = monument.target;
           mirrored.lastStepTime = monument.lastStepTime;
         } else {
           state.monuments[id] = { ...monument };
@@ -346,6 +347,7 @@ export const useGameState = () => {
       state.compaction.completed = engineState.compaction.completed;
       state.compaction.progress = engineState.compaction.progress;
       state.compaction.building = engineState.compaction.building;
+      state.compaction.target = engineState.compaction.target;
       state.prestige.faithPower = engineState.prestige.faithPower;
       syncRecord(state.prestige.purchases, engineState.prestige.purchases);
       syncArray(state.prestige.skills, engineState.prestige.skills);
@@ -1667,6 +1669,26 @@ export const useGameState = () => {
     return result;
   };
 
+  const getMonumentTarget = (id: string): number | null => state.monuments[id]?.target ?? null;
+
+  /** The highest settable target; tracks the storage inputs and the completed count. */
+  const getMonumentMaxTarget = (id: string): number => {
+    void getMonumentCompleted(id);
+    for (const buildingId of Object.keys(state.buildingCounts)) {
+      void state.buildingCounts[buildingId];
+    }
+    void state.researchedTechnologies.length;
+
+    return gameEngine.getMonumentMaxTarget(id);
+  };
+
+  const setMonumentTarget = (id: string, target: number | null): number | null => {
+    const result = gameEngine.setMonumentTarget(id, target);
+    mirrorEngineState();
+
+    return result;
+  };
+
   // Influence compaction. The engine owns every rule; these read the
   // mirrored progress and delegate the rest.
   const isCompactionAvailable = (): boolean => {
@@ -1716,6 +1738,15 @@ export const useGameState = () => {
     }
 
     return gameEngine.getCompactionStatus();
+  };
+
+  const getCompactionTarget = (): number | null => state.compaction.target ?? null;
+
+  const setCompactionTarget = (target: number | null): number | null => {
+    const result = gameEngine.setCompactionTarget(target);
+    mirrorEngineState();
+
+    return result;
   };
 
   const setCompactionBuilding = (on: boolean): boolean => {
@@ -1874,6 +1905,11 @@ export const useGameState = () => {
     getMonumentCopyCost,
     hasStorageForMonumentStep,
     setMonumentBuilding,
+    getMonumentTarget,
+    getMonumentMaxTarget,
+    setMonumentTarget,
+    getCompactionTarget,
+    setCompactionTarget,
     isCompactionAvailable,
     getCompactionCompleted,
     getCompactionProgress,

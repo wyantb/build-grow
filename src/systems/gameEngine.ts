@@ -36,7 +36,7 @@ import { clampTooltipDelay } from '../data/settings.js';
 import { getJobShamanBoostState, getManaCapturePerSecond, getTotalManaCapturePerSecond, getAetherCapturePerWorkerState, getAetherEfficiencyState, getDivinerEfficiencyState, getAetherPullMultiplierState, isAetherJobWorkingState, getShamanBoostState, resolveShamanDistrict } from './manaSystem.js';
 import { getJobWarnings } from './jobWarnings.js';
 import type { JobWarning } from './jobWarnings.js';
-import { REBIRTH_SPRING_DAY_TIME as _REBIRTH_SPRING_DAY_TIME, isFoodStarvedState, canRebirthState as canRebirthFn, isTechnologyResearchedState as isTechnologyResearchedFn, canResearchState as canResearchFn, canAffordResearchState as canAffordResearchFn, getTechLevelState, getTechMaterialCostState, hasRequiredEquipmentState, getTechResearchCostState, getTechQueuePlanState, hasResearchQueueState, getResearchQueueWarningsState, canQueueTechState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, meetsTechReqs, getFaithPowerGainedState, getFaithProductivityMultiplierState, getFaithResearchMultiplierState, getResourceCategory, canAffordFaithBuyState, getWorldInfluenceState, getJobTempleBoostState, isJobTempleBoostedState, getTempleBoostSlotsState, hasAnyTempleDevotionState, isJobTempleBoostable, type TempleBoostSlot, getCapInfluenceBonusPerSecond, getCappedInfluenceMultiplier, hasProductionInfluenceState, getWiSlotEffects, type WiSlotEffect, getInfluenceAccrualMultiplierState, hasTradePartnerState, getTradableResourcesState, getExtraTradeRoutesState, getExtraTradeRoutesCostState, getDevotionLevelState, getDevotionCostState, getSmithPerkLevelState, getFaithTabOptionsState, getFaithTabsWithNewOptionsState, isSimpleFaithBuyOfferedState, getOfferedLineageStatsState, getSmithPerkCostState, getSingleYieldLevelState, getSingleYieldCostState, getExtraTradeRouteCapState, getMonumentCompleted, getMonumentProgress, isMonumentBuilding, isMonumentAvailableState, getMonumentCopyCostState, getMonumentStepCostState, canAffordMonumentStepState, hasStorageForMonumentStepState, getMonumentJobSlots, hasRequiredSkillsState, isTechHiddenBySkillState, getEnabledBoostTechsState, isJobSteamPoweredState, isJobPoweredByState, isBoostTargetOnState } from './engineLogic.js';
+import { REBIRTH_SPRING_DAY_TIME as _REBIRTH_SPRING_DAY_TIME, isFoodStarvedState, canRebirthState as canRebirthFn, isTechnologyResearchedState as isTechnologyResearchedFn, canResearchState as canResearchFn, canAffordResearchState as canAffordResearchFn, getTechLevelState, getTechMaterialCostState, hasRequiredEquipmentState, getTechResearchCostState, getTechQueuePlanState, hasResearchQueueState, getResearchQueueWarningsState, canQueueTechState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, meetsTechReqs, getFaithPowerGainedState, getFaithProductivityMultiplierState, getFaithResearchMultiplierState, getResourceCategory, canAffordFaithBuyState, getWorldInfluenceState, getJobTempleBoostState, isJobTempleBoostedState, getTempleBoostSlotsState, hasAnyTempleDevotionState, isJobTempleBoostable, type TempleBoostSlot, getCapInfluenceBonusPerSecond, getCappedInfluenceMultiplier, hasProductionInfluenceState, getWiSlotEffects, type WiSlotEffect, getInfluenceAccrualMultiplierState, hasTradePartnerState, getTradableResourcesState, getExtraTradeRoutesState, getExtraTradeRoutesCostState, getDevotionLevelState, getDevotionCostState, getSmithPerkLevelState, getFaithTabOptionsState, getFaithTabsWithNewOptionsState, isSimpleFaithBuyOfferedState, getOfferedLineageStatsState, getSmithPerkCostState, getSingleYieldLevelState, getSingleYieldCostState, getExtraTradeRouteCapState, getMonumentCompleted, getMonumentProgress, isMonumentBuilding, isMonumentAvailableState, getMonumentCopyCostState, getMonumentStepCostState, getMonumentMaxTargetState, canAffordMonumentStepState, hasStorageForMonumentStepState, getMonumentJobSlots, hasRequiredSkillsState, isTechHiddenBySkillState, getEnabledBoostTechsState, isJobSteamPoweredState, isJobPoweredByState, isBoostTargetOnState } from './engineLogic.js';
 
 // Re-export so existing consumers (tests, RebirthPanel) keep working
 export { _REBIRTH_SPRING_DAY_TIME as REBIRTH_SPRING_DAY_TIME };
@@ -3682,10 +3682,40 @@ class GameEngine {
 
     const entry = this.state.monuments[monumentId]
       ?? { completed: 0, progress: 0, building: false };
-    this.state.monuments[monumentId] = { ...entry, building: on };
+    // Starting with no target ahead of it (or one already met) aims at one more copy.
+    const target = on && (entry.target ?? 0) <= entry.completed ? entry.completed + 1 : entry.target;
+    this.state.monuments[monumentId] = { ...entry, building: on, target };
     this.notify();
 
     return on;
+  }
+
+  /** The monument's target (finished copies to build up to), or null when none is set. */
+  getMonumentTarget(monumentId: string): number | null {
+    return this.state.monuments[monumentId]?.target ?? null;
+  }
+
+  /** The highest target the player may set: what storage can hold, lower copies' gains included. */
+  getMonumentMaxTarget(monumentId: string): number {
+    return getMonumentMaxTargetState(this.state, monumentId);
+  }
+
+  /**
+   * Set how many finished copies the monument builds up to. Null, or a target
+   * at or below the finished copies, clears it; a target above
+   * `getMonumentMaxTarget` is held to it. Returns the stored target (null when cleared).
+   */
+  setMonumentTarget(monumentId: string, target: number | null): number | null {
+    const entry = this.state.monuments[monumentId];
+    if (!entry || !getMonumentType(monumentId)) {return null;}
+
+    const whole = target === null || !Number.isFinite(target) ? 0 : Math.floor(target);
+    const clamped = Math.min(whole, this.getMonumentMaxTarget(monumentId));
+    const next = clamped <= entry.completed ? undefined : clamped;
+    this.state.monuments[monumentId] = { ...entry, target: next };
+    this.notify();
+
+    return next ?? null;
   }
 
   /**
@@ -3733,7 +3763,9 @@ class GameEngine {
       if (entry.progress >= MONUMENT_STEPS) {
         entry.progress = 0;
         entry.completed += 1;
-        entry.building = false;
+        // The build runs on to its target while the next step fits in storage.
+        if (entry.target !== undefined && entry.completed >= entry.target) {entry.target = undefined;}
+        entry.building = entry.target !== undefined && this.hasStorageForMonumentStep(type.id);
         if (monumentGrantsFaith(entry.completed)) {
           this.state.prestige.faithPower += 1;
           this.state.prestige.faithPowerEarned = (this.state.prestige.faithPowerEarned ?? 0) + 1;
@@ -3797,10 +3829,34 @@ class GameEngine {
   setCompactionBuilding(on: boolean): boolean {
     if (on && !this.isCompactionAvailable()) {return this.state.compaction.building;}
 
-    this.state.compaction = { ...this.state.compaction, building: on };
+    const { completed, target } = this.state.compaction;
+    // Starting with no target ahead of it (or one already met) aims at one more copy.
+    this.state.compaction = {
+      ...this.state.compaction,
+      building: on,
+      target: on && (target ?? 0) <= completed ? completed + 1 : target,
+    };
     this.notify();
 
     return on;
+  }
+
+  /** The compaction target (copies to compact up to this loop), or null when none is set. */
+  getCompactionTarget(): number | null {
+    return this.state.compaction.target ?? null;
+  }
+
+  /**
+   * Set how many copies the project compacts up to this loop. Null, or a
+   * target at or below the copies finished, clears it. Returns the stored target.
+   */
+  setCompactionTarget(target: number | null): number | null {
+    const whole = target === null || !Number.isFinite(target) ? 0 : Math.floor(target);
+    const next = whole <= this.state.compaction.completed ? undefined : whole;
+    this.state.compaction = { ...this.state.compaction, target: next };
+    this.notify();
+
+    return next ?? null;
   }
 
   /**
@@ -3829,7 +3885,9 @@ class GameEngine {
     if (compaction.progress >= 1 - COMPACTION_COMPLETE_EPSILON) {
       compaction.progress = 0;
       compaction.completed += 1;
-      compaction.building = false;
+      // The project runs on to its target, then stops.
+      if (compaction.target !== undefined && compaction.completed >= compaction.target) {compaction.target = undefined;}
+      compaction.building = compaction.target !== undefined;
     }
   }
 

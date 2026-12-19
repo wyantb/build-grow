@@ -24,6 +24,86 @@ const CITY_CENTER_TABS: ReadonlyArray<{ id: CityCenterTab; label: string }> = [
 type ActiveDialog = 'housing' | 'storage' | 'research' | null;
 
 /**
+ * The target field of a build: a text box plus a dropdown of the targets on
+ * offer. Empty means the next click on Build aims at one more copy. Typing any
+ * whole number works; the engine clamps it and the field shows what it kept.
+ * With no option on offer the field is disabled.
+ */
+const TargetInput: Component<{
+  label: string;
+  value: number | null;
+  options: number[];
+  onSet: (target: number | null) => void;
+}> = (props) => {
+  const [open, setOpen] = createSignal(false);
+  const disabled = () => props.options.length === 0;
+  let input: HTMLInputElement | undefined;
+
+  const commit = (raw: string) => {
+    const trimmed = raw.trim();
+    props.onSet(trimmed === '' ? null : Number(trimmed));
+    if (input) {input.value = props.value === null ? '' : String(props.value);}
+  };
+
+  return (
+    <div
+      class="build-target"
+      onFocusOut={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {setOpen(false);}
+      }}
+      >
+      <span>Target</span>
+      <input
+        ref={input}
+        type="text"
+        inputmode="numeric"
+        placeholder="next"
+        aria-label={props.label}
+        disabled={disabled()}
+        value={props.value ?? ''}
+        onChange={(e) => commit(e.currentTarget.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {commit(e.currentTarget.value); setOpen(false);}
+          if (e.key === 'Escape') {setOpen(false);}
+        }}
+      />
+      <button
+        class="build-target-toggle"
+        aria-label={`${props.label} options`}
+        aria-expanded={open() ? 'true' : 'false'}
+        disabled={disabled()}
+        onClick={() => setOpen(!open())}
+      >
+        ▾
+      </button>
+      <Show when={open() && !disabled()}>
+        <div class="temple-boost-dropdown build-target-dropdown" role="listbox">
+          <For each={props.options}>
+            {(option) => (
+              <button
+                class={`temple-boost-option ${props.value === option ? 'temple-boost-current' : ''}`}
+                role="option"
+                aria-selected={props.value === option ? 'true' : 'false'}
+                onClick={() => {
+                  props.onSet(option);
+                  setOpen(false);
+                }}
+              >
+                {option}
+              </button>
+            )}
+          </For>
+        </div>
+      </Show>
+    </div>
+  );
+};
+
+/** The whole numbers from `from` to `to`, both included (empty when `to < from`). */
+const countRange = (from: number, to: number): number[] =>
+  Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
+
+/**
  * One monument: how many copies stand, progress on the next, its bill, and
  * the build toggle. The engine owns every rule; this only reads and toggles.
  */
@@ -122,6 +202,12 @@ const MonumentGroup: Component<{ id: string }> = (props) => {
         </h3>
         <div class="monument-status">
           <span>Built: {completed()}</span>
+          <TargetInput
+            label={`${type().name} target`}
+            value={gameState.getMonumentTarget(props.id)}
+            options={countRange(completed() + 1, gameState.getMonumentMaxTarget(props.id))}
+            onSet={(target) => gameState.setMonumentTarget(props.id, target)}
+          />
         </div>
         <div class="monument-cost">
           <For each={cost()}>
@@ -236,7 +322,12 @@ const CompactionGroup: Component = () => {
         </h3>
         <div class="monument-status">
           <span>Compacted this loop: {completed()}</span>
-          <span>Charges for next loop: {completed()}</span>
+          <TargetInput
+            label="Compaction target"
+            options={countRange(gameState.getCompactionCompleted() + 1, gameState.getCompactionCompleted() + 10)}
+            value={gameState.getCompactionTarget()}
+            onSet={(target) => gameState.setCompactionTarget(target)}
+          />
         </div>
         <div class="monument-cost">
           <span class="monument-cost-item">

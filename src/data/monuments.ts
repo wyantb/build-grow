@@ -252,7 +252,7 @@ export const getMonumentType = (id: string): MonumentType | undefined => monumen
  * present from the first mirror on.
  */
 export function ensureMonumentEntries(
-  monuments: Record<string, { completed: number; progress: number; building: boolean; lastStepTime?: number | undefined }>,
+  monuments: Record<string, { completed: number; progress: number; building: boolean; target?: number | undefined; lastStepTime?: number | undefined }>,
 ): void {
   for (const type of MONUMENTS) {
     monuments[type.id] ??= { completed: 0, progress: 0, building: false };

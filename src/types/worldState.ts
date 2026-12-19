@@ -533,6 +533,11 @@ export const MonumentProgressSchema = z.object({
   progress: z.number(),
   /** Whether the build is toggled on. */
   building: z.boolean(),
+  /**
+   * Finished copies the build runs up to, then stops. Unset when the player
+   * has set none; turning the build on then sets it to `completed + 1`.
+   */
+  target: z.number().optional(),
   /** Game time (seconds) of the last 1% bought, for the status line. */
   lastStepTime: z.number().optional(),
 });
@@ -550,6 +555,11 @@ export const CompactionProgressSchema = z.object({
   progress: z.number(),
   /** Whether the build is toggled on. */
   building: z.boolean(),
+  /**
+   * Copies this loop the project runs up to, then stops. Unset when the
+   * player has set none; turning the build on then sets it to `completed + 1`.
+   */
+  target: z.number().optional(),
 });
 
 export type CompactionProgress = z.infer<typeof CompactionProgressSchema>;

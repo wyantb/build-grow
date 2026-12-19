@@ -150,7 +150,10 @@ shows only the monuments. Projects shows only incrementally built things that
 are not monuments (today the influence compaction project; later crystals or
 oil launch). A project reuses the monument group's look: a heading with an
 info tooltip, a status line, its bill, and a toggle button that is also its
-progress bar. The tab strip is always shown and All is the default. See
+progress bar. Both carry a small `Target` combobox in the status line (`.build-target`: a text
+box, empty reads "next", plus a ▾ button opening a dropdown of the counts on
+offer, styled like the Temple Boost dropdown; disabled when none); see
+`game_design/monuments.md`. The tab strip is always shown and All is the default. See
 `game_design/compaction.md`.
 
 ## Infinite tech buttons
