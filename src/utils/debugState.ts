@@ -23,6 +23,7 @@ import brian4Monu3SteamPayload from './debugStates/brian4Monu3Steam.json';
 import brian4InfSpikePayload from './debugStates/brian4InfSpike.json';
 import brian5MaybePayload from './debugStates/brian5Maybe.json';
 import brian5LatePayload from './debugStates/brian5Late.json';
+import brian5RbReadyPayload from './debugStates/brian5RbReady.json';
 /**
  * Named debug presets selectable via `?debugState=<name>`.
  *
@@ -33,7 +34,7 @@ import brian5LatePayload from './debugStates/brian5Late.json';
  * path so the catalog merge, species rebuild, and story-log defaults all
  * apply.
  */
-export const DEBUG_PRESETS = ['freshGame', 'brianIron', 'brianNearMonu1', 'brianMonuDone1', 'brianRebirth1', 'brianBirth2', 'brianMidMonu2', 'brianRb2Monu2', 'brian2VictorianDone', 'brian2RbReady', 'brian3Rebirth', 'brian3Monu2', 'brian3RbReady', 'brian4Rebirth', 'brian4Monu2StartQuick', 'brian4Monu3Steam', 'brian4InfSpike', 'brian5Maybe', 'brian5Late'] as const;
+export const DEBUG_PRESETS = ['freshGame', 'brianIron', 'brianNearMonu1', 'brianMonuDone1', 'brianRebirth1', 'brianBirth2', 'brianMidMonu2', 'brianRb2Monu2', 'brian2VictorianDone', 'brian2RbReady', 'brian3Rebirth', 'brian3Monu2', 'brian3RbReady', 'brian4Rebirth', 'brian4Monu2StartQuick', 'brian4Monu3Steam', 'brian4InfSpike', 'brian5Maybe', 'brian5Late', 'brian5RbReady'] as const;
 export type DebugPreset = (typeof DEBUG_PRESETS)[number];
 
 /**
@@ -168,6 +169,8 @@ export function _resetDebugTakeoverForTests(): void {
  *   debugStates/brian5Maybe.json.
  * * brian5Late — the fifth life, well into the loop, loaded from
  *   debugStates/brian5Late.json.
+ * * brian5RbReady — the fifth life ready to rebirth again, loaded from
+ *   debugStates/brian5RbReady.json.
  */
 export function buildDebugState(preset: DebugPreset): WorldState {
   switch (preset) {
@@ -203,6 +206,8 @@ export function buildDebugState(preset: DebugPreset): WorldState {
       return loadDebugStatePayload(brian5MaybePayload as unknown as SavePayload);
     case 'brian5Late':
       return loadDebugStatePayload(brian5LatePayload as unknown as SavePayload);
+    case 'brian5RbReady':
+      return loadDebugStatePayload(brian5RbReadyPayload as unknown as SavePayload);
     case 'brian4InfSpike':
       return loadDebugStatePayload(brian4InfSpikePayload as unknown as SavePayload);
     case 'brian4Rebirth':
