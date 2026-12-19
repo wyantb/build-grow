@@ -665,6 +665,15 @@ export const useGameState = () => {
     return done;
   };
 
+  /** The aether the pullers can draw on: the pool plus what is left of the floor. */
+  const getAetherAvailable = (): number => {
+    void state.worldMana;
+    void state.aetherFloor;
+    void state.gameTime;
+
+    return gameEngine.getAetherAvailable();
+  };
+
   /** The aether floor this loop: purchased, what is left, and when it next steps. */
   const getAetherFloorSchedule = () => {
     void state.aetherFloor;
@@ -1948,6 +1957,7 @@ export const useGameState = () => {
     setEquipmentAllocation,
     getAetherCrystals,
     getAetherFloorSchedule,
+    getAetherAvailable,
     getPendingAetherFloor,
     setAetherFloor,
     setComposition,

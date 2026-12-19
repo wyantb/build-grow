@@ -2980,6 +2980,11 @@ class GameEngine {
     return true;
   }
 
+  /** The aether the pullers can draw on: the pool plus what is left of the floor. */
+  getAetherAvailable(): number {
+    return this.state.worldMana + getAetherFloorScheduleState(this.state).current;
+  }
+
   /** The aether floor this loop: purchased, what is left, and when it next steps. */
   getAetherFloorSchedule(): ReturnType<typeof getAetherFloorScheduleState> {
     return getAetherFloorScheduleState(this.state);

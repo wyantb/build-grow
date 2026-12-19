@@ -12,14 +12,14 @@ describe('the diffusing aether floor', () => {
     expect(getDiffusedAetherFloor(10, 0)).toBe(10);
     expect(getDiffusedAetherFloor(10, 3 * HOUR)).toBe(10);
     expect(getDiffusedAetherFloor(10, 6 * HOUR)).toBe(10);
-    expect(getDiffusedAetherFloor(10, 6 * HOUR + HOUR - 1)).toBe(10);
+    expect(getDiffusedAetherFloor(10, 6 * HOUR + 1)).toBeLessThan(10);
   });
 
-  it('steps once per whole hour', () => {
+  it('steps once per game hour', () => {
     expect.assertions(3);
-    expect(getDiffusedAetherFloor(10, 7 * HOUR)).toBeLessThan(10);
-    expect(getDiffusedAetherFloor(10, 7 * HOUR + 3599)).toBe(getDiffusedAetherFloor(10, 7 * HOUR));
-    expect(getDiffusedAetherFloor(10, 8 * HOUR)).toBeLessThan(getDiffusedAetherFloor(10, 7 * HOUR));
+    expect(getDiffusedAetherFloor(10, 7 * HOUR)).toBe(getDiffusedAetherFloor(10, 6 * HOUR + 1));
+    expect(getDiffusedAetherFloor(10, 7 * HOUR + 1)).toBeLessThan(getDiffusedAetherFloor(10, 7 * HOUR));
+    expect(getDiffusedAetherFloor(10, 8 * HOUR)).toBe(getDiffusedAetherFloor(10, 7 * HOUR + 1));
   });
 
   it('diffuses to about 63% at a day and about 16% at day 7', () => {
@@ -47,13 +47,14 @@ describe('the diffusing aether floor', () => {
   });
 
   it('reports where the floor stands and when it next changes', () => {
-    expect.assertions(8);
-    const early = getAetherFloorSchedule(30, 1 * HOUR);
+    expect.assertions(9);
+    const start = getAetherFloorSchedule(30, 0);
 
-    expect(early.holding).toBe(true);
-    expect(early.current).toBe(30);
-    expect(early.secondsToDiffusion).toBe(6 * HOUR);
-    expect(early.secondsToNextStep).toBe(HOUR);
+    expect(start.holding).toBe(true);
+    expect(start.current).toBe(30);
+    expect(start.secondsToDiffusion).toBe(6 * HOUR);
+    expect(getAetherFloorSchedule(30, 1 * HOUR).secondsToDiffusion).toBe(5 * HOUR);
+    expect(start.secondsToNextStep).toBe(HOUR);
 
     const later = getAetherFloorSchedule(30, 24 * HOUR + 600);
 
@@ -61,6 +62,17 @@ describe('the diffusing aether floor', () => {
     expect(later.secondsToNextStep).toBe(HOUR - 600);
     expect(getAetherFloorSchedule(30, 400 * HOUR).gone).toBe(true);
     expect(getAetherFloorSchedule(0, 400 * HOUR).gone).toBe(false);
+  });
+
+  it('counts the floor in the aether available, so a new world shows it at once', () => {
+    expect.assertions(2);
+    const w = createTestWorld({ gameTime: 0 });
+    w.worldMana = 0;
+    w.aetherFloor = 6;
+    const engine = new GameEngine(w);
+
+    expect(engine.getWorldMana()).toBe(0);
+    expect(engine.getAetherAvailable()).toBe(6);
   });
 
   it('feeds the pullers what is left of the floor at that point in the loop', () => {

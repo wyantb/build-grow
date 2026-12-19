@@ -397,7 +397,7 @@ const VillageView: Component<{
                   <ellipse cx="8" cy="8" rx="2.8" ry="6.5" fill="none" stroke="currentColor" stroke-width="1" />
                   <line x1="1.5" y1="8" x2="14.5" y2="8" stroke="currentColor" stroke-width="1" />
                 </svg>
-                {' '}{formatNumber(gameState.getWorldMana())}
+                {' '}{formatNumber(gameState.getAetherAvailable())}
               </span>
             </Tooltip>
           </Show>

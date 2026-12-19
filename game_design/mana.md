@@ -171,18 +171,19 @@ over 2 crystals, each point costs 0.2 more than the last, and 30 costs 150.
 The floor is bought afresh each time travel.
 
 **Diffusing.** The floor fades over the loop (`getDiffusedAetherFloor`, in
-`data/mana.ts`), on a clock that steps once per whole game hour `h` since the
-loop began:
+`data/mana.ts`), on a clock that steps once per game hour, `h` being the hour of the loop being
+lived through (the first second after 6 hours is hour 7):
 
 | Hours into the loop | Floor left |
 |---------------------|------------|
-| up to 6 | all of it |
+| through hour 6 | all of it |
 | 6 to 168 (day 7) | `floor / (1 + 0.0326 × (h − 6))`: about 63% at 24 h, 16% at 168 h |
 | 168 to 336 (day 14) | a straight line from the day 7 value to 0, the same amount every hour |
 
 For a floor of 10, a day is 6.3 left, day 6 is 1.8 and day 7 is 1.6. A normal
 loop lasts about 4 hours, so the fade is felt only in long loops. The curve is
-a placeholder rule. The Resources header's aether tooltip carries one line (what is left and
+a placeholder rule. The Resources header's aether number is the pool plus what is left of the floor
+(`getAetherAvailable`), so a new world with a floor of 6 shows 6 at once. Its tooltip carries one line (what is left and
 when it next drops), and the City Center's Diffusing Aether tab, shown while a
 floor was bought, has the starting and current floor, the time until the first
 drop, the crystals spent and a table of the curve.

@@ -133,18 +133,19 @@ export const getAetherFloorCost = (floor: number): number =>
 
 /**
  * The aether floor still in the world `gameSeconds` into a loop, for a
- * purchased `floor`. The clock steps once per whole game hour `h`:
+ * purchased `floor`. The clock steps once per game hour: `h` is the hour being
+ * lived through, so the first second of hour 7 is `h` = 7.
  *
- *  - up to hour 6 the floor holds at `floor`;
- *  - hours 6 to 168 (day 7) it diffuses as `floor / (1 + 0.0326 × (h - 6))`,
- *    about 63% left at 24 h and 16% at 168 h;
+ *  - up to the end of hour 6 (`h` up to 6) the floor holds at `floor`;
+ *  - after it, to the end of day 7 (`h` up to 168), it diffuses as
+ *    `floor / (1 + 0.0326 × (h - 6))`, about 63% left at 24 h and 16% at 168 h;
  *  - after day 7 it falls in a straight line from the day 7 value to 0 at
  *    hour 336 (day 14), losing the same amount every hour.
  */
 export function getDiffusedAetherFloor(floor: number, gameSeconds: number): number {
   if (floor <= 0) {return 0;}
 
-  const hour = Math.floor(Math.max(0, gameSeconds) / 3600);
+  const hour = Math.ceil(Math.max(0, gameSeconds) / 3600);
 
   if (hour <= 6) {return floor;}
 
@@ -157,9 +158,9 @@ export function getDiffusedAetherFloor(floor: number, gameSeconds: number): numb
 
 /**
  * Where the floor stands `gameSeconds` into a loop: the purchased floor, what is
- * left of it, the game seconds until its first drop at hour 7 (0 once it has
- * begun) and until the next hourly step (0 once the floor is gone). `holding`
- * is true until hour 6 has passed.
+ * left of it, the game seconds until it first drops (0 once it has) and until
+ * its next hourly step (0 once the floor is gone). `holding` is true through
+ * the first 6 hours.
  */
 export function getAetherFloorSchedule(floor: number, gameSeconds: number): {
   purchased: number;
@@ -170,16 +171,17 @@ export function getAetherFloorSchedule(floor: number, gameSeconds: number): {
   secondsToNextStep: number;
 } {
   const current = getDiffusedAetherFloor(floor, gameSeconds);
-  const hour = Math.floor(Math.max(0, gameSeconds) / 3600);
+  const hour = Math.ceil(Math.max(0, gameSeconds) / 3600);
   const gone = floor > 0 && current <= 0;
+  const holding = floor > 0 && hour <= 6;
 
   return {
     purchased: floor,
     current,
-    holding: floor > 0 && hour <= 6,
+    holding,
     gone,
-    secondsToDiffusion: floor > 0 && hour <= 6 ? 7 * 3600 - gameSeconds : 0,
-    secondsToNextStep: gone ? 0 : (hour + 1) * 3600 - gameSeconds,
+    secondsToDiffusion: holding ? 6 * 3600 - gameSeconds : 0,
+    secondsToNextStep: gone ? 0 : Math.max(hour, 1) * 3600 - gameSeconds,
   };
 }
 
