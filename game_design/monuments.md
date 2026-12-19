@@ -109,7 +109,11 @@ Forge Devotion; see `rebirth.md`):
   by `clamp≥1(1 + log10(WI) / 25)`: x1.19 at a WI of 60k, x1.26 at 3M. A job
   holds at most one slot; giving it another moves the old one back to
   unassigned. Pure boosters (the smiths, the steam engineer, the librarian,
-  anything with no production of its own) cannot be boosted. Assignments
+  anything with no production of its own) cannot be boosted, and neither can
+  the shaman or the crystallizer (`noTempleBoost` on the job): their output is
+  set by the aether they capture. Such a job is refused at assignment, and a
+  saved slot pointing at one is ignored: it boosts nothing and counts as
+  unassigned. Assignments
   outlive the world (`prestige.templeBoostTargets`, by monument and slot), so
   when a copy is rebuilt in a later loop its slot goes straight back to the
   job it had.

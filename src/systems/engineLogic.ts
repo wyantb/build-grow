@@ -556,7 +556,9 @@ export function getTempleBoostSlotsState(state: WorldState): TempleBoostSlot[] {
     const factor = getTempleBoostFactor(getInfluenceSnapshot(state, type.influenceType, type.historyLookback));
     const targets = state.prestige.templeBoostTargets?.[type.id] ?? [];
     for (let slot = 0; slot < getMonumentCompleted(state, type.id); slot++) {
-      slots.push({ monumentId: type.id, name: type.name, slot, factor, jobId: targets[slot] ?? null });
+      const target = targets[slot] ?? null;
+      const jobId = target !== null && isJobTempleBoostable(target) ? target : null;
+      slots.push({ monumentId: type.id, name: type.name, slot, factor, jobId });
     }
   }
 
@@ -571,9 +573,12 @@ export function hasAnyMonumentBuiltState(state: WorldState): boolean {
 /**
  * Whether a job can take a temple boost: it produces something itself. Pure
  * boosters (the smiths, the steam engineer, the librarian) have no
- * production of their own to multiply.
+ * production of their own to multiply, and a job flagged `noTempleBoost`
+ * (the shaman, the crystallizer) is closed to it.
  */
 export function isJobTempleBoostable(jobId: string): boolean {
+  if (JOBS[jobId]?.noTempleBoost) {return false;}
+
   return Object.values(JOBS[jobId]?.production ?? {}).some((rate) => (rate ?? 0) > 0);
 }
 
@@ -586,7 +591,7 @@ export function getJobTempleBoostState(state: WorldState, jobId: string): number
   let boost = 1;
   for (const type of MONUMENTS) {
     const targets = state.prestige.templeBoostTargets?.[type.id];
-    if (!targets?.includes(jobId) || !isTempleBoostUnlockedState(state, type.id)) {continue;}
+    if (!isJobTempleBoostable(jobId) || !targets?.includes(jobId) || !isTempleBoostUnlockedState(state, type.id)) {continue;}
     const copies = getMonumentCompleted(state, type.id);
     const assigned = targets.filter((target, slot) => target === jobId && slot < copies).length;
     if (assigned === 0) {continue;}

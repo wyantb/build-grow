@@ -23,6 +23,12 @@ type JobCatalogEntry = Omit<Job, 'workers' | 'species' | 'production' | 'consump
    * species with low aether efficiency staffing it raises a job warning.
    */
   aetherTech?: boolean;
+  /**
+   * Marks a job a Temple Boost slot cannot be assigned to, though it produces
+   * something. Its output is set by the aether it captures, not by the work
+   * of its people, so a flat production multiplier has no place on it.
+   */
+  noTempleBoost?: boolean;
   /** Marks a steam-age job; the Jobs tab's Steam category filter selects it. */
   steamtech?: boolean;
   /** Marks a faith or influence job; its row shows the divine light effect beside the category pills. */
@@ -225,6 +231,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     production: { research: 0.15 },
     consumption: ZERO,
     aetherTech: true,
+    noTempleBoost: true,
   },
   'compactor': {
     id: 'compactor',
@@ -770,6 +777,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     buildingId: 'crystallization_hall',
     aetherTech: true,
     aetherProportional: true,
+    noTempleBoost: true,
     // Placeholder rate (see `game_design/mana.md`, Crystallizers): 1 crystal
     // per 25 aether captured is 0.04 crystals per aether per second, or 0.008
     // per tick for each aether a worker captures per second.
