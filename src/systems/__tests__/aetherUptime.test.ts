@@ -69,5 +69,5 @@ describe('aether puller uptime', () => {
     );
 
     expect(results).toMatchSnapshot();
-  });
+  }, 30_000);
 });

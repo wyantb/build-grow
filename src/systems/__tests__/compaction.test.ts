@@ -133,7 +133,7 @@ describe('the compactor hut and its techs', () => {
   it('is one infinite tech that costs the scale factor times the level before', () => {
     expect.assertions(5);
     const tech = TECHNOLOGIES['influence_compaction'];
-    const world = createTestWorld({ skills: ['faith_production_knowledge'] });
+    const world = createTestWorld({ skills: ['faith_production_knowledge'], researchedTechs: [...TECHNOLOGIES['influence_compaction'].prereqs] });
 
     world.resources.research = 1e9;
     world.cityCenter.storage.research = 1e9;
@@ -161,7 +161,7 @@ describe('the compactor hut and its techs', () => {
 
   it('charges the level price from research and counts as researched from level 1', () => {
     expect.assertions(4);
-    const world = createTestWorld({ skills: ['faith_production_knowledge'] });
+    const world = createTestWorld({ skills: ['faith_production_knowledge'], researchedTechs: [...TECHNOLOGIES['influence_compaction'].prereqs] });
 
     const tech = TECHNOLOGIES['influence_compaction'];
 
@@ -179,7 +179,7 @@ describe('the compactor hut and its techs', () => {
 
   it('keeps the tech in the researched list once, however many levels', () => {
     expect.assertions(1);
-    const world = createTestWorld({ skills: ['faith_production_knowledge'] });
+    const world = createTestWorld({ skills: ['faith_production_knowledge'], researchedTechs: [...TECHNOLOGIES['influence_compaction'].prereqs] });
 
     world.resources.research = 1e9;
     world.cityCenter.storage.research = 1e9;
@@ -194,10 +194,10 @@ describe('the compactor hut and its techs', () => {
 
   it('is locked behind the Faith Production Knowledge skill', () => {
     expect.assertions(3);
-    expect(TECHNOLOGIES['influence_compaction'].prereqs).toEqual([]);
+    expect(TECHNOLOGIES['influence_compaction'].prereqs).toEqual(['monuments']);
 
     const world = (skills: string[]) => {
-      const w = createTestWorld({ skills });
+      const w = createTestWorld({ skills, researchedTechs: [...TECHNOLOGIES['influence_compaction'].prereqs] });
       w.resources.research = 1e9;
       w.cityCenter.storage.research = 1e9;
 
@@ -398,7 +398,8 @@ describe('compaction across time travel', () => {
 describe('compaction tech levels and Instinctive Memory', () => {
   const memoryWorld = (research = 0) => {
     const world = createTestWorld({
-      skills: ['faith_production_knowledge', 'instinctive_memory'],
+      skills: ['faith_production_knowledge', 'instinctive_memory', 'faith_instinct', 'research_skill'],
+      researchedTechs: [...TECHNOLOGIES['influence_compaction'].prereqs],
       monuments: { [FORGE]: 1 },
       gameTime: REBIRTH_SPRING_DAY_TIME,
       friendlyVillages: 1,
