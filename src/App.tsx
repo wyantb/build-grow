@@ -114,20 +114,28 @@ const App: Component = () => {
   // Population ('a' only once the aether counter is visible). 'w' and 's'
   // move it to the resource above or below in the resource panel. 'd' and 'f'
   // move to the visible tab on the left or right. Same focus rules as the
-  // spacebar.
+  // spacebar. 'c' opens the City Center tab.
   const onKeydown = (e: KeyboardEvent) => {
     const key = e.key.toLowerCase();
     const jumpTarget = JUMP_KEY_TARGETS[key];
     const stepDirection = STEP_KEY_DIRECTIONS[key];
     const tabDirection = TAB_KEY_DIRECTIONS[key];
 
-    if ((key === 'b' || jumpTarget !== undefined || stepDirection !== undefined || tabDirection !== undefined) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    if ((key === 'b' || key === 'c' || jumpTarget !== undefined || stepDirection !== undefined || tabDirection !== undefined) && !e.ctrlKey && !e.metaKey && !e.altKey) {
       // A focused button (the clicked resource row) must not block the key.
       const active = document.activeElement as HTMLElement | null;
       const typing = active !== null
         && (['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName) || active.isContentEditable);
 
       if (e.defaultPrevented || typing) { return; }
+
+      if (key === 'c') {
+        if (e.shiftKey) { return; }
+        e.preventDefault();
+        setActiveTab('citycenter');
+
+        return;
+      }
 
       if (tabDirection !== undefined) {
         if (e.shiftKey) { return; }

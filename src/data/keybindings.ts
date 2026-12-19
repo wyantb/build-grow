@@ -41,6 +41,7 @@ export const KEYBINDINGS: readonly Keybinding[] = [
   { keys: ['a'], description: 'Open the focused resource tab on Aether, once the aether counter is showing.' },
   { keys: ['q'], description: 'Open the focused resource tab on Population.' },
   { keys: ['w', 's'], description: 'Move the focused resource tab to the resource above or below the current one in the resource panel.' },
+  { keys: ['c'], description: 'Open the City Center tab.' },
   { keys: ['d', 'f'], description: 'Move to the tab on the left or right.' },
   { keys: ['Esc'], description: 'Close the open dialog or menu.' },
 ];
