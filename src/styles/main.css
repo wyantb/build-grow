@@ -3249,6 +3249,20 @@ body.light-mode .research-queue-badge {
   color: #2a7bbf;
 }
 
+/* A tech whose cost exceeds a storage cap, so it cannot be bought until the
+   cap rises: red border (wins over the queued accent). */
+.research-btn.research-btn-over-cap,
+.research-btn.research-btn-over-cap:hover:not(:disabled),
+.research-btn.research-btn-over-cap:disabled {
+  border-color: #d64545;
+}
+
+body.light-mode .research-btn.research-btn-over-cap,
+body.light-mode .research-btn.research-btn-over-cap:hover:not(:disabled),
+body.light-mode .research-btn.research-btn-over-cap:disabled {
+  border-color: #b3261e;
+}
+
 /* The warning icon on a research button, left of the queue badge. */
 .research-queue-warning {
   position: absolute;

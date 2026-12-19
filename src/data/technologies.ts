@@ -685,7 +685,7 @@ export const TECHNOLOGIES = {
     id: 'sculpture',
     name: 'Sculpture',
     description: 'With a freshly revitalized culture, your people are ready to create their own art. Some have expressed an interest in works of sculpture.',
-    researchCost: 13700,
+    researchCost: 13750,
     prereqs: ['salon'],
     period: 'victorian',
   }),

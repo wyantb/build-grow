@@ -87,6 +87,15 @@ const ResearchTechButton: Component<{ tech: TechnologyEntry }> = (props) => {
   const materialCosts = () => Object.entries(gameState.getTechMaterialCost(props.tech.id))
     .filter(([, v]) => v && v > 0) as [ResourceEnum, number][];
 
+  // The research cost exceeds the research cap, so the stock can never reach
+  // it until the cap rises. Separate from affordability, which only checks
+  // what is on hand.
+  const storageBlocked = () => {
+    if (isResearched() || skillBlocked()) { return false; }
+
+    return researchCost() > gameState.getMaxStorage('research');
+  };
+
   const incomeTime = () => {
     const rates = gameState.getResourceRates();
     const time = timeToIncome(cost(), rates);
@@ -149,12 +158,16 @@ const ResearchTechButton: Component<{ tech: TechnologyEntry }> = (props) => {
             <div class="tooltip-time">To buy at current income: {incomeTime()}</div>
             <div class="tooltip-available">Available in: {availableTime()}</div>
           </Show>
+          <Show when={storageBlocked()}>
+            {/* TODO BRIAN: Claude-written copy (matches the building tooltip). */}
+            <div class="tooltip-requirement">Insufficient research cap</div>
+          </Show>
         </div>
       }
       placement="top"
       >
       <button
-        class={`research-btn ${isResearched() ? 'research-btn-done' : skillBlocked() ? 'research-btn-undiscovered' : !affordable() ? 'research-btn-unaffordable' : ''}${queuePosition() > 0 ? ' research-btn-queued' : ''}`}
+        class={`research-btn ${isResearched() ? 'research-btn-done' : skillBlocked() ? 'research-btn-undiscovered' : !affordable() ? 'research-btn-unaffordable' : ''}${queuePosition() > 0 ? ' research-btn-queued' : ''}${storageBlocked() ? ' research-btn-over-cap' : ''}`}
         disabled={isResearched() || (!buyableNow() && !queueable())}
         onClick={onClick}
       >
