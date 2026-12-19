@@ -13,6 +13,7 @@ export const LOW_MANA_SENSITIVITY_THRESHOLD = REQUIRED_STAT_MINIMUM;
 export const JOB_WARNING_KINDS = {
   low_mana_sensitivity: {
     id: 'low_mana_sensitivity',
+    aetherShortage: true,
     label: 'Low aether efficiency',
   },
   idle_booster: {
@@ -21,10 +22,12 @@ export const JOB_WARNING_KINDS = {
   },
   starved_diviner: {
     id: 'starved_diviner',
+    aetherShortage: true,
     label: 'Diviner starved of aether',
   },
   starved_infuser: {
     id: 'starved_infuser',
+    aetherShortage: true,
     label: 'Infuser starved of aether',
   },
   no_food: {
@@ -48,3 +51,7 @@ export const JOB_WARNING_KINDS = {
 } as const;
 
 export type JobWarningKind = keyof typeof JOB_WARNING_KINDS;
+
+/** True when the kind only says the world or a worker is short on aether (the Jobs tab icon turns blue). */
+export const isAetherShortageKind = (kind: JobWarningKind): boolean =>
+  'aetherShortage' in JOB_WARNING_KINDS[kind];

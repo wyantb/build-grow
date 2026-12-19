@@ -30,6 +30,7 @@ import { getVisibleVillageTabs, getAdjacentTab } from './hooks/useVillageTabs.js
 import { WarningIcon } from './components/ui/icons.js';
 import { formatNumber } from './utils/formatNumber.js';
 import { JOBS } from './data/jobs.js';
+import { isAetherShortageKind } from './data/jobWarnings.js';
 import { resetJobListView } from './hooks/useJobResourceFilter.js';
 import ResourceTabPanel from './components/game/ResourceTabPanel.js';
 import type GameEngine from './systems/gameEngine.js';
@@ -324,6 +325,11 @@ const VillageView: Component<{
   const warningCount = createMemo(() => gameState.getJobWarnings().length);
   const compactionIdle = createMemo(() => gameState.getJobWarnings().some((w) => w.kind === 'idle_compactor'));
   const projectUnstaffed = createMemo(() => gameState.getJobWarnings().some((w) => w.kind === 'unstaffed_project'));
+  const onlyAetherWarnings = createMemo(() => {
+    const warnings = gameState.getJobWarnings();
+
+    return warnings.length > 0 && warnings.every((w) => isAetherShortageKind(w.kind));
+  });
   const unassignedTempleBoosts = createMemo(() => gameState.getUnassignedTempleBoostCount());
 
   const idleTooltip = createMemo(() => (
@@ -457,7 +463,9 @@ const VillageView: Component<{
             )}
             badge={(
               <>
-                {warningCount() > 0 || unassignedTempleBoosts() > 0 ? <span class="tab-warning"><WarningIcon size={14} /></span> : null}
+                {warningCount() > 0 || unassignedTempleBoosts() > 0
+                  ? <span class={onlyAetherWarnings() && unassignedTempleBoosts() === 0 ? 'tab-warning tab-warning--aether' : 'tab-warning'}><WarningIcon size={14} /></span>
+                  : null}
                 {idleCount() > 0 ? <TabBadge value={idleCount()} /> : null}
               </>
             )}

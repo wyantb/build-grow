@@ -1292,6 +1292,15 @@ body.light-mode .job-warning-icon, body.light-mode .tab-warning {
   color: #8a6d00;
 }
 
+/* The Jobs tab icon when every warning is an aether shortage. */
+.tab-warning.tab-warning--aether {
+  color: #4d9de0;
+}
+
+body.light-mode .tab-warning.tab-warning--aether {
+  color: #1f6fb5;
+}
+
 /* A pill-sized, invisible slot that holds the aether particles on an aether job's row. */
 .aether-pill {
   position: relative;
