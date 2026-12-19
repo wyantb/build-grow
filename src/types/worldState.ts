@@ -257,6 +257,11 @@ export const VillageSchema = z.object({
    */
   requiresResources: z.record(z.string(), z.number()).optional(),
   /**
+   * Resources that must be present (held, not spent) before this village can
+   * turn friendly, even once its influence threshold is crossed.
+   */
+  friendlyRequiresResources: z.record(z.string(), z.number()).optional(),
+  /**
    * Content this village unlocks when it turns friendly. Per-world: it is
    * re-granted each birth and revoked on rebirth, because villages reset
    * to `undiscovered` (see `createInitialVillages`). Permanent unlocks

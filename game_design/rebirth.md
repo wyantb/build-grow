@@ -394,8 +394,9 @@ friendly when `cultural_influence` **or** `scientific_influence` reaches its
 threshold (whichever is higher; they do not add). The thresholds are
 village 2 at 400,000, village 3 at 16,000,000, village 4 at 250,000,000 and
 village 5 at 3,750,000,000 (15x village 4; it is found at
-240,000 geo-knowledge, four times village 4's 60,000, and grants
-`mana_knowledge` when friendly), sized around the village multiplier: loop 1 befriends village 2 only with a
+200,000 geo-knowledge and grants `mana_knowledge` when friendly) and
+village 6 at 56,250,000,000 (15x village 5; it is found at 400,000
+geo-knowledge, needs 10 infused oil held to turn friendly, and grants nothing yet), sized around the village multiplier: loop 1 befriends village 2 only with a
 long idle, loop 2 befriends village 3 near its end, and loop 3 village 4 near
 its end. World Influence drives the accrual multiplier and the production
 boost, not village thresholds.

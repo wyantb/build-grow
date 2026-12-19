@@ -57,7 +57,7 @@ export const VILLAGE_PARTNERED_RESOURCES: readonly ResourceEnum[] = [
 ].filter((r) => MARKET_RESOURCES.includes(r as (typeof MARKET_RESOURCES)[number]));
 
 const EXPLORE_MORE_HINT = 'Hmm, maybe we could explore more.';
-const FAITH_POWERED_HINT = 'Hmm, maybe we need some faith works and exploration to find more.';
+const FAITH_POWERED_HINT = 'Hmm, maybe we need some aether-powered exploration to find more.';
 
 /**
  * The outsider villages on the world map.
@@ -88,6 +88,10 @@ const FAITH_POWERED_HINT = 'Hmm, maybe we need some faith works and exploration 
  * The fifth village is found by geo-knowledge at four times the fourth
  * village's threshold, and only once the diviners have built up
  * `300` of divination time. *Befriending* it grants the `mana_knowledge` skill.
+ *
+ * The sixth village is found by geo-knowledge at twice the fifth village's
+ * threshold, and only once `600` of divination time is held. It turns friendly
+ * only while `10` infused oil is held. It grants nothing yet.
  */
 const VILLAGE_DEFS: ReadonlyArray<{
   id: string;
@@ -98,6 +102,8 @@ const VILLAGE_DEFS: ReadonlyArray<{
   discoveryHint: string;
   requiresBuilding?: string;
   requiresResources?: ResourceOptional;
+  /** Resources that must be held (not spent) for the village to turn friendly. */
+  friendlyRequiresResources?: ResourceOptional;
   unlocks?: VillageUnlocks;
   grantsSkill?: string;
   friendlyGrantsSkill?: string;
@@ -184,6 +190,20 @@ const VILLAGE_DEFS: ReadonlyArray<{
     friendlyGrantsSkill: 'mana_knowledge',
     friendlyStoryId: STORIES.village5Friendly.id,
   },
+  {
+    id: 'village-6',
+    // TODO BRIAN: placeholder name.
+    name: 'Village 6',
+    discoveryThreshold: 400000,
+    discoveryHint: FAITH_POWERED_HINT,
+    requiresResources: { divination_time: 600 },
+    // Infused oil must be present (held, not spent) to befriend it.
+    friendlyRequiresResources: { infused_oil: 10 },
+    // 15x village 5.
+    friendlyThreshold: 56_250_000_000,
+    discoveryStoryId: STORIES.village6.id,
+    friendlyStoryId: STORIES.village6Friendly.id,
+  },
 ];
 
 /**
@@ -197,6 +217,7 @@ export function createInitialVillages(): Village[] {
   return VILLAGE_DEFS.map((v) => ({
     ...v,
     requiresResources: v.requiresResources && { ...v.requiresResources },
+    friendlyRequiresResources: v.friendlyRequiresResources && { ...v.friendlyRequiresResources },
     friendlyBoost: v.friendlyBoost && {
       rebirthSpecies: v.friendlyBoost.rebirthSpecies && { ...v.friendlyBoost.rebirthSpecies },
     },

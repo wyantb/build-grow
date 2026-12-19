@@ -292,6 +292,84 @@ describe('village 5', () => {
   });
 });
 
+describe('village 6', () => {
+  const village6 = () => createInitialVillages().find((v) => v.id === 'village-6')!;
+  const village5 = () => createInitialVillages().find((v) => v.id === 'village-5')!;
+  const oilNeeded = () => village6().friendlyRequiresResources!['infused_oil']!;
+  const timeNeeded = () => village6().requiresResources!['divination_time']!;
+
+  // Every other village is friendly; village 6 is discovered-eligible by
+  // geo-knowledge and holds the given divination time and infused oil, with
+  // influence far past its friendly threshold.
+  const world6 = (time: number, oil: number, discovered = false): GameEngine => {
+    const world = divinerWorld(0, 1000, {
+      researchedTechs: ['aether_infusion'],
+      resources: {
+        geo_knowledge: 1e9,
+        divination_time: time,
+        infused_oil: oil,
+        cultural_influence: village6().friendlyThreshold * 2,
+      },
+    });
+
+    for (const village of world.exploration.villages) {
+      if (village.id !== 'village-6') {
+        village.status = 'friendly';
+      } else if (discovered) {
+        village.status = 'discovered';
+      }
+    }
+
+    return new GameEngine(world);
+  };
+
+  const status = (engine: GameEngine) => engine.getVillages().find((v) => v.id === 'village-6')?.status;
+
+  it('follows village 5 in the catalog with its hint and a 15x influence cost', () => {
+    expect.assertions(3);
+    const villages = createInitialVillages();
+
+    expect(villages.findIndex((v) => v.id === village6().id))
+      .toBe(villages.findIndex((v) => v.id === village5().id) + 1);
+    expect(village6().discoveryHint).toBe(village5().discoveryHint);
+    expect(village6().friendlyThreshold).toBe(village5().friendlyThreshold * 15);
+  });
+
+  it('is found on divination time alone, without needing infused oil', () => {
+    expect.assertions(2);
+    const short = world6(timeNeeded() - 1, oilNeeded());
+    short.runTicks(1);
+
+    expect(status(short)).toBe('undiscovered');
+
+    const enough = world6(timeNeeded(), 0);
+    enough.runTicks(1);
+
+    expect(status(enough)).not.toBe('undiscovered');
+  });
+
+  it('turns friendly only while the infused oil is held', () => {
+    expect.assertions(2);
+    const short = world6(timeNeeded(), oilNeeded() - 1, true);
+    short.runTicks(1);
+
+    expect(status(short)).toBe('discovered');
+
+    const enough = world6(timeNeeded(), oilNeeded(), true);
+    enough.runTicks(1);
+
+    expect(status(enough)).toBe('friendly');
+  });
+
+  it('does not spend the infused oil when it turns friendly', () => {
+    expect.assertions(1);
+    const engine = world6(timeNeeded(), oilNeeded(), true);
+    engine.runTicks(1);
+
+    expect(engine.getState().resources.infused_oil).toBe(oilNeeded());
+  });
+});
+
 describe('the diviner aether pull rate', () => {
   it('grows by consumptionPerExtraTarget for each divination past the first', () => {
     expect.assertions(4);

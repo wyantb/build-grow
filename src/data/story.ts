@@ -101,14 +101,22 @@ export const STORIES = {
     // TODO BRIAN
     text: '(Srivijaya) story-village-5-friendly',
   },
-  divineOil: {
-    id: 'story-divine-oil',
-    text: 'story-divine-oil', // TODO BRIAN: placeholder story text.
-  },
   protoDivinersStaff: {
     id: 'story-proto-diviners-staff',
     // TODO BRIAN
     text: 'story-proto-diviners-staff TODO. Meaningful loop 4 content, like the diviner, is yet to come!',
+  },
+  divineOil: {
+    id: 'story-divine-oil',
+    text: 'story-divine-oil', // TODO BRIAN: placeholder story text.
+  },
+  village6: {
+    id: 'story-village-6',
+    text: '(Village 6) story-village-6', // TODO BRIAN: placeholder story text.
+  },
+  village6Friendly: {
+    id: 'story-village-6-friendly',
+    text: '(Village 6) story-village-6-friendly', // TODO BRIAN: placeholder story text.
   },
 } as const satisfies Record<string, StoryBeat>;
 

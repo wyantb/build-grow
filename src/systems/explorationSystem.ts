@@ -163,8 +163,9 @@ class ExplorationSystem {
 
   /**
    * Promote discovered villages to friendly when either cultural influence
-   * or scientific influence reaches the village's threshold. The two do not
-   * add together; the larger one is compared.
+   * or scientific influence reaches the village's threshold, provided the
+   * village's `friendlyRequiresResources` are held (not spent). The two
+   * influences do not add together; the larger one is compared.
    *
    * The first village promoted to friendly grants a one-time gift of 15
    * seconds of production of every resource (ignoring consumption), clamped
@@ -192,6 +193,10 @@ class ExplorationSystem {
 
     for (const village of this.state.exploration.villages) {
       if (village.status !== 'discovered') {
+        continue;
+      }
+      const required = Object.entries(village.friendlyRequiresResources ?? {});
+      if (required.some(([key, amount]) => (this.state.resources[key as ResourceEnum] ?? 0) < (amount ?? 0))) {
         continue;
       }
       if (influence >= village.friendlyThreshold) {

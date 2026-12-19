@@ -128,6 +128,11 @@ divination time; aether sensitivity governs only the pull.
   `discoveryHint`; the Diplomacy tab shows the next hidden village's under the
   found ones: "explore more" before villages 1 to 4, "faith works" before village 5. Befriending it
   grants `mana_knowledge`.
+- **Village 6.** Found once geo-knowledge crosses 400,000 and 600 divination
+  time is held (not spent), so it comes after village 5; it shares village 5's
+  hint. It turns friendly only while 10 infused oil is held (not spent), set by
+  the village's `friendlyRequiresResources`. It has no skill, unlocks or boost
+  yet; its name and story beats are placeholders.
 
 ## Infusers
 
