@@ -6,8 +6,12 @@ import {
   COMPACTION_FAITH_POWER_COST,
   EQUIPMENT,
   EQUIPMENT_SKILL_ID,
+  getEquipmentAetherHalfLifeBonus,
+  getEquipmentAetherPulseBonus,
   getEquipmentResourceMultiplier,
 } from '../../data/equipment.js';
+import { MANA_HALF_LIFE, MANA_PULSE_BASE, MANA_PULSE_INTERVAL } from '../../data/mana.js';
+import { TICKS_PER_SECOND } from '../ticks.js';
 import { createInitialVillages, getVillageTradeResources } from '../../data/villages.js';
 import { STORIES } from '../../data/story.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
@@ -183,5 +187,98 @@ describe('village 5', () => {
     expect(v5.friendlyStoryId).toBe(STORIES.village5Friendly.id);
     expect(v5.discoveryStoryId).toBe(STORIES.village5.id);
     expect(getVillageTradeResources('village-5')).toEqual(['iron_ore', 'iron', 'zinc']);
+  });
+});
+
+describe('the Aether Siphon', () => {
+  const siphon = EQUIPMENT.aether_siphon;
+  const perPulse = (() => {
+    const effect = siphon.effects.find((e) => e.kind === 'aetherPulse');
+
+    return effect?.kind === 'aetherPulse' ? effect.amount : 0;
+  })();
+  const perHalfLife = (() => {
+    const effect = siphon.effects.find((e) => e.kind === 'aetherHalfLife');
+
+    return effect?.kind === 'aetherHalfLife' ? effect.seconds : 0;
+  })();
+
+  const poolAfterFirstPulse = (copies: number): number => {
+    const world = createTestWorld({ population: 5 });
+    world.worldMana = 0;
+    world.worldManaSeed = 'siphon';
+    world.equipment = copies > 0 ? { aether_siphon: copies } : {};
+    const engine = new GameEngine(world);
+    engine.runTicks(MANA_PULSE_INTERVAL * TICKS_PER_SECOND);
+
+    // The pulse tick also decays the pool once; divide that decay out.
+    const halfLife = MANA_HALF_LIFE + getEquipmentAetherHalfLifeBonus(world.equipment);
+
+    return engine.getState().worldMana / 0.5 ** (1 / TICKS_PER_SECOND / halfLife);
+  };
+
+  const decayRatio = (copies: number, seconds: number): number => {
+    const world = createTestWorld({ population: 5 });
+    world.worldMana = 100;
+    world.equipment = copies > 0 ? { aether_siphon: copies } : {};
+    const engine = new GameEngine(world);
+    engine.runTicks(seconds * TICKS_PER_SECOND);
+
+    return engine.getState().worldMana / 100;
+  };
+
+  it('is defined with per-copy effects, default cost and no limit', () => {
+    expect.assertions(5);
+
+    expect(perPulse).toBeGreaterThan(0);
+    expect(perHalfLife).toBeGreaterThan(0);
+    expect('cost' in siphon).toBe(false);
+    expect('maxCount' in siphon).toBe(false);
+    expect(getEquipmentAetherPulseBonus({ aether_siphon: 3 })).toBe(3 * perPulse);
+  });
+
+  it('sums half-life bonus per copy and ignores other equipment', () => {
+    expect.assertions(3);
+
+    expect(getEquipmentAetherHalfLifeBonus({})).toBe(0);
+    expect(getEquipmentAetherHalfLifeBonus({ aether_siphon: 4, proto_diviners_staff: 1 })).toBe(4 * perHalfLife);
+    expect(getEquipmentAetherPulseBonus({ aether_siphon: 0 })).toBe(0);
+  });
+
+  it.each([0, 1, 5])('scales the pulse size with %i copies', (copies) => {
+    expect.assertions(1);
+    const base = poolAfterFirstPulse(0);
+
+    expect(poolAfterFirstPulse(copies) / base).toBeCloseTo((MANA_PULSE_BASE + copies * perPulse) / MANA_PULSE_BASE, 6);
+  });
+
+  it.each([0, 1, 5])('stretches the half-life with %i copies', (copies) => {
+    expect.assertions(1);
+    const seconds = 30;
+    const halfLife = MANA_HALF_LIFE + copies * perHalfLife;
+
+    expect(decayRatio(copies, seconds)).toBeCloseTo(0.5 ** (seconds / halfLife), 6);
+  });
+
+  it('is offered only to an avatar who knows mana_knowledge, and has no copy limit', () => {
+    expect.assertions(5);
+    const completed = 6;
+    const make = (skills: string[]): GameEngine => {
+      const engine = readyWorld(skills);
+      Object.assign(engine.getState().prestige, { compactionDone: true });
+      engine.getState().compaction.completed = completed;
+      engine.beginRebirth();
+
+      return engine;
+    };
+
+    expect(siphon.requiresSkills).toEqual(['mana_knowledge']);
+    expect(make([EQUIPMENT_SKILL_ID]).setEquipmentAllocation('aether_siphon', 1)).toBe(false);
+
+    const engine = make([EQUIPMENT_SKILL_ID, 'mana_knowledge']);
+
+    expect(engine.setEquipmentAllocation('aether_siphon', 1)).toBe(true);
+    expect(engine.setEquipmentAllocation('aether_siphon', completed)).toBe(true);
+    expect(engine.setEquipmentAllocation('aether_siphon', completed + 1)).toBe(false);
   });
 });

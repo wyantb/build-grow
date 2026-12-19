@@ -87,8 +87,9 @@ compaction (see "Equipment" in `rebirth.md`). The player spends it on the
 Confirm tab's Influence Equipment sub-tab, and time travel stays locked while
 any compacted influence is unspent. This is the only place finished copies are
 spent; nothing carries into the next loop. The Diviner's Staff costs 1 and can
-be worn at most once (`maxCount`), so until other options exist a copy past the
-first has nowhere to go. Other compacted influence options are planned.
+be worn at most once (`maxCount`). The Aether Siphon costs 1 and has no limit,
+so every copy past the first has somewhere to go once the avatar knows
+`mana_knowledge`. Other compacted influence options are planned.
 
 ## Species
 

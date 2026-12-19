@@ -22,7 +22,9 @@ It is shown in the Resources header (`Resources • <globe> 140`) once the avata
 knows the `mana_instinct` skill.
 
 - **Pulses.** Every `MANA_PULSE_INTERVAL` of game time a pulse adds
-  `MANA_PULSE_BASE` × a random factor in `[1 - MANA_PULSE_SPREAD, 1 + MANA_PULSE_SPREAD]`.
+  (`MANA_PULSE_BASE` plus the pulse bonus of the worn equipment) × a random factor in
+  `[1 - MANA_PULSE_SPREAD, 1 + MANA_PULSE_SPREAD]`. Each Aether Siphon adds a flat 10 to the
+  base (see `rebirth.md`, Equipment).
   `lastPulseTime` holds the game time of the last regular pulse.
 - **First pulse.** A new world also gets one early pulse at
   `MANA_FIRST_PULSE_TIME`, drawn like any other pulse, so the pool is
@@ -38,8 +40,9 @@ knows the `mana_instinct` skill.
   the size, then write the generator's next output back as the new seed. The
   seed and `lastPulseTime` are saved, so a reload and an offline catch-up draw
   the same pulses. A catch-up steps through every owed pulse in order.
-- **Decay.** The pool halves every `MANA_HALF_LIFE`: each tick it is
-  multiplied by `0.5^(tickSeconds / MANA_HALF_LIFE)`.
+- **Decay.** The pool halves every half-life, `MANA_HALF_LIFE` plus the half-life bonus of
+  the worn equipment: each tick it is multiplied by `0.5^(tickSeconds / halfLife)`. Each Aether
+  Siphon adds a flat 15 s to the half-life.
 - **Tick order.** Production reads the pool as the last tick left it. Then the
   tick adds any due pulse, takes the shamans' pull, and decays what is left.
 - **Aetheric influence.** Every job that pulls from the pool (shaman, diviner,
@@ -149,7 +152,7 @@ about four hours, so an infuser banks roughly 80 to 85 infused oil a loop.
 
 | Number | Value | Source |
 |--------|-------|--------|
-| Pulse | 60 aether x 0.5 to 1.5, every 60 s; half-life 90 s | code (`MANA_*`) |
+| Pulse | 60 aether x 0.5 to 1.5, every 60 s; half-life 90 s; each Aether Siphon: +10 aether, +15 s | code (`MANA_*`, `EQUIPMENT`) |
 | Mean efficiency, shaman + diviner + infuser, all elves | 0.126 to 0.132 | derived: 24-seed pool simulation, and the real engine on a loop-4 save |
 | Diviner uptime, same setup | 92% without the infuser, about 39% with it | derived |
 | Efficiency, infuser alone / best case | about 0.255 mean (uptime 68%) | derived |

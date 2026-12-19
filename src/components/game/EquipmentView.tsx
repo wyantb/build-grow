@@ -6,8 +6,16 @@ import type { EquipmentEffect } from '../../data/equipment.js';
 import { RESOURCES } from '../../data/resources.js';
 
 /** One line describing an equipment effect, derived from its data. */
-const describeEffect = (effect: EquipmentEffect): string =>
-  `x${effect.multiplier} ${RESOURCES[effect.resource].name} production`;
+const describeEffect = (effect: EquipmentEffect): string => {
+  switch (effect.kind) {
+    case 'resourceProduction':
+      return `x${effect.multiplier} ${RESOURCES[effect.resource].name} production`;
+    case 'aetherPulse':
+      return `+${effect.amount} aether per world pulse`;
+    case 'aetherHalfLife':
+      return `+${effect.seconds} s aether half-life`;
+  }
+};
 
 interface EquipmentViewProps {
   /**

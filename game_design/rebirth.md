@@ -428,8 +428,10 @@ compacted influence is unallocated and some equipment could still take it.
 An equipment may carry a `cost` (compacted influence per copy, default 1) and
 `requiresSkills`: the **Aether Crystallizer** costs 2 and needs the village 5
 skill (`mana_knowledge`); it is not offered without it, and unlocks the
-Aether Crystallization tech (see `technology.md`). More equipment options are
-planned.
+Aether Crystallization tech (see `technology.md`). The **Aether Siphon** costs 1,
+has no `maxCount` (any number can be bought), needs the same skill, and each
+copy adds a flat 10 to the base size of a world aether pulse and a flat 15 s to
+the aether pool's half-life (see `mana.md`). More equipment options are planned.
 
 **Aether floor.** When the world holds aether crystals, the Confirm tab also
 has a Diffusing Aether section: `<` and `>` choose a floor (`setAetherFloor`),
@@ -437,12 +439,14 @@ priced in crystals by `getAetherFloorCost` (see `mana.md`), held on
 `pendingRebirth.aetherFloor`. Confirming carries the crystals, less the floor's
 cost, and starts the next world with `aetherFloor`.
 
-**Effects are data.** An `EquipmentEffect` is a `resourceProduction`
-multiplier: every job's production of one resource is multiplied (consumption
-is untouched), folded in with the engine's per-resource production
-multipliers. Owned copies multiply. No equipment carries an effect today: the
-Diviner's Staff only opens the Diviner Dedication tech, and the Aether
-Crystallizer only the Aether Crystallization tech.
+**Effects are data.** An `EquipmentEffect` is one of three kinds.
+`resourceProduction` is a multiplier: every job's production of one resource is
+multiplied (consumption is untouched), folded in with the engine's per-resource
+production multipliers, and owned copies multiply. `aetherPulse` and
+`aetherHalfLife` are flat additions to the base pulse size and the half-life in
+seconds; owned copies sum. The Diviner's Staff only opens the Diviner
+Dedication tech, the Aether Crystallizer only the Aether Crystallization tech,
+and the Aether Siphon carries the two aether effects.
 
 **Visibility.** Both views need the `faith_production_knowledge` skill and
 show the pending equipment during time travel, else the world's. The Confirm

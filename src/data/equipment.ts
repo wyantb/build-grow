@@ -7,16 +7,17 @@ import type { ResourceEnum } from './resources.js';
  * screen (see `game_design/rebirth.md`, Equipment) and lasts one loop: the
  * world it was made for wears it out, and it is not preserved into the next.
  *
- * An effect is data, so new gear reuses the same engine path. Today there is
- * one kind: `resourceProduction`, a multiplier on every job's production of
- * one resource.
+ * An effect is data, so new gear reuses the same engine path. The kinds are
+ * `resourceProduction` (a multiplier on every job's production of one
+ * resource), `aetherPulse` (a flat addition to the base size of a world
+ * aether pulse) and `aetherHalfLife` (a flat addition, in seconds, to the
+ * half-life of the world aether pool). Owned copies of the additive kinds sum.
  */
 
-export type EquipmentEffect = {
-  kind: 'resourceProduction';
-  resource: ResourceEnum;
-  multiplier: number;
-};
+export type EquipmentEffect =
+  | { kind: 'resourceProduction'; resource: ResourceEnum; multiplier: number }
+  | { kind: 'aetherPulse'; amount: number }
+  | { kind: 'aetherHalfLife'; seconds: number };
 
 export interface EquipmentType {
   id: string;
@@ -46,6 +47,17 @@ export const EQUIPMENT = {
     description: 'A lattice of gem and glass that hums when the world aether is thick. Each one the loop wears lets your people research Aether Crystallization one level deeper, to build a Crystallization Hall and set crystallizers to coax the aether into crystals.',
     effects: [],
     cost: 2,
+    requiresSkills: ['mana_knowledge'],
+  },
+  aether_siphon: {
+    id: 'aether_siphon',
+    name: 'Aether Siphon',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'A overwrought contraption of coils, bellows and more. It draws the world\'s aether to your people with every pulse and makes it linger longer before it fades.',
+    effects: [
+      { kind: 'aetherPulse', amount: 10 },
+      { kind: 'aetherHalfLife', seconds: 15 },
+    ],
     requiresSkills: ['mana_knowledge'],
   },
 } as const satisfies Record<string, EquipmentType>;
@@ -95,3 +107,27 @@ export const getEquipmentResourceMultiplier = (
 
   return mult;
 };
+
+const sumEquipmentEffect = (
+  owned: Readonly<Record<string, number>>,
+  pick: (effect: EquipmentEffect) => number,
+): number => {
+  let total = 0;
+  for (const [id, count] of Object.entries(owned)) {
+    const type = getEquipment(id);
+    if (!type || count <= 0) {continue;}
+    for (const effect of type.effects) {
+      total += pick(effect) * count;
+    }
+  }
+
+  return total;
+};
+
+/** The flat aether the owned equipment adds to the base size of a pulse. */
+export const getEquipmentAetherPulseBonus = (owned: Readonly<Record<string, number>>): number =>
+  sumEquipmentEffect(owned, (effect) => effect.kind === 'aetherPulse' ? effect.amount : 0);
+
+/** The seconds the owned equipment adds to the aether pool's half-life. */
+export const getEquipmentAetherHalfLifeBonus = (owned: Readonly<Record<string, number>>): number =>
+  sumEquipmentEffect(owned, (effect) => effect.kind === 'aetherHalfLife' ? effect.seconds : 0);

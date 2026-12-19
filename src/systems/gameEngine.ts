@@ -2,7 +2,7 @@ import { getBuyPrice, getSellPrice } from '../data/market.js';
 import { COMPACTION_COMPLETE_EPSILON } from '../data/compaction.js';
 import { getCompactionCopyCostState, getCompactionRatePerSecond, getCompactionSourceState, getCompactionStatusState, getCompactionTickDraw, isCompactionAvailableState } from './compaction.js';
 import type { CompactionStatus } from './compaction.js';
-import { getEquipment, getEquipmentInfluenceSpent, COMPACTED_INFLUENCE_EQUIPMENT, COMPACTED_INFLUENCE_PER_COMPACTION, COMPACTION_FAITH_POWER_COST, EQUIPMENT_SKILL_ID, getEquipmentResourceMultiplier } from '../data/equipment.js';
+import { getEquipment, getEquipmentInfluenceSpent, COMPACTED_INFLUENCE_EQUIPMENT, COMPACTED_INFLUENCE_PER_COMPACTION, COMPACTION_FAITH_POWER_COST, EQUIPMENT_SKILL_ID, getEquipmentResourceMultiplier, getEquipmentAetherPulseBonus, getEquipmentAetherHalfLifeBonus } from '../data/equipment.js';
 import { createInitialState } from '../types/worldState.js';
 import type { WorldState, Resource, Stats, Job, PendingRebirth, StoryLogEntry, StorySettings, Settings } from '../types/worldState.js';
 import { getBuildingType, getBuildingScaledCost, getBuildingCap, getEffectiveJobBonus, getExtraJobSlots, EXTRA_SLOT_JOB_IDS, BUILDING_TYPES } from '../data/buildings.js';
@@ -579,7 +579,7 @@ class GameEngine {
     // The epsilon keeps a pulse from slipping a tick when the accumulated
     // game time lands a hair under the interval.
     const pulse = () => {
-      state.worldMana += MANA_PULSE_BASE * (1 - MANA_PULSE_SPREAD + 2 * MANA_PULSE_SPREAD * this.manaRandom());
+      state.worldMana += (MANA_PULSE_BASE + getEquipmentAetherPulseBonus(state.equipment)) * (1 - MANA_PULSE_SPREAD + 2 * MANA_PULSE_SPREAD * this.manaRandom());
     };
 
     // A new world's early first pulse. It is spent at the mark whether or not
@@ -601,7 +601,7 @@ class GameEngine {
     }
 
     state.worldMana -= Math.min(state.worldMana, getTotalManaCapturePerSecond(state) * tickSeconds);
-    state.worldMana *= Math.pow(0.5, tickSeconds / MANA_HALF_LIFE);
+    state.worldMana *= Math.pow(0.5, tickSeconds / (MANA_HALF_LIFE + getEquipmentAetherHalfLifeBonus(state.equipment)));
 
     state.shamanDistrict = resolveShamanDistrict(state);
   }
