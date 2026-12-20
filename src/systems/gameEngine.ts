@@ -652,6 +652,13 @@ class GameEngine {
     if (partial.fallbackDistrict !== undefined && isBoostableDistrict(partial.fallbackDistrict)) {
       next.fallbackDistrict = partial.fallbackDistrict;
     }
+    // `nextLoopFallbackDistrict` may be set to undefined to clear it, so the
+    // key's presence (not just a defined value) drives the write.
+    if ('nextLoopFallbackDistrict' in partial) {
+      const value = partial.nextLoopFallbackDistrict;
+      next.nextLoopFallbackDistrict = value === undefined ? undefined
+        : isBoostableDistrict(value) ? value : next.nextLoopFallbackDistrict;
+    }
 
     this.state.settings.shamanAttunement = next;
     this.state.shamanDistrict = resolveShamanDistrict(this.state);
@@ -3115,6 +3122,12 @@ class GameEngine {
     // do their shaman settings. The mana pool starts empty with a fresh seed.
     next.jobOrder = [...this.state.jobOrder];
     next.settings = this.copySettings();
+    // A next-loop fallback, when set, overrides the carried fallback so a
+    // mid-loop switch (e.g. to Steamworks) does not bleed into the next run.
+    const nextLoopFallback = next.settings.shamanAttunement.nextLoopFallbackDistrict;
+    if (nextLoopFallback !== undefined) {
+      next.settings.shamanAttunement.fallbackDistrict = nextLoopFallback;
+    }
     next.shamanDistrict = next.settings.shamanAttunement.fallbackDistrict;
 
     // Build the new village's population from the chosen composition.

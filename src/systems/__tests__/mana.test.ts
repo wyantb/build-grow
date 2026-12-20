@@ -594,6 +594,67 @@ describe('the district the shamans boost', () => {
     expect(engine.getShamanAttunement()).toEqual({ mode: 'cheapest_total', fallbackDistrict: 'Quarries' });
     expect(engine.getWorldMana()).toBe(0);
   });
+
+  it('resets the fallback to the next-loop value on rebirth, ignoring a mid-loop switch', () => {
+    expect.assertions(3);
+    const world = createTestWorld({
+      buildings: ['observatory'],
+      monuments: { temple_of_the_grand_forge: 1 },
+      researchedTechs: ['astronomy'],
+      friendlyVillages: 1,
+      gameTime: REBIRTH_SPRING_DAY_TIME,
+    });
+
+    const engine = new GameEngine(world);
+
+    engine.setShamanAttunement({ nextLoopFallbackDistrict: 'Quarries' });
+    // A mid-loop switch to a different fallback must not carry into the next loop.
+    engine.setShamanAttunement({ fallbackDistrict: 'Steamworks Quarter' });
+
+    expect(engine.beginRebirth()).toBe(true);
+    expect(engine.confirmRebirth()).toBe(true);
+    expect(engine.getShamanAttunement().fallbackDistrict).toBe('Quarries');
+  });
+
+  it('carries the live fallback across rebirth when no next-loop value is set', () => {
+    expect.assertions(3);
+    const world = createTestWorld({
+      buildings: ['observatory'],
+      monuments: { temple_of_the_grand_forge: 1 },
+      researchedTechs: ['astronomy'],
+      friendlyVillages: 1,
+      gameTime: REBIRTH_SPRING_DAY_TIME,
+    });
+
+    const engine = new GameEngine(world);
+
+    engine.setShamanAttunement({ fallbackDistrict: 'Steamworks Quarter' });
+
+    expect(engine.beginRebirth()).toBe(true);
+    expect(engine.confirmRebirth()).toBe(true);
+    expect(engine.getShamanAttunement().fallbackDistrict).toBe('Steamworks Quarter');
+  });
+
+  it('round-trips the next-loop fallback through a save, and clearing it works', () => {
+    expect.assertions(3);
+    const engine = new GameEngine(createTestWorld());
+
+    engine.setShamanAttunement({ nextLoopFallbackDistrict: 'Quarries' });
+
+    const loaded = deserializePayload(serializeState(engine.getState()));
+
+    expect(loaded.settings.shamanAttunement.nextLoopFallbackDistrict).toBe('Quarries');
+
+    // Clearing it writes undefined back, so the live fallback carries again.
+    engine.setShamanAttunement({ nextLoopFallbackDistrict: undefined });
+
+    expect(engine.getShamanAttunement().nextLoopFallbackDistrict).toBeUndefined();
+
+    // A value the catalog does not know is ignored.
+    engine.setShamanAttunement({ nextLoopFallbackDistrict: 'Storage' as never });
+
+    expect(engine.getShamanAttunement().nextLoopFallbackDistrict).toBeUndefined();
+  });
 });
 
 describe('the district boost', () => {

@@ -206,6 +206,13 @@ export interface ShamanAttunement {
   mode: ShamanAttunementModeId;
   /** The district boosted while no monument is being built. */
   fallbackDistrict: BoostableDistrict;
+  /**
+   * The fallback district to start the next loop with. When set, a new loop
+   * resets `fallbackDistrict` to this value, so a mid-loop switch (e.g. to
+   * Steamworks) does not carry into the next run. `undefined` keeps the live
+   * `fallbackDistrict`, the prior behavior.
+   */
+  nextLoopFallbackDistrict?: BoostableDistrict | undefined;
 }
 
 export const defaultShamanAttunement = (): ShamanAttunement => ({

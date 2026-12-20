@@ -34,6 +34,7 @@ const mirrorSettingsLeaves = (target: Settings, source: Settings): void => {
   target.researchQueueAnyOrder = source.researchQueueAnyOrder;
   target.shamanAttunement.mode = source.shamanAttunement.mode;
   target.shamanAttunement.fallbackDistrict = source.shamanAttunement.fallbackDistrict;
+  target.shamanAttunement.nextLoopFallbackDistrict = source.shamanAttunement.nextLoopFallbackDistrict;
   target.story.maxRebirthEntries = source.story.maxRebirthEntries;
   syncArray(target.story.dismissedHints ??= [], source.story.dismissedHints ?? []);
 };

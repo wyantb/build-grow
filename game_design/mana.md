@@ -291,3 +291,14 @@ the district used otherwise (default Metalworks).
   as the remaining bills shrink. The fallback district applies at once.
 
 The Shaman Hut's tooltip names the boosted district and its multiplier.
+
+### The next-loop fallback
+
+The Settings tab also holds **At the start of the next loop, boost:** — an
+optional district (or "Keep this loop's choice"). When a district is set, a
+new loop's `fallbackDistrict` is reset to it at `confirmRebirth`, so a
+mid-loop switch (e.g. to Steamworks Quarter) does not carry into the next
+run. "Keep this loop's choice" (the default, an unset value) carries the
+live `fallbackDistrict` across as before. The setting survives time travel
+with the rest of the `settings` bundle; it only acts at loop start, and the
+player may change `fallbackDistrict` freely during a loop.

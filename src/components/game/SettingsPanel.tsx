@@ -14,6 +14,7 @@ import {
   SHAMAN_ATTUNEMENT_MODES,
   isAttunementMode,
   isBoostableDistrict,
+  parseBoostableDistrict,
 } from '../../data/mana.js';
 
 const SettingsPanel: Component = () => {
@@ -257,10 +258,37 @@ const SettingsPanel: Component = () => {
             </select>
           </div>
 
+          <div class="settings-row">
+            <label class="settings-label" for="shaman-next-loop-fallback">
+              At the start of the next loop, boost:
+            </label>
+            <select
+              id="shaman-next-loop-fallback"
+              class="settings-select"
+              value={gameState.getShamanAttunement().nextLoopFallbackDistrict ?? ''}
+              onChange={(event) => {
+                const value = event.currentTarget.value;
+                const district = value === '' ? undefined : parseBoostableDistrict(value);
+
+                gameState.setShamanAttunement({ nextLoopFallbackDistrict: district });
+              }}
+            >
+              <option value="">Keep this loop's choice</option>
+              <For each={BOOSTABLE_DISTRICTS}>
+                {(district) => <option value={district}>{district}</option>}
+              </For>
+            </select>
+          </div>
+
           <p class="settings-help">
             A monument counts as being built once its first step is paid, while its build is
             switched on. The boost only moves to a new district when that district leads the
             current one by 10% or more.
+          </p>
+          <p class="settings-help">
+            "At the start of the next loop" resets the fallback above to the chosen district when
+            a new loop begins, so a mid-loop switch does not carry over. "Keep this loop's choice"
+            carries the fallback across as before.
           </p>
         </div>
       </Show>

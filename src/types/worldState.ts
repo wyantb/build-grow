@@ -576,6 +576,11 @@ export type CompactionProgress = z.infer<typeof CompactionProgressSchema>;
 export const ShamanAttunementSchema = z.object({
   mode: z.custom<ShamanAttunementModeId>(isAttunementMode),
   fallbackDistrict: z.custom<BoostableDistrict>(isBoostableDistrict),
+  /**
+   * The fallback district to start the next loop with. Optional: an old save
+   * has none, which keeps the prior behavior (carry the live fallback).
+   */
+  nextLoopFallbackDistrict: z.custom<BoostableDistrict>(isBoostableDistrict).optional(),
 });
 
 /**
