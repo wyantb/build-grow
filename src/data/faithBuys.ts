@@ -158,6 +158,14 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
     repeatable: false,
     requiresSkills: ['faith_production_knowledge'],
   },
+  instinctive_memory: {
+    id: 'instinctive_memory',
+    name: 'QoL: Instinctive Memory',
+    description: 'Every technology your people have ever mastered requires less of your attention to repeat. Shows past discoveries on the research tab and lets you queue them.',
+    cost: 5,
+    repeatable: false,
+    grantsSkill: 'instinctive_memory',
+  },
   capped_influence: {
     id: 'capped_influence',
     name: 'Capped Influence',
@@ -166,14 +174,6 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
     repeatable: true,
     requiresSkills: ['faith_production_knowledge'],
     levelCosts: [10, 20, 50],
-  },
-  instinctive_memory: {
-    id: 'instinctive_memory',
-    name: 'Instinctive Memory',
-    description: 'Every technology your people have ever mastered requires less of your attention to repeat. Shows past discoveries on the research tab and lets you queue them.',
-    cost: 5,
-    repeatable: false,
-    grantsSkill: 'instinctive_memory',
   },
   birth_policy_preserved: {
     id: 'birth_policy_preserved',
