@@ -451,6 +451,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     id: 'steam_works',
     name: 'Steam Works',
     description: 'A production factory that works many metals into steam parts (plates, pipes, valves, gauges, tanks etc). Provides work for steam fitters.',
+    // designed sequence for loop6: max 6 buildable
     cost: { concrete: 275, iron: 175, steel: 20, brass: 20 },
     scaleFactor: 2,
     requiresTechs: ['steam_parts'],
@@ -514,7 +515,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     name: 'Oil Tank',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'A squat tank of infused steel and concrete that holds a great deal of infused oil.',
-    // Placeholder cost and storage: ten tanks add the 1000 infused oil the City Center once held.
+    // TODO Placeholder cost and storage: ten tanks add the 1000 infused oil the City Center once held.
     cost: { concrete: 100, infused_steel: 4 },
     storageBonus: { infused_oil: 100 },
     requiresTechs: ['secure_energy_storage'],

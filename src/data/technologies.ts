@@ -980,8 +980,7 @@ export const TECHNOLOGIES = {
     name: 'Aether Crystallization',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'The Aether Crystallizer you carry lets your people settle the world aether into stone. Unlocks the Crystallization Hall, its crystallizers and aether crystals. Each level allows one more hall, and needs one more Aether Crystallizer worn this loop.',
-    // TODO BRIAN: placeholder research cost.
-    researchCost: 50000,
+    researchCost: 52500,
     prereqs: ['divination_oil'],
     period: 'fusion_age',
     requiresSkills: ['mana_knowledge'],
