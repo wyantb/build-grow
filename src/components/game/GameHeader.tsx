@@ -6,6 +6,8 @@ import { useTheme } from '../../hooks/useTheme.js';
 import { formatCalendarDate, formatCalendarDateLong, formatPlaytime } from '../../systems/calendar.js';
 import { GAME_VERSION } from '../../systems/gameVersion.js';
 import Tooltip from '../ui/Tooltip.js';
+import GameIcon from '../ui/GameIcon.js';
+import { UI_ICONS } from '../../data/icons.js';
 import Dialog from '../ui/Dialog.js';
 import StoryView from './StoryView.js';
 import AvatarSkills from './AvatarSkills.js';
@@ -35,7 +37,7 @@ const ThemeToggle: Component = () => {
         onClick={toggleTheme}
         aria-label={`Switch to ${theme() === 'light' ? 'dark' : 'light'} mode`}
       >
-        <span class="theme-icon">{theme() === 'light' ? '🌙' : '☀️'}</span>
+        <GameIcon icon={theme() === 'light' ? UI_ICONS.themeDark : UI_ICONS.themeLight} size={18} class="theme-icon" />
       </button>
     </Tooltip>
   );
@@ -83,7 +85,7 @@ const GameSpeedMenu: Component = () => {
           aria-expanded={open() ? 'true' : 'false'}
           aria-label={`Game speed: ${speed()}x`}
         >
-          <span class="speed-icon">⏱</span>
+          <GameIcon icon={UI_ICONS.speed} size={14} class="speed-icon" />
           <span class="speed-label">{speed()}x</span>
         </button>
       </Tooltip>
@@ -240,7 +242,7 @@ const GameHeader: Component = () => {
             aria-label={isPaused() ? 'Resume the game' : 'Pause the game'}
             aria-pressed={isPaused() ? 'true' : 'false'}
           >
-            <span class="pause-icon">{isPaused() ? '▶' : '❚❚'}</span>
+            <GameIcon icon={isPaused() ? UI_ICONS.play : UI_ICONS.pause} size={16} class="pause-icon" />
           </button>
         </Tooltip>
 
@@ -253,7 +255,7 @@ const GameHeader: Component = () => {
               onClick={() => setDialogTab('avatar')}
               aria-label="Avatar"
             >
-              <span class="pause-icon">👤</span>
+              <GameIcon icon={UI_ICONS.avatar} size={16} class="pause-icon" />
             </button>
           </Tooltip>
         </Show>
@@ -267,7 +269,7 @@ const GameHeader: Component = () => {
             aria-label="Story History"
           >
             <StoryButtonGlow />
-            <span class="pause-icon">📖</span>
+            <GameIcon icon={UI_ICONS.story} size={16} class="pause-icon" />
           </button>
         </Tooltip>
 

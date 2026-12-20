@@ -34,6 +34,8 @@ import { getVisibleResourcePanelOrder } from './hooks/useResourceVisible.js';
 import { JUMP_KEY_TARGETS, STEP_KEY_DIRECTIONS, TAB_KEY_DIRECTIONS } from './data/keybindings.js';
 import { getVisibleVillageTabs, getAdjacentTab } from './hooks/useVillageTabs.js';
 import { WarningIcon } from './components/ui/icons.js';
+import GameIcon from './components/ui/GameIcon.js';
+import { UI_ICONS } from './data/icons.js';
 import { formatNumber } from './utils/formatNumber.js';
 import { JOBS } from './data/jobs.js';
 import { isAetherShortageKind } from './data/jobWarnings.js';
@@ -424,11 +426,7 @@ const VillageView: Component<{
                 tabindex="0"
                 onClick={() => activateResource('aether', props.setActiveTab)}
               >
-                <svg class="mana-globe" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
-                  <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5" />
-                  <ellipse cx="8" cy="8" rx="2.8" ry="6.5" fill="none" stroke="currentColor" stroke-width="1" />
-                  <line x1="1.5" y1="8" x2="14.5" y2="8" stroke="currentColor" stroke-width="1" />
-                </svg>
+                <GameIcon icon={UI_ICONS.aether} size={14} class="mana-globe" />
                 {' '}{formatNumber(gameState.getAetherAvailable())}
               </span>
             </Tooltip>

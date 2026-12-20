@@ -631,7 +631,11 @@ a tap. The influence resources have no tab, so their cells are not tappable.
 **Icons.** Each resource def carries an `icon` (`<author>/<name>`), the path
 of an SVG in `src/assets/icons/`. `GameIcon` inlines the SVG with its fill
 turned to `currentColor`, so it takes the text color on both themes. Only the
-chosen SVGs are bundled, never the whole vendored set.
+chosen SVGs are bundled, never the whole vendored set. The interface icons
+(the header buttons: theme, speed, play/pause, avatar, story; the warning sign,
+the job wrench, the drag handle and the aether globe) are `UI_ICONS` in
+`src/data/icons.ts`, drawn the same way; the interface has no hand-drawn SVG.
+The rules for adding and replacing icons are in `AGENTS.md`.
 
 **One influence cell.** The grid shows the four influences and the World
 Influence as a single cell (the World Influence's icon and rate). It opens the
@@ -664,7 +668,8 @@ swipe uses pointer events on the handle; `getDrawerOpenAfterPress`
 The header's fourth center button, `(C)`, opens the Info dialog on its About &
 Credits tab (`CreditsView.tsx`): the open-source link and license, the games
 that inspired this one, the game-icons.net link with the authors of the
-icons actually drawn (derived from the resource icons' folders), the icon
+icons actually drawn (derived from the icons' folders) plus the retired
+authors, the icon
 license, and the major libraries with their licenses. Everything it lists is
 data in `src/data/credits.ts`.
 

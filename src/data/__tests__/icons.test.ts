@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ALL_ICON_IDS, getIconAuthorFolders } from '../icons.js';
-import { ICON_AUTHORS } from '../credits.js';
+import { ICON_AUTHORS, RETIRED_ICON_AUTHORS, getCreditedIconAuthors } from '../credits.js';
 import { getBreakpoint, MOBILE_MAX_WIDTH, TABLET_MAX_WIDTH, DEFAULT_RESOURCE_VIEWS, RESOURCE_VIEW_MODES } from '../settings.js';
 
 const ICON_ROOT = path.resolve(__dirname, '../../assets/icons');
@@ -22,6 +22,18 @@ describe('bundled icons', () => {
     expect.assertions(1);
 
     expect(getIconAuthorFolders().filter((folder) => !(folder in ICON_AUTHORS))).toEqual([]);
+  });
+});
+
+describe('retired icon authors', () => {
+  it('are known authors and stay in the credits', () => {
+    expect.assertions(2 * RETIRED_ICON_AUTHORS.length + 1);
+
+    for (const folder of RETIRED_ICON_AUTHORS) {
+      expect(folder in ICON_AUTHORS).toBe(true);
+      expect(getCreditedIconAuthors()).toContainEqual(ICON_AUTHORS[folder]);
+    }
+    expect(getCreditedIconAuthors().length).toBeGreaterThanOrEqual(getIconAuthorFolders().length);
   });
 });
 

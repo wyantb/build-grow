@@ -84,8 +84,26 @@ Use sed, not str_replace, on this platform. str_replace often fails due to missi
   dev tool), a vendored asset or an icon set is added, update the credits data in
   `src/data/credits.ts` in the same change: the library list, the inspirations,
   and `ICON_AUTHORS` for a new icon author. Resource icons are the `icon` prop of
-  each `RESOURCES` entry (SVGs in `src/assets/icons/`); the displayed author
-  list derives from them.
+  each `RESOURCES` entry (SVGs in `src/assets/icons/`); the interface icons are
+  `UI_ICONS` in `src/data/icons.ts`; the displayed author list derives from the
+  icons in use plus `RETIRED_ICON_AUTHORS`.
+
+### Icons
+- **Every icon is a game-icons.net icon from `vendor/game-icons.net.svg/`.** No
+  hand-drawn SVG markup, no emoji or glyph standing in for an icon: pick one
+  from the vendored set (try candidates in the browser pane) and draw it with
+  `GameIcon` (it takes `currentColor`). Plain text glyphs that are punctuation
+  rather than pictures (`×`, `✕`, `▾`, `‹ ›`, `•`) are fine. CSS hatch patterns
+  are not icons.
+- **Lineage is tracked with `git mv`.** A new icon is `git mv`'d from its place
+  in `vendor/` to `src/assets/icons/<author>/<name>.svg`, never copied, and the
+  file stays byte-for-byte untouched.
+- **Replacing an icon:** `git mv` the new one into place; if the old one is now
+  used nowhere (`ALL_ICON_IDS`), `git mv` it back to its original path in
+  `vendor/`. An icon still used elsewhere stays.
+- **Credits follow:** a new author gets an `ICON_AUTHORS` entry
+  (`src/data/credits.ts`). Never remove an author's link: when the last icon of
+  an author is moved back to `vendor/`, add its folder to `RETIRED_ICON_AUTHORS`.
 
 ### Wording
 - Do not use "dear", "dearer" or "dearest" for cost or scarcity, in code, comments,

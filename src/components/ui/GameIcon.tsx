@@ -26,7 +26,9 @@ const GameIcon: Component<{
   icon: string;
   /** Width and height in pixels. */
   size?: number;
-  class?: string;
+  class?: string | undefined;
+  /** Accessible name. Without one the icon is hidden from screen readers. */
+  title?: string | undefined;
 }> = (props) => {
   const size = (): number => props.size ?? 20;
 
@@ -34,7 +36,9 @@ const GameIcon: Component<{
     <span
       class={props.class ? `game-icon ${props.class}` : 'game-icon'}
       style={{ width: `${size()}px`, height: `${size()}px` }}
-      aria-hidden="true"
+      aria-hidden={props.title ? undefined : 'true'}
+      role={props.title ? 'img' : undefined}
+      aria-label={props.title}
       // eslint-disable-next-line solid/no-innerhtml -- the markup is the bundled game-icons.net SVG text, never user input
       innerHTML={TINTABLE_ICONS[props.icon] ?? ''}
     />

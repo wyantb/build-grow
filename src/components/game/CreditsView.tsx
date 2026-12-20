@@ -1,7 +1,7 @@
 import { For } from 'solid-js';
 import type { Component } from 'solid-js';
 import {
-  GAME_LICENSE, ICON_LICENSE, ICON_SET, INSPIRATIONS, LIBRARIES, SOURCE_URL, getUsedIconAuthors,
+  GAME_LICENSE, ICON_LICENSE, ICON_SET, INSPIRATIONS, LIBRARIES, SOURCE_URL, getCreditedIconAuthors,
 } from '../../data/credits.js';
 
 const ExternalLink: Component<{ href: string; children: string }> = (props) => (
@@ -36,7 +36,7 @@ const CreditsView: Component = () => {
         the <ExternalLink href={ICON_LICENSE.url}>{ICON_LICENSE.name}</ExternalLink> license. Icons made by:
       </p>
       <ul>
-        <For each={getUsedIconAuthors()}>
+        <For each={getCreditedIconAuthors()}>
           {(author) => (
             <li>{author.url ? <ExternalLink href={author.url}>{author.name}</ExternalLink> : author.name}</li>
           )}

@@ -5,7 +5,7 @@ import { getIconAuthorFolders } from './icons.js';
  * a new dependency (runtime, or a notable dev tool), vendored asset or icon
  * set is added here in the same change (see AGENTS.md). Icon authors need no
  * edit once their folder is listed in `ICON_AUTHORS`: the list the player sees
- * is derived from the icons the game actually draws.
+ * is the authors of the icons the game draws, plus `RETIRED_ICON_AUTHORS`.
  */
 
 export const SOURCE_URL = 'https://github.com/wyantb/build-grow';
@@ -83,9 +83,16 @@ export const ICON_AUTHORS: Readonly<Record<string, IconAuthor>> = {
   'seregacthtuf': { name: 'SeregaCthtuf' },
 };
 
-/** The authors of the icons the game draws, each once, in the order their icons first appear. */
-export const getUsedIconAuthors = (): IconAuthor[] =>
-  getIconAuthorFolders().map((folder) => ICON_AUTHORS[folder] ?? { name: folder });
+/**
+ * Author folders whose icons the game no longer draws. They stay credited:
+ * when a replaced icon was the last of its author's, add the folder here
+ * rather than dropping the link.
+ */
+export const RETIRED_ICON_AUTHORS: readonly string[] = [];
+
+/** The credited icon authors, each once: those the game draws, in the order their icons first appear, then the retired ones. */
+export const getCreditedIconAuthors = (): IconAuthor[] =>
+  [...new Set([...getIconAuthorFolders(), ...RETIRED_ICON_AUTHORS])].map((folder) => ICON_AUTHORS[folder] ?? { name: folder });
 
 export interface LibraryCredit {
   name: string;
