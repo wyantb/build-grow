@@ -33,7 +33,7 @@ const JobConfigDialog: Component<{
         when={(config()?.targets.length ?? 0) > 0}
         fallback={<div class="dialog-row">Research a technology that gives this job something to boost.</div>}
       >
-        <div class="dialog-row">
+        <div class="dialog-row job-config-actions">
           <button class="settings-button" onClick={() => setAll(true)}>Check all</button>
           <button class="settings-button" onClick={() => setAll(false)}>Uncheck all</button>
         </div>

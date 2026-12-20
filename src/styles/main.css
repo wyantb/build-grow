@@ -3949,3 +3949,72 @@ body.light-mode .tabs-drawer {
 .resource-cell[aria-disabled='true'] {
   cursor: default;
 }
+
+/* Market tab on a mobile viewport: the buy price column goes, and the step
+   buttons are about 40px squares for tapping. */
+@media (max-width: 768px) {
+  .market-header,
+  .market-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding-right: 6px;
+  }
+
+  .header-price,
+  .market-price {
+    display: none;
+  }
+
+  .market-actions {
+    gap: 4px;
+  }
+
+  .market-action-group {
+    gap: 2px;
+  }
+
+  .market-btn {
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0;
+  }
+
+  .market-count {
+    min-width: 20px;
+  }
+}
+
+/* Job config on a mobile viewport: a 40px wrench in the row, and the config
+   dialog's options as tall, whole-row tap targets with larger checkboxes. */
+@media (max-width: 768px) {
+  .job-btn-config {
+    min-width: 40px;
+    min-height: 40px;
+    margin-right: 0;
+  }
+
+  .job-config-target {
+    align-items: center;
+    gap: 14px;
+    min-height: 44px;
+    padding: 6px 0;
+  }
+
+  .job-config-target input[type='checkbox'] {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+  }
+
+  .job-config-target .job-config-jobs {
+    font-size: 0.95rem;
+  }
+
+  .job-config-actions {
+    gap: 8px;
+  }
+
+  .job-config-actions .settings-button {
+    min-height: 44px;
+  }
+}

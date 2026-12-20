@@ -431,6 +431,10 @@ retargeted; trades started in the Market while the tab is open are added to
 the list. Each trade is the Market tab's own row (`MarketRow`, inside a
 `.market-table`), so it shows the same prices and sell/clear/buy controls. `getListedTrades` in `data/market.ts` builds the list.
 
+On a mobile viewport the Market rows (and so these trade rows) drop the buy
+price column, header and cells, and the step buttons are about 40px squares
+for tapping (a media query on the same 768px bound as the breakpoint).
+
 ## Diplomacy tab
 
 The tab carries a `.tab-badge` reading "friendly / discovered" (for example
@@ -556,6 +560,8 @@ loop, and a tick or untick is remembered as a preference that carries into new
 loops. A staffed job with nothing checked shows the job warning icon beside its
 name (tooltip: the booster is doing nothing) and the Jobs tab shows its warning
 icon; its upkeep is zero until a box is ticked.
+On a mobile viewport the wrench is a 40px button, and the dialog's options are 44px-tall
+rows with 24px checkboxes (the whole label taps), with taller Check all / Uncheck all buttons.
 
 ## Reactivity reminders (UI-specific)
 
