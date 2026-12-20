@@ -89,12 +89,14 @@ Use sed, not str_replace, on this platform. str_replace often fails due to missi
   icons in use plus `RETIRED_ICON_AUTHORS`.
 
 ### Icons
-- **Every icon is a game-icons.net icon from `vendor/game-icons.net.svg/`.** No
-  hand-drawn SVG markup, no emoji or glyph standing in for an icon: pick one
+- **Icons are game-icons.net icons from `vendor/game-icons.net.svg/`.** Pick one
   from the vendored set (try candidates in the browser pane) and draw it with
-  `GameIcon` (it takes `currentColor`). Plain text glyphs that are punctuation
-  rather than pictures (`×`, `✕`, `▾`, `‹ ›`, `•`) are fine. CSS hatch patterns
-  are not icons.
+  `GameIcon` (it takes `currentColor`). There is no hand-drawn SVG markup.
+  Plain text glyphs that are punctuation rather than pictures (`×`, `✕`, `▾`,
+  `‹ ›`, `•`) are fine, and so are plain Unicode emoji (e.g. ☺): they carry no
+  license burden and browsers render them natively. Use emoji rarely, since
+  each browser draws them its own way; the vendored icons are the default. CSS
+  hatch patterns are not icons.
 - **Lineage is tracked with `git mv`.** A new icon is `git mv`'d from its place
   in `vendor/` to `src/assets/icons/<author>/<name>.svg`, never copied, and the
   file stays byte-for-byte untouched.
