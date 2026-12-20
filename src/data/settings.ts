@@ -96,21 +96,25 @@ export const GRID_SCHEME_LABELS: Record<GridScheme, string> = {
 export const DEFAULT_NEW_LOOP_DEFAULT_JOB = 'unemployed';
 
 /**
- * The typeface of the interface. `system` is the default stack (Segoe UI,
- * Tahoma, Geneva, Verdana); `hyperlegible` puts the bundled Atkinson
- * Hyperlegible Next first in that stack. It is applied as a `data-font`
- * attribute on the body, which the stylesheet reads.
+ * The typeface of the interface. `hyperlegible` is the bundled Atkinson
+ * Hyperlegible Next, falling back to the `classic` stack (Segoe UI, Tahoma,
+ * Geneva, Verdana); `system` is the operating system's interface font
+ * (`system-ui`); `browser` is the bare `sans-serif` family, which follows the
+ * font the player chose in their browser's preferences. It is applied as a
+ * `data-font` attribute on the body, which the stylesheet reads.
  */
-export const FONT_CHOICES = ['system', 'hyperlegible'] as const;
+export const FONT_CHOICES = ['hyperlegible', 'classic', 'system', 'browser'] as const;
 export type FontChoice = (typeof FONT_CHOICES)[number];
 
-export const DEFAULT_FONT_CHOICE: FontChoice = 'system';
+export const DEFAULT_FONT_CHOICE: FontChoice = 'hyperlegible';
 
 /** The settings label of each font. */
 // TODO BRIAN: Claude-written copy, needs a flavor pass.
 export const FONT_CHOICE_LABELS: Record<FontChoice, string> = {
-  system: 'Standard',
   hyperlegible: 'Atkinson Hyperlegible Next',
+  classic: 'Classic (Segoe UI, Tahoma, Verdana)',
+  system: 'System UI (your operating system\'s font)',
+  browser: 'Browser default (your browser\'s font setting)',
 };
 
 /** True when a string names a font choice. */

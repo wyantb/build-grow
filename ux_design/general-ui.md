@@ -63,12 +63,16 @@ means good/bad uses the variables, never a literal green or red. The resource
 grid heatmap takes the palette as an argument (`resourceHeat.ts`), since its
 colors are computed rather than styled.
 
-**Font.** The body font is the stack `'Segoe UI', Tahoma, Geneva, Verdana,
-sans-serif`. `settings.font` sets a `data-font` attribute on the body
-(`App.tsx`); under `hyperlegible` the bundled Atkinson Hyperlegible Next
-(`src/assets/fonts/`, declared with `@font-face` in `main.css` so Vite
-rewrites the URLs under `base`) leads the stack. Controls inherit the body
-font.
+**Font.** `settings.font` sets a `data-font` attribute on the body
+(`App.tsx`), and `main.css` maps it to a stack. Four choices, so players keep
+control of their reading font: `hyperlegible` (the default) is the bundled
+Atkinson Hyperlegible Next (`src/assets/fonts/`, declared with `@font-face`
+so Vite rewrites the URLs under `base`, scaled with `size-adjust` to match
+the classic stack's width) ahead of the classic stack; `classic` is `'Segoe
+UI', Tahoma, Geneva, Verdana, sans-serif`; `system` is `system-ui`, the
+operating system's interface font; `browser` is the bare `sans-serif`
+family, which follows the font chosen in the browser's preferences. Controls
+inherit the body font.
 
 ## Tabs
 

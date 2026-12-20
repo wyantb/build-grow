@@ -45,14 +45,15 @@ describe('color palette setting', () => {
 });
 
 describe('font setting', () => {
-  it('defaults, changes through the engine and survives a save', () => {
-    expect.assertions(3);
+  it('defaults, and every choice changes through the engine and survives a save', () => {
+    expect.assertions(1 + 2 * FONT_CHOICES.length);
     const engine = new GameEngine(createTestWorld({}));
-    const other = FONT_CHOICES.find((choice) => choice !== DEFAULT_FONT_CHOICE) ?? DEFAULT_FONT_CHOICE;
     expect(engine.getSettings().font).toBe(DEFAULT_FONT_CHOICE);
 
-    engine.setFont(other);
-    expect(engine.getSettings().font).toBe(other);
-    expect(deserializePayload(serializeState(engine.getState())).settings.font).toBe(other);
+    for (const choice of FONT_CHOICES) {
+      engine.setFont(choice);
+      expect(engine.getSettings().font).toBe(choice);
+      expect(deserializePayload(serializeState(engine.getState())).settings.font).toBe(choice);
+    }
   });
 });

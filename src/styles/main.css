@@ -20,7 +20,8 @@ button,
 }
 
 /* Atkinson Hyperlegible Next, bundled by Vite so the URLs follow `base`. The
-   body uses it first only under the `hyperlegible` font setting. `size-adjust`
+   body uses it only under the `hyperlegible` font setting; the other settings
+   leave it unused. `size-adjust`
    scales every glyph so text is as wide as the system stack's usual fallback
    (Noto Sans); `line-gap-override` lifts its line height to that fallback's too, so
    text widths and row heights stay alike. */
@@ -95,6 +96,15 @@ body {
 
 body[data-font="hyperlegible"] {
   font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body[data-font="system"] {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* The bare family: the browser's own font preference decides the face. */
+body[data-font="browser"] {
+  font-family: sans-serif;
 }
 
 body {
