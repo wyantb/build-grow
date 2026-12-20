@@ -440,6 +440,35 @@ describe('a multi-race rebirth', () => {
     expect(engine.getPopulation()).toBe(5);
   });
 
+  it('starts with only the chosen people when the default species is left out', () => {
+    expect.assertions(5);
+    const engine = worldReadyForRebirth();
+
+    engine.getState().rebirthPool = { human: 5, elf: 5 };
+    engine.getState().species['elf'] = {
+      id: 'elf',
+      name: 'Elf',
+      description: 'Long-lived and quick to learn.',
+      stats: { strength: 95, dexterity: 120, constitution: 105, intelligence: 120, wisdom: 120, charisma: 120, manaSensitivity: 100, faithEfficiency: 75 },
+      count: 0,
+      startingCount: 0,
+    };
+
+    engine.beginRebirth();
+
+    // Player chooses 5 elves and no humans.
+    engine.setComposition({ human: 0, elf: 5 });
+    engine.confirmRebirth();
+
+    const state = engine.getState();
+
+    expect(state.species['human']?.count).toBe(0);
+    expect(state.species['human']?.startingCount).toBe(0);
+    expect(state.species['elf']?.count).toBe(5);
+    expect(engine.getPopulation()).toBe(5);
+    expect(state.population).toBe(5);
+  });
+
   it('carries the improved stats to a species added from the composition', () => {
     expect.assertions(3);
     const engine = worldReadyForRebirth();

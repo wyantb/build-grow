@@ -3180,16 +3180,20 @@ class GameEngine {
 
     // Set the species counts from the composition, then the population is
     // derived from them.
-    for (const [speciesId, count] of Object.entries(comp)) {
-      const entry = next.species[speciesId];
+    // A new world starts with a default village of humans, so every species
+    // is cleared first: a species the player left out of the composition
+    // (humans included) must not keep the default people.
+    let population = 0;
 
-      if (!entry || count <= 0) {
-        continue;
-      }
+    for (const entry of Object.values(next.species)) {
+      const count = Math.max(0, comp[entry.id] ?? 0);
 
       entry.count = count;
       entry.startingCount = count;
+      population += count;
     }
+
+    next.population = population;
 
     // Staff the jobs by species quality, then load the world.
     this.autoStaffJobs(next);
