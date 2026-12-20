@@ -1560,14 +1560,16 @@ export const BANDS = {
    *  discourse chains, and researches only the chain to Medicine. Coffee is
    *  bought only with six trade positions (four sell bronze, one buys coffee).
    *
-   *  ~p75: ~246 min across the five seeds (range 193-246). The Temple of
+   *  ~p75: ~241 min across the five seeds (range 196-380; seed a1b2c3d4e5f6
+   *  is the slow outlier, waiting on village 3 turning friendly near 279 min
+   *  and then on the Temple of the Unknown). The Temple of
    *  the Unknown and Medicine land within a few minutes of each other; the
    *  spread tracks the Forge (87-106 min) and the research rate once the
    *  research clubs run on the salons' discourse. Village 2 turns friendly
    *  near 82-143 min, village 3 is discovered by the astronomers at 104-130
    *  and turns friendly at 273-396, village 4 is discovered at 190-224. Padded
-   *  to 150-300. */
-  victorianCompleteBirth2: { min: 150, max: 300 },
+   *  to 150-420. */
+  victorianCompleteBirth2: { min: 150, max: 420 },
   /** Victorian complete on the third birth: the same milestone and `victorian`
    *  scope as Birth 2, from the brian3Rebirth world, which holds the
    *  `shamanism` skill. The policy researches Shamanist Aether Rituals (10

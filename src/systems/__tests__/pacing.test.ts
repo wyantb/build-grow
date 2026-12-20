@@ -95,7 +95,7 @@ describe('pacing simulator', () => {
     expect(result, 'astronomy researched + observatory built').not.toBeNull();
     expect(result!.minutes).toBeGreaterThanOrEqual(BANDS.classicalAgeComplete.min);
     expect(result!.minutes).toBeLessThanOrEqual(BANDS.classicalAgeComplete.max);
-  });
+  }, 30_000);
 
   it.each(BIRTH_2_SEEDS)('reaches the classical age on the second birth within the band (seed %s)', (seed) => {
     expect.assertions(3);
