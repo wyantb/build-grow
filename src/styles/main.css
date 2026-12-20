@@ -2926,8 +2926,21 @@ body.light-mode .stat-after {
   max-width: 400px;
 }
 
+/* The Confirm screen lays its sections out as a column; the gap spaces them, so margins inside it are zero. */
+.equipment-panel,
+.equipment-panel .equipment-view {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
 .equipment-panel {
   max-width: 820px;
+}
+
+.equipment-panel :is(h2, .rebirth-hint, .faith-tabs) {
+  margin-top: 0;
+  margin-bottom: 0;
 }
 
 .race-row {
