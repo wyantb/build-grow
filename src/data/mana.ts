@@ -68,15 +68,15 @@ export const SHAMAN_STEP_STOCK_MULTIPLE = 2;
  * crystals on the time travel screen. The floor is never drawn down, but it diffuses over the loop (see
  * `getDiffusedAetherFloor`): pullers draw on the pool plus the diffused floor.
  * Buy `k` (the k-th point of floor) costs `ceil(k / 5)²` crystals, so buys
- * 1-5 cost 1 each, 6-10 cost 4 each, 11-15 cost 9 each and so on. Past buy 35
- * each buy costs a further `1.25^(k - 35)` times that. A floor costs the sum
+ * 1-5 cost 1 each, 6-10 cost 4 each, 11-15 cost 9 each and so on. Past buy 40
+ * each buy costs a further `1.25^(k - 40)` times that. A floor costs the sum
  * of its buys, rounded up.
  */
 export const getAetherFloorCost = (floor: number): number => {
   let total = 0;
 
   for (let buy = 1; buy <= floor; buy++) {
-    total += Math.ceil(buy / 5) ** 2 * (buy > 35 ? 1.25 ** (buy - 35) : 1);
+    total += Math.ceil(buy / 5) ** 2 * (buy > 40 ? 1.25 ** (buy - 40) : 1);
   }
 
   return Math.ceil(total);

@@ -72,12 +72,12 @@ describe('the Aether Crystallizer chain', () => {
     expect(engine.getState().resources.aether_crystals).toBeGreaterThan(0);
   });
 
-  it('prices each buy by its tier of five, then steeper past 35', () => {
+  it('prices each buy by its tier of five, then steeper past 40', () => {
     expect.assertions(5);
     expect(getAetherFloorCost(0)).toBe(0);
     expect(getAetherFloorCost(6) - getAetherFloorCost(5)).toBe(4);
-    expect(getAetherFloorCost(36) - getAetherFloorCost(35)).toBeGreaterThan(getAetherFloorCost(35) - getAetherFloorCost(34));
-    expect(getAetherFloorCost(37) - getAetherFloorCost(36)).toBeGreaterThan(1.2 * (getAetherFloorCost(36) - getAetherFloorCost(35)));
+    expect(getAetherFloorCost(41) - getAetherFloorCost(40)).toBeGreaterThan(getAetherFloorCost(40) - getAetherFloorCost(39));
+    expect(getAetherFloorCost(42) - getAetherFloorCost(41)).toBeGreaterThan(1.2 * (getAetherFloorCost(41) - getAetherFloorCost(40)));
     expect(getAetherFloorCost(31) - getAetherFloorCost(30)).toBeGreaterThan(getAetherFloorCost(2) - getAetherFloorCost(1));
   });
 });

@@ -329,7 +329,7 @@ const RebirthView: Component = () => {
               <div class="equipment-view">
                 <p class="rebirth-hint">
                   Spend aether crystals to settle aether into the next world: your pullers draw on the pool plus this floor. It holds for the first six hours of the loop, then diffuses away over about two weeks.
-                  The first five points cost 1 crystal each, the next five 4 each, then 9, 16 and so on, and past thirty-five points each one costs more again.
+                  The first five points cost 1 crystal each, the next five 4 each, then 9, 16 and so on, and past forty points each one costs more again.
                 </p>
                 <div class="faith-buy-row">
                   <div class="faith-buy-info">
