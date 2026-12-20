@@ -176,7 +176,7 @@ monument defs for Devotion); this table names the mechanism.
   simple buys and Single Yield), Monument Devotion, Smithing Perks, Lineage,
   City Vault and Trade (Trade Partners and Extra Trade Routes, once the
   `merchant_expertise` skill is known). A tab that offers nothing is hidden
-  (Smithing Perks once every line is maxed). Upgrades is the default tab.
+  (Smithing Perks until the hidden `smithing_mastery` skill is known, and again once every line is maxed). Upgrades is the default tab.
 - **Seen options** are tracked in `prestige.faithSeenOptions`, a list of option
   ids that never resets, so it survives time travel and is saved with the world.
   The ids are the simple buy id, `single_yield`, `devotion:<monumentId>`,
@@ -208,7 +208,11 @@ monument defs for Devotion); this table names the mechanism.
   the monument's top level, so a third Forge buy is refused. A monument's
   gates read only its own Devotion level from `prestige.purchases`.
 - **Smith Perks** is the faith-buy section (below Monument Devotion) with one
-  two-step buy per smith job; it shows while any line has a step left. The
+  two-step buy per smith job; it shows while any line has a step left. Every
+  line requires the hidden `smithing_mastery` skill (`requiresSkills` on
+  `SMITH_PERKS`), which nothing grants yet: it is meant for a future challenge.
+  Without it the section is hidden and `purchaseSmithPerk` refuses; levels
+  already owned keep their effect. The
   ledger key is `smith_perk:<smithJobId>` and the level is its purchase count,
   capped at its step count. Step 1 makes that smith's per-worker tool improvement compound:
   with the usual additive rule, `n` workers at rate `r` give `1 + n×r`; with

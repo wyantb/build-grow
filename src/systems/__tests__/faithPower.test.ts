@@ -404,6 +404,7 @@ describe('Smith perk buys', () => {
   const smithWorld = (faith: number, techs: string[], workers: number): GameEngine => {
     const engine = new GameEngine(createTestWorld({
       buildings: ['brazier'],
+      skills: SMITH_PERKS[0]!.requiresSkills as string[],
       researchedTechs: techs,
       workers: { [BRONZE]: workers },
       resources: { bronze: 100 },
@@ -458,11 +459,22 @@ describe('Smith perk buys', () => {
     expect(boostOf()).toBeCloseTo((1 + rate) ** 3 - 1, 10);
   });
 
+  it('refuses and hides every line while its required skill is unknown', () => {
+    expect.assertions(SMITH_PERKS.length * 3);
+    for (const perk of SMITH_PERKS) {
+      const engine = new GameEngine(createTestWorld({}));
+      engine.getState().prestige.faithPower = 1000;
+      expect(engine.canAffordSmithPerk(perk.smithJobId)).toBe(false);
+      expect(engine.purchaseSmithPerk(perk.smithJobId)).toBe(false);
+      expect(engine.getFaithTabOptions().smithing).toEqual([]);
+    }
+  });
+
   it('opens each line\'s caster tech only after level 2', () => {
     expect.assertions(SMITH_PERKS.length * 3);
     for (const perk of SMITH_PERKS) {
       const tech = getTechnology(perk.techId)!;
-      const engine = new GameEngine(createTestWorld({ researchedTechs: tech.prereqs }));
+      const engine = new GameEngine(createTestWorld({ researchedTechs: tech.prereqs, skills: perk.requiresSkills as string[] }));
       engine.getState().prestige.faithPower = 100;
       expect(engine.canResearch(perk.techId)).toBe(false);
       engine.purchaseSmithPerk(perk.smithJobId);

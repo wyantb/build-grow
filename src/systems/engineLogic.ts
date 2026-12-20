@@ -487,6 +487,13 @@ export function getSmithPerkLevelState(state: WorldState, smithJobId: string): n
   return Math.min(state.prestige.purchases[smithPerkBuyKey(smithJobId)] ?? 0, SMITH_PERK_MAX_LEVEL);
 }
 
+/** Whether a smith perk line is offered: the avatar knows every skill it requires. */
+export function isSmithPerkOfferedState(state: WorldState, smithJobId: string): boolean {
+  const line = getSmithPerk(smithJobId);
+
+  return line !== undefined && hasRequiredSkillsState(state, line.requiresSkills);
+}
+
 /** The Faith Power cost of a smith perk's next level (0 when maxed out or not a smith perk). */
 export function getSmithPerkCostState(state: WorldState, smithJobId: string): number {
   return smithPerkCost(smithJobId, getSmithPerkLevelState(state, smithJobId));
@@ -1456,7 +1463,8 @@ export function getFaithTabOptionsState(state: WorldState): Record<FaithTabId, s
     ],
     devotion: DEVOTION_MONUMENT_IDS.map((id) => devotionBuyKey(id)),
     smithing: SMITH_PERKS
-      .filter((line) => getSmithPerkLevelState(state, line.smithJobId) < SMITH_PERK_MAX_LEVEL)
+      .filter((line) => isSmithPerkOfferedState(state, line.smithJobId)
+        && getSmithPerkLevelState(state, line.smithJobId) < SMITH_PERK_MAX_LEVEL)
       .map((line) => smithPerkBuyKey(line.smithJobId)),
     lineage: [
       ...LINEAGE_TAB_BUY_IDS.filter((id) =>

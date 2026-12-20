@@ -271,9 +271,10 @@ const FaithPanel: Component = () => {
               const level = createMemo(() => gameState.getSmithPerkLevel(line.smithJobId));
               const cost = createMemo(() => gameState.getSmithPerkCost(line.smithJobId));
               const affordable = createMemo(() => gameState.canAffordSmithPerk(line.smithJobId));
+              const offered = createMemo(() => gameState.isSmithPerkOffered(line.smithJobId));
 
               return (
-                <Show when={level() < SMITH_PERK_MAX_LEVEL}>
+                <Show when={offered() && level() < SMITH_PERK_MAX_LEVEL}>
                   <div class="faith-buy-row">
                     <div class="faith-buy-info">
                       <span class="faith-buy-name">{line.name}</span>

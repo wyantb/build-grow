@@ -318,7 +318,15 @@ export interface SmithPerk {
   techId: string;
   /** Faith Power cost of level 1, then level 2. */
   costs: readonly [number, number];
+  /** Skills the avatar must know before any level of this line is offered or bought. */
+  requiresSkills: readonly string[];
 }
+
+/**
+ * The hidden skill that opens every smith perk line. Nothing grants it yet:
+ * it is meant for a future challenge.
+ */
+const SMITH_PERK_REQUIRED_SKILLS: readonly string[] = ['smithing_mastery'];
 
 /** Every smith perk, in era order. */
 export const SMITH_PERKS: readonly SmithPerk[] = [
@@ -328,7 +336,8 @@ export const SMITH_PERKS: readonly SmithPerk[] = [
     name: 'Bronzesmith',
     skillId: 'bronze_forging',
     techId: 'bronze_crucible',
-    costs: [3, 6],
+    costs: [5, 15],
+    requiresSkills: SMITH_PERK_REQUIRED_SKILLS,
   },
   {
     smithJobId: 'blacksmith',
@@ -336,7 +345,8 @@ export const SMITH_PERKS: readonly SmithPerk[] = [
     name: 'Blacksmith',
     skillId: 'iron_forging',
     techId: 'iron_bellows',
-    costs: [5, 8],
+    costs: [7, 17],
+    requiresSkills: SMITH_PERK_REQUIRED_SKILLS,
   },
   {
     smithJobId: 'steelsmith',
@@ -344,7 +354,8 @@ export const SMITH_PERKS: readonly SmithPerk[] = [
     name: 'Steelsmith',
     skillId: 'steel_forging',
     techId: 'steel_converter_lining',
-    costs: [6, 10],
+    costs: [9, 19],
+    requiresSkills: SMITH_PERK_REQUIRED_SKILLS,
   },
 ];
 

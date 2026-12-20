@@ -55,6 +55,13 @@ export const SKILLS = {
     description: 'Your steelsmiths have learned to share their craft with the steelworkers. Opens the Converter Lining tech.',
     hidden: true,
   },
+  smithing_mastery: {
+    id: 'smithing_mastery',
+    name: 'Smithing Mastery',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass. Nothing grants this yet; it is meant for a future challenge.
+    description: 'You have mastered the forge. Opens the Smithing Perks Faith buys.',
+    hidden: true,
+  },
   mana_instinct: {
     id: 'mana_instinct',
     name: 'Aether Instinct',

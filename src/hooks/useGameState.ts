@@ -869,6 +869,13 @@ export const useGameState = () => {
     return gameEngine.isFaithBuyOffered(id);
   };
 
+  /** Whether a smith perk line is offered. */
+  const isSmithPerkOffered = (smithJobId: string): boolean => {
+    trackFaithOfferings();
+
+    return gameEngine.isSmithPerkOffered(smithJobId);
+  };
+
   /** The Lineage stats the Faith screen offers. */
   const getOfferedLineageStats = (): readonly StatName[] => {
     trackFaithOfferings();
@@ -1978,6 +1985,7 @@ export const useGameState = () => {
     getFaithTabOptions,
     getFaithTabsWithNewOptions,
     isFaithBuyOffered,
+    isSmithPerkOffered,
     getOfferedLineageStats,
     markFaithTabSeen,
     getFaithBuyCount,
