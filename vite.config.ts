@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitest/config';
 import solidPlugin from '@solidjs/vite-plugin';
+import { SLOW_TESTS } from './vitest.slow.js';
 
 export default defineConfig({
   plugins: [solidPlugin()],
@@ -19,5 +20,9 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.{test,spec}.{ts,tsx}'],
+    // The pacing sim and the slow sim-style tests run on demand via
+    // `npm run test:pacing` and `npm run test:slow`, never as part of the
+    // default suite, `npm run check`, `test:watch`, or a bare `vitest run`.
+    exclude: ['src/systems/__tests__/pacing.test.ts', ...SLOW_TESTS],
   },
 });

@@ -98,7 +98,8 @@ finished. Stop for ambiguity that must be resolved, not permission to push.
 | `npm run lint` | ESLint: style + Solid reactivity rules. The required pre-push lint gate. |
 | `npm run lint:fix` | Apply autofixable fixes (semicolons, whitespace, braces, quotes). |
 | `npm run typecheck` | `tsc --noEmit`: type errors. |
-| `npm run test` | `vitest run` (gated config): the engine test suite, excluding the pacing sim and the slow tests. |
+| `npm run test` | `vitest run`: the engine test suite. The default config (`vite.config.ts`) excludes the pacing sim and the slow sim-style tests, so a bare `vitest run`, `test:watch` and `npm run check` never pick them up. |
+| `npm run test:pacing` | On demand only: the pacing sim (`pacing.test.ts`), via its own config so the default exclude does not silence it. |
 | `npm run test:slow` | On demand only: the slow sim-style tests listed in `vitest.slow.ts` (`SLOW_TESTS`: aether uptime, steam engineer breakeven and sustainability). Never part of `npm run check`, a push or any routine check; run it when touching the systems those sims model. A test that takes several seconds joins `SLOW_TESTS`. |
 | `npm run sync:story-debug` | Bring every `src/utils/debugStates/*.json` and root `*.json.gz` save in line with the game data: re-inject `story.ts` / `skills.ts` copy by matching story-log entry ids, add beats a world has earned (discovered or friendly villages) but never logged, and fill `prestige.faithSeenOptions` for a world past its first loop with the Faith screen options its prior-loop skills and purchases offered (options only the current loop unlocked stay unseen). Idempotent; prints what it changed. Run it after any story, skill, village-story or Faith screen option edit. |
 
