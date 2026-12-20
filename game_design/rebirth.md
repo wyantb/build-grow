@@ -203,7 +203,7 @@ monument defs for Devotion); this table names the mechanism.
   replaced. The game has no deaths today.
 - **Monument Devotion** is the faith-buy section holding one Devotion buy per
   monument that defines `devotion` (name and level costs live on the monument
-  in `monuments.ts`): **Forge Devotion**, **Scientific Devotion** and **Muse Devotion**, levels bought in order (placeholder costs). The ledger
+  in `monuments.ts`): **Forge Devotion**, **Scientific Devotion** and **Muse Devotion**, levels bought in order. The ledger
   key is `devotion:<monumentId>` and the level is its purchase count, capped at
   the monument's top level, so a third Forge buy is refused. A monument's
   gates read only its own Devotion level from `prestige.purchases`.

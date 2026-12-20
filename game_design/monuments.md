@@ -188,38 +188,32 @@ it stays out of sight entirely.
 Production influence sink. Per finished copy:
 
 - 1st copy: production influence accrual multiplier; with Devotion 1, every copy is a Temple Boost slot; a later copy (with Devotion 2): the cap bonus.
-- Research cap and raw-material storage bonuses.
+- Research and raw-material storage bonuses.
 - Extra `bronze_caster` and `iron_caster` job slots, on top of the kilns and
   smelters.
 
-The base bill (the first copy) is the monument def's `cost` in
-`src/data/monuments.ts`: concrete, iron, bronze, glass and a production
-influence sink, sized from a period of net income in a played-out save. A 1%
-chunk of glass stays small enough to fit its storage.
+The bill, storage bonuses and job slots are on the monument def in
+`src/data/monuments.ts`. The bill is sized from a period of net income in a
+played-out save; a 1% step of every capped resource in it must fit its storage.
 
 ### Temple of the Unknown
 
 Scientific influence sink. Per finished copy: the same World Influence slots
 as the Forge (its Devotion is Scientific Devotion), reading scientific
-influence; a research cap bonus.
+influence; a research storage bonus.
 
-The bill is clay, concrete, glass, research, manuscript and scientific
-influence, sized from a period of net income in the `brian2VictorianDone`
-debug state. It is meant to compete with research spending and the other
-sinks. Placeholder: the research_lab tech gate, the storage bonus and the
-Devotion costs.
+The bill and bonuses are on its def in `src/data/monuments.ts`. The bill is
+meant to compete with research spending and the other sinks.
 
 ### Temple of the Muse
 
 Cultural influence sink, revealed by the `artisans` tech. Per finished copy: the
 same World Influence slots as the other temples (its Devotion is Muse
 Devotion), reading cultural influence; extra artist, sculptor and artisan
-slots; plays, painting, sculpture and curios storage.
+job slots; plays, painting, sculpture and curios storage.
 
-The bill is plays, painting, sculpture, concrete, glass, curios and cultural
-influence. The non-influence lines are sized from a period of net income.
-Placeholder: the influence sink, the storage bonus, the job slots and the
-Devotion costs.
+The bill, storage bonuses and job slots are on its def in
+`src/data/monuments.ts`.
 
 More monuments are planned, at minimum one themed per influence.
 
