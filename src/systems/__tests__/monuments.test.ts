@@ -175,27 +175,28 @@ describe('building a monument', () => {
 });
 
 describe('what a finished copy grants', () => {
-  it('adds 2500 research and the listed raw storage per copy', () => {
+  it('adds its listed storage bonus per copy', () => {
     expect.assertions(5);
     const base = new GameEngine(createTestWorld({}));
     const built = new GameEngine(createTestWorld({ monuments: { [FORGE]: 2 } }));
-    expect(built.getMaxStorage('research') - base.getMaxStorage('research')).toBeCloseTo(2 * 2500);
-    expect(built.getMaxStorage('wood') - base.getMaxStorage('wood')).toBeCloseTo(2 * 1250);
-    expect(built.getMaxStorage('food') - base.getMaxStorage('food')).toBeCloseTo(2 * 1250);
+    const bonus = forge.storageBonus!;
+    expect(built.getMaxStorage('research') - base.getMaxStorage('research')).toBeCloseTo(2 * bonus.research!);
+    expect(built.getMaxStorage('wood') - base.getMaxStorage('wood')).toBeCloseTo(2 * bonus.wood!);
+    expect(built.getMaxStorage('food') - base.getMaxStorage('food')).toBeCloseTo(2 * bonus.food!);
     // Not on the list.
     expect(built.getMaxStorage('plays')).toBe(base.getMaxStorage('plays'));
     expect(built.getStorageBreakdown('wood').some((e) => e.label === forge.name)).toBe(true);
   });
 
-  it('adds 2 bronze caster and 2 iron caster slots per copy on top of the kilns and smelters', () => {
+  it('adds its listed bronze caster and iron caster slots per copy on top of the kilns and smelters', () => {
     expect.assertions(2);
     const none = new GameEngine(createTestWorld({ buildings: ['copper_kiln', 'iron_smelter'] }));
     const two = new GameEngine(createTestWorld({
       buildings: ['copper_kiln', 'iron_smelter'],
       monuments: { [FORGE]: 2 },
     }));
-    expect(two.getState().jobs['bronze_caster']!.capacity - none.getState().jobs['bronze_caster']!.capacity).toBe(4);
-    expect(two.getState().jobs['iron_caster']!.capacity - none.getState().jobs['iron_caster']!.capacity).toBe(4);
+    expect(two.getState().jobs['bronze_caster']!.capacity - none.getState().jobs['bronze_caster']!.capacity).toBe(2 * forge.jobSlots!['bronze_caster']!);
+    expect(two.getState().jobs['iron_caster']!.capacity - none.getState().jobs['iron_caster']!.capacity).toBe(2 * forge.jobSlots!['iron_caster']!);
   });
 
   it('applies the slots the moment a copy finishes, and does not double count on a recalc', () => {

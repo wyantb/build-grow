@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
+import { JOBS } from '../../data/jobs.js';
+import { SPECIES, DEFAULT_SPECIES_ID } from '../../data/species.js';
+
+const RESEARCH = SPECIES.find((s) => s.id === DEFAULT_SPECIES_ID)!.baseResearch;
+const LIB_BOOST = JOBS['librarian']!.boosts!.perWorker!;
+const LIB_PAPER = JOBS['librarian']!.consumption.paper!;
+const MAKER = JOBS['paper_maker']!;
 
 describe('the librarian research chain', () => {
   it('a paper maker produces paper from wood', () => {
@@ -15,9 +22,8 @@ describe('the librarian research chain', () => {
 
     engine.runTicks(10);
 
-    // paper_maker: 0.1 paper/tick, consumes 0.3 wood/tick
-    expect(engine.getState().resources.paper).toBeCloseTo(1.0, 5);
-    expect(engine.getState().resources.wood).toBeCloseTo(97.0, 5);
+    expect(engine.getState().resources.paper).toBeCloseTo(10 * MAKER.production.paper!, 5);
+    expect(engine.getState().resources.wood).toBeCloseTo(100 - 10 * MAKER.consumption.wood!, 5);
   });
 
   it('a librarian consumes paper but does not produce research directly', () => {
@@ -32,11 +38,10 @@ describe('the librarian research chain', () => {
 
     engine.runTicks(10);
 
-    // librarian consumes 0.2 paper/tick but has no production
-    expect(engine.getState().resources.paper).toBeCloseTo(8.0, 5);
+    expect(engine.getState().resources.paper).toBeCloseTo(10 - 10 * LIB_PAPER, 5);
   });
 
-  it('two librarians give a 10% research boost', () => {
+  it('librarians boost research additively per worker', () => {
     expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 3,
@@ -47,13 +52,12 @@ describe('the librarian research chain', () => {
       resources: { paper: 100 },
     }));
 
-    // 0.03 * 2 * (1 + 2 * 0.05) = 0.06 * 1.10 = 0.044/tick
     const rates = engine.getTickRates();
-    expect(rates.research).toBeCloseTo(0.066, 5);
+    expect(rates.research).toBeCloseTo(3 * RESEARCH * (1 + 2 * LIB_BOOST), 5);
   });
 
-  it('each librarian adds +100 research storage capacity', () => {
-    expect.assertions(1);
+  it('each librarian adds research storage capacity', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       buildings: ['library', 'library', 'library'],
       unlockedBuildings: ['library'],
@@ -61,8 +65,22 @@ describe('the librarian research chain', () => {
       workers: { librarian: 3 },
     }));
 
-    // 200 base + 375 from 3 library buildings (+125 each) + 300 from 3 librarians = 875
-    expect(engine.getMaxStorage('research')).toBe(875);
+    const noLibrarians = new GameEngine(createTestWorld({
+      buildings: ['library', 'library', 'library'],
+      unlockedBuildings: ['library'],
+      researchedTechs: ['writing'],
+    }));
+    const oneLibrarian = new GameEngine(createTestWorld({
+      buildings: ['library', 'library', 'library'],
+      unlockedBuildings: ['library'],
+      researchedTechs: ['writing'],
+      workers: { librarian: 1 },
+    }));
+    const perLibrarian = oneLibrarian.getMaxStorage('research') - noLibrarians.getMaxStorage('research');
+
+    expect(perLibrarian).toBeGreaterThan(0);
+    expect(engine.getMaxStorage('research') - noLibrarians.getMaxStorage('research'))
+      .toBe(3 * perLibrarian);
   });
 
   it('librarian storage bonus persists across ticks', () => {
@@ -77,15 +95,14 @@ describe('the librarian research chain', () => {
       resources: { paper: 100, research: 0 },
     }));
 
-    // 2 humans = 0.04/tick, librarianBoost = 2 * 0.05 = 0.10x → 0.044/tick
-    // 200 base + 250 from 2 library buildings (+125 each) + 200 from 2 librarians = 650 cap
-    // maxPopulation = 2 means no births during the test.
-    expect(engine.getMaxStorage('research')).toBe(650);
+    // maxPopulation = 2 means no births during the test. The cap sits well
+    // above what 100 ticks produce, so the stock is the plain accumulation.
+    expect(engine.getMaxStorage('research')).toBeGreaterThan(2 * RESEARCH * (1 + 2 * LIB_BOOST) * 100);
 
     engine.runTicks(100);
 
-    // After 100 ticks: 0.044 × 100 = 4.4 research produced
-    expect(engine.getState().resources.research).toBeCloseTo(4.4, 5);
+    expect(engine.getState().resources.research)
+      .toBeCloseTo(2 * RESEARCH * (1 + 2 * LIB_BOOST) * 100, 5);
   });
 
   it('a librarian skips its turn without enough paper', () => {
@@ -100,7 +117,7 @@ describe('the librarian research chain', () => {
 
     engine.runTicks(10);
 
-    // Librarian consumes 0.2/tick but has no paper, so the job is skipped.
+    // The librarian has no paper to consume, so the job is skipped.
     expect(engine.getState().resources.paper).toBe(0);
   });
 
@@ -137,11 +154,10 @@ describe('the librarian research chain', () => {
       resources: { paper: 0 },
     }));
 
-    // 2 humans = 0.04/tick base. With paper: ×1.05 = 0.042/tick.
-    expect(withPaper.getTickRates().research).toBeCloseTo(0.042, 5);
+    expect(withPaper.getTickRates().research).toBeCloseTo(2 * RESEARCH * (1 + LIB_BOOST), 5);
     // Without paper the librarian is inactive: rate equals the no-librarian
-    // base rate (0.04), not the boosted rate.
-    expect(withoutPaper.getTickRates().research).toBeCloseTo(0.04, 5);
+    // base rate, not the boosted rate.
+    expect(withoutPaper.getTickRates().research).toBeCloseTo(2 * RESEARCH, 5);
     expect(withoutPaper.getTickRates().research).toBeCloseTo(noLibrarian.getTickRates().research, 5);
   });
 
@@ -154,17 +170,17 @@ describe('the librarian research chain', () => {
       unlockedBuildings: ['paper_mill', 'library'],
       researchedTechs: ['paper_making', 'writing'],
       workers: { paper_maker: 3, librarian: 1 },
-      resources: { wood: 1000, paper: 100, research: 490 },
+      resources: { wood: 1000, paper: 100, research: 0 },
     }));
 
-    // 200 base + 250 from 2 libraries (+125 each) + 100 from 1 librarian = 550 cap
-    expect(engine.getMaxStorage('research')).toBe(550);
+    const cap = engine.getMaxStorage('research');
+    // Start a little under the cap: 300 ticks of production overshoot it.
+    const headroom = 5 * RESEARCH * 10;
+    engine.getState().resources.research = cap - headroom;
+    expect(headroom).toBeLessThan(5 * RESEARCH * 300);
 
     engine.runTicks(300);
 
-    // 5 humans × 0.02 = 0.1/tick base research
-    // librarianBoost = 1 × 0.05 = 0.05 → 0.1 × 1.05 = 0.105/tick
-    // 300 ticks would produce ~31.5, but the cap is 550 and we start at 490.
-    expect(engine.getState().resources.research).toBeLessThanOrEqual(550);
+    expect(engine.getState().resources.research).toBeCloseTo(cap, 5);
   });
 });

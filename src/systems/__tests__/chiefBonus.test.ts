@@ -1,6 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
+import { JOBS } from '../../data/jobs.js';
+import { SPECIES, DEFAULT_SPECIES_ID } from '../../data/species.js';
+
+const NATURAL = SPECIES.find((s) => s.id === DEFAULT_SPECIES_ID)!.baseResearch;
+const PHILOSOPHER_RESEARCH = JOBS['philosopher']!.production.research!;
 
 describe('chief research', () => {
   it('one chief doubles total natural research', () => {
@@ -15,8 +20,7 @@ describe('chief research', () => {
     }));
 
     const baselineRates = baseline.getTickRates();
-    // 5 humans * 0.02 = 0.1
-    expect(baselineRates.research).toBeCloseTo(0.1, 4);
+    expect(baselineRates.research).toBeCloseTo(5 * NATURAL, 4);
 
     // With chief: 4 farmers + 1 chief (neutral stats, factor = 1)
     const withChief = new GameEngine(createTestWorld({
@@ -26,8 +30,8 @@ describe('chief research', () => {
     }));
 
     const chiefRates = withChief.getTickRates();
-    // Natural: 5 * 0.02 = 0.1, Chief bonus: 0.1 * 1 * 1.0 = 0.1, Total: 0.2
-    expect(chiefRates.research).toBeCloseTo(0.2, 4);
+    // Chief bonus equals the natural research at neutral stats: double the total.
+    expect(chiefRates.research).toBeCloseTo(2 * 5 * NATURAL, 4);
 
     // Verify tick() applies the same bonus
     baseline.runTicks(1);
@@ -52,18 +56,15 @@ describe('chief research', () => {
     }));
 
     const rates = withStatChief.getTickRates();
-    // Natural: 5 * 0.02 = 0.1
     // Chief factor: wisdom 150/100=1.5 (full) * charisma 120/100=1.2 (half weight => 1+(0.2)*0.5=1.1)
-    // = 1.5 * 1.1 = 1.65
-    // Chief bonus: 0.1 * 1 * 1.65 = 0.165
-    // Total: 0.1 + 0.165 = 0.265
-    expect(rates.research).toBeCloseTo(0.265, 4);
+    // Chief bonus: natural * chief factor. Total: natural + chief bonus.
+    expect(rates.research).toBeCloseTo(5 * NATURAL * (1 + 1.5 * 1.1), 4);
   });
 
   it('does not amplify the philosopher direct research output', () => {
     expect.assertions(2);
     // The chief adds research equal to the natural population research only.
-    // A philosopher's direct production (1.35/tick) must not feed the chief's
+    // A philosopher's direct production must not feed the chief's
     // bonus, so the rate is natural + chief(natural) + philosopher, with no
     // extra chief-on-philosopher term.
     const totalPop = 3;
@@ -77,16 +78,13 @@ describe('chief research', () => {
     }));
 
     const rates = withChief.getTickRates();
-    // Natural: 3 * 0.02 = 0.06
-    // Chief (neutral stats, factor 1): 0.06 * 1 * 1 = 0.06
-    // Philosopher: 1.35 * 1 (neutral) = 1.35
-    // Total: 0.06 + 0.06 + 1.35 = 1.47
-    // If the chief wrongly amplified the philosopher, the total would be
-    // 1.47 + 1.35 = 2.82.
-    expect(rates.research).toBeCloseTo(1.47, 4);
+    // Natural + chief (neutral stats, equal to natural) + philosopher. If the
+    // chief wrongly amplified the philosopher, the total would be higher.
+    const expected = 2 * 3 * NATURAL + PHILOSOPHER_RESEARCH;
+    expect(rates.research).toBeCloseTo(expected, 4);
 
     // Verify the tick applies the same.
     withChief.runTicks(1);
-    expect(withChief.getState().resources.research).toBeCloseTo(1.47, 4);
+    expect(withChief.getState().resources.research).toBeCloseTo(expected, 4);
   });
 });

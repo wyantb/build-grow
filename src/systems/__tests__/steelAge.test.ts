@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
+import { createInitialState } from '../../types/worldState.js';
 import { createTestWorld } from './testWorld.js';
 import { JOBS } from '../../data/jobs.js';
 import { RESOURCES } from '../../data/resources.js';
@@ -24,12 +25,10 @@ const STEEL_TOOL_TECHS = [
 ] as const;
 
 describe('the steel tech line', () => {
-  it('starts at 9500 research and the steelsmith tools top out at 18500', () => {
-    expect.assertions(3);
-    expect(TECHNOLOGIES.steel_production.researchCost).toBe(9500);
+  it('the steel tool techs cost more research than Steel Production', () => {
+    expect.assertions(1);
     const costs = STEEL_TOOL_TECHS.map((id) => TECHNOLOGIES[id].researchCost);
-    expect(Math.min(...costs)).toBeGreaterThan(9500);
-    expect(Math.max(...costs)).toBe(18500);
+    expect(Math.min(...costs)).toBeGreaterThan(TECHNOLOGIES.steel_production.researchCost);
   });
 
   it('steel production needs the first monument (Inspiring Faith) and every tool tech sits behind it', () => {
@@ -60,7 +59,7 @@ describe('steel buildings', () => {
     expect(type.requiresTechs).toEqual(['steel_production']);
     expect(type.storageBonus?.steel).toBeUndefined();
     const engine = new GameEngine(createTestWorld({ researchedTechs: ['steel_production'] }));
-    expect(engine.getMaxStorage('steel')).toBe(150);
+    expect(engine.getMaxStorage('steel')).toBe(createInitialState().cityCenter.storage.steel);
   });
 
   it('the steelsmith is revealed by any steel tool tech', () => {

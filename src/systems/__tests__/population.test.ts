@@ -17,6 +17,7 @@ import {
 import { getGameState, resetGameState } from '../../hooks/useGameState.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
 import { MONUMENT_HOUSING } from '../../data/monuments.js';
+import { createInitialState } from '../../types/worldState.js';
 import { createTestWorld } from './testWorld.js';
 import type { Resource } from '../../types/worldState.js';
 
@@ -43,16 +44,16 @@ describe('population capacity', () => {
     expect(getPopulationCapacity(0)).toBe(0);
   });
 
-  it('starts a new game with city center housing and room for five', () => {
+  it('starts a new game at full capacity, housed by the city center', () => {
     expect.assertions(5);
     const engine = new GameEngine();
 
     // No starting hut — the city center provides the housing.
     expect(engine.getState().buildingCounts['hut']).toBeUndefined();
     expect(engine.getState().buildings['hut-0']).toBeUndefined();
-    expect(engine.getState().cityCenter.housing).toBe(5);
-    expect(engine.getPopulationCapacity()).toBe(5);
-    expect(engine.getPopulation()).toBe(5);
+    expect(engine.getState().cityCenter.housing).toBe(createInitialState().cityCenter.housing);
+    expect(engine.getPopulationCapacity()).toBe(engine.getState().cityCenter.housing);
+    expect(engine.getPopulation()).toBe(engine.getPopulationCapacity());
   });
 
   it('counts a new hut from the moment it is paid for', () => {
@@ -245,68 +246,64 @@ describe('Medicine', () => {
   });
 });
 
+const P = POPULATION_PER_BONUS;
+// The population at which the stepped rate reaches its maximum.
+const CAP_POPULATION = P * Math.round((MAX_BIRTH_CHANCE - MIN_BIRTH_CHANCE) / BIRTH_CHANCE_BONUS);
+
 describe('the growth rate', () => {
-  it('takes twenty seconds on average at the starting population', () => {
-    expect.assertions(3);
-    expect(MIN_BIRTH_CHANCE).toBe(0.25);
-    expect(GROWTH_INTERVAL_SECONDS).toBe(5);
-    expect(getMeanGrowthSeconds(5)).toBeCloseTo(20, 10);
+  it('the mean wait is the interval over the chance', () => {
+    expect.assertions(2);
+    expect(getMeanGrowthSeconds(5)).toBeCloseTo(GROWTH_INTERVAL_SECONDS / getBirthChance(5), 10);
+    expect(getMeanGrowthSeconds(5 * P)).toBeCloseTo(GROWTH_INTERVAL_SECONDS / getBirthChance(5 * P), 10);
   });
 
   it('grows faster as the population grows', () => {
     expect.assertions(3);
     // The rate is flat inside a step, so it only rises at a step boundary.
-    expect(getBirthChance(40)).toBeGreaterThan(getBirthChance(39));
-    expect(getBirthChance(80)).toBeGreaterThan(getBirthChance(79));
-    expect(getBirthChance(100)).toBeGreaterThan(getBirthChance(79));
+    expect(getBirthChance(P)).toBeGreaterThan(getBirthChance(P - 1));
+    expect(getBirthChance(2 * P)).toBeGreaterThan(getBirthChance(2 * P - 1));
+    expect(getBirthChance(2 * P + 1)).toBeGreaterThan(getBirthChance(P - 1));
   });
 
   it('stays at the minimum until the population reaches a step', () => {
     expect.assertions(4);
     expect(getBirthChance(1)).toBeCloseTo(MIN_BIRTH_CHANCE, 10);
     expect(getBirthChance(5)).toBeCloseTo(MIN_BIRTH_CHANCE, 10);
-    expect(getBirthChance(39)).toBeCloseTo(MIN_BIRTH_CHANCE, 10);
+    expect(getBirthChance(P - 1)).toBeCloseTo(MIN_BIRTH_CHANCE, 10);
 
-    // The fortieth person is the first one that earns a bonus.
-    expect(getBirthChance(40)).toBeCloseTo(MIN_BIRTH_CHANCE + BIRTH_CHANCE_BONUS, 10);
+    // The first person of the next step is the first one that earns a bonus.
+    expect(getBirthChance(P)).toBeCloseTo(MIN_BIRTH_CHANCE + BIRTH_CHANCE_BONUS, 10);
   });
 
-  it('adds one bonus for every step of forty people', () => {
-    expect.assertions(6);
-    expect(POPULATION_PER_BONUS).toBe(40);
-
-    expect(getBirthChance(40)).toBeCloseTo(0.26, 10);
-    expect(getBirthChance(80)).toBeCloseTo(0.27, 10);
-    expect(getBirthChance(120)).toBeCloseTo(0.28, 10);
-    expect(getBirthChance(400)).toBeCloseTo(0.35, 10);
-    expect(getBirthChance(1000)).toBeCloseTo(0.50, 10);
+  it('adds one bonus for every step of people', () => {
+    expect.assertions(4);
+    for (const steps of [1, 2, 3, 10]) {
+      expect(getBirthChance(steps * P))
+        .toBeCloseTo(MIN_BIRTH_CHANCE + steps * BIRTH_CHANCE_BONUS, 10);
+    }
   });
 
   it('holds the rate steady between two steps', () => {
     expect.assertions(2);
-    expect(getBirthChance(40)).toBe(getBirthChance(79));
-    expect(getBirthChance(80)).toBe(getBirthChance(119));
+    expect(getBirthChance(P)).toBe(getBirthChance(2 * P - 1));
+    expect(getBirthChance(2 * P)).toBe(getBirthChance(3 * P - 1));
   });
 
   it('caps at one birth per interval', () => {
     expect.assertions(5);
     expect(MAX_BIRTH_CHANCE).toBe(1);
-    expect(getBirthChance(3000)).toBe(1);
-    expect(getBirthChance(3001)).toBe(1);
-    expect(getBirthChance(100000)).toBe(1);
-    expect(getMeanGrowthSeconds(100000)).toBeCloseTo(GROWTH_INTERVAL_SECONDS, 10);
+    expect(getBirthChance(CAP_POPULATION)).toBe(1);
+    expect(getBirthChance(CAP_POPULATION + 1)).toBe(1);
+    expect(getBirthChance(100 * CAP_POPULATION)).toBe(1);
+    expect(getMeanGrowthSeconds(100 * CAP_POPULATION)).toBeCloseTo(GROWTH_INTERVAL_SECONDS, 10);
   });
 
   it('reaches the cap at the population the bonus fills it', () => {
     expect.assertions(3);
-    // The minimum plus 75 bonuses of 1% is 100%.
-    const capPopulation = POPULATION_PER_BONUS * Math.round(
-      (MAX_BIRTH_CHANCE - MIN_BIRTH_CHANCE) / BIRTH_CHANCE_BONUS,
-    );
-
-    expect(capPopulation).toBe(3000);
-    expect(getBirthChance(capPopulation - 1)).toBeLessThan(MAX_BIRTH_CHANCE);
-    expect(getBirthChance(capPopulation)).toBe(MAX_BIRTH_CHANCE);
+    // The minimum plus enough bonuses reaches the maximum.
+    expect(CAP_POPULATION).toBeGreaterThan(0);
+    expect(getBirthChance(CAP_POPULATION - 1)).toBeLessThan(MAX_BIRTH_CHANCE);
+    expect(getBirthChance(CAP_POPULATION)).toBe(MAX_BIRTH_CHANCE);
   });
 
   it('grows no slower as the population shrinks', () => {
@@ -317,7 +314,7 @@ describe('the growth rate', () => {
 
   it('never grows faster than one person per interval', () => {
     expect.assertions(5);
-    for (const population of [1, 40, 400, 3000, 100000]) {
+    for (const population of [1, P, 10 * P, CAP_POPULATION, 100 * CAP_POPULATION]) {
       expect(getBirthChance(population)).toBeLessThanOrEqual(MAX_BIRTH_CHANCE);
     }
   });

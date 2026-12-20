@@ -7,7 +7,7 @@ research.
 
 ## Starting capacity
 
-The City Center provides the first 5 housing slots, the
+The City Center provides the starting housing, the
 base storage for wood and stone (shared), food storage, and research
 storage through the **City Library**.
 

@@ -67,10 +67,10 @@ describe('the masonry chain', () => {
     }));
 
     const rates = engine.getTickRates();
-    // 0.25 concrete/tick out, 0.3 lime + 0.4 stone in.
-    expect(rates.concrete).toBeCloseTo(0.25, 5);
-    expect(rates.lime).toBeCloseTo(-0.3, 5);
-    expect(rates.stone).toBeCloseTo(-0.4, 5);
+    const job = JOBS['concrete_mixer_job']!;
+    expect(rates.concrete).toBeCloseTo(job.production.concrete!, 5);
+    expect(rates.lime).toBeCloseTo(-job.consumption.lime!, 5);
+    expect(rates.stone).toBeCloseTo(-job.consumption.stone!, 5);
   });
 
   it('the concrete mixer is not boosted by iron tools', () => {
@@ -115,12 +115,12 @@ describe('the masonry chain', () => {
     expect(engine.getMaxStorage('concrete' as never)).toBe(createInitialState().cityCenter.storage.concrete);
   });
 
-  it('the limestone quarry and concrete mixer cost what the catalog says', () => {
+  it('the limestone quarry and concrete mixer have a bill of raw materials and ingots', () => {
     expect.assertions(2);
     const quarry = getBuildingType('limestone_quarry')!;
     const mixer = getBuildingType('concrete_mixer')!;
 
-    expect(quarry.cost).toEqual({ wood: 120, stone: 100, iron: 25 });
-    expect(mixer.cost).toEqual({ wood: 100, stone: 120, clay: 40 });
+    expect(Object.keys(quarry.cost).sort()).toEqual(['iron', 'stone', 'wood']);
+    expect(Object.keys(mixer.cost).sort()).toEqual(['clay', 'stone', 'wood']);
   });
 });

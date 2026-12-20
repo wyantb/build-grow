@@ -5,11 +5,10 @@ per worker, a capacity (often tied to buildings), and optional default status.
 
 ## Core Rules
 
-- **Jobs produce resources per tick.** The engine runs at 5 ticks per second.
+- **Jobs produce resources per tick.** The engine's tick rate is `TICKS_PER_SECOND` (`systems/ticks.ts`).
   Each worker in a job generates a fixed rate per tick.
 - **Job capacity comes from buildings.** Each building of a given type adds
-  one capacity slot for its associated job. E.g., 3 Lumberjack Camps →
-  3 Lumberjack job slots.
+  one capacity slot for its associated job. E.g., three Lumberjack Camps → three Lumberjack job slots.
 - **Uncapped jobs** (Settler, Unemployed) have no capacity limit and can be set as the
   "default" job. When a population point becomes available (new life), it
   is assigned to the default job automatically.
@@ -33,8 +32,7 @@ per worker, a capacity (often tied to buildings), and optional default status.
   screen does not take a spot. The visible jobs keep the places they hold in
   the full order, so a job that is not on screen stays where it was.
 - **Rates are derived, not measured.** The rate shown for a resource is the
-  net per-tick rate summed over staffed jobs, multiplied by the tick
-  frequency (5). The engine must not derive rates from a before/after
+  net per-tick rate summed over staffed jobs, multiplied by the tick frequency. The engine must not derive rates from a before/after
   snapshot of the resource amounts: that lags a tick behind and folds
   one-off events such as building costs into the rate. Market flows are
   included in these rates; see `game_design/market.md`.
@@ -89,7 +87,7 @@ lists, so it appears (with its building) under each of them.
 
 | Job | Building | Production | Consumption | Stats (primary/secondary) |
 |-----|----------|------------|-------------|---------------------------|
-| Shaman | Shaman Hut | 0.15 research/tick | — | wisdom / intelligence |
+| Shaman | Shaman Hut | research | — | wisdom / intelligence |
 
 The shaman's main effect is not its research. A staffed shaman pulls aether from
 the world pool, and the aether caught boosts one district's production. The
@@ -113,14 +111,13 @@ secondary mechanic, their faith efficiency. See `game_design/compaction.md`.
 | Diviner | Scrying Pavilion | divination time (hidden) | — | wisdom / intelligence (aether sensitivity governs the pull) |
 
 The diviner pulls world aether like a shaman and, while it captures enough,
-boosts astronomers and explorers (+0.5 each) and the rare-ore miners (+0.1
-each) by the divinations the wrench switches on. See `game_design/mana.md`.
+boosts astronomers, explorers and the rare-ore miners by the divinations the wrench switches on. See `game_design/mana.md`.
 
 ## Infuser
 
 | Job | Building | Production | Consumption | Stats (primary/secondary) |
 |-----|----------|------------|-------------|---------------------------|
-| Infuser | Infusion Chamber | 0.0042 infused oil/tick (placeholder) | 0.021 oil/tick (placeholder) | intelligence / wisdom; needs aether sensitivity |
+| Infuser | Infusion Chamber | infused oil | oil | intelligence / wisdom; needs aether sensitivity |
 
 An aether job (`aetherTech`, `aetherScaled`): it pulls aether, works only
 while each worker captures its need, and scales its production by the aether
@@ -131,7 +128,7 @@ while it is staffed and not working.
 
 | Job | Building | Production | Consumption | Stats (primary/secondary) |
 |-----|----------|------------|-------------|---------------------------|
-| Steel Infuser | Steel Infusion Hall | 0.0042 infused steel/tick (placeholder) | 0.0336 steel/tick (placeholder, 8 steel per infused steel) | intelligence / wisdom; needs aether sensitivity |
+| Steel Infuser | Steel Infusion Hall | infused steel | steel | intelligence / wisdom; needs aether sensitivity |
 
 The oil infuser's twin: an aether puller (`aetherScaled`) on the same pull
 `aetherPull` and `aetherNeed`, so the two infusers share the
@@ -142,11 +139,11 @@ job order.
 
 | Job | Building | Production | Consumption | Boost |
 |-----|----------|------------|-------------|-------|
-| Lattice Tuner | Infusion Lattice | none | none (placeholder) | `1 + 0.02 x log10(World Influence)` per tuner on both infusers' output |
+| Lattice Tuner | Infusion Lattice | none | none (placeholder) | `1 + coef x log10(World Influence)` per tuner on both infusers' output |
 
 A booster (`boosts.worldInfluenceCoef` replaces `perWorker`, listing `infuser`
 and `steel_infuser` under Influenced Infusions). It reads the *current* World
-Influence, so the boost follows the world as it grows; about 1.24x at 1e12.
+Influence, so the boost follows the world as it grows; the boost grows only logarithmically.
 Like a shaman's boost it multiplies production only: the infusers pull the
 same aether and burn the same oil or steel. A tuner's boost adds to other
 tuners' (the granter's workers sum). The coefficient is a placeholder.
@@ -155,7 +152,7 @@ tuners' (the granter's workers sum). The coefficient is a placeholder.
 
 | Job | Building | Production | Consumption | Stats (primary/secondary) |
 |-----|----------|------------|-------------|---------------------------|
-| Crystallizer | Crystallization Hall | 0.008 aether crystals/tick per aether captured per second (placeholder) | none | wisdom / intelligence; needs aether sensitivity |
+| Crystallizer | Crystallization Hall | aether crystals, per aether captured | none | wisdom / intelligence; needs aether sensitivity |
 
 An aether job with `aetherProportional`: it makes crystals in proportion to the
 aether each worker captures, with no minimum. See `mana.md`, Crystallizers and
@@ -165,7 +162,7 @@ the aether floor.
 
 | Job | Building | Production | Consumption | Stats (primary/secondary) |
 |-----|----------|------------|-------------|---------------------------|
-| Oil Driller | Steam Drill Derrick | 1.0 oil/tick (placeholder) | — | constitution / intelligence |
+| Oil Driller | Steam Drill Derrick | oil | — | constitution / intelligence |
 
 A job may list `poweredBy`: booster jobs that must each be working and
 powering it, or it does nothing. The oil driller lists the steam engineer and
@@ -178,14 +175,12 @@ while the driller is staffed and not powered. The engineer's upkeep (coal and
 steam parts) is what the powered job costs; the driller consumes nothing itself.
 
 When the diviner powers a job, how well the diviners work scales its
-production (`getDivinerEfficiencyState`): the diviner's `aetherNeed.minEfficiency` (0.25) while
-each diviner captures just what it needs, rising linearly to full yield at
-`aetherNeed.fullMultiple` (3) times that need.
+production (`getDivinerEfficiencyState`): the diviner's `aetherNeed.minEfficiency` while each diviner captures just what it needs, rising linearly to full yield at `aetherNeed.fullMultiple` times that need.
 
 ## Required stats
 
 A job's `JOB_STATS` entry may carry `requires: { stat, min }`
-(`REQUIRED_STAT_MINIMUM`, 50). The shaman and diviner require aether
+(`REQUIRED_STAT_MINIMUM`). The shaman and diviner require aether
 sensitivity, the compactor faith efficiency. It is a priority, never a gate: a
 worker given to the job always gets some species. Among the species still free,
 those with at least `min` of the stat are tried first, then the rest, and each
@@ -208,8 +203,7 @@ through `engine.getJobWarnings()`) derives the active ones from the world on
 every read, and nothing is saved.
 
 - **Low aether efficiency.** A job flagged `aetherTech` (the shaman) warns
-  once per species that has a worker staffed on it and a `manaSensitivity`
-  below `LOW_MANA_SENSITIVITY_THRESHOLD` (50). A species at or above the
+  once per species that has a worker staffed on it and a `manaSensitivity` below `LOW_MANA_SENSITIVITY_THRESHOLD`. A species at or above the
   threshold, an unstaffed job and a job without the flag never warn.
 
 - **Idle booster.** A staffed job with `targetConfig` that powers no target
@@ -248,35 +242,29 @@ Three jobs arrive with the Glass / Observatory chain (see
 
 | Job | Building | Production | Consumption | Stats (primary/secondary) |
 |-----|----------|------------|-------------|---------------------------|
-| Sand Miner | Sand Quarry | 0.6 sand/tick | — | strength / constitution |
-| Glassblower | Glassworks | 0.15 glass/tick | 0.45 sand + 0.3 wood/tick | dexterity / intelligence |
-| Astronomer | Observatory | 0.15 research + 2.0 geo_knowledge/tick | — | intelligence / wisdom |
+| Sand Miner | Sand Quarry | sand | — | strength / constitution |
+| Glassblower | Glassworks | glass | sand + wood | dexterity / intelligence |
+| Astronomer | Observatory | research + geo_knowledge | — | intelligence / wisdom |
 
 - **Sand Miner** is a mining job (strength/constitution), sped by a steel
   pick when a steelsmith is staffed, like the lime miner. Iron picks do not
   boost it: sand arrives after the Iron Age, so iron tools are its baseline.
 - **Glassblower** is fine handwork (dexterity/intelligence) and is **not**
   improved by metal tools.
-- **Astronomer** needs only the capacity slot the Observatory provides. It produces a large amount of geo_knowledge (10/s) plus
-  research, reflecting star-chart surveying.
+- **Astronomer** needs only the capacity slot the Observatory provides. It produces a large amount of geo_knowledge plus research, reflecting star-chart surveying.
 
 ## Steel Age jobs
 
 | Job | Building | Production | Consumption | Stats (primary/secondary) |
 |-----|----------|------------|-------------|---------------------------|
-| Steelworker | Steel Furnace | 0.25 steel/tick | 0.3 iron + 0.25 coal/tick | wisdom / strength |
-| Steelsmith | Steelsmith | — (boost) | 0.4 steel/tick | none |
+| Steelworker | Steel Furnace | steel | iron + coal | wisdom / strength |
+| Steelsmith | Steelsmith | — (boost) | steel | none |
 
-- **Steelworker** is a converter in the iron smelter's mold: it turns iron
-  ingots and coal into steel at 1.25/s per worker. Steel's `baseFactor`
-  clears the 1.5x manufactured-value floor in `catalogValueInvariants`.
-- **Steelsmith** is the third tool forge. Each of its boosts is set per job,
-  all at 0.45, and they
-  multiply with the bronzesmith's and blacksmith's, like theirs with each
+- **Steelworker** is a converter in the iron smelter's mold: it turns iron ingots and coal into steel. Steel's `baseFactor` clears the manufactured-value floor in `catalogValueInvariants`.
+- **Steelsmith** is the third tool forge. Each of its boosts is set per job and they multiply with the bronzesmith's and blacksmith's, like theirs with each
   other. `steel_pick` covers the copper, tin, iron, lime and sand
   miners; `steel_mixer` the concrete mixer; `steel_kiln` the
-  ceramist; `steel_press` the paper maker. `optimized_coal`, a Steam Age tech, boosts the
-  coal miner by a smaller 0.075 per smith. With `steel_machete` researched, a staffed steelsmith
+  ceramist; `steel_press` the paper maker. `optimized_coal`, a Steam Age tech, boosts the coal miner by a smaller amount per smith. With `steel_machete` researched, a staffed steelsmith
   that can afford its steel also opens the explorer gate, like the bronzesmith
   and blacksmith.
 
@@ -284,40 +272,30 @@ Three jobs arrive with the Glass / Observatory chain (see
 
 | Job | Building | Production | Consumption | Stats (primary/secondary) |
 |-----|----------|------------|-------------|---------------------------|
-| Salon Host | Salon | 1.2 discourse/tick | 0.05 coffee/tick | charisma / wisdom |
-| Painter | Painter Studio | 0.1 painting/tick | 0.4 paper + 0.15 plays/tick | dexterity / charisma |
-| Sculptor | Sculpture Studio | 0.1 sculpture/tick | 0.6 clay + 0.15 plays/tick | dexterity / strength |
-| Artisan | Artisan Workshop | 0.1 curios/tick | 0.6 wood + 0.08 brass + 0.1 glass + 0.12 plays/tick | dexterity / intelligence |
-| Researcher | Research Club | 8 research/tick | 1.0 discourse/tick | intelligence / wisdom |
-| Research Assistant | Research Lab | 0.8 research + 0.15 discourse/tick | 0.5 paper/tick | intelligence / dexterity |
+| Salon Host | Salon | discourse | coffee | charisma / wisdom |
+| Painter | Painter Studio | painting | paper + plays | dexterity / charisma |
+| Sculptor | Sculpture Studio | sculpture | clay + plays | dexterity / strength |
+| Artisan | Artisan Workshop | curios | wood + brass + glass + plays | dexterity / intelligence |
+| Researcher | Research Club | research | discourse | intelligence / wisdom |
+| Research Assistant | Research Lab | research + discourse | paper | intelligence / dexterity |
 
-- **Artisan** joins wood, brass fittings, glass and plays into curios, a
-  cultural manufactured good (baseFactor 48, tier 4). The output is worth about
-  1.57x its inputs, over the 1.5x floor in `catalogValueInvariants`. Curios
-  carry `productionInfluence`, so each unit yields 48 cultural influence, which
-  keeps one artisan's influence under a dramaturge's.
-- **Salon Host** produces six philosophers' worth of discourse. Its coffee
-  is half of what one trade position carries, so one position feeds two hosts.
-- **Researcher** drinks five philosophers' worth of discourse, which is what
-  limits how many can work.
-- **Research Assistant** is also a boost job: each one lifts philosophers and
-  researchers by 10%.
+- **Artisan** joins wood, brass fittings, glass and plays into curios, a cultural manufactured good. The output is worth more than its inputs by at least the floor in `catalogValueInvariants`. Curios carry `productionInfluence`, which is set so one artisan's influence stays under a dramaturge's.
+- **Salon Host** produces several philosophers' worth of discourse. Its coffee use is a fraction of what one trade position carries, so one position feeds more than one host.
+- **Researcher** drinks several philosophers' worth of discourse, which is what limits how many can work.
+- **Research Assistant** is also a boost job: each one lifts philosophers and researchers by a fraction.
 
 ## Belle Époque jobs
 
 | Job | Building | Production | Consumption | Stats (primary/secondary) |
 |-----|----------|------------|-------------|---------------------------|
 | Supply Administrator | School Supply Depot | — (boost) | none | none |
-| Zinc Miner | Zinc Mine | 0.12 zinc/tick | none | strength / dexterity |
-| Brass Caster | Brass Foundry | 0.2 brass/tick | 0.2 copper + 0.1 zinc/tick | wisdom / constitution |
-| Steam Fitter | Steam Works | 0.12 steam parts/tick | 0.08 steel + 0.12 copper + 0.08 brass/tick | intelligence / dexterity |
-| Steam Engineer | Steam Engine House | — (boost) | 0.6 coal + 0.85 steam parts/tick | none |
+| Zinc Miner | Zinc Mine | zinc | none | strength / dexterity |
+| Brass Caster | Brass Foundry | brass | copper + zinc | wisdom / constitution |
+| Steam Fitter | Steam Works | steam parts | steel + copper + brass | intelligence / dexterity |
+| Steam Engineer | Steam Engine House | — (boost) | coal + steam parts | none |
 
-- **Supply Administrator** is a pure boost job in the smiths' mold. With
-  School Supply Network each one lifts paper makers by 0.25, philosophers by
-  0.16 and scribes by 0.10.
-- **Zinc Miner** is slower than the copper miner (0.25), tin miner (0.15) and
-  coal miner (0.18): zinc lies in scattered deposits.
+- **Supply Administrator** is a pure boost job in the smiths' mold. With School Supply Network each one lifts paper makers, philosophers and scribes (per-job amounts on the tech def).
+- **Zinc Miner** is slower than the copper, tin and coal miners: zinc lies in scattered deposits.
 - **Brass Caster** is the bronze caster's mold with zinc in place of tin.
 - **Steam Fitter** turns steel, copper and brass straight into steam parts,
   with no intermediate plate or tube resource.
@@ -326,26 +304,18 @@ Three jobs arrive with the Glass / Observatory chain (see
   three fitters make, so one engineer needs a whole production chain behind
   it. It is a boost job in the smiths' mold (`boosts.byTech`, one tech per
   target), with two differences.
-  - **Targets.** Each target tech lifts one job: bronze caster, iron smelter,
-    steelworker, brass caster and concrete mixer by 2x (+1.0 per engineer),
-    paper maker by 1.75x (+0.75 per engineer). Boosts add per engineer
+  - **Targets.** Each target tech lifts one job: bronze caster, iron smelter, steelworker, brass caster, concrete mixer and paper maker (per-engineer amounts on the tech defs). Boosts add per engineer
     and multiply with other granters, as the smiths' do.
   - **Configuration (`targetConfig`).** The player chooses which researched
     targets the engineer powers, with the wrench button on its job row. Only
     the chosen targets are boosted. Consumption scales by economies of scale:
-    N chosen targets cost `1 + 0.75 × (N - 1)` times the base (1.0x, 1.75x,
-    2.5x, 3.25x, 4.0x, 4.75x for 1 to 6), so every extra target is cheaper
+    N chosen targets cost `1 + consumptionPerExtraTarget × (N - 1)` times the base (`targetConfig` on the job def), so every extra target is cheaper
     than a second engineer. The multiplier scales the base upkeep (coal and
     steam parts) only. **Powered jobs consume more as they produce more.**
     The engineer's
     `consumptiveBoost.byTech` (same shape as `boosts.byTech`) gives, per
     tech and target job, the per-engineer additive consumption rate, kept
-    apart from the output rate so a target produces slightly more than it
-    consumes extra: concrete is +1.1 output and +1.0 consumption per
-    engineer, so one engineer and eight concrete mixers work like sixteen
-    mixers' inputs for 2.1x output (2.0x inputs). Paper is +0.8 output and
-    +0.7 consumption. Bronze, iron, steel and brass match concrete. Rates add
-    per engineer. Only configurable boosters have a `consumptiveBoost`; the
+    apart from the output rate so a target produces slightly more than it consumes extra: each target's output boost is a little above its consumption boost. Rates add per engineer. Only configurable boosters have a `consumptiveBoost`; the
     smiths and other tool boosts raise output alone. The powered job's affordability check, rates and
     resource breakdowns use the scaled consumption, so a job that cannot pay
     the scaled inputs stalls. The choices are a
@@ -359,7 +329,6 @@ Three jobs arrive with the Glass / Observatory chain (see
     target never seen before stays off until ticked. A staffed engineer with no target on does
     nothing: it consumes nothing, boosts nothing, and raises the idle-booster
     job warning.
-- **Dramaturges** lift artists and sculptors by 0.10 each with Dramatic Works.
-- **Explorers** with Professional Explorers produce 3x their base geo-knowledge
-  and consume 0.4 paper/s (0.08/tick) per worker; with no paper in stock they
+- **Dramaturges** lift artists and sculptors with Dramatic Works.
+- **Explorers** with Professional Explorers produce a multiple of their base geo-knowledge and consume paper per worker; with no paper in stock they
   stall like any consuming job. The tool-forge gate still applies.

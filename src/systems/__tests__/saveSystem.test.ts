@@ -1,3 +1,4 @@
+import { getBuildingType } from '../../data/buildings.js';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import {
@@ -125,7 +126,7 @@ describe('deserializePayload', () => {
     const building = restored.buildings['hut-0'];
 
     expect(building?.name).toBe('Hut');
-    expect(building?.cost.wood).toBe(20);
+    expect(building?.cost.wood).toBe(getBuildingType('hut')!.cost.wood);
   });
 
   it('keeps the species of a job through a round trip', () => {

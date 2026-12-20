@@ -21,7 +21,7 @@ is what opens the time travel (see `rebirth.md`).
 
 ## Building
 
-- A copy is `MONUMENT_STEPS` (100) steps. With the build **toggled on**, each
+- A copy is `MONUMENT_STEPS` steps. With the build **toggled on**, each
   tick that the stock covers one step's bill (every resource **and** the
   monument's influence sink), the step is bought and the bill is deducted.
   At most one step per monument per tick.
@@ -48,23 +48,16 @@ is what opens the time travel (see `rebirth.md`).
   The target is per world and resets on time travel.
 - Progress on an unfinished copy grants **nothing**. Bonuses apply only to
   finished copies.
-- Every finished copy of every monument also houses 5 people
-  (`MONUMENT_HOUSING`), counted in the population cap and the housing
+- Every finished copy of every monument also houses `MONUMENT_HOUSING` people, counted in the population cap and the housing
   breakdown.
 - Monument progress is per-world: it resets with the world on time travel.
 
 ## Cost
 
 The Nth copy (0-based) of a monument type costs `base × multiplier(N)` in
-resources, where the multiplier is `fib × 2` with a cheaper first copy:
-`1, 4, 6, 10, 16, 26, 42, 68, 110, ...`. The influence sink scales much
-harder: `base × 100^N` (the Forge sinks 75k, then 7.5M, then 750M production
-influence; `MONUMENT_INFLUENCE_COPY_MULTIPLIER`). Later copies are paid for
+resources, where the multiplier is `2 × fib` with a cheaper first copy (`getMonumentCostMultiplier`). The influence sink scales much harder: `base × MONUMENT_INFLUENCE_COPY_MULTIPLIER^N` (`getMonumentInfluenceCostMultiplier`). Later copies are paid for
 with the accrual multipliers, so a loop without history (a first loop, or one
-that wiped it) can build first copies but not much past them. The base bill is
-a monument-type constant sized to roughly 25 minutes of net income in a strong,
-dedicated save (see the `brianNearMonu1` debug state). One step is `1/100` of
-the copy's bill.
+that wiped it) can build first copies but not much past them. The base bill is a monument-type constant sized against net income in a strong, dedicated save (see the `brianNearMonu1` debug state). One step is `1/MONUMENT_STEPS` of the copy's bill.
 
 The bill includes the influence sink: a World Influence component named by the
 monument, deducted at the same time as the other resources. (The Forge sinks
@@ -73,8 +66,7 @@ Influence, and so the snapshot taken at time travel.
 
 ## Faith Power
 
-A monument type grants **1 Faith Power** at its 1st, 2nd, 5th, 10th, 15th,
-... (every 5th after the 2nd) completed copy, counted **per type**. The
+A monument type grants **Faith Power** at its first and second completed copy and at every fifth after, counted **per type** (`monumentGrantsFaith`). The
 Faith Power is banked on `prestige.faithPower` at completion.
 
 ## Stories
@@ -106,7 +98,7 @@ Forge Devotion; see `rebirth.md`):
   finished copy of a monument whose Devotion level 1 is owned is one slot.
   The player assigns a slot to one job on the Jobs tab, and that job's
   production (every resource it produces, not its consumption) is multiplied
-  by `clamp≥1(1 + log10(WI) / 25)`: x1.19 at a WI of 60k, x1.26 at 3M. A job
+  by `clamp≥1(1 + log10(WI) / TEMPLE_BOOST_DIVISOR)`, which grows only logarithmically. A job
   holds at most one slot; giving it another moves the old one back to
   unassigned. Pure boosters (the smiths, the steam engineer, the librarian,
   anything with no production of its own) cannot be boosted, and neither can
@@ -134,8 +126,7 @@ Forge Devotion; see `rebirth.md`):
 TODO: the 4th Forge copy gets its own production effect, locked behind the
 3rd copy / Forge Devotion level 2.
 
-With no copy, no history that far back, or `WI ≤ 10` a Temple Boost slot is
-x1. It reads prior loops, so it is x1 in the first life; the cap bonus works from
+With no copy, no history that far back, or too small a `WI` a Temple Boost slot is x1. It reads prior loops, so it is x1 in the first life; the cap bonus works from
 the first life once unlocked. The City Center shows each slot's live values and
 which `WI(n)` it reads and, when locked, whether a finished copy or a Devotion
 level is missing, in the info (i) icon beside the temple's name, along with its
@@ -148,7 +139,7 @@ shows no row.
 **The Temple Boost column.** Once any monument has a finished copy, the
 job table (Jobs tab and resource tabs, header `Job | Temple Boost (x available) | Workers`, x being the unassigned slots)
 has a Temple Boost column. Each row's cell is a select-style button: `None`
-with no slot on the job, or the temple and multiplier (`Forge 1.24x`); a job
+with no slot on the job, or the temple and multiplier (e.g. `Forge 1.24x`); a job
 that cannot be boosted shows `n/a`. See `ux_design/general-ui.md`, "Job table". Clicking it
 opens a list of every slot, as `Forge - 1.24x - Unassigned` or `Forge - 1.24x
 - Paper Maker`; picking a slot moves it to this job, and picking the slot the
@@ -171,8 +162,7 @@ once the avatar has a visible skill).
 
 **Starting skills.** `STARTING_SKILL_IDS` names the skills the avatar knows
 from the very first world: a new game starts with them, every debug state
-lists them, and loading a save that lacks one adds it. Today the only one is
-`research_skill` (hidden), which gates Paper Making.
+lists them, and loading a save that lacks one adds it. Today the only one is `research_skill` (hidden), which gates Paper Making.
 
 Village 2's discovery grants
 `faith_instinct`; a village names the skill it grants on discovery with
@@ -195,42 +185,39 @@ it stays out of sight entirely.
 
 Production influence sink. Per finished copy:
 
-- 1st copy: production influence accrual multiplier; with Devotion 1, every copy is a Temple Boost slot; 3rd (with Devotion 2): the cap bonus.
-- +2500 research cap.
-- +1250 storage for wood, stone, food, copper, tin, iron ore and coal.
-- +2 `bronze_caster` and +2 `iron_caster` job slots, on top of the kilns and
+- 1st copy: production influence accrual multiplier; with Devotion 1, every copy is a Temple Boost slot; a later copy (with Devotion 2): the cap bonus.
+- Research cap and raw-material storage bonuses.
+- Extra `bronze_caster` and `iron_caster` job slots, on top of the kilns and
   smelters.
 
-Base bill (the first copy): 4100 concrete, 4800 iron, 4800 bronze, 1600 glass,
-75000 production influence (sized from about 25 minutes of net income in a played-out
-save). A 1% chunk of glass stays at or under 35 (16 for copy 0).
+The base bill (the first copy) is the monument def's `cost` in
+`src/data/monuments.ts`: concrete, iron, bronze, glass and a production
+influence sink, sized from a period of net income in a played-out save. A 1%
+chunk of glass stays small enough to fit its storage.
 
 ### Temple of the Unknown
 
 Scientific influence sink. Per finished copy: the same World Influence slots
-as the Forge (its Devotion is Unknown Devotion), reading scientific
-influence; +2500 research cap.
+as the Forge (its Devotion is Scientific Devotion), reading scientific
+influence; a research cap bonus.
 
-Base bill (the first copy): 54000 clay, 10700 concrete, 2900 glass, 400000
-research, 5000 manuscript, 85000 scientific influence. Sized from about 20
-minutes of net income in the `brian2VictorianDone` debug state, with manuscript
-at an assumed 4.52/s. It is meant to compete with research spending and the
-other sinks. Placeholder: the research_lab tech gate, the storage bonus and the
+The bill is clay, concrete, glass, research, manuscript and scientific
+influence, sized from a period of net income in the `brian2VictorianDone`
+debug state. It is meant to compete with research spending and the other
+sinks. Placeholder: the research_lab tech gate, the storage bonus and the
 Devotion costs.
 
 ### Temple of the Muse
 
 Cultural influence sink, revealed by the `artisans` tech. Per finished copy: the
 same World Influence slots as the other temples (its Devotion is Muse
-Devotion), reading cultural influence; +1 artist, sculptor and artisan slot;
-+500 plays and +150 painting, sculpture and curios storage.
+Devotion), reading cultural influence; extra artist, sculptor and artisan
+slots; plays, painting, sculpture and curios storage.
 
-Base bill (the first copy): 23500 plays, 4000 painting, 4000 sculpture, 11500
-concrete, 2500 glass, 2500 curios, 10000000 cultural influence. The
-non-influence lines are sized from about 20 minutes of net income (concrete
-9.78/s, glass 2.19/s, plays 19.9/s, painting 3.48/s, sculpture 3.47/s, curios
-2.23/s). Placeholder: the influence sink, the storage bonus, the job slots and
-the Devotion costs (13 and 20 Faith Power).
+The bill is plays, painting, sculpture, concrete, glass, curios and cultural
+influence. The non-influence lines are sized from a period of net income.
+Placeholder: the influence sink, the storage bonus, the job slots and the
+Devotion costs.
 
 More monuments are planned, at minimum one themed per influence.
 

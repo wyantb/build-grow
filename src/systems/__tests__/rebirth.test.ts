@@ -15,6 +15,7 @@ import { createTestWorld } from './testWorld.js';
 import { createInitialVillages } from '../../data/villages.js';
 import { STORIES } from '../../data/story.js';
 import type { Stats } from '../../types/worldState.js';
+import { createInitialState } from '../../types/worldState.js';
 
 /**
  * A random number generator that walks a fixed list of rolls.
@@ -282,11 +283,11 @@ describe('confirming a rebirth', () => {
 
     const state = engine.getState();
 
-    expect(engine.getPopulation()).toBe(5);
+    expect(engine.getPopulation()).toBe(createInitialState().population);
     // No starting hut — the city center provides housing.
     expect(state.buildingCounts['hut']).toBeUndefined();
     expect(state.resources.gold).toBe(0);
-    expect(state.resources.wood).toBe(250);
+    expect(state.resources.wood).toBe(createInitialState().resources.wood);
   });
 
   it('gives the population the stats the rebirth promised', () => {

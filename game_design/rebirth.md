@@ -16,8 +16,7 @@ ascension arrives, the tab can be relabeled and loops wrapped by it.
   once three things are true at once:
   1. **A monument is complete (100%)** — building the first monument opens the
      time travel (see `monuments.md`). Unfinished progress does not count.
-  2. **The world has reached Spring day 14** — `gameTime >= 780` seconds (13
-     full days, so the calendar reads day 14 of Spring, the first season).
+  2. **The world has reached Spring day 14** — the `gameTime` gate in `canRebirth` (the calendar reads day 14 of Spring, the first season).
   3. **The people have food** — the food stock is above zero, so a starving
      world cannot time travel.
 
@@ -31,8 +30,7 @@ ascension arrives, the tab can be relabeled and loops wrapped by it.
   no resources. The player is out of the world until they confirm. A time travel
   is irreversible: once the second click starts it, there is no way back to
   the village that was left behind.
-- **Confirming starts a new world.** The new world is a fresh game: the same
-  starting population of 5, housed by the City Center, and no huts. The species carry the
+- **Confirming starts a new world.** The new world is a fresh game: the same starting population, housed by the City Center, and no huts. The species carry the
   stats the time travel gave them. The world may end up exactly as it started:
   a time travel with no luck improves nothing.
 
@@ -58,8 +56,7 @@ Five tabs:
   See the "Faith Power" section below.
 - **Confirm.** Where the player carries the time travel out.
   The elf is on offer only once the first village is friendly: a village's
-  `friendlyBoost.rebirthSpecies` (`{ elf: 1 }` for the first village, `{ gnome: 1 }` for
-  the fourth, Per-Thoth: strong wisdom and intelligence, aether efficiency 75) adds
+  `friendlyBoost.rebirthSpecies` (e.g. `{ elf: 1 }` for the first village and `{ gnome: 1 }` for the fourth, Per-Thoth) adds
   that many lives of the species to the time travel pool each time a time travel
   begins while the village is friendly. A village's `discoveryStoryId` fires
   its story beat once ever when it is first discovered, and its
@@ -78,15 +75,10 @@ travel rolls only the first six.
 - **Each core stat is rolled on its own.** The six core stats are rolled
   separately, so a population can pass on a better strength and a better
   wisdom without either of them costing the other anything.
-- **The roll is a normal distribution.** One person passes on a three point
-  improvement 0.5% of the time, a two point improvement 7% of the time, and
-  a one point improvement 17.5% of the time. The rest of the time they
-  pass on nothing.
+- **The roll is a normal distribution.** One person passes on a larger improvement rarely, a smaller one more often, and otherwise passes on nothing (`THREE_POINT_CHANCE`, `TWO_POINT_CHANCE`, `ONE_POINT_CHANCE` in `src/systems/rebirth.ts`).
 - **Only better genes are chosen.** A stat never goes down. The player
   picks the best of their population, not an average of it.
-- **The people the village bred get one roll each.** A village that grew
-  by twenty has twenty chances at each stat, and the best of those twenty is
-  what the species ends up with. A larger population is more likely to
+- **The people the village bred get one roll each.** A village that grew by many has that many chances at each stat, and the best of them is what the species ends up with. A larger population is more likely to
   improve. The lives the village started with do not roll, so a species
   that bred nobody does not roll at all.
 - **Aether efficiency does not improve.** It is shown in the table, but a
@@ -108,8 +100,7 @@ the tick; it is a ledger. It holds:
   never resets).
 - `purchases` — which Faith buys are owned, and to what tier/count.
 - `influenceHistory` — per influence type (`cultural_influence`,
-  `production_influence`, `scientific_influence`, `aetheric_influence`), a depth-10 ring
-  (`INFLUENCE_HISTORY_DEPTH`) of prior births' snapshots, most-recent first:
+  `production_influence`, `scientific_influence`, `aetheric_influence`), a ring (`INFLUENCE_HISTORY_DEPTH` deep) of prior births' snapshots, most-recent first:
   `WI(1)` is the latest loop, `WI(2)` the one before, and so on. A first-ever loop has empty rings.
 - `rebirthCount` — display only; not a gate.
 - `faithPowerEarned` — Faith Power earned across every loop (time travel gains
@@ -138,8 +129,7 @@ A loop-type prestige currency: earned at time travel, spent on permanent
 point-buys, never resets.
 
 **Earning.** When a time travel begins (and the world has reached Spring day
-14), `faithPowerGained = friendlyVillageCount`. A birth that befriends
-one village earns 1 Faith Power; a birth that befriends three earns 3.
+14), `faithPowerGained = friendlyVillageCount`: each friendly village earns one Faith Power.
 The gain is banked onto `prestige.faithPower` (and counted in
 `prestige.faithPowerEarned`) when the time travel begins. Monument Faith
 grants count toward `faithPowerEarned` too. Each loop's history entry
@@ -153,29 +143,32 @@ are permanent; the avatar/story dialog's Purchases tab lists every one made
 to date, read-only, each with its description as a tooltip and a level count
 `(n)` from the first buy of any repeatable or leveled buy.
 
-| Buy | Cost | Repeatable | Effect |
-|-----|-----:|------------|--------|
-| Foundation - Steel | 1 | once | Grants the Steel skill (later post-coal-mining techs will require it) |
-| Foundation Storage | 1 | once | +25% to non-research storage caps |
-| Foundation Research Cap | 3 | once | +25% to the research storage cap |
-| Foundation Productivity | 1 | once | +10% to raw and manufactured production |
-| Foundation Craftsmanship | 2 | once | +5% to manufactured production; the early, cheap copy of a Craftsmanship buy, which stacks with it |
-| Foundation - Shamanist Aether Rituals | 1 | once | Needs the `mana_instinct` skill to be offered. Grants the `shamanism` skill, which opens the Shamanist Aether Rituals tech (see `mana.md`) |
-| Foundation - Informed Infusion | 1 | once | Needs the `aether_study` skill (village 6, friendly) to be offered. Grants the hidden `informed_infusion` skill, which opens the Influenced Infusions tech (see `mana.md`) |
-| Hoarding | 3 | forever | +5% non-research storage cap per buy |
-| Scholarship | 5 | forever | +5% research storage cap per buy |
-| Insight | 7 | forever | +5% research production per buy; multiplies the tick's whole research yield like the librarian and stacks multiplicatively with it. Yield and Craftsmanship never touch research |
-| Yield | 2 | forever | +5% raw material productivity per buy |
-| Craftsmanship | 3 | forever | +5% manufactured resource productivity per buy |
-| Single Yield | 1 per level (flat) | 3 levels per raw resource | +5% production of one raw resource per level; the third level doubles the boost (x1.05, x1.10, x1.30) |
-| Lineage | varies | per-species-per-stat | +2 to one species stat |
-| City Vault | exponential | per-resource | +200 flat storage to the city center for one resource |
-| Smith Perks (bronze / iron / steel) | 3 then 6 / 5 then 8 / 6 then 10 | 2 steps per smith perk, bought in order | Step 1 makes the smith's tool improvement compound per worker; step 2 opens a tech in future worlds that extends the improvement to the matching caster |
-| Production Influence | 5 | one-time; needs the `faith_production_knowledge` skill (village 4, friendly) | Raw and manufactured production co-produces production influence at the overflow rate, in place of overflow influence; a source at its cap takes the capped multiplier and cap bonus |
-| Capped Influence | 10, 20, then 50 | 3 levels, bought in order; needs the `faith_production_knowledge` skill | Raises the capped multiplier (every capped resource earns x1.25 from the start) to x1.5, x1.75 and x2.0 |
-| Instinctive Memory | 5 | one-time | Grants the hidden `instinctive_memory` skill: every tech researched in any loop shows on the research tab and can be queued (see `technology.md`, "Research queue") |
-| Birth Policy: Preserved | 15 | one-time; needs 3 chooseable species; Lineage tab | Births go to the species furthest below its starting share, so the starting mix holds at every multiple (see "Birth Policy: Preserved" below) |
-| Monument Devotion (Forge Devotion) | 5, then 10 | 2 levels, one buy per monument | Level 1 makes that monument's finished copies Temple Boost slots, level 2 unlocks its cap bonus (with the copies; see `monuments.md`) |
+Costs, percentages and level counts live in `src/data/faithBuys.ts` (and on the
+monument defs for Devotion); this table names the mechanism.
+
+| Buy | Repeatable | Effect |
+|-----|------------|--------|
+| Foundation - Steel | once | Grants the Steel skill (later post-coal-mining techs will require it) |
+| Foundation Storage | once | Percentage boost to non-research storage caps |
+| Foundation Research Cap | once | Percentage boost to the research storage cap |
+| Foundation Productivity | once | Percentage boost to raw and manufactured production |
+| Foundation Craftsmanship | once | Percentage boost to manufactured production; the early, cheap copy of a Craftsmanship buy, which stacks with it |
+| Foundation - Shamanist Aether Rituals | once | Needs the `mana_instinct` skill to be offered. Grants the `shamanism` skill, which opens the Shamanist Aether Rituals tech (see `mana.md`) |
+| Foundation - Informed Infusion | once | Needs the `aether_study` skill (village 6, friendly) to be offered. Grants the hidden `informed_infusion` skill, which opens the Influenced Infusions tech (see `mana.md`) |
+| Hoarding | forever | Percentage boost to non-research storage cap per buy |
+| Scholarship | forever | Percentage boost to research storage cap per buy |
+| Insight | forever | Percentage boost to research production per buy; multiplies the tick's whole research yield like the librarian and stacks multiplicatively with it. Yield and Craftsmanship never touch research |
+| Yield | forever | Percentage boost to raw material productivity per buy |
+| Craftsmanship | forever | Percentage boost to manufactured resource productivity per buy |
+| Single Yield | levels per raw resource | Boosts production of one raw resource per level; the final level doubles the total boost |
+| Lineage | per-species-per-stat | Raises one species stat |
+| City Vault | per-resource | Flat storage for one resource, at an exponentially rising cost |
+| Smith Perks (bronze / iron / steel) | 2 steps per smith perk, bought in order | Step 1 makes the smith's tool improvement compound per worker; step 2 opens a tech in future worlds that extends the improvement to the matching caster |
+| Production Influence | one-time; needs the `faith_production_knowledge` skill (village 4, friendly) | Raw and manufactured production co-produces production influence at the overflow rate, in place of overflow influence; a source at its cap takes the capped multiplier and cap bonus |
+| Capped Influence | levels bought in order; needs the `faith_production_knowledge` skill | Raises the capped multiplier a level at a time |
+| Instinctive Memory | one-time | Grants the hidden `instinctive_memory` skill: every tech researched in any loop shows on the research tab and can be queued (see `technology.md`, "Research queue") |
+| Birth Policy: Preserved | one-time; needs `BIRTH_POLICY_MIN_SPECIES` chooseable species; Lineage tab | Births go to the species furthest below its starting share, so the starting mix holds at every multiple (see "Birth Policy: Preserved" below) |
+| Monument Devotion (Forge Devotion) | levels, one buy per monument | Level 1 makes that monument's finished copies Temple Boost slots, level 2 unlocks its cap bonus (with the copies; see `monuments.md`) |
 
 - The repeating % buys (Hoarding, Scholarship, Insight, Yield, Craftsmanship) are
   **flat-cost-forever**: the cost never rises with the count owned.
@@ -195,37 +188,29 @@ to date, read-only, each with its description as a tooltip and a level count
   the list is new, and its label carries "(New!)". The engine derives the
   offered options per tab (`getFaithTabOptions`) and the panel renders from the
   same list.
-- **Lineage** raises a species stat by 2. The cost depends on the stat's
-  current value and which 100-point band it sits in: `<100 = 2`,
-  `100-199 = 3`, `200-299 = 4`, and so on (`floor(value/100) + 2`).
-  Raising **manaSensitivity** costs 5× the other core stats.
-- **Birth Policy: Preserved** is a one-time buy (id `birth_policy_preserved`,
-  15 FP, a later-game quality-of-life buy) at the top of the Lineage tab, above the species sub-tabs.
-  It is offered once the player can choose at least 3 species for a time
-  travel (`BIRTH_POLICY_MIN_SPECIES`): the default species, every species in
+- **Lineage** raises a species stat. The cost depends on the band the stat's current value sits in, rising with each band (`floor(value/band) + base`), and raising **manaSensitivity** costs a multiple of the other core stats (see `src/data/faithBuys.ts`).
+- **Birth Policy: Preserved** is a one-time buy (id `birth_policy_preserved`, a later-game quality-of-life buy) at the top of the Lineage tab, above the species sub-tabs.
+  It is offered once the player can choose at least `BIRTH_POLICY_MIN_SPECIES` species for a time travel: the default species, every species in
   the rebirth pool, and every species a friendly village's DNA adds
   (`getChooseableSpeciesState`), so village 4's gnome counts the moment that
   village is friendly. Once owned, a birth no longer rolls its species.
   `pickPreservedBirthSpecies` gives the child to the species with the lowest
   count per person it started the loop with (`startingCount`); ties go to the
   species that started with more people, then to the one earlier in the roster.
-  A 1/3/1 human/elf/gnome start is therefore 2/6/2 at 10 people and 3/9/3 at 15,
-  and between multiples any species can lead by at most one. Species that
+  A start in proportion therefore stays in proportion at every multiple, and between multiples any species can lead by at most one. Species that
   started with no one never receive births. The pick draws nothing from the
   seeded source, and a birth only ever adds a person: nobody is removed or
   replaced. The game has no deaths today.
 - **Monument Devotion** is the faith-buy section holding one Devotion buy per
   monument that defines `devotion` (name and level costs live on the monument
-  in `monuments.ts`): **Forge Devotion** (5 then 10 FP), **Scientific
-  Devotion** (12 then 17) and **Muse Devotion** (13 then 20), two levels each,
-  bought in order (placeholder costs). The ledger
+  in `monuments.ts`): **Forge Devotion**, **Scientific Devotion** and **Muse Devotion**, levels bought in order (placeholder costs). The ledger
   key is `devotion:<monumentId>` and the level is its purchase count, capped at
   the monument's top level, so a third Forge buy is refused. A monument's
   gates read only its own Devotion level from `prestige.purchases`.
 - **Smith Perks** is the faith-buy section (below Monument Devotion) with one
   two-step buy per smith job; it shows while any line has a step left. The
   ledger key is `smith_perk:<smithJobId>` and the level is its purchase count,
-  capped at 2. Step 1 makes that smith's per-worker tool improvement compound:
+  capped at its step count. Step 1 makes that smith's per-worker tool improvement compound:
   with the usual additive rule, `n` workers at rate `r` give `1 + n×r`; with
   the buy they give `(1 + r)^n`, and each matching researched tech multiplies in
   the same way. Step 2 grants a skill (`bronze_forging`, `iron_forging`,
@@ -238,15 +223,11 @@ to date, read-only, each with its description as a tooltip and a level count
   discovered: the resource has no unlock tech, or its unlock (or reveal) tech
   is in `prestige.discoveredTechnologies`, the cross-loop researched-tech
   ledger Instinctive Memory reads. Each resource has its own three-level buy
-  (a flat 1 FP per level, in `SINGLE_YIELD_COSTS`). The ledger key is
-  `single_yield:<resource>` and the level is its purchase count, capped at 3.
-  Each level adds +5% to that resource's production, and owning all three
-  doubles the total, so the multiplier is x1.05, x1.10, then x1.30. It
+  (a flat cost per level, in `SINGLE_YIELD_COSTS`). The ledger key is
+  `single_yield:<resource>` and the level is its purchase count, capped at its level count. Each level adds a percentage to that resource's production, and owning every level doubles the total. It
   multiplies on top of Foundation Productivity and Yield for that resource
   only, and never applies to consumption.
-- **City Vault** adds `+200` flat storage to the city center for one named
-  resource. The *n*-th buy of a given resource costs `3 × 2ⁿ` Faith Power
-  (1st: 6, 2nd: 12, 3rd: 24, ...). Different resources track
+- **City Vault** adds flat storage to the city center for one named resource. The *n*-th buy of a given resource costs exponentially more than the last. Different resources track
   independently. Only capped resources are eligible; gold is excluded by
   its `capped` flag.
 
@@ -282,7 +263,7 @@ Four influence resources are **true accrued resources** — they reset
 each loop and accumulate tick by tick:
 
 - **`cultural_influence`** — co-produced: a resource's `productionInfluence`
-  flag yields influence at `1 unit per baseFactor` produced. `plays` (the
+  flag yields influence in proportion to the base factor produced. `plays` (the
   Theatre/Drama Guild chain) feeds it fully; `discourse` feeds it half (the
   other half goes to scientific influence). Together with scientific
   influence it promotes outsider villages to friendly (see `game_design/market.md`).
@@ -290,8 +271,7 @@ each loop and accumulate tick by tick:
   clamped to their caps. When a capped raw-material or manufactured
   resource is still being produced past its cap, the discarded overflow
   becomes `overflow × baseFactor` of this resource (raw materials divided by
-  `RAW_INFLUENCE_MOD`), times the **capped multiplier**: x1.25 from the start,
-  raised by the Capped Influence Faith buy to x1.5, x1.75 and x2.0. With the
+  `RAW_INFLUENCE_MOD`), times the **capped multiplier** (a base value, raised by the Capped Influence Faith buy). With the
   **Production Influence** Faith buy owned, raw and manufactured resources
   co-produce instead, as culture and science do: every unit a job produces
   yields `baseFactor` (÷ `RAW_INFLUENCE_MOD` for raw materials) of this
@@ -304,19 +284,17 @@ each loop and accumulate tick by tick:
   production influence.
 - **`scientific_influence`** — accrued every tick, before the clamp.
   When research is capped but still generating, the discarded research
-  becomes `overflow × SCIENTIFIC_INFLUENCE_FACTOR` (0.5, i.e. overflow ÷ 2). It is also co-produced
-  co-produced: `manuscript` feeds it fully and `discourse` feeds half of its
-  influence, at `1 unit per baseFactor` of net production.
+  becomes `overflow × SCIENTIFIC_INFLUENCE_FACTOR`. It is also co-produced: `manuscript` feeds it fully and `discourse` feeds half of its
+  influence, in proportion to the base factor of net production.
 
 - **`aetheric_influence`** — accrued every tick by the jobs that pull aether
-  from the pool: 10 per unit of aether actually drawn (see
+  from the pool: `AETHERIC_INFLUENCE_PER_AETHER` per unit of aether actually drawn (see
   `game_design/mana.md`). It has its own history ring and is a component of
   World Influence, but no monument reads it yet: the monuments' influence sinks
   and their `historyLookback` reads are on the other three influence types.
 
 A co-producing source (plays, discourse, manuscript) that sits at its cap at
-the start of the tick multiplies its co-produced influence by the same capped
-multiplier (x1.25, up to x2.0) and adds the monuments' cap bonus.
+the start of the tick multiplies its co-produced influence by the same capped multiplier and adds the monuments' cap bonus.
 
 The accrual (`production_influence` and `scientific_influence`), cap bonus
 included, and the aether pull's `aetheric_influence` are multiplied by an **accrual multiplier** (below) before it is added.
@@ -364,7 +342,7 @@ influence type, added to the overflow gain before the accrual multiplier
    multiplied, every tick:
 
    ```
-   slotFactor(i) = clamp≥1(1 + log10(WI(i)) / 25)
+   slotFactor(i) = clamp≥1(1 + log10(WI(i)) / WI_TEMPLE_BOOST_DIVISOR)
    ```
 
 2. **Influence accrual multiplier** — applied every tick to the overflow that
@@ -372,15 +350,13 @@ influence type, added to the overflow gain before the accrual multiplier
    **first** finished copy, and flat after that:
 
    ```
-   villageMultiplier = 2.5 ^ max(0, friendlyVillages − 1)
+   villageMultiplier = VILLAGE_INFLUENCE_MULTIPLIER ^ max(0, friendlyVillages − 1)
    accrualMultiplier = villageMultiplier × Π clamp≥1( log10(WI(i)) )   over unlocked monuments
    ```
 
    It is universal: it scales every influence's overflow accrual (production
    and scientific), whichever type the monument reads. The village part
-   (`VILLAGE_INFLUENCE_MULTIPLIER`) needs no monument and no history: every
-   friendly village after the first multiplies all new influence by x2.5,
-   compounding (x2.5 with two friendly villages, x6.25 with three). The first
+   (`VILLAGE_INFLUENCE_MULTIPLIER`) needs no monument and no history: every friendly village after the first multiplies all new influence, compounding. The first
    village is left out so the first loop's pacing does not change. Village
    status is per-world, so the village part resets each loop. The Diplomacy
    tab shows the current value.
@@ -392,14 +368,7 @@ Both multipliers clamp to `≥1` so a fresh player is never penalized.
 
 **Villages do not gate on World Influence.** A discovered village turns
 friendly when `cultural_influence` **or** `scientific_influence` reaches its
-threshold (whichever is higher; they do not add). The thresholds are
-village 2 at 400,000, village 3 at 16,000,000, village 4 at 250,000,000 and
-village 5 at 3,750,000,000 (15x village 4; it is found at
-200,000 geo-knowledge and grants `mana_knowledge` when friendly) and
-village 6 (Atlantis) at 56,250,000,000 (15x village 5; it is found at 400,000
-geo-knowledge, needs 5 infused oil held to turn friendly, and grants `aether_study` when friendly), sized around the village multiplier: loop 1 befriends village 2 only with a
-long idle, loop 2 befriends village 3 near its end, and loop 3 village 4 near
-its end. World Influence drives the accrual multiplier and the production
+threshold (whichever is higher; they do not add). Each village's `friendlyThreshold` is on its def in `src/data/villages.ts`, rising steeply from village to village. Village 5 grants `mana_knowledge` when friendly; village 6 (Atlantis) needs some infused oil held to turn friendly and grants `aether_study`. The thresholds are sized around the village multiplier so each loop reaches about one more village. World Influence drives the accrual multiplier and the production
 boost, not village thresholds.
 See `game_design/market.md` for village diplomacy.
 
@@ -415,25 +384,19 @@ the pending time travel holds the next world's in `pendingRebirth.equipment`.
 equipment takes. Its first appearance is an automatic story beat that happens
 once across all loops (`prestige.compactionDone`, which never resets). The
 first time travel that begins with the `faith_production_knowledge` skill and
-at least 1 Faith Power (after the gain is banked) deducts 1 Faith Power
-automatically, makes 1 compacted influence (`pendingRebirth.compactedInfluence`),
+at least `COMPACTION_FAITH_POWER_COST` Faith Power (after the gain is banked) deducts it automatically, makes one compacted influence (`pendingRebirth.compactedInfluence`),
 and fires `story-proto-diviners-staff`. That one is forced onto the Diviner's
 Staff. In every loop, each copy the influence compaction project finished (see
-`game_design/compaction.md`) adds 1 more compacted influence, left unspent.
+`game_design/compaction.md`) adds one more compacted influence, left unspent.
 
 The Confirm tab's Influence Equipment sub-tab spends it with `<` and `>`
 buttons like the species lives (`setEquipmentAllocation`; an allocation past
-what was compacted, or past an equipment's `maxCount`, is rejected). The
-Diviner's Staff costs 1 and `maxCount` is 1, so a later loop may spend 1 on it
-or none. Confirming is refused, by the engine and the button, while any
+what was compacted, or past an equipment's `maxCount`, is rejected). The Diviner's Staff has a `maxCount` of one, so a later loop may spend on it once or not at all. Confirming is refused, by the engine and the button, while any
 compacted influence is unallocated and some equipment could still take it.
-An equipment may carry a `cost` (compacted influence per copy, default 1) and
-`requiresSkills`: the **Aether Crystallizer** costs 2 and needs the village 5
+An equipment may carry a `cost` (compacted influence per copy) and
+`requiresSkills`: the **Aether Crystallizer** costs more than the default and needs the village 5
 skill (`mana_knowledge`); it is not offered without it, and unlocks the
-Aether Crystallization tech (see `technology.md`). The **Aether Siphon** costs 1,
-has no `maxCount` (any number can be bought), needs the same skill, and each
-copy adds a flat 10 to the base size of a world aether pulse and a flat 15 s to
-the aether pool's half-life (see `mana.md`). More equipment options are planned.
+Aether Crystallization tech (see `technology.md`). The **Aether Siphon** has no `maxCount` (any number can be bought), needs the same skill, and each copy adds a flat amount to the base size of a world aether pulse and to the aether pool's half-life (see `mana.md`). More equipment options are planned.
 
 **Aether floor.** When the world holds aether crystals, the Confirm tab also
 has a Diffusing Aether section: `<` and `>` choose a floor (`setAetherFloor`),
@@ -461,8 +424,7 @@ the copies finished this loop and the copies the last loop finished.
 
 ## The seeds
 
-Births are reproducible. `WorldState.rebirthSpeciesSeed` is 12 lowercase
-alphanumerics (readable, saved with the world, carried across loops). The
+Births are reproducible. `WorldState.rebirthSpeciesSeed` is a short lowercase alphanumeric string (readable, saved with the world, carried across loops). The
 birth roll and the newborn's species pick each read it, make a Mersenne
 Twister (`pure-rand`) from it, take their value, and write a fresh seed back
 (`src/systems/seededRandom.ts`). The same seed and the same sequence of draws
@@ -480,8 +442,7 @@ either default.
 ## What this is not yet
 
 The stat rolls use `Math.random`, so they cannot be reproduced. Village 5
-(Srivijaya) has no building prereqs, but it is found only once 300 divination time is
-built up (see `mana.md`), and its friendly threshold is a placeholder.
+(Srivijaya) has no building prereqs, but it is found only once enough divination time is built up (see `mana.md`), and its friendly threshold is a placeholder.
 The reachability of the village-influence curve under the compounding
 accrual multiplier is tech debt to model via playtesting. See
 `tech_debt.md` for the planned work.

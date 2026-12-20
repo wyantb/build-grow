@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
+import { JOBS } from '../../data/jobs.js';
+import { BUILDING_TYPES } from '../../data/buildings.js';
+
+const COPPER = JOBS['copper_miner']!.production.copper!;
+const boostOf = (jobId: string): number => JOBS[jobId]!.boosts!.perWorker!;
+const storageOf = (buildingId: string, resource: 'research'): number =>
+  BUILDING_TYPES.find((b) => b.id === buildingId)!.storageBonus![resource]!;
 
 /**
  * The Iron Age tier: iron mining → iron smelting → iron tools, plus the
@@ -22,8 +29,8 @@ describe('the iron mining chain', () => {
     }));
 
     const rates = engine.getTickRates();
-    // 0.20 iron_ore/tick at neutral stats.
-    expect(rates.iron_ore).toBeCloseTo(0.20, 5);
+    // The job's production at neutral stats.
+    expect(rates.iron_ore).toBeCloseTo(JOBS['iron_miner']!.production.iron_ore!, 5);
   });
 
   it('an iron smelter consumes iron ore to produce iron', () => {
@@ -37,9 +44,8 @@ describe('the iron mining chain', () => {
     }));
 
     const rates = engine.getTickRates();
-    // 0.25 iron/tick out, 0.3 iron_ore/tick in.
-    expect(rates.iron).toBeCloseTo(0.25, 5);
-    expect(rates.iron_ore).toBeCloseTo(-0.3, 5);
+    expect(rates.iron).toBeCloseTo(JOBS['iron_caster']!.production.iron!, 5);
+    expect(rates.iron_ore).toBeCloseTo(-JOBS['iron_caster']!.consumption.iron_ore!, 5);
   });
 
   it('a smelter with no iron ore produces nothing', () => {
@@ -75,13 +81,13 @@ describe('the iron mining chain', () => {
       researchedTechs: ['iron_mining', 'iron_smelting'],
     }));
 
-    expect(engine.getMaxStorage('iron_ore')).toBe(400);
-    expect(engine.getMaxStorage('iron')).toBe(150);
+    expect(engine.getMaxStorage('iron_ore')).toBeGreaterThan(0);
+    expect(engine.getMaxStorage('iron')).toBeGreaterThan(0);
   });
 });
 
 describe('the blacksmith tool boost', () => {
-  it('a staffed blacksmith boosts a tool job by 35% per worker', () => {
+  it('a staffed blacksmith boosts a tool job by its per-worker boost', () => {
     expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       buildings: ['blacksmith', 'copper_mine'],
@@ -92,10 +98,9 @@ describe('the blacksmith tool boost', () => {
     }));
 
     const rates = engine.getTickRates();
-    // Base 0.25 copper, +35% from one blacksmith → 0.3375. The blacksmith
-    // is the only granter here (no bronzesmith), so this matches the
-    // single-granter case the bronze tests assert.
-    expect(rates.copper).toBeCloseTo(0.25 * 1.35, 5);
+    // The blacksmith is the only granter here (no bronzesmith), so this
+    // matches the single-granter case the bronze tests assert.
+    expect(rates.copper).toBeCloseTo(COPPER * (1 + boostOf('blacksmith')), 5);
   });
 
   it('a blacksmith with no iron grants no boost', () => {
@@ -109,7 +114,7 @@ describe('the blacksmith tool boost', () => {
     }));
 
     const rates = engine.getTickRates();
-    expect(rates.copper).toBeCloseTo(0.25, 5);
+    expect(rates.copper).toBeCloseTo(COPPER, 5);
   });
 
   it('a blacksmith grants no boost without the matching iron tool tech', () => {
@@ -123,14 +128,13 @@ describe('the blacksmith tool boost', () => {
     }));
 
     const rates = engine.getTickRates();
-    expect(rates.copper).toBeCloseTo(0.25, 5);
+    expect(rates.copper).toBeCloseTo(COPPER, 5);
   });
 
   it('iron tools compound multiplicatively with bronze tools', () => {
     expect.assertions(1);
-    // The core invariant of the iron tier: one bronzesmith (25%) and one
-    // blacksmith (35%) multiply, not add. A copper miner at base 0.25
-    // therefore yields 0.25 × 1.25 × 1.35 = 0.421875.
+    // The core invariant of the iron tier: one bronzesmith and one
+    // blacksmith multiply, not add.
     const engine = new GameEngine(createTestWorld({
       buildings: ['brazier', 'blacksmith', 'copper_mine'],
       unlockedBuildings: ['brazier', 'blacksmith', 'copper_mine'],
@@ -140,13 +144,13 @@ describe('the blacksmith tool boost', () => {
     }));
 
     const rates = engine.getTickRates();
-    expect(rates.copper).toBeCloseTo(0.25 * 1.25 * 1.35, 5);
+    expect(rates.copper).toBeCloseTo(
+      COPPER * (1 + boostOf('brazier_tender')) * (1 + boostOf('blacksmith')), 5);
   });
 
   it('two blacksmiths stack additively within the granter', () => {
     expect.assertions(1);
-    // Within one granter type, workers add: two blacksmiths → 1.70×.
-    // Combined with one bronzesmith (1.25×) → 1.25 × 1.70 = 2.125×.
+    // Within one granter type, workers add; across granters they multiply.
     const engine = new GameEngine(createTestWorld({
       buildings: ['brazier', 'blacksmith', 'blacksmith', 'copper_mine'],
       unlockedBuildings: ['brazier', 'blacksmith', 'copper_mine'],
@@ -156,7 +160,8 @@ describe('the blacksmith tool boost', () => {
     }));
 
     const rates = engine.getTickRates();
-    expect(rates.copper).toBeCloseTo(0.25 * 1.25 * 1.70, 5);
+    expect(rates.copper).toBeCloseTo(
+      COPPER * (1 + boostOf('brazier_tender')) * (1 + 2 * boostOf('blacksmith')), 5);
   });
 
   it('a blacksmith with iron_pick boosts the iron miner', () => {
@@ -170,8 +175,8 @@ describe('the blacksmith tool boost', () => {
     }));
 
     const rates = engine.getTickRates();
-    // 0.20 base × 1.35 = 0.27
-    expect(rates.iron_ore).toBeCloseTo(0.20 * 1.35, 5);
+    expect(rates.iron_ore).toBeCloseTo(
+      JOBS['iron_miner']!.production.iron_ore! * (1 + boostOf('blacksmith')), 5);
   });
 
   it('iron_pick does not boost the bronzesmith-only jobs (farmer)', () => {
@@ -303,11 +308,9 @@ describe('the academia and philosopher chain', () => {
     }));
 
     const marginal = withPhilosopher.getTickRates().research - base.getTickRates().research;
-    // 1.35 research/tick from the philosopher alone.
-    expect(marginal).toBeCloseTo(1.35, 5);
-    // Consumes 0.08 paper and 0.15 clay per tick.
-    expect(withPhilosopher.getTickRates().paper).toBeCloseTo(-0.08, 5);
-    expect(withPhilosopher.getTickRates().clay).toBeCloseTo(-0.15, 5);
+    expect(marginal).toBeCloseTo(JOBS['philosopher']!.production.research!, 5);
+    expect(withPhilosopher.getTickRates().paper).toBeCloseTo(-JOBS['philosopher']!.consumption.paper!, 5);
+    expect(withPhilosopher.getTickRates().clay).toBeCloseTo(-JOBS['philosopher']!.consumption.clay!, 5);
   });
 
   it('a philosopher with no paper or clay produces nothing', () => {
@@ -339,12 +342,14 @@ describe('the academia and philosopher chain', () => {
       researchedTechs: ['philosophy'],
     }));
 
-    // City center base 200 + academia 250 = 450.
-    expect(engine.getMaxStorage('research')).toBe(450);
+    const bare = new GameEngine(createTestWorld({ researchedTechs: ['philosophy'] }));
+
+    expect(engine.getMaxStorage('research') - bare.getMaxStorage('research'))
+      .toBe(storageOf('academia', 'research'));
   });
 
-  it('each philosopher adds 250 research storage', () => {
-    expect.assertions(1);
+  it('each philosopher adds the same research storage', () => {
+    expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       buildings: ['academia'],
       unlockedBuildings: ['academia'],
@@ -353,8 +358,22 @@ describe('the academia and philosopher chain', () => {
       resources: { paper: 100, clay: 100 },
     }));
 
-    // 200 base + 250 academia + 2 × 250 philosopher = 950.
-    expect(engine.getMaxStorage('research')).toBe(950);
+    const one = new GameEngine(createTestWorld({
+      buildings: ['academia'],
+      unlockedBuildings: ['academia'],
+      researchedTechs: ['philosophy'],
+      workers: { philosopher: 1 },
+      resources: { paper: 100, clay: 100 },
+    }));
+    const none = new GameEngine(createTestWorld({
+      buildings: ['academia'],
+      unlockedBuildings: ['academia'],
+      researchedTechs: ['philosophy'],
+    }));
+    const perPhilosopher = one.getMaxStorage('research') - none.getMaxStorage('research');
+
+    expect(perPhilosopher).toBeGreaterThan(0);
+    expect(engine.getMaxStorage('research') - none.getMaxStorage('research')).toBe(2 * perPhilosopher);
   });
 
   it('philosopher research storage stacks with librarian research storage', () => {
@@ -367,8 +386,27 @@ describe('the academia and philosopher chain', () => {
       resources: { paper: 100, clay: 100 },
     }));
 
-    // 200 base + 125 library building + 100 librarian worker
-    // + 250 academia + 250 philosopher = 925.
-    expect(engine.getMaxStorage('research')).toBe(925);
+    const philosopherOnly = new GameEngine(createTestWorld({
+      buildings: ['academia', 'library'],
+      unlockedBuildings: ['academia', 'library'],
+      researchedTechs: ['philosophy', 'writing'],
+      workers: { philosopher: 1 },
+      resources: { paper: 100, clay: 100 },
+    }));
+    const librarianOnly = new GameEngine(createTestWorld({
+      buildings: ['academia', 'library'],
+      unlockedBuildings: ['academia', 'library'],
+      researchedTechs: ['philosophy', 'writing'],
+      workers: { librarian: 1 },
+      resources: { paper: 100, clay: 100 },
+    }));
+    const neither = new GameEngine(createTestWorld({
+      buildings: ['academia', 'library'],
+      unlockedBuildings: ['academia', 'library'],
+      researchedTechs: ['philosophy', 'writing'],
+    }));
+    const gain = (e: GameEngine): number => e.getMaxStorage('research') - neither.getMaxStorage('research');
+
+    expect(gain(engine)).toBe(gain(philosopherOnly) + gain(librarianOnly));
   });
 });

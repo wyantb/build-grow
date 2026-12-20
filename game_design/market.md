@@ -17,10 +17,8 @@ outside of allocating orders.
   factor expressed in gold per unit. A resource added to the game in the
   future only needs a base factor to become tradable. See
   `RESOURCE_BASE_FACTORS` in `src/data/market.ts`.
-- **Buy price = 1.5 × base factor.** The player pays this to acquire one
-  unit from the market.
-- **Sale price = 0.75 × base factor.** The player receives this when the
-  market takes one unit. The market's spread is deliberately wide: buying
+- **Buy price = base factor × a buy multiplier.** The player pays this to acquire one unit from the market.
+- **Sale price = base factor × a sell multiplier**, below the buy multiplier. The player receives this when the market takes one unit. The market's spread is deliberately wide: buying
   and selling the same resource always loses gold.
 - **Prices never change.** There is no price trend, no supply/demand
   response, and no fluctuation. The buy price of a resource is fixed for
@@ -38,13 +36,11 @@ outside of allocating orders.
   completed.
 - **Each merchant provides one trade position capacity.** `TRADES_PER_MERCHANT`
   in `src/data/market.ts` is the number of trade positions a single merchant
-  provides. It is 1 today, and it is the knob for scaling the number of trade
+  provides. It is the knob for scaling the number of trade
   positions per merchant later.
 - **Each caravanserai gives every merchant one more trade position.** The
   total capacity is `merchants × (1 + caravanserai)`. A caravanserai has no
-  staff of its own; it makes room for one more trade per merchant. Three
-  merchants and three caravanserai therefore carry twelve positions, while
-  three merchants on their own carry three. See `game_design/buildings.md`.
+  staff of its own; it makes room for one more trade per merchant. Merchants with caravanserai carry several times the positions the same merchants carry alone. See `game_design/buildings.md`.
 - **The caravanserai count only grows.** A caravanserai cannot be sold or
   demolished, so the capacity never shrinks on its own. It does shrink when a
   merchant is removed, because the capacity is computed from the current
@@ -57,8 +53,7 @@ outside of allocating orders.
 - **A rarer resource moves more slowly.** The quantity on an order counts
   trade positions, not units, and each position carries
   `UNITS_PER_TRADE_PER_TICK / baseRarity` units per tick
-  (`getUnitsPerTrade`). The base is 0.5, so a position trades 0.5 wood
-  (rarity 1) or 0.1 bronze (rarity 5) per tick.
+  (`getUnitsPerTrade`). A rarer resource therefore moves in smaller amounts per position.
 - **The total quantity across all orders cannot exceed the capacity the
   merchants provide.** With 2 merchants you may hold at most 2 total units
   of orders, spread across any resources and directions. For example, you
@@ -115,7 +110,7 @@ jobs panels:
 | Column | Content |
 |--------|---------|
 | Name | The resource name |
-| Current Buy Price | The buy price in gold per unit, followed on the same line by what one position moves per second and the gold that takes, e.g. for wood `0.68g (2.50/s at 1.69g/s)`. The tooltip gives the same for selling |
+| Current Buy Price | The buy price in gold per unit, followed on the same line by what one position moves per second and the gold that takes, e.g. for wood `0.68g (2.50/s at 1.69g/s)` (illustrative). The tooltip gives the same for selling |
 | Sell / Buy Count | The sell and buy allocation controls |
 
 Above the table, the UI shows "Trades Maintained: X/Y" where X is the total
@@ -148,7 +143,7 @@ from the merchants and the caravanserai.
 
 Market flows are included in the resource rates shown in the resources
 panel. The rate for a resource is the net per-tick change from production,
-consumption, and the market orders, multiplied by the tick frequency (5).
+consumption, and the market orders, multiplied by the tick frequency.
 
 This keeps the displayed rate honest: if a merchant sells 1 wood per tick,
 the wood rate drops and the gold rate rises by the same amounts.
@@ -170,15 +165,11 @@ tooltip lists sales as production and purchases as consumption.
 
 See `src/data/market.ts`.
 
-| Resource | Base Factor | Buy Price | Sale Price |
-|----------|-------------|-----------|------------|
-| Wood | 0.5 | 0.75 | 0.375 |
-| Stone | 0.75 | 1.125 | 0.5625 |
-| Food | 0.4 | 0.6 | 0.3 |
+Base factors live in `RESOURCE_BASE_FACTORS`; buy and sale prices derive
+from them.
 
-| Constant | Value | Meaning |
-|----------|-------|---------|
-| `TRADES_PER_MERCHANT` | 1 | Trade positions a merchant provides |
-| `TRADES_PER_CARAVANSERAI` | 1 | Extra positions a caravanserai gives each merchant |
-| `UNITS_PER_TRADE_PER_TICK` | 0.5 | Units a position carries per tick at rarity 1; divided by `baseRarity` |
-</content>
+| Constant | Meaning |
+|----------|---------|
+| `TRADES_PER_MERCHANT` | Trade positions a merchant provides |
+| `TRADES_PER_CARAVANSERAI` | Extra positions a caravanserai gives each merchant |
+| `UNITS_PER_TRADE_PER_TICK` | Units a position carries per tick at rarity 1; divided by `baseRarity` |

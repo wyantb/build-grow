@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
+import { JOBS } from '../../data/jobs.js';
 import { createTestWorld } from './testWorld.js';
 import { RESOURCES } from '../../data/resources.js';
 import { getBuildingType } from '../../data/buildings.js';
@@ -63,11 +64,10 @@ describe('the manuscript chain', () => {
       resources: { discourse: 100, paper: 100 },
     }));
 
-    // Marginal manuscript output is the scribe's 0.18/tick.
-    expect(withScribe.getTickRates().manuscript - base.getTickRates().manuscript).toBeCloseTo(0.18, 5);
-    // It consumes discourse (0.3) and paper (0.12).
-    expect(base.getTickRates().discourse - withScribe.getTickRates().discourse).toBeCloseTo(0.3, 5);
-    expect(base.getTickRates().paper - withScribe.getTickRates().paper).toBeCloseTo(0.12, 5);
+    // Marginal manuscript output is the scribe's production; it consumes discourse and paper.
+    expect(withScribe.getTickRates().manuscript - base.getTickRates().manuscript).toBeCloseTo(JOBS['scribe']!.production.manuscript!, 5);
+    expect(base.getTickRates().discourse - withScribe.getTickRates().discourse).toBeCloseTo(JOBS['scribe']!.consumption.discourse!, 5);
+    expect(base.getTickRates().paper - withScribe.getTickRates().paper).toBeCloseTo(JOBS['scribe']!.consumption.paper!, 5);
   });
 
   it('a scribe with no discourse produces nothing', () => {

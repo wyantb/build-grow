@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
+import { JOBS } from '../../data/jobs.js';
+
+const perWorker = (jobId: string): number => JOBS[jobId]!.boosts!.perWorker!;
+// A dramaturge's per-target rate override for one tech and job.
+const dramaRate = (tech: string, jobId: string): number =>
+  (JOBS['dramaturge']!.boosts!.byTech as Record<string, Record<string, number>>)[tech]![jobId]!;
 
 describe('getGranterBreakdown', () => {
   it('returns null for a non-granter job and a resource-mode granter', () => {
@@ -47,13 +53,13 @@ describe('getGranterBreakdown', () => {
     expect(bd!.activeWorkers).toBe(2);
     expect(bd!.starved).toBe(false);
 
-    // perWorker 0.25 × 2 workers = 0.50 → ×1.50 contribution per target.
+    // perWorker × 2 workers is the contribution per target.
     const byJob = new Map(bd!.entries.map((e) => [e.jobId, e]));
-    expect(byJob.get('farmer')!.boost).toBeCloseTo(0.50, 5);
+    expect(byJob.get('farmer')!.boost).toBeCloseTo(2 * perWorker('brazier_tender'), 5);
     expect(byJob.get('farmer')!.techName).toBe('Bronze Hoe');
-    expect(byJob.get('lumberjack')!.boost).toBeCloseTo(0.50, 5);
-    expect(byJob.get('copper_miner')!.boost).toBeCloseTo(0.50, 5);
-    expect(byJob.get('tin_miner')!.boost).toBeCloseTo(0.50, 5);
+    expect(byJob.get('lumberjack')!.boost).toBeCloseTo(2 * perWorker('brazier_tender'), 5);
+    expect(byJob.get('copper_miner')!.boost).toBeCloseTo(2 * perWorker('brazier_tender'), 5);
+    expect(byJob.get('tin_miner')!.boost).toBeCloseTo(2 * perWorker('brazier_tender'), 5);
   });
 
   it('omits techs the player has not researched', () => {
@@ -75,9 +81,9 @@ describe('getGranterBreakdown', () => {
     const engine = new GameEngine(createTestWorld({
       buildings: ['brazier'],
       researchedTechs: ['bronze_pick', 'mining'],
-      // 2 tenders need 0.4 × 2 = 0.8 bronze; only 0.5 on hand.
+      // Two tenders need twice the upkeep; half of one tender's is on hand.
       workers: { brazier_tender: 2 },
-      resources: { bronze: 0.5 },
+      resources: { bronze: JOBS['brazier_tender']!.consumption.bronze! / 2 },
     }));
 
     const bd = engine.getGranterBreakdown('brazier_tender');
@@ -101,12 +107,10 @@ describe('getGranterBreakdown', () => {
     expect(bd!.starved).toBe(false);
 
     const byJob = new Map(bd!.entries.map((e) => [e.jobId, e]));
-    // playwright: 0.35 × 2 = 0.70 → ×1.70.
-    expect(byJob.get('playwright')!.boost).toBeCloseTo(0.70, 5);
-    // scribe: 0.35 × 2 = 0.70.
-    expect(byJob.get('scribe')!.boost).toBeCloseTo(0.70, 5);
-    // paper_maker: 0.05 × 2 = 0.10.
-    expect(byJob.get('paper_maker')!.boost).toBeCloseTo(0.10, 5);
+    // Each target's own rate × 2 workers.
+    expect(byJob.get('playwright')!.boost).toBeCloseTo(2 * dramaRate('drama_guild', 'playwright'), 5);
+    expect(byJob.get('scribe')!.boost).toBeCloseTo(2 * dramaRate('dramatic_culture', 'scribe'), 5);
+    expect(byJob.get('paper_maker')!.boost).toBeCloseTo(2 * dramaRate('dramatic_culture', 'paper_maker'), 5);
   });
 
   it('a blacksmith boosts iron-age miners and the two-eras-back jobs', () => {
@@ -123,9 +127,8 @@ describe('getGranterBreakdown', () => {
     expect(bd!.starved).toBe(false);
 
     const byJob = new Map(bd!.entries.map((e) => [e.jobId, e]));
-    // perWorker 0.35 × 1 = 0.35.
-    expect(byJob.get('iron_miner')!.boost).toBeCloseTo(0.35, 5);
-    expect(byJob.get('ceramist')!.boost).toBeCloseTo(0.35, 5);
-    expect(byJob.get('paper_maker')!.boost).toBeCloseTo(0.35, 5);
+    expect(byJob.get('iron_miner')!.boost).toBeCloseTo(perWorker('blacksmith'), 5);
+    expect(byJob.get('ceramist')!.boost).toBeCloseTo(perWorker('blacksmith'), 5);
+    expect(byJob.get('paper_maker')!.boost).toBeCloseTo(perWorker('blacksmith'), 5);
   });
 });

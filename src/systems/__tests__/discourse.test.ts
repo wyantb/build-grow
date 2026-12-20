@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
+import { createInitialState } from '../../types/worldState.js';
 import { createTestWorld } from './testWorld.js';
 import { RESOURCES } from '../../data/resources.js';
 
@@ -35,7 +36,8 @@ describe('discourse', () => {
       researchedTechs: ['writing', 'drama', 'philosophy'],
     }));
 
-    expect(engine.getMaxStorage('discourse' as never)).toBe(100);
+    expect(engine.getMaxStorage('discourse' as never))
+      .toBe(createInitialState().cityCenter.storage.discourse);
   });
 
   it('is produced by a philosopher alongside research', () => {

@@ -3,13 +3,15 @@ import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 import { getBuildingType, getScaledCost, COST_SCALE_FACTOR } from '../../data/buildings.js';
 
+const CARAVANSERAI_COST = getBuildingType('caravanserai')!.cost;
+
 describe('Caravanserai building', () => {
   it('costs wood, stone, clay, paper, and bronze', () => {
     expect.assertions(2);
     const type = getBuildingType('caravanserai');
 
     expect(type).toBeDefined();
-    expect(type?.cost).toEqual({ wood: 300, stone: 300, clay: 40, paper: 40, bronze: 15 });
+    expect(Object.keys(type!.cost).sort()).toEqual(['bronze', 'clay', 'paper', 'stone', 'wood']);
   });
 
   it('scales its cost the same way as every other building', () => {
@@ -23,18 +25,18 @@ describe('Caravanserai building', () => {
     // getScaledCost always returns a filled Resource, so at count 0 we get
     // the base cost with all keys present (zeros filled in).
     const zeroCost = getScaledCost(type.cost, 0);
-    expect(zeroCost.wood).toBe(300);
-    expect(zeroCost.stone).toBe(300);
+    expect(zeroCost.wood).toBe(type.cost.wood);
+    expect(zeroCost.stone).toBe(type.cost.stone);
     expect(zeroCost.food).toBe(0);
-    expect(getScaledCost(type.cost, 1).wood).toBe(Math.ceil(300 * COST_SCALE_FACTOR));
-    expect(getScaledCost(type.cost, 1).stone).toBe(Math.ceil(300 * COST_SCALE_FACTOR));
-    expect(getScaledCost(type.cost, 2).wood).toBe(Math.ceil(300 * COST_SCALE_FACTOR ** 2));
+    expect(getScaledCost(type.cost, 1).wood).toBe(Math.ceil(type.cost.wood! * COST_SCALE_FACTOR));
+    expect(getScaledCost(type.cost, 1).stone).toBe(Math.ceil(type.cost.stone! * COST_SCALE_FACTOR));
+    expect(getScaledCost(type.cost, 2).wood).toBe(Math.ceil(type.cost.wood! * COST_SCALE_FACTOR ** 2));
   });
 
   it('takes the resources when it is built', () => {
     expect.assertions(6);
     const engine = new GameEngine(createTestWorld({
-      resources: { wood: 300, stone: 300, clay: 40, paper: 40, bronze: 15 },
+      resources: { ...CARAVANSERAI_COST },
       friendlyVillages: 1,
     }));
 
@@ -52,7 +54,7 @@ describe('Caravanserai building', () => {
   it('is refused when the resources do not cover it', () => {
     expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
-      resources: { wood: 299, stone: 300, clay: 40, paper: 40, bronze: 15 },
+      resources: { ...CARAVANSERAI_COST, wood: CARAVANSERAI_COST.wood! - 1 },
       friendlyVillages: 1,
     }));
 

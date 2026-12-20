@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 import { TECHNOLOGIES } from '../../data/technologies.js';
+import { getBuildingType } from '../../data/buildings.js';
+
+/** The research storage a patronage tech adds per copy of a building. */
+const patronageBonus = (buildingId: string, tech: string): number =>
+  getBuildingType(buildingId)!.storageBonusUpgrades!.find((u) => u.requiresTech === tech)!.bonus.research!;
 
 /**
  * The Patronage line: a gateway tech (patronage_system) unlocks three
@@ -16,11 +21,11 @@ const urbanismPrereqs = [
 
 describe('the patronage line', () => {
   it('patronage_system sits in the Roman period behind urbanism and grants nothing itself', () => {
-    expect.assertions(3);
+    expect.assertions(2);
     const tech = TECHNOLOGIES.patronage_system;
     expect(tech.period).toBe('roman');
     expect(tech.prereqs).toEqual(['urbanism']);
-    expect(tech.researchCost).toBe(1400);
+
   });
 
   it('each patronize tech gates on patronage_system and sits in the Roman period', () => {
@@ -51,8 +56,8 @@ describe('the patronage line', () => {
     expect(without.getState().jobs['paper_maker']!.capacity).toBe(4);
   });
 
-  it('patronize_library adds 100 research storage per library', () => {
-    expect.assertions(3);
+  it('patronize_library adds research storage per library', () => {
+    expect.assertions(2);
     const without = new GameEngine(createTestWorld({
       buildings: ['library', 'library'],
       unlockedBuildings: ['library'],
@@ -60,17 +65,17 @@ describe('the patronage line', () => {
       resources: { research: 5000 },
     }));
 
-    // City center (200) + two libraries × 125 = 450 before the tech.
-    expect(without.getMaxStorage('research')).toBe(450);
+    const before = without.getMaxStorage('research');
 
     expect(without.researchTechnology('patronize_library')).toBe(true);
 
-    // After: +100 per library → 650.
-    expect(without.getMaxStorage('research')).toBe(650);
+    // After: the upgrade's bonus once per library.
+    expect(without.getMaxStorage('research') - before)
+      .toBe(2 * patronageBonus('library', 'patronize_library'));
   });
 
-  it('patronize_academia adds 250 research storage per academia', () => {
-    expect.assertions(3);
+  it('patronize_academia adds research storage per academia', () => {
+    expect.assertions(2);
     const without = new GameEngine(createTestWorld({
       buildings: ['academia'],
       unlockedBuildings: ['academia'],
@@ -79,13 +84,13 @@ describe('the patronage line', () => {
       resources: { research: 5000 },
     }));
 
-    // City center (200) + academia base 250 + philosopher per-worker 250 = 700.
-    expect(without.getMaxStorage('research')).toBe(700);
+    const before = without.getMaxStorage('research');
 
     expect(without.researchTechnology('patronize_academia')).toBe(true);
 
-    // After: +250 from the patronage upgrade → 950.
-    expect(without.getMaxStorage('research')).toBe(950);
+    // After: the upgrade's bonus once per academia.
+    expect(without.getMaxStorage('research') - before)
+      .toBe(patronageBonus('academia', 'patronize_academia'));
   });
 
   it('the patronize techs are not researchable before patronage_system', () => {

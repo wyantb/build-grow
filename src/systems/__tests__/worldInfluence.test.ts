@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { serializeState, deserializePayload } from '../saveSystem.js';
 import GameEngine, { TICKS_PER_SECOND, REBIRTH_SPRING_DAY_TIME, SCIENTIFIC_INFLUENCE_FACTOR, RAW_INFLUENCE_MOD } from '../gameEngine.js';
+import { createInitialState } from '../../types/worldState.js';
 import { createTestWorld } from './testWorld.js';
 import { DEFAULT_SPECIES_ID, NEUTRAL_STATS, SPECIES } from '../../data/species.js';
 import { RESOURCES } from '../../data/resources.js';
@@ -478,7 +479,7 @@ describe('World Influence — accrual from overflow', () => {
 
     expect(engine.getState().resources.production_influence).toBe(piBefore);
     expect(engine.getWorldInfluence()).toBe(wiBefore);
-    expect(engine.getState().resources.wood).toBe(750);
+    expect(engine.getState().resources.wood).toBe(engine.getMaxStorage('wood'));
   });
 
   it('converts saturated research overflow into scientific influence at the SCIENTIFIC_INFLUENCE_FACTOR rate', () => {
@@ -629,14 +630,14 @@ describe('World Influence — rate path agreement', () => {
       population: 40,
       maxPopulation: 100,
       workers: { farmer: 5 },
-      resources: { food: 500 }, // at the cap
+      resources: { food: createInitialState().cityCenter.storage.food }, // at the cap
       species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
     });
     const engine = new GameEngine(world);
     const cap = engine.getMaxStorage('food');
 
     // Sanity: food is pinned at the cap and farmers are working.
-    expect(cap).toBe(500);
+    expect(engine.getState().resources.food).toBe(cap);
     const rates = engine.getResourceRates();
     expect(rates.food).not.toBe(0);
 
@@ -662,7 +663,7 @@ describe('World Influence — rate path agreement', () => {
       population: 5,
       maxPopulation: 50,
       workers: { farmer: 5 },
-      resources: { food: 500 }, // at the cap
+      resources: { food: createInitialState().cityCenter.storage.food }, // at the cap
       species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
     });
     const engine = new GameEngine(world);

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
+import { JOBS } from '../../data/jobs.js';
 import { createTestWorld } from './testWorld.js';
 
 describe('the bronze production chain', () => {
@@ -55,9 +56,8 @@ describe('the bronze production chain', () => {
     engine.runTicks(10);
     const after = engine.getState().resources.copper;
 
-    // Strength 130 gives +30% rate vs neutral stats (strength 100).
-    // Base copper_miner rate is 0.25/tick, 10 ticks, 1 worker => 2.5 * 1.3 = 3.25
-    expect(after - before).toBeCloseTo(3.25, 5);
+    // Strength 130 gives x1.3 vs neutral stats (strength 100).
+    expect(after - before).toBeCloseTo(JOBS['copper_miner']!.production.copper! * 10 * 1.3, 5);
   });
 
   it('tin_miner benefits from dexterity stat', () => {
@@ -77,8 +77,8 @@ describe('the bronze production chain', () => {
     engine.runTicks(10);
     const after = engine.getState().resources.tin;
 
-    // Dexterity 150 gives +50% rate. Base 0.15/tick => 1.5 * 1.5 = 2.25
-    expect(after - before).toBeCloseTo(2.25, 5);
+    // Dexterity 150 gives x1.5 vs neutral stats.
+    expect(after - before).toBeCloseTo(JOBS['tin_miner']!.production.tin! * 10 * 1.5, 5);
   });
 
   it('bronze_caster benefits from wisdom stat', () => {
@@ -99,7 +99,7 @@ describe('the bronze production chain', () => {
     engine.runTicks(10);
     const after = engine.getState().resources.bronze;
 
-    // Wisdom 120 => +20% rate. Base 0.25/tick => 2.5 * 1.2 = 3.0
-    expect(after - before).toBeCloseTo(3.0, 5);
+    // Wisdom 120 gives x1.2 vs neutral stats.
+    expect(after - before).toBeCloseTo(JOBS['bronze_caster']!.production.bronze! * 10 * 1.2, 5);
   });
 });

@@ -14,20 +14,13 @@ done to get there. It deliberately does not list every tech.
 Each species produces a small, fixed amount of research per person per
 tick, regardless of employment:
 
-| Species | Research / tick |
-|---------|----------------:|
-| Human   | 0.020           |
-| Elf     | 0.022           |
-| Gnome   | 0.024           |
-
-This means research grows proportionally with your population. At the
-start, with 5 humans, you produce 0.100 research per tick (0.500 per
-second).
+The amount is `baseResearch` on each species def in `src/data/species.ts`;
+species differ slightly. Research grows proportionally with your population.
 
 ## Research storage
 
 Research is capped by the **City Library**, a facility that comes with the
-City Center. The starting cap is 200 research. Libraries, academias,
+City Center. The starting cap comes from the City Library def. Libraries, academias,
 patronage techs, monuments and Faith buys raise it. Research is clamped to
 its cap at the end of every tick, and research past the cap is not wasted:
 it becomes scientific influence (see `rebirth.md`).
@@ -47,47 +40,45 @@ panel groups buttons under period headers, and the pacing simulator
 
 ## The eras
 
-Cost ranges are research points and approximate; check the catalog for
-exact numbers.
+Each era's techs get steadily more expensive; the catalog has the numbers.
 
-### Neolithic (~40-350)
+### Neolithic
 *Vibe:* settling down. Cheap, fast, obvious techs that give the player their
 first tools and storage: clay, silos, paper, a chief, farm houses.
 *Assumes:* nothing; the player has a handful of people and a few huts.
 
-A skill can gate a tech: **Shamanist Aether Rituals** (10 research, Neolithic)
+A skill can gate a tech: **Shamanist Aether Rituals** (Neolithic)
 is hidden until the avatar knows the `shamanism` skill, which the Faith buy
 Foundation - Shamanist Aether Rituals grants. It unlocks the Shaman Hut (see
 `game_design/mana.md`).
 
-### Bronze Age (~150-600)
+### Bronze Age
 *Vibe:* metal and writing. Mining, writing, bronze alloying, the first
 shed reinforcement, and the **tool splits**: one tech per job that a
 bronzesmith turns into a boost for that job.
 *Assumes:* a library, a steady paper supply, and copper and tin coming in.
 Research and bronze upkeep are the bottleneck.
 
-### Late Bronze Age (~650-850)
+### Late Bronze Age
 *Vibe:* looking outward. Exploration, the bronze machete, trading, and
 drama open the world map, villages, markets and the first cultural output.
 *Assumes:* bronze tools running and a surplus of research storage. This is
 the era that finds and befriends village 1.
 
-### Iron Age (~1000-1450)
+### Iron Age
 *Vibe:* the second metal tier. Iron mining and smelting, a second tool
 split (stronger, blacksmith-forged), cross-era boosts for older jobs
 (kiln, press), iron shed reinforcement, and philosophy.
-*Assumes:* a working bronze economy, a blacksmith, and enough research
-storage for four-digit techs (academias help).
+*Assumes:* a working bronze economy, a blacksmith, and enough research storage for the era's costs (academias help).
 
-### Roman Age (~1200-3500)
+### Roman Age
 *Vibe:* civic building. Masonry and concrete, urbanism and dense housing,
 glassblowing, and the patronage chain (capacity multipliers for libraries,
 paper mills and academias).
 *Assumes:* several libraries and academias, and sand and glass production
 for the next era's Observatory bill.
 
-### Islamic Golden Age (~1500-9500)
+### Islamic Golden Age
 *Vibe:* scholarship and capstones. Manuscript binding and the drama guild,
 then the capstones: **Astronomy** (the first-loop chapter's gate; it grants
 geo-knowledge for village 2) and **Monuments**, with Shamanist Rituals II
@@ -99,122 +90,105 @@ Monuments is gated by a **skill** (Faith Instinct, earned by discovering
 village 2) as well as prereqs, and shows in a locked style until then;
 see "Skill gates" below. Finishing a monument opens the first time travel.
 
-### Steel Age (~4500-12750)
+### Steel Age
 *Vibe:* the post-monument frontier. Coal, then steel and the steelsmith's
 tool split. These are researched in later lives: they need the skills a
 finished monument (Inspiring Faith) and a Faith buy (Steel) grant, so the
 player has time traveled at least once.
-Steel Production (9500) unlocks the Steel Furnace and the steelworker.
-The steel tool techs follow, 10000 to 12500: `steel_hoe`→farmer,
+Steel Production unlocks the Steel Furnace and the steelworker.
+The steel tool techs follow:  `steel_hoe`→farmer,
 `steel_axe`→lumberjack, `steel_chisel`→quarrier, `steel_pick`→copper, tin,
 iron, lime and sand miners, `steel_machete`→explorer, plus
 cross-era boosts: `steel_kiln`→ceramist, `steel_mixer`→concrete mixer and
-`steel_press`→paper maker. Each needs a steelsmith; the rate is set per job, all at 0.45.
-*Assumes:* a completed monument, concrete and iron ingots in the thousands,
+`steel_press`→paper maker. Each needs a steelsmith; the rate is set per job.
+*Assumes:* a completed monument, a large stock of concrete and iron ingots,
 and for the steel line, the Foundation - Steel buy.
 
-### Victorian Age (~9500-21000)
+### Victorian Age
 *Vibe:* parlors, societies and laboratories: the culture and research side of
 the post-monument world. It runs alongside the Steel Age, and the player
 works through both at once: the avatar shepherds the people in whichever
 direction it prefers. These techs follow Monuments. Only Urban Rowhomes needs the
 steel line to research.
-- `salon` (9500): the Salon and its host, who drinks imported coffee and
+- `salon`: the Salon and its host, who drinks imported coffee and
   produces discourse in volume.
-- `salon_theatre` (12000, needs Salon): a second playwright slot per theatre.
-- `painting` (13750) and `sculpture` (13700), both after Salon: the Painter
+- `salon_theatre` (needs Salon): a second playwright slot per theatre.
+- `painting` and `sculpture`, both after Salon: the Painter
   Studio and Sculpture Studio, whose works are pure cultural influence.
-- `learned_society` (10750): the Research Club and the researcher.
-- `research_lab` (15000, needs Learned Society): the Research Lab and the
+- `learned_society`: the Research Club and the researcher.
+- `research_lab` (needs Learned Society): the Research Lab and the
   research assistant. The lab is built partly from steel, so building one
   needs the steel line.
-- `medicine` (21000, needs Research Lab, Theatre Audience and Steel
+- `medicine` (needs Research Lab, Theatre Audience and Steel
   Production): the capstone of production, culture and science. No building
-  or job. Births roll every 4 seconds instead of 5, and each person's base
-  research is 10% higher.
-- `urban_rowhomes` (15000, needs Monuments and Steel Production) turns every
-  hut into a Rowhome: 1 more housing each, and 5 clay on the base cost.
+  or job. Births roll more often, and each person's base research is higher.
+- `urban_rowhomes` (needs Monuments and Steel Production) turns every hut into a Rowhome: more housing each, and some clay added to the base cost.
 *Assumes:* a finished set of Roman and Islamic Golden Age chains, a friendly Hephaestia for
 coffee, and a deep discourse supply.
 
-### Belle Époque (~19500-27500)
+### Belle Époque
 *Vibe:* organized learning and professional expeditions: the era after the
 Victorian Age, entered once Medicine, the Research Lab and the Steel Press
 are all in hand.
-- `academic_organization` (27500, needs Steel Press, Medicine and Research
+- `academic_organization` (needs Steel Press, Medicine and Research
   Lab): no effect of its own; it gates the three techs below.
-- `school_supply` (19500, needs Academic Organization): the School Supply
-  Depot and the supply administrator, who lift paper makers (+0.25 each),
-  philosophers (+0.16) and scribes (+0.10). Each depot also adds a paper
-  maker slot.
-- `dramatic_works` (21000, needs Academic Organization): each dramaturge
-  lifts artists and sculptors by 0.10.
-- `artisans` (30000, needs Zinc Supply and Dramatic Works; Belle Époque, the
+- `school_supply` (needs Academic Organization): the School Supply Depot and the supply administrator, who lift paper makers, philosophers and scribes. Each depot also adds a paper maker slot.
+- `dramatic_works` (needs Academic Organization): each dramaturge lifts artists and sculptors.
+- `artisans` (needs Zinc Supply and Dramatic Works; Belle Époque, the
   era of its latest prerequisite): the Artisan Workshop and the artisan, who
   makes curios, and the Temple of the Muse.
-- `professional_explorers` (22500, needs Academic Organization): explorers
-  produce 3x their base geo-knowledge and consume 0.4 paper/s (0.08/tick)
-  each; every Explorer's Guild houses 1 more person.
-- `electricity` (25000, needs Professional Explorers): the avatar's first try
+- `professional_explorers` (needs Academic Organization): explorers produce more geo-knowledge and consume paper; every Explorer's Guild houses one more person.
+- `electricity` (needs Professional Explorers): the avatar's first try
   at electric power comes to nothing practical. It fires a story beat and
   grants the hidden skill `electric_useless`. A world that knows the skill
   hides Electricity from the research panel and cannot research it
   (`hiddenBySkills`), so the failure is not repeated in later loops.
-- `zinc_supply` (22500, needs Professional Explorers and the
+- `zinc_supply` (needs Professional Explorers and the
   `electric_useless` skill): unlocks zinc, the Zinc Mine and its miner, and
   the Brass Foundry and its caster. Without the skill it stays hidden, so it
   opens in the loop after electricity is tried.
 *Assumes:* paper production beyond what research already asks of it.
 
-### Steam Age (~23500-30000)
+### Steam Age
 *Vibe:* brass, coal smoke and pistons: the world after electricity's failed
 demos, where steam power drives the manufacturers. It follows Zinc Supply,
 which stays in the Belle Époque.
-- `steam_parts` (23500, needs Zinc Supply): unlocks the Steam Works, its
+- `steam_parts` (needs Zinc Supply): unlocks the Steam Works, its
   fitters and steam parts.
-- `steam_engine` (23500, needs Steam Parts): unlocks the Steam Engine House and
+- `steam_engine` (needs Steam Parts): unlocks the Steam Engine House and
   the steam engineer. It boosts nothing until a target tech is researched.
 - The steam target techs (each needs Steam Engine and the era's matching
-  tech): `steam_bronze` (24000, bronze caster), `steam_iron` (25000, iron
-  smelter), `steam_paper` (26000, paper maker), `steam_concrete` (27000,
-  concrete mixer), `steam_steel` (28000, steelworker) and `steam_brass`
-  (30000, brass caster). Each lets the steam engineer power its job.
-- `optimized_coal` (29000, needs Professional Explorers and Steam-Driven
-  Steelmaking): the steelsmith boosts coal miners by 0.075 per smith (a 1.075x
-  step). It is not a steam engineer target.
+  tech): `steam_bronze` (bronze caster), `steam_iron` (iron smelter), `steam_paper` (paper maker), `steam_concrete` (concrete mixer), `steam_steel` (steelworker) and `steam_brass` (brass caster). Each lets the steam engineer power its job.
+- `optimized_coal` (needs Professional Explorers and Steam-Driven Steelmaking): the steelsmith boosts coal miners a little per smith. It is not a steam engineer target.
 *Assumes:* a steady supply of coal, steel, copper and brass.
 
-### Fusion Age (~35000-42500)
+### Fusion Age
 *Vibe:* the deep ground read by aether and tapped by steam; the first
 resource that cannot simply be stockpiled.
-- `divination_oil` (Divine for Oil, 42500; needs Professional Explorers, Steam
+- `divination_oil` (Divine for Oil; needs Professional Explorers, Steam
   Engine and Divine the Deep): a diviner divination, switched on with the
   diviner's wrench. Researching it fires a story beat (`story-divine-oil`).
-- `drill_oil` (Drill for Oil, 35000; needs Divine for Oil): unlocks the Steam
+- `drill_oil` (Drill for Oil; needs Divine for Oil): unlocks the Steam
   Drill Derrick, the oil driller and oil, and adds an entry to the steam
   engineer's wrench. It costs less than the tech that unlocks it.
 - The oil driller works only while a steam engineer and a diviner both power
   it, each with its oil option switched on; the two entries are boosts of rate
   0, which list the driller without boosting it. See `jobs.md`.
-- `aether_infusion` (Aether Infusion, 40000 placeholder; needs Drill for Oil
+- `aether_infusion` (Aether Infusion, placeholder cost; needs Drill for Oil
   and the `mana_knowledge` skill from befriending village 5): unlocks the
   Infusion Chamber, the infuser and infused oil.
-- `steel_infuser` (Steel Infuser, 20000 placeholder, Steel Age, scale factor
-  2.5; needs Steel Production and the `mana_knowledge` skill): an `infinite`
+- `steel_infuser` (Steel Infuser, placeholder cost, Steel Age; needs Steel Production and the `mana_knowledge` skill): an `infinite`
   tech whose level is the number of Steel Infusion Halls allowed. Unlocks the
   steel infuser and infused steel.
-- `influenced_infusions` (Influenced Infusions, 55000, Fusion Age, scale factor
-  2.5; needs Aether Infusion and the `informed_infusion` skill, which the
+- `influenced_infusions` (Influenced Infusions, Fusion Age; needs Aether Infusion and the `informed_infusion` skill, which the
   Foundation - Informed Infusion Faith buy grants once Atlantis taught the
   avatar `aether_study`): an `infinite` tech whose level is the number of
   Infusion Lattices allowed. Unlocks the lattice tuner.
-- `infused_warehouses` (Infused Warehouses, 40000 placeholder + 150 infused
-  steel, Fusion Age; needs Steel Infuser): sheds become Warehouses and hold
+- `infused_warehouses` (Infused Warehouses, placeholder research plus infused steel, Fusion Age; needs Steel Infuser): sheds become Warehouses and hold
   more, including steam-age stock and infused steel. See `buildings.md`.
-- `secure_energy_storage` (Secure Energy Storage, 45000 placeholder, Fusion
-  Age; needs Steel Infuser and Aether Infusion, since the tanks hold infused
+- `secure_energy_storage` (Secure Energy Storage, placeholder cost, Fusion Age; needs Steel Infuser and Aether Infusion, since the tanks hold infused
   oil): unlocks the Oil Tank.
-- `aether_crystallization` (Aether Crystallization, 50000 placeholder; needs
+- `aether_crystallization` (Aether Crystallization, placeholder cost; needs
   Divine for Oil, the `mana_knowledge` skill and the Aether Crystallizer
   equipment): an `infinite` tech whose level is capped by the copies of Aether
   Crystallizer equipment the world wears (`levelCapEquipment`). Each level
@@ -249,8 +223,7 @@ when its first tech lands.
 ## Tech levels
 
 Most techs are one-shot. A tech with `infinite: true` and a `scaleFactor`
-(`src/data/technologies.ts`) can be bought again: level N costs
-`researchCost × scaleFactor^(N-1)`, and its `materialCost` scales by the same
+(`src/data/technologies.ts`) can be bought again: level N costs `researchCost × scaleFactor^(N-1)`, and its `materialCost` scales by the same
 factor. Levels live on the world
 (`WorldState.techLevels`, optional in saves) and reset with it. A tech counts
 as researched from level 1, so prerequisites are unaffected, and a researched
@@ -275,7 +248,7 @@ researched in any loop, in first-researched order. It never resets, and a
 loaded world's researched techs are folded into it, so a save written before
 the ledger holds only the loaded world's techs.
 
-The **Instinctive Memory** Faith buy (5 FP) grants the hidden
+The **Instinctive Memory** Faith buy grants the hidden
 `instinctive_memory` skill, which turns the ledger into a research queue:
 
 - A discovered tech shows on the research tab in later loops even when its

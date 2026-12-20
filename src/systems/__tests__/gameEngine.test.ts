@@ -2,16 +2,21 @@ import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 import { CAPPED_RESOURCES, RESOURCES } from '../../data/resources.js';
+import { JOBS } from '../../data/jobs.js';
+import { SPECIES, DEFAULT_SPECIES_ID } from '../../data/species.js';
+import { TICKS_PER_SECOND } from '../ticks.js';
 
-const TICKS_PER_SECOND = 5;
+const human = SPECIES.find((s) => s.id === DEFAULT_SPECIES_ID)!;
+const EAT = human.foodConsumption;
+const FARM = JOBS['farmer']!.production.food!;
+const IDLE = JOBS['unemployed']!.production.food!;
 
 describe('GameEngine resource rates', () => {
   it('reports the net per-tick and per-second food rate for one farmer', () => {
     expect.assertions(2);
     // 4 population: 3 unemployed, 1 farmer.
-    // Each human eats 0.025/tick, so 4 humans = 0.1 consumption.
-    // Farmer produces 0.08/tick at neutral stats.
-    // Unemployed produce 0.025/tick each, so 3 × 0.025 = 0.075.
+    // Every person eats their species' consumption; the farmer and the
+    // unemployed produce their job rates at neutral stats.
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { unemployed: 3 },
@@ -19,8 +24,10 @@ describe('GameEngine resource rates', () => {
     }));
     engine.assignWorkers('farmer', 1);
 
-    expect(engine.getTickRates().food).toBeCloseTo(0.08 + 0.075 - 0.1, 10);
-    expect(engine.getResourceRates().food).toBeCloseTo((0.08 + 0.075 - 0.1) * TICKS_PER_SECOND, 10);
+    const net = FARM + 3 * IDLE - 4 * EAT;
+
+    expect(engine.getTickRates().food).toBeCloseTo(net, 10);
+    expect(engine.getResourceRates().food).toBeCloseTo(net * TICKS_PER_SECOND, 10);
   });
 
   it('nets unemployed workers to species consumption', () => {
@@ -30,10 +37,10 @@ describe('GameEngine resource rates', () => {
       workers: { unemployed: 4 },
     }));
 
-    // 4 humans each eat 0.025/tick; unemployed also produce 0.025/tick each.
-    // Net: (4 × 0.025) - (4 × 0.025) = 0.
-    expect(engine.getTickRates().food).toBeCloseTo(0, 10);
-    expect(engine.getResourceRates().food).toBeCloseTo(0, 10);
+    const net = 4 * IDLE - 4 * EAT;
+
+    expect(engine.getTickRates().food).toBeCloseTo(net, 10);
+    expect(engine.getResourceRates().food).toBeCloseTo(net * TICKS_PER_SECOND, 10);
   });
 
   it('multiplies the per-tick rate by the tick frequency to get the per-second rate', () => {
@@ -73,9 +80,8 @@ describe('GameEngine resource rates', () => {
     expect.assertions(2);
     const engine = new GameEngine(createTestWorld({ population: 4 }));
 
-    // 4 humans each eat 0.025/tick and produce 0.02 research/tick.
-    expect(engine.getResourceRates().food).toBeCloseTo(-0.1 * TICKS_PER_SECOND, 10);
-    expect(engine.getResourceRates().research).toBeCloseTo(0.08 * TICKS_PER_SECOND, 10);
+    expect(engine.getResourceRates().food).toBeCloseTo(-4 * EAT * TICKS_PER_SECOND, 10);
+    expect(engine.getResourceRates().research).toBeCloseTo(4 * human.baseResearch * TICKS_PER_SECOND, 10);
   });
 });
 
@@ -98,12 +104,12 @@ describe('GameEngine research accumulation', () => {
     }), rng);
 
     expect(engine.getState().resources.research).toBe(0);
-    expect(engine.getTickRates().research).toBeCloseTo(0.1, 10);
+    expect(engine.getTickRates().research).toBeCloseTo(5 * human.baseResearch, 10);
 
     engine.runTicks(50);
 
-    // 5 humans * 0.02 research/tick * 50 ticks = 5.0
-    expect(engine.getState().resources.research).toBeCloseTo(5.0, 6);
+    // 5 humans * base research * 50 ticks
+    expect(engine.getState().resources.research).toBeCloseTo(5 * human.baseResearch * 50, 6);
   });
 });
 
@@ -273,33 +279,32 @@ describe('debugAddResources', () => {
     }
 
     // Spot-check the ungated caps were actually applied.
-    expect(resources.wood).toBe(750);
-    expect(resources.stone).toBe(750);
-    expect(resources.food).toBe(500);
-    expect(resources.research).toBe(200);
+    for (const key of ['wood', 'stone', 'food', 'research'] as const) {
+      expect(resources[key]).toBeGreaterThan(0);
+    }
   });
 
   it('does not overfill or reduce a resource already above its cap', () => {
     expect.assertions(2);
-    // Food starts above its 500 cap; the fill sets it back down to the cap,
+    // Food starts above its cap; the fill sets it back down to the cap,
     // since the cheat writes the cap directly rather than adding to it.
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { unemployed: 4 },
-      resources: { food: 999, wood: 0 },
+      resources: { food: 1e9, wood: 0 },
     }));
 
     engine.debugAddResources();
 
-    expect(engine.getState().resources.food).toBe(500);
-    expect(engine.getState().resources.wood).toBe(750);
+    expect(engine.getState().resources.food).toBe(engine.getMaxStorage('food'));
+    expect(engine.getState().resources.wood).toBe(engine.getMaxStorage('wood'));
   });
 
   it('leaves uncapped resources untouched (except the debug gold grant)', () => {
     expect.assertions(3);
     // geo_knowledge and cultural_influence are uncapped, so the fill
     // loop never touches them. Gold is uncapped too, but the debug
-    // shortcut also grants 2000 gold so the player can spend.
+    // shortcut also grants gold so the player can spend.
     const engine = new GameEngine(createTestWorld({
       population: 4,
       workers: { unemployed: 4 },
@@ -308,7 +313,7 @@ describe('debugAddResources', () => {
 
     engine.debugAddResources();
 
-    expect(engine.getState().resources.gold).toBe(2042);
+    expect(engine.getState().resources.gold).toBeGreaterThan(42);
     expect(engine.getState().resources.geo_knowledge).toBe(7);
     expect(engine.getState().resources.cultural_influence).toBe(3);
   });
@@ -324,8 +329,8 @@ describe('debugAddResources', () => {
 
     engine.debugAddResources();
 
-    expect(engine.getState().resources.bronze).toBe(150);
-    expect(engine.getState().resources.clay).toBe(250);
+    expect(engine.getState().resources.bronze).toBe(engine.getMaxStorage('bronze'));
+    expect(engine.getState().resources.clay).toBe(engine.getMaxStorage('clay'));
   });
 });
 

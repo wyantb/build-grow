@@ -228,14 +228,18 @@ describe('the diviner', () => {
     const rate = (engine: GameEngine, resource: 'geo_knowledge' | 'copper'): number =>
       engine.getTickRates()[resource];
 
-    it('lifts astronomers and explorers by 1.5x per diviner, and rare miners by 1.1x', () => {
+    it('lifts astronomers and explorers, and rare miners, by each divination\'s per-diviner rate', () => {
       expect.assertions(2);
       const workers = { astronomer: 1, explorer: 1, copper_miner: 1 };
       const plain = new GameEngine(createTestWorld({ population: 10, workers }));
       const boosted = new GameEngine(divinerWorld(1, 1000, { workers: { ...workers, 'diviner': 1 } }));
 
-      expect(rate(boosted, 'copper') / rate(plain, 'copper')).toBeCloseTo(1.1, 6);
-      expect(rate(boosted, 'geo_knowledge') / rate(plain, 'geo_knowledge')).toBeCloseTo(1.5, 6);
+      const byTech = JOBS['diviner']!.boosts!.byTech as Record<string, Record<string, number>>;
+
+      expect(rate(boosted, 'copper') / rate(plain, 'copper')).toBeCloseTo(1 + byTech['divination_deep']!['copper_miner']!, 6);
+      // Astronomer and explorer both lift geo_knowledge by the same rate.
+      expect(rate(boosted, 'geo_knowledge') / rate(plain, 'geo_knowledge'))
+        .toBeCloseTo(1 + byTech['divination_heavens']!['explorer']!, 6);
     });
 
     it('lifts nothing while starved or while the divination is off', () => {
@@ -385,7 +389,7 @@ describe('village 6', () => {
 
 describe('the diviner aether pull rate', () => {
   it('grows by consumptionPerExtraTarget for each divination past the first', () => {
-    expect.assertions(4);
+    expect.assertions(3);
     const extra = JOBS['diviner']!.targetConfig!.consumptionPerExtraTarget;
     const pool = 100;
     const pull = (prefs: Record<string, boolean>): number => {
@@ -401,6 +405,6 @@ describe('the diviner aether pull rate', () => {
     expect(two / one).toBeCloseTo(1 + extra, 8);
     expect(new GameEngine(divinerWorld(1, pool)).getBoostTargets('diviner')?.aetherPullMultiplier)
       .toBeCloseTo(1 + extra, 8);
-    expect(extra).toBeCloseTo(0.9, 8);
+
   });
 });

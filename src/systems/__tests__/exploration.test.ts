@@ -3,13 +3,16 @@ import GameEngine, { REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 import { RESOURCES } from '../../data/resources.js';
 import { CACHE_CHANCE_PER_TICK } from '../explorationSystem.js';
-import { isJobAvailable } from '../../data/jobs.js';
+import { isJobAvailable, JOBS } from '../../data/jobs.js';
 import { STORIES } from '../../data/story.js';
 import { createInitialVillages } from '../../data/villages.js';
 
 // A deterministic RNG that always returns 0.999, so the cache roll (0.1%
 // chance) never fires unless a test forces it with a smaller value.
 const noCacheRng = () => 0.999;
+
+const EXPLORER_GEO = JOBS['explorer']!.production.geo_knowledge!;
+const SMITH_BOOST = JOBS['brazier_tender']!.boosts!.perWorker!;
 
 describe('Explorer steelsmith gate', () => {
   const steelWorld = (steel: number, researchedTechs: string[]) =>
@@ -126,8 +129,9 @@ describe('Explorer bronzesmith gate', () => {
 
     engine.runTicks(10);
 
-    // 2 explorers × 0.05 base × 1.25 bronze-machete tool boost × 10 ticks = 1.25
-    expect(engine.getState().resources.geo_knowledge - before).toBeCloseTo(1.25, 5);
+    // 2 explorers × base rate × bronze-machete tool boost × 10 ticks
+    expect(engine.getState().resources.geo_knowledge - before).toBeCloseTo(
+      2 * EXPLORER_GEO * (1 + SMITH_BOOST) * 10, 5);
   });
 
   it('produces on a tick where the bronzesmith works, even when bronze was short at tick start', () => {
@@ -142,15 +146,14 @@ describe('Explorer bronzesmith gate', () => {
     // been gated out by the stale start-of-tick snapshot, so it produced
     // nothing on a tick where tools were actually made.
     //
-    // 1 bronze caster: +0.25 bronze/tick (consumes copper + tin).
-    // 1 bronzesmith: consumes 0.4 bronze/tick; grants the bronze_machete
-    //   tool boost (1 + 0.25) to the explorer when it can afford that 0.4.
-    // 1 explorer: produces 0.05 geo_knowledge/tick when the gate is open.
+    // 1 bronze caster adds bronze; the bronzesmith consumes bronze and grants
+    // the bronze_machete tool boost to the explorer when it can afford its
+    // upkeep; the explorer produces geo_knowledge when the gate is open.
     //
-    // Bronze starts at 0.2: below the 0.4 the bronzesmith needs at tick
-    // start, so the gate snapshot reads closed. The caster then adds 0.25,
-    // lifting bronze to 0.45 — enough for the bronzesmith to work this
-    // tick. The explorer must produce that same tick.
+    // Bronze starts at 0.2: below the bronzesmith's upkeep at tick start, so
+    // the gate snapshot reads closed. The caster then adds enough to lift it
+    // above the upkeep, so the bronzesmith works this tick. The explorer must
+    // produce that same tick.
     const engine = new GameEngine(
       createTestWorld({
         population: 5,
@@ -166,14 +169,15 @@ describe('Explorer bronzesmith gate', () => {
 
     engine.runTicks(1);
 
-    // The bronzesmith worked this tick: it consumed 0.4 bronze (the caster's
-    // 0.25 minus the 0.4 consumption leaves 0.05, from a start of 0.2).
-    expect(engine.getState().resources.bronze).toBeCloseTo(0.05, 5);
+    // The bronzesmith worked this tick: it consumed its bronze (the caster's
+    // output minus the consumption, from the starting stock).
+    expect(engine.getState().resources.bronze).toBeCloseTo(
+      0.2 + JOBS['bronze_caster']!.production.bronze! - JOBS['brazier_tender']!.consumption.bronze!, 5);
     expect(engine.getState().resources.bronze).toBeLessThan(bronzeBefore);
 
     // Because the bronzesmith worked, the explorer must have produced
-    // geo_knowledge this tick — 0.05 × 1.25 tool boost = 0.0625.
-    expect(engine.getState().resources.geo_knowledge - geoBefore).toBeCloseTo(0.0625, 5);
+    // geo_knowledge this tick — base rate × tool boost.
+    expect(engine.getState().resources.geo_knowledge - geoBefore).toBeCloseTo(EXPLORER_GEO * (1 + SMITH_BOOST), 5);
   });
 });
 

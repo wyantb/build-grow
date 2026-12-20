@@ -15,6 +15,9 @@ const baseTechs = ['writing', 'drama', 'philosophy', 'clay_making', 'patronage_s
  * the dramaturge's boost to scribes and paper makers. See
  * game_design/buildings.md, game_design/jobs.md.
  */
+const DRAMA_RATE = (tech: string, jobId: string): number =>
+  (JOBS['dramaturge']!.boosts!.byTech as Record<string, Record<string, number>>)[tech]![jobId]!;
+
 describe('the drama guild line', () => {
   it('drama_guild and dramatic_culture are Islamic Golden Age techs', () => {
     expect.assertions(4);
@@ -102,11 +105,11 @@ describe('the drama guild line', () => {
     }));
 
     // The dramaturge lifts the playwright's gross plays output by its
-    // per-worker boost (0.35). The net plays rate also includes the
+    // per-worker boost. The net plays rate also includes the
     // dramaturge's own plays consumption, which is identical in both
-    // worlds, so the diff is the gross playwright rate (0.15) × 0.35.
+    // worlds, so the diff is the gross playwright rate × the boost.
     expect(after.getTickRates().plays - before.getTickRates().plays)
-      .toBeCloseTo(0.15 * 0.35, 5);
+      .toBeCloseTo(JOBS['playwright']!.production.plays! * DRAMA_RATE('drama_guild', 'playwright'), 5);
   });
 
   it('dramatic_culture boosts scribe and paper_maker productivity', () => {
@@ -127,14 +130,14 @@ describe('the drama guild line', () => {
       resources: { paper: 100, plays: 100, manuscript: 100, discourse: 100 },
     }));
 
-    // Scribe (manuscript) lifts 35%, paper_maker (paper) lifts 5%. The net
+    // Scribe (manuscript) and paper_maker (paper) each lift by their own rate. The net
     // manuscript rate also includes the dramaturge's manuscript
     // consumption, identical in both worlds, so the diff is the gross
-    // scribe rate (0.18) × 0.35; paper_maker's gross is 0.1 × 0.05.
+    // scribe rate × its lift; paper_maker's likewise.
     expect(after.getTickRates().manuscript - before.getTickRates().manuscript)
-      .toBeCloseTo(0.18 * 0.35, 5);
+      .toBeCloseTo(JOBS['scribe']!.production.manuscript! * DRAMA_RATE('dramatic_culture', 'scribe'), 5);
     expect(after.getTickRates().paper - before.getTickRates().paper)
-      .toBeCloseTo(0.1 * 0.05, 5);
+      .toBeCloseTo(JOBS['paper_maker']!.production.paper! * DRAMA_RATE('dramatic_culture', 'paper_maker'), 5);
   });
 
   it('dramatic_culture is not researchable before drama_guild', () => {

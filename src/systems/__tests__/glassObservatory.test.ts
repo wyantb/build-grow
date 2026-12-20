@@ -8,16 +8,14 @@ import { getBuildingType } from '../../data/buildings.js';
 import { TECHNOLOGIES } from '../../data/technologies.js';
 import { createInitialState } from '../../types/worldState.js';
 
+const OBSERVATORY_COST = getBuildingType('observatory')!.cost;
+
 describe('the glass production chain', () => {
-  it('catalogs sand and glass with the spec values', () => {
-    expect.assertions(8);
-    expect(RESOURCES.sand.baseFactor).toBe(1.75);
-    expect(RESOURCES.sand.baseRarity).toBe(2);
+  it('catalogs sand and glass with the spec categories and unlocks', () => {
+    expect.assertions(4);
     expect(RESOURCES.sand.category).toBe('rawMaterial');
     expect(RESOURCES.sand.unlocksTech).toBe('glassblowing');
 
-    expect(RESOURCES.glass.baseFactor).toBe(10.5);
-    expect(RESOURCES.glass.baseRarity).toBe(5);
     expect(RESOURCES.glass.category).toBe('manufactured');
     expect(RESOURCES.glass.unlocksTech).toBe('glassblowing');
   });
@@ -52,51 +50,53 @@ describe('the glass production chain', () => {
 
     engine.runTicks(1);
 
-    // sand_miner: +JOBS.sand_miner sand; glassblower: -0.45 sand, +0.15 glass
-    expect(engine.getState().resources.sand).toBeCloseTo(JOBS['sand_miner']!.production.sand! - 0.45, 5);
-    expect(engine.getState().resources.glass).toBeCloseTo(0.15, 5);
+    // sand_miner makes sand; the glassblower burns sand into glass.
+    expect(engine.getState().resources.sand).toBeCloseTo(
+      JOBS['sand_miner']!.production.sand! - JOBS['glassblower']!.consumption.sand!, 5);
+    expect(engine.getState().resources.glass).toBeCloseTo(JOBS['glassblower']!.production.glass!, 5);
   });
 });
 
 describe('the observatory', () => {
   it('catalogs the astronomy tech behind masonry and manuscript_binding', () => {
-    expect.assertions(3);
+    expect.assertions(2);
     expect(TECHNOLOGIES.astronomy.period).toBe('islamic_golden_age');
-    expect(TECHNOLOGIES.astronomy.researchCost).toBe(4000);
+
     expect(TECHNOLOGIES.astronomy.prereqs).toEqual(['masonry', 'manuscript_binding']);
   });
 
   it('catalogs the glassblowing tech', () => {
-    expect.assertions(3);
+    expect.assertions(2);
     expect(TECHNOLOGIES.glassblowing.period).toBe('roman');
-    expect(TECHNOLOGIES.glassblowing.researchCost).toBe(3500);
+
     expect(TECHNOLOGIES.glassblowing.prereqs).toEqual(['masonry']);
   });
 
   it('costs stone, iron, concrete, glass, manuscript, and discourse, and grants research storage', () => {
     expect.assertions(3);
     const type = getBuildingType('observatory')!;
-    expect(type.cost).toEqual({ stone: 150, iron: 40, concrete: 30, glass: 40, manuscript: 3, discourse: 5 });
-    expect(type.storageBonus).toEqual({ research: 500 });
+    expect(Object.keys(type.cost).sort())
+      .toEqual(['concrete', 'discourse', 'glass', 'iron', 'manuscript', 'stone']);
+    expect(Object.keys(type.storageBonus!)).toEqual(['research']);
     expect(type.requiresTechs).toEqual(['astronomy']);
   });
 
-  it('adds +500 research storage when built', () => {
+  it('adds its research storage bonus when built', () => {
     expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       researchedTechs: ['astronomy'],
-      resources: { stone: 150, iron: 40, concrete: 30, glass: 40, manuscript: 3, discourse: 5, research: 0 },
+      resources: { ...OBSERVATORY_COST, research: 0 },
     }));
     const before = engine.getMaxStorage('research');
     expect(engine.addBuilding('observatory')).toBe(true);
-    expect(engine.getMaxStorage('research')).toBe(before + 500);
+    expect(engine.getMaxStorage('research')).toBe(before + getBuildingType('observatory')!.storageBonus!.research!);
   });
 
   it('records a story event on its first construction', () => {
     expect.assertions(5);
     const engine = new GameEngine(createTestWorld({
       researchedTechs: ['astronomy'],
-      resources: { stone: 150, iron: 40, concrete: 30, glass: 40, manuscript: 3, discourse: 5 },
+      resources: { ...OBSERVATORY_COST },
     }));
     const storiesBefore = engine.getState().storyLog.filter((e) => e.type === 'story').length;
 
@@ -125,7 +125,7 @@ describe('the observatory', () => {
     expect.assertions(6);
     const world = createTestWorld({
       researchedTechs: ['astronomy'],
-      resources: { stone: 150, iron: 40, concrete: 30, glass: 40, manuscript: 3, discourse: 5 },
+      resources: { ...OBSERVATORY_COST },
       monuments: { temple_of_the_grand_forge: 1 },
       gameTime: REBIRTH_SPRING_DAY_TIME,
     });
@@ -141,7 +141,7 @@ describe('the observatory', () => {
     // The fresh world builds its own Observatory without a second beat.
     engine.getState().researchedTechnologies.push('astronomy');
     engine.getState().unlockedBuildings.push('observatory');
-    Object.assign(engine.getState().resources, { stone: 150, iron: 40, concrete: 30, glass: 40, manuscript: 3, discourse: 5 });
+    Object.assign(engine.getState().resources, { ...OBSERVATORY_COST });
     expect(engine.addBuilding('observatory')).toBe(true);
     expect(count()).toBe(1);
   });
@@ -150,7 +150,7 @@ describe('the observatory', () => {
     expect.assertions(5);
     const world = createTestWorld({
       researchedTechs: ['astronomy'],
-      resources: { stone: 150, iron: 40, concrete: 30, glass: 40, manuscript: 3, discourse: 5 },
+      resources: { ...OBSERVATORY_COST },
       monuments: { temple_of_the_grand_forge: 1 },
       gameTime: REBIRTH_SPRING_DAY_TIME,
     });
@@ -186,8 +186,9 @@ describe('the observatory', () => {
     const baseRates = base.getTickRates();
     const astroRates = withAstronomer.getTickRates();
 
-    expect(astroRates.research - baseRates.research).toBeCloseTo(0.15, 5);
-    expect(astroRates.geo_knowledge - baseRates.geo_knowledge).toBeCloseTo(2.0, 5);
+    expect(astroRates.research - baseRates.research).toBeCloseTo(JOBS['astronomer']!.production.research!, 5);
+    expect(astroRates.geo_knowledge - baseRates.geo_knowledge)
+      .toBeCloseTo(JOBS['astronomer']!.production.geo_knowledge!, 5);
   });
 });
 

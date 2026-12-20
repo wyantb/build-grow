@@ -13,21 +13,17 @@ The one-time story compaction at time travel is separate (see "Equipment" in
 
 ## Unlocking
 
-- **The tech.** `influence_compaction` (Belle Époque) costs
-  25,000 research, needs only the
+- **The tech.** `influence_compaction` (Belle Époque) costs research, needs only the
   `faith_production_knowledge` skill (no tech prerequisite), and unlocks the Compactor Hut and the
   project.
 - **Levels.** The tech is `infinite`: it can be bought again, and each level
-  allows one more Compactor Hut. Level N costs
-  25,000 × 2.5^(N-1) (25k,
-  62.5k, 156.25k, ...), so more compactors need more research cap, which gives
+  allows one more Compactor Hut. Each level's research cost is the previous level's times the tech's `scaleFactor`, so more compactors need more research cap, which gives
   the research cap Faith buys a use. See "Tech levels" in `technology.md`.
 
 ## The compactor
 
-- **Compactor Hut.** Cheap (10 wood), +1 housing, one compactor slot. A Mystic Circle building. The
-  limit is the tech's level (`maxBuildingsFromTechLevel`, never below
-  `maxBuildings` of 1).
+- **Compactor Hut.** Cheap, adds housing and one compactor slot. A Mystic Circle building. The
+  limit is the tech's level (`maxBuildingsFromTechLevel`, never below `maxBuildings`).
 - **Compactor job.** No production or consumption. Its stats are regular ones
   (intelligence primary, dexterity secondary), which rank species for the job
   slot (the job order decides who gets the better species first, as for
@@ -38,12 +34,8 @@ The one-time story compaction at time travel is separate (see "Equipment" in
 ## The project
 
 - **Rate.** Each second the project advances, as a fraction of one copy, by the
-  sum over staffed compactors of `COMPACTION_PROGRESS_PER_SECOND` (0.0005)
-  scaled by the job's stat factor and by the worker's faith efficiency ÷ 100.
-  At neutral stats one gnome-like worker (100) takes about 2000 s per copy.
-- **Bill.** Influence only. A copy costs `COMPACTION_BASE_INFLUENCE_COST`
-  (1.5B) times `COMPACTION_COPY_COST_MULTIPLIER` (10) per copy completed this
-  loop: 1.5B, 15B, 150B...
+  sum over staffed compactors of `COMPACTION_PROGRESS_PER_SECOND` scaled by the job's stat factor and by the worker's faith efficiency ÷ 100, so a higher faith efficiency compacts faster.
+- **Bill.** Influence only. A copy costs `COMPACTION_BASE_INFLUENCE_COST` times `COMPACTION_COPY_COST_MULTIPLIER` per copy completed this loop.
 - **Drawing.** Progress is not stepped: every tick bills that tick's progress
   (its share of the copy's cost) from the **single largest** of cultural,
   production, scientific and aetheric influence (live stocks; the first listed wins a
@@ -61,8 +53,7 @@ The one-time story compaction at time travel is separate (see "Equipment" in
   copies finished clears. There is no maximum (influence is not capped); an
   unaffordable tick just waits. Pausing keeps the target. It is per world and
   resets at time travel. The City Center shows a text box with a dropdown
-  beside the compacted count (empty reads "next"); the dropdown lists the next
-  10 counts and typing any whole number also works.
+  beside the compacted count (empty reads "next"); the dropdown lists the next few counts and typing any whole number also works.
 - **Idle warning.** With at least one staffed compactor and the project toggled
   off (including after a copy finishes and turns it off), the `idle_compactor`
   job warning is active (see "Job warnings" in `jobs.md`). It shows on the
@@ -86,8 +77,7 @@ added to pending time travel's `compactedInfluence` beside the one-time story
 compaction (see "Equipment" in `rebirth.md`). The player spends it on the
 Confirm tab's Influence Equipment sub-tab, and time travel stays locked while
 any compacted influence is unspent. This is the only place finished copies are
-spent; nothing carries into the next loop. The Diviner's Staff costs 1 and can
-be worn at most once (`maxCount`). The Aether Siphon costs 1 and has no limit,
+spent; nothing carries into the next loop. The Diviner's Staff can be worn at most once (`maxCount`). The Aether Siphon has no limit,
 so every copy past the first has somewhere to go once the avatar knows
 `mana_knowledge`. Other compacted influence options are planned.
 
@@ -96,13 +86,9 @@ so every copy past the first has somewhere to go once the avatar knows
 `faithEfficiency` is a species stat beside `manaSensitivity`, shown the same
 way (Faith Efficiency in the stat tables and Lineage). A time travel never
 rolls it. Lineage offers it once the avatar knows
-`faith_production_knowledge`, at the same 5x price as Aether Efficiency.
+`faith_production_knowledge`, at the same price multiple as Aether Efficiency.
 
-| Species | Aether | Faith |
-|---------|--------|-------|
-| Human | 5 | 50 |
-| Elf | 100 | 75 |
-| Gnome | 75 | 100 |
+Each species' value is on its def in `src/data/species.ts`.
 
 A save written before the stat existed loads the catalog value.
 
