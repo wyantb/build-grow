@@ -1995,9 +1995,17 @@
       "read": true
     },
     {
+      "id": "skill-gained-aether_study",
+      "type": "skill",
+      "text": "Gained skill: Aether Study",
+      "gameTime": 11247.200000005854,
+      "rebirthNumber": 4,
+      "read": true
+    },
+    {
       "id": "story-village-6",
       "type": "story",
-      "text": "(Village 6) story-village-6",
+      "text": "(Atlantis) story-village-6",
       "gameTime": 9592.199999999833,
       "rebirthNumber": 4,
       "autoShow": true,
@@ -2381,6 +2389,7 @@
       "electric_useless",
       "faith_production_knowledge",
       "mana_knowledge",
+      "aether_study",
       "knows_oil_dissipates"
     ],
     "boostPreferences": {
