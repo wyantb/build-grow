@@ -78,6 +78,14 @@ const App: Component = () => {
     selectTab(tab);
   };
 
+  // The palette setting reaches the stylesheet as a `data-palette` attribute on the body.
+  createEffect(
+    () => useSettings().colorPalette(),
+    (palette) => {
+      document.body.dataset['palette'] = palette;
+    },
+  );
+
   // When the resource tab becomes hidden under the player, fall back to Buildings.
   createEffect(
     () => getVisibleVillageTabs().includes('resource'),

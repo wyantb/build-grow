@@ -42,9 +42,9 @@ the `.tabs` row scroll on its own instead of stretching the page.
 | Secondary | `#333333` | Panels, mid surfaces |
 | Accent (blue) | `#4d9de0` / `#007acc` | Interactive: action buttons, workers chips |
 | Gold | `#ffd700` (dark) / `#b8860b` (light) | Active tab underline, tab badges, count badges |
-| Status green | positive | Builds/affordability |
-| Status red | negative | Cannot afford / error |
-| Status yellow | warning | Unread indicators, attention |
+| Status green (`--positive`) | positive | Builds/affordability, positive rates |
+| Status red (`--negative`) | negative | Cannot afford / error, negative rates |
+| Status yellow (`--warning`) | warning | Unread indicators, attention, warning icons |
 
 **No gradients, no opacity.** Use flat colors. The only visual "glow"
 effects are particle overlays (see `particles.md`), which are additive
@@ -53,6 +53,15 @@ animation, not CSS opacity.
 Light mode (`body.light-mode`) inverts the backgrounds (`#f0f0f0`) and
 darkens the text (`#333`); gold accents shift to `#b8860b`. Every
 gold/interactive rule has a matching `body.light-mode` override.
+
+**Colorblind palette.** The positive, negative and warning colors are the CSS
+variables `--positive`, `--negative` and `--warning`, defined per theme on
+`body`. `settings.colorPalette` sets a `data-palette` attribute on the body
+(`App.tsx`); under `colorblind` the variables become blue (positive), orange
+(negative) and violet (warning), for red/green color blindness. New UI that
+means good/bad uses the variables, never a literal green or red. The resource
+grid heatmap takes the palette as an argument (`resourceHeat.ts`), since its
+colors are computed rather than styled.
 
 ## Tabs
 
@@ -616,7 +625,8 @@ the player's place in the tabs is kept.
 as a three-column cell of a game-icons.net icon and the rate, the population
 first and the Faith Power last. A cell tints by a heatmap (`resourceHeat.ts`)
 and the header button cycles the scheme (`settings.resourceGridScheme`):
-**rate** (red draining, green growing, stronger for larger magnitudes),
+**rate** (red draining, green growing, stronger for larger magnitudes; the
+colorblind palette swaps in orange and blue, see Color palette),
 **fill** (red empty to green full, blue at the cap) and **time** (red for a
 near-empty drain, blue for a near-full fill, from the same time-to-full and
 time-to-empty helpers the list tooltips use). The cells sort by urgency

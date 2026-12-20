@@ -41,3 +41,22 @@ describe('nextGridScheme', () => {
     expect(seen.at(-1)).toBe(GRID_SCHEMES[0]);
   });
 });
+
+describe('getHeatColor palettes', () => {
+  it('colorblind palette uses different hues than green/red for rate', () => {
+    expect.assertions(3);
+    const drain = hue(getHeatColor('rate', { rate: -2, amount: 5 }, 'colorblind'));
+    const grow = hue(getHeatColor('rate', { rate: 2, amount: 5 }, 'colorblind'));
+
+    expect(drain).not.toBe(hue(getHeatColor('rate', { rate: -2, amount: 5 })));
+    expect(grow).not.toBe(hue(getHeatColor('rate', { rate: 2, amount: 5 })));
+    expect(drain).not.toBe(grow);
+  });
+
+  it('colorblind fill never passes through green between empty and full', () => {
+    expect.assertions(1);
+    const hues = [0, 0.25, 0.5, 0.75, 0.99].map((f) => hue(getHeatColor('fill', { rate: 1, amount: f * 100, cap: 100 }, 'colorblind')));
+
+    expect(hues.some((h) => h > 60 && h < 180)).toBe(false);
+  });
+});

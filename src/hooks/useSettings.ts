@@ -1,7 +1,7 @@
 import { untrack } from 'solid-js';
 import { getGameState } from './useGameState.js';
 import { DEFAULT_TOOLTIP_DELAY } from '../data/settings.js';
-import type { GridScheme } from '../data/settings.js';
+import type { ColorPalette, GridScheme } from '../data/settings.js';
 import type { Settings } from '../types/worldState.js';
 
 /**
@@ -42,6 +42,8 @@ export const useSettings = () => {
     setResourceView: gameState.setResourceView,
     resourceGridScheme: (): GridScheme => settings().resourceGridScheme,
     setResourceGridScheme: gameState.setResourceGridScheme,
+    colorPalette: (): ColorPalette => settings().colorPalette,
+    setColorPalette: gameState.setColorPalette,
     newLoopDefaultJob: (): string => settings().newLoopDefaultJob,
     setNewLoopDefaultJob: gameState.setNewLoopDefaultJob,
     resetSettings,

@@ -107,11 +107,11 @@ export interface MonumentType {
 
 /**
  * Faith Power is granted when a monument type reaches its 1st and 2nd
- * completed copies and every 5th after them (5th, 10th, 15th, ...). Counted
- * per monument type.
+ * completed copies and at every even copy after them. Counted per monument
+ * type.
  */
 export const monumentGrantsFaith = (completedCopies: number): boolean =>
-  completedCopies === 1 || completedCopies === 2 || (completedCopies > 0 && completedCopies % 5 === 0);
+  completedCopies === 1 || (completedCopies > 0 && completedCopies % 2 === 0);
 
 /**
  * The material cost multiplier of the Nth copy (0-based): `fib * 2` with a

@@ -34,6 +34,11 @@ body {
   --steam-color: #ffffff;
   /* Divine light: warm gold, deeper amber on the light theme so it stays readable. */
   --divine-color: #ffd36b;
+  /* Positive/negative semantics: rates, gains, shortages. The colorblind
+     palette (data-palette) swaps green/red for blue/orange. */
+  --positive: #4dffb8;
+  --negative: #ff4d4d;
+  --warning: #e0b341;
 }
 
 body.light-mode {
@@ -41,6 +46,21 @@ body.light-mode {
   color: #333;
   --steam-color: #3a3a3a;
   --divine-color: #d98f00;
+  --positive: #008000;
+  --negative: #cc0000;
+  --warning: #8a6d00;
+}
+
+body[data-palette="colorblind"] {
+  --positive: #4da6ff;
+  --negative: #ff9f40;
+  --warning: #d9a3ff;
+}
+
+body.light-mode[data-palette="colorblind"] {
+  --positive: #0b5cad;
+  --negative: #b35900;
+  --warning: #7b3fb5;
 }
 
 .game-container {
@@ -825,7 +845,7 @@ body.light-mode .tooltip-divider {
 }
 
 .tooltip-costs .cost.cost-unaffordable {
-  color: #e74c3c;
+  color: var(--negative);
 }
 
 .tooltip-effects {
@@ -983,11 +1003,7 @@ body.light-mode .solid-resource-divider {
 .resource-stall-icon {
   margin-left: 3px;
   vertical-align: middle;
-  color: #e0b341;
-}
-
-body.light-mode .resource-stall-icon {
-  color: #8a6d00;
+  color: var(--warning);
 }
 
 .header-rate, .resource-rate {
@@ -996,19 +1012,11 @@ body.light-mode .resource-stall-icon {
 }
 
 .resource-rate.positive {
-  color: #4dffb8;
+  color: var(--positive);
 }
 
 .resource-rate.negative {
-  color: #ff4d4d;
-}
-
-body.light-mode .resource-rate.positive {
-  color: #008000;
-}
-
-body.light-mode .resource-rate.negative {
-  color: #cc0000;
+  color: var(--negative);
 }
 
 .resource-rate.resource-rate-capped {
@@ -1277,7 +1285,7 @@ body.light-mode .job-row {
 .job-warning-icon, .tab-warning {
   display: inline-flex;
   align-items: center;
-  color: #e0b341;
+  color: var(--warning);
 }
 
 .job-warning-icon {
@@ -1287,10 +1295,6 @@ body.light-mode .job-row {
 .tab-warning {
   margin-left: 6px;
   vertical-align: middle;
-}
-
-body.light-mode .job-warning-icon, body.light-mode .tab-warning {
-  color: #8a6d00;
 }
 
 /* The Jobs tab icon when every warning is an aether shortage. */
@@ -1690,19 +1694,11 @@ body.light-mode .market-summary {
 }
 
 .market-summary .positive {
-  color: #4dffb8;
-}
-
-body.light-mode .market-summary .positive {
-  color: #008000;
+  color: var(--positive);
 }
 
 .market-summary .negative {
-  color: #ff6b6b;
-}
-
-body.light-mode .market-summary .negative {
-  color: #b00000;
+  color: var(--negative);
 }
 
 .market-table {
@@ -2621,7 +2617,7 @@ body.light-mode .settings-help {
 
 .settings-error {
   font-size: 0.8rem;
-  color: #e74c3c;
+  color: var(--negative);
   margin-top: 6px;
 }
 
@@ -2726,27 +2722,15 @@ body.light-mode .settings-button-danger {
 }
 
 .settings-status-info {
-  color: #6fbf73;
+  color: var(--positive);
 }
 
 .settings-status-warning {
-  color: #e0b341;
+  color: var(--warning);
 }
 
 .settings-status-error {
-  color: #e74c3c;
-}
-
-body.light-mode .settings-status-info {
-  color: #2e7d32;
-}
-
-body.light-mode .settings-status-warning {
-  color: #8a6d00;
-}
-
-body.light-mode .settings-status-error {
-  color: #c62828;
+  color: var(--negative);
 }
 
 
@@ -3277,13 +3261,7 @@ body.light-mode .research-queue-badge {
 .research-btn.research-btn-over-cap,
 .research-btn.research-btn-over-cap:hover:not(:disabled),
 .research-btn.research-btn-over-cap:disabled {
-  border-color: #d64545;
-}
-
-body.light-mode .research-btn.research-btn-over-cap,
-body.light-mode .research-btn.research-btn-over-cap:hover:not(:disabled),
-body.light-mode .research-btn.research-btn-over-cap:disabled {
-  border-color: #b3261e;
+  border-color: var(--negative);
 }
 
 /* The warning icon on a research button, left of the queue badge. */
@@ -3293,11 +3271,7 @@ body.light-mode .research-btn.research-btn-over-cap:disabled {
   right: 18px;
   display: inline-flex;
   align-items: center;
-  color: #e0b341;
-}
-
-body.light-mode .research-queue-warning {
-  color: #8a6d00;
+  color: var(--warning);
 }
 
 .research-queue-badge {

@@ -34,7 +34,7 @@ import type { ResearchQueueWarning } from './engineLogic.js';
 import type { ShamanAttunement } from '../data/mana.js';
 import { GOAL_WEIGHTS, sortByUrgency } from './resourceUrgency.js';
 import { clampTooltipDelay } from '../data/settings.js';
-import type { Breakpoint, GridScheme, ResourceViewMode } from '../data/settings.js';
+import type { Breakpoint, ColorPalette, GridScheme, ResourceViewMode } from '../data/settings.js';
 import { getAethericInfluenceBases, getJobShamanBoostState, getManaCapturePerSecond, getTotalManaCapturePerSecond, getAetherCapturePerWorkerState, getAetherFloorScheduleState, getAetherEfficiencyState, getDivinerEfficiencyState, getAetherPullMultiplierState, isAetherJobWorkingState, getShamanBoostState, resolveShamanDistrict } from './manaSystem.js';
 import { getJobWarnings } from './jobWarnings.js';
 import type { JobWarning } from './jobWarnings.js';
@@ -515,6 +515,12 @@ class GameEngine {
   /** Choose how the resource grid colors its cells. */
   setResourceGridScheme(scheme: GridScheme): void {
     this.state.settings.resourceGridScheme = scheme;
+    this.notify();
+  }
+
+  /** Choose the colors that mean positive and negative. */
+  setColorPalette(palette: ColorPalette): void {
+    this.state.settings.colorPalette = palette;
     this.notify();
   }
 
@@ -3857,8 +3863,8 @@ class GameEngine {
 
   /**
    * Buy one 1% step of every monument whose build is on and whose stock
-   * covers the step. A finished copy grants Faith Power at the 1st, 2nd, 5th,
-   * 10th... completion of its type, turns the toggle off, and the next copy
+   * covers the step. A finished copy grants Faith Power at the 1st completion
+   * of its type and every even one after, turns the toggle off, and the next copy
    * starts at 0% with a higher bill.
    */
   private processMonuments(): void {

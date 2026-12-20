@@ -12,6 +12,9 @@ import {
   RESOURCE_VIEW_MODES,
   RESOURCE_VIEW_LABELS,
   isResourceViewMode,
+  COLOR_PALETTES,
+  COLOR_PALETTE_LABELS,
+  isColorPalette,
 } from '../../data/settings.js';
 import { AUTOSAVE_INTERVAL_MS, useSaveActions } from '../../hooks/useSaveSystem.js';
 import { getGameState } from '../../hooks/useGameState.js';
@@ -34,6 +37,7 @@ const BREAKPOINT_LABELS = {
 const SettingsPanel: Component = () => {
   const {
     settings, setTooltipDelay, resetSettings, saveOnExit, setSaveOnExit, resourceViews, setResourceView, newLoopDefaultJob, setNewLoopDefaultJob,
+    colorPalette, setColorPalette,
   } = useSettings();
   const gameState = getGameState();
   const {
@@ -195,6 +199,38 @@ const SettingsPanel: Component = () => {
             Reset to default
           </button>
         </div>
+      </div>
+
+      <div class="settings-section">
+        <h3>Colors</h3>
+
+        <div class="settings-row">
+          <label class="settings-label" for="color-palette">
+            Positive and negative colors
+          </label>
+          <select
+            id="color-palette"
+            class="settings-select"
+            value={colorPalette()}
+            onChange={(event) => {
+              const value = event.currentTarget.value;
+
+              if (isColorPalette(value)) {
+                setColorPalette(value);
+              }
+            }}
+          >
+            <For each={COLOR_PALETTES}>
+              {(palette) => <option value={palette}>{COLOR_PALETTE_LABELS[palette]}</option>}
+            </For>
+          </select>
+        </div>
+
+        <p class="settings-help">
+          {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+          Rates, shortages and warnings use green and red by default. The colorblind-safe
+          palette uses blue and orange instead, for red/green color blindness.
+        </p>
       </div>
 
       <div class="settings-section">

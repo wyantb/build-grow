@@ -94,3 +94,25 @@ export const GRID_SCHEME_LABELS: Record<GridScheme, string> = {
 
 /** The job new people go to in a new loop until the player picks another. */
 export const DEFAULT_NEW_LOOP_DEFAULT_JOB = 'unemployed';
+
+/**
+ * The colors that mean positive and negative. `standard` is green and red;
+ * `colorblind` is blue and orange, for red/green color blindness. The
+ * palette is applied as a `data-palette` attribute on the body, which the
+ * stylesheet reads through `--positive`, `--negative` and `--warning`.
+ */
+export const COLOR_PALETTES = ['standard', 'colorblind'] as const;
+export type ColorPalette = (typeof COLOR_PALETTES)[number];
+
+export const DEFAULT_COLOR_PALETTE: ColorPalette = 'standard';
+
+/** The settings label of each palette. */
+// TODO BRIAN: Claude-written copy, needs a flavor pass.
+export const COLOR_PALETTE_LABELS: Record<ColorPalette, string> = {
+  standard: 'Standard (green and red)',
+  colorblind: 'Colorblind-safe (blue and orange)',
+};
+
+/** True when a string names a color palette. */
+export const isColorPalette = (value: string): value is ColorPalette =>
+  (COLOR_PALETTES as readonly string[]).includes(value);

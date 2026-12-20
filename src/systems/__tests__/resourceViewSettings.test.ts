@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
 import { createTestWorld } from './testWorld.js';
-import { DEFAULT_RESOURCE_VIEWS, DEFAULT_GRID_SCHEME } from '../../data/settings.js';
+import { DEFAULT_RESOURCE_VIEWS, DEFAULT_GRID_SCHEME, DEFAULT_COLOR_PALETTE } from '../../data/settings.js';
 
 describe('resource view settings', () => {
   it('start at the defaults, change per breakpoint, and survive a save', () => {
@@ -29,5 +29,17 @@ describe('resource view settings', () => {
 
     expect(loaded.settings.resourceViews).toEqual(DEFAULT_RESOURCE_VIEWS);
     expect(loaded.settings.resourceGridScheme).toBe(DEFAULT_GRID_SCHEME);
+  });
+});
+
+describe('color palette setting', () => {
+  it('defaults, changes through the engine and survives a save', () => {
+    expect.assertions(3);
+    const engine = new GameEngine(createTestWorld({}));
+    expect(engine.getSettings().colorPalette).toBe(DEFAULT_COLOR_PALETTE);
+
+    engine.setColorPalette('colorblind');
+    expect(engine.getSettings().colorPalette).toBe('colorblind');
+    expect(deserializePayload(serializeState(engine.getState())).settings.colorPalette).toBe('colorblind');
   });
 });

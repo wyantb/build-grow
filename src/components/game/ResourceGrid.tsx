@@ -82,7 +82,7 @@ const rateText = (rate: number): string =>
  */
 const ResourceGrid: Component<{ openTab: (tab: VillageTab) => void }> = (props) => {
   const gameState = getGameState();
-  const { resourceGridScheme, setResourceGridScheme } = useSettings();
+  const { resourceGridScheme, setResourceGridScheme, colorPalette } = useSettings();
 
   const rates = createMemo(() => gameState.getResourceRates());
 
@@ -157,7 +157,7 @@ const ResourceGrid: Component<{ openTab: (tab: VillageTab) => void }> = (props) 
               label={key === 'world_influence' ? 'Influence' : RESOURCES[key].name}
               value={rateText(rates()[key])}
               tooltip={tooltipOf(key)}
-              color={getHeatColor(resourceGridScheme(), { rate: rates()[key], amount: resourceAmount(key), cap: capOf(key) })}
+              color={getHeatColor(resourceGridScheme(), { rate: rates()[key], amount: resourceAmount(key), cap: capOf(key) }, colorPalette())}
               target={key === 'world_influence' ? 'influence' : key}
               openTab={props.openTab}
             />

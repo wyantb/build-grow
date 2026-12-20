@@ -66,7 +66,7 @@ Influence, and so the snapshot taken at time travel.
 
 ## Faith Power
 
-A monument type grants **Faith Power** at its first and second completed copy and at every fifth after, counted **per type** (`monumentGrantsFaith`). The
+A monument type grants **Faith Power** at its first and second completed copy and at every even copy after, counted **per type** (`monumentGrantsFaith`). The
 Faith Power is banked on `prestige.faithPower` at completion.
 
 ## Stories
