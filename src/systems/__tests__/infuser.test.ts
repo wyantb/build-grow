@@ -5,8 +5,6 @@ import { getAetherEfficiencyState, getManaCaptures } from '../manaSystem.js';
 import { getJobWarnings } from '../jobWarnings.js';
 import { getBuildingType } from '../../data/buildings.js';
 import { JOBS } from '../../data/jobs.js';
-import { RESOURCES } from '../../data/resources.js';
-import { TECHNOLOGIES } from '../../data/technologies.js';
 import { TICKS_PER_SECOND } from '../ticks.js';
 import { createInitialState } from '../../types/worldState.js';
 import type { WorldState } from '../../types/worldState.js';
@@ -38,32 +36,6 @@ const infuserWorld = ({ infusers = 1, diviners = 0, shamans = 0, pool = 1000, oi
 const infusedRate = (engine: GameEngine): number => engine.getTickRates().infused_oil;
 
 describe('the infuser', () => {
-  it('is unlocked by Aether Infusion, which needs the village 5 skill and Drill for Oil', () => {
-    expect.assertions(4);
-    expect(TECHNOLOGIES.aether_infusion.prereqs).toEqual(['drill_oil']);
-    expect(TECHNOLOGIES.aether_infusion.requiresSkills).toEqual(['mana_knowledge']);
-    expect(getBuildingType('infusion_chamber')?.requiresTechs).toEqual(['aether_infusion']);
-    expect(JOBS['infuser']!.buildingId).toBe('infusion_chamber');
-  });
-
-  it('makes infused oil from oil, capped by the city center and oil tanks, never traded', () => {
-    expect.assertions(4);
-    const world = createInitialState();
-    world.researchedTechnologies.push('aether_infusion');
-    const engine = new GameEngine(world);
-
-    expect(RESOURCES.infused_oil.tradeable).toBe(false);
-    expect(RESOURCES.infused_oil.production).toBe('infuser');
-    expect(engine.getMaxStorage('infused_oil')).toBe(world.cityCenter.storage.infused_oil);
-    expect(JOBS['infuser']!.consumption.oil).toBeGreaterThan(0);
-  });
-
-  it('needs more aether than a diviner and starts at a lower minimum efficiency', () => {
-    expect.assertions(3);
-    expect(JOBS['infuser']!.aetherNeed!.need).toBeGreaterThan(JOBS['diviner']!.aetherNeed!.need);
-    expect(JOBS['infuser']!.aetherNeed!.minEfficiency).toBeLessThan(JOBS['diviner']!.aetherNeed!.minEfficiency);
-    expect(JOBS['infuser']!.aetherNeed!.fullMultiple).toBeGreaterThanOrEqual(JOBS['diviner']!.aetherNeed!.fullMultiple);
-  });
 
   it('cannot fill ten oil tanks within a loop, even at full efficiency', () => {
     expect.assertions(1);

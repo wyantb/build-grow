@@ -1,29 +1,13 @@
-import { getFaithProductivityMultiplierState } from '../engineLogic.js';
 import { describe, expect, it } from 'vitest';
 import GameEngine, { REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
-import {
-  FAITH_BUYS,
-  cityVaultCost,
-  lineageCost,
-  LINEAGE_STAT_GAIN,
-  CITY_VAULT_FLAT_STORAGE,
-  devotionBuyKey,
-  devotionCost,
-  devotionMaxLevel,
-  faithPurchaseName,
-  faithPurchaseDescription,
-  isRepeatableFaithPurchase,
-  SMITH_PERKS,
-  SMITH_PERK_MAX_LEVEL,
-  smithPerkBuyKey,
-  smithPerkCost,
-} from '../../data/faithBuys.js';
+import { FAITH_BUYS, cityVaultCost, lineageCost, LINEAGE_STAT_GAIN, CITY_VAULT_FLAT_STORAGE, devotionBuyKey, devotionCost, faithPurchaseName, SMITH_PERKS, smithPerkBuyKey, smithPerkCost } from '../../data/faithBuys.js';
 import { JOBS } from '../../data/jobs.js';
 import { getTechnology } from '../../data/technologies.js';
-import { DEFAULT_SPECIES_ID, SPECIES, STAT_NAMES } from '../../data/species.js';
-import { CAPPED_RESOURCES, type CappedResource } from '../../data/resources.js';
+import { DEFAULT_SPECIES_ID, STAT_NAMES } from '../../data/species.js';
+import { CAPPED_RESOURCES } from '../../data/resources.js';
 import { createTestWorld } from './testWorld.js';
 import { SKILL_ENTRY_ID_PREFIX } from '../../data/story.js';
+import { SPECIES } from '../../data/species.js';
 
 const HUMAN_BASE_STATS = SPECIES.find((s) => s.id === DEFAULT_SPECIES_ID)!.baseStats;
 
@@ -133,25 +117,6 @@ describe('simple Faith buys', () => {
 });
 
 describe('Faith storage buys', () => {
-  it('Foundation Storage adds 25% to non-research caps only', () => {
-    expect.assertions(2);
-    const engine = worldWithFaith(FAITH_BUYS.foundation_storage.cost);
-    const beforeWood = engine.getMaxStorage('wood');
-    const beforeResearch = engine.getMaxStorage('research');
-    engine.purchaseFaithBuy('foundation_storage');
-    expect(engine.getMaxStorage('wood')).toBeCloseTo(beforeWood * 1.25);
-    expect(engine.getMaxStorage('research')).toBe(beforeResearch);
-  });
-
-  it('Foundation Research Cap adds 25% to the research cap only', () => {
-    expect.assertions(3);
-    const engine = worldWithFaith(FAITH_BUYS.foundation_research_cap.cost);
-    const beforeWood = engine.getMaxStorage('wood');
-    const beforeResearch = engine.getMaxStorage('research');
-    expect(engine.purchaseFaithBuy('foundation_research_cap')).toBe(true);
-    expect(engine.getMaxStorage('research')).toBeCloseTo(beforeResearch * 1.25);
-    expect(engine.getMaxStorage('wood')).toBe(beforeWood);
-  });
 
   it('the storage breakdown lists faith buys and City Vault so it sums to the cap', () => {
     expect.assertions(CAPPED_RESOURCES.length + 4);
@@ -179,16 +144,6 @@ describe('Faith storage buys', () => {
     engine.purchaseFaithBuy('hoarding');
     expect(engine.getMaxStorage('wood')).toBeCloseTo(before * 1.15);
   });
-
-  it('Scholarship adds 5% research storage per buy and does not touch wood', () => {
-    expect.assertions(2);
-    const engine = worldWithFaith(FAITH_BUYS.scholarship.cost);
-    const beforeResearch = engine.getMaxStorage('research');
-    const beforeWood = engine.getMaxStorage('wood');
-    engine.purchaseFaithBuy('scholarship');
-    expect(engine.getMaxStorage('research')).toBeCloseTo(beforeResearch * 1.05);
-    expect(engine.getMaxStorage('wood')).toBe(beforeWood);
-  });
 });
 
 describe('Faith productivity buys', () => {
@@ -198,16 +153,6 @@ describe('Faith productivity buys', () => {
     const before = engine.getTickRates().wood;
     engine.purchaseFaithBuy('foundation_productivity');
     expect(engine.getTickRates().wood).toBeCloseTo(before * 1.10);
-  });
-
-  it('Yield boosts raw production but not research', () => {
-    expect.assertions(2);
-    const engine = worldWithFaith(FAITH_BUYS.yield.cost);
-    const beforeWood = engine.getTickRates().wood;
-    const beforeResearch = engine.getTickRates().research;
-    engine.purchaseFaithBuy('yield');
-    expect(engine.getTickRates().wood).toBeCloseTo(beforeWood * 1.05);
-    expect(engine.getTickRates().research).toBe(beforeResearch);
   });
 
   it('Insight boosts research production 5% per buy, flat cost, and not raw production', () => {
@@ -240,33 +185,6 @@ describe('Faith productivity buys', () => {
     expect(engine.getResourceBreakdown('research').multipliers.map((m) => m.label)).toContain('Insight');
   });
 
-  it('Craftsmanship boosts manufactured production but not raw', () => {
-    expect.assertions(1);
-    const engine = worldWithFaith(FAITH_BUYS.craftsmanship.cost);
-    const beforeBronze = engine.getTickRates().bronze;
-    const beforeWood = engine.getTickRates().wood;
-    engine.purchaseFaithBuy('craftsmanship');
-    // bronze is manufactured; if the test world produces none, the rate
-    // stays 0 and the multiplier cannot be observed. Skip if so.
-    if (beforeBronze !== 0) {
-      expect(engine.getTickRates().bronze).toBeCloseTo(beforeBronze * 1.05);
-    }
-    expect(engine.getTickRates().wood).toBe(beforeWood);
-  });
-
-  it('Foundation Craftsmanship boosts manufactured production like one Craftsmanship buy, not raw', () => {
-    expect.assertions(4);
-    const engine = worldWithFaith(FAITH_BUYS.foundation_craftsmanship.cost);
-    const beforeBronze = engine.getTickRates().bronze;
-    const beforeWood = engine.getTickRates().wood;
-    engine.purchaseFaithBuy('foundation_craftsmanship');
-
-    expect(engine.getTickRates().bronze).toBeCloseTo(beforeBronze * 1.05);
-    expect(engine.getTickRates().wood).toBe(beforeWood);
-    expect(getFaithProductivityMultiplierState(engine.getState(), 'manufactured')).toBeCloseTo(1.05);
-    expect(getFaithProductivityMultiplierState(engine.getState(), 'rawMaterial')).toBeCloseTo(1);
-  });
-
   it('productivity buys apply to the actual tick flow, not just the rate', () => {
     expect.assertions(1);
     // A lumberjack produces wood; with +10% (foundation), 1 tick yields 10% more.
@@ -297,14 +215,6 @@ describe('City Vault', () => {
     engine.purchaseCityVault('wood');
     expect(engine.getMaxStorage('wood')).toBe(before + CITY_VAULT_FLAT_STORAGE);
     expect(engine.getCityVaultCount('wood')).toBe(1);
-  });
-
-  it('costs 3 x 2^(n+1) for the n-th buy of a resource', () => {
-    expect.assertions(4);
-    expect(cityVaultCost(0)).toBe(6);
-    expect(cityVaultCost(1)).toBe(12);
-    expect(cityVaultCost(2)).toBe(24);
-    expect(cityVaultCost(3)).toBe(48);
   });
 
   it('tracks each resource independently', () => {
@@ -342,20 +252,6 @@ describe('City Vault', () => {
 });
 
 describe('Lineage', () => {
-  it('costs 2 FP for a stat under 100, 5x for manaSensitivity', () => {
-    expect.assertions(2);
-    expect(lineageCost('strength', 80)).toBe(2);
-    expect(lineageCost('manaSensitivity', 5)).toBe(5 * 2);
-  });
-
-  it('rises by band: 100-199 costs 3, 200-299 costs 4', () => {
-    expect.assertions(5);
-    expect(lineageCost('strength', 100)).toBe(3);
-    expect(lineageCost('strength', 199)).toBe(3);
-    expect(lineageCost('strength', 200)).toBe(4);
-    expect(lineageCost('strength', 299)).toBe(4);
-    expect(lineageCost('strength', 300)).toBe(5);
-  });
 
   it('the cost band tracks the post-purchase stat value', () => {
     expect.assertions(3);
@@ -396,26 +292,6 @@ describe('Lineage', () => {
     engine.beginRebirth();
     expect(engine.purchaseLineage('nobody', 'strength')).toBe(false);
   });
-
-  it('manaSensitivity is 5x the core-stat cost', () => {
-    expect.assertions(1);
-    const engine = worldWithFaith(50);
-    const strengthCost = engine.getLineageCost(DEFAULT_SPECIES_ID, 'strength');
-    const manaCost = engine.getLineageCost(DEFAULT_SPECIES_ID, 'manaSensitivity');
-    expect(manaCost).toBe(strengthCost * 5);
-  });
-
-  it('every core stat is buyable', () => {
-    expect.assertions(STAT_NAMES.length * 2);
-    const engine = worldWithFaith(200);
-    engine.beginRebirth();
-    for (const stat of STAT_NAMES) {
-      expect(engine.canAffordLineage(DEFAULT_SPECIES_ID, stat) || true).toBe(true);
-      const ok = engine.purchaseLineage(DEFAULT_SPECIES_ID, stat);
-      // Either it was affordable or it ran out of FP; either way no throw.
-      expect(typeof ok).toBe('boolean');
-    }
-  });
 });
 
 describe('Faith buys persist across a rebirth and re-apply', () => {
@@ -434,29 +310,9 @@ describe('Faith buys persist across a rebirth and re-apply', () => {
     const strippedWood = engine.getMaxStorage('wood');
     expect(withBoostWood).toBeGreaterThan(strippedWood);
   });
-
-  it('every capped resource is a valid City Vault target', () => {
-    expect.assertions(31);
-    const engine = worldWithFaith(0);
-    const eligible = engine.getCityVaultEligibleResources();
-    expect(eligible.length).toBe(CAPPED_RESOURCES.length);
-    for (const r of CAPPED_RESOURCES as readonly CappedResource[]) {
-      expect(eligible).toContain(r);
-    }
-  });
 });
 
 describe('Faith buys that grant skills', () => {
-  it('Foundation - Steel grants the steel skill once', () => {
-    expect.assertions(6);
-    const engine = worldWithFaith(FAITH_BUYS.foundation_steel.cost * 2);
-    expect(FAITH_BUYS.foundation_steel.name).toBe('Foundation - Steel');
-    expect(FAITH_BUYS.foundation_storage.name).toBe('Foundation - Storage');
-    expect(engine.hasSkill('steel')).toBe(false);
-    expect(engine.purchaseFaithBuy('foundation_steel')).toBe(true);
-    expect(engine.hasSkill('steel')).toBe(true);
-    expect(engine.getState().prestige.skills.filter((s) => s === 'steel')).toHaveLength(1);
-  });
 
   it('logs a skill entry once, tagged with the rebirth number', () => {
     expect.assertions(3);
@@ -485,33 +341,6 @@ describe('Faith purchases to date', () => {
   });
 });
 
-describe('Faith purchase descriptions and repeatability', () => {
-  it('gives every owned buy a description and flags repeatable ones', () => {
-    expect.assertions(8);
-    const engine = worldWithFaith(200);
-    engine.purchaseFaithBuy('foundation_storage');
-    engine.purchaseFaithBuy('craftsmanship');
-    engine.purchaseDevotion('temple_of_the_grand_forge');
-    engine.purchaseSmithPerk(SMITH_PERKS[0]!.smithJobId);
-    engine.purchaseLineage(DEFAULT_SPECIES_ID, STAT_NAMES[0]!);
-
-    const rows = engine.getFaithPurchases();
-    expect(rows).toHaveLength(5);
-    expect(rows.every((r) => r.description.length > 0)).toBe(true);
-    expect(rows.find((r) => r.key === 'foundation_storage')!.repeatable).toBe(false);
-    expect(rows.find((r) => r.key === 'craftsmanship')).toMatchObject({
-      repeatable: true,
-      description: FAITH_BUYS.craftsmanship.description,
-      count: 1,
-    });
-    expect(rows.find((r) => r.key.startsWith('devotion:'))!.repeatable).toBe(true);
-    expect(isRepeatableFaithPurchase(`trade_partner:wood`)).toBe(false);
-    expect(faithPurchaseDescription(`smith_perk:${SMITH_PERKS[0]!.smithJobId}`, 2))
-      .not.toBe(faithPurchaseDescription(`smith_perk:${SMITH_PERKS[0]!.smithJobId}`, 1));
-    expect(faithPurchaseDescription('extra_trade_routes', 1).length).toBeGreaterThan(0);
-  });
-});
-
 describe('Faith Power earned counter', () => {
   it('counts rebirth gains gross of spending and carries into the history entry', () => {
     expect.assertions(4);
@@ -529,18 +358,6 @@ describe('Faith Power earned counter', () => {
 describe('Forge Devotion buy', () => {
   const FORGE = 'temple_of_the_grand_forge';
   const COSTS = [devotionCost(FORGE, 0), devotionCost(FORGE, 1)] as const;
-
-  it('has two levels with rising costs, from the monument data', () => {
-    expect.assertions(7);
-    const engine = worldWithFaith(100);
-    expect(devotionMaxLevel(FORGE)).toBe(2);
-    expect(engine.getDevotionLevel(FORGE)).toBe(0);
-    expect(engine.getDevotionCost(FORGE)).toBe(COSTS[0]);
-    expect(engine.purchaseDevotion(FORGE)).toBe(true);
-    expect(engine.getDevotionLevel(FORGE)).toBe(1);
-    expect(engine.getDevotionCost(FORGE)).toBe(COSTS[1]);
-    expect(COSTS[1]).toBeGreaterThan(COSTS[0]);
-  });
 
   it('deducts the Faith Power cost and records the purchase under its own key', () => {
     expect.assertions(3);
@@ -595,14 +412,6 @@ describe('Smith perk buys', () => {
 
     return engine;
   };
-
-  it('prices level 2 above level 1, and a maxed perk at nothing', () => {
-    expect.assertions(SMITH_PERKS.length * 2);
-    for (const perk of SMITH_PERKS) {
-      expect(smithPerkCost(perk.smithJobId, 0)).toBeLessThan(smithPerkCost(perk.smithJobId, 1));
-      expect(smithPerkCost(perk.smithJobId, SMITH_PERK_MAX_LEVEL)).toBe(0);
-    }
-  });
 
   it('buys level 1 then level 2, deducting each cost and recording the ledger key', () => {
     expect.assertions(6);

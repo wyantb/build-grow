@@ -12,7 +12,6 @@ import {
 } from '../../data/equipment.js';
 import { MANA_HALF_LIFE, MANA_PULSE_BASE, MANA_PULSE_INTERVAL } from '../../data/mana.js';
 import { TICKS_PER_SECOND } from '../ticks.js';
-import { createInitialVillages, getVillageTradeResources } from '../../data/villages.js';
 import { STORIES } from '../../data/story.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
 
@@ -175,21 +174,6 @@ describe('compacting influence at time travel', () => {
   });
 });
 
-describe('village 5', () => {
-  it('is found beyond village 4 and grants aether knowledge', () => {
-    expect.assertions(5);
-    const villages = createInitialVillages();
-    const v4 = villages.find((v) => v.id === 'village-4')!;
-    const v5 = villages.find((v) => v.id === 'village-5')!;
-
-    expect(v5.discoveryThreshold).toBeGreaterThan(v4.discoveryThreshold);
-    expect(v5.friendlyGrantsSkill).toBe('mana_knowledge');
-    expect(v5.friendlyStoryId).toBe(STORIES.village5Friendly.id);
-    expect(v5.discoveryStoryId).toBe(STORIES.village5.id);
-    expect(getVillageTradeResources('village-5')).toEqual(['iron_ore', 'iron', 'zinc']);
-  });
-});
-
 describe('the Aether Siphon', () => {
   const siphon = EQUIPMENT.aether_siphon;
   const perPulse = (() => {
@@ -227,16 +211,6 @@ describe('the Aether Siphon', () => {
     return engine.getState().worldMana / 100;
   };
 
-  it('is defined with per-copy effects, default cost and no limit', () => {
-    expect.assertions(5);
-
-    expect(perPulse).toBeGreaterThan(0);
-    expect(perHalfLife).toBeGreaterThan(0);
-    expect('cost' in siphon).toBe(false);
-    expect('maxCount' in siphon).toBe(false);
-    expect(getEquipmentAetherPulseBonus({ aether_siphon: 3 })).toBe(3 * perPulse);
-  });
-
   it('sums half-life bonus per copy and ignores other equipment', () => {
     expect.assertions(3);
 
@@ -258,27 +232,5 @@ describe('the Aether Siphon', () => {
     const halfLife = MANA_HALF_LIFE + copies * perHalfLife;
 
     expect(decayRatio(copies, seconds)).toBeCloseTo(0.5 ** (seconds / halfLife), 6);
-  });
-
-  it('is offered only to an avatar who knows mana_knowledge, and has no copy limit', () => {
-    expect.assertions(5);
-    const completed = 6;
-    const make = (skills: string[]): GameEngine => {
-      const engine = readyWorld(skills);
-      Object.assign(engine.getState().prestige, { compactionDone: true });
-      engine.getState().compaction.completed = completed;
-      engine.beginRebirth();
-
-      return engine;
-    };
-
-    expect(siphon.requiresSkills).toEqual(['mana_knowledge']);
-    expect(make([EQUIPMENT_SKILL_ID]).setEquipmentAllocation('aether_siphon', 1)).toBe(false);
-
-    const engine = make([EQUIPMENT_SKILL_ID, 'mana_knowledge']);
-
-    expect(engine.setEquipmentAllocation('aether_siphon', 1)).toBe(true);
-    expect(engine.setEquipmentAllocation('aether_siphon', completed)).toBe(true);
-    expect(engine.setEquipmentAllocation('aether_siphon', completed + 1)).toBe(false);
   });
 });

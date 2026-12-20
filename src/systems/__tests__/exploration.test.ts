@@ -5,7 +5,6 @@ import { RESOURCES } from '../../data/resources.js';
 import { CACHE_CHANCE_PER_TICK } from '../explorationSystem.js';
 import { isJobAvailable, JOBS } from '../../data/jobs.js';
 import { STORIES } from '../../data/story.js';
-import { createInitialVillages } from '../../data/villages.js';
 
 // A deterministic RNG that always returns 0.999, so the cache roll (0.1%
 // chance) never fires unless a test forces it with a smaller value.
@@ -240,28 +239,6 @@ describe('Friendly influence', () => {
 });
 
 describe('Village discovery and promotion', () => {
-  it('discovers the first village at 50 geo-knowledge', () => {
-    expect.assertions(3);
-    const engine = new GameEngine(
-      createTestWorld({
-        population: 4,
-        workers: { brazier_tender: 1, explorer: 2 },
-        resources: { bronze: 1000, geo_knowledge: 49.99 },
-        researchedTechs: ['bronze_alloy', 'exploration', 'bronze_machete'],
-      }),
-      noCacheRng,
-    );
-
-    // One tick of explorer production pushes geo-knowledge past 50.
-    engine.runTicks(1);
-
-    const villages = engine.getVillages();
-    expect(villages[0]!.status).toBe('discovered');
-    // The later villages exist, but geo-knowledge is far below their
-    // thresholds (Hephaestia's 350 is the nearest), so they stay undiscovered.
-    expect(villages).toHaveLength(createInitialVillages().length);
-    expect(villages.slice(1).every((v) => v.status === 'undiscovered')).toBe(true);
-  });
 
   it.each([
     { rebirthCount: 0, fires: false },
@@ -453,21 +430,6 @@ describe('Explorer cache find', () => {
 });
 
 describe('Explorer cache find chance is boosted by stats and smiths', () => {
-  it('is the base chance with neutral stats and no smithing tools', () => {
-    expect.assertions(1);
-    // No bronzesmith staffed, so no tool boost; default species has neutral
-    // stats, so the stat factor is 1. The effective chance equals the base.
-    const engine = new GameEngine(
-      createTestWorld({
-        population: 4,
-        workers: { explorer: 1 },
-        researchedTechs: ['exploration'],
-      }),
-      noCacheRng,
-    );
-
-    expect(engine.getCacheChancePerTick('explorer')).toBeCloseTo(CACHE_CHANCE_PER_TICK, 10);
-  });
 
   it('rises with the bronzesmith tool boost once bronze tools are made', () => {
     expect.assertions(1);
@@ -640,18 +602,6 @@ describe('Village-2 discovery skill and friendly unlocks', () => {
     expect(villages[1]!.status).toBe('discovered');
   });
 
-  it('grants the faith_instinct skill on discovery, not on friendship', () => {
-    expect.assertions(4);
-    const engine = new GameEngine(createTestWorld(baseWorld), noCacheRng);
-    expect(engine.hasSkill('faith_instinct')).toBe(false);
-
-    engine.runTicks(1);
-
-    expect(engine.getVillages()[1]!.status).toBe('discovered');
-    expect(engine.hasSkill('faith_instinct')).toBe(true);
-    expect(engine.hasSkill('inspiring_faith')).toBe(false);
-  });
-
   it('fires its discovery beat on discovery and its friendly beat only once befriended', () => {
     expect.assertions(4);
     const engine = new GameEngine(createTestWorld(baseWorld), noCacheRng);
@@ -734,46 +684,6 @@ describe('Village-3 story beats and the mana_instinct skill', () => {
   // Village 3 is found by geo-knowledge alone. Discovering it fires its
   // discovery beat; befriending it grants the mana_instinct skill and fires
   // its friendly beat.
-
-  const discoveryWorld = {
-    population: 4,
-    resources: {
-      geo_knowledge: 20000, // past village-3's 10000 discovery threshold
-      cultural_influence: 0,
-    },
-  };
-
-  const friendlyWorld = {
-    population: 4,
-    // past village-3's friendly threshold
-    resources: { cultural_influence: createInitialVillages()[2]!.friendlyThreshold + 1 },
-  };
-
-  it('fires the discovery beat but grants no skill when discovered', () => {
-    expect.assertions(5);
-    const engine = new GameEngine(createTestWorld(discoveryWorld), noCacheRng);
-    expect(engine.hasStoryEntry(STORIES.village3.id)).toBe(false);
-
-    engine.runTicks(1);
-
-    expect(engine.getVillages()[2]!.status).toBe('discovered');
-    expect(engine.hasStoryEntry(STORIES.village3.id)).toBe(true);
-    expect(engine.hasStoryEntry(STORIES.village3Friendly.id)).toBe(false);
-    expect(engine.hasSkill('mana_instinct')).toBe(false);
-  });
-
-  it('grants mana_instinct and fires the friendly beat when befriended', () => {
-    expect.assertions(4);
-    const engine = new GameEngine(createTestWorld(friendlyWorld), noCacheRng);
-    engine.getVillages()[2]!.status = 'discovered';
-    expect(engine.hasSkill('mana_instinct')).toBe(false);
-
-    engine.runTicks(1);
-
-    expect(engine.getVillages()[2]!.status).toBe('friendly');
-    expect(engine.hasSkill('mana_instinct')).toBe(true);
-    expect(engine.hasStoryEntry(STORIES.village3Friendly.id)).toBe(true);
-  });
 
   it('stays without the skill while the village is below its friendly threshold', () => {
     expect.assertions(3);

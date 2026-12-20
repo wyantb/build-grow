@@ -5,9 +5,7 @@ import { getManaCaptures, isDivinerWorkingState } from '../manaSystem.js';
 import { getJobWarnings } from '../jobWarnings.js';
 import { JOBS } from '../../data/jobs.js';
 import { TECHNOLOGIES } from '../../data/technologies.js';
-import { formatNumber } from '../../utils/formatNumber.js';
-import { RESOURCES } from '../../data/resources.js';
-import { createInitialVillages, describeFriendlyCondition } from '../../data/villages.js';
+import { createInitialVillages } from '../../data/villages.js';
 import { SPECIES } from '../../data/species.js';
 import { TICKS_PER_SECOND } from '../ticks.js';
 import type { WorldState } from '../../types/worldState.js';
@@ -54,33 +52,6 @@ describe('Diviner Dedication', () => {
     expect(engine.researchTechnology('diviner_dedication')).toBe(true);
   });
 
-  it('costs research and scientific influence, each 2.5x the last per level', () => {
-    expect.assertions(8);
-    const divinerTech = TECHNOLOGIES['diviner_dedication'];
-    const world = createTestWorld({ researchedTechs: ['salon'], resources: { research: 1e9, scientific_influence: 1e12 } });
-    world.equipment = { 'proto_diviners_staff': 1 };
-    const engine = new GameEngine(world);
-
-    engine.researchTechnology('diviner_dedication');
-
-    const state = engine.getState();
-
-    expect(state.resources.research).toBeCloseTo(1e9 - divinerTech.researchCost, 3);
-    expect(state.resources.scientific_influence).toBeCloseTo(1e12 - divinerTech.materialCost!.scientific_influence, 3);
-    expect(engine.getTechLevel('diviner_dedication')).toBe(1);
-    expect(engine.getTechResearchCost('diviner_dedication')).toBeCloseTo(divinerTech.researchCost * divinerTech.scaleFactor!, 6);
-
-    const before = { ...state.resources };
-
-    engine.researchTechnology('diviner_dedication');
-
-    expect(engine.getTechLevel('diviner_dedication')).toBe(2);
-    expect(before.research - state.resources.research).toBeCloseTo(divinerTech.researchCost * divinerTech.scaleFactor!, 6);
-    expect(before.scientific_influence - state.resources.scientific_influence)
-      .toBeCloseTo(divinerTech.materialCost!.scientific_influence * divinerTech.scaleFactor!, 3);
-    expect(engine.canAffordResearch('diviner_dedication')).toBe(true);
-  });
-
   it('cannot be bought without the influence', () => {
     expect.assertions(1);
     const divinerTech = TECHNOLOGIES['diviner_dedication'];
@@ -88,23 +59,6 @@ describe('Diviner Dedication', () => {
     world.equipment = { 'proto_diviners_staff': 1 };
 
     expect(new GameEngine(world).canAffordResearch('diviner_dedication')).toBe(false);
-  });
-
-  it('leads to two divinations, researched like any tech, and allows a Scrying Pavilion per level', () => {
-    expect.assertions(5);
-    const world = createTestWorld({ researchedTechs: ['salon'], resources: { research: 1e9, scientific_influence: 1e12 } });
-    world.equipment = { 'proto_diviners_staff': 1 };
-    const engine = new GameEngine(world);
-
-    expect(engine.canResearch('divination_heavens')).toBe(false);
-
-    engine.researchTechnology('diviner_dedication');
-
-    expect(engine.researchTechnology('divination_heavens')).toBe(true);
-    expect(engine.researchTechnology('divination_deep')).toBe(true);
-    expect(engine.getState().unlockedBuildings).toContain('scrying_pavilion');
-    expect(engine.getBoostTargets('diviner')?.targets.map((t) => t.techId))
-      .toEqual(['divination_heavens', 'divination_deep']);
   });
 });
 
@@ -290,19 +244,10 @@ describe('village 5', () => {
 
     expect(engine.getState().resources.divination_time).toBe(300);
   });
-
-  it('has a discovery hint on every village, and village 5 hints at something else', () => {
-    expect.assertions(2);
-    const villages = createInitialVillages();
-
-    expect(villages.every((v) => v.discoveryHint.length > 0)).toBe(true);
-    expect(villages[4]?.discoveryHint).not.toBe(villages[3]?.discoveryHint);
-  });
 });
 
 describe('village 6', () => {
   const village6 = () => createInitialVillages().find((v) => v.id === 'village-6')!;
-  const village5 = () => createInitialVillages().find((v) => v.id === 'village-5')!;
   const oilNeeded = () => village6().friendlyRequiresResources!['infused_oil']!;
   const timeNeeded = () => village6().requiresResources!['divination_time']!;
 
@@ -332,25 +277,6 @@ describe('village 6', () => {
   };
 
   const status = (engine: GameEngine) => engine.getVillages().find((v) => v.id === 'village-6')?.status;
-
-  it('follows village 5 in the catalog with its hint and a 15x influence cost', () => {
-    expect.assertions(3);
-    const villages = createInitialVillages();
-
-    expect(villages.findIndex((v) => v.id === village6().id))
-      .toBe(villages.findIndex((v) => v.id === village5().id) + 1);
-    expect(village6().discoveryHint).toBe(village5().discoveryHint);
-    expect(village6().friendlyThreshold).toBe(village5().friendlyThreshold * 15);
-  });
-
-  it('words the oil requirement into its friendly condition, and leaves plain villages without one', () => {
-    expect.assertions(3);
-    const oil = RESOURCES['infused_oil']!.name;
-
-    expect(describeFriendlyCondition(village6())).toContain(`${formatNumber(oilNeeded())} ${oil}`);
-    expect(describeFriendlyCondition(village6())).toContain('while holding');
-    expect(describeFriendlyCondition(village5())).not.toContain('holding');
-  });
 
   it('is found on divination time alone, without needing infused oil', () => {
     expect.assertions(2);

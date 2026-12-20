@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { getJobWarnings } from '../jobWarnings.js';
 import { createTestWorld } from './testWorld.js';
 import { JOBS } from '../../data/jobs.js';
-import { JOB_WARNING_KINDS, isAetherShortageKind, LOW_MANA_SENSITIVITY_THRESHOLD } from '../../data/jobWarnings.js';
+import { LOW_MANA_SENSITIVITY_THRESHOLD } from '../../data/jobWarnings.js';
 import { DEFAULT_SPECIES_ID, SPECIES } from '../../data/species.js';
 import { COMPACTION_PROJECT } from '../../data/compaction.js';
 
@@ -58,11 +58,6 @@ describe('job warnings: low mana sensitivity', () => {
     expect(warnings).toHaveLength(1);
     expect(warnings[0]?.speciesId).toBe(DEFAULT_SPECIES_ID);
   });
-
-  it('flags the shaman job as an aether job in the catalog', () => {
-    expect.assertions(1);
-    expect(JOBS['shaman']?.aetherTech).toBe(true);
-  });
 });
 
 describe('job warnings: no food', () => {
@@ -109,14 +104,5 @@ describe('job warnings: unstaffed project', () => {
     const state = createTestWorld({});
 
     expect(getJobWarnings(state).some((w) => w.kind === 'unstaffed_project')).toBe(false);
-  });
-});
-
-describe('aether shortage kinds', () => {
-  it('flags exactly the kinds that carry aetherShortage', () => {
-    const kinds = Object.keys(JOB_WARNING_KINDS) as (keyof typeof JOB_WARNING_KINDS)[];
-    expect.assertions(kinds.length + 1);
-    for (const kind of kinds) expect(isAetherShortageKind(kind)).toBe('aetherShortage' in JOB_WARNING_KINDS[kind]);
-    expect(kinds.some(isAetherShortageKind)).toBe(true);
   });
 });

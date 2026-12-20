@@ -6,14 +6,7 @@ import { createTestWorld } from './testWorld.js';
 import { DEFAULT_SPECIES_ID, NEUTRAL_STATS, SPECIES } from '../../data/species.js';
 import { RESOURCES } from '../../data/resources.js';
 import { JOBS } from '../../data/jobs.js';
-import {
-  INFLUENCE_HISTORY_DEPTH,
-  MONUMENTS,
-  VILLAGE_INFLUENCE_MULTIPLIER,
-  WI_ACCRUAL_LOG_BASE,
-  WI_TEMPLE_BOOST_DIVISOR,
-  WI_TEMPLE_BOOST_LOG_BASE,
-} from '../../data/monuments.js';
+import { INFLUENCE_HISTORY_DEPTH, VILLAGE_INFLUENCE_MULTIPLIER, WI_ACCRUAL_LOG_BASE, WI_TEMPLE_BOOST_DIVISOR, WI_TEMPLE_BOOST_LOG_BASE } from '../../data/monuments.js';
 import { devotionBuyKey } from '../../data/faithBuys.js';
 import { CAPPED_INFLUENCE_BASE_BONUS } from '../../data/faithBuys.js';
 import { isJobTempleBoostable } from '../engineLogic.js';
@@ -39,11 +32,6 @@ const rebirthableWorld = (): GameEngine =>
   }));
 
 describe('World Influence — derived value', () => {
-  it('starts at zero', () => {
-    expect.assertions(1);
-    const engine = rebirthableWorld();
-    expect(engine.getWorldInfluence()).toBe(0);
-  });
 
   it('is the live sum of cultural + production + scientific influence', () => {
     expect.assertions(1);
@@ -385,11 +373,6 @@ describe('World Influence — village multiplier', () => {
 describe('World Influence — each monument reads its own loop back', () => {
   const UNKNOWN = 'monument_of_the_unknown';
   const SCI = 'scientific_influence';
-
-  it('the monument catalog reads WI(1), WI(2), WI(3) in order', () => {
-    expect.assertions(1);
-    expect(MONUMENTS.map((m) => m.historyLookback)).toEqual(MONUMENTS.map((_, i) => i + 1));
-  });
 
   it('the Unknown reads WI(2), the loop before the latest', () => {
     expect.assertions(2);

@@ -1,17 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import GameEngine from '../gameEngine.js';
-import {
-  SINGLE_YIELD_MAX_LEVEL,
-  SINGLE_YIELD_RESOURCES,
-  SINGLE_YIELD_STEP_BONUS,
-  faithPurchaseDescription,
-  faithPurchaseName,
-  isRepeatableFaithPurchase,
-  singleYieldBuyKey,
-  singleYieldCost,
-  singleYieldMultiplier,
-} from '../../data/faithBuys.js';
+import { SINGLE_YIELD_MAX_LEVEL, SINGLE_YIELD_RESOURCES, SINGLE_YIELD_STEP_BONUS, singleYieldBuyKey, singleYieldCost, singleYieldMultiplier } from '../../data/faithBuys.js';
 import { RESOURCES } from '../../data/resources.js';
+import GameEngine from '../gameEngine.js';
 import { DEFAULT_SPECIES_ID, SPECIES } from '../../data/species.js';
 import { createTestWorld } from './testWorld.js';
 
@@ -45,13 +35,6 @@ describe('Single Yield multiplier', () => {
     expect(singleYieldMultiplier(SINGLE_YIELD_MAX_LEVEL))
       .toBeCloseTo(1 + 2 * SINGLE_YIELD_MAX_LEVEL * SINGLE_YIELD_STEP_BONUS);
   });
-
-  it('prices every level the same, and a maxed resource at nothing', () => {
-    expect.assertions(2);
-    const levels = Array.from({ length: SINGLE_YIELD_MAX_LEVEL }, (_, level) => level);
-    expect(levels.every((level) => singleYieldCost(level) === singleYieldCost(0))).toBe(true);
-    expect(singleYieldCost(SINGLE_YIELD_MAX_LEVEL)).toBe(0);
-  });
 });
 
 describe('Single Yield buys', () => {
@@ -84,14 +67,6 @@ describe('Single Yield buys', () => {
     const rich = worldWithFaith(1000);
     expect(rich.purchaseSingleYield('bronze')).toBe(false);
     expect(rich.getState().prestige.faithPower).toBe(1000);
-  });
-
-  it('has a name, a description and a count shown from the first buy', () => {
-    expect.assertions(3);
-    const key = singleYieldBuyKey('wood');
-    expect(faithPurchaseName(key)).toContain(RESOURCES.wood.name);
-    expect(faithPurchaseDescription(key, 1)).not.toBe('');
-    expect(isRepeatableFaithPurchase(key)).toBe(true);
   });
 });
 

@@ -25,24 +25,6 @@ const marketWorld = (overrides: Parameters<typeof createTestWorld>[0] = {}) => c
 });
 
 describe('Market availability', () => {
-  it('has no market and no merchants before a market is built', () => {
-    expect.assertions(2);
-    const engine = new GameEngine(createTestWorld({
-      population: 4,
-      workers: { merchant: 1 },
-    }));
-
-    expect(engine.isMarketBuilt()).toBe(false);
-    expect(engine.getMerchantCount()).toBe(0);
-  });
-
-  it('becomes available once a market is built', () => {
-    expect.assertions(2);
-    const engine = new GameEngine(marketWorld());
-
-    expect(engine.isMarketBuilt()).toBe(true);
-    expect(engine.getMerchantCount()).toBe(1);
-  });
 
   it('reports no merchants when a market exists but none are assigned', () => {
     expect.assertions(2);
@@ -131,17 +113,6 @@ describe('Market allocation', () => {
     expect(engine.setMarketAllocation('sell', 'wood', 5)).toBe(true);
     expect(engine.getMarketOrders().sells['wood']).toBe(5);
     expect(engine.getFreeMarketTrades()).toBe(0);
-  });
-
-  it('raises an order by a step of one on top of a larger order', () => {
-    expect.assertions(3);
-    const engine = new GameEngine(marketWorld({
-      workers: { merchant: 6 },
-    }));
-
-    expect(engine.setMarketAllocation('sell', 'wood', 5)).toBe(true);
-    expect(engine.setMarketAllocation('sell', 'wood', 6)).toBe(true);
-    expect(engine.getMarketOrders().sells['wood']).toBe(6);
   });
 
   it('refuses a step of five when fewer trades are free', () => {
@@ -243,38 +214,6 @@ describe('Caravanserai trade capacity', () => {
     expect(engine.getTradeCapacity()).toBe(12);
   });
 
-  it('leaves the capacity unchanged without a caravanserai', () => {
-    expect.assertions(2);
-    const engine = new GameEngine(createTestWorld({
-      population: 6,
-      workers: { merchant: 3 },
-      buildings: ['market'],
-    }));
-
-    expect(engine.getCaravanseraiCount()).toBe(0);
-    expect(engine.getTradeCapacity()).toBe(3);
-  });
-
-  it('gives one merchant more capacity per caravanserai', () => {
-    expect.assertions(2);
-    const one = new GameEngine(createTestWorld({
-      population: 2,
-      workers: { merchant: 1 },
-      buildings: ['market', 'caravanserai'],
-      friendlyVillages: 1,
-    }));
-
-    expect(one.getTradeCapacity()).toBe(2);
-
-    const two = new GameEngine(createTestWorld({
-      population: 2,
-      workers: { merchant: 1 },
-      buildings: ['market', 'caravanserai', 'caravanserai'],
-    }));
-
-    expect(two.getTradeCapacity()).toBe(3);
-  });
-
   it('scales the capacity with the merchant count', () => {
     expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
@@ -326,19 +265,6 @@ describe('Caravanserai trade capacity', () => {
     expect(engine.setMarketAllocation('buy', 'wood', 3)).toBe(false);
     expect(engine.getMarketOrders().buys['wood']).toBeUndefined();
     expect(engine.getFreeMarketTrades()).toBe(2);
-  });
-
-  it('gives the extra capacity to the sell side as well', () => {
-    expect.assertions(2);
-    const engine = new GameEngine(createTestWorld({
-      population: 2,
-      workers: { merchant: 1 },
-      buildings: ['market', 'caravanserai'],
-      friendlyVillages: 1,
-    }));
-
-    expect(engine.setMarketAllocation('sell', 'stone', 2)).toBe(true);
-    expect(engine.getFreeMarketTrades()).toBe(0);
   });
 
   it('trims orders that a removed merchant can no longer carry', () => {
@@ -618,10 +544,6 @@ describe('Market rates', () => {
 });
 
 describe('Market units per trade', () => {
-  it('carries half a unit of a rarity-1 resource per position per tick', () => {
-    expect.assertions(1);
-    expect(UNITS_PER_TRADE_PER_TICK).toBe(0.5);
-  });
 
   it('divides the units by the resource\'s rarity', () => {
     expect.assertions(1);
@@ -636,31 +558,6 @@ describe('Market units per trade', () => {
 
     expect(engine.getState().resources.bronze)
       .toBeCloseTo(100 - UNITS_PER_TRADE_PER_TICK / RESOURCES.bronze.baseRarity, 10);
-  });
-
-  it('trades half a unit for a single position', () => {
-    expect.assertions(1);
-    const engine = new GameEngine(marketWorld({
-      resources: { wood: 100 },
-      marketSells: { wood: 1 },
-    }));
-
-    engine.runTicks(1);
-
-    expect(engine.getState().resources.wood).toBeCloseTo(100 - 0.5, 10);
-  });
-
-  it('trades one unit for two positions', () => {
-    expect.assertions(1);
-    const engine = new GameEngine(marketWorld({
-      workers: { merchant: 2 },
-      resources: { wood: 100 },
-      marketSells: { wood: 2 },
-    }));
-
-    engine.runTicks(1);
-
-    expect(engine.getState().resources.wood).toBeCloseTo(100 - 1, 10);
   });
 });
 

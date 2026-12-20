@@ -92,30 +92,6 @@ describe('manufactured resource tiers (catalog invariant)', () => {
   // The tier field drives the manufactured pill's shade. Pin the tiers the
   // job-row pill shades are keyed to, so a balance change to a resource's
   // tier is caught here rather than only showing as a wrong color.
-  it('clay, paper, bronze are tier 1', () => {
-    expect.assertions(3);
-    expect(RESOURCES.clay.tier).toBe(1);
-    expect(RESOURCES.paper.tier).toBe(1);
-    expect(RESOURCES.bronze.tier).toBe(1);
-  });
-
-  it('iron, concrete, glass, plays are tier 2', () => {
-    expect.assertions(4);
-    expect(RESOURCES.iron.tier).toBe(2);
-    expect(RESOURCES.concrete.tier).toBe(2);
-    expect(RESOURCES.glass.tier).toBe(2);
-    expect(RESOURCES.plays.tier).toBe(2);
-  });
-
-  it('discourse is tier 3', () => {
-    expect.assertions(1);
-    expect(RESOURCES.discourse.tier).toBe(3);
-  });
-
-  it('manuscript is tier 4', () => {
-    expect.assertions(1);
-    expect(RESOURCES.manuscript.tier).toBe(4);
-  });
 
   it('every manufactured resource carries a tier', () => {
     expect.assertions(17);

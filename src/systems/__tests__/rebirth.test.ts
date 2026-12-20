@@ -12,8 +12,6 @@ import {
 import { DEFAULT_SPECIES_ID, NEUTRAL_STATS, SPECIES } from '../../data/species.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
 import { createTestWorld } from './testWorld.js';
-import { createInitialVillages } from '../../data/villages.js';
-import { STORIES } from '../../data/story.js';
 import type { Stats } from '../../types/worldState.js';
 import { createInitialState } from '../../types/worldState.js';
 
@@ -771,13 +769,6 @@ describe('the lives a village starts with', () => {
 });
 
 describe('the first village friendlyBoost', () => {
-  it('names a story beat that exists and boosts the rebirth pool with elves', () => {
-    expect.assertions(2);
-    const [first] = createInitialVillages();
-
-    expect(first?.friendlyBoost?.rebirthSpecies).toEqual({ elf: 1 });
-    expect(Object.values(STORIES).map((b) => b.id)).toContain(first?.friendlyStoryId);
-  });
 
   it('puts an elf in the pool and on the rebirth screen when the village is friendly', () => {
     expect.assertions(2);

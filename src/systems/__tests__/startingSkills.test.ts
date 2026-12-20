@@ -36,12 +36,6 @@ describe('hidden skills', () => {
     }
     expect(isSkillHidden('no_such_skill')).toBe(false);
   });
-
-  it('marks research_skill as a hidden starting skill', () => {
-    expect.assertions(2);
-    expect(STARTING_SKILL_IDS).toContain('research_skill');
-    expect(isSkillHidden('research_skill')).toBe(true);
-  });
 });
 
 describe('the starting skills', () => {
@@ -113,10 +107,6 @@ describe('the starting skills', () => {
 });
 
 describe('Paper Making', () => {
-  it('requires research_skill', () => {
-    expect.assertions(1);
-    expect(PAPER_MAKING.requiresSkills).toContain('research_skill');
-  });
 
   it('cannot be researched without research_skill', () => {
     expect.assertions(1);

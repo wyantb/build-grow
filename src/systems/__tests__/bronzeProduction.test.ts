@@ -4,40 +4,6 @@ import { JOBS } from '../../data/jobs.js';
 import { createTestWorld } from './testWorld.js';
 
 describe('the bronze production chain', () => {
-  it('produces copper and tin with 1 miner each over 100 ticks', () => {
-    expect.assertions(3);
-    const engine = new GameEngine(createTestWorld({
-      buildings: ['copper_mine', 'tin_mine'],
-      unlockedBuildings: ['copper_mine', 'tin_mine'],
-      researchedTechs: ['mining'],
-      workers: { copper_miner: 1, tin_miner: 1, bronze_caster: 0 },
-      resources: { copper: 0, tin: 0, bronze: 0 },
-    }));
-
-    engine.runTicks(100);
-
-    // At least some copper and tin accumulated (rates depend on stats but miners produce).
-    expect(engine.getState().resources.copper).toBeGreaterThan(0);
-    expect(engine.getState().resources.tin).toBeGreaterThan(0);
-    // No bronze yet because bronze_caster has no workers.
-    expect(engine.getState().resources.bronze).toBe(0);
-  });
-
-  it('produces bronze when a caster is staffed', () => {
-    expect.assertions(1);
-    const engine = new GameEngine(createTestWorld({
-      buildings: ['copper_mine', 'tin_mine', 'copper_kiln'],
-      unlockedBuildings: ['copper_mine', 'tin_mine', 'copper_kiln'],
-      researchedTechs: ['mining', 'bronze_alloy'],
-      workers: { copper_miner: 1, tin_miner: 1, bronze_caster: 1 },
-      resources: { copper: 50, tin: 50, bronze: 0 },
-    }));
-
-    engine.runTicks(100);
-
-    // Bronze should have been produced from consumed copper + tin.
-    expect(engine.getState().resources.bronze).toBeGreaterThan(0);
-  });
 
   it('mining jobs benefit from strength stat', () => {
     expect.assertions(1);

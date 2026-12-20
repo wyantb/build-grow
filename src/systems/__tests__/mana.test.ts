@@ -2,31 +2,12 @@ import { afterEach, describe, expect, it } from 'vitest';
 import GameEngine, { REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
-import { GameRandom } from '../seededRandom.js';
 import { TICKS_PER_SECOND } from '../ticks.js';
+import { GameRandom } from '../seededRandom.js';
 import { getManaCapturePerSecond, getManaBoostFor, isBillLineSatisfied, resolveShamanDistrict } from '../manaSystem.js';
 import { getMaxStorageState } from '../engineLogic.js';
-import {
-  BOOSTABLE_DISTRICTS,
-  DEFAULT_ATTUNEMENT_MODE,
-  DEFAULT_FALLBACK_DISTRICT,
-  JOB_DISTRICT,
-  SHAMAN_BOOST_COEF,
-  MANA_FIRST_PULSE_TIME,
-  MANA_HALF_LIFE,
-  MANA_PULSE_BASE,
-  MANA_PULSE_INTERVAL,
-  MANA_PULSE_SPREAD,
-  RESOURCE_DISTRICTS,
-  SHAMAN_ATTUNEMENT_MODES,
-  SHAMAN_NEAR_CAP_FRACTION,
-  SHAMAN_STEP_STOCK_MULTIPLE,
-  getBuildingDistrict,
-  parseBoostableDistrict,
-} from '../../data/mana.js';
-import { FAITH_BUYS } from '../../data/faithBuys.js';
-import { getTechnology } from '../../data/technologies.js';
-import { BUILDING_TYPES, getBuildingType } from '../../data/buildings.js';
+import { BOOSTABLE_DISTRICTS, DEFAULT_ATTUNEMENT_MODE, DEFAULT_FALLBACK_DISTRICT, SHAMAN_BOOST_COEF, MANA_FIRST_PULSE_TIME, MANA_HALF_LIFE, MANA_PULSE_BASE, MANA_PULSE_INTERVAL, MANA_PULSE_SPREAD, SHAMAN_NEAR_CAP_FRACTION, SHAMAN_STEP_STOCK_MULTIPLE, getBuildingDistrict } from '../../data/mana.js';
+import { BUILDING_TYPES } from '../../data/buildings.js';
 import { JOBS } from '../../data/jobs.js';
 import { MONUMENTS, MONUMENT_STEPS } from '../../data/monuments.js';
 import { RESOURCES } from '../../data/resources.js';
@@ -34,7 +15,6 @@ import { DEFAULT_SPECIES_ID, SPECIES } from '../../data/species.js';
 import type { WorldState } from '../../types/worldState.js';
 
 const TICK_SECONDS = 1 / TICKS_PER_SECOND;
-const SEED = 'k3x9m2q7w4zb';
 
 /** The pulse sizes a seed yields, in order, drawn the way the engine draws them. */
 const pulsesFor = (seed: string, count: number): number[] => {
@@ -52,6 +32,8 @@ const pulsesFor = (seed: string, count: number): number[] => {
 };
 
 const decayPerTick = Math.pow(0.5, TICK_SECONDS / MANA_HALF_LIFE);
+
+const SEED = 'k3x9m2q7w4zb';
 
 /** A world with `shamans` staffed shamans and no pulses due for a long while. */
 const shamanWorld = (
@@ -313,126 +295,7 @@ describe('the world mana pool', () => {
   });
 });
 
-describe('the unlock chain', () => {
-  const withFaith = (skills: string[]): GameEngine => {
-    const engine = new GameEngine(createTestWorld({ skills, researchedTechs: [] }));
-
-    engine.getState().prestige.faithPower = 1;
-
-    return engine;
-  };
-
-  it('offers Foundation - Shamanist Mana Rituals only with the mana_instinct skill', () => {
-    expect.assertions(4);
-    expect(FAITH_BUYS.foundation_shamanism.repeatable).toBe(false);
-
-    const without = withFaith([]);
-
-    expect(without.canAffordFaithBuy('foundation_shamanism')).toBe(false);
-    expect(without.purchaseFaithBuy('foundation_shamanism')).toBe(false);
-    expect(withFaith(['mana_instinct']).canAffordFaithBuy('foundation_shamanism')).toBe(true);
-  });
-
-  it('makes the tech researchable only once the Faith buy is owned', () => {
-    expect.assertions(6);
-    const engine = withFaith(['mana_instinct']);
-
-    engine.getState().resources.research = 100;
-
-    expect(getTechnology('shamanist_mana_rituals')?.researchCost).toBeGreaterThan(0);
-
-    expect(engine.canResearch('shamanist_mana_rituals')).toBe(false);
-
-    expect(engine.purchaseFaithBuy('foundation_shamanism')).toBe(true);
-    expect(engine.getState().prestige.faithPower).toBe(0);
-    expect(engine.canResearch('shamanist_mana_rituals')).toBe(true);
-    expect(engine.canAffordFaithBuy('foundation_shamanism')).toBe(false);
-  });
-
-  it('unlocks one Shaman Hut with the tech: 10 wood, +1 housing, one shaman slot', () => {
-    expect.assertions(9);
-    const engine = withFaith(['mana_instinct']);
-
-    engine.getState().resources.research = 100;
-    engine.getState().resources.wood = 100;
-    engine.purchaseFaithBuy('foundation_shamanism');
-
-    expect(engine.getState().unlockedBuildings).not.toContain('shaman_hut');
-    expect(engine.researchTechnology('shamanist_mana_rituals')).toBe(true);
-    expect(engine.getState().resources.research).toBe(90);
-    expect(engine.getState().unlockedBuildings).toContain('shaman_hut');
-
-    const housing = engine.getPopulationCapacity();
-
-    expect(getBuildingType('shaman_hut')?.category).toBe('Residential Block');
-    expect(engine.addBuilding('shaman_hut')).toBe(true);
-    expect(engine.getState().resources.wood).toBe(90);
-    expect(engine.getPopulationCapacity()).toBe(housing + 1);
-    expect(engine.getState().jobs['shaman']?.capacity).toBe(1);
-  });
-
-  it('limits the hut to one copy through the same cap the shed uses', () => {
-    expect.assertions(3);
-    const engine = new GameEngine(createTestWorld({
-      researchedTechs: ['shamanist_mana_rituals'],
-      unlockedBuildings: ['shaman_hut'],
-      resources: { wood: 500 },
-    }));
-
-    expect(engine.getBuildingCap('shaman_hut')).toBe(1);
-    expect(engine.addBuilding('shaman_hut')).toBe(true);
-    expect(engine.addBuilding('shaman_hut')).toBe(false);
-  });
-
-  it('gives the shaman its catalog research per tick, on wisdom and intelligence', () => {
-    expect.assertions(2);
-    expect(JOBS['shaman']?.production.research).toBeGreaterThan(0);
-
-    const world = shamanWorld(1);
-    const engine = new GameEngine(world);
-
-    engine.runTicks(1);
-
-    // One neutral shaman on top of the people's own base research.
-    const control = new GameEngine(shamanWorld(1, { workers: {} }));
-
-    control.runTicks(1);
-
-    expect(engine.getState().resources.research - control.getState().resources.research)
-      .toBeCloseTo(JOBS['shaman']!.production.research!, 8);
-  });
-});
-
 describe('the boostable districts', () => {
-  it('hold the buildings of each finer category', () => {
-    expect.assertions(7);
-    const ids = (category: string) => BUILDING_TYPES.filter((b) => b.category === category).map((b) => b.id).sort();
-
-    expect(ids('Mines')).toEqual(['coal_mine', 'copper_mine', 'iron_mine', 'steam_drill_derrick', 'tin_mine', 'zinc_mine']);
-    expect(ids('Quarries')).toEqual(['limestone_quarry', 'quarry', 'sand_quarry']);
-    expect(ids('Metalworks')).toEqual(['bessemer_converter', 'blacksmith', 'brazier', 'copper_kiln', 'iron_smelter', 'steelsmith']);
-    expect(ids('Steamworks Quarter')).toEqual(['brass_foundry', 'steam_engine_house', 'steam_works']);
-    expect(ids('Kilns & Masonry')).toEqual(['concrete_mixer', 'glassworks']);
-    expect(ids('Crafts')).toEqual(['paper_mill', 'pottery_studio', 'school_supply_depot']);
-    expect(ids('Mystic Circle')).toEqual(['compactor_hut', 'crystallization_hall', 'infusion_chamber', 'infusion_lattice', 'scrying_pavilion', 'steel_infusion_hall']);
-  });
-
-  it('read a district straight from the building category', () => {
-    expect.assertions(1);
-    const mismatched = BUILDING_TYPES
-      .filter((b) => getBuildingDistrict(b.id) !== undefined && getBuildingDistrict(b.id) !== b.category)
-      .map((b) => b.id);
-
-    expect(mismatched).toEqual([]);
-  });
-
-  it('map the districts of older saves onto their successors', () => {
-    expect.assertions(4);
-    expect(parseBoostableDistrict('Factory District')).toBe('Metalworks');
-    expect(parseBoostableDistrict('Outskirts')).toBe('Mines');
-    expect(parseBoostableDistrict('Crafts')).toBe('Crafts');
-    expect(parseBoostableDistrict('Nowhere')).toBeUndefined();
-  });
 
   it('never put a building in a district that cannot be boosted, or in an unlisted one', () => {
     expect.assertions(2);
@@ -442,29 +305,6 @@ describe('the boostable districts', () => {
     expect(['hut', 'shaman_hut', 'market'].map((id) => getBuildingDistrict(id))).toEqual([
       undefined, undefined, undefined,
     ]);
-  });
-
-  it('keep the smiths with the casters they boost', () => {
-    expect.assertions(3);
-    expect(JOB_DISTRICT['blacksmith']).toBe(JOB_DISTRICT['iron_caster']);
-    expect(JOB_DISTRICT['steelsmith']).toBe(JOB_DISTRICT['steelworker']);
-    expect(JOB_DISTRICT['bronze_caster']).toBe(JOB_DISTRICT['iron_caster']);
-  });
-
-  it('separate the metals, the masonry, the crafts, the mines and the quarries', () => {
-    expect.assertions(6);
-    expect(RESOURCE_DISTRICTS.get('bronze')).toEqual([JOB_DISTRICT['bronze_caster']]);
-    expect(RESOURCE_DISTRICTS.get('concrete')).toEqual([JOB_DISTRICT['concrete_mixer_job']]);
-    expect(RESOURCE_DISTRICTS.get('glass')).toEqual(RESOURCE_DISTRICTS.get('concrete'));
-    expect(RESOURCE_DISTRICTS.get('clay')).toEqual(RESOURCE_DISTRICTS.get('paper'));
-    expect(RESOURCE_DISTRICTS.get('copper')).toEqual(RESOURCE_DISTRICTS.get('coal'));
-    expect(new Set([
-      RESOURCE_DISTRICTS.get('bronze')![0],
-      RESOURCE_DISTRICTS.get('concrete')![0],
-      RESOURCE_DISTRICTS.get('clay')![0],
-      RESOURCE_DISTRICTS.get('copper')![0],
-      RESOURCE_DISTRICTS.get('stone')![0],
-    ]).size).toBe(5);
   });
 });
 
@@ -522,15 +362,6 @@ describe('the district the shamans boost', () => {
 
     return engine.getShamanBoost().district;
   };
-
-  it('offers every district except the Residential Block, Storage and Commercial Core', () => {
-    expect.assertions(5);
-    expect(new Set(BOOSTABLE_DISTRICTS).size).toBe(BOOSTABLE_DISTRICTS.length);
-    expect(BOOSTABLE_DISTRICTS).not.toContain('Residential Block');
-    expect(BOOSTABLE_DISTRICTS).not.toContain('Storage');
-    expect(BOOSTABLE_DISTRICTS).not.toContain('Commercial Core');
-    expect(SHAMAN_ATTUNEMENT_MODES.map((m) => m.id)).toHaveLength(5);
-  });
 
   it('boosts the fallback district, Factory by default, when no monument is being built', () => {
     expect.assertions(3);

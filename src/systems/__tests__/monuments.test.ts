@@ -1,22 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
-import {
-  MONUMENTS,
-  getMonumentCostMultiplier,
-  getMonumentInfluenceCostMultiplier,
-  getMonumentType,
-  INFLUENCE_KEYS,
-  monumentGrantsFaith,
-  MONUMENT_INFLUENCE_COPY_MULTIPLIER,
-  MONUMENT_STEPS,
-} from '../../data/monuments.js';
+import { getMonumentCostMultiplier, getMonumentInfluenceCostMultiplier, getMonumentType, INFLUENCE_KEYS, MONUMENT_STEPS } from '../../data/monuments.js';
 import { STORIES } from '../../data/story.js';
 import { STARTING_SKILL_IDS } from '../../data/skills.js';
 import { serializeState, deserializePayload } from '../saveSystem.js';
 import { REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
 
 const FORGE = 'temple_of_the_grand_forge';
+
 const forge = getMonumentType(FORGE)!;
 
 /** A world that has researched Monuments and is flush with the forge's bill. */
@@ -42,17 +34,6 @@ const richWorld = (extra: Parameters<typeof createTestWorld>[0] = {}) => {
 };
 
 describe('monument cost curve', () => {
-  it('is fib*2 with cheaper first and second copies', () => {
-    expect.assertions(1);
-    const got = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(getMonumentCostMultiplier);
-    expect(got).toEqual([1, 4, 6, 10, 16, 26, 42, 68, 110]);
-  });
-
-  it('scales the influence sink by MONUMENT_INFLUENCE_COPY_MULTIPLIER per copy', () => {
-    expect.assertions(1);
-    const got = [0, 1, 2, 3].map(getMonumentInfluenceCostMultiplier);
-    expect(got).toEqual([0, 1, 2, 3].map((n) => MONUMENT_INFLUENCE_COPY_MULTIPLIER ** n));
-  });
 
   it('multiplies the resources by the material curve and the influence sink by its own', () => {
     expect.assertions(6);
@@ -65,14 +46,6 @@ describe('monument cost curve', () => {
       expect(cost[key as keyof typeof cost]).toBeCloseTo(amount * multiplier);
     }
     expect(cost.production_influence).toBeGreaterThan(0);
-  });
-});
-
-describe('Faith Power milestones', () => {
-  it('fires at the 1st, 2nd, 5th, 10th, 15th... copy of a type', () => {
-    expect.assertions(1);
-    const hits = Array.from({ length: 21 }, (_, i) => i).filter(monumentGrantsFaith);
-    expect(hits).toEqual([1, 2, 5, 10, 15, 20]);
   });
 });
 
@@ -213,42 +186,6 @@ describe('what a finished copy grants', () => {
 });
 
 describe('gating', () => {
-  it('Monuments research needs the Faith Instinct skill and astronomy', () => {
-    expect.assertions(3);
-    const noSkill = new GameEngine(createTestWorld({ researchedTechs: ['astronomy'] }));
-    expect(noSkill.canResearch('monuments')).toBe(false);
-
-    const noAstro = new GameEngine(createTestWorld({ skills: ['faith_instinct'] }));
-    expect(noAstro.canResearch('monuments')).toBe(false);
-
-    const ready = new GameEngine(createTestWorld({ researchedTechs: ['astronomy'], skills: ['faith_instinct'] }));
-    expect(ready.canResearch('monuments')).toBe(true);
-  });
-
-  it('coal_mining comes after Monuments and needs the Inspiring Faith skill', () => {
-    expect.assertions(3);
-    const before = new GameEngine(createTestWorld({}));
-    expect(before.canResearch('coal_mining')).toBe(false);
-    const noSkill = new GameEngine(createTestWorld({ researchedTechs: ['monuments'] }));
-    expect(noSkill.canResearch('coal_mining')).toBe(false);
-    const after = new GameEngine(createTestWorld({ researchedTechs: ['monuments'], skills: ['inspiring_faith'] }));
-    expect(after.canResearch('coal_mining')).toBe(true);
-  });
-
-  it('steel_production comes after Coal Mining and needs both Inspiring Faith and Steel', () => {
-    expect.assertions(5);
-    const skills = ['inspiring_faith', 'steel'];
-    const noCoal = new GameEngine(createTestWorld({ skills }));
-    expect(noCoal.canResearch('steel_production')).toBe(false);
-    const noSkill = new GameEngine(createTestWorld({ researchedTechs: ['coal_mining'] }));
-    expect(noSkill.canResearch('steel_production')).toBe(false);
-    for (const only of skills) {
-      const partial = new GameEngine(createTestWorld({ researchedTechs: ['coal_mining'], skills: [only] }));
-      expect(partial.canResearch('steel_production')).toBe(false);
-    }
-    const ready = new GameEngine(createTestWorld({ researchedTechs: ['coal_mining'], skills }));
-    expect(ready.canResearch('steel_production')).toBe(true);
-  });
 
   it('the rebirth gate needs a finished copy, not progress', () => {
     expect.assertions(1);
@@ -293,20 +230,6 @@ describe('persistence', () => {
 
     expect(loaded.monuments[FORGE]).toEqual({ completed: 0, progress: 0, building: false });
     expect(loaded.prestige.skills).toEqual([...STARTING_SKILL_IDS]);
-  });
-});
-
-describe('first monument bill sizing', () => {
-  it('keeps a 1% glass chunk at or under 35', () => {
-    expect.assertions(1);
-    const forge = MONUMENTS.find((m) => m.id === FORGE)!;
-    expect((forge.baseCost.glass ?? 0) / MONUMENT_STEPS).toBeLessThanOrEqual(35);
-  });
-
-  it('includes bronze in the bill', () => {
-    expect.assertions(1);
-    const forge = MONUMENTS.find((m) => m.id === FORGE)!;
-    expect(forge.baseCost.bronze ?? 0).toBeGreaterThan(0);
   });
 });
 

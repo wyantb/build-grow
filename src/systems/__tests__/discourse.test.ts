@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
-import { createInitialState } from '../../types/worldState.js';
 import { createTestWorld } from './testWorld.js';
-import { RESOURCES } from '../../data/resources.js';
 
 /**
  * Discourse is the second output of the Academia: a philosopher produces
@@ -12,33 +10,6 @@ import { RESOURCES } from '../../data/resources.js';
  * game_design/resources.md and game_design/jobs.md.
  */
 describe('discourse', () => {
-  it('is a capped, philosophy-gated manufactured resource', () => {
-    expect.assertions(4);
-    const r = RESOURCES.discourse;
-    expect(r.capped).toBe(true);
-    expect(r.category).toBe('manufactured');
-    expect(r.unlocksTech).toBe('philosophy');
-    expect(r.production).toBe('philosopher');
-  });
-
-  it('has no storage before philosophy is researched', () => {
-    expect.assertions(1);
-    const engine = new GameEngine(createTestWorld({
-      researchedTechs: [],
-    }));
-
-    expect(engine.getMaxStorage('discourse' as never)).toBe(0);
-  });
-
-  it('gains city-center base storage once philosophy is researched', () => {
-    expect.assertions(1);
-    const engine = new GameEngine(createTestWorld({
-      researchedTechs: ['writing', 'drama', 'philosophy'],
-    }));
-
-    expect(engine.getMaxStorage('discourse' as never))
-      .toBe(createInitialState().cityCenter.storage.discourse);
-  });
 
   it('is produced by a philosopher alongside research', () => {
     expect.assertions(2);

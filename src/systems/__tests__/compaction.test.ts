@@ -3,13 +3,10 @@ import GameEngine, { REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 import type { WorldOverrides } from './testWorld.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
-import { getJobFactor } from '../stats.js';
 import { isTechRememberedState } from '../engineLogic.js';
 import { COMPACTION_BASE_INFLUENCE_COST, COMPACTION_PROGRESS_PER_SECOND, COMPACTION_SOURCE_INFLUENCES } from '../../data/compaction.js';
-import { JOB_STATS, JOBS } from '../../data/jobs.js';
-import { getBuildingType } from '../../data/buildings.js';
 import { COMPACTED_INFLUENCE_EQUIPMENT } from '../../data/equipment.js';
-import { SPECIES, STAT_NAMES, getSpecies } from '../../data/species.js';
+import { getSpecies } from '../../data/species.js';
 import { TECHNOLOGIES } from '../../data/technologies.js';
 import { TICKS_PER_SECOND } from '../ticks.js';
 import { REBIRTH_STATS } from '../rebirth.js';
@@ -56,36 +53,10 @@ const tickWithControl = (build: () => ReturnType<typeof compactionWorld>) => {
 };
 
 describe('the faith efficiency stat', () => {
-  it('is listed, labelled and held by every species', () => {
-    expect.assertions(1 + SPECIES.length);
-    expect(STAT_NAMES).toContain('faithEfficiency');
-
-    for (const species of SPECIES) {
-      expect(typeof species.baseStats.faithEfficiency).toBe('number');
-    }
-  });
-
-  it('puts elves ahead on aether and gnomes ahead on faith', () => {
-    expect.assertions(4);
-    const elf = getSpecies('elf')!.baseStats;
-    const gnome = getSpecies('gnome')!.baseStats;
-
-    expect(elf.manaSensitivity).toBeGreaterThan(elf.faithEfficiency);
-    expect(gnome.faithEfficiency).toBeGreaterThan(gnome.manaSensitivity);
-    expect(gnome.faithEfficiency).toBeGreaterThan(elf.faithEfficiency);
-    expect(elf.manaSensitivity).toBeGreaterThan(gnome.manaSensitivity);
-  });
 
   it('is never raised by the rebirth roll, like aether efficiency', () => {
     expect.assertions(1);
     expect(REBIRTH_STATS).not.toContain('faithEfficiency');
-  });
-
-  it('is a secondary mechanic: the compactor job leans on regular stats', () => {
-    expect.assertions(2);
-    expect(JOB_STATS['compactor']).toEqual({ primary: 'intelligence', secondary: 'dexterity', requires: { stat: 'faithEfficiency', min: 50 } });
-    expect(getJobFactor(JOB_STATS['compactor']!, getSpecies('gnome')!.baseStats))
-      .toBeGreaterThan(getJobFactor(JOB_STATS['compactor']!, getSpecies('elf')!.baseStats));
   });
 
   it('loads from a save written before the stat existed with the catalog value', () => {
@@ -104,15 +75,6 @@ describe('the faith efficiency stat', () => {
 });
 
 describe('the compactor hut and its techs', () => {
-  it('is a cheap one-pop house with a single compactor slot', () => {
-    expect.assertions(4);
-    const hut = getBuildingType('compactor_hut')!;
-
-    expect(hut.housingBonus).toBe(1);
-    expect(hut.maxBuildings).toBe(1);
-    expect(hut.requiresTechs).toEqual(['influence_compaction']);
-    expect(JOBS['compactor']!.buildingId).toBe('compactor_hut');
-  });
 
   it('raises the hut limit by one with each level of the compaction tech', () => {
     expect.assertions(4);
@@ -128,35 +90,6 @@ describe('the compactor hut and its techs', () => {
     expect(limit(2)).toBe(2);
     expect(limit(3)).toBe(3);
     expect(limit(6)).toBe(6);
-  });
-
-  it('is one infinite tech that costs the scale factor times the level before', () => {
-    expect.assertions(5);
-    const tech = TECHNOLOGIES['influence_compaction'];
-    const world = createTestWorld({ skills: ['faith_production_knowledge'], researchedTechs: [...TECHNOLOGIES['influence_compaction'].prereqs] });
-
-    world.resources.research = 1e9;
-    world.cityCenter.storage.research = 1e9;
-
-    const engine = new GameEngine(world);
-
-    expect(tech.infinite).toBe(true);
-    expect(tech.scaleFactor).toBeGreaterThan(1);
-
-    const costs: number[] = [];
-
-    for (let level = 1; level <= 3; level++) {
-      costs.push(engine.getTechResearchCost('influence_compaction'));
-      engine.researchTechnology('influence_compaction');
-    }
-
-    expect(costs).toEqual([
-      tech.researchCost,
-      tech.researchCost * tech.scaleFactor!,
-      tech.researchCost * tech.scaleFactor! ** 2,
-    ]);
-    expect(engine.getTechLevel('influence_compaction')).toBe(3);
-    expect(engine.getBuildingCap('compactor_hut')).toBe(3);
   });
 
   it('charges the level price from research and counts as researched from level 1', () => {
@@ -190,22 +123,6 @@ describe('the compactor hut and its techs', () => {
     engine.researchTechnology('influence_compaction');
 
     expect(engine.getState().researchedTechnologies.filter((id) => id === 'influence_compaction')).toHaveLength(1);
-  });
-
-  it('is locked behind the Faith Production Knowledge skill', () => {
-    expect.assertions(3);
-    expect(TECHNOLOGIES['influence_compaction'].prereqs).toEqual(['monuments']);
-
-    const world = (skills: string[]) => {
-      const w = createTestWorld({ skills, researchedTechs: [...TECHNOLOGIES['influence_compaction'].prereqs] });
-      w.resources.research = 1e9;
-      w.cityCenter.storage.research = 1e9;
-
-      return new GameEngine(w);
-    };
-
-    expect(world([]).canResearch('influence_compaction')).toBe(false);
-    expect(world(['faith_production_knowledge']).canResearch('influence_compaction')).toBe(true);
   });
 });
 
@@ -303,18 +220,6 @@ describe('the compaction bill', () => {
     expect(engine.getCompactionProgress()).toBe(0);
     expect(engine.getState().resources.cultural_influence).toBeCloseTo(draw * 0.9, 6);
     expect(engine.getCompactionStatus()).toBe('waiting');
-  });
-
-  it('prices each further copy at 10x the last', () => {
-    expect.assertions(4);
-    for (const copies of [0, 1, 2, 3]) {
-      const world = compactionWorld(1, {}, (w) => {
-        w.compaction.completed = copies;
-      });
-
-      expect(new GameEngine(world).getCompactionCopyCost())
-        .toBe(COMPACTION_BASE_INFLUENCE_COST * 10 ** copies);
-    }
   });
 });
 

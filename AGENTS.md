@@ -27,6 +27,11 @@ before modifying the systems it describes:
 | Technology | `game_design/technology.md` | Per-person research generation, research storage, period tags (incl. Classical/Steel), the Glass/Observatory chain |
 | Challenges | `game_design/challenges.md` | Challenge ideas (not built): type, restrictions, goal, limit, reward; the village/monument tech gates |
 
+The docs describe mechanics and formulas and name the def, prop or constant
+that holds a value (`COST_SCALE_FACTOR`, `MONUMENT_STEPS`); they do not
+restate exact costs, rates, thresholds, multipliers or counts, which live in
+`src/data` and the engine and are tuned often.
+
 When implementing or refactoring features that touch buildings, jobs, markets etc read
 the matching doc first and keep the implementation consistent with it. If the
 doc and code drift, fix the doc or the code — but do not change both in
@@ -446,6 +451,18 @@ Anything with a rule, a rate, a capacity, or a settlement order belongs in
 - **Do not test math by UI clicking.** Resource rates, market settlement, and
   capacity limits are engine rules; assert them in Vitest. Reading a
   computed number off the screen is not a test.
+- **`src/data` and the engine are the source of truth for numbers.** Costs,
+  rates, thresholds, multipliers and counts change often. Tests do not
+  restate them as literals; when a test needs one it reads it from the def
+  (`JOBS`, `BUILDING_TYPES`, `TECHNOLOGIES`, `createInitialState()`, the
+  exported constants).
+- **Do not test data wiring.** A test that only enumerates what is visible in
+  `src/data` or in the game UI (a tech's prereqs or period, `requiresTechs`, a
+  building granting its job slot, storage appearing once a tech is researched)
+  is not written when the content follows a stock scheme. Test novel
+  mechanics and engine behavior: rules with a settlement order, a gate, a
+  formula, an interaction between systems. Catalog-wide invariants in the
+  type system or a single invariant test cover the rest.
 - **Story tests assert the id of the beat that fired, never its copy.** The
   copy is placeholder text that gets rewritten freely, so a test checks
   `hasStoryEntry(STORIES.x.id)` (or an entry's `id`), not its `text`.

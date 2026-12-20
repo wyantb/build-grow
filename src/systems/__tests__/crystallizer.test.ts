@@ -2,12 +2,9 @@ import { describe, expect, it } from 'vitest';
 import GameEngine, { REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 import { getManaCaptures } from '../manaSystem.js';
-import { getBuildingType, getBuildingCap } from '../../data/buildings.js';
-import { EQUIPMENT, EQUIPMENT_SKILL_ID, getEquipmentCost } from '../../data/equipment.js';
+import { EQUIPMENT_SKILL_ID } from '../../data/equipment.js';
 import { JOBS } from '../../data/jobs.js';
-import { getAetherFloorCost, isBoostableDistrict } from '../../data/mana.js';
-import { RESOURCES } from '../../data/resources.js';
-import { TECHNOLOGIES } from '../../data/technologies.js';
+import { getAetherFloorCost } from '../../data/mana.js';
 import { TICKS_PER_SECOND } from '../ticks.js';
 import type { WorldState } from '../../types/worldState.js';
 
@@ -30,36 +27,6 @@ const crystalWorld = (overrides: { pool?: number; floor?: number; workers?: numb
 const crystalRate = (engine: GameEngine): number => engine.getTickRates().aether_crystals;
 
 describe('the Aether Crystallizer chain', () => {
-  it('puts the compactor hut, scrying pavilion, infusion chamber and hall in the Mystic Circle', () => {
-    expect.assertions(4);
-    expect(getBuildingType('compactor_hut')?.category).toBe('Mystic Circle');
-    expect(getBuildingType('scrying_pavilion')?.category).toBe('Mystic Circle');
-    expect(getBuildingType('infusion_chamber')?.category).toBe('Mystic Circle');
-    expect(getBuildingType('crystallization_hall')?.category).toBe('Mystic Circle');
-  });
-
-  it('is never a district the shaman boosts', () => {
-    expect.assertions(1);
-    expect(isBoostableDistrict('Mystic Circle')).toBe(false);
-  });
-
-  it('is a compacted influence equipment locked by the village 5 skill', () => {
-    expect.assertions(3);
-    expect(getEquipmentCost('aether_crystallizer')).toBeGreaterThan(0);
-    expect(EQUIPMENT['aether_crystallizer'].requiresSkills).toEqual(['mana_knowledge']);
-    expect(RESOURCES.aether_crystals.capped).toBe(false);
-  });
-
-  it('unlocks an infinite Fusion Age tech whose level the equipment caps', () => {
-    expect.assertions(5);
-    const tech = TECHNOLOGIES.aether_crystallization;
-
-    expect(tech.researchCost).toBeGreaterThan(0);
-    expect(tech.period).toBe('fusion_age');
-    expect(tech.infinite).toBe(true);
-    expect(tech.requiresEquipment).toEqual(['aether_crystallizer']);
-    expect(tech.levelCapEquipment).toBe('aether_crystallizer');
-  });
 
   it('cannot be researched without the equipment, and stops at the number worn', () => {
     expect.assertions(4);
@@ -78,16 +45,6 @@ describe('the Aether Crystallizer chain', () => {
     one.getState().equipment['aether_crystallizer'] = 2;
 
     expect(one.canResearch('aether_crystallization')).toBe(true);
-  });
-
-  it('allows as many halls as the tech has levels, and gives each two crystallizers', () => {
-    expect.assertions(3);
-    const engine = new GameEngine(crystalWorld());
-
-    expect(getBuildingCap(getBuildingType('crystallization_hall')!, new Set(engine.getState().researchedTechnologies), engine.getState().buildingCounts, engine.getState().techLevels)).toBe(1);
-    expect(engine.getState().jobs['crystallizer']!.capacity)
-      .toBe(1 + getBuildingType('crystallization_hall')!.extraJobSlots!['crystallizer']!);
-    expect(getBuildingType('crystallization_hall')?.housingBonus).toBeUndefined();
   });
 
   it('forms crystals in proportion to the aether captured, with no minimum', () => {
@@ -139,18 +96,6 @@ describe('spending crystals at time travel', () => {
 
     return engine;
   };
-
-  it('buys the equipment for 2 compacted influence a copy', () => {
-    expect.assertions(4);
-    const engine = travelWorld(0);
-    engine.beginRebirth();
-    engine.getState().pendingRebirth!.compactedInfluence = 3;
-
-    expect(engine.setEquipmentAllocation('aether_crystallizer', 1)).toBe(true);
-    expect(engine.getUnallocatedCompactedInfluence()).toBe(1);
-    expect(engine.setEquipmentAllocation('aether_crystallizer', 2)).toBe(false);
-    expect(engine.confirmRebirth()).toBe(false);
-  });
 
   it('refuses the equipment without the village 5 skill', () => {
     expect.assertions(1);

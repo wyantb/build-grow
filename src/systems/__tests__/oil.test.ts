@@ -7,7 +7,6 @@ import { JOBS } from '../../data/jobs.js';
 import { isSkillHidden } from '../../data/skills.js';
 import { RESOURCES } from '../../data/resources.js';
 import { STORIES } from '../../data/story.js';
-import { TECHNOLOGIES, TECH_PERIODS } from '../../data/technologies.js';
 import { TICKS_PER_SECOND } from '../ticks.js';
 import type { WorldState } from '../../types/worldState.js';
 
@@ -45,15 +44,6 @@ const oilWorld = ({ drillers = 1, engineers = 1, diviners = 1, pool = 1000, oil 
 const oilRate = (engine: GameEngine): number => engine.getTickRates().oil;
 
 describe('the Fusion Age oil line', () => {
-  it('puts Divine for Oil and Drill for Oil in the Fusion Age', () => {
-    expect.assertions(6);
-    expect(TECH_PERIODS.fusion_age.name).toBe('Fusion Age');
-    expect(TECHNOLOGIES.divination_oil.period).toBe('fusion_age');
-    expect(TECHNOLOGIES.drill_oil.period).toBe('fusion_age');
-    expect(TECHNOLOGIES.divination_oil.prereqs).toEqual(['professional_explorers', 'steam_engine', 'divination_deep']);
-    expect(TECHNOLOGIES.drill_oil.prereqs).toEqual(['divination_oil']);
-    expect(TECHNOLOGIES.drill_oil.researchCost).toBeLessThan(TECHNOLOGIES.divination_oil.researchCost);
-  });
 
   it('fires a story beat once when Divine for Oil is researched', () => {
     expect.assertions(2);

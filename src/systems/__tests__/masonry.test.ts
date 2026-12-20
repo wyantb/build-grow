@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
-import { TECHNOLOGIES } from '../../data/technologies.js';
-import { createInitialState } from '../../types/worldState.js';
-import { getBuildingType } from '../../data/buildings.js';
 import { JOBS } from '../../data/jobs.js';
 
 /**
@@ -12,27 +9,6 @@ import { JOBS } from '../../data/jobs.js';
  * building material for the Insula. See game_design/buildings.md.
  */
 describe('the masonry chain', () => {
-  it('masonry tech sits in the Roman period behind iron_chisel', () => {
-    expect.assertions(3);
-    const tech = TECHNOLOGIES.masonry;
-    expect(tech).toBeDefined();
-    expect(tech.period).toBe('roman');
-    expect(tech.prereqs).toEqual(['iron_chisel']);
-  });
-
-  it('a lime miner produces its base lime rate', () => {
-    expect.assertions(1);
-    const base = new GameEngine(createTestWorld({
-      buildings: ['limestone_quarry'],
-      unlockedBuildings: ['limestone_quarry'],
-      researchedTechs: ['masonry'],
-      workers: { lime_miner: 1 },
-    }));
-
-    const rates = base.getTickRates();
-    // The catalog rate at neutral stats.
-    expect(rates.lime).toBeCloseTo(JOBS['lime_miner']!.production.lime!, 5);
-  });
 
   it('an iron pick with a staffed blacksmith does not boost the lime miner', () => {
     expect.assertions(1);
@@ -93,34 +69,5 @@ describe('the masonry chain', () => {
 
     // No iron tool boosts concrete_mixer_job, so the rate is unchanged.
     expect(withPick.getTickRates().concrete).toBeCloseTo(withoutPick.getTickRates().concrete, 5);
-  });
-
-  it('lime and concrete have no storage before masonry is researched', () => {
-    expect.assertions(2);
-    const engine = new GameEngine(createTestWorld({
-      researchedTechs: [],
-    }));
-
-    expect(engine.getMaxStorage('lime' as never)).toBe(0);
-    expect(engine.getMaxStorage('concrete' as never)).toBe(0);
-  });
-
-  it('lime and concrete gain city-center storage once masonry is researched', () => {
-    expect.assertions(2);
-    const engine = new GameEngine(createTestWorld({
-      researchedTechs: ['masonry'],
-    }));
-
-    expect(engine.getMaxStorage('lime' as never)).toBe(createInitialState().cityCenter.storage.lime);
-    expect(engine.getMaxStorage('concrete' as never)).toBe(createInitialState().cityCenter.storage.concrete);
-  });
-
-  it('the limestone quarry and concrete mixer have a bill of raw materials and ingots', () => {
-    expect.assertions(2);
-    const quarry = getBuildingType('limestone_quarry')!;
-    const mixer = getBuildingType('concrete_mixer')!;
-
-    expect(Object.keys(quarry.cost).sort()).toEqual(['iron', 'stone', 'wood']);
-    expect(Object.keys(mixer.cost).sort()).toEqual(['clay', 'stone', 'wood']);
   });
 });

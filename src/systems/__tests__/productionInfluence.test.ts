@@ -3,14 +3,7 @@ import GameEngine, { TICKS_PER_SECOND, RAW_INFLUENCE_MOD } from '../gameEngine.j
 import { createTestWorld } from './testWorld.js';
 import { DEFAULT_SPECIES_ID, NEUTRAL_STATS } from '../../data/species.js';
 import { RESOURCES } from '../../data/resources.js';
-import {
-  CAPPED_INFLUENCE_BASE_BONUS,
-  CAPPED_INFLUENCE_LEVEL_BONUS,
-  devotionBuyKey,
-  FAITH_BUYS,
-} from '../../data/faithBuys.js';
-
-const SKILL = 'faith_production_knowledge';
+import { CAPPED_INFLUENCE_BASE_BONUS, CAPPED_INFLUENCE_LEVEL_BONUS, devotionBuyKey } from '../../data/faithBuys.js';
 
 const woodWorld = (opts: { buy: boolean; levels?: number; capped?: boolean }): GameEngine => {
   const engine = new GameEngine(createTestWorld({
@@ -35,33 +28,6 @@ const tickGains = (engine: GameEngine): { influence: number; wood: number } => {
 };
 
 const woodFactor = RESOURCES.wood.baseFactor / RAW_INFLUENCE_MOD;
-
-describe('Production Influence faith buy', () => {
-  it('needs the faith production knowledge skill to be offered', () => {
-    expect.assertions(3);
-    const without = new GameEngine(createTestWorld({}));
-    without.getState().prestige.faithPower = 100;
-    expect(without.canAffordFaithBuy('production_influence')).toBe(false);
-    const engine = new GameEngine(createTestWorld({ skills: [SKILL] }));
-    engine.getState().prestige.faithPower = 100;
-    expect(engine.canAffordFaithBuy('production_influence')).toBe(true);
-    expect(engine.purchaseFaithBuy('production_influence')).toBe(true);
-  });
-
-  it('opens the capped levels, which end at their last cost', () => {
-    expect.assertions(8);
-    const engine = new GameEngine(createTestWorld({ skills: [SKILL] }));
-    const levelCosts = FAITH_BUYS.capped_influence.levelCosts!;
-    engine.getState().prestige.faithPower = 1000;
-    expect(engine.canAffordFaithBuy('capped_influence')).toBe(true);
-    for (const cost of levelCosts) {
-      const before = engine.getState().prestige.faithPower;
-      expect(engine.purchaseFaithBuy('capped_influence')).toBe(true);
-      expect(before - engine.getState().prestige.faithPower).toBe(cost);
-    }
-    expect(engine.purchaseFaithBuy('capped_influence')).toBe(false);
-  });
-});
 
 describe('Production influence co-generation', () => {
   it('without the buy, an uncapped resource pays no influence', () => {

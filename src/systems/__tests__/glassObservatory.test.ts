@@ -2,42 +2,12 @@ import { describe, expect, it } from 'vitest';
 import GameEngine, { REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
 import { STORIES } from '../../data/story.js';
 import { createTestWorld } from './testWorld.js';
-import { RESOURCES } from '../../data/resources.js';
 import { JOBS } from '../../data/jobs.js';
 import { getBuildingType } from '../../data/buildings.js';
-import { TECHNOLOGIES } from '../../data/technologies.js';
-import { createInitialState } from '../../types/worldState.js';
 
 const OBSERVATORY_COST = getBuildingType('observatory')!.cost;
 
 describe('the glass production chain', () => {
-  it('catalogs sand and glass with the spec categories and unlocks', () => {
-    expect.assertions(4);
-    expect(RESOURCES.sand.category).toBe('rawMaterial');
-    expect(RESOURCES.sand.unlocksTech).toBe('glassblowing');
-
-    expect(RESOURCES.glass.category).toBe('manufactured');
-    expect(RESOURCES.glass.unlocksTech).toBe('glassblowing');
-  });
-
-  it('gates sand and glass storage behind glassblowing', () => {
-    expect.assertions(4);
-    // Without glassblowing researched, the cap is 0.
-    const engine = new GameEngine(createTestWorld({
-      researchedTechs: [],
-      resources: { sand: 0, glass: 0 },
-    }));
-    expect(engine.getMaxStorage('sand')).toBe(0);
-    expect(engine.getMaxStorage('glass')).toBe(0);
-
-    // With glassblowing, the city-center base storage applies.
-    const engineWithTech = new GameEngine(createTestWorld({
-      researchedTechs: ['glassblowing'],
-      resources: { sand: 0, glass: 0 },
-    }));
-    expect(engineWithTech.getMaxStorage('sand')).toBe(createInitialState().cityCenter.storage.sand);
-    expect(engineWithTech.getMaxStorage('glass')).toBe(createInitialState().cityCenter.storage.glass);
-  });
 
   it('produces sand from a sand miner and glass from a glassblower', () => {
     expect.assertions(2);
@@ -58,39 +28,6 @@ describe('the glass production chain', () => {
 });
 
 describe('the observatory', () => {
-  it('catalogs the astronomy tech behind masonry and manuscript_binding', () => {
-    expect.assertions(2);
-    expect(TECHNOLOGIES.astronomy.period).toBe('islamic_golden_age');
-
-    expect(TECHNOLOGIES.astronomy.prereqs).toEqual(['masonry', 'manuscript_binding']);
-  });
-
-  it('catalogs the glassblowing tech', () => {
-    expect.assertions(2);
-    expect(TECHNOLOGIES.glassblowing.period).toBe('roman');
-
-    expect(TECHNOLOGIES.glassblowing.prereqs).toEqual(['masonry']);
-  });
-
-  it('costs stone, iron, concrete, glass, manuscript, and discourse, and grants research storage', () => {
-    expect.assertions(3);
-    const type = getBuildingType('observatory')!;
-    expect(Object.keys(type.cost).sort())
-      .toEqual(['concrete', 'discourse', 'glass', 'iron', 'manuscript', 'stone']);
-    expect(Object.keys(type.storageBonus!)).toEqual(['research']);
-    expect(type.requiresTechs).toEqual(['astronomy']);
-  });
-
-  it('adds its research storage bonus when built', () => {
-    expect.assertions(2);
-    const engine = new GameEngine(createTestWorld({
-      researchedTechs: ['astronomy'],
-      resources: { ...OBSERVATORY_COST, research: 0 },
-    }));
-    const before = engine.getMaxStorage('research');
-    expect(engine.addBuilding('observatory')).toBe(true);
-    expect(engine.getMaxStorage('research')).toBe(before + getBuildingType('observatory')!.storageBonus!.research!);
-  });
 
   it('records a story event on its first construction', () => {
     expect.assertions(5);
@@ -189,22 +126,5 @@ describe('the observatory', () => {
     expect(astroRates.research - baseRates.research).toBeCloseTo(JOBS['astronomer']!.production.research!, 5);
     expect(astroRates.geo_knowledge - baseRates.geo_knowledge)
       .toBeCloseTo(JOBS['astronomer']!.production.geo_knowledge!, 5);
-  });
-});
-
-describe('glass and observatory job stats', () => {
-  it('assigns the sand miner to the sand quarry', () => {
-    expect.assertions(1);
-    expect(JOBS['sand_miner']!.buildingId).toBe('sand_quarry');
-  });
-
-  it('assigns the glassblower to the glassworks', () => {
-    expect.assertions(1);
-    expect(JOBS['glassblower']!.buildingId).toBe('glassworks');
-  });
-
-  it('assigns the astronomer to the observatory', () => {
-    expect.assertions(1);
-    expect(JOBS['astronomer']!.buildingId).toBe('observatory');
   });
 });

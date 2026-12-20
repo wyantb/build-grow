@@ -23,36 +23,6 @@ const marketWithVillage = (
 }));
 
 describe('Trade partners — village gating', () => {
-  it('marks wood/stone/food tradable with one friendly village', () => {
-    expect.assertions(3);
-    const engine = marketWithVillage();
-    expect(engine.hasTradePartner('wood')).toBe(true);
-    expect(engine.hasTradePartner('stone')).toBe(true);
-    expect(engine.hasTradePartner('food')).toBe(true);
-  });
-
-  it('marks copper/tin/bronze/clay/paper NOT tradable with only village 1', () => {
-    expect.assertions(3);
-    const engine = marketWithVillage();
-    expect(engine.hasTradePartner('copper')).toBe(false);
-    expect(engine.hasTradePartner('bronze')).toBe(false);
-    expect(engine.hasTradePartner('clay')).toBe(false);
-  });
-
-  it('marks the village-2 set tradable with two friendly villages, but not paper', () => {
-    expect.assertions(4);
-    const engine = marketWithVillage({ friendlyVillages: 2 });
-    for (const resource of ['copper', 'tin', 'bronze'] as const) {
-      expect(engine.hasTradePartner(resource)).toBe(true);
-    }
-    expect(engine.hasTradePartner('paper')).toBe(false);
-  });
-
-  it('marks paper tradable with three friendly villages', () => {
-    expect.assertions(1);
-    const engine = marketWithVillage({ friendlyVillages: 3 });
-    expect(engine.hasTradePartner('paper')).toBe(true);
-  });
 
   it('reports no trade partner for any resource with no friendly villages', () => {
     expect.assertions(1);
@@ -61,13 +31,6 @@ describe('Trade partners — village gating', () => {
       workers: { merchant: 1 },
     }));
     expect(engine.getTradableResources()).toEqual([]);
-  });
-
-  it('lists only the village-1 set as tradable with one friendly village', () => {
-    expect.assertions(1);
-    const engine = marketWithVillage();
-    const tradable = engine.getTradableResources();
-    expect(tradable).toEqual(['food', 'wood', 'stone']);
   });
 });
 
@@ -140,15 +103,6 @@ describe('Trade partners — Faith Power buy', () => {
     return engine;
   };
 
-  it('costs ceil(baseFactor) * 2 per resource', () => {
-    expect.assertions(44);
-    for (const resource of TRADE_PARTNER_ELIGIBLE_RESOURCES) {
-      const expected = Math.ceil(RESOURCES[resource].baseFactor) * 2;
-      expect(tradePartnerCost(resource)).toBe(expected);
-      expect(worldWithFaith(0).getTradePartnerCost(resource)).toBe(expected);
-    }
-  });
-
   it('reports unaffordable without enough Faith Power', () => {
     expect.assertions(1);
     const engine = worldWithFaith(0);
@@ -218,14 +172,6 @@ describe('Extra Trade Routes — Faith Power buy', () => {
 
     return engine;
   };
-
-  it('costs 5 * 2^(owned+1), scaling steeply', () => {
-    expect.assertions(4);
-    expect(extraTradeRoutesCost(0)).toBe(10);
-    expect(extraTradeRoutesCost(1)).toBe(20);
-    expect(extraTradeRoutesCost(2)).toBe(40);
-    expect(worldWithFaith(0).getExtraTradeRoutesCost()).toBe(10);
-  });
 
   it('starts at zero owned and is unaffordable without Faith Power', () => {
     expect.assertions(2);

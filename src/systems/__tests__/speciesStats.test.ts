@@ -233,31 +233,6 @@ describe('the worked examples from the design', () => {
 });
 
 describe('a job with the stats of the design', () => {
-  it('gives the lumberjack strength and dexterity', () => {
-    expect.assertions(1);
-    expect(JOB_STATS['lumberjack']).toEqual({ primary: 'strength', secondary: 'dexterity' });
-  });
-
-  it('gives the quarrier strength and constitution', () => {
-    expect.assertions(1);
-    expect(JOB_STATS['quarrier']).toEqual({ primary: 'strength', secondary: 'constitution' });
-  });
-
-  it('gives the farmer constitution and wisdom', () => {
-    expect.assertions(1);
-    expect(JOB_STATS['farmer']).toEqual({ primary: 'constitution', secondary: 'wisdom' });
-  });
-
-  it('gives the settler intelligence and charisma', () => {
-    expect.assertions(1);
-    expect(JOB_STATS['settler']).toEqual({ primary: 'intelligence', secondary: 'charisma' });
-  });
-
-  it('gives no job any stats when it has none of its own', () => {
-    expect.assertions(2);
-    expect(JOB_STATS['merchant']).toBeNull();
-    expect(JOB_STATS['unemployed']).toBeNull();
-  });
 
   it('scales a quarry with the stats of its own job', () => {
     expect.assertions(1);
@@ -667,20 +642,6 @@ describe('the roster of species', () => {
 });
 
 describe('the species of a new world', () => {
-  it('starts with humans who are good at everything but magic', () => {
-    expect.assertions(7);
-    const engine = new GameEngine();
-
-    const human = engine.getState().species[DEFAULT_SPECIES_ID];
-
-    expect(human?.stats.strength).toBe(80);
-    expect(human?.stats.dexterity).toBe(80);
-    expect(human?.stats.constitution).toBe(80);
-    expect(human?.stats.intelligence).toBe(80);
-    expect(human?.stats.wisdom).toBe(80);
-    expect(human?.stats.charisma).toBe(80);
-    expect(human?.stats.manaSensitivity).toBe(5);
-  });
 
   it('starts with the whole population in the default job', () => {
     expect.assertions(1);

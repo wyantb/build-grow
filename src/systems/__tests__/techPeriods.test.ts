@@ -16,15 +16,4 @@ describe('technology period tags', () => {
       }
     }
   });
-
-  it('the Steam Age comes after the Belle Époque and holds the steam line', () => {
-    expect.assertions(3);
-    expect(TECH_PERIODS.steam_age.order).toBeGreaterThan(TECH_PERIODS.belle_epoque.order);
-    const steamTechs = Object.values(TECHNOLOGIES).filter((t) => t.period === 'steam_age').map((t) => t.id).sort();
-    expect(steamTechs).toEqual([
-      'optimized_coal', 'steam_bronze', 'steam_brass', 'steam_concrete',
-      'steam_engine', 'steam_iron', 'steam_paper', 'steam_parts', 'steam_steel',
-    ].sort());
-    expect(TECHNOLOGIES.zinc_supply.period).toBe('belle_epoque');
-  });
 });

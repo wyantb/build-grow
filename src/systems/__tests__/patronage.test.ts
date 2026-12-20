@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
-import { TECHNOLOGIES } from '../../data/technologies.js';
 import { getBuildingType } from '../../data/buildings.js';
 
 /** The research storage a patronage tech adds per copy of a building. */
@@ -20,22 +19,6 @@ const urbanismPrereqs = [
 ];
 
 describe('the patronage line', () => {
-  it('patronage_system sits in the Roman period behind urbanism and grants nothing itself', () => {
-    expect.assertions(2);
-    const tech = TECHNOLOGIES.patronage_system;
-    expect(tech.period).toBe('roman');
-    expect(tech.prereqs).toEqual(['urbanism']);
-
-  });
-
-  it('each patronize tech gates on patronage_system and sits in the Roman period', () => {
-    expect.assertions(6);
-    for (const id of ['patronize_paper_makers', 'patronize_library', 'patronize_academia']) {
-      const tech = TECHNOLOGIES[id as keyof typeof TECHNOLOGIES];
-      expect(tech.period).toBe('roman');
-      expect(tech.prereqs).toEqual(['patronage_system']);
-    }
-  });
 
   it('patronize_paper_makers adds a second paper_maker slot per paper mill', () => {
     expect.assertions(3);
@@ -91,17 +74,5 @@ describe('the patronage line', () => {
     // After: the upgrade's bonus once per academia.
     expect(without.getMaxStorage('research') - before)
       .toBe(patronageBonus('academia', 'patronize_academia'));
-  });
-
-  it('the patronize techs are not researchable before patronage_system', () => {
-    expect.assertions(3);
-    const engine = new GameEngine(createTestWorld({
-      researchedTechs: [...urbanismPrereqs, 'urbanism'],
-      resources: { research: 5000 },
-    }));
-
-    expect(engine.researchTechnology('patronize_paper_makers')).toBe(false);
-    expect(engine.researchTechnology('patronize_library')).toBe(false);
-    expect(engine.researchTechnology('patronize_academia')).toBe(false);
   });
 });

@@ -2,8 +2,6 @@ import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 import { JOBS } from '../../data/jobs.js';
-import { TECHNOLOGIES } from '../../data/technologies.js';
-import { getBuildingType } from '../../data/buildings.js';
 
 const baseTechs = ['writing', 'drama', 'philosophy', 'clay_making', 'patronage_system', 'manuscript_binding'];
 
@@ -19,28 +17,6 @@ const DRAMA_RATE = (tech: string, jobId: string): number =>
   (JOBS['dramaturge']!.boosts!.byTech as Record<string, Record<string, number>>)[tech]![jobId]!;
 
 describe('the drama guild line', () => {
-  it('drama_guild and dramatic_culture are Islamic Golden Age techs', () => {
-    expect.assertions(4);
-    expect(TECHNOLOGIES.drama_guild.period).toBe('islamic_golden_age');
-    expect(TECHNOLOGIES.drama_guild.prereqs).toEqual(expect.arrayContaining(['drama', 'manuscript_binding']));
-    expect(TECHNOLOGIES.dramatic_culture.period).toBe('islamic_golden_age');
-    expect(TECHNOLOGIES.dramatic_culture.prereqs).toContain('drama_guild');
-  });
-
-  it('the drama guild requires drama_guild tech and grants one dramaturge slot', () => {
-    expect.assertions(3);
-    const type = getBuildingType('drama_guild');
-    expect(type).toBeDefined();
-    expect(type!.requiresTechs).toEqual(['drama_guild']);
-
-    const engine = new GameEngine(createTestWorld({
-      buildings: ['drama_guild'],
-      unlockedBuildings: ['drama_guild'],
-      researchedTechs: [...baseTechs, 'drama_guild'],
-    }));
-
-    expect(engine.getState().jobs['dramaturge']!.capacity).toBe(1);
-  });
 
   it('a dramaturge produces cultural influence from plays and manuscripts', () => {
     expect.assertions(1);
@@ -138,15 +114,5 @@ describe('the drama guild line', () => {
       .toBeCloseTo(JOBS['scribe']!.production.manuscript! * DRAMA_RATE('dramatic_culture', 'scribe'), 5);
     expect(after.getTickRates().paper - before.getTickRates().paper)
       .toBeCloseTo(JOBS['paper_maker']!.production.paper! * DRAMA_RATE('dramatic_culture', 'paper_maker'), 5);
-  });
-
-  it('dramatic_culture is not researchable before drama_guild', () => {
-    expect.assertions(1);
-    const engine = new GameEngine(createTestWorld({
-      researchedTechs: baseTechs,
-      resources: { research: 5000 },
-    }));
-
-    expect(engine.canResearch('dramatic_culture')).toBe(false);
   });
 });

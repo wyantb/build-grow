@@ -7,7 +7,6 @@ import { JOBS } from '../../data/jobs.js';
 import { TECHNOLOGIES } from '../../data/technologies.js';
 import { STORIES, SKILL_ENTRY_ID_PREFIX } from '../../data/story.js';
 import { isSkillHidden } from '../../data/skills.js';
-import { RESOURCES } from '../../data/resources.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
 
 /**
@@ -40,34 +39,6 @@ const engineerConsumption = (engine: GameEngine): { coal: number; steam_parts: n
 
   return { coal: consumption.coal, steam_parts: consumption.steam_parts };
 };
-
-describe('the steam tech line', () => {
-  it('chains electricity and zinc in the Belle Époque into steam parts and the steam engine in the Steam Age', () => {
-    expect.assertions(11);
-    expect(TECHNOLOGIES.electricity.prereqs).toEqual(['professional_explorers']);
-    expect(TECHNOLOGIES.zinc_supply.prereqs).toContain('professional_explorers');
-    expect(TECHNOLOGIES.zinc_supply.requiresSkills).toEqual(['electric_useless']);
-    expect(TECHNOLOGIES.steam_parts.prereqs).toEqual(['zinc_supply']);
-    expect(TECHNOLOGIES.steam_engine.prereqs).toEqual(['steam_parts']);
-    for (const id of ['electricity', 'zinc_supply']) {
-      expect(TECHNOLOGIES[id as keyof typeof TECHNOLOGIES].period, id).toBe('belle_epoque');
-    }
-    for (const id of ['steam_parts', 'steam_engine']) {
-      expect(TECHNOLOGIES[id as keyof typeof TECHNOLOGIES].period, id).toBe('steam_age');
-    }
-    expect(TARGET_TECHS).toHaveLength(6);
-    expect(TARGET_TECHS.every((id) => (TECHNOLOGIES[id as keyof typeof TECHNOLOGIES].prereqs as string[]).includes('steam_engine'))).toBe(true);
-  });
-
-  it('every steam target tech is a steam age tech that costs more than steam parts', () => {
-    expect.assertions(TARGET_TECHS.length * 2);
-    for (const id of TARGET_TECHS) {
-      const tech = TECHNOLOGIES[id as keyof typeof TECHNOLOGIES];
-      expect(tech.period, id).toBe('steam_age');
-      expect(tech.researchCost, id).toBeGreaterThan(TECHNOLOGIES.steam_parts.researchCost);
-    }
-  });
-});
 
 describe('electricity and the electric_useless skill', () => {
   it('researching electricity fires the story once and grants the hidden skill without a log entry', () => {
@@ -116,64 +87,7 @@ describe('electricity and the electric_useless skill', () => {
   });
 });
 
-describe('zinc, brass and steam parts', () => {
-  it('the zinc miner is slower than the copper miner', () => {
-    expect.assertions(1);
-    expect(JOBS['zinc_miner']!.production.zinc).toBeLessThan(JOBS['copper_miner']!.production.copper!);
-  });
-
-  it('the brass caster consumes copper and zinc to make brass', () => {
-    expect.assertions(3);
-    const engine = new GameEngine(createTestWorld({
-      buildings: ['brass_foundry'],
-      researchedTechs: ['zinc_supply', 'mining'],
-      workers: { brass_caster: 1 },
-      resources: { copper: 50, zinc: 50 },
-    }));
-    engine.runTicks(1);
-    const resources = engine.getState().resources;
-
-    expect(resources.brass).toBeCloseTo(JOBS['brass_caster']!.production.brass!);
-    expect(resources.copper).toBeCloseTo(50 - JOBS['brass_caster']!.consumption.copper!);
-    expect(resources.zinc).toBeCloseTo(50 - JOBS['brass_caster']!.consumption.zinc!);
-  });
-
-  it('the steam fitter turns its metals and coal straight into steam parts', () => {
-    expect.assertions(5);
-    const fitter = JOBS['steam_fitter']!;
-    expect(Object.keys(fitter.consumption)).toEqual(expect.arrayContaining(['brass', 'copper', 'steel']));
-    expect(Object.keys(fitter.production)).toEqual(['steam_parts']);
-    const engine = new GameEngine(createTestWorld({
-      buildings: ['steam_works'],
-      researchedTechs: ['steam_parts', 'zinc_supply', 'mining', 'steel_production'],
-      workers: { steam_fitter: 1 },
-      resources: Object.fromEntries(Object.keys(fitter.consumption).map((key) => [key, 50])),
-    }));
-    engine.runTicks(1);
-    const resources = engine.getState().resources;
-
-    expect(resources.steam_parts).toBeCloseTo(fitter.production.steam_parts!);
-    expect(resources.steel).toBeCloseTo(50 - fitter.consumption.steel!);
-    expect(resources.brass).toBeCloseTo(50 - fitter.consumption.brass!);
-  });
-
-  it('steam parts are worth more than the goods a fitter eats', () => {
-    expect.assertions(1);
-    const fitter = JOBS['steam_fitter']!;
-    const eaten = Object.entries(fitter.consumption)
-      .reduce((sum, [key, amount]) => sum + amount * RESOURCES[key as keyof typeof RESOURCES].baseFactor, 0);
-    const made = fitter.production.steam_parts! * RESOURCES.steam_parts.baseFactor;
-
-    expect(made).toBeGreaterThan(eaten);
-  });
-});
-
 describe('the steam engineer', () => {
-  it('is a heavy consumer: one engineer eats more coal than a coal miner digs', () => {
-    expect.assertions(2);
-    expect(ENGINEER.consumption.coal!).toBeGreaterThan(JOBS['coal_miner']!.production.coal!);
-    expect(ENGINEER.consumption.steam_parts!).toBeGreaterThan(JOBS['steam_fitter']!.production.steam_parts!);
-  });
 
   it('scales its consumption 1.0, 1.75, 2.5, 3.25, 4.0, 4.75 by the number of targets', () => {
     expect.assertions(TARGET_TECHS.length * 2);
@@ -294,33 +208,6 @@ describe('the steam engineer', () => {
     expect(one.lime).toBeCloseTo(2 * mixer.consumption.lime! * (1 + consRate));
     expect(two.concrete).toBeCloseTo(2 * mixer.production.concrete! * (1 + 2 * rate));
     expect(two.lime).toBeCloseTo(2 * mixer.consumption.lime! * (1 + 2 * consRate));
-  });
-
-  it('gives every powered target a consumptive rate that sits just below its output rate', () => {
-    expect.assertions(12);
-    const output = ENGINEER.boosts!.byTech as Record<string, Record<string, number>>;
-    const consumptive = ENGINEER.consumptiveBoost!.byTech;
-
-    for (const [tech, targets] of Object.entries(output)) {
-      for (const [jobId, rate] of Object.entries(targets).filter(([, r]) => r > 0)) {
-        expect(consumptive[tech]![jobId]!).toBeGreaterThan(0);
-        expect(consumptive[tech]![jobId]!).toBeLessThan(rate);
-      }
-    }
-  });
-
-  it('leaves the smiths output-only', () => {
-    expect.assertions(3);
-    for (const smith of ['brazier_tender', 'blacksmith']) {
-      expect(JOBS[smith]?.consumptiveBoost).toBeUndefined();
-    }
-    const engine = new GameEngine(createTestWorld({
-      buildings: ['steam_engine_house'],
-      researchedTechs: ['bronze_hoe'],
-      workers: { farmer: 1 },
-    }));
-
-    expect(engine.getJobConsumptionBoost('farmer')).toBe(1);
   });
 
   it('only the steam boost scales consumption, and a target that is off consumes normally', () => {

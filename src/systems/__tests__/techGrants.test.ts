@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import GameEngine, { REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
-import { getTechnology } from '../../data/technologies.js';
 import { STORIES } from '../../data/story.js';
 
 // A deterministic RNG that never fires a cache roll, so discovery tests
@@ -11,25 +10,6 @@ const noCacheRng = () => 0.999;
 // astronomy's prereq chain, as ids, so a test world can start with every
 // prerequisite already researched.
 const ASTRONOMY_PREREQS = ['masonry', 'manuscript_binding'];
-
-describe('technology grant field', () => {
-  it('astronomy grants 350 geo-knowledge', () => {
-    expect.assertions(1);
-    const tech = getTechnology('astronomy');
-    expect(tech!.grant).toEqual({ geo_knowledge: 350 });
-  });
-
-  it('a tech without a grant has no grant field', () => {
-    expect.assertions(2);
-    expect(getTechnology('masonry')!.grant).toBeUndefined();
-    expect(getTechnology('bronze_reinforcement')!.grant).toBeUndefined();
-  });
-
-  it('coal_mining (grantedOnly) carries no grant — its unlock path is the village', () => {
-    expect.assertions(1);
-    expect(getTechnology('coal_mining')!.grant).toBeUndefined();
-  });
-});
 
 describe('researching astronomy grants geo-knowledge', () => {
   it('credits 350 geo-knowledge the instant astronomy is researched', () => {
