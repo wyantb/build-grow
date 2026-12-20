@@ -1,5 +1,9 @@
 import { getGameState } from './useGameState.js';
 import { getResourceTab } from './useResourceTab.js';
+import { getCurrentBreakpoint } from './useBreakpoint.js';
+import { useSettings } from './useSettings.js';
+import { isGridMode } from '../data/settings.js';
+import type { Breakpoint, ResourceViewMode } from '../data/settings.js';
 import type { VillageTab } from '../App.js';
 
 /** Every village tab in the order the tab bar draws them. */
@@ -32,12 +36,21 @@ export const getVisibleVillageTabsFrom = (gates: VillageTabGates): VillageTab[] 
     }
   });
 
+/**
+ * Whether the dedicated resource tab is moot: on a mobile viewport a tap on a
+ * resource opens a dialog, so with the resource grid showing the tab would
+ * never be the place a resource is read.
+ */
+export const isResourceTabHidden = (breakpoint: Breakpoint, mode: ResourceViewMode): boolean =>
+  breakpoint === 'mobile' && isGridMode(mode);
+
 /** The tabs the tab bar shows right now, read from the game state. */
 export const getVisibleVillageTabs = (): VillageTab[] => {
   const gameState = getGameState();
 
   return getVisibleVillageTabsFrom({
-    resource: getResourceTab() !== null,
+    resource: getResourceTab() !== null
+      && !isResourceTabHidden(getCurrentBreakpoint(), useSettings().resourceViews()[getCurrentBreakpoint()]),
     market: (gameState.getBuildingCounts()['market'] ?? 0) > 0,
     diplomacy: gameState.isTechnologyResearched('exploration'),
     rebirth: gameState.isRebirthUnlocked(),

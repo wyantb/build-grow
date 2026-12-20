@@ -4,6 +4,7 @@ import { getGameState } from '../../hooks/useGameState.js';
 import { isJobTempleBoostable } from '../../systems/engineLogic.js';
 import type { TempleBoostSlot } from '../../systems/engineLogic.js';
 import { JOBS } from '../../data/jobs.js';
+import { getCurrentBreakpoint } from '../../hooks/useBreakpoint.js';
 import Tooltip from '../ui/Tooltip.js';
 
 /** A monument name shortened for the slot list: "Temple of the Grand Forge" reads as "Grand Forge". */
@@ -39,10 +40,13 @@ const TempleBoostButton: Component<{ jobId: string }> = (props) => {
   });
 
   const boost = () => gameState.getJobTempleBoost(props.jobId);
+  const mobileLayout = () => getCurrentBreakpoint() === 'mobile';
   const boostable = () => isJobTempleBoostable(props.jobId);
   // The slot this job holds, so the button can name its temple.
   const heldSlot = () => gameState.getTempleBoostSlots().find((s) => s.jobId === props.jobId);
   const buttonLabel = () => {
+    // The mobile button is a compact "B": gold when the job holds a boost.
+    if (getCurrentBreakpoint() === 'mobile') {return 'B';}
     if (!boostable()) {return 'n/a';}
     const held = heldSlot();
 
@@ -55,11 +59,11 @@ const TempleBoostButton: Component<{ jobId: string }> = (props) => {
   };
 
   return (
-    <div class="temple-boost" ref={rootRef}>
+    <div class={`temple-boost${getCurrentBreakpoint() === 'mobile' ? ' temple-boost-mobile' : ''}`} ref={rootRef}>
       <Tooltip content="Temple Boost: give this job one of your temples' boost slots." placement="top">
         <button
           type="button"
-          class={`job-btn temple-boost-btn${boost() > 1 ? ' temple-boost-active' : ''}${boostable() ? '' : ' temple-boost-na'}`}
+          class={`job-btn temple-boost-btn${boost() > 1 || (mobileLayout() && heldSlot()) ? ' temple-boost-active' : ''}${boostable() ? '' : ' temple-boost-na'}`}
           onClick={() => setOpen((v) => !v)}
           aria-haspopup="true"
           aria-expanded={open() ? 'true' : 'false'}

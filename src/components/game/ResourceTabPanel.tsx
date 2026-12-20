@@ -6,6 +6,7 @@ import { buildingProvidesHousing } from '../../data/buildings.js';
 import { getPinnedTrades } from '../../hooks/useResourceTab.js';
 import type { ResourceTabTarget } from '../../hooks/useResourceTab.js';
 import { getListedTrades, getMaintainedTrades } from '../../data/market.js';
+import InfluenceView from './InfluenceView.js';
 import BuildingButton from './BuildingButton.js';
 import JobRow, { JobTableHeader } from './JobRow.js';
 import MarketRow from './MarketRow.js';
@@ -36,7 +37,7 @@ import ResearchTechButton, { isUnresearchedTechVisible } from './ResearchTechBut
  * For the population the tab lists the unlocked buildings that provide
  * housing, built or not, and no jobs.
  */
-const ResourceTabPanel: Component<{ resource: ResourceTabTarget }> = (props) => {
+const ResourceTabBody: Component<{ resource: Exclude<ResourceTabTarget, 'influence'> }> = (props) => {
   const gameState = getGameState();
 
   const isPopulation = () => props.resource === 'population';
@@ -166,5 +167,15 @@ const ResourceTabPanel: Component<{ resource: ResourceTabTarget }> = (props) => 
     </div>
   );
 };
+
+/** The resource tab's body for a target: the influences' own view, or a resource's buildings and jobs. */
+const ResourceTabPanel: Component<{ resource: ResourceTabTarget }> = (props) => (
+  <Show
+    when={props.resource === 'influence'}
+    fallback={<ResourceTabBody resource={props.resource as Exclude<ResourceTabTarget, 'influence'>} />}
+    >
+    <InfluenceView />
+  </Show>
+);
 
 export default ResourceTabPanel;

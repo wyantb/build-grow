@@ -1,10 +1,17 @@
 import { For, createMemo, createSignal, Show } from 'solid-js';
 import type { Component } from 'solid-js';
+import { JOBS } from '../../data/jobs.js';
 import { useSettings } from '../../hooks/useSettings.js';
 import {
   DEFAULT_TOOLTIP_DELAY,
   MAX_TOOLTIP_DELAY,
   MIN_TOOLTIP_DELAY,
+  BREAKPOINTS,
+  MOBILE_MAX_WIDTH,
+  TABLET_MAX_WIDTH,
+  RESOURCE_VIEW_MODES,
+  RESOURCE_VIEW_LABELS,
+  isResourceViewMode,
 } from '../../data/settings.js';
 import { AUTOSAVE_INTERVAL_MS, useSaveActions } from '../../hooks/useSaveSystem.js';
 import { getGameState } from '../../hooks/useGameState.js';
@@ -17,8 +24,17 @@ import {
   parseBoostableDistrict,
 } from '../../data/mana.js';
 
+// TODO BRIAN: Claude-written copy, needs a flavor pass.
+const BREAKPOINT_LABELS = {
+  mobile: 'Mobile screens',
+  tablet: 'Tablet screens',
+  desktop: 'Desktop screens',
+} as const;
+
 const SettingsPanel: Component = () => {
-  const { settings, setTooltipDelay, resetSettings, saveOnExit, setSaveOnExit } = useSettings();
+  const {
+    settings, setTooltipDelay, resetSettings, saveOnExit, setSaveOnExit, resourceViews, setResourceView, newLoopDefaultJob, setNewLoopDefaultJob,
+  } = useSettings();
   const gameState = getGameState();
   const {
     lastSavedAt,
@@ -179,6 +195,72 @@ const SettingsPanel: Component = () => {
             Reset to default
           </button>
         </div>
+      </div>
+
+      <div class="settings-section">
+        <h3>Jobs</h3>
+
+        <div class="settings-row">
+          <label class="settings-label" for="new-loop-default-job">
+            Default job on a new loop
+          </label>
+          <select
+            id="new-loop-default-job"
+            class="settings-select"
+            value={newLoopDefaultJob()}
+            onChange={(event) => setNewLoopDefaultJob(event.currentTarget.value)}
+          >
+            <For each={Object.values(JOBS).filter((job) => job.canDefault)}>
+              {(job) => <option value={job.id}>{job.name}</option>}
+            </For>
+          </select>
+        </div>
+
+        <p class="settings-help">
+          {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+          Where people with no other job go when a new loop or a fresh start begins.
+        </p>
+      </div>
+
+      <div class="settings-section">
+        <h3>Resource View</h3>
+
+        <p class="settings-intro">
+          Which resource view each screen width uses. The width alone decides, so resizing the
+          window switches views.
+        </p>
+
+        <For each={BREAKPOINTS}>
+          {(breakpoint) => (
+            <div class="settings-row">
+              <label class="settings-label" for={`resource-view-${breakpoint}`}>
+                {BREAKPOINT_LABELS[breakpoint]}
+              </label>
+              <select
+                id={`resource-view-${breakpoint}`}
+                class="settings-select"
+                value={resourceViews()[breakpoint]}
+                onChange={(event) => {
+                  const mode = event.currentTarget.value;
+
+                  if (isResourceViewMode(mode)) {
+                    setResourceView(breakpoint, mode);
+                  }
+                }}
+              >
+                <For each={RESOURCE_VIEW_MODES}>
+                  {(mode) => <option value={mode}>{RESOURCE_VIEW_LABELS[mode]}</option>}
+                </For>
+              </select>
+            </div>
+          )}
+        </For>
+
+        <p class="settings-help">
+          {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+          Mobile is up to {MOBILE_MAX_WIDTH}px wide, tablet up to {TABLET_MAX_WIDTH}px, and desktop
+          is wider. On mobile a tapped resource opens as a dialog instead of switching tabs.
+        </p>
       </div>
 
       <Show when={gameState.hasResearchQueue()}>

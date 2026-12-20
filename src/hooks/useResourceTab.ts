@@ -9,18 +9,19 @@ import { RESOURCE_PANEL_GROUPS, INFLUENCE_PANEL_RESOURCES } from '../data/resour
  * What the resource tab can show: a resource, the population (not a
  * resource, but it has a row in the resource panel of its own), or the world
  * aether (a pool, not a resource; its counter in the resource panel heading
- * opens the tab). Gold is included: its tab lists the merchant buildings, the
+ * opens the tab), or the influences (one grid cell stands for all of them; the
+ * tab lists them with the World Influence). Gold is included: its tab lists the merchant buildings, the
  * merchant job and the active trades.
  */
-export type ResourceTabTarget = ResourceEnum | 'population' | 'aether';
+export type ResourceTabTarget = ResourceEnum | 'population' | 'aether' | 'influence';
 
 /** The tab and pane title for a target. */
 export const getResourceTabName = (target: ResourceTabTarget): string =>
-  target === 'population' ? 'Population' : target === 'aether' ? 'Aether' : RESOURCES[target].name;
+  target === 'population' ? 'Population' : target === 'aether' ? 'Aether' : target === 'influence' ? 'Influence' : RESOURCES[target].name;
 
 /** True when a target can have a tab: the population, the aether, gold, or a focusable resource. */
 export const isResourceTabTarget = (target: ResourceTabTarget): boolean =>
-  target === 'population' || target === 'aether' || target === 'gold' || isResourceFocusable(target);
+  target === 'population' || target === 'aether' || target === 'influence' || target === 'gold' || isResourceFocusable(target);
 
 /**
  * The target the resource tab shows, or `null` before the player has

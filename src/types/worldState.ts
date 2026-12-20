@@ -9,7 +9,7 @@ import { createInitialVillages } from '../data/villages.js';
 import { STORIES } from '../data/story.js';
 import { MONUMENTS } from '../data/monuments.js';
 import { STARTING_SKILL_IDS } from '../data/skills.js';
-import { DEFAULT_TOOLTIP_DELAY } from '../data/settings.js';
+import { DEFAULT_NEW_LOOP_DEFAULT_JOB, DEFAULT_TOOLTIP_DELAY, DEFAULT_RESOURCE_VIEWS, DEFAULT_GRID_SCHEME, RESOURCE_VIEW_MODES, GRID_SCHEMES } from '../data/settings.js';
 import {
   defaultShamanAttunement,
   DEFAULT_FALLBACK_DISTRICT,
@@ -603,6 +603,22 @@ export const SettingsSchema = z.object({
    * only the tech at the front of the queue (false).
    */
   researchQueueAnyOrder: z.boolean(),
+  /**
+   * The resource view each viewport breakpoint uses: the list or the grid,
+   * beside the tabs or above them. The breakpoint is picked by viewport width.
+   */
+  resourceViews: z.object({
+    mobile: z.enum(RESOURCE_VIEW_MODES),
+    tablet: z.enum(RESOURCE_VIEW_MODES),
+    desktop: z.enum(RESOURCE_VIEW_MODES),
+  }).default(() => ({ ...DEFAULT_RESOURCE_VIEWS })),
+  /**
+   * The job (a `canDefault` job id) that is the default job, where new people
+   * go, when a new loop or a hard reset starts.
+   */
+  newLoopDefaultJob: z.string().default(DEFAULT_NEW_LOOP_DEFAULT_JOB),
+  /** How the resource grid colors its cells. */
+  resourceGridScheme: z.enum(GRID_SCHEMES).default(DEFAULT_GRID_SCHEME),
   /** How the shamans pick the district to boost. */
   shamanAttunement: ShamanAttunementSchema,
   /** Story log settings. */
@@ -886,6 +902,9 @@ export const createInitialState = (): WorldState => {
       paused: false,
       saveOnExit: true,
       researchQueueAnyOrder: false,
+      resourceViews: { ...DEFAULT_RESOURCE_VIEWS },
+      resourceGridScheme: DEFAULT_GRID_SCHEME,
+      newLoopDefaultJob: DEFAULT_NEW_LOOP_DEFAULT_JOB,
       shamanAttunement: defaultShamanAttunement(),
       story: { maxRebirthEntries: 100 },
     },

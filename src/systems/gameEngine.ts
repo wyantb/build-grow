@@ -32,7 +32,9 @@ import { createSeededSource } from './seededRandom.js';
 import { getAetherFloorCost, MANA_FIRST_PULSE_TIME, MANA_HALF_LIFE, MANA_PULSE_BASE, MANA_PULSE_INTERVAL, MANA_PULSE_SPREAD, isAttunementMode, isBoostableDistrict } from '../data/mana.js';
 import type { ResearchQueueWarning } from './engineLogic.js';
 import type { ShamanAttunement } from '../data/mana.js';
+import { GOAL_WEIGHTS, sortByUrgency } from './resourceUrgency.js';
 import { clampTooltipDelay } from '../data/settings.js';
+import type { Breakpoint, GridScheme, ResourceViewMode } from '../data/settings.js';
 import { getAethericInfluenceBases, getJobShamanBoostState, getManaCapturePerSecond, getTotalManaCapturePerSecond, getAetherCapturePerWorkerState, getAetherFloorScheduleState, getAetherEfficiencyState, getDivinerEfficiencyState, getAetherPullMultiplierState, isAetherJobWorkingState, getShamanBoostState, resolveShamanDistrict } from './manaSystem.js';
 import { getJobWarnings } from './jobWarnings.js';
 import type { JobWarning } from './jobWarnings.js';
@@ -436,6 +438,7 @@ class GameEngine {
   resetState(): void {
     const next = createInitialState();
     next.settings = this.copySettings();
+    this.applyNewLoopDefaultJob(next);
     this.loadState(next);
   }
 
@@ -445,6 +448,7 @@ class GameEngine {
 
     return {
       ...settings,
+      resourceViews: { ...settings.resourceViews },
       shamanAttunement: { ...settings.shamanAttunement },
       story: {
         ...settings.story,
@@ -470,6 +474,47 @@ class GameEngine {
    */
   setPaused(paused: boolean): void {
     this.state.settings.paused = paused || this.getPendingRebirth() !== null;
+    this.notify();
+  }
+
+  /** Choose the resource view a viewport breakpoint uses. */
+  setResourceView(breakpoint: Breakpoint, mode: ResourceViewMode): void {
+    this.state.settings.resourceViews[breakpoint] = mode;
+    this.notify();
+  }
+
+  /** Choose the default job a new loop starts with. Ignored for a job that cannot be the default. */
+  setNewLoopDefaultJob(jobId: string): boolean {
+    if (!this.state.jobs[jobId]?.canDefault) {return false;}
+    this.state.settings.newLoopDefaultJob = jobId;
+    this.notify();
+
+    return true;
+  }
+
+  /**
+   * Make a fresh world's default job the one the settings chose, moving the
+   * people already in the old default job over to it.
+   */
+  private applyNewLoopDefaultJob(world: WorldState): void {
+    const wanted = world.settings.newLoopDefaultJob;
+    const target = world.jobs[wanted];
+    if (!target?.canDefault || wanted === world.defaultJob) {return;}
+
+    const from = world.jobs[world.defaultJob];
+    world.defaultJob = wanted;
+    if (!from) {return;}
+    target.workers += from.workers;
+    for (const [speciesId, count] of Object.entries(from.species)) {
+      target.species[speciesId] = (target.species[speciesId] ?? 0) + count;
+    }
+    from.workers = 0;
+    from.species = {};
+  }
+
+  /** Choose how the resource grid colors its cells. */
+  setResourceGridScheme(scheme: GridScheme): void {
+    this.state.settings.resourceGridScheme = scheme;
     this.notify();
   }
 
@@ -3195,7 +3240,9 @@ class GameEngine {
 
     next.population = population;
 
-    // Staff the jobs by species quality, then load the world.
+    // Staff the jobs by species quality, then load the world. People no job
+    // takes go to the default job the player chose for new loops.
+    this.applyNewLoopDefaultJob(next);
     this.autoStaffJobs(next);
 
     if (DEBUG) {
@@ -4591,6 +4638,73 @@ class GameEngine {
     }
 
     return rates;
+  }
+
+  /**
+   * How much each resource serves what the player is working toward: the
+   * summed `GOAL_WEIGHTS` of every source that names it. A resource that
+   * serves no goal is absent. The sources are research that fits the research
+   * cap, the bills of the monuments being built, the next village's bill, and
+   * the influences flowing in (`rates` holds the current per-second rates).
+   */
+  getResourceGoalWeights(rates: Resource = this.getResourceRates()): Partial<Record<ResourceEnum, number>> {
+    const weights: Partial<Record<ResourceEnum, number>> = {};
+    const add = (key: string, weight: number): void => {
+      const resource = key as ResourceEnum;
+      weights[resource] = (weights[resource] ?? 0) + weight;
+    };
+
+    const researchCap = this.getMaxStorage('research');
+    const researchFits = (Object.values(TECHNOLOGIES) as TechnologyEntry[]).some((tech) =>
+      !tech.grantedOnly
+      && !this.isTechnologyResearched(tech.id)
+      && tech.prereqs.every((prereq) => this.isTechnologyResearched(prereq))
+      && hasRequiredSkillsState(this.state, tech.requiresSkills)
+      && hasRequiredEquipmentState(this.state, tech.requiresEquipment)
+      && !isTechHiddenBySkillState(this.state, tech)
+      && this.getTechResearchCost(tech.id) <= researchCap);
+    if (researchFits) {add('research', GOAL_WEIGHTS.research);}
+
+    for (const type of MONUMENTS) {
+      if (!this.isMonumentBuilding(type.id)) {continue;}
+      for (const key of Object.keys(this.getMonumentStepCost(type.id))) {add(key, GOAL_WEIGHTS.monument);}
+    }
+
+    const nextVillage = this.state.exploration.villages.find((village) => village.status !== 'friendly');
+    if (nextVillage?.status === 'undiscovered') {
+      add('geo_knowledge', GOAL_WEIGHTS.village);
+      for (const key of Object.keys(nextVillage.requiresResources ?? {})) {add(key, GOAL_WEIGHTS.village);}
+    } else if (nextVillage) {
+      add('cultural_influence', GOAL_WEIGHTS.village);
+      add('scientific_influence', GOAL_WEIGHTS.village);
+      for (const key of Object.keys(nextVillage.friendlyRequiresResources ?? {})) {add(key, GOAL_WEIGHTS.village);}
+    }
+
+    for (const key of [...INFLUENCE_KEYS, 'world_influence'] as const) {
+      if (rates[key] > 0) {add(key, GOAL_WEIGHTS.influence);}
+    }
+
+    return weights;
+  }
+
+  /**
+   * `keys` in the order the resource grid shows them: draining resources
+   * first, then those serving the player's goals, then the rest, with food
+   * last unless it is draining (see `resourceUrgency.ts`).
+   */
+  getResourceUrgencyOrder(keys: readonly ResourceEnum[]): ResourceEnum[] {
+    const rates = this.getResourceRates();
+    const weights = this.getResourceGoalWeights(rates);
+    const influenceTotal = INFLUENCE_KEYS.reduce((sum, key) => sum + this.state.resources[key], 0);
+    const ranked = RESOURCE_DISPLAY_ORDER.filter((key) => keys.includes(key));
+
+    return sortByUrgency(ranked.map((key) => ({
+      key,
+      rate: rates[key],
+      amount: key === 'world_influence' ? influenceTotal : this.state.resources[key],
+      cap: RESOURCES[key].capped ? this.getMaxStorage(key as CappedResource) : undefined,
+      goalWeight: weights[key] ?? 0,
+    })));
   }
 
   /**

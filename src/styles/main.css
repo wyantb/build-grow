@@ -29,6 +29,7 @@ body {
 }
 
 body {
+  --header-height: 24px;
   /* Steam puffs: white on the dark theme, dark gray on the light one. */
   --steam-color: #ffffff;
   /* Divine light: warm gold, deeper amber on the light theme so it stays readable. */
@@ -56,7 +57,7 @@ header {
   align-items: center;
   padding: 0 10px;
   background-color: #333333;
-  height: 24px;
+  height: var(--header-height);
   position: relative;
 }
 
@@ -341,7 +342,7 @@ body.light-mode header {
 .game-content {
   display: flex;
   gap: 5px;
-  height: calc(100vh - 24px);
+  height: calc(100vh - var(--header-height));
   padding: 5px;
   flex: 1;
 }
@@ -3597,3 +3598,354 @@ body.light-mode .faith-purchase-row {
   font-size: 0.95rem;
 }
 
+
+/* Resource views: the list or the grid, beside the tabs or above them. The
+   viewport breakpoints live in src/data/settings.ts (MOBILE_MAX_WIDTH is the
+   max-width of the stacked-column query above; a test keeps them in step). */
+.game-content.resources-above {
+  flex-direction: column;
+  height: calc(100vh - var(--header-height));
+  height: calc(100dvh - var(--header-height));
+}
+
+/* Above the tabs the resources are a block of limited height that scrolls on
+   its own, whatever the list or grid inside it; the tabs take the rest. */
+.game-content.resources-above > .resources-panel {
+  flex: 0 0 auto;
+  display: block;
+  max-height: 38vh;
+  max-height: 38dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.game-content.resources-above > .resources-panel > #resources-display,
+.game-content.resources-above .resources-display,
+.game-content.resources-above .resources-scroll {
+  flex: none;
+  min-height: 0;
+  display: block;
+  overflow: visible;
+  padding-right: 0;
+}
+
+.game-content.resources-above .resource-header {
+  padding-right: 0;
+}
+
+.game-content.resources-above > .main-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* In the side panel the grid scrolls inside the panel, like the list. */
+.resource-grid-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.game-content:not(.resources-above) .resource-grid {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.resource-grid-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0 6px;
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+
+.resource-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  min-height: 0;
+}
+
+.resource-cell {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  min-height: 43px;
+  padding: 4px 6px;
+  border: 1px solid #444;
+  border-radius: 6px;
+  background-color: #262626;
+  color: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.resource-cell-active {
+  box-shadow: inset 0 0 0 2px #4d9de0;
+}
+
+.resource-cell-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.light-mode .resource-cell {
+  border-color: #ccc;
+  background-color: #fff;
+}
+
+/* A game-icons.net icon: an inline SVG that takes the text color. */
+.game-icon {
+  display: inline-block;
+  flex: 0 0 auto;
+  line-height: 0;
+}
+
+.game-icon > svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* The resource tab's content, shown in a dialog on a mobile viewport. */
+#resource-dialog {
+  max-width: 840px;
+  width: 95vw;
+}
+
+.credits-view h3 {
+  margin: 12px 0 4px;
+  font-size: 1rem;
+}
+
+.credits-view ul {
+  margin: 4px 0;
+  padding-left: 20px;
+}
+
+.credits-view a {
+  color: #4d9de0;
+}
+
+/* Compact job rows on a mobile viewport: the count sits close to the step
+   buttons, and the step buttons are for holding, so they take no text
+   selection or touch callout. */
+.job-row-mobile .job-row-count {
+  min-width: 0;
+  margin-right: -8px;
+}
+
+/* On mobile the boost select sits between the step buttons, in the slot the
+   default button holds on larger screens, as a fixed-width cell so every row
+   lines up whether or not the job has a boost. The grid has no boost column;
+   its dropdown opens leftwards from the right-hand controls. */
+.job-row-mobile {
+  grid-template-columns: 14px 18px minmax(0, 1fr) 0 auto auto;
+}
+
+.job-row-mobile.job-row-filtering {
+  grid-template-columns: minmax(0, 1fr) 0 auto auto;
+}
+
+.job-row-mobile .job-btn-step {
+  min-width: 40px;
+  min-height: 40px;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.job-row-mobile .job-header-workers {
+  grid-column: auto;
+  justify-self: end;
+  text-align: right;
+}
+
+.temple-boost-mobile {
+  width: 52px;
+  flex: 0 0 52px;
+}
+
+.temple-boost-mobile .temple-boost-btn {
+  min-height: 40px;
+  padding: 3px 8px;
+  gap: 6px;
+  font-size: 1rem;
+  justify-content: center;
+}
+
+.temple-boost-mobile .temple-boost-dropdown {
+  left: auto;
+  right: 0;
+  max-width: 90vw;
+}
+
+.job-btn-step {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+
+/* The mobile tab drawer (see ux_design/general-ui.md, "Tab drawer"): the tabs
+   and their content are a bottom sheet. Collapsed, only the handle and the tab
+   row show; the resources above take the rest of the screen. */
+body {
+  --drawer-peek: 72px;
+}
+
+.tabs-drawer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  height: 88vh;
+  height: 88dvh;
+  padding: 0 10px;
+  background-color: #1a1a1a;
+  border-top: 1px solid #555;
+  border-radius: 12px 12px 0 0;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.5);
+  transform: translateY(calc(100% - var(--drawer-peek)));
+  transition: transform 0.25s ease;
+}
+
+.tabs-drawer-open {
+  transform: none;
+}
+
+body.light-mode .tabs-drawer {
+  background-color: #f0f0f0;
+  border-top-color: #ccc;
+}
+
+.tabs-drawer-handle {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 26px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.tabs-drawer-grip {
+  width: 44px;
+  height: 5px;
+  border-radius: 3px;
+  background-color: #777;
+}
+
+.tabs-drawer .tabs {
+  flex: 0 0 auto;
+  margin-bottom: 0;
+}
+
+.tabs-drawer .tab-content {
+  min-height: 0;
+  padding-top: 10px;
+}
+
+.game-content:has(> .tabs-drawer) {
+  padding-bottom: calc(var(--drawer-peek) + 5px);
+}
+
+.game-content.resources-above:has(> .tabs-drawer) > .resources-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+}
+
+/* A mobile dialog fills the screen; its header, with a larger close button,
+   stays fixed at the top while the body scrolls. */
+@media (max-width: 768px) {
+  #resource-dialog {
+    max-width: none;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+    border: none;
+  }
+
+  #resource-dialog .dialog-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background-color: #1a1a1a;
+  }
+
+  body.light-mode #resource-dialog .dialog-header {
+    background-color: #fff;
+  }
+
+  #resource-dialog .dialog-close {
+    min-width: 48px;
+    min-height: 48px;
+    font-size: 1.8rem;
+  }
+}
+
+.header-version-button {
+  padding: 0 4px;
+  border: none;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.header-version-button:hover,
+.header-version-button:focus-visible {
+  color: #4d9de0;
+}
+
+/* On a mobile viewport the header is about 40% taller, so its buttons are
+   easier to hit, and it keeps its gaps tight so it still fits at 375px. */
+@media (max-width: 768px) {
+  body {
+    --header-height: 34px;
+  }
+
+  header {
+    padding: 0 6px;
+  }
+
+  .header-left,
+  .header-center,
+  .header-right {
+    gap: 4px;
+  }
+
+  .pause-toggle {
+    width: 32px;
+    height: 28px;
+    font-size: 0.85rem;
+  }
+
+  .theme-toggle {
+    width: 34px;
+    height: 32px;
+  }
+
+  .header-version-button {
+    min-height: 32px;
+    padding: 0 6px;
+  }
+
+  header h1 {
+    line-height: var(--header-height);
+  }
+}
+
+/* A cell with no resource view (the Faith Power) is not a disabled button, so
+   it still receives the pointer events that open its tooltip. */
+.resource-cell[aria-disabled='true'] {
+  cursor: default;
+}

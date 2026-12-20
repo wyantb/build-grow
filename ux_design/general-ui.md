@@ -19,9 +19,17 @@ The whole game lives in `.game-container`, a full-viewport flex column:
 - **Body** (`.game-content`): a flex row on wide screens:
   - Left column: resources (`.resource-panel`)
   - Right/main: tabbed content (`.tab-content`)
-- **Narrow screens** (`@media (max-width: 768px)`): the body becomes a
-  column and Resources becomes its own tab, so nothing is hidden behind a
-  horizontal scroll.
+- **Resource views and breakpoints**: see "Resource views" below. The
+  resources can sit in the left column or in a block above the tabs, as a
+  list or a grid, chosen by the viewport width.
+- **Mobile header**: at the mobile breakpoint the game title is hidden, the
+  header grows to `--header-height` (34px, from 24px) and its buttons are about
+  40% taller and a little wider, with tighter gaps so it fits at 375px. The
+  version label is a button at every width; it opens the Info dialog on its
+  About & Credits tab.
+- **Narrow screens** (`@media (max-width: 768px)`): a side-panel resource
+  view stacks above the tabs and the page scrolls, so nothing is hidden
+  behind a horizontal scroll.
 
 The `min-width: 0` / `flex-direction: column` on the main section lets
 the `.tabs` row scroll on its own instead of stretching the page.
@@ -357,7 +365,10 @@ the player back to it. The target lives in a module-scope
 signal (`src/hooks/useResourceTab.ts`), is UI state only, and is never
 saved. Resources that cannot have a tab (the influences) do nothing
 on click. The Population row opens the same tab. The row of the resource the
-tab shows carries the filter-active ring.
+tab shows carries the filter-active ring. On a mobile viewport showing a
+resource grid (`isResourceTabHidden`) the tab and its J B / J F buttons are
+hidden, since a tap opens the dialog instead; if the tab was active it falls
+back to Buildings, and the keys that would open it do not switch to it.
 
 The tab remembers up to 50 resources it has shown, and where it is in that
 list, for the browser session. Retargeting while back in the list drops the
@@ -516,6 +527,14 @@ filter and the sort. The state is UI-only, module-scope and never saved (`useJob
   border and text only while the job holds a boost in effect): `None ▾`, or the temple and factor it holds (`Grand Forge 1.24x ▾`).
   A job that cannot be boosted shows a dimmed `n/a`. The dropdown opens under
   the button, aligned to its left edge.
+- **Mobile breakpoint** — the boost column and its header are gone (the header
+  keeps Job and Workers). The select is a compact `B ▾` button
+  (`.temple-boost-mobile`) between the `‹` and `›` step buttons, in the slot
+  the default button holds on larger screens, one fixed-width cell per row so
+  rows line up. It is gold while the job holds a boost in effect, dimmed for a
+  job that cannot be boosted, and carries the Temple Boost tooltip and
+  aria-label. The step buttons are larger touch targets, and the dropdown
+  opens leftwards from the cell's right edge.
 - **Spacer** — the flexible column; it collapses on screens under 700px.
 - **Workers** — the count and the worker buttons (wrench, `«`, `‹`, `D`, `›`, `»`).
 
@@ -561,9 +580,91 @@ These bit us once; they'll bite again if forgotten:
   `markAllStoryRead` calls `forceStoryLogSync` to bypass that. Any future
   "flip a flag on existing entries" path needs the same treatment.
 
+## Resource views
+
+**Breakpoints** come from the viewport width alone, never the user agent.
+`src/data/settings.ts` defines them once (`MOBILE_MAX_WIDTH`,
+`TABLET_MAX_WIDTH`, `getBreakpoint`): mobile, tablet and desktop. The
+reactive `getCurrentBreakpoint()` (`useBreakpoint.ts`) follows `matchMedia`,
+so resizing a desktop window switches to the mobile choices. CSS cannot read
+the constants, so the stacked-column media query repeats `MOBILE_MAX_WIDTH`;
+a test keeps the two in step.
+
+**Four modes** (`RESOURCE_VIEW_MODES`), each usable at any breakpoint:
+`list-in-sidepanel` (the left column), `grid-in-sidepanel`,
+`list-above-tabs` and `grid-above-tabs` (a full-width block above the tabs,
+height-limited and scrolling on its own, with the tabs taking the rest of
+the viewport). `settings.resourceViews` holds the mode per breakpoint (mobile
+defaults to the grid above the tabs, tablet and desktop to the list in the
+side panel), edited by selects in Settings. `App.tsx`'s `VillageView` picks
+the mode for the current breakpoint and puts the `resources-above` class on
+`.game-content` for the above-tabs modes.
+
+**Opening a resource.** A click on a list row or a grid cell goes through
+`activateResource`. Outside a mobile viewport it points the resource tab at
+the resource and switches to that tab. On a mobile viewport the same content
+(`ResourceTabPanel`) opens in a Dialog (`#resource-dialog`) over the page, so
+the player's place in the tabs is kept.
+
+**The grid** (`ResourceGrid.tsx`) shows every visible resource the list shows
+as a three-column cell of a game-icons.net icon and the rate, the population
+first and the Faith Power last. A cell tints by a heatmap (`resourceHeat.ts`)
+and the header button cycles the scheme (`settings.resourceGridScheme`):
+**rate** (red draining, green growing, stronger for larger magnitudes),
+**fill** (red empty to green full, blue at the cap) and **time** (red for a
+near-empty drain, blue for a near-full fill, from the same time-to-full and
+time-to-empty helpers the list tooltips use). The cells sort by urgency
+(`GameEngine.getResourceUrgencyOrder`, scoring in `resourceUrgency.ts`):
+draining resources first (nearest empty leading), then resources serving a
+goal (research that fits the research cap, the bill of every monument being
+built, the next village's needs, influence flowing in), then the rest in
+catalog order, with food last unless it is draining. The order is recomputed
+on a slow timer and when the visible set changes, so cells do not jump under
+a tap. The influence resources have no tab, so their cells are not tappable.
+
+**Icons.** Each resource def carries an `icon` (`<author>/<name>`), the path
+of an SVG in `src/assets/icons/`. `GameIcon` inlines the SVG with its fill
+turned to `currentColor`, so it takes the text color on both themes. Only the
+chosen SVGs are bundled, never the whole vendored set.
+
+**One influence cell.** The grid shows the four influences and the World
+Influence as a single cell (the World Influence's icon and rate). It opens the
+`influence` resource view (`InfluenceView.tsx`), which has no buildings, jobs
+or research: each influence with its rate, the World Influence with its rate,
+then the `WI(n)` rows of past loops under the list's usual visibility rules.
+
+**Tooltips.** Every grid cell carries the list row's tooltip
+(`ResourceTooltips.tsx`: the amount with its storage, then the rate with its
+producers, consumers, stall and time to full or empty), on hover and, on
+touch, on a long press (the Tooltip component's 500 ms press). A tap still
+opens the resource; the release of a long press does not.
+
+**Mobile dialog.** At the mobile breakpoint the resource dialog fills the
+screen, and its header, with an enlarged close button, is sticky so it stays
+in view while the body scrolls.
+
+## Tab drawer
+
+At the mobile breakpoint the tabs and their content are a bottom drawer
+(`.tabs-drawer`, fixed to the bottom). Collapsed it shows only a handle and
+the tab row (`--drawer-peek`), so the resources above take the screen.
+Choosing a tab, tapping the handle or swiping it up opens the drawer to 88% of
+the screen height; tapping the handle or swiping it down collapses it. The
+swipe uses pointer events on the handle; `getDrawerOpenAfterPress`
+(`drawerSwipe.ts`) decides tap versus swipe.
+
+## About & Credits
+
+The header's fourth center button, `(C)`, opens the Info dialog on its About &
+Credits tab (`CreditsView.tsx`): the open-source link and license, the games
+that inspired this one, the game-icons.net link with the authors of the
+icons actually drawn (derived from the resource icons' folders), the icon
+license, and the major libraries with their licenses. Everything it lists is
+data in `src/data/credits.ts`.
+
 ## Mobile responsiveness
 
-- Wide screens: left resources column + tabbed main content side by side.
-- Narrow screens (`max-width: 768px`): body becomes a column; Resources
-  becomes a tab; tabs scroll horizontally on their own row.
+- The resource view per breakpoint decides the layout; see "Resource views".
+- Narrow screens (`max-width: 768px`): a side-panel view stacks above the
+  tabs; tabs scroll horizontally on their own row.
 - Touch targets keep `touch-action: manipulation` and no tap highlight.

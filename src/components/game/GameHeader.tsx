@@ -14,7 +14,9 @@ import { EQUIPMENT_SKILL_ID } from '../../data/equipment.js';
 import FaithPurchases from './FaithPurchases.js';
 import ControlsView from './ControlsView.js';
 import TipsView from './TipsView.js';
+import CreditsView from './CreditsView.js';
 import StoryButtonGlow from './StoryButtonGlow.js';
+import { getCurrentBreakpoint } from '../../hooks/useBreakpoint.js';
 import { DEBUG, GAME_SPEEDS } from '../../utils/debug.js';
 import { DEBUG_PRESETS } from '../../utils/debugState.js';
 
@@ -166,12 +168,14 @@ const DebugStateMenu: Component = () => {
   );
 };
 
+const isMobile = (): boolean => getCurrentBreakpoint() === 'mobile';
+
 const GameHeader: Component = () => {
   const gameState = getGameState();
   const { isPaused, togglePaused } = useSettings();
   // The common dialog behind the person and storybook buttons: `null` is
   // closed, otherwise the tab it opens on.
-  const [dialogTab, setDialogTab] = createSignal<'avatar' | 'equipment' | 'story' | 'purchases' | 'controls' | 'tips' | null>(null);
+  const [dialogTab, setDialogTab] = createSignal<'avatar' | 'equipment' | 'story' | 'purchases' | 'controls' | 'tips' | 'credits' | null>(null);
   const hasSkills = createMemo(() => gameState.getVisibleSkills().length > 0);
   const hasPurchases = createMemo(() => gameState.getFaithPurchases().length > 0);
 
@@ -180,13 +184,15 @@ const GameHeader: Component = () => {
   return (
     <>
       <div class="header-left">
-        <h1>Aether Rising Idle</h1>
+        <Show when={!isMobile()}>
+          <h1>Aether Rising Idle</h1>
+        </Show>
 
         <ThemeToggle />
 
-        {DEBUG && <GameSpeedMenu />}
+        {DEBUG && !isMobile() && <GameSpeedMenu />}
 
-        {DEBUG && (
+        {DEBUG && !isMobile() && (
           <Tooltip content="Debug: fill capped resources to storage cap." placement="bottom">
             <button
               class="debug-resources"
@@ -200,7 +206,7 @@ const GameHeader: Component = () => {
           </Tooltip>
         )}
 
-        {DEBUG && (
+        {DEBUG && !isMobile() && (
           <Tooltip content="Debug: print world state." placement="bottom">
             <button
               class="debug-print"
@@ -214,7 +220,7 @@ const GameHeader: Component = () => {
           </Tooltip>
         )}
 
-        {DEBUG && <DebugStateMenu />}
+        {DEBUG && !isMobile() && <DebugStateMenu />}
       </div>
 
       <div class="header-center">
@@ -264,10 +270,34 @@ const GameHeader: Component = () => {
             <span class="pause-icon">📖</span>
           </button>
         </Tooltip>
+
+        {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+        <Tooltip content="About &amp; Credits" placement="bottom">
+          <button
+            class="pause-toggle credits-toggle"
+            id="credits-toggle"
+            type="button"
+            onClick={() => setDialogTab('credits')}
+            aria-label="About &amp; Credits"
+          >
+            <span class="pause-icon">(C)</span>
+          </button>
+        </Tooltip>
       </div>
 
       <div class="header-right">
-        <span class="header-version">v{GAME_VERSION}</span>
+        {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+        <Tooltip content="About &amp; Credits" placement="bottom">
+          <button
+            class="header-version header-version-button"
+            id="version-toggle"
+            type="button"
+            onClick={() => setDialogTab('credits')}
+            aria-label={`Version ${GAME_VERSION}: About & Credits`}
+          >
+            v{GAME_VERSION}
+          </button>
+        </Tooltip>
       </div>
 
       <Dialog
@@ -323,6 +353,13 @@ const GameHeader: Component = () => {
           >
             Tips
           </button>
+          <button
+            class={`tab ${dialogTab() === 'credits' ? 'active' : ''}`}
+            type="button"
+            onClick={() => setDialogTab('credits')}
+          >
+            About &amp; Credits
+          </button>
         </div>
         <Show when={dialogTab() === 'avatar'}>
           <AvatarSkills />
@@ -341,6 +378,9 @@ const GameHeader: Component = () => {
         </Show>
         <Show when={dialogTab() === 'tips'}>
           <TipsView />
+        </Show>
+        <Show when={dialogTab() === 'credits'}>
+          <CreditsView />
         </Show>
       </Dialog>
     </>

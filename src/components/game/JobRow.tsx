@@ -24,6 +24,8 @@ import DivineParticles from './DivineParticles.js';
 import SteamParticles from './SteamParticles.js';
 import JobConfigDialog from './JobConfigDialog.js';
 import TempleBoostButton from './TempleBoostButton.js';
+import { getCurrentBreakpoint } from '../../hooks/useBreakpoint.js';
+import { createHoldRepeater } from '../../utils/holdRepeat.js';
 
 /** The label shown inside a category pill. */
 const PILL_LABELS: Record<JobCategoryPill['category'], string> = {
@@ -71,8 +73,8 @@ const pillText = (pill: JobCategoryPill): string => {
 };
 
 /** Render the category pills for a job, one per produced-resource category. */
-const renderCategoryPills = (jobId: string): JSX.Element => {
-  const pills = getJobCategoryPills(jobId);
+const renderCategoryPills = (jobId: string, showTags: boolean): JSX.Element => {
+  const pills = showTags ? getJobCategoryPills(jobId) : [];
 
   return (
     <div class="job-row-pills">
@@ -464,6 +466,38 @@ const JobRow: Component<{
 
   const [configOpen, setConfigOpen] = createSignal(false);
 
+  // On a mobile viewport the row is compact: no category tags, no 5-worker or
+  // default buttons, and holding a step button repeats it.
+  const mobile = (): boolean => getCurrentBreakpoint() === 'mobile';
+
+  // Holding a step button assigns repeatedly (see `holdRepeat.ts`); the
+  // repeat stops where the single step would be refused.
+  const holdProps = (delta: 1 | -1) => {
+    const canStep = (): boolean => delta > 0
+      ? !isDefaultJob(job().id) && !isAddDisabled(job().id, 1)
+      : !isDefaultJob(job().id) && job().workers > 0;
+    const hold = createHoldRepeater((size) => {
+      if (!canStep()) {return false;}
+      gameState.assignWorkers(job().id, delta * size);
+
+      return canStep();
+    });
+
+    return {
+      onPointerDown: (): void => { if (mobile()) {hold.start();} },
+      onPointerUp: (): void => hold.stop(),
+      onPointerLeave: (): void => hold.stop(),
+      onPointerCancel: (): void => hold.stop(),
+      onContextMenu: (event: Event): void => { if (mobile()) {event.preventDefault();} },
+      onClick: (): void => {
+        if (hold.consumeRepeated()) {return;}
+        gameState.assignWorkers(job().id, delta);
+      },
+    };
+  };
+  const removeHold = holdProps(-1);
+  const addHold = holdProps(1);
+
   const isDefaultJob = (jobId: string): boolean =>
     gameState.state.defaultJob === jobId;
 
@@ -513,6 +547,7 @@ const JobRow: Component<{
 
     if (extra) {classes.push(extra);}
     if (!gameState.hasAnyTempleBoostDevotion()) {classes.push('job-row-no-temple');}
+    if (mobile()) {classes.push('job-row-mobile');}
 
     const focused = getFocusedResource();
     if (focused !== null && jobProducesResource(job().id, focused)) {
@@ -591,9 +626,9 @@ const JobRow: Component<{
             </Tooltip>
           </Show>
         </div>
-        {renderCategoryPills(job().id)}
+        {renderCategoryPills(job().id, !mobile())}
       </div>
-      <Show when={gameState.hasAnyTempleBoostDevotion()}>
+      <Show when={gameState.hasAnyTempleBoostDevotion() && !mobile()}>
         <div class="job-row-temple">
           <TempleBoostButton jobId={job().id} />
         </div>
@@ -615,57 +650,66 @@ const JobRow: Component<{
           </Tooltip>
           <JobConfigDialog jobId={job().id} open={configOpen()} onClose={() => setConfigOpen(false)} />
         </Show>
-        <Tooltip content="Remove 5 workers" placement="top">
+        <Show when={!mobile()}>
+          <Tooltip content="Remove 5 workers" placement="top">
+            <button
+              class="job-btn"
+              onClick={() => gameState.assignWorkers(job().id, -5)}
+              disabled={isDefaultJob(job().id) || job().workers <= 0}
+            >
+              {'\u00AB'}
+            </button>
+          </Tooltip>
+        </Show>
+        <Tooltip content={mobile() ? 'Remove a worker; hold to keep removing' : 'Remove 1 worker'} placement="top">
           <button
-            class="job-btn"
-            onClick={() => gameState.assignWorkers(job().id, -5)}
-            disabled={isDefaultJob(job().id) || job().workers <= 0}
-          >
-            {'\u00AB'}
-          </button>
-        </Tooltip>
-        <Tooltip content="Remove 1 worker" placement="top">
-          <button
-            class="job-btn"
-            onClick={() => gameState.assignWorkers(job().id, -1)}
+            class="job-btn job-btn-step"
+            {...removeHold}
             disabled={isDefaultJob(job().id) || job().workers <= 0}
           >
             {'\u2039'}
           </button>
         </Tooltip>
+        <Show when={!mobile()}>
         {job().canDefault ? (
-          <Tooltip content="Set as default job" placement="top">
-            <button
-              class="job-btn job-btn-default"
-              onClick={() => gameState.setDefaultJob(job().id)}
-              disabled={isDefaultJob(job().id)}
-            >
-              D
-            </button>
-          </Tooltip>
-        ) : (
-          <div class="job-btn job-btn-default" aria-hidden="true">
-            {'\u00A0'}
-          </div>
-        )}
+            <Tooltip content="Set as default job" placement="top">
+              <button
+                class="job-btn job-btn-default"
+                onClick={() => gameState.setDefaultJob(job().id)}
+                disabled={isDefaultJob(job().id)}
+              >
+                D
+              </button>
+            </Tooltip>
+          ) : (
+            <div class="job-btn job-btn-default" aria-hidden="true">
+              {'\u00A0'}
+            </div>
+          )}
+        </Show>
+        <Show when={mobile() && gameState.hasAnyTempleBoostDevotion()}>
+          <TempleBoostButton jobId={job().id} />
+        </Show>
         <Tooltip content={addWorkersTooltip(job().id, 1)} placement="top">
           <button
-            class="job-btn"
-            onClick={() => gameState.assignWorkers(job().id, 1)}
+            class="job-btn job-btn-step"
+            {...addHold}
             disabled={isDefaultJob(job().id) || isAddDisabled(job().id, 1)}
           >
             {'\u203A'}
           </button>
         </Tooltip>
-        <Tooltip content={addWorkersTooltip(job().id, 5)} placement="top">
-          <button
-            class="job-btn"
-            onClick={() => gameState.assignWorkers(job().id, 5)}
-            disabled={isDefaultJob(job().id) || isAddDisabled(job().id, 5)}
-          >
-            {'\u00BB'}
-          </button>
-        </Tooltip>
+        <Show when={!mobile()}>
+          <Tooltip content={addWorkersTooltip(job().id, 5)} placement="top">
+            <button
+              class="job-btn"
+              onClick={() => gameState.assignWorkers(job().id, 5)}
+              disabled={isDefaultJob(job().id) || isAddDisabled(job().id, 5)}
+            >
+              {'\u00BB'}
+            </button>
+          </Tooltip>
+        </Show>
       </div>
     </div>
   );
@@ -685,6 +729,7 @@ export const JobTableHeader: Component<{ reorderable: boolean }> = (props) => {
 
     if (!props.reorderable) {classes.push('job-row-filtering');}
     if (!gameState.hasAnyTempleBoostDevotion()) {classes.push('job-row-no-temple');}
+    if (getCurrentBreakpoint() === 'mobile') {classes.push('job-row-mobile');}
 
     return classes.join(' ');
   };
@@ -696,7 +741,7 @@ export const JobTableHeader: Component<{ reorderable: boolean }> = (props) => {
         <div aria-hidden="true" />
       </Show>
       <div class="job-header-cell">Job</div>
-      <Show when={gameState.hasAnyTempleBoostDevotion()}>
+      <Show when={gameState.hasAnyTempleBoostDevotion() && getCurrentBreakpoint() !== 'mobile'}>
         <div class="job-header-cell">
           <Tooltip content="Give a job one of your temples' boost slots to raise its production." placement="top">
             <span>{`Temple Boost (${gameState.getUnassignedTempleBoostCount()} available)`}</span>

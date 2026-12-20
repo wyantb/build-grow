@@ -8,6 +8,8 @@ import { useSettings } from './hooks/useSettings.js';
 import GameHeader from './components/game/GameHeader.js';
 import PausedBanner from './components/game/PausedBanner.js';
 import ResourcePanel from './components/game/ResourcePanel.js';
+import ResourceGrid from './components/game/ResourceGrid.js';
+import Dialog from './components/ui/Dialog.js';
 import BuildingGrid from './components/game/BuildingGrid.js';
 import JobPanel from './components/game/JobPanel.js';
 import ResearchPanel from './components/game/ResearchPanel.js';
@@ -24,6 +26,10 @@ import {
   jumpBack, jumpForward, canJumpBack, canJumpForward,
   getResourceTabHistory, getResourceTabIndex, getResourcePanelNeighbour,
 } from './hooks/useResourceTab.js';
+import { getCurrentBreakpoint } from './hooks/useBreakpoint.js';
+import { activateResource, closeResourceDialog, isResourceDialogOpen } from './hooks/useResourceDialog.js';
+import { getDrawerOpenAfterPress } from './utils/drawerSwipe.js';
+import { isAboveTabsMode, isGridMode } from './data/settings.js';
 import { getVisibleResourcePanelOrder } from './hooks/useResourceVisible.js';
 import { JUMP_KEY_TARGETS, STEP_KEY_DIRECTIONS, TAB_KEY_DIRECTIONS } from './data/keybindings.js';
 import { getVisibleVillageTabs, getAdjacentTab } from './hooks/useVillageTabs.js';
@@ -62,10 +68,23 @@ const App: Component = () => {
   const [activeTab, selectTab] = createSignal<VillageTab>('buildings');
 
   // Leaving the Jobs tab drops its filters and sort.
+  // The resource tab is skipped while it is hidden (mobile with the resource
+  // grid), so no key or link lands on a tab that has no button.
   const setActiveTab = (tab: VillageTab): void => {
+    if (tab === 'resource' && !getVisibleVillageTabs().includes('resource')) { return; }
     if (tab !== 'jobs') { resetJobListView(); }
     selectTab(tab);
   };
+
+  // When the resource tab becomes hidden under the player, fall back to Buildings.
+  createEffect(
+    () => getVisibleVillageTabs().includes('resource'),
+    (shown) => {
+      if (!shown && activeTab() === 'resource') {
+        selectTab('buildings');
+      }
+    },
+  );
 
   // A pending rebirth takes the player out of the village. The view holds
   // no buildings, no jobs and no resources, so it replaces the whole game
@@ -309,6 +328,22 @@ const VillageView: Component<{
   // this component went away.
   const gameState = getGameState();
   const diffusingAetherSummary = useDiffusingAetherSummary();
+  const { resourceViews } = useSettings();
+
+  // On a mobile viewport the tabs are a bottom drawer: a peek of the handle
+  // and the tab row, swiped or tapped open to show the tab content.
+  const mobile = (): boolean => getCurrentBreakpoint() === 'mobile';
+  const [drawerOpen, setDrawerOpen] = createSignal(false);
+  let pressStartY = 0;
+
+  // Choosing a tab in the drawer's peek opens the drawer on it.
+  const chooseTab = (tab: VillageTab): void => {
+    props.setActiveTab(tab);
+    if (mobile()) {setDrawerOpen(true);}
+  };
+
+  // The resource view is picked by the viewport breakpoint alone.
+  const viewMode = createMemo(() => resourceViews()[getCurrentBreakpoint()]);
 
   // The gated tabs show per the shared visible-tab list, which the d/f keys
   // also walk.
@@ -352,6 +387,7 @@ const VillageView: Component<{
 
   // The resource tab exists once the player has clicked a resource row.
   const resourceTabKey = createMemo(() => getResourceTab());
+  const shownResourceTabKey = createMemo(() => (visibleTabs().has('resource') ? resourceTabKey() : null));
 
   // Names the resource a jump would show, and the key that does the same.
   const jumpTooltip = (step: -1 | 1): string => {
@@ -365,8 +401,8 @@ const VillageView: Component<{
   };
 
   return (
-    <div class="game-content">
-      <div class="panel resources-panel">
+    <div class={{ 'game-content': true, 'resources-above': isAboveTabsMode(viewMode()) }}>
+      <div class={{ 'panel': true, 'resources-panel': true, 'resources-panel-grid': isGridMode(viewMode()) }}>
         <h2>
           Resources
           <Show when={gameState.hasSkill('mana_instinct')}>
@@ -386,11 +422,7 @@ const VillageView: Component<{
               <span
                 class="mana-pool"
                 tabindex="0"
-                onClick={() => {
-                  if (openResourceTab('aether')) {
-                    props.setActiveTab('resource');
-                  }
-                }}
+                onClick={() => activateResource('aether', props.setActiveTab)}
               >
                 <svg class="mana-globe" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
                   <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5" />
@@ -403,21 +435,47 @@ const VillageView: Component<{
           </Show>
         </h2>
         <div id="resources-display">
-          <ResourcePanel openTab={props.setActiveTab} />
+          <Show when={isGridMode(viewMode())} fallback={<ResourcePanel openTab={props.setActiveTab} />}>
+            <ResourceGrid openTab={props.setActiveTab} />
+          </Show>
         </div>
       </div>
 
-      <div class="panel main-panel">
+      <div class={{ 'panel': true, 'main-panel': true, 'tabs-drawer': mobile(), 'tabs-drawer-open': mobile() && drawerOpen() }}>
+        <Show when={mobile()}>
+          <div
+            class="tabs-drawer-handle"
+            role="button"
+            tabindex="0"
+            aria-label={drawerOpen() ? 'Collapse the tabs' : 'Expand the tabs'}
+            aria-expanded={drawerOpen() ? 'true' : 'false'}
+            onPointerDown={(event) => {
+              pressStartY = event.clientY;
+              event.currentTarget.setPointerCapture(event.pointerId);
+            }}
+            onPointerUp={(event) => setDrawerOpen(getDrawerOpenAfterPress(drawerOpen(), event.clientY - pressStartY))}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                setDrawerOpen(!drawerOpen());
+              }
+            }}
+          >
+            <span class="tabs-drawer-grip" />
+          </div>
+        </Show>
         <div class="tabs">
-          <Show when={resourceTabKey()}>
+          <Show when={shownResourceTabKey()}>
             {(key) => (
               <TabButton
                 label={getResourceTabName(key())}
                 active={props.activeTab() === 'resource'}
-                onClick={() => props.setActiveTab('resource')}
+                onClick={() => chooseTab('resource')}
                 tooltip={key() === 'population'
                   ? 'The buildings that house your people.'
-                  : key() === 'aether'
+                  : key() === 'influence'
+                    ? 'Every influence, the World Influence and its history.'
+                    : key() === 'aether'
                     ? 'The buildings and jobs that draw on the world aether.'
                     : key() === 'gold'
                       ? 'The merchant buildings, the merchant job and your active trades.'
@@ -425,14 +483,14 @@ const VillageView: Component<{
               />
             )}
           </Show>
-          <Show when={resourceTabKey()}>
+          <Show when={shownResourceTabKey()}>
             <JumpButton step={-1} label="J B" tooltip={jumpTooltip} setActiveTab={props.setActiveTab} />
             <JumpButton step={1} label="J F" tooltip={jumpTooltip} setActiveTab={props.setActiveTab} />
           </Show>
           <TabButton
             label="Buildings"
             active={props.activeTab() === 'buildings'}
-            onClick={() => props.setActiveTab('buildings')}
+            onClick={() => chooseTab('buildings')}
             tooltip={buildableCount() > 0
               ? `${buildableCount()} building${buildableCount() === 1 ? '' : 's'} you can afford to build right now`
               : 'Build and place new structures.'}
@@ -441,7 +499,7 @@ const VillageView: Component<{
           <TabButton
             label="Jobs"
             active={props.activeTab() === 'jobs'}
-            onClick={() => props.setActiveTab('jobs')}
+            onClick={() => chooseTab('jobs')}
             tooltip={(
               <>
                 <Show when={idleTooltip() !== ''}>
@@ -473,7 +531,7 @@ const VillageView: Component<{
           <TabButton
             label="Research"
             active={props.activeTab() === 'research'}
-            onClick={() => props.setActiveTab('research')}
+            onClick={() => chooseTab('research')}
             tooltip={(
               <>
                 {researchCounts().visible > 0
@@ -497,7 +555,7 @@ const VillageView: Component<{
           <TabButton
             label="City Center"
             active={props.activeTab() === 'citycenter'}
-            onClick={() => props.setActiveTab('citycenter')}
+            onClick={() => chooseTab('citycenter')}
             tooltip={(
               <>
                 {monumentCounts().startable > 0
@@ -527,14 +585,14 @@ const VillageView: Component<{
           <TabButton
             label="Market"
             active={props.activeTab() === 'market'}
-            onClick={() => props.setActiveTab('market')}
+            onClick={() => chooseTab('market')}
             hidden={!marketBuilt()}
             tooltip="Buy and sell resources through merchants."
           />
           <TabButton
             label="Diplomacy"
             active={props.activeTab() === 'diplomacy'}
-            onClick={() => props.setActiveTab('diplomacy')}
+            onClick={() => chooseTab('diplomacy')}
             hidden={!diplomacyUnlocked()}
             tooltip={(
               <>
@@ -549,20 +607,20 @@ const VillageView: Component<{
           <TabButton
             label="Time Travel"
             active={props.activeTab() === 'rebirth'}
-            onClick={() => props.setActiveTab('rebirth')}
+            onClick={() => chooseTab('rebirth')}
             hidden={!rebirthReady()}
             tooltip="Travel back in time in your lab and start a new loop with better species genes, powers, and skill."
           />
           <TabButton
             label="Settings"
             active={props.activeTab() === 'settings'}
-            onClick={() => props.setActiveTab('settings')}
+            onClick={() => chooseTab('settings')}
             tooltip="Tooltip delay, save data and resets."
           />
         </div>
 
         <div class="tab-content">
-          <Show when={resourceTabKey()}>
+          <Show when={shownResourceTabKey()}>
             {(key) => (
               <div id="resource-tab" class={`tab-pane ${props.activeTab() === 'resource' ? 'active' : ''}`}>
                 <div class="resource-tab-heading">
@@ -645,6 +703,19 @@ const VillageView: Component<{
           </div>
         </div>
       </div>
+
+      <Show when={resourceTabKey()}>
+        {(key) => (
+          <Dialog
+            open={isResourceDialogOpen()}
+            onClose={closeResourceDialog}
+            title={getResourceTabName(key())}
+            panelId="resource-dialog"
+          >
+            <ResourceTabPanel resource={key()} />
+          </Dialog>
+        )}
+      </Show>
     </div>
   );
 };

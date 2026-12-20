@@ -2,10 +2,10 @@ import { createMemo, For, Show } from 'solid-js';
 import type { Component } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { getGameState } from '../../hooks/useGameState.js';
-import { formatExact, formatNumber } from '../../utils/formatNumber.js';
-import { timeToEmpty, timeToFull, formatTime } from '../../utils/formatTimeToAfford.js';
+import { formatNumber } from '../../utils/formatNumber.js';
 import Tooltip from '../ui/Tooltip.js';
 import { WarningIcon } from '../ui/icons.js';
+import { FAITH_POWER_DESCRIPTION, POPULATION_DESCRIPTION, populationTooltip, getStall, isResourceAtCap, resourceAmount, resourceAmountTooltip, resourceRateTooltip } from './ResourceTooltips.js';
 import { RESOURCES } from '../../data/resources.js';
 import {
   STANDARD_PANEL_RESOURCES, RAW_PANEL_RESOURCES, MANUFACTURED_PANEL_RESOURCES,
@@ -14,8 +14,8 @@ import {
 import { isResourceVisible } from '../../hooks/useResourceVisible.js';
 import type { ResourceEnum, CappedResource } from '../../data/resources.js';
 import { focusResource, clearResourceFocus } from '../../hooks/useResourceFocus.js';
-import { getResourceTab, openResourceTab, isResourceTabTarget, pinTrades } from '../../hooks/useResourceTab.js';
-import { getOrderedResources } from '../../data/market.js';
+import { getResourceTab } from '../../hooks/useResourceTab.js';
+import { activateResource } from '../../hooks/useResourceDialog.js';
 import type { VillageTab } from '../../App.js';
 
 type ResourceRowDef = {
@@ -44,28 +44,9 @@ const ResourceRow = (props: {
 }) => {
   const gameState = getGameState();
 
-  // The row's own stall. The engine flags a resource the instant a tick
-  // cannot supply it and keeps it flagged while a shortage tick occurred
-  // within the last STALL_WARNING_SECONDS, so a stall entry here means the
-  // warning is live.
-  const stall = () =>
-    gameState.getProductionStalls().find((entry) => entry.resource === props.row.key);
+  const stall = () => getStall(props.row.key);
   const isStalled = () => stall() !== undefined;
-
-  // World Influence is derived (the live sum of cultural + production +
-  // scientific + aetheric influence), never stored in state.resources. Read the three
-  // component leaves from the reactive store so the amount updates each
-  // tick — delegating to the engine would read its plain state, which is
-  // invisible to the Solid store and would freeze the counter.
-  const amount = (): number => {
-    if (props.row.key === 'world_influence') {
-      const r = gameState.getResources();
-
-      return r.cultural_influence + r.production_influence + r.scientific_influence + r.aetheric_influence;
-    }
-
-    return gameState.getResources()[props.row.key];
-  };
+  const amount = (): number => resourceAmount(props.row.key);
 
   const amountDisplay = (): JSX.Element => {
     if (!props.row.cappedKey) {
@@ -89,154 +70,16 @@ const ResourceRow = (props: {
 
   // A resource sitting at its storage cap shows its rate muted: the income
   // is going to waste.
-  const isAtCap = (): boolean => {
-    const key = props.row.cappedKey;
+  const isAtCap = (): boolean => isResourceAtCap(props.row.key);
 
-    return key !== undefined && amount() >= gameState.getMaxStorage(key);
-  };
-
-  const amountTooltip = (): JSX.Element => {
-    if (!props.row.cappedKey) {
-      return formatExact(amount());
-    }
-
-    const cap = gameState.getMaxStorage(props.row.cappedKey);
-    const breakdown = gameState.getStorageBreakdown(props.row.cappedKey);
-
-    return (
-      <div>
-        <div>
-          {formatExact(amount())} / {formatExact(cap)}
-        </div>
-        <div class="tooltip-divider" />
-        <div class="tooltip-storage-header">Storage</div>
-        <For each={breakdown.filter((entry) => entry.percent === undefined)}>
-          {(entry) => (
-            <div class="tooltip-storage-line">
-              +{formatExact(entry.value)} from {entry.label.toLowerCase()}
-            </div>
-          )}
-        </For>
-        <For each={breakdown.filter((entry) => entry.percent !== undefined)}>
-          {(entry) => (
-            <>
-              <div class="tooltip-divider" />
-              <div class="tooltip-storage-line">
-                +{formatExact(entry.value)} from {entry.label.toLowerCase()} (+{entry.percent}%)
-              </div>
-            </>
-          )}
-        </For>
-      </div>
-    );
-  };
-
-  const rateTooltip = (): JSX.Element => {
-    const rate = props.rates()[props.row.key];
-    const parts: JSX.Element[] = [
-      isAtCap()
-        ? <div>Capped; contributing to influence instead.</div>
-        : <div>Changes by {formatNumber(rate)} per second.</div>,
-    ];
-
-    const breakdown = gameState.getResourceBreakdown(props.row.key);
-
-    if (breakdown.producers.length > 0) {
-      parts.push(<div class="tooltip-divider" />);
-      parts.push(<div class="tooltip-storage-header">Producing</div>);
-      for (const entry of breakdown.producers) {
-        parts.push(
-          <div class="tooltip-storage-line">
-            {entry.label}: +{formatNumber(entry.value)}/s
-          </div>,
-        );
-      }
-    }
-
-    if (breakdown.consumers.length > 0) {
-      parts.push(<div class="tooltip-divider" />);
-      parts.push(<div class="tooltip-storage-header">Consuming</div>);
-      for (const entry of breakdown.consumers) {
-        parts.push(
-          <div class="tooltip-storage-line">
-            {entry.label}: -{formatNumber(entry.value)}/s
-          </div>,
-        );
-      }
-    }
-
-    if (breakdown.multipliers.length > 0) {
-      parts.push(<div class="tooltip-divider" />);
-      parts.push(<div class="tooltip-storage-header">Multipliers</div>);
-      for (const entry of breakdown.multipliers) {
-        parts.push(
-          <div class="tooltip-storage-line">
-            {entry.label}: ×{formatNumber(entry.value)}
-          </div>,
-        );
-      }
-    }
-
-    // Accrued influence resources (cultural / production / scientific / aetheric): a
-    // per-source breakdown of what feeds this component of World Influence.
-    // world_influence is derived and returns no breakdown.
-    const influenceSources = gameState.getInfluenceBreakdown(props.row.key);
-    if (influenceSources.length > 0) {
-      parts.push(<div class="tooltip-divider" />);
-      parts.push(<div class="tooltip-storage-header">Contributions</div>);
-      for (const entry of influenceSources) {
-        parts.push(
-          <div class="tooltip-storage-line">
-            {entry.label}: +{formatNumber(entry.value)}/s
-          </div>,
-        );
-      }
-    }
-
-    const currentStall = stall();
-    if (currentStall) {
-      parts.push(<div class="tooltip-divider" />);
-      const message = currentStall.kind === 'input'
-        ? `In short supply for ${Math.floor(currentStall.seconds)}s: ${currentStall.jobs.join(', ')} cannot get enough.`
-        : currentStall.kind === 'gate'
-          ? `Idle for ${Math.floor(currentStall.seconds)}s: ${currentStall.jobs.join(', ')} need a bronzesmith or blacksmith producing tools.`
-          : `No production for ${Math.floor(currentStall.seconds)}s: ${currentStall.jobs.join(', ')} waiting on inputs.`;
-      parts.push(<div class="tooltip-storage-line">{message}</div>);
-    }
-
-    if (props.row.cappedKey) {
-      const amount = gameState.getResources()[props.row.key];
-      const maxStorage = gameState.getMaxStorage(props.row.cappedKey);
-      parts.push(<div class="tooltip-divider" />);
-      if (rate < 0) {
-        // Draining: count down to empty. At or below zero (food can go
-        // negative on purpose) there is nothing left to count, so no line.
-        const tte = timeToEmpty(amount, rate);
-        if (tte !== undefined) {
-          parts.push(<div>Time to empty: {formatTime(tte)}</div>);
-        }
-      } else {
-        const ttf = timeToFull(amount, maxStorage, rate);
-        parts.push(<div>Time to full: {formatTime(ttf ?? 0)}</div>);
-      }
-    }
-
-    return <>{parts}</>;
-  };
+  const amountTooltip = (): JSX.Element => resourceAmountTooltip(props.row.key);
+  const rateTooltip = (): JSX.Element => resourceRateTooltip(props.row.key, props.rates()[props.row.key]);
 
   // Clicking a resource row opens the resource tab on that resource and
   // jumps to it; clicking the shown resource again just returns to the tab. Ignored for resources with no jobs to list (the
   // influences), so a click on those is a no-op rather than a silent failure.
   // Opening the gold tab pins the trades active at that moment.
-  const onRowClick = (): void => {
-    if (!isResourceTabTarget(props.row.key)) {return;}
-    if (openResourceTab(props.row.key)) {
-      if (props.row.key === 'gold') {
-        pinTrades(getOrderedResources(gameState.getMarketOrders()));
-      }
-      props.openTab('resource');
-    }
-  };
+  const onRowClick = (): void => activateResource(props.row.key, props.openTab);
 
   const rowClass = (): string => {
     const classes = ['resource-row'];
@@ -310,39 +153,16 @@ const ResourcePanel: Component<{ openTab: (tab: VillageTab) => void }> = (props)
       <div class="resources-scroll">
       <div
         class={getResourceTab() === 'population' ? 'resource-row population-row resource-row-filter-active' : 'resource-row population-row'}
-        onClick={() => {
-          if (openResourceTab('population')) {
-            props.openTab('resource');
-          }
-        }}
+        onClick={() => activateResource('population', props.openTab)}
       >
         <Tooltip
-          content="Your people. Assign them to jobs to produce resources and grow the civilization."
+          content={POPULATION_DESCRIPTION}
           placement="right"
         >
           <span class="resource-name">Population</span>
         </Tooltip>
         <Tooltip
-          content={(
-            <div>
-              <div>{gameState.getPopulation()} / {gameState.getPopulationCapacity()}</div>
-              <div class="tooltip-divider" />
-              <For each={Object.entries(gameState.state.species).filter(([, species]) => species.count > 0)}>
-                {(entry) => (
-                  <div class="tooltip-storage-line">{entry[1].name}: {entry[1].count}</div>
-                )}
-              </For>
-              <div class="tooltip-divider" />
-              <div class="tooltip-storage-header">Housing</div>
-              <For each={gameState.getHousingBreakdown()}>
-                {(entry) => (
-                  <div class="tooltip-storage-line">
-                    +{formatExact(entry.value)} from {entry.label.toLowerCase()}
-                  </div>
-                )}
-              </For>
-            </div>
-          )}
+          content={populationTooltip()}
           placement="right"
         >
           <span class="resource-amount" tabindex="0">
@@ -431,7 +251,7 @@ const ResourcePanel: Component<{ openTab: (tab: VillageTab) => void }> = (props)
         <div class="solid-resource-divider" />
         <div class="resource-row faith-row">
           <Tooltip
-            content="Your people's faith in you; the truest power. It courses through you; you'll find many uses for it in this dangerous universe."
+            content={FAITH_POWER_DESCRIPTION}
             placement="right"
           >
             <span class="resource-name">Faith Power</span>

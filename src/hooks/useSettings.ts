@@ -1,6 +1,8 @@
 import { untrack } from 'solid-js';
 import { getGameState } from './useGameState.js';
 import { DEFAULT_TOOLTIP_DELAY } from '../data/settings.js';
+import type { GridScheme } from '../data/settings.js';
+import type { Settings } from '../types/worldState.js';
 
 /**
  * Reactive access to the player's settings.
@@ -36,6 +38,12 @@ export const useSettings = () => {
     togglePaused,
     saveOnExit,
     setSaveOnExit: gameState.setSaveOnExit,
+    resourceViews: (): Settings['resourceViews'] => settings().resourceViews,
+    setResourceView: gameState.setResourceView,
+    resourceGridScheme: (): GridScheme => settings().resourceGridScheme,
+    setResourceGridScheme: gameState.setResourceGridScheme,
+    newLoopDefaultJob: (): string => settings().newLoopDefaultJob,
+    setNewLoopDefaultJob: gameState.setNewLoopDefaultJob,
     resetSettings,
   };
 };

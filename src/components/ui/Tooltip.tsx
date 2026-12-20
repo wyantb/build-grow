@@ -256,6 +256,23 @@ const Tooltip: Component<TooltipProps> = (props) => {
     }, TOUCH_HOVER_SUPPRESS_MS);
   };
 
+  // The trigger is `display: contents`, which has no box, and Firefox does
+  // not dispatch `mouseenter`/`mouseleave` on a boxless element. The
+  // bubbling `mouseover`/`mouseout` pair reaches it from its children in
+  // every browser; the related target tells a move between children (still
+  // inside) from a real enter or leave.
+  const enterTrigger = (event: MouseEvent) => {
+    if (!(event.relatedTarget instanceof Node && trigger?.contains(event.relatedTarget))) {
+      show();
+    }
+  };
+
+  const leaveTrigger = (event: MouseEvent) => {
+    if (!(event.relatedTarget instanceof Node && trigger?.contains(event.relatedTarget))) {
+      hide();
+    }
+  };
+
   onCleanup(() => {
     clearTimers();
     clearLongPress();
@@ -271,8 +288,8 @@ const Tooltip: Component<TooltipProps> = (props) => {
     <span
       ref={trigger}
       class={`tooltip-trigger ${props.class ?? ''}`}
-      onMouseEnter={show}
-      onMouseLeave={hide}
+      onMouseOver={enterTrigger}
+      onMouseOut={leaveTrigger}
       onFocusIn={show}
       onFocusOut={hide}
       onPointerDown={(event) => {

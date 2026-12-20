@@ -1,3 +1,4 @@
+import { DEFAULT_RESOURCE_VIEWS, DEFAULT_GRID_SCHEME, DEFAULT_NEW_LOOP_DEFAULT_JOB } from '../data/settings.js';
 import { createInitialState } from '../types/worldState.js';
 import { createRandomSeed, isValidSeed } from './seededRandom.js';
 import type { WorldState, Settings } from '../types/worldState.js';
@@ -87,6 +88,9 @@ interface Migration {
 /** Copy the settings bundle so a save and the world share no objects or arrays. */
 const copySettings = (settings: Settings): Settings => ({
   ...settings,
+  resourceViews: { ...DEFAULT_RESOURCE_VIEWS, ...settings.resourceViews },
+  resourceGridScheme: settings.resourceGridScheme ?? DEFAULT_GRID_SCHEME,
+  newLoopDefaultJob: settings.newLoopDefaultJob ?? DEFAULT_NEW_LOOP_DEFAULT_JOB,
   shamanAttunement: { ...settings.shamanAttunement },
   story: { ...settings.story, dismissedHints: settings.story.dismissedHints ? [...settings.story.dismissedHints] : undefined },
 });

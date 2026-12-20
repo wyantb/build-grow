@@ -24,6 +24,12 @@ export type ResourceCategory = 'rawMaterial' | 'manufactured' | 'metaphysical' |
 export interface ResourceEntry {
   capped: boolean;
   name: string;
+  /**
+   * The resource's icon: `<author folder>/<icon name>`, the path of an SVG
+   * under `src/assets/icons/` without the extension. The folder names the
+   * game-icons.net author, so the About & Credits list is derived from it.
+   */
+  icon: string;
   description: string;
   baseFactor: number;
   baseRarity: number;
@@ -126,6 +132,7 @@ export const RESOURCES = {
   gold: makeResource({
     capped: false,
     name: 'Gold',
+    icon: 'delapouite/coins-pile',
     description: 'The medium of exchange. Spent and earned, never bought or sold.',
     baseFactor: 0,
     baseRarity: 0,
@@ -139,6 +146,7 @@ export const RESOURCES = {
   research: makeResource({
     capped: true,
     name: 'Research',
+    icon: 'lorc/bubbling-flask',
     description: 'Accumulates from everyday discoveries. Used to unlock technologies.',
     baseFactor: 0,
     baseRarity: 0,
@@ -151,6 +159,7 @@ export const RESOURCES = {
   food: makeResource({
     capped: true,
     name: 'Food',
+    icon: 'lorc/wheat',
     description: 'Keeps your population fed. A shortage stalls growth.',
     baseFactor: 0.4,
     baseRarity: 1,
@@ -163,6 +172,7 @@ export const RESOURCES = {
   wood: makeResource({
     capped: true,
     name: 'Wood',
+    icon: 'delapouite/log',
     description: 'The basic building material. Used for construction of many buildings.',
     baseFactor: 0.45,
     baseRarity: 1,
@@ -175,6 +185,7 @@ export const RESOURCES = {
   stone: makeResource({
     capped: true,
     name: 'Stone',
+    icon: 'lorc/stone-block',
     description: 'Mined for sturdy buildings, clay, and other earthen projects.',
     baseFactor: 0.65,
     baseRarity: 1,
@@ -187,6 +198,7 @@ export const RESOURCES = {
   copper: makeResource({
     capped: true,
     name: 'Copper',
+    icon: 'delapouite/wire-coil',
     description: 'A reddish metal mined from deep deposits. Used in alloys for tools.',
     baseFactor: 2.5,
     baseRarity: 3,
@@ -199,6 +211,7 @@ export const RESOURCES = {
   tin: makeResource({
     capped: true,
     name: 'Tin',
+    icon: 'lorc/metal-disc',
     description: 'A soft, silver-white metal. Rare deposits make it prized. Used in alloys for tools.',
     baseFactor: 3.25,
     baseRarity: 4,
@@ -211,6 +224,7 @@ export const RESOURCES = {
   iron_ore: makeResource({
     capped: true,
     name: 'Iron',
+    icon: 'faithtoken/ore',
     description: 'A heavy, dark ore dug from deep deposits. Can be cast into ingots for iron toolmaking.',
     baseFactor: 2.75,
     baseRarity: 3,
@@ -228,6 +242,7 @@ export const RESOURCES = {
   coal: makeResource({
     capped: true,
     name: 'Coal',
+    icon: 'delapouite/coal-pile',
     description: 'A black, combustible rock dug from seams beneath the hills. Burns far hotter than wood — the first step toward steel.',
     baseFactor: 3,
     baseRarity: 3,
@@ -240,6 +255,7 @@ export const RESOURCES = {
   zinc: makeResource({
     capped: true,
     name: 'Zinc',
+    icon: 'lorc/metal-scales',
     description: 'A bluish-white metal dug from scattered deposits. When alloyed with copper, it makes brass.',
     baseFactor: 3,
     baseRarity: 3.5,
@@ -252,6 +268,7 @@ export const RESOURCES = {
   lime: makeResource({
     capped: true,
     name: 'Lime',
+    icon: 'delapouite/powder-bag',
     description: 'Limestone cut from deep quarries and burned to quicklime. The raw material for concrete.',
     baseFactor: 2.75,
     baseRarity: 3,
@@ -264,6 +281,7 @@ export const RESOURCES = {
   sand: makeResource({
     capped: true,
     name: 'Sand',
+    icon: 'delapouite/sand-castle',
     description: 'Silica-rich sand dug from pits. The raw material for glass.',
     baseFactor: 1.75,
     baseRarity: 2,
@@ -276,6 +294,7 @@ export const RESOURCES = {
   clay: makeResource({
     capped: true,
     name: 'Clay',
+    icon: 'delapouite/clay-brick',
     description: 'Shaped into pottery and other useful wares.',
     baseFactor: 3,
     baseRarity: 2,
@@ -289,6 +308,7 @@ export const RESOURCES = {
   paper: makeResource({
     capped: true,
     name: 'Paper',
+    icon: 'lorc/papers',
     description: 'Sheets pressed from processed wood pulp. The foundation of literacy and a strong organizing tool for knowledge.',
     baseFactor: 2.25,
     baseRarity: 1.5,
@@ -302,6 +322,7 @@ export const RESOURCES = {
   bronze: makeResource({
     capped: true,
     name: 'Bronze Ingot',
+    icon: 'lorc/metal-bar',
     description: 'A strong alloy of copper and tin. Superior to either metal alone, and used for tools.',
     baseFactor: 8.25,
     baseRarity: 5,
@@ -315,6 +336,7 @@ export const RESOURCES = {
   iron: makeResource({
     capped: true,
     name: 'Iron Ingot',
+    icon: 'lorc/anvil',
     description: 'A tough metal smelted from iron ore. Harder than bronze and the basis for stronger tools.',
     baseFactor: 9.5,
     baseRarity: 5,
@@ -328,6 +350,7 @@ export const RESOURCES = {
   steel: makeResource({
     capped: true,
     name: 'Steel Ingot',
+    icon: 'delapouite/metal-plate',
     description: 'Iron refined with coal into a harder, tougher metal. The basis for sturdy, precise tools.',
     baseFactor: 24,
     baseRarity: 6,
@@ -341,6 +364,7 @@ export const RESOURCES = {
   brass: makeResource({
     capped: true,
     name: 'Brass Ingot',
+    icon: 'delapouite/melting-metal',
     description: 'A bright, workable alloy of copper and zinc. The metal of valves, gauges, and fittings; so too of beautiful artisanal crafts.',
     baseFactor: 12,
     baseRarity: 5.5,
@@ -354,6 +378,7 @@ export const RESOURCES = {
   steam_parts: makeResource({
     capped: true,
     name: 'Steam Parts',
+    icon: 'lorc/cog',
     description: 'Boiler plate, tubing, valves, gauges, tanks and more; ready to be fitted into a steam engine.',
     baseFactor: 85,
     baseRarity: 7,
@@ -367,6 +392,7 @@ export const RESOURCES = {
   concrete: makeResource({
     capped: true,
     name: 'Concrete',
+    icon: 'delapouite/concrete-bag',
     description: 'A pourable mix of lime, stone and water that hardens into rock. The foundation of monumental building.',
     baseFactor: 8.5,
     baseRarity: 5,
@@ -380,6 +406,7 @@ export const RESOURCES = {
   glass: makeResource({
     capped: true,
     name: 'Glass',
+    icon: 'delapouite/glass-ball',
     description: 'Silica melted and blown into lenses, vessels, and windows. A precious classical material.',
     baseFactor: 10.5,
     baseRarity: 5,
@@ -393,6 +420,7 @@ export const RESOURCES = {
   plays: makeResource({
     capped: true,
     name: 'Plays',
+    icon: 'lorc/drama-masks',
     description: 'Written works performed for the people. The foundation of cultural influence.',
     baseFactor: 6.5,
     baseRarity: 3,
@@ -414,6 +442,7 @@ export const RESOURCES = {
   discourse: makeResource({
     capped: true,
     name: 'Discourse',
+    icon: 'delapouite/chat-bubble',
     description: 'The recorded debates of philosophers. The raw material the Scriptorium binds into manuscripts.',
     baseFactor: 12,
     baseRarity: 6,
@@ -434,6 +463,7 @@ export const RESOURCES = {
   manuscript: makeResource({
     capped: true,
     name: 'Manuscript',
+    icon: 'delapouite/scroll-quill',
     description: 'A bound codex of recorded debates. The durable form of discourse, kept in libraries and academies.',
     baseFactor: 33,
     baseRarity: 7,
@@ -448,6 +478,7 @@ export const RESOURCES = {
   coffee: makeResource({
     capped: true,
     name: 'Coffee',
+    icon: 'delapouite/coffee-beans',
     description: 'Roasted beans from far away; reproducing the conditions for them will be difficult. Regardless, you don\'t know why, but people like it and it fuels late night conversations like nothing else.',
     baseFactor: 16.5,
     baseRarity: 5,
@@ -463,6 +494,7 @@ export const RESOURCES = {
     capped: true,
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     name: 'Oil',
+    icon: 'skoll/oil-drum',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Crude oil drawn from deep reservoirs. Unstable: with no means to stabilize it, it dissipates from storage.',
     baseFactor: 9,
@@ -479,6 +511,7 @@ export const RESOURCES = {
     capped: true,
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     name: 'Infused Oil',
+    icon: 'lorc/chemical-drop',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Oil steeped in aether until it holds its shape. Unlike raw oil it does not dissipate.',
     // Five oil per unit (see the infuser), at 1.5x the oil's value with margin.
@@ -495,6 +528,7 @@ export const RESOURCES = {
     capped: true,
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     name: 'Infused Steel',
+    icon: 'lorc/anvil-impact',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Steel steeped in aether until it is harder and truer than any forge could make it. The stuff of tanks and warehouses that hold a great deal.',
     // Placeholder: eight steel per unit (see the steel infuser), at 1.5x the steel's value.
@@ -509,6 +543,7 @@ export const RESOURCES = {
   painting: makeResource({
     capped: true,
     name: 'Painting',
+    icon: 'caro-asercion/easel',
     description: 'Canvases of various design that carry your visionary culture into the home and beyond the village.',
     baseFactor: 35,
     baseRarity: 8,
@@ -522,6 +557,7 @@ export const RESOURCES = {
   sculpture: makeResource({
     capped: true,
     name: 'Terracotta',
+    icon: 'delapouite/stone-bust',
     description: 'Figures, beautiful pottery, tiles and more, made in fired clay that carry your culture into the home and beyond the village.',
     baseFactor: 50,
     baseRarity: 8,
@@ -535,6 +571,7 @@ export const RESOURCES = {
   curios: makeResource({
     capped: true,
     name: 'Curios',
+    icon: 'delapouite/glowing-artifact',
     description: 'Beautiful pieces for your people. They carry your culture into every room.',
     // Clears the 1.5x manufactured-value floor over its inputs with a modest
     // margin; its influence is baseFactor per unit, so it stays below the
@@ -552,6 +589,7 @@ export const RESOURCES = {
   geo_knowledge: makeResource({
     capped: false,
     name: 'Maps',
+    icon: 'lorc/treasure-map',
     description: 'Surveys of the world around us and nearby resources. Perhaps we\'ll find something interesting.',
     baseFactor: 0,
     baseRarity: 0,
@@ -570,6 +608,7 @@ export const RESOURCES = {
     capped: false,
     hidden: true,
     name: 'Divination Time',
+    icon: 'lorc/crystal-ball',
     description: 'Time spent reading the unknown.',
     baseFactor: 0,
     baseRarity: 0,
@@ -586,6 +625,7 @@ export const RESOURCES = {
   aether_crystals: makeResource({
     capped: false,
     name: 'Aether Crystals',
+    icon: 'lorc/crystal-cluster',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Aether settled into stone. They survive time travel, and can be spent before a loop begins to leave a little aether in the world that never fades.',
     baseFactor: 0,
@@ -605,6 +645,7 @@ export const RESOURCES = {
   cultural_influence: makeResource({
     capped: false,
     name: 'Cultural Influence',
+    icon: 'delapouite/ancient-columns',
     description: 'The reach of your civilization\'s culture. Promotes outsider villages to friendly; a component of World Influence.',
     baseFactor: 0,
     baseRarity: 0,
@@ -626,6 +667,7 @@ export const RESOURCES = {
   production_influence: makeResource({
     capped: false,
     name: 'Production Influence',
+    icon: 'lorc/gears',
     description: 'Influence accrued by the sheer productivity of your people, building faith in your leadership. A component of World Influence.',
     baseFactor: 0,
     baseRarity: 0,
@@ -646,6 +688,7 @@ export const RESOURCES = {
   scientific_influence: makeResource({
     capped: false,
     name: 'Scientific Influence',
+    icon: 'lord-berandas/microscope',
     description: 'Science inspires faith, influence - all is proper in this universe. Promotes outsider villages to friendly, like cultural influence; a component of World Influence.',
     baseFactor: 0,
     baseRarity: 0,
@@ -667,6 +710,7 @@ export const RESOURCES = {
   aetheric_influence: makeResource({
     capped: false,
     name: 'Aetheric Influence',
+    icon: 'lorc/magic-swirl',
     description: 'Influence accrued with the execution of aetheric works. A component of World Influence.',
     // for mana itself :sweat-smile:, not influence
     //description: 'Aristotle is redeemed; this planet has power infused in the Aether. Making use of it is not easy.',
@@ -692,6 +736,7 @@ export const RESOURCES = {
   world_influence: makeResource({
     capped: false,
     name: 'World Influence',
+    icon: 'lorc/world',
     description: 'Influence from the momentum of YOUR thriving world. Derived from cultural, production, scientific, and other influences. Resets each loop; its history compounds into boosts in subsequent loops.',
     baseFactor: 0,
     baseRarity: 0,

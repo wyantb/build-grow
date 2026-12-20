@@ -79,6 +79,14 @@ Use sed, not str_replace, on this platform. str_replace often fails due to missi
   and cross-reference validity (e.g. jobs requiring a building to exist); e.g. a
   byTech entry that looks like `{ bronze_hoe: ['farmer'] }` maximizes human readability
 
+### Credits
+- **Keep About & Credits in step.** Whenever a dependency (runtime, or a notable
+  dev tool), a vendored asset or an icon set is added, update the credits data in
+  `src/data/credits.ts` in the same change: the library list, the inspirations,
+  and `ICON_AUTHORS` for a new icon author. Resource icons are the `icon` prop of
+  each `RESOURCES` entry (SVGs in `src/assets/icons/`); the displayed author
+  list derives from them.
+
 ### Wording
 - Do not use "dear", "dearer" or "dearest" for cost or scarcity, in code, comments,
   player copy or docs. Write "expensive", "most expensive", "hardest to produce" or

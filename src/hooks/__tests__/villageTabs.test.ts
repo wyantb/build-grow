@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { getAdjacentTab, getVisibleVillageTabsFrom, VILLAGE_TAB_ORDER } from '../useVillageTabs.js';
+import { RESOURCE_VIEW_MODES, isGridMode } from '../../data/settings.js';
+import { getAdjacentTab, getVisibleVillageTabsFrom, isResourceTabHidden, VILLAGE_TAB_ORDER } from '../useVillageTabs.js';
 
 const none = { resource: false, market: false, diplomacy: false, rebirth: false };
 
@@ -45,5 +46,15 @@ describe('adjacent tab', () => {
   it('is null for a tab that is not visible', () => {
     expect.assertions(1);
     expect(getAdjacentTab(tabs, 'diplomacy', 1)).toBeNull();
+  });
+});
+
+describe('resource tab hidden', () => {
+  it('hides only on mobile with a grid view', () => {
+    expect.assertions(RESOURCE_VIEW_MODES.length * 2);
+    for (const mode of RESOURCE_VIEW_MODES) {
+      expect(isResourceTabHidden('mobile', mode)).toBe(isGridMode(mode));
+      expect(isResourceTabHidden('desktop', mode)).toBe(false);
+    }
   });
 });
