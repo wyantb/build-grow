@@ -5,7 +5,7 @@ import type { BuildingId } from './buildings.js';
 import type { JobStats } from '../systems/stats.js';
 import { REQUIRED_STAT_MINIMUM } from './jobWarnings.js';
 
-// Per-tick production rates (engine runs at 5 ticks/sec)
+// Per-tick production rates (engine runs at 5 ticks/sec). e.g.:
 // Settler: 0.2 food/s → 0.04/tick
 // Lumberjack: 5 wood/s → 1.0/tick
 // Quarrier: 4 stone/s → 0.8/tick
@@ -186,7 +186,6 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'lumberjack',
-    // 5 wood/s → 1.0/tick
     production: { wood: 1.0 },
     consumption: ZERO,
   },
@@ -197,7 +196,6 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'quarry',
-    // 4 stone/s → 0.8/tick
     production: { stone: 0.8 },
     consumption: ZERO,
   },
@@ -281,7 +279,6 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     // no divination time. A job a diviner powers (the oil driller) scales by the
     // same curve.
     aetherNeed: { need: 0.17, minEfficiency: 0.25, fullMultiple: 3 },
-    // 0.2 divination time/tick → 1 second of divining per second worked.
     production: { divination_time: 0.2 },
     consumption: ZERO,
     aetherTech: true,
@@ -319,7 +316,6 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'copper_mine',
-    // 0.25 copper/tick → 1.25/s
     production: { copper: 0.25 },
     consumption: ZERO,
   },
@@ -330,7 +326,6 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'tin_mine',
-    // 0.15 tin/tick → 0.75/s (rarer, slower)
     production: { tin: 0.15 },
     consumption: ZERO,
   },
@@ -341,7 +336,6 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'copper_kiln',
-    // 0.25 bronze/tick → 1.25/s
     production: { bronze: 0.25 },
     consumption: { copper: 0.2, tin: 0.1 },
   },
@@ -437,7 +431,6 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'iron_smelter',
-    // 0.25 iron/tick → 1.25/s
     production: { iron: 0.25 },
     consumption: { iron_ore: 0.3 },
   },
@@ -448,7 +441,6 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'coal_mine',
-    // 0.18 coal/tick → 0.9/s (a little slower than iron mining; coal is worth more per unit)
     production: { coal: 0.18 },
     consumption: ZERO,
   },
@@ -459,8 +451,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'limestone_quarry',
-    // 0.3 lime/tick → 1.5/s. Lime arrives after the Iron Age, so iron picks are its
-    // baseline and only steel picks boost it; the base rate carries that.
+    // 0.3 lime/tick → 1.5/s. Lime arrives after the Iron Age, so iron picks are its baseline
     production: { lime: 0.3 },
     consumption: ZERO,
   },
@@ -471,8 +462,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'sand_quarry',
-    // 0.625 sand/tick → 3.125/s. Sand arrives after the Iron Age, so iron picks are its
-    // baseline and only steel picks boost it.
+    // 0.625 sand/tick → 3.125/s. Sand arrives after the Iron Age, so iron picks are its baseline
     production: { sand: 0.625 },
     consumption: ZERO,
   },
@@ -483,7 +473,6 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'concrete_mixer',
-    // 0.25 concrete/tick → 1.25/s
     production: { concrete: 0.25 },
     consumption: { lime: 0.3, stone: 0.4 },
   },
@@ -505,7 +494,6 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'observatory',
-    // 0.15 research/tick → 0.75/s; 2.0 geo_knowledge/tick → 10/s
     production: { research: 0.15, geo_knowledge: 2.0 },
     consumption: { discourse: 0.4 },
   },
@@ -588,7 +576,6 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'bessemer_converter',
-    // 0.25 steel/tick → 1.25/s, the iron smelter's pace
     production: { steel: 0.25 },
     consumption: { iron: 0.3, coal: 0.25 },
   },
@@ -715,7 +702,6 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'zinc_mine',
-    // 0.12 zinc/tick → 0.6/s (scattered deposits: slower than copper, tin and coal)
     production: { zinc: 0.08 },
     consumption: ZERO,
   },
@@ -726,7 +712,6 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'brass_foundry',
-    // 0.2 brass/tick → 1.0/s
     production: { brass: 0.2 },
     consumption: { copper: 0.2, zinc: 0.1 },
   },
@@ -865,7 +850,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     buildingId: 'steam_drill_derrick',
     steamtech: true,
     poweredBy: ['steam_engineer', 'diviner'],
-    // Placeholder rate. 1.0 oil/tick → 5/s at full diviner efficiency.
+    // Placeholder rate. Only gets full rate at full diviner efficiency
     production: { oil: 1.0 },
     consumption: ZERO,
   },
