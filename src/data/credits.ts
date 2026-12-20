@@ -108,7 +108,7 @@ export const getCreditedIconAuthors = (): IconAuthor[] =>
 /** The typeface the game bundles. */
 export const FONT_CREDIT = {
   name: 'Atkinson Hyperlegible Next',
-  url: 'https://github.com/googlefonts/atkinson-hyperlegible-next',
+  url: 'https://www.brailleinstitute.org/freefont/',
   author: 'The Atkinson Hyperlegible Next Project Authors, for the Braille Institute of America',
   license: 'SIL OFL 1.1',
   licenseUrl: 'https://openfontlicense.org',
