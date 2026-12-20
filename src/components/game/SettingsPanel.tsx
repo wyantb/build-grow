@@ -15,6 +15,9 @@ import {
   COLOR_PALETTES,
   COLOR_PALETTE_LABELS,
   isColorPalette,
+  FONT_CHOICES,
+  FONT_CHOICE_LABELS,
+  isFontChoice,
 } from '../../data/settings.js';
 import { AUTOSAVE_INTERVAL_MS, useSaveActions } from '../../hooks/useSaveSystem.js';
 import { getGameState } from '../../hooks/useGameState.js';
@@ -37,7 +40,7 @@ const BREAKPOINT_LABELS = {
 const SettingsPanel: Component = () => {
   const {
     settings, setTooltipDelay, resetSettings, saveOnExit, setSaveOnExit, resourceViews, setResourceView, newLoopDefaultJob, setNewLoopDefaultJob,
-    colorPalette, setColorPalette,
+    colorPalette, setColorPalette, font, setFont,
   } = useSettings();
   const gameState = getGameState();
   const {
@@ -199,6 +202,38 @@ const SettingsPanel: Component = () => {
             Reset to default
           </button>
         </div>
+      </div>
+
+      <div class="settings-section">
+        <h3>Font</h3>
+
+        <div class="settings-row">
+          <label class="settings-label" for="font-choice">
+            Interface font
+          </label>
+          <select
+            id="font-choice"
+            class="settings-select"
+            value={font()}
+            onChange={(event) => {
+              const value = event.currentTarget.value;
+
+              if (isFontChoice(value)) {
+                setFont(value);
+              }
+            }}
+          >
+            <For each={FONT_CHOICES}>
+              {(choice) => <option value={choice}>{FONT_CHOICE_LABELS[choice]}</option>}
+            </For>
+          </select>
+        </div>
+
+        <p class="settings-help">
+          {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+          Atkinson Hyperlegible Next is a typeface designed by the Braille Institute for
+          legibility, with letterforms that are easy to tell apart.
+        </p>
       </div>
 
       <div class="settings-section">

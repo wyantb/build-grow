@@ -1,7 +1,7 @@
 import { For } from 'solid-js';
 import type { Component } from 'solid-js';
 import {
-  COPYRIGHT_HOLDER, COPYRIGHT_YEAR, GAME_LICENSE, ICON_LICENSE, ICON_SET, INSPIRATIONS, LIBRARIES, SOURCE_URL, getCreditedIconAuthors,
+  COPYRIGHT_HOLDER, COPYRIGHT_YEAR, FONT_CREDIT, GAME_LICENSE, ICON_LICENSE, ICON_SET, INSPIRATIONS, LIBRARIES, SOURCE_URL, getCreditedIconAuthors,
 } from '../../data/credits.js';
 
 const ExternalLink: Component<{ href: string; children: string }> = (props) => (
@@ -54,6 +54,12 @@ const CreditsView: Component = () => {
           )}
         </For>
       </ul>
+
+      <h3>Font</h3>
+      <p>
+        <ExternalLink href={FONT_CREDIT.url}>{FONT_CREDIT.name}</ExternalLink> by {FONT_CREDIT.author}
+        {' '}(<ExternalLink href={FONT_CREDIT.licenseUrl}>{FONT_CREDIT.license}</ExternalLink>), bundled with the game.
+      </p>
 
       <p class="credits-copyright">{`\u00A9 ${COPYRIGHT_YEAR} ${COPYRIGHT_HOLDER}`}</p>
     </div>

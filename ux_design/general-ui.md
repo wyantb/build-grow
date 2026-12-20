@@ -63,6 +63,13 @@ means good/bad uses the variables, never a literal green or red. The resource
 grid heatmap takes the palette as an argument (`resourceHeat.ts`), since its
 colors are computed rather than styled.
 
+**Font.** The body font is the stack `'Segoe UI', Tahoma, Geneva, Verdana,
+sans-serif`. `settings.font` sets a `data-font` attribute on the body
+(`App.tsx`); under `hyperlegible` the bundled Atkinson Hyperlegible Next
+(`src/assets/fonts/`, declared with `@font-face` in `main.css` so Vite
+rewrites the URLs under `base`) leads the stack. Controls inherit the body
+font.
+
 ## Tabs
 
 The main section is tabbed (a resource tab once one exists, Buildings,
@@ -680,7 +687,8 @@ Credits tab (`CreditsView.tsx`): the open-source link and license, the games
 that inspired this one, the game-icons.net link with the authors of the
 icons actually drawn (derived from the icons' folders) plus the retired
 authors, the icon
-license, and the major libraries with their licenses. Everything it lists is
+license, the bundled font with its license, and the major libraries with
+their licenses. Everything it lists is
 data in `src/data/credits.ts`. A faint, small copyright line (`COPYRIGHT_YEAR`,
 `COPYRIGHT_HOLDER`) sits at the bottom right.
 

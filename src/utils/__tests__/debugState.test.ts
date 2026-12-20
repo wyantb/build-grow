@@ -9,7 +9,7 @@ import {
   loadDebugStatePayload,
   _resetDebugTakeoverForTests,
 } from '../debugState.js';
-import { DEFAULT_COLOR_PALETTE } from '../../data/settings.js';
+import { DEFAULT_COLOR_PALETTE, DEFAULT_FONT_CHOICE } from '../../data/settings.js';
 import { INFLUENCE_KEYS } from '../../data/monuments.js';
 import { SAVE_STORAGE_KEY } from '../../systems/saveSystem.js';
 import brianIronPayload from '../debugStates/brianIron.json';
@@ -48,6 +48,12 @@ describe('debug states load to a schema-valid WorldState', () => {
     expect.assertions(1);
 
     expect(buildDebugState(preset).settings.colorPalette).toBe(DEFAULT_COLOR_PALETTE);
+  });
+
+  it.each(DEBUG_PRESETS)('preset %s carries the default font', (preset) => {
+    expect.assertions(1);
+
+    expect(buildDebugState(preset).settings.font).toBe(DEFAULT_FONT_CHOICE);
   });
 
   it('the brianIron debug state carries its Iron-Age progress', () => {

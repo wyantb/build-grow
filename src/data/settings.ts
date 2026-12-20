@@ -96,6 +96,28 @@ export const GRID_SCHEME_LABELS: Record<GridScheme, string> = {
 export const DEFAULT_NEW_LOOP_DEFAULT_JOB = 'unemployed';
 
 /**
+ * The typeface of the interface. `system` is the default stack (Segoe UI,
+ * Tahoma, Geneva, Verdana); `hyperlegible` puts the bundled Atkinson
+ * Hyperlegible Next first in that stack. It is applied as a `data-font`
+ * attribute on the body, which the stylesheet reads.
+ */
+export const FONT_CHOICES = ['system', 'hyperlegible'] as const;
+export type FontChoice = (typeof FONT_CHOICES)[number];
+
+export const DEFAULT_FONT_CHOICE: FontChoice = 'system';
+
+/** The settings label of each font. */
+// TODO BRIAN: Claude-written copy, needs a flavor pass.
+export const FONT_CHOICE_LABELS: Record<FontChoice, string> = {
+  system: 'Standard',
+  hyperlegible: 'Atkinson Hyperlegible Next',
+};
+
+/** True when a string names a font choice. */
+export const isFontChoice = (value: string): value is FontChoice =>
+  (FONT_CHOICES as readonly string[]).includes(value);
+
+/**
  * The colors that mean positive and negative. `standard` is green and red;
  * `colorblind` is blue and orange, for red/green color blindness. The
  * palette is applied as a `data-palette` attribute on the body, which the

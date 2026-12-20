@@ -34,7 +34,7 @@ import type { ResearchQueueWarning } from './engineLogic.js';
 import type { ShamanAttunement } from '../data/mana.js';
 import { GOAL_WEIGHTS, sortByUrgency } from './resourceUrgency.js';
 import { clampTooltipDelay } from '../data/settings.js';
-import type { Breakpoint, ColorPalette, GridScheme, ResourceViewMode } from '../data/settings.js';
+import type { Breakpoint, ColorPalette, FontChoice, GridScheme, ResourceViewMode } from '../data/settings.js';
 import { getAethericInfluenceBases, getJobShamanBoostState, getManaCapturePerSecond, getTotalManaCapturePerSecond, getAetherCapturePerWorkerState, getAetherFloorScheduleState, getAetherEfficiencyState, getDivinerEfficiencyState, getAetherPullMultiplierState, isAetherJobWorkingState, getShamanBoostState, resolveShamanDistrict } from './manaSystem.js';
 import { getJobWarnings } from './jobWarnings.js';
 import type { JobWarning } from './jobWarnings.js';
@@ -521,6 +521,12 @@ class GameEngine {
   /** Choose the colors that mean positive and negative. */
   setColorPalette(palette: ColorPalette): void {
     this.state.settings.colorPalette = palette;
+    this.notify();
+  }
+
+  /** Choose the typeface of the interface. */
+  setFont(font: FontChoice): void {
+    this.state.settings.font = font;
     this.notify();
   }
 

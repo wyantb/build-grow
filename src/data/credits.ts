@@ -105,6 +105,15 @@ export const RETIRED_ICON_AUTHORS: readonly string[] = [];
 export const getCreditedIconAuthors = (): IconAuthor[] =>
   [...new Set([...getIconAuthorFolders(), ...RETIRED_ICON_AUTHORS])].map((folder) => ICON_AUTHORS[folder] ?? { name: folder });
 
+/** The typeface the game bundles. */
+export const FONT_CREDIT = {
+  name: 'Atkinson Hyperlegible Next',
+  url: 'https://github.com/googlefonts/atkinson-hyperlegible-next',
+  author: 'The Atkinson Hyperlegible Next Project Authors, for the Braille Institute of America',
+  license: 'SIL OFL 1.1',
+  licenseUrl: 'https://openfontlicense.org',
+} as const;
+
 export interface LibraryCredit {
   name: string;
   url: string;

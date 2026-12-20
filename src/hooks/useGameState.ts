@@ -2,7 +2,7 @@ import { createSignal, createMemo } from 'solid-js';
 import type { JobWarning } from '../systems/jobWarnings.js';
 import { createStore } from 'solid-js';
 import type { WorldState, Resource, Stats, Village, Settings } from '../types/worldState.js';
-import type { Breakpoint, ColorPalette, GridScheme, ResourceViewMode } from '../data/settings.js';
+import type { Breakpoint, ColorPalette, FontChoice, GridScheme, ResourceViewMode } from '../data/settings.js';
 import { createInitialState } from '../types/worldState.js';
 import type { CappedResource, ResourceEnum } from '../data/resources.js';
 import { RESOURCES, EMPTY_RESOURCE_BASE } from '../data/resources.js';
@@ -38,6 +38,7 @@ const mirrorSettingsLeaves = (target: Settings, source: Settings): void => {
   target.resourceViews.desktop = source.resourceViews.desktop;
   target.resourceGridScheme = source.resourceGridScheme;
   target.colorPalette = source.colorPalette;
+  target.font = source.font;
   target.newLoopDefaultJob = source.newLoopDefaultJob;
   target.shamanAttunement.mode = source.shamanAttunement.mode;
   target.shamanAttunement.fallbackDistrict = source.shamanAttunement.fallbackDistrict;
@@ -1664,6 +1665,11 @@ export const useGameState = () => {
     mirrorEngineState();
   };
 
+  const setFont = (font: FontChoice): void => {
+    gameEngine.setFont(font);
+    mirrorEngineState();
+  };
+
   const setSaveOnExit = (saveOnExit: boolean): void => {
     gameEngine.setSaveOnExit(saveOnExit);
     mirrorEngineState();
@@ -1953,6 +1959,7 @@ export const useGameState = () => {
     setResourceView,
     setResourceGridScheme,
     setColorPalette,
+    setFont,
     setNewLoopDefaultJob,
     setResearchQueueAnyOrder,
     hasSkill,

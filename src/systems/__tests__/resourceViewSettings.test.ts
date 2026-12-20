@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
 import { createTestWorld } from './testWorld.js';
-import { DEFAULT_RESOURCE_VIEWS, DEFAULT_GRID_SCHEME, DEFAULT_COLOR_PALETTE } from '../../data/settings.js';
+import { DEFAULT_RESOURCE_VIEWS, DEFAULT_GRID_SCHEME, DEFAULT_COLOR_PALETTE, DEFAULT_FONT_CHOICE, FONT_CHOICES } from '../../data/settings.js';
 
 describe('resource view settings', () => {
   it('start at the defaults, change per breakpoint, and survive a save', () => {
@@ -41,5 +41,18 @@ describe('color palette setting', () => {
     engine.setColorPalette('colorblind');
     expect(engine.getSettings().colorPalette).toBe('colorblind');
     expect(deserializePayload(serializeState(engine.getState())).settings.colorPalette).toBe('colorblind');
+  });
+});
+
+describe('font setting', () => {
+  it('defaults, changes through the engine and survives a save', () => {
+    expect.assertions(3);
+    const engine = new GameEngine(createTestWorld({}));
+    const other = FONT_CHOICES.find((choice) => choice !== DEFAULT_FONT_CHOICE) ?? DEFAULT_FONT_CHOICE;
+    expect(engine.getSettings().font).toBe(DEFAULT_FONT_CHOICE);
+
+    engine.setFont(other);
+    expect(engine.getSettings().font).toBe(other);
+    expect(deserializePayload(serializeState(engine.getState())).settings.font).toBe(other);
   });
 });

@@ -86,6 +86,14 @@ const App: Component = () => {
     },
   );
 
+  // The font setting reaches the stylesheet as a `data-font` attribute on the body.
+  createEffect(
+    () => useSettings().font(),
+    (font) => {
+      document.body.dataset['font'] = font;
+    },
+  );
+
   // When the resource tab becomes hidden under the player, fall back to Buildings.
   createEffect(
     () => getVisibleVillageTabs().includes('resource'),
