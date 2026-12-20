@@ -3729,6 +3729,13 @@ body.light-mode .resource-cell {
   padding-left: 20px;
 }
 
+.credits-copyright {
+  margin: 20px 0 0;
+  text-align: right;
+  font-size: 0.75rem;
+  opacity: 0.5;
+}
+
 .credits-view a {
   color: #4d9de0;
 }

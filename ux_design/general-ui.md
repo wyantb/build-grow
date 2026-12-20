@@ -671,7 +671,8 @@ that inspired this one, the game-icons.net link with the authors of the
 icons actually drawn (derived from the icons' folders) plus the retired
 authors, the icon
 license, and the major libraries with their licenses. Everything it lists is
-data in `src/data/credits.ts`.
+data in `src/data/credits.ts`. A faint, small copyright line (`COPYRIGHT_YEAR`,
+`COPYRIGHT_HOLDER`) sits at the bottom right.
 
 ## Mobile responsiveness
 

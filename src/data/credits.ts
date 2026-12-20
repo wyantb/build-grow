@@ -8,6 +8,11 @@ import { getIconAuthorFolders } from './icons.js';
  * is the authors of the icons the game draws, plus `RETIRED_ICON_AUTHORS`.
  */
 
+/** The year of the copyright notice. */
+export const COPYRIGHT_YEAR = 2026;
+
+export const COPYRIGHT_HOLDER = 'Brian Wyant';
+
 export const SOURCE_URL = 'https://github.com/wyantb/build-grow';
 
 /** The license the game's own source is released under. */
