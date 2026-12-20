@@ -264,7 +264,7 @@ reachable but lands at a new time.
 
 - **Rates are derived, never measured.** A resource's rate is the net
   per-tick change summed over staffed jobs (and market orders), multiplied by
-  the tick frequency (5). Never compute a rate from a before/after snapshot of
+  the tick frequency (`TICKS_PER_SECOND`). Never compute a rate from a before/after snapshot of
   the resource amounts: that lags a tick behind, folds one-off events such as
   building costs into the rate, and drifts in floating point.
 - **Market rates show what actually settles.** The engine plans the tick's
@@ -278,11 +278,10 @@ reachable but lands at a new time.
 ## Tool Boosts
 
 - **Boosts stack in two layers.** Within one granter (e.g. the bronzesmith),
-  the contributions of its workers and matching techs sum additively: two
-  bronzesmiths at `perWorker` 0.25 give `1 + 2×0.25 = 1.50`. Across granters
-  (e.g. bronzesmith + blacksmith), the per-granter factors **multiply**:
-  one bronzesmith (1.25) and one blacksmith (1.35) give `1.25 × 1.35 =
-  1.6875`, so iron tools compound on bronze tools rather than merely adding.
+  the contributions of its workers and matching techs sum additively: `n`
+  workers at `perWorker` `p` give `1 + n×p`. Across granters (e.g. bronzesmith
+  + blacksmith), the per-granter factors **multiply**, so iron tools compound
+  on bronze tools rather than merely adding.
   This is `getJobToolBoost` in `gameEngine.ts`; it returns the final
   multiplier (base 1), not `1 + sum`.
 - **A granter that cannot pay its consumption grants nothing.**
@@ -291,11 +290,11 @@ reachable but lands at a new time.
   simply absent from the map.
 - **The smiths front-load their boost onto a single worker, and their cost
   reflects it.** A second bronzesmith/blacksmith adds nothing but upkeep, so
-  both forges declare `scaleFactor: 3.75` — a second copy costs 3.75× the base
-  (vs the 1.35× every other building uses), making a second forge a
-  deliberate, expensive choice. `BuildingType.scaleFactor` is the per-building
+  both forges declare a large `scaleFactor`, so a second copy costs far more
+  than the default scaling, making a second forge a deliberate, expensive
+  choice. `BuildingType.scaleFactor` is the per-building
   override; `getScaledCost(cost, count, factor)` defaults to
-  `COST_SCALE_FACTOR` (1.35) when it is absent.
+  `COST_SCALE_FACTOR` when it is absent.
 - **The explorer gate is a separate, global check.** Explorers need a
   staffed, affordable tool forge to work at all (see
   `explorationSystem.isExplorerGateOpen`); the tool boost is on top of that.
@@ -318,18 +317,11 @@ reachable but lands at a new time.
 ### Age-N tool-tech split
 
 Each metal tier splits its "tools" into per-job techs that the matching
-forge grants, with escalating research costs. Bronze set the pattern
-(`bronze_hoe`→farmer, `bronze_axe`→lumberjack, `bronze_chisel`→quarrier,
-`bronze_pick`→copper/tin miner, `bronze_machete`→explorer), granted by the
-bronzesmith. Iron mirrors it (`iron_hoe`/`iron_axe`/`iron_chisel`/
-`iron_pick`/`iron_machete`), granted by the blacksmith at `perWorker`
-0.35. `iron_pick` also covers `iron_miner` (the iron-age miner).
-
-Beyond re-offering the previous tier's boosts, each tool tier also
-introduces boosts for jobs from two eras back: iron adds `iron_kiln`
-(boosts ceramist) and `iron_press` (boosts paper_maker), both granted by
-the blacksmith. When a later metal tier lands, extend the same split and
-add its own "two eras back" boost techs.
+forge grants, with escalating research costs; bronze set the pattern and iron
+mirrors it. Beyond re-offering the previous tier's boosts, each tool tier also
+introduces boosts for jobs from two eras back. When a later metal tier lands,
+extend the same split and add its own "two eras back" boost techs. The
+tech-to-job mapping and the `perWorker` values live in `src/data`.
 - **New high-value, tech-gated resources break naive market surplus checks.**
   A resource whose cap is 0 (tech not researched) satisfies `have >= cap*0.8`
   trivially (`0 >= 0`). The pacing sim's `marketStep` skips `cap <= 0`
@@ -339,7 +331,7 @@ add its own "two eras back" boost techs.
 
 ## Persistence / Saves
 
-The game autosaves to local storage every 60 seconds, and also when the tab is
+The game autosaves to local storage on a timer, and also when the tab is
 hidden or closed. Settings → Data holds the manual controls.
 
 - **The save holds gameplay state only.** Job rates, building costs and most
@@ -362,8 +354,7 @@ hidden or closed. Settings → Data holds the manual controls.
   loop. Components that only need the buttons use `useSaveActions()`, so the
   autosave timer is never started twice.
 - **Migrations live in `saveSystem.ts`.** The chain holds the steps that move
-  an older save format to the current one (today: v2→v3 adds the prestige
-  ledger). Add a step when the *shape* of a saved object changes in a way the
+  an older save format to the current one. Add a step when the *shape* of a saved object changes in a way the
   lenient schemas cannot paper over (a renamed field, a restructured object).
   A purely additive change — a new resource, a new optional field — needs no
   migration, because the save schema tolerates the missing key and
@@ -559,8 +550,8 @@ src/
   `position: fixed`, flips to the opposite side when the preferred side would
   overflow the viewport, and is clamped to stay on screen.
 - The delay is app-wide and user-configurable. It lives in the world's `settings`
-  bundle (`WorldState.settings.tooltipDelay`, saved with the world); the default is
-  250 ms and 0 ms means "show immediately". The tooltip layer reads it
+  bundle (`WorldState.settings.tooltipDelay`, saved with the world); 0 ms
+  means "show immediately". The tooltip layer reads it
   synchronously with `getTooltipDelay()`, which asks the engine.
 - **Settings are one bundle.** `WorldState.settings` holds `tooltipDelay`,
   `paused`, `saveOnExit`, `researchQueueAnyOrder`, `shamanAttunement` and `story`
