@@ -51,24 +51,6 @@ Keep new UI consistent with `general-ui.md`; reach for `particles.md`
 when adding any `@tsparticles` effect. If a doc and the code drift, fix
 the doc or the code — but not both in uncoordinated commits.
 
-## UI Design Principles
-
-- Keep UI compact with a minimal header (max 24px height).
-- The header holds three columns: game name and theme toggle | season, day and
-  the play/pause button | the game version.
-- Resources always listed on the left column.
-- Main section body uses tabbed navigation (Buildings, Jobs, Market, Settings).
-- Mobile responsive design:
-  - Wide screens: Left resources + tabbed main content
-  - Narrow screens: Resources also becomes a tab
-- No gradients — use flat colors without opacity.
-- Minimalist approach with clear hierarchy; consistent spacing and alignment.
-- Color palette:
-  - Primary: Dark backgrounds (#1a1a1a)
-  - Secondary: Medium grays (#333333)
-  - Accent: Blue for interactive elements (#4d9de0)
-  - Status colors: Green (positive), Red (negative), Yellow (warning)
-
 ## Development Workflow
 
 Use sed, not str_replace, on this platform. str_replace often fails due to missing params.
@@ -145,100 +127,42 @@ Rules of the gate:
 
 ### Pacing sim model
 
-The pacing simulator is a development tool, not a game system. It plays a
-canonical, slightly-suboptimal player policy on a real `GameEngine` and
-asserts that milestones land inside approved time **bands**. The point is to
-catch a balance change that breaks the game's pace in regular play, when requested
-by the dev. This section is how to use it; it deliberately carries no
-captured timings, tech blocks, or game-specific numbers — those live on the
-bands themselves in `pacingSim.ts`.
+A development tool, not a game system: it plays a canonical, slightly
+suboptimal player policy on a real `GameEngine` and asserts that milestones
+land inside time **bands**, to catch a balance change that breaks the game's
+pace. The policy, simulator, bands, goals and milestone tech lists are in
+`src/systems/__tests__/pacingSim.ts`; the tests are in `pacing.test.ts`.
 
-**Where it lives.** The policy, the simulator, the bands, and the milestone
-tech lists are all in `src/systems/__tests__/pacingSim.ts`. The tests that
-execute them are in `src/systems/__tests__/pacing.test.ts`.
-
-**Running it.** The bands are a standalone suite, run on demand (not as part of push/'finish' checks):
-
-```
-npm run test:pacing
-```
-
-A milestone landing outside its band fails the test, which is the signal a
-balance change shifted the game's pace. The pacing suite is **deliberately
-not part of `npm run check`**: balance is in flux, and a band that has not
-been re-measured yet must not block a correctness or feature change. Run
-`test:pacing` by hand when you touch balance, and re-measure the bands (see
-below) before expecting green.
-
-**Why bands, not point values.** Births are Bernoulli rolls and the canonical
-policy is one point in a wide space of player skill, so a milestone does not
-land on a single number. The band is the deliverable: a min/max (in minutes at
-1x speed) that the canonical policy's measured outcomes fit inside, padded to
-absorb birth-roll variance and the player-skill spread. Each band carries a
-`~p75` note — a vibe-level read of where the policy tends to land, not a
-formal percentile — so a reader can tell at a glance whether a band is tight
-around the typical outcome or padded wide for safety.
-
-**Re-measuring the bands.** After a balance change that could shift pacing,
-re-measure before re-tuning. The procedure:
-
-1. Write a throwaway test (a `*.test.ts` file so vitest picks it up) that
-   calls `simulate(isDone, maxTicks, scope, seed)` for each milestone across a
-   spread of seeds (ten is enough), and writes the per-seed minutes to a file
-   — vitest suppresses `console` output, so write with `fs.writeFileSync`.
-2. Read the spread. The new band's `min`/`max` should pad the measured range;
-   the `~p75` note should name the typical cluster.
-3. Delete the throwaway test once the bands are set. It is a measurement
-   scaffold, not a committed test.
-
-Use a generous `maxTicks` during measurement so a milestone that genuinely
-slipped is not masked by an artificial cap. Note the `scope`: milestones before
-the iron age use `'firstRebirth'`; the iron suite uses `'ironAge'`, which lifts
-the research ceiling and changes the policy's late-game staffing.
-
-**Adding a milestone.** Three pieces:
-
-1. A milestone predicate — a function `(engine) => boolean` that holds when
-   the milestone is reached. For a tech-set milestone, export the tech ids as
-   a `const` array (see `BRONZE_AGE_TECHS`, `IRON_AGE_TECHS`) and use
-   `.every(isTechnologyResearched)`.
-2. A `BANDS` entry: `{ min, max }` in minutes, with a comment carrying the
-   `~p75` read and any fragility notes.
-3. A test in `pacing.test.ts` that runs `simulate` with the band's `max` as the
-   tick cap and asserts the result is non-null and inside `[min, max]`.
-
-**Goals.** On top of the status-quo allocation (the job priority lists, build
-order and market rule for the scope), the policy pursues an ordered list of
-`GOALS` in `pacingSim.ts`. A goal has an `eligible` gate (composed from
-`hasBuildings`, `hasTech`, `hasMonument`, `friendlyVillages`,
-`villageDiscovered`, `tradePositionsAtLeast`, `allOf`, `not`), a `done` target,
-`jobCaps` (a named job is staffed right after the food and raw-material basics
-and ignores its step-aside rules), `buildCaps`, `tradeHold` (resources the
-market never sells) and forced `trades`. `selectGoal` runs each policy step and
-picks the first eligible, unfinished goal, keeping it for a short latch so a
-flickering gate cannot thrash the staffing. Between goals the status quo plays.
-Add a goal for a new milestone chain rather than raising a status-quo cap.
-Goals compete for a small population: forcing too many jobs starves paper and
-clay, so raise caps only for the jobs the goal's bill needs.
-
-**Run artifacts.** Every `simulate` run writes one JSON file (named after
-the running test, overwritten each run) to
-`src/systems/__tests__/__test_data__/`, which is gitignored and never
-committed. The file is a debug-state payload (the whole world, loadable like
-`src/utils/debugStates/*.json`) plus a `pacingSim` key: the run's scope, seed,
-finish time, the net per-second rate of every resource (influence included),
-the stocks, workers and buildings, and a timeline of milestones (village
-discoveries and friendships, monument copies, techs, goal changes). Open them
-for debugging or curiosity. Writing is best-effort and no test reads them.
-
-**The policy is canonical, not optimal.** `policyStep` encodes one plausible
-player — build order, job priorities, reserves, market sells. It is tuned to
-be not min-maxed, so the bands reflect a "real" first-loop pace. If a
-balance change makes the policy unable to reach a milestone at all, that is a
-real signal too: either the change broke a chain the policy depends on, or the
-policy needs updating to match the new balance. Tune the policy when the goal
-is to keep the milestone reachable; re-tune the band when the milestone is
-reachable but lands at a new time.
+- **Run it by hand:** `npm run test:pacing`. It is deliberately not part of
+  `npm run check` (balance is in flux, and a stale band must not block a
+  correctness change); run it when you touch balance, after re-measuring.
+- **Bands, not points.** Births are Bernoulli rolls and the policy is one point
+  in a wide space of player skill, so each milestone has a `{ min, max }` band
+  (minutes at 1x) padded over the measured spread, with a `~p75` comment naming
+  the typical cluster.
+- **Re-measuring.** Write a throwaway `*.test.ts` that calls
+  `simulate(isDone, maxTicks, scope, seed)` per milestone across ~10 seeds and
+  writes per-seed minutes with `fs.writeFileSync` (vitest hides `console`).
+  Pad the measured range, then delete the scaffold. Use a generous `maxTicks`,
+  and mind the `scope`: `'firstRebirth'` before the iron age, `'ironAge'` after
+  (it lifts the research ceiling and changes late-game staffing).
+- **Adding a milestone.** A predicate `(engine) => boolean` (for a tech set,
+  export a `const` id array like `BRONZE_AGE_TECHS` and use
+  `.every(isTechnologyResearched)`), a `BANDS` entry, and a `pacing.test.ts`
+  case asserting the result is non-null and inside the band.
+- **Goals.** On top of the status-quo allocation, the policy pursues an ordered
+  `GOALS` list (eligible gate, `done` target, `jobCaps`, `buildCaps`,
+  `tradeHold`, forced `trades`); `selectGoal` picks the first eligible,
+  unfinished goal with a short latch. Add a goal for a new milestone chain
+  rather than raising a status-quo cap, and raise job caps only for what the
+  goal's bill needs, since goals compete for a small population.
+- **Run artifacts.** Each `simulate` run writes a debug-state JSON plus a
+  `pacingSim` timeline to the gitignored `__test_data__/` folder. Best-effort;
+  no test reads them.
+- **Canonical, not optimal.** If a change makes the policy unable to reach a
+  milestone, either it broke a chain or the policy needs updating: tune the
+  policy to keep the milestone reachable, re-tune the band when it lands at a
+  new time.
 
 ## Nonfunctional Design Principles
 
@@ -339,9 +263,7 @@ hidden or closed. Settings → Data holds the manual controls.
   applies to an old save instead of being frozen inside it. The catalog is
   read back in on load; a job or building the catalog no longer knows about is
   skipped with a warning.
-- **The encoding is gzip + base64.** `CompressionStream` and
-  `DecompressionStream` do the work, so there is no compression dependency.
-  The stored value carries a `BG1:` prefix that names the encoding.
+- **The encoding is gzip + base64** (Compression Streams, `BG1:` prefix).
 - **Saves carry two versions.** `saveVersion` is the format of the save
   payload; `gameVersion` is the build of the game that wrote it. A different
   major game version is refused; a different minor version loads with a
@@ -351,34 +273,24 @@ hidden or closed. Settings → Data holds the manual controls.
   Use `replaceEngineState`, not `mirrorEngineState`, after a load: the mirror
   only adds and updates, and would leave stale building instances behind.
 - **`useSaveSystem()` is called once**, from the component that owns the game
-  loop. Components that only need the buttons use `useSaveActions()`, so the
-  autosave timer is never started twice.
+  loop; other components use `useSaveActions()`.
 - **Migrations live in `saveSystem.ts`.** The chain holds the steps that move
   an older save format to the current one. Add a step when the *shape* of a saved object changes in a way the
   lenient schemas cannot paper over (a renamed field, a restructured object).
   A purely additive change — a new resource, a new optional field — needs no
   migration, because the save schema tolerates the missing key and
   `deserializePayload` fills it.
-- **Save operations are serialized.** `runExclusive` in `useSaveSystem.ts`
-  puts every save, load, export and import on one queue, so two operations
-  never overlap. The `busy` signal counts the operations that are queued or
-  running, and the Settings controls stay disabled while it is on.
-- **A hard reset empties the world, not the save.** It replaces the world with
-  a fresh one and holds the autosave until the player saves or loads by hand,
-  so an autosave cannot write the empty world over a game they might want
-  back.
-- **A save written before a building existed does not list it.** On load,
-  `deserializePayload` merges the saved `unlockedBuildings` with the ones a
-  new game starts with. A building that has to be unlocked during play is not
-  in the starting set, so the merge never hands one out early.
-- **Saved resources are a lenient record, not a strict catalog shape.** The
-  payload's `resources` is `z.record(z.string(), z.number())`, so a save
-  written before a resource existed (e.g. `worldInfluence`) still parses.
-  `deserializePayload` merges the saved amounts over `EMPTY_RESOURCE_BASE`, so
-  every catalog key is present on load and a missing one defaults to 0. This
-  is why adding a resource does not require a `SAVE_VERSION` bump or a
-  migration — only the runtime `ResourceSchema` (used for jobs/buildings) is
-  strict, and those are filled with `fillResource` on load anyway.
+- **Save operations are serialized** through `runExclusive` in
+  `useSaveSystem.ts`; the `busy` signal disables the Settings controls.
+- **A hard reset empties the world, not the save.** It holds the autosave
+  until the player saves or loads by hand, so the empty world is never written
+  over a game they might want back.
+- **Unlocked buildings merge on load.** `deserializePayload` merges the saved
+  `unlockedBuildings` with the new-game set; a building that must be unlocked
+  during play is not in that set, so the merge never hands one out early.
+- **Saved resources are a lenient record** (`z.record(z.string(), z.number())`),
+  merged over `EMPTY_RESOURCE_BASE` on load, so adding a resource needs no
+  `SAVE_VERSION` bump or migration.
 - **`GAME_VERSION` gates compatibility, but it is a release coordinate, not
   a per-change bump.** It moves only when a version is published; do not
   bump it for an in-development change, even one that affects a saved world
@@ -396,42 +308,21 @@ cannot be started.
 
 ## Releases / GitHub Pages
 
-Playable builds ship to GitHub Pages at
-`https://wyantb.github.io/build-grow/<version>/index.html`, one directory
-per release on the `gh-pages` branch. A root landing page at
-`https://wyantb.github.io/build-grow/` lists every released version and
-links to the latest.
+Playable builds ship to `https://wyantb.github.io/build-grow/<version>/index.html`,
+one directory per release on the `gh-pages` branch, with a root landing page
+listing every version.
 
-- **One command deploys the current version.** `npm run deploy` reads
-  `GAME_VERSION` from `src/systems/gameVersion.ts`, runs the full gate
-  (`npm run check`), builds with `VITE_BASE=/build-grow/<version>/`, and
-  pushes the `dist/` output to `gh-pages/<version>/`. Pass an explicit
-  version (`node scripts/deploy.mjs 0.2.0`) to deploy a tag that differs
-  from `GAME_VERSION`. The script lives in `scripts/deploy.mjs`.
-- **`VITE_BASE` is what makes the assets resolve.** Vite rewrites every
-  asset URL to start with `base`. The default `/` is correct for `dev`
-  and local `preview`; a release build sets it to the Pages subpath so
-  the browser finds `/build-grow/<version>/assets/...` instead of
-  asking for `/assets/...` and 404ing. Never hand-edit the built
-  `index.html`; change `base` and rebuild.
-- **The deploy never touches `main`.** It builds from the current
-  working tree and pushes only to `gh-pages`, via a temporary worktree
-  in `.gh-pages-worktree` (gitignored). Each run replaces only the
-  target version's directory and rewrites the root landing page; every
-  other released version stays intact, so old saves keep a playable
-  build at their original URL.
-- **`GAME_VERSION` is the release coordinate.** Bump it in
-  `src/systems/gameVersion.ts` before deploying a new release, then run
-  `npm run deploy`. The version must be `major.minor.patch`; the deploy
-  refuses anything else. Because each version lands in its own
-  directory, a player's save (which records `gameVersion`) always loads
-  against the build that wrote it — point them at the matching URL.
-- **Pages must be enabled once, in the GitHub UI.** The repo's GitHub
-  Pages setting must point at the `gh-pages` branch, path `/`. The
-  deploy script pushes the branch but cannot enable Pages itself (the
-  token lacks `pages:write`). If `https://wyantb.github.io/build-grow/`
-  404s after a deploy, enable Pages in
-  `Settings → Pages → Source: gh-pages`.
+- `npm run deploy` reads `GAME_VERSION` from `src/systems/gameVersion.ts`, runs
+  `npm run check`, builds with `VITE_BASE=/build-grow/<version>/` and pushes
+  `dist/` to `gh-pages/<version>/` (`scripts/deploy.mjs`; pass a version to
+  override). The version must be `major.minor.patch`.
+- `VITE_BASE` makes asset URLs resolve under the Pages subpath; never hand-edit
+  the built `index.html`.
+- The deploy never touches `main` and replaces only the target version's
+  directory, so a save (which records `gameVersion`) always has the build that
+  wrote it at its original URL.
+- Pages must be enabled once in the GitHub UI (Settings → Pages → Source:
+  `gh-pages`); the deploy token cannot do it.
 
 ## Testing
 
@@ -539,85 +430,47 @@ src/
   **in the browser** — see `## Testing`.
 
 ### Tooltips and Settings
-- `src/components/ui/Tooltip.tsx` is the only tooltip implementation. Wrap the
+- `src/components/ui/Tooltip.tsx` is the only tooltip implementation; wrap the
   trigger in `<Tooltip content="..." placement="top|right|bottom|left">`.
-- The trigger wrapper is `display: contents`, so it does not change the layout of
-  its parent. Because the wrapper then has no box of its own, the tooltip measures
-  its anchor with a `Range` over the wrapper's contents. Do not swap the wrapper
-  back to a plain `inline-flex`: it re-breaks the flex layout of every row it is
-  put in.
-- The bubble renders through `Portal` into `document.body`, is positioned with
-  `position: fixed`, flips to the opposite side when the preferred side would
-  overflow the viewport, and is clamped to stay on screen.
-- The delay is app-wide and user-configurable. It lives in the world's `settings`
-  bundle (`WorldState.settings.tooltipDelay`, saved with the world); 0 ms
-  means "show immediately". The tooltip layer reads it
-  synchronously with `getTooltipDelay()`, which asks the engine.
-- **Settings are one bundle.** `WorldState.settings` holds `tooltipDelay`,
-  `paused`, `saveOnExit`, `researchQueueAnyOrder`, `shamanAttunement` and `story`
-  (`maxRebirthEntries`, `dismissedHints`). The engine is the single writer, the
-  store mirrors it leaf by leaf, time travel and a hard reset copy it across, and
-  `useSettings` is a thin reactive facade over the engine's setters. Do not add
-  settings as root properties of the world.
-- Tooltips open on hover and on keyboard focus, and close on blur, pointer down,
-  and mouse leave. Keep new triggers keyboard reachable.
-- The Settings tab (`src/components/game/SettingsPanel.tsx`) exposes the delay.
-  Read the stored setting inside JSX, not in the component body, to avoid
-  `STRICT_READ_UNTRACKED`.
+- The trigger wrapper is `display: contents` and the tooltip measures its anchor
+  with a `Range`; do not swap it back to `inline-flex`, which re-breaks the flex
+  layout of every row. The bubble renders through `Portal`, flips and clamps to
+  stay on screen.
+- The delay is app-wide, lives in `WorldState.settings.tooltipDelay` and is read
+  with `getTooltipDelay()`. Read stored settings inside JSX, not the component
+  body, to avoid `STRICT_READ_UNTRACKED`.
+- Tooltips open on hover and keyboard focus; keep new triggers keyboard reachable.
+- **Settings are one bundle.** `WorldState.settings` holds every setting
+  (`tooltipDelay`, `paused`, `saveOnExit`, `researchQueueAnyOrder`,
+  `shamanAttunement`, `story`). The engine is the single writer, the store
+  mirrors it leaf by leaf, time travel and a hard reset copy it across, and
+  `useSettings` is a thin facade over the engine's setters. Do not add settings
+  as root properties of the world.
 
 ## Job Order
 
-- **The order holds every job, not just the visible ones.** `jobOrder` is a
-  permutation of every job in the catalog. `getAvailableJobIds` filters it
-  down to the jobs the player can see, so a job whose building is not up yet
-  takes no place on screen but keeps its slot in the full order.
-- **A place is counted among the visible jobs.** `reorderJob(jobId,
-  targetIndex)` takes an index into the visible list, not into `jobOrder`.
-  It moves the job in the visible list, then writes the visible jobs back
-  into the slots they hold in the full order, so the off-screen jobs keep
-  their slots and the order stays a permutation of every job.
-- **Two ways to change the order, one state.** The arrows call `moveJob`,
-  the drag handle calls `reorderJob`. Both write the same `jobOrder`, and
-  the order is already saved with the world, so a drag survives a reload.
-- **The handle is the draggable, the row is the droppable.** `createSortable`
-  puts both on one element, which would make the whole row draggable and
-  swallow the arrow clicks. The panel uses `createDraggable` on the handle
-  and `createDroppable` on the row instead.
-- **Rows are keyed, so a row keeps its identity.** The `For` is keyed by job
-  id. After a reorder, each row's handle and arrows stay bound to the job
-  that row shows.
+- `jobOrder` is a permutation of every job in the catalog; `getAvailableJobIds`
+  filters it to the visible jobs, and an off-screen job keeps its slot.
+- `reorderJob(jobId, targetIndex)` takes an index into the **visible** list and
+  writes the visible jobs back into the slots they hold in the full order. The
+  arrows (`moveJob`) and the drag handle (`reorderJob`) write the same saved
+  `jobOrder`.
+- The handle is the draggable and the row is the droppable (`createDraggable` /
+  `createDroppable`, not `createSortable`, which would make the whole row
+  draggable and swallow the arrow clicks). The `For` is keyed by job id.
 
 ## Debug Conditional Pattern
 
-Debug-only features should be gated behind the `DEBUG` flag from `src/utils/debug.ts`.
-The pattern is:
-
-```ts
-import { DEBUG } from '../utils/debug.js';
-
-// At module / hook level:
-export const GAME_SPEEDS = DEBUG ? [5, 10, 25, 100, 1] as const : undefined;
-```
-
-UI gates use the same flag:
-```tsx
-{DEBUG && <DebugControl />}
-```
-
-Never ship debug-only code to production; Vite tree-shakes dead branches, so
-`if (DEBUG)` is eliminated in the prod build.
+Gate debug-only features behind `DEBUG` from `src/utils/debug.ts`
+(`{DEBUG && <DebugControl />}`, `DEBUG ? [...] : undefined`). Vite tree-shakes
+the dead branches, so nothing debug-only ships to production.
 
 ## Coding Conventions
 
-### Style Rules (all autofixable)
-- Semicolons are required. The codebase is 100% semicolon-terminated.
-- No trailing whitespace; files end with a newline; at most one consecutive blank line.
-- Control statements: a single-line body is allowed (`if (x) return;`); a multi-line
-  body must use explicit braces.
-- Two-space indentation, single quotes, no trailing commas, `===` over `==`.
-- `const` over `let`; `let` over `var`. `prefer-const` is on.
-- `no-console` allows `console.info`, `console.warn`, and `console.error`. Use
-  `console.info` for intentional game-event logging; `console.log` is rejected.
+### Style Rules
+ESLint enforces style (semicolons, two-space indent, single quotes, braces for
+multi-line bodies, `prefer-const`); `npm run lint:fix` applies it. Use
+`console.info` for intentional game-event logging; `console.log` is rejected.
 
 ### Comments and Docs Describe the Present
 - Code comments, doc comments, tests' comments, `game_design/` and `ux_design/` docs
@@ -646,20 +499,12 @@ Never ship debug-only code to production; Vite tree-shakes dead branches, so
 
 ## Troubleshooting
 
-1. **Check console/network tabs** in browser dev tools for errors.
-2. **Verify lint**: Run `npm run lint` to catch style and Solid rule violations.
-3. **Verify TypeScript compilation**: Run `npm run typecheck` to check for type errors.
-4. **Clean and restart**: stop the dev server, run `npm run clean`, restart with `npm run dev`.
-5. **Full refresh**: if issues persist, stop the dev server, run `npm run clean-all`,
-   `npm install`, then `npm run dev`.
+Start with the browser console and network tabs, then `npm run lint` and
+`npm run typecheck`. If the dev server misbehaves, stop it, `npm run clean` and
+restart; if that fails, `npm run clean-all`, `npm install`, `npm run dev`.
 
-### Stale Vite dependency cache
-A browser error like `The requested module 'http://localhost:3000/node_modules/.vite/deps/<pkg>.js?v=<hash>'
-doesn't provide an export named: '<name>'` means the browser is running a **stale
-optimized dependency** from `node_modules/.vite`, not the current source. The hash
-in the URL identifies the bundle the browser cached; it no longer matches anything
-Vite has built. Clear it with `npm run clean` and restart the dev server. Check
-`node_modules/.vite/deps/_metadata.json` to see which packages Vite actually
-optimized — a package that appears there but is absent from `package.json` is the
-stale one, which is what a removed package such as `solid-js-store` looks like
-after the Solid 2 migration.
+A browser error like `The requested module '.../node_modules/.vite/deps/<pkg>.js?v=<hash>'
+doesn't provide an export named: '<name>'` means a **stale optimized
+dependency** in `node_modules/.vite`; `npm run clean` and restart. A package in
+`node_modules/.vite/deps/_metadata.json` that is absent from `package.json` is
+the stale one.
