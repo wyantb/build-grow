@@ -25,6 +25,37 @@ describe('bundled icons', () => {
   });
 });
 
+describe('icon authors', () => {
+  const license = readFileSync(path.resolve(__dirname, '../../../vendor/game-icons.net.svg/license.txt'), 'utf8');
+  const listed = license.split('\n').flatMap((line) => {
+    const match = /^- ([^,]+?)(?:, (\S+))?(?: - CC0)?$/.exec(line.trim());
+
+    return match ? [{ name: match[1] ?? '', url: match[2] }] : [];
+  });
+  const authors = Object.values(ICON_AUTHORS);
+
+  it('credits the author of every icon in use, with the name and link the set license gives', () => {
+    expect.assertions(1 + 2 * getIconAuthorFolders().length);
+    const credited = getCreditedIconAuthors();
+
+    expect(credited.length).toBeGreaterThanOrEqual(getIconAuthorFolders().length);
+    for (const folder of getIconAuthorFolders()) {
+      const author = ICON_AUTHORS[folder];
+
+      expect(credited).toContainEqual(author);
+      expect(listed.find((entry) => entry.name === author?.name)?.url).toBe(author?.url);
+    }
+  });
+
+  it('lists only authors the set license names', () => {
+    expect.assertions(authors.length);
+
+    for (const author of authors) {
+      expect(listed.map((entry) => entry.name)).toContain(author.name);
+    }
+  });
+});
+
 describe('retired icon authors', () => {
   it('are known authors and stay in the credits', () => {
     expect.assertions(2 * RETIRED_ICON_AUTHORS.length + 1);
