@@ -25,6 +25,7 @@ export const INSPIRATIONS: readonly CreditLink[] = [
   { name: 'Evolve Idle', url: 'https://github.com/pmotschmann/Evolve', note: 'An idle game of growing a civilization from a puddle to the stars. NOTE: I consider Aether Rising Idle a literal and spiritual fork of Evolve Idle; hence the MPL used in this project.' },
   { name: 'Kittens Game', url: 'https://store.steampowered.com/app/1097410/Kittens_Game/', note: 'A "Dark Souls" of incremental gaming. Has plenty of fun whimsical resources.' },
   { name: 'Idling to Rule the Gods', url: 'https://store.steampowered.com/app/466170/Idling_to_Rule_the_Gods/', note: 'An idle game of power escalation, fighting gods with your pets, building monuments, and a good mess of interlocking systems to approach infinity. My most played idle of all time for sure.' },
+  { name: 'Dr. STONE', url: 'https://www.crunchyroll.com/series/GYEXQKJG6/dr-stone', note: 'A fun romp of SCIENCE. Dr Aether is implausibly competent in a wide variety of fields, just like the good Dr. STONE' },
 ];
 
 export const ICON_SET = { name: 'game-icons.net', url: 'https://game-icons.net/' } as const;

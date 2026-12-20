@@ -18,7 +18,7 @@ const CreditsView: Component = () => {
       </p>
 
       <h3>Inspiration</h3>
-      <p>This game stands on the shoulders of these gams. Please play them too.</p>
+      <p>This game stands on the shoulders of these games and media. Please buy and play/watch them too. Note these media belong to their respective creators; I link them as inspiration only, with no affiliation or implied endorsement.</p>
       <ul>
         <For each={INSPIRATIONS}>
           {(game) => (
