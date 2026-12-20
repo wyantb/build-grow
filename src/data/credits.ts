@@ -38,6 +38,11 @@ export interface IconAuthor {
   name: string;
   /** The author's page as given in the set's license file, when it names one. */
   url?: string;
+  /**
+   * The author's page from the set's license file when it no longer works:
+   * the credits show no link, and note where the author used to be.
+   */
+  formerUrl?: string;
 }
 
 /**
@@ -70,7 +75,7 @@ export const ICON_AUTHORS: Readonly<Record<string, IconAuthor>> = {
   'zeromancer': { name: 'Zeromancer' },
   'rihlsul': { name: 'Rihlsul' },
   'quoting': { name: 'Quoting' },
-  'guard13007': { name: 'Guard13007', url: 'https://guard13007.com' },
+  'guard13007': { name: 'Guard13007', formerUrl: 'https://guard13007.com' },
   'darkzaitzev': { name: 'DarkZaitzev', url: 'http://darkzaitzev.deviantart.com' },
   'spencerdub': { name: 'SpencerDub' },
   'generalace135': { name: 'GeneralAce135' },

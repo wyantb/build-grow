@@ -43,7 +43,8 @@ describe('icon authors', () => {
       const author = ICON_AUTHORS[folder];
 
       expect(credited).toContainEqual(author);
-      expect(listed.find((entry) => entry.name === author?.name)?.url).toBe(author?.url);
+      // A dead license link is carried as `formerUrl`: the credits show no link for it.
+      expect(listed.find((entry) => entry.name === author?.name)?.url).toBe(author?.formerUrl ?? author?.url);
     }
   });
 

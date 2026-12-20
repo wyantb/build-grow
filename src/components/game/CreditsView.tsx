@@ -12,15 +12,13 @@ const ExternalLink: Component<{ href: string; children: string }> = (props) => (
 const CreditsView: Component = () => {
   return (
     <div class="credits-view">
-      {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
       <p>
         <b>Aether Rising Idle</b> is open source under the <ExternalLink href={GAME_LICENSE.url}>{GAME_LICENSE.name}</ExternalLink> license.
         The source is on github <ExternalLink href={SOURCE_URL}>here</ExternalLink>.
       </p>
 
       <h3>Inspiration</h3>
-      {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
-      <p>This game stands on the shoulders of these. Please play them too.</p>
+      <p>This game stands on the shoulders of these gams. Please play them too.</p>
       <ul>
         <For each={INSPIRATIONS}>
           {(game) => (
@@ -30,7 +28,6 @@ const CreditsView: Component = () => {
       </ul>
 
       <h3>Icons</h3>
-      {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
       <p>
         Icons from <ExternalLink href={ICON_SET.url}>{ICON_SET.name}</ExternalLink>, used under
         the <ExternalLink href={ICON_LICENSE.url}>{ICON_LICENSE.name}</ExternalLink> license. Icons made by:
@@ -38,7 +35,10 @@ const CreditsView: Component = () => {
       <ul>
         <For each={getCreditedIconAuthors()}>
           {(author) => (
-            <li>{author.url ? <ExternalLink href={author.url}>{author.name}</ExternalLink> : author.name}</li>
+            <li>
+              {author.url ? <ExternalLink href={author.url}>{author.name}</ExternalLink> : author.name}
+              {author.formerUrl ? ` (formerly at ${new URL(author.formerUrl).hostname})` : null}
+            </li>
           )}
         </For>
       </ul>
