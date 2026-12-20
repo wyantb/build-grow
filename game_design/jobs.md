@@ -39,7 +39,7 @@ per worker, a capacity (often tied to buildings), and optional default status.
 - **Temple Boost column.** Once any monument has a finished copy, each
   job row has a Temple Boost button that assigns one of the temples' boost
   slots to the job, multiplying its production. Pure boosters cannot take one,
-  nor can the aether jobs flagged `noTempleBoost` (shaman, oil and steel infusers, crystallizer).
+  nor can the jobs flagged `noTempleBoost` (shaman, diviner, oil and steel infusers, crystallizer, dramaturge).
   See `game_design/monuments.md`, "World Influence boosts".
 
 ## Merchants

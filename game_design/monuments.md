@@ -102,8 +102,10 @@ Forge Devotion; see `rebirth.md`):
   holds at most one slot; giving it another moves the old one back to
   unassigned. Pure boosters (the smiths, the steam engineer, the librarian,
   anything with no production of its own) cannot be boosted, and neither can
-  the shaman, the oil and steel infusers or the crystallizer (`noTempleBoost` on the job): their output is
-  set by the aether they capture. Such a job is refused at assignment, and a
+  the shaman, the diviner, the oil and steel infusers, the crystallizer or the
+  dramaturge (`noTempleBoost` on the job): the aether jobs' output is
+  set by the aether they capture, and the dramaturge is a booster whose own
+  output is incidental. Such a job is refused at assignment, and a
   saved slot pointing at one is ignored: it boosts nothing and counts as
   unassigned. Assignments
   outlive the world (`prestige.templeBoostTargets`, by monument and slot), so

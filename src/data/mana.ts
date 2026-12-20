@@ -40,7 +40,6 @@ export const AETHERIC_INFLUENCE_PER_AETHER = 10;
 /**
  * The strength of the district boost:
  * `1 + SHAMAN_BOOST_COEF × log10(1 + capturedPerSecond)`.
- * A placeholder until the boost is balanced.
  */
 export const SHAMAN_BOOST_COEF = 1.3;
 

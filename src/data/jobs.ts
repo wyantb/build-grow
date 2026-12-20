@@ -25,9 +25,10 @@ type JobCatalogEntry = Omit<Job, 'workers' | 'species' | 'production' | 'consump
   aetherTech?: boolean;
   /**
    * Marks a job a Temple Boost slot cannot be assigned to, though it produces
-   * something. Its output is set by the aether it captures, not by the work
-   * of its people, so a flat production multiplier has no place on it (the
-   * shaman, the infusers, the crystallizer).
+   * something. Either its output is set by the aether it captures, not by the
+   * work of its people (the shaman, the diviner, the infusers, the
+   * crystallizer), or its real role is boosting other jobs and its own
+   * output is incidental (the dramaturge).
    */
   noTempleBoost?: boolean;
   /** Marks a steam-age job; the Jobs tab's Steam category filter selects it. */
@@ -568,6 +569,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
       cultural_influence: 10,
     },
     consumption: { plays: 0.1, manuscript: 0.05 },
+    noTempleBoost: true,
     // Productivity boost, smith-style: drama_guild lifts playwrights;
     // dramatic_culture lifts scribes (strong) and paper makers (light).
     boosts: {
