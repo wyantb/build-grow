@@ -22,12 +22,9 @@ export interface CreditLink {
 
 /** The games that inspired this one. Players should play them too. */
 export const INSPIRATIONS: readonly CreditLink[] = [
-  // TODO BRIAN: Claude-written copy, needs a flavor pass.
-  { name: 'Evolve Idle', url: 'https://github.com/pmotschmann/Evolve', note: 'An idle game of growing a civilization from a puddle to the stars.' },
-  // TODO BRIAN: Claude-written copy, needs a flavor pass.
-  { name: 'Kittens Game', url: 'https://kittensgame.com/web/', note: 'The incremental classic of resources, jobs and endless numbers.' },
-  // TODO BRIAN: Claude-written copy, needs a flavor pass.
-  { name: 'Idling to Rule the Gods', url: 'https://store.steampowered.com/app/466170/Idling_to_Rule_the_Gods/', note: 'An idle game of rebirth, gods and the long climb.' },
+  { name: 'Evolve Idle', url: 'https://github.com/pmotschmann/Evolve', note: 'An idle game of growing a civilization from a puddle to the stars. NOTE: I consider Aether Rising Idle a literal and spiritual fork of Evolve Idle; hence the MPL used in this project.' },
+  { name: 'Kittens Game', url: 'https://store.steampowered.com/app/1097410/Kittens_Game/', note: 'A "Dark Souls" of incremental gaming. Has plenty of fun whimsical resources.' },
+  { name: 'Idling to Rule the Gods', url: 'https://store.steampowered.com/app/466170/Idling_to_Rule_the_Gods/', note: 'An idle game of power escalation, fighting gods with your pets, building monuments, and a good mess of interlocking systems to approach infinity.' },
 ];
 
 export const ICON_SET = { name: 'game-icons.net', url: 'https://game-icons.net/' } as const;
@@ -105,22 +102,13 @@ const APACHE = { license: 'Apache-2.0', licenseUrl: 'https://www.apache.org/lice
 
 /** The major libraries and tools the game is built with. */
 export const LIBRARIES: readonly LibraryCredit[] = [
-  // TODO BRIAN: Claude-written copy, needs a flavor pass.
   { name: 'SolidJS (solid-js, @solidjs/web)', url: 'https://www.solidjs.com', ...MIT, note: 'The reactive UI framework.' },
-  // TODO BRIAN: Claude-written copy, needs a flavor pass.
   { name: 'Vite', url: 'https://vite.dev', ...MIT, note: 'The dev server and bundler.' },
-  // TODO BRIAN: Claude-written copy, needs a flavor pass.
-  { name: 'Zod', url: 'https://zod.dev', ...MIT, note: 'Schemas for the world state and saves.' },
-  // TODO BRIAN: Claude-written copy, needs a flavor pass.
+  { name: 'Zod', url: 'https://zod.dev', ...MIT, note: 'Schemas for the world state, saves, validation, and helping build TS types.' },
   { name: 'pure-rand', url: 'https://github.com/dubzzz/pure-rand', ...MIT, note: 'Seeded random numbers.' },
-  // TODO BRIAN: Claude-written copy, needs a flavor pass.
   { name: 'tsParticles (@tsparticles/slim, @tsparticles/engine)', url: 'https://particles.js.org', ...MIT, note: 'The particle effects.' },
-  // TODO BRIAN: Claude-written copy, needs a flavor pass.
   { name: 'Solid Primitives drag-drop', url: 'https://primitives.solidjs.community/package/drag-drop', ...MIT, note: 'Dragging jobs into order.' },
-  // TODO BRIAN: Claude-written copy, needs a flavor pass.
   { name: 'Vitest', url: 'https://vitest.dev', ...MIT, note: 'The test runner.' },
-  // TODO BRIAN: Claude-written copy, needs a flavor pass.
   { name: 'TypeScript', url: 'https://www.typescriptlang.org', ...APACHE, note: 'The language.' },
-  // TODO BRIAN: Claude-written copy, needs a flavor pass.
   { name: 'ESLint', url: 'https://eslint.org', ...MIT, note: 'Linting.' },
 ];
