@@ -20,13 +20,18 @@ button,
 }
 
 /* Atkinson Hyperlegible Next, bundled by Vite so the URLs follow `base`. The
-   body uses it first only under the `hyperlegible` font setting. */
+   body uses it first only under the `hyperlegible` font setting. `size-adjust`
+   scales every glyph so text is as wide as the system stack's usual fallback
+   (Noto Sans); `line-gap-override` lifts its line height to that fallback's too, so
+   text widths and row heights stay alike. */
 @font-face {
   font-family: 'Atkinson Hyperlegible Next';
   src: url('../assets/fonts/atkinson-hyperlegible-next/AtkinsonHyperlegibleNext-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
+  size-adjust: 109%;
+  line-gap-override: 30%;
 }
 
 @font-face {
@@ -35,6 +40,8 @@ button,
   font-weight: 500;
   font-style: normal;
   font-display: swap;
+  size-adjust: 109%;
+  line-gap-override: 30%;
 }
 
 @font-face {
@@ -43,6 +50,8 @@ button,
   font-weight: 600;
   font-style: normal;
   font-display: swap;
+  size-adjust: 109%;
+  line-gap-override: 30%;
 }
 
 @font-face {
@@ -51,6 +60,8 @@ button,
   font-weight: 700;
   font-style: normal;
   font-display: swap;
+  size-adjust: 109%;
+  line-gap-override: 30%;
 }
 
 @font-face {
@@ -59,6 +70,8 @@ button,
   font-weight: 400;
   font-style: italic;
   font-display: swap;
+  size-adjust: 109%;
+  line-gap-override: 30%;
 }
 
 @font-face {
@@ -67,6 +80,8 @@ button,
   font-weight: 700;
   font-style: italic;
   font-display: swap;
+  size-adjust: 109%;
+  line-gap-override: 30%;
 }
 
 body {
