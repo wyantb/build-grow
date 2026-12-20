@@ -511,7 +511,7 @@ filter and the sort. The state is UI-only, module-scope and never saved (`useJob
 
 - **Job** — the name, warning icon and category pills.
 - **Temple Boost** — its own fixed-width column, headed `Temple Boost (x available)` where x counts the usable slots not yet assigned to a job, present only once any
-  monument has a finished copy (`.job-row-no-temple` drops the column before that). The
+  monument's temple-boost Devotion is owned (`.job-row-no-temple` drops the column before that). The
   cell is a select-style button (`TempleBoostButton.tsx`) with a caret (gold
   border and text only while the job holds a boost in effect): `None ▾`, or the temple and factor it holds (`Grand Forge 1.24x ▾`).
   A job that cannot be boosted shows a dimmed `n/a`. The dropdown opens under

@@ -1517,7 +1517,7 @@ body.light-mode .settings-select {
   grid-template-columns: minmax(180px, 300px) 190px minmax(0, 1fr) auto auto;
 }
 
-/* Without a Temple Boost column (no monument built yet). */
+/* Without a Temple Boost column (no temple-boost Devotion owned yet). */
 .job-row-no-temple {
   grid-template-columns: 14px 18px minmax(180px, 300px) minmax(0, 1fr) auto auto;
 }

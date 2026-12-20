@@ -75,13 +75,13 @@ describe('Temple boost', () => {
     expect.assertions(3);
     expect(lumberWorld(2, 0).getTempleBoostSlots()).toEqual([]);
     expect(lumberWorld(0, 1).getTempleBoostSlots()).toEqual([]);
-    expect(lumberWorld(0, 1).hasAnyMonumentBuilt()).toBe(false);
+    expect(lumberWorld(0, 1).getTempleBoostSlots()).toEqual([]);
   });
 
-  it('shows the Temple Boost column once a monument copy is finished, Devotion or not', () => {
+  it('shows the Temple Boost column once a Devotion that unlocks it is owned, built or not', () => {
     expect.assertions(2);
-    expect(lumberWorld(1, 0).hasAnyMonumentBuilt()).toBe(true);
-    expect(lumberWorld(0, 0).hasAnyMonumentBuilt()).toBe(false);
+    expect(lumberWorld(0, 1).hasAnyTempleBoostDevotion()).toBe(true);
+    expect(lumberWorld(1, 0).hasAnyTempleBoostDevotion()).toBe(false);
   });
 
   it('gives one slot per finished copy, from the first, at 1 + log10(WI)/WI_TEMPLE_BOOST_DIVISOR', () => {

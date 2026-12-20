@@ -752,11 +752,14 @@ export const useGameState = () => {
     return gameEngine.getTempleBoostSlots();
   });
 
-  /** Whether any monument has a finished copy (the Temple Boost column shows). */
-  const hasAnyMonumentBuilt = createMemo((): boolean => {
+  /** Whether any Devotion that unlocks temple boosts is owned (the Temple Boost column shows). */
+  const hasAnyTempleBoostDevotion = createMemo((): boolean => {
     void state.prestige.faithPower;
+    for (const key of Object.keys(state.prestige.purchases)) {
+      void state.prestige.purchases[key];
+    }
 
-    return gameEngine.hasAnyMonumentBuilt();
+    return gameEngine.hasAnyTempleBoostDevotion();
   });
 
   /** The temple boost on one job's production (1 with no slot assigned). */
@@ -1973,7 +1976,7 @@ export const useGameState = () => {
     getFaithPowerGained,
     getWorldInfluence,
     getTempleBoostSlots,
-    hasAnyMonumentBuilt,
+    hasAnyTempleBoostDevotion,
     getJobTempleBoost,
     isJobTempleBoosted,
     getUnassignedTempleBoostCount,

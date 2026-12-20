@@ -573,9 +573,9 @@ export function getTempleBoostSlotsState(state: WorldState): TempleBoostSlot[] {
   return slots;
 }
 
-/** Whether any monument has a finished copy, which shows the Temple Boost column. */
-export function hasAnyMonumentBuiltState(state: WorldState): boolean {
-  return MONUMENTS.some((type) => getMonumentCompleted(state, type.id) >= 1);
+/** Whether any monument's Devotion is owned to the level that unlocks temple boosts, which shows the Temple Boost column. */
+export function hasAnyTempleBoostDevotionState(state: WorldState): boolean {
+  return MONUMENTS.some((type) => getDevotionLevelState(state, type.id) >= WI_TEMPLE_BOOST_DEVOTION_LEVEL);
 }
 
 /**
