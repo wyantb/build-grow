@@ -1,0 +1,1037 @@
+{
+  "version": "0.3.1",
+  "tick": 0,
+  "gameTime": 0,
+  "population": 5,
+  "resources": {
+    "gold": 0,
+    "research": 0,
+    "food": 500,
+    "wood": 250,
+    "stone": 250,
+    "copper": 0,
+    "tin": 0,
+    "iron_ore": 0,
+    "coal": 0,
+    "zinc": 0,
+    "lime": 0,
+    "sand": 0,
+    "clay": 0,
+    "paper": 0,
+    "bronze": 0,
+    "iron": 0,
+    "steel": 0,
+    "brass": 0,
+    "steam_parts": 0,
+    "concrete": 0,
+    "glass": 0,
+    "plays": 0,
+    "discourse": 0,
+    "manuscript": 0,
+    "coffee": 0,
+    "oil": 0,
+    "infused_oil": 0,
+    "infused_steel": 0,
+    "painting": 0,
+    "sculpture": 0,
+    "curios": 0,
+    "geo_knowledge": 0,
+    "divination_time": 0,
+    "aether_crystals": 19.670035456427172,
+    "cultural_influence": 0,
+    "production_influence": 0,
+    "scientific_influence": 0,
+    "aetheric_influence": 0,
+    "world_influence": 0
+  },
+  "defaultJob": "unemployed",
+  "jobs": {
+    "unemployed": {
+      "workers": 5,
+      "species": {
+        "human": 1,
+        "elf": 2,
+        "gnome": 2
+      }
+    },
+    "settler": {
+      "workers": 0,
+      "species": {}
+    },
+    "lumberjack": {
+      "workers": 0,
+      "species": {}
+    },
+    "quarrier": {
+      "workers": 0,
+      "species": {}
+    },
+    "farmer": {
+      "workers": 0,
+      "species": {}
+    },
+    "merchant": {
+      "workers": 0,
+      "species": {}
+    },
+    "ceramist": {
+      "workers": 0,
+      "species": {}
+    },
+    "chief": {
+      "workers": 0,
+      "species": {}
+    },
+    "shaman": {
+      "workers": 0,
+      "species": {}
+    },
+    "compactor": {
+      "workers": 0,
+      "species": {}
+    },
+    "diviner": {
+      "workers": 0,
+      "species": {}
+    },
+    "copper_miner": {
+      "workers": 0,
+      "species": {}
+    },
+    "tin_miner": {
+      "workers": 0,
+      "species": {}
+    },
+    "bronze_caster": {
+      "workers": 0,
+      "species": {}
+    },
+    "paper_maker": {
+      "workers": 0,
+      "species": {}
+    },
+    "librarian": {
+      "workers": 0,
+      "species": {}
+    },
+    "brazier_tender": {
+      "workers": 0,
+      "species": {}
+    },
+    "explorer": {
+      "workers": 0,
+      "species": {}
+    },
+    "playwright": {
+      "workers": 0,
+      "species": {}
+    },
+    "iron_miner": {
+      "workers": 0,
+      "species": {}
+    },
+    "iron_caster": {
+      "workers": 0,
+      "species": {}
+    },
+    "coal_miner": {
+      "workers": 0,
+      "species": {}
+    },
+    "lime_miner": {
+      "workers": 0,
+      "species": {}
+    },
+    "sand_miner": {
+      "workers": 0,
+      "species": {}
+    },
+    "concrete_mixer_job": {
+      "workers": 0,
+      "species": {}
+    },
+    "glassblower": {
+      "workers": 0,
+      "species": {}
+    },
+    "astronomer": {
+      "workers": 0,
+      "species": {}
+    },
+    "blacksmith": {
+      "workers": 0,
+      "species": {}
+    },
+    "philosopher": {
+      "workers": 0,
+      "species": {}
+    },
+    "scribe": {
+      "workers": 0,
+      "species": {}
+    },
+    "dramaturge": {
+      "workers": 0,
+      "species": {}
+    },
+    "steelworker": {
+      "workers": 0,
+      "species": {}
+    },
+    "salon_host": {
+      "workers": 0,
+      "species": {}
+    },
+    "artist": {
+      "workers": 0,
+      "species": {}
+    },
+    "sculptor": {
+      "workers": 0,
+      "species": {}
+    },
+    "artisan": {
+      "workers": 0,
+      "species": {}
+    },
+    "researcher": {
+      "workers": 0,
+      "species": {}
+    },
+    "research_assistant": {
+      "workers": 0,
+      "species": {}
+    },
+    "steelsmith": {
+      "workers": 0,
+      "species": {}
+    },
+    "supply_administrator": {
+      "workers": 0,
+      "species": {}
+    },
+    "zinc_miner": {
+      "workers": 0,
+      "species": {}
+    },
+    "brass_caster": {
+      "workers": 0,
+      "species": {}
+    },
+    "steam_fitter": {
+      "workers": 0,
+      "species": {}
+    },
+    "steam_engineer": {
+      "workers": 0,
+      "species": {}
+    },
+    "infuser": {
+      "workers": 0,
+      "species": {}
+    },
+    "steel_infuser": {
+      "workers": 0,
+      "species": {}
+    },
+    "lattice_tuner": {
+      "workers": 0,
+      "species": {}
+    },
+    "crystallizer": {
+      "workers": 0,
+      "species": {}
+    },
+    "oil_driller": {
+      "workers": 0,
+      "species": {}
+    }
+  },
+  "jobOrder": [
+    "shaman",
+    "diviner",
+    "infuser",
+    "compactor",
+    "crystallizer",
+    "steam_fitter",
+    "ceramist",
+    "salon_host",
+    "paper_maker",
+    "artisan",
+    "brass_caster",
+    "bronze_caster",
+    "iron_caster",
+    "lumberjack",
+    "lime_miner",
+    "concrete_mixer_job",
+    "quarrier",
+    "chief",
+    "copper_miner",
+    "astronomer",
+    "researcher",
+    "scribe",
+    "philosopher",
+    "sand_miner",
+    "glassblower",
+    "explorer",
+    "playwright",
+    "oil_driller",
+    "tin_miner",
+    "farmer",
+    "iron_miner",
+    "coal_miner",
+    "steelworker",
+    "sculptor",
+    "artist",
+    "zinc_miner",
+    "research_assistant",
+    "steam_engineer",
+    "dramaturge",
+    "brazier_tender",
+    "blacksmith",
+    "steelsmith",
+    "supply_administrator",
+    "librarian",
+    "merchant",
+    "steel_infuser",
+    "lattice_tuner",
+    "settler",
+    "unemployed"
+  ],
+  "species": {
+    "human": {
+      "stats": {
+        "strength": 90,
+        "dexterity": 90,
+        "constitution": 91,
+        "intelligence": 92,
+        "wisdom": 93,
+        "charisma": 92,
+        "manaSensitivity": 5,
+        "faithEfficiency": 5
+      },
+      "count": 1,
+      "startingCount": 1
+    },
+    "elf": {
+      "stats": {
+        "strength": 104,
+        "dexterity": 129,
+        "constitution": 114,
+        "intelligence": 129,
+        "wisdom": 130,
+        "charisma": 130,
+        "manaSensitivity": 100,
+        "faithEfficiency": 75
+      },
+      "count": 2,
+      "startingCount": 2
+    },
+    "gnome": {
+      "stats": {
+        "strength": 99,
+        "dexterity": 115,
+        "constitution": 114,
+        "intelligence": 134,
+        "wisdom": 143,
+        "charisma": 104,
+        "manaSensitivity": 75,
+        "faithEfficiency": 100
+      },
+      "count": 2,
+      "startingCount": 2
+    }
+  },
+  "buildings": {},
+  "buildingCounts": {},
+  "unlockedBuildings": [
+    "hut",
+    "lumberjack",
+    "quarry",
+    "farm",
+    "shed"
+  ],
+  "researchedTechnologies": [],
+  "techLevels": {},
+  "researchQueue": [],
+  "market": {
+    "buys": {},
+    "sells": {}
+  },
+  "rebirthPool": {
+    "human": 5,
+    "elf": 5,
+    "gnome": 3
+  },
+  "equipment": {
+    "proto_diviners_staff": 1,
+    "aether_siphon": 2
+  },
+  "rebirthSpeciesSeed": "wyy9io9baxsg",
+  "discoverySeed": "a6awhvxn1tyb",
+  "storyLog": [
+    {
+      "id": "0218d60c-6224-4853-addd-b3333a0012a8",
+      "type": "rebirth",
+      "rebirthType": "observatory",
+      "text": "You traveled through time on Year 2, Winter, Day 16. Species in village: Human, Elf, Gnome",
+      "gameTime": 13513.000000014097,
+      "rebirthNumber": 5,
+      "stats": {
+        "finalPopulation": 286,
+        "peakPopulation": 287,
+        "gameDays": 225,
+        "cumulativeGameDays": 907,
+        "cumulativeFaithPower": 36,
+        "faithPowerGained": 6,
+        "weightedAvgStatTotal": 755.0034965034965,
+        "speciesInVillage": [
+          "Human",
+          "Elf",
+          "Gnome"
+        ]
+      },
+      "read": true
+    },
+    {
+      "id": "story-village-6-friendly",
+      "type": "story",
+      "text": "(Atlantis) story-village-6-friendly",
+      "gameTime": 11247.200000005854,
+      "rebirthNumber": 4,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "skill-gained-aether_study",
+      "type": "skill",
+      "text": "Gained skill: Aether Study",
+      "gameTime": 11247.200000005854,
+      "rebirthNumber": 4,
+      "read": true
+    },
+    {
+      "id": "story-village-6",
+      "type": "story",
+      "text": "(Atlantis) story-village-6",
+      "gameTime": 9592.199999999833,
+      "rebirthNumber": 4,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "df151af0-0149-4576-82fe-f9f9c85ca4cb",
+      "type": "rebirth",
+      "text": "You traveled through time on Year 3, Winter, Day 9. Species in village: Human, Elf, Gnome",
+      "gameTime": 20338.80000003893,
+      "rebirthNumber": 4,
+      "rebirthType": "observatory",
+      "stats": {
+        "finalPopulation": 261,
+        "peakPopulation": 261,
+        "gameDays": 338,
+        "cumulativeGameDays": 682,
+        "cumulativeFaithPower": 24,
+        "faithPowerGained": 5,
+        "weightedAvgStatTotal": 821.4789272030652,
+        "speciesInVillage": [
+          "Human",
+          "Elf",
+          "Gnome"
+        ]
+      },
+      "read": true
+    },
+    {
+      "id": "story-divine-oil",
+      "type": "story",
+      "text": "story-divine-oil",
+      "gameTime": 16618.000000025393,
+      "rebirthNumber": 3,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-village-5-friendly",
+      "type": "story",
+      "text": "(Srivijaya) story-village-5-friendly",
+      "gameTime": 5679.999999997025,
+      "rebirthNumber": 3,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "skill-gained-mana_knowledge",
+      "type": "skill",
+      "text": "Gained skill: Aether Knowledge",
+      "gameTime": 5679.999999997025,
+      "rebirthNumber": 3,
+      "read": true
+    },
+    {
+      "id": "story-village-5",
+      "type": "story",
+      "text": "(Srivijaya) story-village-5 TODO. Loop 4 - the planned loop for this village - is not worked out yet. More aether and influence works to come!",
+      "gameTime": 5352.999999997322,
+      "rebirthNumber": 3,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "1d22c3f4-bf75-47aa-87d7-16e336e884c6",
+      "type": "rebirth",
+      "text": "You traveled through time on Year 2, Spring, Day 11. Species in village: Human, Elf",
+      "gameTime": 7820.599999995078,
+      "rebirthNumber": 3,
+      "rebirthType": "observatory",
+      "stats": {
+        "finalPopulation": 229,
+        "peakPopulation": 229,
+        "gameDays": 130,
+        "cumulativeGameDays": 344,
+        "cumulativeFaithPower": 14,
+        "faithPowerGained": 4,
+        "weightedAvgStatTotal": 550.1746724890829,
+        "speciesInVillage": [
+          "Human",
+          "Elf"
+        ]
+      },
+      "read": true
+    },
+    {
+      "id": "story-proto-diviners-staff",
+      "type": "story",
+      "text": "story-proto-diviners-staff TODO. Meaningful loop 4 content, like the diviner, is yet to come!",
+      "gameTime": 7820.599999995078,
+      "rebirthNumber": 2,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-village-4-friendly",
+      "type": "story",
+      "text": "(Per-Thoth) You have impressed yet another people; they feel your influence permeating the land, they willingly submit to your authority, even unto sharing all they know about the device. They were tasked with guarding it by their former \"liege\", who you gather is some kind of...demigod? Like yourself. You are unsure if they'll make an appearance, but you commit yourself to making great gains in collaborating with these gnomes. You collect DNA; you collect the device; you start running experiments and exploring the functions of this...\"influence converter\". With this as a foundation, you know you can gauge the depths of this faith, this demi-natural power infusing the world, granted by your people's belief in you.",
+      "gameTime": 7776.399999995118,
+      "rebirthNumber": 2,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "skill-gained-faith_production_knowledge",
+      "type": "skill",
+      "text": "Gained skill: Faith Production Knowledge",
+      "gameTime": 7776.399999995118,
+      "rebirthNumber": 2,
+      "read": true
+    },
+    {
+      "id": "story-village-4",
+      "type": "story",
+      "text": "(Per-Thoth) Your explorers find a village of, seemingly, gnomes. How odd, that yet more fantastical species from your world exist here. No matter. Here, they seem to be of great mind and some fair dexterity. But with that mind, aloof. And they're very cautious of a small device in one of their buildings. Curious...",
+      "gameTime": 6503.399999996276,
+      "rebirthNumber": 2,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-electricity",
+      "type": "story",
+      "text": "Your people are continuing to develop well, reaching new heights in productivity. Your newly professionalized explorers can find rarer resources, such as zinc, to make a simple voltaic pile. With that you figure it's time to develop the most generalized technology for energy transmission - electric wires, centralized power stations, all the good things powering modernity. Laying wire should be slow with the size of your civilization as it is, but plausible. You gather some parts from your lab for a demonstration, and task your people with making some wire and gathering other materials. You're ready. You connect the wires, preparing to demonstrate a simple spark, a representation of the possible.\n\nIt doesn't work. You freeze.\n\nWhat? How? No spark. No measurable effect at all. How?\n\nYou take the device back to your lab, increasingly what you think of as your domain. It works. Back outside. It fails.\n\nNO. You refuse. This is nonsense. This defies all common sense - how could wood and coal burn, how could any chemistry work, how could any biological being function in a universe where electrons cannot charge down a wire. How?\n\nIt takes days, you run every experiment you can imagine, but you find no evidence to the contrary. Electric \"doesn't work\". You...simply must carry on, with alternatives.",
+      "gameTime": 6169.59999999658,
+      "rebirthNumber": 2,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "8d74b17f-f2b0-4b33-9451-d4e22ba049da",
+      "type": "rebirth",
+      "text": "You performed a rebirth on Year 1, Winter, Day 21. Species in village: Human, Elf",
+      "gameTime": 6610.7999999961785,
+      "rebirthNumber": 2,
+      "rebirthType": "observatory",
+      "stats": {
+        "finalPopulation": 204,
+        "peakPopulation": 204,
+        "gameDays": 110,
+        "cumulativeGameDays": 214,
+        "weightedAvgStatTotal": 557.4411764705883,
+        "speciesInVillage": [
+          "Human",
+          "Elf"
+        ]
+      },
+      "read": true
+    },
+    {
+      "id": "skill-gained-shamanism",
+      "type": "skill",
+      "text": "Gained skill: Shamanist Aether Rituals",
+      "gameTime": 6610.7999999961785,
+      "rebirthNumber": 1,
+      "read": true
+    },
+    {
+      "id": "story-village-3-friendly",
+      "type": "story",
+      "text": "(Ásgarth) Finally. With a second monument in place - a grand nexus of science after your own heart - your people's works are all the more appealing. They agree to interchange ideas, and share a few \"parlor tricks\".\n\nAnd oh, what parlor tricks - there's latent energy, call it aether, infusing the air. Aristotle's revenge - the heavenly bodies are entirely real here. (You quietly muse to yourself - you, Dr Aether - surely, nominative determinism only goes so far. You shake your head; you have real work to do.)\n\nYou can barely use any trick to observe or measure it, but your own elves seem to have some natural skill in manipulating it, when guided and pressed to do so. Your mind whirls with ideas - perhaps if you go back in time yet again, you could work this aether in from the very start of your society.",
+      "gameTime": 6609.999999996179,
+      "rebirthNumber": 1,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "skill-gained-mana_instinct",
+      "type": "skill",
+      "text": "Gained skill: Aether Instinct",
+      "gameTime": 6609.999999996179,
+      "rebirthNumber": 1,
+      "read": true
+    },
+    {
+      "id": "story-village-3",
+      "type": "story",
+      "text": "(Ásgarth) These elves seem immediately aware of your status as a being of some instinctive power, endowed from your people's trust. It seems it will take more effort to earn their trust. You expect it's worth it - they seem yet more organized, disciplined, intelligent...and you see odd flashes of light in the distance. They have great capabilities they're clearly not sharing with strangers.",
+      "gameTime": 5423.599999997258,
+      "rebirthNumber": 1,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-village-1-friendly-second-life",
+      "type": "story",
+      "text": "(Riverrun) A little more prepared for a confusing encounter, you collect more DNA from the same village of elves your people impressed early in the prior timeline. But - no old man, no young woman, no one out of place that suspects a thing.\n\nSomehow...also frustrating. Your job, your essence, your pride is being able to discover new information. Make sense of the confusing. Tame the wild. But here, with these people, you have no means of gaining knowledge. Frustrating.",
+      "gameTime": 5256.79999999741,
+      "rebirthNumber": 1,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-village-2-friendly",
+      "type": "story",
+      "text": "(Hephaestia) Productive traders, these people are - it seems like the coffee they source could be an amusing commodity for your people. You consider tasking several of your merchants to obtain a steady supply of it. If only they had tea...",
+      "gameTime": 5256.79999999741,
+      "rebirthNumber": 1,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-first-rebirth",
+      "type": "story",
+      "text": "You have done it. Every dictator, every president, every capitalist in your old world would be envious of you now. You've exercised this great power, from the faith your people put in you. You don't know how you know, but you know your people will work more smoothly for your works, now.\n\nAnd your other projects have worked out excellently. Whatever these elves are, however they are, you've successfully used their DNA; your people are not just human anymore. These elves seem strong and skilled; you should prioritize key jobs going to them instead of your own.",
+      "gameTime": 0,
+      "rebirthNumber": 1,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "skill-gained-steel",
+      "type": "skill",
+      "text": "Gained skill: Steel",
+      "gameTime": 6282.5,
+      "rebirthNumber": 0,
+      "read": true
+    },
+    {
+      "id": "74797741-f419-472b-999c-de62f0f242da",
+      "type": "rebirth",
+      "text": "You performed a rebirth on Year 1, Winter, Day 15. Species in village: Human",
+      "gameTime": 6282.199999996477,
+      "rebirthNumber": 1,
+      "rebirthType": "observatory",
+      "stats": {
+        "finalPopulation": 131,
+        "peakPopulation": 131,
+        "gameDays": 104,
+        "cumulativeGameDays": 104,
+        "weightedAvgStatTotal": 485,
+        "speciesInVillage": [
+          "Human"
+        ]
+      },
+      "read": true
+    },
+    {
+      "id": "story-monument-first-complete",
+      "type": "story",
+      "text": "The structure is complete. You don't often come out of your lab, _your_ domain, to be amongst your people as they do their work, but today calls for it. You begin the inspection - windows functional; motifs appropriate; forges ventilated; all appears to be in order.\n\nThere's one final alignment to perform, as the star shining on this world aligns - focusing the glass apex onto a dais of your most beautiful pottery, loosely encased in bars worked of bronze and iron. The light strikes, and...\n\nYou feel a rush. You...have never felt anything like this before. Never with your old lovers. Never from a eureka moment. Your people look upon you, stars in their eyes, as you throw out your arms and scream - this energy is...amazing. You feel you could do anything. You feel...you need to work with this energy in your lab. Minutes have passed, and you're coming down from the high, but it must mean something. This, you know to the deepest core of your being. You must work with this. You also consider - you've seen no sign of the old man, the young woman, but you feel they must be watching anyway. You don't trust them. But your time machine is charged by now; perhaps, just perhaps, you could sneak right under their eyes if you begin again with this new energy.",
+      "gameTime": 5861.39999999686,
+      "rebirthNumber": 0,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "skill-gained-inspiring_faith",
+      "type": "skill",
+      "text": "Gained skill: Inspiring Faith",
+      "gameTime": 5861,
+      "rebirthNumber": 0,
+      "read": true
+    },
+    {
+      "id": "story-monument-first-progress",
+      "type": "story",
+      "text": "You have organized your people to begin construction on a great work; you believe it will inspire them to greater works. This will take some time and significant effort, but you hope the effect is worth it.",
+      "gameTime": 3588.3999999989273,
+      "rebirthNumber": 0,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-observatory-built",
+      "type": "story",
+      "text": "The Observatory stands tall. As your people begin charting the stars, you put them together, and refuse to accept it. Surely, they're misrecording the data? These are no constellations you're familiar with. Sure they have yet to disobey any of your orders, but they are acting oddly. So far you have the exact control you expected, from your cloning and inborn training programs. So why...\n\nDays later, your people report a troubling development. \"A great beast in the sky\", they say. You take a look yourself, and it's still far off, but you cannot forget what you see. A leviathon. The harbinger of the end from your own time. From, you're slowly coming to realize, your own world. It is here, as well. Why? How? You also think back to that elvish monument. Do they...worship this being? It's focused to that section of the sky, now that you can compare. \"Proud\", hpmh. You suddenly realize - they're simpletons seeking shelter in a storm. There must be some way of developing more power and capability on this rock; YOU built that time machine with your drive, your vision, your knowledge. There IS a way.\n\nAfter firming your resolve, you begin to head back to your lab; but there's a young woman inside the building with you, hand on the foundation of the telescope. \"Marvelous machine; how did you ever come up with such a...'unique' concept? Melting sand to focus rays of light into a tight spot.\" You react quickly, this time; ever since the visit from the old man you've always walked around with a primitive weapon. You grab your spear, and turn back to her - but she, too, is already gone. How did she get in? You are reminded of the old man, making some vague comment and disappearing. Are they connected?\n\nFrustrating. This is the second time you've been surprised here, and you have no recourse you can think of.",
+      "gameTime": 3201.1999999992795,
+      "rebirthNumber": 0,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "skill-gained-faith_instinct",
+      "type": "skill",
+      "text": "Gained skill: Faith Instinct",
+      "gameTime": 2913,
+      "rebirthNumber": 0,
+      "read": true
+    },
+    {
+      "id": "story-village-2",
+      "type": "story",
+      "text": "(Hephaestia) These peoples...you find more of the sharp-eared \"elves\". But these are richer, more numerous, more developed. And they have a decent temple in the center of their town; none of your people are allowed access, but you can tell they hold great reverence for it. Surely it's a superstition, but...maybe...no. You have work to do, you must carry on.",
+      "gameTime": 2912.599999999542,
+      "rebirthNumber": 0,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-astronomy",
+      "type": "story",
+      "text": "Finally, you're getting somewhere on this poor planet. Your people know enough to build an observatory; with that and paper, you think you might be able to find _when_ you are, by comparing to the constellations you recall.",
+      "gameTime": 2912.399999999542,
+      "rebirthNumber": 0,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-village-1-friendly",
+      "type": "story",
+      "text": "(Riverrun) Your people, as simple as their plays are, have impressed these elves; you feel...empowered, somehow. Ignoring that, you start trading with them. You also take the opportunity, in the chaos of these initial celebrations, to collect some elvish DNA samples. You expect you might be able to clone them, later, if you can adapt enough of it to your existing vats.\n\n\"Nice prize you've got there, son\". An old man remarks to you. You send him a quick, suspicious look. You meant to grab the hair, and dust - gold mines of DNA - in private. \"No harm meant, good sir. We are looking forward to seeing your gifts in our world.\" You stand confused - we? Who is we? Who's watching? Uneasy, you look away for just a second, and the old man is gone.\n\nTroubling.",
+      "gameTime": 1600,
+      "rebirthNumber": 0,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-village-1",
+      "type": "story",
+      "text": "(Riverrun) You find some poor peoples, living a simple agrarian life near your village. They have sharp ears, tall, with a proud bearing, like the elves in stories you read during your childhood. Odd. Impossible? There should've been some sign of these people in the archaeological record, or still living, or... Regardless, it seems to you like they're oddly productive at farming; perhaps you could trade with them for some surplus. Barter is simple enough even if you can't meaningfully communicate yet.",
+      "gameTime": 1500,
+      "rebirthNumber": 0,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-intro",
+      "type": "story",
+      "text": "Earth was in peril. A leviathon, some supposedly \"psionic\" (as if!) creature of nightmares, appeared above the planet with an ultimatum. In response, sponsored by every black ops budget you could get your hands on, you and your research team invented the most impressive technology in all human history - a time machine. After limited small-scale test runs, you were ready to scale it up. But it appeared your sponsor had second thoughts. Or got compromised. You had to make a quick decision, and so you did - you pumped up the machine far higher than it's ever gone. You saw some anomalous sensor readings while powering up, but it didn't matter. You had one shot. Now, you find yourself stranded, with no maps to the surrounding land. How did that happen...and more importantly, where are you?",
+      "gameTime": 0,
+      "rebirthNumber": 0,
+      "read": true
+    }
+  ],
+  "settings": {
+    "tooltipDelay": 0,
+    "paused": true,
+    "saveOnExit": false,
+    "researchQueueAnyOrder": false,
+    "shamanAttunement": {
+      "mode": "all_remaining",
+      "fallbackDistrict": "Rural Countryside",
+      "nextLoopFallbackDistrict": "Rural Countryside"
+    },
+    "story": {
+      "maxRebirthEntries": 100
+    }
+  },
+  "peakPopulation": 5,
+  "cumulativeGameDays": 907,
+  "prestige": {
+    "faithPower": 0,
+    "purchases": {
+      "foundation_steel": 1,
+      "foundation_productivity": 1,
+      "foundation_shamanism": 1,
+      "foundation_craftsmanship": 1,
+      "foundation_research_cap": 1,
+      "foundation_storage": 1,
+      "devotion:temple_of_the_grand_forge": 1,
+      "foundation_informed_infusion": 1,
+      "devotion:monument_of_the_unknown": 1,
+      "single_yield:coal": 3
+    },
+    "influenceHistory": {
+      "cultural_influence": [
+        362392828507.9996,
+        133133617161.54288,
+        258988216.4568494,
+        9519370.598189838,
+        78657.29900001803
+      ],
+      "production_influence": [
+        372900208245.5316,
+        133972146690.45033,
+        80825053.94518064,
+        3139758.3534715516,
+        59536.11022337617
+      ],
+      "scientific_influence": [
+        296062191323.4095,
+        140615569751.79865,
+        218624911.57556683,
+        4396732.902971069,
+        167698.27698002485
+      ],
+      "aetheric_influence": [
+        2814535546.0941696
+      ]
+    },
+    "rebirthCount": 5,
+    "faithPowerEarned": 36,
+    "skills": [
+      "faith_instinct",
+      "inspiring_faith",
+      "steel",
+      "mana_instinct",
+      "shamanism",
+      "research_skill",
+      "electric_useless",
+      "faith_production_knowledge",
+      "mana_knowledge",
+      "aether_study",
+      "knows_oil_dissipates",
+      "informed_infusion"
+    ],
+    "boostPreferences": {
+      "steam_engineer": {
+        "steam_bronze": true,
+        "steam_iron": true,
+        "steam_paper": false,
+        "steam_concrete": false,
+        "steam_steel": false,
+        "steam_brass": false,
+        "drill_oil": false
+      },
+      "diviner": {
+        "divination_heavens": false,
+        "divination_deep": false,
+        "divination_oil": false
+      }
+    },
+    "templeBoostTargets": {
+      "temple_of_the_grand_forge": [
+        "sculptor",
+        "concrete_mixer_job"
+      ]
+    },
+    "faithSeenOptions": [
+      "foundation_storage",
+      "foundation_research_cap",
+      "instinctive_memory",
+      "hoarding",
+      "scholarship",
+      "insight",
+      "yield",
+      "craftsmanship",
+      "single_yield",
+      "devotion:temple_of_the_grand_forge",
+      "devotion:monument_of_the_unknown",
+      "devotion:temple_of_the_muse",
+      "lineage:strength",
+      "lineage:dexterity",
+      "lineage:constitution",
+      "lineage:intelligence",
+      "lineage:wisdom",
+      "lineage:charisma",
+      "city_vault:research",
+      "city_vault:food",
+      "city_vault:wood",
+      "city_vault:stone",
+      "city_vault:copper",
+      "city_vault:tin",
+      "city_vault:iron_ore",
+      "city_vault:coal",
+      "city_vault:zinc",
+      "city_vault:lime",
+      "city_vault:sand",
+      "city_vault:clay",
+      "city_vault:paper",
+      "city_vault:bronze",
+      "city_vault:iron",
+      "city_vault:steel",
+      "city_vault:brass",
+      "city_vault:steam_parts",
+      "city_vault:concrete",
+      "city_vault:glass",
+      "city_vault:plays",
+      "city_vault:discourse",
+      "city_vault:manuscript",
+      "city_vault:coffee",
+      "city_vault:painting",
+      "city_vault:sculpture",
+      "city_vault:curios",
+      "production_influence",
+      "capped_influence",
+      "birth_policy_preserved",
+      "lineage:manaSensitivity",
+      "lineage:faithEfficiency",
+      "city_vault:oil",
+      "city_vault:infused_oil",
+      "foundation_informed_infusion"
+    ],
+    "compactionDone": true,
+    "discoveredTechnologies": [
+      "shamanist_mana_rituals",
+      "clay_making",
+      "hierarchy",
+      "paper_making",
+      "grain_silo",
+      "writing",
+      "farm_houses",
+      "mining",
+      "bronze_alloy",
+      "bronze_hoe",
+      "bronze_chisel",
+      "bronze_axe",
+      "bronze_pick",
+      "exploration",
+      "bronze_machete",
+      "drama",
+      "iron_mining",
+      "bronze_reinforcement",
+      "trading",
+      "philosophy",
+      "iron_smelting",
+      "iron_hoe",
+      "iron_pick",
+      "iron_kiln",
+      "iron_axe",
+      "iron_chisel",
+      "urbanism",
+      "iron_press",
+      "masonry",
+      "patronage_system",
+      "patronize_library",
+      "iron_reinforcement",
+      "patronize_paper_makers",
+      "patronize_academia",
+      "iron_machete",
+      "glassblowing",
+      "reinforced_concrete_shed",
+      "manuscript_binding",
+      "astronomy",
+      "drama_guild",
+      "dramatic_culture",
+      "monuments",
+      "coal_mining",
+      "shamanist_expansion_1",
+      "steel_production",
+      "salon",
+      "learned_society",
+      "painting",
+      "steel_press",
+      "steel_hoe",
+      "sculpture",
+      "research_lab",
+      "urban_rowhomes",
+      "steel_kiln",
+      "steel_pick",
+      "steel_mixer",
+      "steel_axe",
+      "steel_chisel",
+      "salon_theatre",
+      "medicine",
+      "steel_machete",
+      "academic_organization",
+      "school_supply",
+      "professional_explorers",
+      "electricity",
+      "zinc_supply",
+      "dramatic_works",
+      "steam_parts",
+      "artisans",
+      "steam_engine",
+      "steam_bronze",
+      "steam_iron",
+      "steam_paper",
+      "steam_concrete",
+      "steam_steel",
+      "optimized_coal",
+      "steam_brass",
+      "diviner_dedication",
+      "divination_heavens",
+      "influence_compaction",
+      "divination_deep",
+      "divination_oil",
+      "shamanist_expansion_2",
+      "drill_oil",
+      "aether_infusion",
+      "aether_crystallization"
+    ]
+  },
+  "monuments": {
+    "temple_of_the_grand_forge": {
+      "completed": 0,
+      "progress": 0,
+      "building": false
+    },
+    "monument_of_the_unknown": {
+      "completed": 0,
+      "progress": 0,
+      "building": false
+    },
+    "temple_of_the_muse": {
+      "completed": 0,
+      "progress": 0,
+      "building": false
+    }
+  },
+  "compaction": {
+    "completed": 0,
+    "progress": 0,
+    "building": false
+  },
+  "worldMana": 0,
+  "worldManaSeed": "0f7tms27ozes",
+  "lastPulseTime": 0,
+  "firstManaPulseDone": false,
+  "aetherFloor": 29,
+  "shamanDistrict": "Rural Countryside",
+  "exploration": {
+    "villages": [
+      {
+        "id": "village-1",
+        "status": "undiscovered"
+      },
+      {
+        "id": "village-2",
+        "status": "undiscovered"
+      },
+      {
+        "id": "village-3",
+        "status": "undiscovered"
+      },
+      {
+        "id": "village-4",
+        "status": "undiscovered"
+      },
+      {
+        "id": "village-5",
+        "status": "undiscovered"
+      },
+      {
+        "id": "village-6",
+        "status": "undiscovered"
+      }
+    ]
+  }
+}
