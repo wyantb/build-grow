@@ -72,11 +72,13 @@ describe('the Aether Crystallizer chain', () => {
     expect(engine.getState().resources.aether_crystals).toBeGreaterThan(0);
   });
 
-  it('prices the floor at least 2 crystals a point, steeper as it grows', () => {
-    expect.assertions(3);
+  it('prices each buy by its tier of five, then steeper past 35', () => {
+    expect.assertions(5);
     expect(getAetherFloorCost(0)).toBe(0);
+    expect(getAetherFloorCost(6) - getAetherFloorCost(5)).toBe(4);
+    expect(getAetherFloorCost(36) - getAetherFloorCost(35)).toBeGreaterThan(getAetherFloorCost(35) - getAetherFloorCost(34));
+    expect(getAetherFloorCost(37) - getAetherFloorCost(36)).toBeGreaterThan(1.2 * (getAetherFloorCost(36) - getAetherFloorCost(35)));
     expect(getAetherFloorCost(31) - getAetherFloorCost(30)).toBeGreaterThan(getAetherFloorCost(2) - getAetherFloorCost(1));
-    expect(getAetherFloorCost(1)).toBeGreaterThanOrEqual(2);
   });
 });
 
@@ -116,13 +118,13 @@ describe('spending crystals at time travel', () => {
 
   it('carries the crystals through, less the floor bought', () => {
     expect.assertions(4);
-    const engine = travelWorld(200);
+    const engine = travelWorld(1000);
     engine.beginRebirth();
 
     expect(engine.setAetherFloor(30)).toBe(true);
     expect(engine.confirmRebirth()).toBe(true);
     expect(engine.getState().aetherFloor).toBe(30);
-    expect(engine.getState().resources.aether_crystals).toBe(200 - getAetherFloorCost(30));
+    expect(engine.getState().resources.aether_crystals).toBe(1000 - getAetherFloorCost(30));
   });
 
   it('refuses a floor the crystals cannot pay for', () => {

@@ -141,6 +141,22 @@ const RebirthView: Component = () => {
     gameState.hasSkill(EQUIPMENT_SKILL_ID) && confirmSection() === 'equipment';
   const hasAetherFloorSection = (): boolean => gameState.getAetherCrystals() > 0 || gameState.getPendingAetherFloor() > 0;
   const showAetherFloor = (): boolean => hasAetherFloorSection() && confirmSection() === 'aether';
+  // The most floor up to `target` the crystals held can pay for.
+  const furthestAffordableFloor = (target: number): number => {
+    let floor = target;
+
+    while (floor > 0 && getAetherFloorCost(floor) > gameState.getAetherCrystals()) {floor--;}
+
+    return floor;
+  };
+  // The furthest floor the crystals held can pay for, searched upward from the pending floor.
+  const maxAffordableFloor = (): number => {
+    let floor = gameState.getPendingAetherFloor();
+
+    while (getAetherFloorCost(floor + 1) <= gameState.getAetherCrystals()) {floor++;}
+
+    return floor;
+  };
   const crystalsLeft = (): number => gameState.getAetherCrystals() - getAetherFloorCost(gameState.getPendingAetherFloor());
 
   return (
@@ -299,13 +315,21 @@ const RebirthView: Component = () => {
             </Show>
             <Show when={showEquipment()}>
               <EquipmentView allocatable />
+              <Show when={gameState.isCompactionAvailable() || gameState.getCompactionCompleted() > 0}>
+                {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+                <p class="rebirth-hint">
+                  Influence compaction: {gameState.getCompactionCompleted()} finished this loop, each ready to spend as compacted influence on equipment before you travel.
+                </p>
             </Show>
+
+            </Show>
+
             <Show when={showAetherFloor()}>
               {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
               <div class="equipment-view">
                 <p class="rebirth-hint">
                   Spend aether crystals to settle aether into the next world: your pullers draw on the pool plus this floor. It holds for the first six hours of the loop, then diffuses away over about two weeks.
-                  The first point costs a little over 2 crystals, and every further point costs more.
+                  The first five points cost 1 crystal each, the next five 4 each, then 9, 16 and so on, and past thirty-five points each one costs more again.
                 </p>
                 <div class="faith-buy-row">
                   <div class="faith-buy-info">
@@ -314,6 +338,24 @@ const RebirthView: Component = () => {
                     <span class="faith-buy-desc">Next point costs {getAetherFloorCost(gameState.getPendingAetherFloor() + 1) - getAetherFloorCost(gameState.getPendingAetherFloor())} crystals.</span>
                   </div>
                   <div class="race-controls">
+                    <button
+                      class="race-btn"
+                      type="button"
+                      disabled={gameState.getPendingAetherFloor() <= 0}
+                      onClick={() => gameState.setAetherFloor(0)}
+                      title="Clear"
+                      aria-label="Clear"
+                    >
+                      M
+                    </button>
+                    <button
+                      class="race-btn"
+                      type="button"
+                      disabled={gameState.getPendingAetherFloor() <= 0}
+                      onClick={() => gameState.setAetherFloor(Math.max(0, gameState.getPendingAetherFloor() - 5))}
+                    >
+                      {'«'}
+                    </button>
                     <button
                       class="race-btn"
                       type="button"
@@ -331,10 +373,29 @@ const RebirthView: Component = () => {
                     >
                       {'›'}
                     </button>
+                    <button
+                      class="race-btn"
+                      type="button"
+                      disabled={getAetherFloorCost(gameState.getPendingAetherFloor() + 1) > gameState.getAetherCrystals()}
+                      onClick={() => gameState.setAetherFloor(furthestAffordableFloor(gameState.getPendingAetherFloor() + 5))}
+                    >
+                      {'»'}
+                    </button>
+                    <button
+                      class="race-btn"
+                      type="button"
+                      disabled={getAetherFloorCost(gameState.getPendingAetherFloor() + 1) > gameState.getAetherCrystals()}
+                      onClick={() => gameState.setAetherFloor(maxAffordableFloor())}
+                      title="Max"
+                      aria-label="Max"
+                    >
+                      M
+                    </button>
                   </div>
                 </div>
               </div>
             </Show>
+
             <Show when={!showEquipment() && !showAetherFloor()}>
               <div class="race-selector">
                 <p class="rebirth-hint">
@@ -410,13 +471,6 @@ const RebirthView: Component = () => {
                   }}
                 </For>
               </div>
-            </Show>
-
-            <Show when={gameState.isCompactionAvailable() || gameState.getCompactionCompleted() > 0}>
-              {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
-              <p class="rebirth-hint">
-                Influence compaction: {gameState.getCompactionCompleted()} finished this loop, each ready to spend as compacted influence on equipment before you travel.
-              </p>
             </Show>
 
             <Show when={gameState.getUnallocatedCompactedInfluence() > 0}>

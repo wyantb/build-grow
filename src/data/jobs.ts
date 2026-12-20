@@ -848,10 +848,9 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     aetherTech: true,
     noTempleBoost: true,
     aetherProportional: true,
-    // Placeholder rate (see `game_design/mana.md`, Crystallizers): 1 crystal
-    // per 25 aether captured is 0.04 crystals per aether per second, or 0.008
-    // per tick for each aether a worker captures per second.
-    production: { aether_crystals: 0.008 },
+    // Gave ~430 crystals over 1.5hr ish of dedicated effort w/ max employment in first usable loop
+    //  aka 29 diffused aether buys
+    production: { aether_crystals: 0.012 },
     consumption: {},
   },
   oil_driller: {

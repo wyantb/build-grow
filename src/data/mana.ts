@@ -66,15 +66,22 @@ export const SHAMAN_STEP_STOCK_MULTIPLE = 2;
 
 /**
  * The aether floor a player can leave in the next world, bought with aether
- * crystals on the time travel screen. The floor is never drawn down and
- * is never drawn down, but it diffuses over the loop (see
+ * crystals on the time travel screen. The floor is never drawn down, but it diffuses over the loop (see
  * `getDiffusedAetherFloor`): pullers draw on the pool plus the diffused floor.
- * `floor` aether costs
- * `ceil(2 × floor + floor² × 0.1)` crystals, so the first point is a little
- * over 2 crystals and each further point costs 0.2 crystals more.
+ * Buy `k` (the k-th point of floor) costs `ceil(k / 5)²` crystals, so buys
+ * 1-5 cost 1 each, 6-10 cost 4 each, 11-15 cost 9 each and so on. Past buy 35
+ * each buy costs a further `1.25^(k - 35)` times that. A floor costs the sum
+ * of its buys, rounded up.
  */
-export const getAetherFloorCost = (floor: number): number =>
-  floor <= 0 ? 0 : Math.ceil(2 * floor + 0.1 * floor * floor);
+export const getAetherFloorCost = (floor: number): number => {
+  let total = 0;
+
+  for (let buy = 1; buy <= floor; buy++) {
+    total += Math.ceil(buy / 5) ** 2 * (buy > 35 ? 1.25 ** (buy - 35) : 1);
+  }
+
+  return Math.ceil(total);
+};
 
 /**
  * The aether floor still in the world `gameSeconds` into a loop, for a
