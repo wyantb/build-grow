@@ -1,11 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createInitialState } from '../../types/worldState.js';
-import { simulate, seedFromNumber, buildRunArtifact, GOALS, selectGoal, hasMonument, friendlyVillages, BANDS, BIRTH_2_SEEDS, BRONZE_AGE_TECHS, IRON_AGE_TECHS, MONUMENT_MILESTONE_ID, MONUMENT_2_ID, policyStep } from './pacingSim.js';
+import { simulate, seedFromNumber, buildRunArtifact, GOALS, selectGoal, hasMonument, friendlyVillages, BANDS, BIRTH_2_SEEDS, BRONZE_AGE_TECHS, IRON_AGE_TECHS, MONUMENT_MILESTONE_ID, MONUMENT_2_ID, BELLE_EPOQUE_TECHS, policyStep } from './pacingSim.js';
 import { TICKS_PER_SECOND } from '../ticks.js';
 import { loadDebugStatePayload } from '../../utils/debugState.js';
 import birth2Payload from '../../utils/debugStates/brianBirth2.json';
 import birth3Payload from '../../utils/debugStates/brian3Rebirth.json';
+import loop6Payload from '../../utils/debugStates/brian6Rebirth.json';
 import type { SavePayload } from '../../types/saveFile.js';
 
 /**
@@ -178,6 +179,58 @@ describe('pacing simulator', () => {
     expect(result!.minutes).toBeLessThanOrEqual(BANDS.victorianCompleteBirth3.max);
     expect(shamanStaffed, 'a shaman was staffed').toBe(true);
     expect(world.settings.shamanAttunement.fallbackDistrict, 'fallback district').toBe('Metalworks');
+  }, 120_000);
+
+  const victorianDone = (engine: GameEngine): boolean =>
+    engine.getMonumentCompleted(MONUMENT_MILESTONE_ID) > 0
+    && engine.getMonumentCompleted(MONUMENT_2_ID) > 0
+    && engine.isTechnologyResearched('medicine');
+
+  it.each(BIRTH_2_SEEDS)('reaches Victorian complete on the sixth loop within the band (seed %s)', (seed) => {
+    expect.assertions(4);
+    // The Loop 6 world holds the Devotion buys: finished monuments give temple boost slots.
+    const world = loadDebugStatePayload({ ...(loop6Payload as unknown as SavePayload), rebirthSpeciesSeed: seed });
+    let boosted = false;
+    const result = simulate(
+      (engine) => {
+        boosted ||= engine.getTempleBoostSlots().some((slot) => slot.jobId !== null);
+
+        return victorianDone(engine);
+      },
+      BANDS.victorianCompleteLoop6.max * TICKS_PER_MINUTE,
+      'victorian',
+      1,
+      world,
+    );
+
+    expect(result, 'both monuments built + medicine researched').not.toBeNull();
+    expect(result!.minutes).toBeGreaterThanOrEqual(BANDS.victorianCompleteLoop6.min);
+    expect(result!.minutes).toBeLessThanOrEqual(BANDS.victorianCompleteLoop6.max);
+    expect(boosted, 'a temple boost slot was assigned').toBe(true);
+  }, 120_000);
+
+  it.each(BIRTH_2_SEEDS)('reaches Belle Époque done on the sixth loop within the band (seed %s)', (seed) => {
+    expect.assertions(4);
+    // Victorian complete plus the Belle Époque techs up to the artisans, with both shamans working.
+    const world = loadDebugStatePayload({ ...(loop6Payload as unknown as SavePayload), rebirthSpeciesSeed: seed });
+    let shamansWorking = 0;
+    const result = simulate(
+      (engine) => {
+        shamansWorking = Math.max(shamansWorking, engine.getState().jobs['shaman']?.workers ?? 0);
+
+        return victorianDone(engine)
+          && BELLE_EPOQUE_TECHS.every((id) => engine.isTechnologyResearched(id) || (id === 'electricity' && engine.hasSkill('electric_useless')));
+      },
+      BANDS.belleEpoqueDoneLoop6.max * TICKS_PER_MINUTE,
+      'belleEpoque',
+      1,
+      world,
+    );
+
+    expect(result, 'victorian complete + belle techs researched').not.toBeNull();
+    expect(result!.minutes).toBeGreaterThanOrEqual(BANDS.belleEpoqueDoneLoop6.min);
+    expect(result!.minutes).toBeLessThanOrEqual(BANDS.belleEpoqueDoneLoop6.max);
+    expect(shamansWorking, 'both shamans worked').toBeGreaterThanOrEqual(2);
   }, 120_000);
 
   it('is faster on the second birth than the first, by at least the productivity buy', () => {

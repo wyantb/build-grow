@@ -10,6 +10,8 @@ import { TICKS_PER_SECOND } from '../ticks.js';
 import { TECHNOLOGIES, TECH_PERIODS, type PeriodId, type TechnologyEntry, type TechnologyId } from '../../data/technologies.js';
 import { BUILDING_TYPES, getBuildingScaledCost } from '../../data/buildings.js';
 import { MARKET_RESOURCES, getSellPrice, getTradeCapacity, getUnitsPerTrade, type MarketResource } from '../../data/market.js';
+import { JOBS } from '../../data/jobs.js';
+import { isJobTempleBoostable } from '../engineLogic.js';
 import { CAPPED_RESOURCES, type CappedResource } from '../../data/resources.js';
 
 /**
@@ -40,12 +42,16 @@ import { CAPPED_RESOURCES, type CappedResource } from '../../data/resources.js';
  * and philosophy. `classicalAge` adds the Roman and Islamic Golden Age techs through the Observatory chain. `monument` plays
  * on through Monuments research to the first Temple of the Grand Forge.
  * `victorian` plays on past the Forge through the steel and Victorian techs
- * that lead to Medicine, and builds the Temple of the Unknown.
+ * that lead to Medicine, and builds the Temple of the Unknown. `belleEpoque` plays the victorian
+ * policy on through the Belle Époque techs up to the artisans, with a second shaman working.
  */
-export type Scope = 'firstRebirth' | 'ironAge' | 'classicalAge' | 'monument' | 'victorian';
+export type Scope = 'firstRebirth' | 'ironAge' | 'classicalAge' | 'monument' | 'victorian' | 'belleEpoque';
 
 /** Whether `scope` builds monuments (it researches Monuments and banks the bills). */
-const isMonumentScope = (scope: Scope): boolean => scope === 'monument' || scope === 'victorian';
+/** Whether `scope` plays the victorian policy (the `belleEpoque` scope extends it). */
+const isVictorianScope = (scope: Scope): boolean => scope === 'victorian' || scope === 'belleEpoque';
+
+const isMonumentScope = (scope: Scope): boolean => scope === 'monument' || isVictorianScope(scope);
 
 const PERIOD_INDEX = (p: PeriodId) => Object.keys(TECH_PERIODS).indexOf(p);
 /**
@@ -67,6 +73,7 @@ const SCOPE_CEILING: Record<Scope, number> = {
   classicalAge: PERIOD_INDEX('islamic_golden_age'),
   monument: PERIOD_INDEX('islamic_golden_age'),
   victorian: PERIOD_INDEX('victorian'),
+  belleEpoque: PERIOD_INDEX('belle_epoque'),
 };
 
 /**
@@ -88,14 +95,32 @@ export const VICTORIAN_TECHS = [
   'medicine',
 ] as const;
 
+/**
+ * The techs the `belleEpoque` scope researches beyond the victorian ones: the steel press and
+ * academic organization that open the Belle Époque, then professional explorers, electricity
+ * (hidden once its lesson is learned), zinc supply and the artisans with their dramatic works.
+ * Influence compaction, crystallization and the diviner line stay out.
+ */
+export const BELLE_EPOQUE_TECHS = [
+  'steel_press',
+  'academic_organization',
+  'dramatic_works',
+  'professional_explorers',
+  'electricity',
+  'zinc_supply',
+  'artisans',
+] as const;
+
 /** Whether `techId` is a period tech the scope leaves unresearched. */
 const isOutsideScopeList = (techId: string, scope: Scope): boolean => {
-  if (scope !== 'victorian') {return false;}
+  if (!isVictorianScope(scope)) {return false;}
   const tech = TECHNOLOGIES[techId as TechnologyId];
 
   if (!tech || PERIOD_INDEX(tech.period) <= PERIOD_INDEX('islamic_golden_age')) {return false;}
 
-  return !(VICTORIAN_TECHS as readonly string[]).includes(techId);
+  const inScope: readonly string[] = scope === 'belleEpoque' ? [...VICTORIAN_TECHS, ...BELLE_EPOQUE_TECHS] : VICTORIAN_TECHS;
+
+  return !inScope.includes(techId);
 };
 
 /**
@@ -194,11 +219,14 @@ const buildCap = (engine: GameEngine, id: string, scope: Scope): number => {
   const observatoryBuilt = (engine.getState().buildingCounts['observatory'] ?? 0) > 0;
   const raised = isMonumentScope(scope) && observatoryBuilt ? MONUMENT_BUILD_CAPS[id] : undefined;
   const forgeDone = engine.getMonumentCompleted(MONUMENT_MILESTONE_ID) > 0;
-  const victorian = scope === 'victorian' && forgeDone ? VICTORIAN_BUILD_CAPS[id] : undefined;
+  const victorian = isVictorianScope(scope) && forgeDone ? VICTORIAN_BUILD_CAPS[id] : undefined;
 
   const goalRaised = currentGoal(engine)?.buildCaps?.[id];
 
-  return Math.max(victorian ?? raised ?? POLICY_BUILD_CAPS[id] ?? 1, goalRaised ?? 0);
+  // The Shaman Hut's second copy (the second shaman tech) is worked in the Belle Époque scope.
+  const belle = scope === 'belleEpoque' && id === 'shaman_hut' ? 2 : undefined;
+
+  return Math.max(belle ?? victorian ?? raised ?? POLICY_BUILD_CAPS[id] ?? 1, goalRaised ?? 0);
 };
 
 /** Hard cap on copies of a building, so scaling costs stay sane. */
@@ -571,7 +599,8 @@ function forgeMaterialReserve(
 
 /** Whether the avatar knows every skill a tech asks for (the policy never gains skills). */
 const skillsKnown = (engine: GameEngine, tech: TechnologyEntry): boolean =>
-  (tech.requiresSkills ?? []).every((skill) => engine.hasSkill(skill));
+  (tech.requiresSkills ?? []).every((skill) => engine.hasSkill(skill))
+  && !(tech.hiddenBySkills ?? []).some((skill) => engine.hasSkill(skill));
 
 /**
  * Research candidates in canonical order: earlier periods first, then
@@ -761,7 +790,7 @@ function marketStep(engine: GameEngine, scope: Scope = 'firstRebirth'): void {
     if (CONSTRUCTION_MATERIALS.has(resource)) {continue;}
     if (monumentBill.has(resource)) {continue;}
     // The Victorian economy holds steel, which no village trades.
-    if (scope === 'victorian' && !engine.hasTradePartner(resource)) {continue;}
+    if (isVictorianScope(scope) && !engine.hasTradePartner(resource)) {continue;}
     if (heldForReinforcement.has(resource as 'bronze' | 'iron')) {continue;}
 
     const have = engine.getState().resources[resource];
@@ -776,7 +805,7 @@ function marketStep(engine: GameEngine, scope: Scope = 'firstRebirth'): void {
 
     // Near the cap is surplus. Among the surpluses, sell the most expensive:
     // a trade position is scarce, so a real player sells what pays.
-    if (have < cap * (scope === 'victorian' ? 0.5 : 0.8)) {continue;}
+    if (have < cap * (isVictorianScope(scope) ? 0.5 : 0.8)) {continue;}
 
     const value = getSellPrice(resource) * getUnitsPerTrade(resource);
 
@@ -786,7 +815,7 @@ function marketStep(engine: GameEngine, scope: Scope = 'firstRebirth'): void {
     }
   }
 
-  if (scope === 'victorian') {
+  if (isVictorianScope(scope)) {
     // Coffee is only worth buying with six trade positions: four sell
     // bronze to pay for the one buy. With fewer, every trade sells the surplus.
     const forced = (goal?.trades ?? []).filter((trade) => trade.when(engine));
@@ -1014,7 +1043,7 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
   // The smiths stand down while the Forge's bill banks; the Temple of the
   // Unknown needs no bronze or iron, so the victorian scope relights them.
   const monumentBuilding = isMonumentScope(scope) && engine.isMonumentAvailable(MONUMENT_MILESTONE_ID)
-    && !(scope === 'victorian' && forgeDone);
+    && !(isVictorianScope(scope) && forgeDone);
   const statusQuo = isClassicalScope(scope) ? CLASSICAL_JOB_PRIORITY : POLICY_JOB_PRIORITY;
   // The goal's jobs are staffed right after the food and raw-material basics,
   // ahead of the rest of the status quo.
@@ -1098,7 +1127,7 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
     // research needs; otherwise the paper cap is split across consumers
     // and academia never affords. The classical age needs more plays
     // (the 2nd academia costs 68 scaled), so the threshold rises.
-    const playsFloor = scope === 'victorian' ? Math.max(80, pendingPlaysCost(engine, scope)) : isClassicalScope(scope) ? 80 : 50;
+    const playsFloor = isVictorianScope(scope) ? Math.max(80, pendingPlaysCost(engine, scope)) : isClassicalScope(scope) ? 80 : 50;
     if (jobId === 'playwright' && (scope === 'ironAge' || isClassicalScope(scope)) && live.resources.plays >= playsFloor) {
       continue;
     }
@@ -1107,11 +1136,12 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
     // so every library gets one.
     const cap = jobId === 'chief' && allTechsDone
       ? 0
-      : jobId === 'librarian' && scope === 'victorian' ? Infinity
-        : jobId === 'ceramist' && scope === 'victorian' && forgeDone
-          ? (live.resources.clay < engine.getMaxStorage('clay') * 0.8 ? 13 : 3)
-          : jobId === 'paper_maker' && scope === 'victorian' && forgeDone ? 24
-            : wanted;
+      : jobId === 'shaman' && scope === 'belleEpoque' ? Infinity
+        : jobId === 'librarian' && isVictorianScope(scope) ? Infinity
+          : jobId === 'ceramist' && isVictorianScope(scope) && forgeDone
+            ? (live.resources.clay < engine.getMaxStorage('clay') * 0.8 ? 13 : 3)
+            : jobId === 'paper_maker' && isVictorianScope(scope) && forgeDone ? 24
+              : wanted;
 
     const want = Math.min(job.capacity, cap) - job.workers;
 
@@ -1152,6 +1182,84 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
   }
 }
 
+/**
+ * The resources the policy is working toward: the unfinished monuments' bills, the first
+ * visible building it cannot yet afford, and research while a tech is still in reach.
+ */
+function neededResources(engine: GameEngine, scope: Scope): Set<string> {
+  const state = engine.getState();
+  const needed = new Set<string>(pendingMonumentBill(engine, scope));
+
+  for (const id of POLICY_BUILD_ORDER) {
+    if (!state.unlockedBuildings.includes(id)) {continue;}
+    if ((state.buildingCounts[id] ?? 0) >= buildCap(engine, id, scope)) {continue;}
+
+    const cost = nextCost(engine, id);
+
+    if (costWeight(cost) === 0 || canPayWithReserve(state.resources, cost)) {continue;}
+
+    for (const [key, amount] of Object.entries(cost)) {
+      if ((amount ?? 0) > (state.resources[key as keyof Resource] ?? 0)) {needed.add(key);}
+    }
+
+    break;
+  }
+
+  const done = new Set(state.researchedTechnologies);
+
+  if (researchCandidates(engine, scope).some((tech) => !done.has(tech.id))) {needed.add('research');}
+
+  return needed;
+}
+
+/** Fraction of a resource's cap that counts as full; an uncapped resource is never full. */
+const BOOST_FULL_FRACTION = 0.95;
+
+/**
+ * Assign the temple boost slots, when any exist, to staffed boostable jobs that produce a
+ * needed resource that is not at its cap. The active goal's jobs come first, in the goal's
+ * order, then the rest by how empty their emptiest needed output is.
+ */
+function templeBoostStep(engine: GameEngine, scope: Scope): void {
+  const slots = engine.getTempleBoostSlots();
+
+  if (slots.length === 0) {return;}
+
+  const state = engine.getState();
+  const needed = neededResources(engine, scope);
+  const goalOrder = Object.keys({ ...currentGoal(engine)?.jobCaps });
+  const fill = (resource: string): number => {
+    const cap = CAPPED_RESOURCES.includes(resource as CappedResource) ? engine.getMaxStorage(resource as CappedResource) : 0;
+
+    return cap > 0 ? (state.resources[resource as keyof Resource] ?? 0) / cap : 0;
+  };
+  const candidates = Object.values(JOBS)
+    .filter((job) => (state.jobs[job.id]?.workers ?? 0) > 0 && isJobTempleBoostable(job.id))
+    .map((job) => {
+      const fills = Object.entries(job.production)
+        .filter(([key, rate]) => (rate ?? 0) > 0 && needed.has(key) && fill(key) < BOOST_FULL_FRACTION)
+        .map(([key]) => fill(key));
+
+      return { jobId: job.id, fill: fills.length > 0 ? Math.min(...fills) : null, goalIndex: goalOrder.indexOf(job.id) };
+    })
+    .filter((candidate) => candidate.fill !== null)
+    .sort((a, b) => {
+      const goalA = a.goalIndex >= 0 ? a.goalIndex : Infinity;
+      const goalB = b.goalIndex >= 0 ? b.goalIndex : Infinity;
+
+      return goalA - goalB || a.fill! - b.fill!;
+    })
+    .slice(0, slots.length)
+    .map((candidate) => candidate.jobId);
+
+  if (slots.every((slot, i) => slot.jobId === (candidates[i] ?? null))) {return;}
+
+  for (const slot of slots) {engine.setTempleBoost(slot.monumentId, slot.slot, null);}
+  slots.forEach((slot, i) => {
+    engine.setTempleBoost(slot.monumentId, slot.slot, candidates[i] ?? null);
+  });
+}
+
 /** The jobs a goal never pushes ahead of: food and the raw materials. */
 const GOAL_BASIC_JOBS: ReadonlySet<string> = new Set(['shaman', 'farmer', 'lumberjack', 'quarrier']);
 
@@ -1168,7 +1276,7 @@ function monumentStep(engine: GameEngine, scope: Scope): void {
 
 /** The monuments `scope` builds, in order: the Forge, then (victorian) the Temple of the Unknown. */
 function monumentsInScope(scope: Scope): string[] {
-  return scope === 'victorian' ? [MONUMENT_MILESTONE_ID, MONUMENT_2_ID] : [MONUMENT_MILESTONE_ID];
+  return isVictorianScope(scope) ? [MONUMENT_MILESTONE_ID, MONUMENT_2_ID] : [MONUMENT_MILESTONE_ID];
 }
 
 /** The resources the unfinished monuments in scope still need, so the market keeps them. */
@@ -1202,7 +1310,7 @@ export function policyStep(engine: GameEngine, scope: Scope = 'firstRebirth'): v
 
   // The victorian scope sets the shamans' fallback district to Metalworks
   // and leaves everything else to the default auto attunement.
-  if (scope === 'victorian' && engine.getShamanAttunement().fallbackDistrict !== 'Metalworks') {
+  if (isVictorianScope(scope) && engine.getShamanAttunement().fallbackDistrict !== 'Metalworks') {
     engine.setShamanAttunement({ fallbackDistrict: 'Metalworks' });
   }
 
@@ -1247,6 +1355,10 @@ export function policyStep(engine: GameEngine, scope: Scope = 'firstRebirth'): v
   // order, every step: the tools that feed and supply the era come
   // first, the era's specialists come last.
   rebalanceWorkforce(engine, scope);
+
+  // 4b. Temple boosts: each slot goes to a staffed job whose output is still short of its cap
+  // and feeds what the policy is working toward.
+  templeBoostStep(engine, scope);
 
   // 5. Market.
   marketStep(engine, scope);
@@ -1582,6 +1694,25 @@ export const BANDS = {
    *  Temple of the Unknown follow. Village 3 is discovered at 86-106 and
    *  friendly at 152-198, village 4 friendly at 242-329. Padded to 120-240. */
   victorianCompleteBirth3: { min: 120, max: 240 },
+  /** Victorian complete on the sixth loop: the same milestone and `victorian`
+   *  scope as Birth 3, from the brian6Rebirth world, which holds the Devotion
+   *  buys, so each finished monument copy gives a temple boost slot. The policy
+   *  assigns each slot to a staffed boostable job that makes a resource it needs
+   *  (the active goal's jobs first) while that resource is short of its cap.
+   *
+   *  ~p75: ~85 min across the five seeds (range 80-88). Padded to 65-105. */
+  victorianCompleteLoop6: { min: 65, max: 105 },
+  /** Belle Époque done on the sixth loop: Victorian complete plus the steel
+   *  press, academic organization, dramatic works, professional explorers,
+   *  zinc supply and artisans (electricity too when its lesson is not yet
+   *  learned), from the brian6Rebirth world. The `belleEpoque` scope also
+   *  builds the second Shaman Hut (the second shaman tech) and staffs both
+   *  shamans, and leaves compaction, crystallization and the diviner line alone.
+   *
+   *  ~p75: ~86 min across the five seeds (range 84-88), a few minutes behind
+   *  Victorian complete. Village 4 turns friendly at 92-96 min in every run.
+   *  Padded to 68-110. */
+  belleEpoqueDoneLoop6: { min: 68, max: 110 },
 } as const;
 
 /** Five fixed `rebirthSpeciesSeed`s, one per Birth 2 run, so a p75 across
