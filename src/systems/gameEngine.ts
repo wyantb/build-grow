@@ -1249,7 +1249,7 @@ class GameEngine {
       if (!byTech) {continue;}
       if (configurableOnly && !JOBS[granterId]?.targetConfig) {continue;}
 
-      const perWorker = JOBS[granterId]?.boosts?.perWorker ?? 0;
+      const perWorker = this.getGranterPerWorker(granterId);
       const compounding = getSmithPerkLevelState(this.state, granterId) >= 1;
       // A configurable granter only boosts the targets it is set to power.
       const enabledTechs = JOBS[granterId]?.targetConfig ? this.getEnabledBoostTechs(granterId) : null;
@@ -1309,6 +1309,19 @@ class GameEngine {
     }
 
     return multiplier;
+  }
+
+  /**
+   * What one worker of a `byTech` granter adds to a target it lists as a plain
+   * job id. Normally the catalog `perWorker`; a granter with a
+   * `worldInfluenceCoef` follows the current World Influence instead:
+   * `coef × log10(World Influence)`, 0 below 1.
+   */
+  private getGranterPerWorker(granterId: string): number {
+    const boosts = JOBS[granterId]?.boosts;
+    if (boosts?.worldInfluenceCoef === undefined) {return boosts?.perWorker ?? 0;}
+
+    return boosts.worldInfluenceCoef * Math.max(0, Math.log10(Math.max(1, getWorldInfluenceState(this.state))));
   }
 
   /**
@@ -4183,7 +4196,7 @@ class GameEngine {
 
     const enabledTechs = JOBS[jobId]?.targetConfig ? this.getEnabledBoostTechs(jobId) : null;
 
-    const perWorker = config.perWorker ?? 0;
+    const perWorker = this.getGranterPerWorker(jobId);
     const compounding = getSmithPerkLevelState(this.state, jobId) >= 1;
     const boostFor = (rate: number): number => (compounding ? (1 + rate) ** workers - 1 : workers * rate);
     const entries: Array<{ jobId: string; jobName: string; techId: string; techName: string; boost: number }> = [];

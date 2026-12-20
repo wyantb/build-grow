@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 import { TECHNOLOGIES } from '../../data/technologies.js';
+import { createInitialState } from '../../types/worldState.js';
 import { getBuildingType } from '../../data/buildings.js';
 import { JOBS } from '../../data/jobs.js';
 
@@ -110,8 +111,8 @@ describe('the masonry chain', () => {
       researchedTechs: ['masonry'],
     }));
 
-    expect(engine.getMaxStorage('lime' as never)).toBe(300);
-    expect(engine.getMaxStorage('concrete' as never)).toBe(150);
+    expect(engine.getMaxStorage('lime' as never)).toBe(createInitialState().cityCenter.storage.lime);
+    expect(engine.getMaxStorage('concrete' as never)).toBe(createInitialState().cityCenter.storage.concrete);
   });
 
   it('the limestone quarry and concrete mixer cost what the catalog says', () => {

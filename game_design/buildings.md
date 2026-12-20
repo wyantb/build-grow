@@ -35,14 +35,14 @@ See src/data/buildings.ts
 | Category | Buildings |
 |----------|----------|
 | Residential Block | Hut, Insula, Shaman Hut |
-| Rural Countryside | Lumberjack Post, Farm |
+| Rural Countryside | Lumberjack Post, Farm, Shed, Grain Silo, Oil Tank |
 | Mines | Copper Mine, Tin Mine, Iron Mine, Coal Mine, Zinc Mine, Steam Drill Derrick |
 | Quarries | Quarry, Limestone Quarry, Sand Quarry |
 | Metalworks | Copper Kiln, Bronzesmith, Iron Smelter, Steel Furnace, Blacksmith, Steelsmith |
 | Steamworks Quarter | Brass Foundry, Steam Works, Steam Engine House |
 | Kilns & Masonry | Concrete Mixer, Glassworks |
 | Crafts | Pottery Studio, Paper Mill, School Supply Depot |
-| Mystic Circle | Compactor Hut, Scrying Pavilion, Infusion Chamber, Crystallization Hall |
+| Mystic Circle | Compactor Hut, Scrying Pavilion, Infusion Chamber, Steel Infusion Hall, Infusion Lattice, Crystallization Hall |
 | Research District | Estate, Library, Academia, Scriptorium, Observatory, Research Club, Research Lab |
 | Cultural District | Theatre, Drama Guild, Salon, Painter Studio, Sculpture Studio |
 | Commercial Core | Market, Caravanserai |
@@ -76,9 +76,13 @@ storing wood, stone and clay. Three reinforcement techs expand it:
 | Bronze Reinforcement | Bronze | Bronze Alloy | 300 | +150 wood, +150 stone, +100 clay, +100 copper, +100 tin, +100 paper, +50 bronze | +15 bronze |
 | Iron Reinforcement | Iron | Iron Smelting | 1100 | +150 wood, +150 stone, +100 clay, +100 copper, +100 tin, +100 paper, +50 bronze, +100 iron ore, +50 iron | +15 iron |
 | Reinforced Concrete Shed | Classical | Iron Reinforcement, Urbanism | 3000 | +50 each existing resource, +100 concrete, +20 glass | +15 concrete |
+| Infused Warehouses | Fusion Age | Steel Infuser | 40000 research + 150 infused steel | +50 of each metal, wood, stone, clay, paper, concrete; +30 glass; +100 each coal, zinc, lime, sand; +50 steel, brass, steam parts; +10 infused steel | none |
 
 The display name progresses: **Shed** → **Bronze Shed** → **Iron Shed** →
 **Reinforced Shed**, reflecting the highest tier whose tech is researched.
+Infused Warehouses ends the line: the building is a **Warehouse**. The
+infused-steel storage numbers and the Infused Warehouses research cost are
+placeholders.
 
 The Shed and the Shaman Hut have tech-raised copy caps. Only 10 may stand before
 any reinforcement tech; Bronze Reinforcement raises the cap to 15, Iron
@@ -147,6 +151,13 @@ that a late save holds; raw materials are no longer part of the bill.
 | Steam Drill Derrick | Mines | 650 concrete, 150 steel, 25 steam parts | Drill for Oil | oil_driller (1) |
 | Infusion Chamber | Mystic Circle | 500 concrete, 100 steel, 100 glass (placeholder) | Aether Infusion | infuser (1) |
 | Crystallization Hall | Mystic Circle | 300 concrete, 80 brass, 150 glass (placeholder) | Aether Crystallization | crystallizer (2), no housing |
+| Steel Infusion Hall | Mystic Circle | 500 concrete, 100 steel, 100 glass (placeholder) | Steel Infuser | steel_infuser (1), no housing; count limited by the levels of Steel Infuser |
+| Infusion Lattice | Mystic Circle | 400 concrete, 10 infused steel, 100 glass (placeholder) | Influenced Infusions | lattice_tuner (1), no housing; count limited by the levels of Influenced Infusions |
+| Oil Tank | Rural Countryside | 100 concrete, 4 infused steel (placeholder) | Secure Energy Storage | none; +100 infused oil storage per copy, no copy limit |
+
+- The Oil Tank is sized so ten tanks add 1000 infused oil on top of the City
+  Center's 20, at the default 1.35x escalation (ten tanks cost about 220
+  infused steel and 5,500 concrete in all).
 
 - The three steam buildings form their own district, the Steamworks Quarter, so
   the shaman's aether boost never lands on them and the metals together.

@@ -161,6 +161,7 @@ to date, read-only, each with its description as a tooltip and a level count
 | Foundation Productivity | 1 | once | +10% to raw and manufactured production |
 | Foundation Craftsmanship | 2 | once | +5% to manufactured production; the early, cheap copy of a Craftsmanship buy, which stacks with it |
 | Foundation - Shamanist Aether Rituals | 1 | once | Needs the `mana_instinct` skill to be offered. Grants the `shamanism` skill, which opens the Shamanist Aether Rituals tech (see `mana.md`) |
+| Foundation - Informed Infusion | 1 | once | Needs the `aether_study` skill (village 6, friendly) to be offered. Grants the hidden `informed_infusion` skill, which opens the Influenced Infusions tech (see `mana.md`) |
 | Hoarding | 3 | forever | +5% non-research storage cap per buy |
 | Scholarship | 5 | forever | +5% research storage cap per buy |
 | Insight | 7 | forever | +5% research production per buy; multiplies the tick's whole research yield like the librarian and stacks multiplicatively with it. Yield and Craftsmanship never touch research |
@@ -396,7 +397,7 @@ village 2 at 400,000, village 3 at 16,000,000, village 4 at 250,000,000 and
 village 5 at 3,750,000,000 (15x village 4; it is found at
 200,000 geo-knowledge and grants `mana_knowledge` when friendly) and
 village 6 (Atlantis) at 56,250,000,000 (15x village 5; it is found at 400,000
-geo-knowledge, needs 10 infused oil held to turn friendly, and grants nothing yet), sized around the village multiplier: loop 1 befriends village 2 only with a
+geo-knowledge, needs 5 infused oil held to turn friendly, and grants `aether_study` when friendly), sized around the village multiplier: loop 1 befriends village 2 only with a
 long idle, loop 2 befriends village 3 near its end, and loop 3 village 4 near
 its end. World Influence drives the accrual multiplier and the production
 boost, not village thresholds.

@@ -64,12 +64,12 @@ knows the `mana_instinct` skill.
 
 ## Shamans
 
-Every staffed shaman pulls `SHAMAN_PULL_RATE` of the current pool per
+Every staffed shaman pulls the shaman job's `aetherPull` (0.00325) of the current pool per
 second, multiplied by the stat factor of the shaman's **manaSensitivity**
 (stat ÷ 100; the species catalog sets each species' value). The pull drains the pool: per tick
-`pull = SHAMAN_PULL_RATE × tickSeconds × pool × Σ factor`. In the long run
+`pull = aetherPull × tickSeconds × pool × Σ factor`. In the long run
 `shamans × rate` against the decay rate (ln 2 / half-life) splits the inflow:
-the shamans catch `k / (k + λ)` of it, with `k = shamans × SHAMAN_PULL_RATE` and
+the shamans catch `k / (k + λ)` of it, with `k = shamans × aetherPull` and
 `λ = ln 2 / MANA_HALF_LIFE`. Each added shaman catches a larger share of the
 inflow, with diminishing returns. `aetherUptime.test.ts` snapshots how the
 puller combinations fare against the pulsing pool.
@@ -94,12 +94,12 @@ divination time; aether sensitivity governs only the pull.
   (see `technologies.ts`). It
   unlocks the **Scrying Pavilion** (Mystic Circle, +1 housing, one diviner slot; see `buildings.ts` for the cost); each level allows one more.
 - **Pull order.** The pullers take their share in job priority order: each
-  takes its rate (`SHAMAN_PULL_RATE` for a shaman, `DIVINER_PULL_RATE`
+  takes its job's `aetherPull` rate (0.00325 for a shaman, 0.0045
   for a diviner) × sensitivity factor × workers of what the pool still holds, so a puller higher in the Jobs tab leaves less to those below. The
   shamans' boost reads the shamans' own share; the pool is drained by every
   puller's share.
 - **Working.** The diviners work while each captures on average at least
-  `DIVINER_AETHER_NEED` aether per second. Below that they are starved:
+  the diviner job's `aetherNeed.need` (0.17) aether per second. Below that they are starved:
   they boost nothing, produce no divination time, and a `starved_diviner` job
   warning shows.
 - **Divination time.** Working diviners produce `divination_time`, a hidden,
@@ -130,30 +130,45 @@ divination time; aether sensitivity governs only the pull.
   grants `mana_knowledge`.
 - **Village 6.** Atlantis is found once geo-knowledge crosses 400,000 and 600 divination
   time is held (not spent), so it comes after village 5; it shares village 5's
-  hint. It turns friendly only while 10 infused oil is held (not spent), set by
-  the village's `friendlyRequiresResources`. It has no skill, unlocks or boost
-  yet; its story beats are placeholders.
+  hint. It turns friendly only while 5 infused oil is held (not spent), set by
+  the village's `friendlyRequiresResources`. Befriending it grants the
+  `aether_study` skill, which offers the Foundation - Informed Infusion Faith
+  buy (1 Faith Power). That buy grants the hidden `informed_infusion` skill,
+  which opens the Influenced Infusions tech (see `technology.md`). Its story
+  beats are placeholders.
 
 ## Infusers
 
 The infuser (Infusion Chamber, Mystic Circle) turns oil into infused oil and is the
-strongest aether puller: it pulls `INFUSER_PULL_RATE` (0.012) of the pool a
+strongest aether puller: it pulls its `aetherPull` (0.012) of the pool a
 second per worker, against the diviner's 0.0045 and the shaman's 0.00325. The
 pool is shared in job-priority order, so with the default order the shaman and
 diviner take their share first and the infuser gets what remains.
 
 Like the diviner, the infuser works only while each worker captures at least
-its need (`AETHER_JOB_NEEDS`, in `data/mana.ts`): 0.45 aether a second, with a
-minimum efficiency of 0.1 at that need rising linearly to 1 at 3x the need.
+its need (the job's `aetherNeed` in `data/jobs.ts`: `need` 0.45 aether a second,
+`minEfficiency` 0.1 at that need, rising linearly to 1 at `fullMultiple` 3x the
+need; the diviner's is 0.17, 0.25 and 3).
 `getAetherEfficiencyState` is the one function for both jobs, and
 `isAetherJobWorkingState` gates every consumption and production path. A job's
 `aetherScaled` flag multiplies its production by that efficiency (the
 infuser); the oil driller scales by its diviners' efficiency instead.
 
+**The steel infuser** (Steel Infusion Hall, Mystic Circle) is the same puller on
+the same `aetherPull` and `aetherNeed` values: it turns steel into
+infused steel, and the pool is shared by job-priority order, with the steel
+infuser right behind the oil infuser. Its Steel Infuser tech needs only the
+village 5 skill (`mana_knowledge`).
+
+**The lattice tuner** boosts both infusers' output by `1 + 0.02 x
+log10(World Influence)`, read live each tick. It changes neither the aether
+the infusers capture (so no extra pull from the pool) nor what they burn.
+
 **The fill-time design.** One infuser should take about two real days (172,800
-s at 1x) to fill the 1000 cap of infused oil, with one shaman and one diviner
-competing for the pool, so filling it is possible and a bad idea. A loop is
-about four hours, so an infuser banks roughly 80 to 85 infused oil a loop.
+s at 1x) to make 1000 infused oil, with one shaman and one diviner competing
+for the pool, so a full pile of tanks is possible and a bad idea. A loop is
+about four hours, so an infuser banks roughly 80 to 85 infused oil a loop. The
+City Center holds 20; ten Oil Tanks add the other 1000.
 
 | Number | Value | Source |
 |--------|-------|--------|
@@ -162,7 +177,7 @@ about four hours, so an infuser banks roughly 80 to 85 infused oil a loop.
 | Diviner uptime, same setup | 92% without the infuser, about 39% with it | derived |
 | Efficiency, infuser alone / best case | about 0.255 mean (uptime 68%) | derived |
 | Elf stat factor for intelligence / wisdom | 1.395 | save |
-| Production, infuser | 0.0042 infused oil per tick | placeholder, sized so the competing setup fills in about 174,500 s |
+| Production, infuser | 0.0042 infused oil per tick | placeholder, sized so the competing setup makes 1000 in about 174,500 s |
 | Consumption, infuser | 0.021 oil per tick (5 oil per infused oil) | placeholder |
 | Fill time at efficiency 1, stat factor 1 | 1000 / (0.0042 x 5) = 47,600 s (13 h) | derived |
 
@@ -172,7 +187,7 @@ rescales the fill time without touching the aether constants.
 ## Crystallizers and the aether floor
 
 The crystallizer (Crystallization Hall, Mystic Circle) is a fourth puller. It
-pulls `CRYSTALLIZER_PULL_RATE` (0.012, a placeholder) of the pool per worker,
+pulls its `aetherPull` (0.012, a placeholder) of the pool per worker,
 last in the default job order, and turns what it captures into aether
 crystals: its production in `jobs.ts` is 0.008 crystals per tick for each aether a worker
 captures per second (`aetherProportional`), which is 1 crystal per 25 aether. Unlike

@@ -8,23 +8,15 @@ import { MONUMENTS, MONUMENT_STEPS } from '../data/monuments.js';
 import { JOBS } from '../data/jobs.js';
 import { RESOURCES } from '../data/resources.js';
 import type { CappedResource, ResourceEnum } from '../data/resources.js';
-import { AETHERIC_INFLUENCE_PER_AETHER, getAetherFloorSchedule, getDiffusedAetherFloor, AETHER_JOB_NEEDS, BOOSTABLE_DISTRICTS, DIVINER_PULL_RATE, CRYSTALLIZER_PULL_RATE, INFUSER_PULL_RATE, JOB_DISTRICT, SHAMAN_BOOST_COEF, SHAMAN_PULL_RATE, RESOURCE_DISTRICTS, SHAMAN_NEAR_CAP_FRACTION, SHAMAN_STEP_STOCK_MULTIPLE, SHAMAN_SWITCH_MARGIN, getAttunementMode } from '../data/mana.js';
+import { AETHERIC_INFLUENCE_PER_AETHER, getAetherFloorSchedule, getDiffusedAetherFloor, BOOSTABLE_DISTRICTS, JOB_DISTRICT, SHAMAN_BOOST_COEF, RESOURCE_DISTRICTS, SHAMAN_NEAR_CAP_FRACTION, SHAMAN_STEP_STOCK_MULTIPLE, SHAMAN_SWITCH_MARGIN, getAttunementMode } from '../data/mana.js';
 import type { BoostableDistrict } from '../data/mana.js';
 import type { WorldState } from '../types/worldState.js';
 import { NEUTRAL_STATS } from '../data/species.js';
 import { getAverageStats, getStatFactor } from './stats.js';
 import { getEnabledBoostTechsState, getMaxStorageState, getMonumentCopyCostState, getMonumentProgress, isMonumentBuilding } from './engineLogic.js';
 
-/** The jobs that pull aether from the world pool. */
-const PULLER_JOB_IDS: readonly string[] = ['shaman', 'diviner', 'infuser', 'crystallizer'];
-
-/** The share of the pool one neutral worker of a puller job pulls each second. */
-const PULL_RATES: Readonly<Record<string, number>> = {
-  'shaman': SHAMAN_PULL_RATE,
-  'diviner': DIVINER_PULL_RATE,
-  'infuser': INFUSER_PULL_RATE,
-  'crystallizer': CRYSTALLIZER_PULL_RATE,
-};
+/** The jobs that pull aether from the world pool: those whose def sets `aetherPull`. */
+const PULLER_JOB_IDS: readonly string[] = Object.values(JOBS).filter((job) => job.aetherPull !== undefined).map((job) => job.id);
 
 /**
  * The multiplier a puller's aether pull is scaled by: each divination
@@ -43,8 +35,7 @@ export function getAetherPullMultiplierState(state: WorldState, jobId: string): 
 
 /**
  * The aether each puller job captures per second. Pullers draw in job
- * priority order: each takes its rate (`SHAMAN_PULL_RATE` for a shaman,
- * `DIVINER_PULL_RATE` for a diviner) of what is left in the pool per worker, scaled by the workers' aether sensitivity, so a puller higher in the
+ * priority order: each takes its job's `aetherPull` rate of what is left in the pool per worker, scaled by the workers' aether sensitivity, so a puller higher in the
  * job order leaves less for the ones below it. Never more than the pool holds.
  */
 export function getManaCaptures(state: WorldState): Map<string, number> {
@@ -69,7 +60,7 @@ export function getManaCaptures(state: WorldState): Map<string, number> {
 
     const stats = getAverageStats(job.species, (speciesId) =>
       state.species[speciesId]?.stats ?? NEUTRAL_STATS);
-    const pull = job.workers * getStatFactor(stats.manaSensitivity) * (PULL_RATES[jobId] ?? SHAMAN_PULL_RATE)
+    const pull = job.workers * getStatFactor(stats.manaSensitivity) * (JOBS[jobId]?.aetherPull ?? 0)
       * getAetherPullMultiplierState(state, jobId);
     const captured = Math.min(remaining, Math.max(0, pull) * remaining);
 
@@ -117,7 +108,7 @@ export function getTotalManaCapturePerSecond(state: WorldState): number {
  * other job.
  */
 export function isAetherJobWorkingState(state: WorldState, jobId: string): boolean {
-  const needs = AETHER_JOB_NEEDS[jobId];
+  const needs = JOBS[jobId]?.aetherNeed;
 
   if (!needs) {return true;}
 
@@ -136,7 +127,7 @@ export function isAetherJobWorkingState(state: WorldState, jobId: string): boole
  * their production by it.
  */
 export function getAetherEfficiencyState(state: WorldState, jobId: string): number {
-  const needs = AETHER_JOB_NEEDS[jobId];
+  const needs = JOBS[jobId]?.aetherNeed;
 
   if (!needs) {return 1;}
 

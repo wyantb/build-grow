@@ -616,6 +616,30 @@ export const TECHNOLOGIES = {
     period: 'steel',
     requiresSkills: ['steel_forging'],
   }),
+  steel_infuser: makeTech({
+    id: 'steel_infuser',
+    name: 'Steel Infuser',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'What Srivijaya taught you of the aether works on steel too. Unlocks the Steel Infusion Hall, its steel infuser and infused steel. Steel infusers pull as hard on the aether pool as oil infusers do. Each further level allows one more hall.',
+    // TODO BRIAN: placeholder research cost.
+    researchCost: 20_000,
+    prereqs: ['steel_production'],
+    period: 'steel',
+    requiresSkills: ['mana_knowledge'],
+    infinite: true,
+    scaleFactor: 2.5,
+    aetherTech: true,
+  }),
+  infused_warehouses: makeTech({
+    id: 'infused_warehouses',
+    name: 'Infused Warehouses',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Frame your sheds in infused steel, and they become true warehouses. Every warehouse holds a little more of everything, and gains room for coal, zinc, lime, sand, steel, brass, steam parts and infused steel.',
+    researchCost: 40_000,
+    materialCost: { infused_steel: 125 },
+    prereqs: ['steel_infuser'],
+    period: 'steel',
+  }),
   salon: makeTech({
     id: 'salon',
     name: 'Salon',
@@ -799,6 +823,19 @@ export const TECHNOLOGIES = {
     prereqs: ['zinc_supply', 'dramatic_works'],
     period: 'belle_epoque',
   }),
+  influence_compaction: makeTech({
+    id: 'influence_compaction',
+    name: 'Influence Compaction',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'The device the gnomes maintained taught you to press influence into something denser. Unlocks the Compactor Hut and the compactor, and the compaction project in the City Center. Each further level allows one more Compactor Hut.',
+    researchCost: 25_000,
+    prereqs: ['monuments'],
+    period: 'belle_epoque',
+    requiresSkills: ['faith_production_knowledge'],
+    infinite: true,
+    scaleFactor: 2.5,
+    divinetech: true,
+  }),
   steam_parts: makeTech({
     id: 'steam_parts',
     name: 'Steam Parts',
@@ -915,6 +952,29 @@ export const TECHNOLOGIES = {
     requiresSkills: ['mana_knowledge'],
     aetherTech: true,
   }),
+  influenced_infusions: makeTech({
+    id: 'influenced_infusions',
+    name: 'Influenced Infusions',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'The people of Atlantis taught you how the standing of a whole world can be worked into what you infuse. Unlocks the Infusion Lattice and its lattice tuner, who make every infuser more productive the greater your current World Influence. Each further level allows one more lattice.',
+    researchCost: 55_000,
+    prereqs: ['aether_infusion'],
+    period: 'fusion_age',
+    requiresSkills: ['informed_infusion'],
+    infinite: true,
+    scaleFactor: 2.5,
+    aetherTech: true,
+  }),
+  secure_energy_storage: makeTech({
+    id: 'secure_energy_storage',
+    name: 'Secure Energy Storage',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Tanks of infused steel and concrete, built to hold infused oil safely in bulk. Unlocks the Oil Tank.',
+    // TODO BRIAN: placeholder research cost.
+    researchCost: 45_000,
+    prereqs: ['steel_infuser', 'aether_infusion'],
+    period: 'fusion_age',
+  }),
   aether_crystallization: makeTech({
     id: 'aether_crystallization',
     name: 'Aether Crystallization',
@@ -930,19 +990,6 @@ export const TECHNOLOGIES = {
     infinite: true,
     scaleFactor: 2,
     aetherTech: true,
-  }),
-  influence_compaction: makeTech({
-    id: 'influence_compaction',
-    name: 'Influence Compaction',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'The device the gnomes maintained taught you to press influence into something denser. Unlocks the Compactor Hut and the compactor, and the compaction project in the City Center. Each further level allows one more Compactor Hut.',
-    researchCost: 25_000,
-    prereqs: ['monuments'],
-    period: 'belle_epoque',
-    requiresSkills: ['faith_production_knowledge'],
-    infinite: true,
-    scaleFactor: 2.5,
-    divinetech: true,
   }),
 };
 

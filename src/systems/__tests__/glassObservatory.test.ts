@@ -6,6 +6,7 @@ import { RESOURCES } from '../../data/resources.js';
 import { JOBS } from '../../data/jobs.js';
 import { getBuildingType } from '../../data/buildings.js';
 import { TECHNOLOGIES } from '../../data/technologies.js';
+import { createInitialState } from '../../types/worldState.js';
 
 describe('the glass production chain', () => {
   it('catalogs sand and glass with the spec values', () => {
@@ -36,8 +37,8 @@ describe('the glass production chain', () => {
       researchedTechs: ['glassblowing'],
       resources: { sand: 0, glass: 0 },
     }));
-    expect(engineWithTech.getMaxStorage('sand')).toBe(400);
-    expect(engineWithTech.getMaxStorage('glass')).toBe(120);
+    expect(engineWithTech.getMaxStorage('sand')).toBe(createInitialState().cityCenter.storage.sand);
+    expect(engineWithTech.getMaxStorage('glass')).toBe(createInitialState().cityCenter.storage.glass);
   });
 
   it('produces sand from a sand miner and glass from a glassblower', () => {

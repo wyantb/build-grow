@@ -40,7 +40,8 @@ per worker, a capacity (often tied to buildings), and optional default status.
   included in these rates; see `game_design/market.md`.
 - **Temple Boost column.** Once any monument has a finished copy, each
   job row has a Temple Boost button that assigns one of the temples' boost
-  slots to the job, multiplying its production. Pure boosters cannot take one.
+  slots to the job, multiplying its production. Pure boosters cannot take one,
+  nor can the aether jobs flagged `noTempleBoost` (shaman, oil and steel infusers, crystallizer).
   See `game_design/monuments.md`, "World Influence boosts".
 
 ## Merchants
@@ -126,6 +127,30 @@ while each worker captures its need, and scales its production by the aether
 efficiency. See `mana.md`, Infusers. A `starved_infuser` job warning shows
 while it is staffed and not working.
 
+## Steel Infuser
+
+| Job | Building | Production | Consumption | Stats (primary/secondary) |
+|-----|----------|------------|-------------|---------------------------|
+| Steel Infuser | Steel Infusion Hall | 0.0042 infused steel/tick (placeholder) | 0.0336 steel/tick (placeholder, 8 steel per infused steel) | intelligence / wisdom; needs aether sensitivity |
+
+The oil infuser's twin: an aether puller (`aetherScaled`) on the same pull
+`aetherPull` and `aetherNeed`, so the two infusers share the
+`starved_infuser` warning. It sits right behind the oil infuser in the default
+job order.
+
+## Lattice Tuner
+
+| Job | Building | Production | Consumption | Boost |
+|-----|----------|------------|-------------|-------|
+| Lattice Tuner | Infusion Lattice | none | none (placeholder) | `1 + 0.02 x log10(World Influence)` per tuner on both infusers' output |
+
+A booster (`boosts.worldInfluenceCoef` replaces `perWorker`, listing `infuser`
+and `steel_infuser` under Influenced Infusions). It reads the *current* World
+Influence, so the boost follows the world as it grows; about 1.24x at 1e12.
+Like a shaman's boost it multiplies production only: the infusers pull the
+same aether and burn the same oil or steel. A tuner's boost adds to other
+tuners' (the granter's workers sum). The coefficient is a placeholder.
+
 ## Crystallizer
 
 | Job | Building | Production | Consumption | Stats (primary/secondary) |
@@ -153,9 +178,9 @@ while the driller is staffed and not powered. The engineer's upkeep (coal and
 steam parts) is what the powered job costs; the driller consumes nothing itself.
 
 When the diviner powers a job, how well the diviners work scales its
-production (`getDivinerEfficiencyState`): `DIVINER_MIN_EFFICIENCY` (0.25) while
+production (`getDivinerEfficiencyState`): the diviner's `aetherNeed.minEfficiency` (0.25) while
 each diviner captures just what it needs, rising linearly to full yield at
-`DIVINER_FULL_EFFICIENCY_MULTIPLE` (3) times that need.
+`aetherNeed.fullMultiple` (3) times that need.
 
 ## Required stats
 
@@ -192,7 +217,7 @@ every read, and nothing is saved.
   boosts nothing. Unstaffed, or with any target on, it never warns.
 
 - **Starved diviner.** A staffed diviner warns while the aether it captures is
-  below `DIVINER_AETHER_NEED` per diviner (see `mana.md`), since it then boosts
+  below the diviner's `aetherNeed.need` per diviner (see `mana.md`), since it then boosts
   nothing.
 
 - **No food.** The farmer warns while the food stock is at or below zero,

@@ -94,7 +94,8 @@ const FAITH_POWERED_HINT = 'Hmm, maybe we need some aether-powered exploration t
  *
  * The sixth village is found by geo-knowledge at twice the fifth village's
  * threshold, and only once `600` of divination time is held. It turns friendly
- * only while `10` infused oil is held. It grants nothing yet.
+ * only while `5` infused oil is held. *Befriending* it grants the
+ * `aether_study` skill.
  */
 const VILLAGE_DEFS: ReadonlyArray<{
   id: string;
@@ -205,6 +206,9 @@ const VILLAGE_DEFS: ReadonlyArray<{
     // 15x village 5.
     friendlyThreshold: 56_250_000_000,
     discoveryStoryId: STORIES.village6.id,
+    // Befriending this village teaches the avatar how aether is worked into
+    // hardened, infused materials.
+    friendlyGrantsSkill: 'aether_study',
     friendlyStoryId: STORIES.village6Friendly.id,
   },
 ];

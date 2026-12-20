@@ -57,7 +57,7 @@ export function getJobWarnings(state: WorldState): JobWarning[] {
     if (job.id === 'diviner' && job.workers > 0 && !isDivinerWorkingState(state)) {
       warnings.push({ kind: 'starved_diviner', jobId: job.id });
     }
-    if (job.id === 'infuser' && job.workers > 0 && !isAetherJobWorkingState(state, job.id)) {
+    if (JOBS[job.id]?.aetherScaled && job.workers > 0 && !isAetherJobWorkingState(state, job.id)) {
       warnings.push({ kind: 'starved_infuser', jobId: job.id });
     }
     const poweredBy = JOBS[job.id]?.poweredBy;

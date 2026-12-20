@@ -31,9 +31,6 @@ export const MANA_PULSE_SPREAD = 0.5;
 /** Seconds for the pool to lose half of what it holds. */
 export const MANA_HALF_LIFE = 90;
 
-/** The share of the pool one neutral shaman pulls each second. */
-export const SHAMAN_PULL_RATE = 0.00325;
-
 /**
  * Aetheric influence a puller job earns per unit of aether it actually draws
  * from the pool, before the influence accrual multiplier.
@@ -66,64 +63,6 @@ export const SHAMAN_NEAR_CAP_FRACTION = 0.85;
  * near the cap, for that resource to stop steering the attunement.
  */
 export const SHAMAN_STEP_STOCK_MULTIPLE = 2;
-
-/**
- * The share of the pool one neutral diviner pulls each second. Higher than a
- * shaman's (`SHAMAN_PULL_RATE`).
- */
-export const DIVINER_PULL_RATE = 0.0045;
-
-/**
- * The aether per second each staffed diviner must capture, on average, for
- * the diviners to work. Below it the diviners are starved: they boost nothing
- * and produce no divinationtime, no research
- */
-export const DIVINER_AETHER_NEED = 0.17;
-
-/**
- * The share of its full yield a job that a diviner powers (the oil driller)
- * gives while each diviner captures just `DIVINER_AETHER_NEED`.
- */
-export const DIVINER_MIN_EFFICIENCY = 0.25;
-
-/**
- * The capture, as a multiple of `DIVINER_AETHER_NEED` per diviner, at which a
- * diviner-powered job reaches its full yield. Between the need and this
- * multiple the efficiency rises linearly from `DIVINER_MIN_EFFICIENCY` to 1.
- */
-export const DIVINER_FULL_EFFICIENCY_MULTIPLE = 3;
-
-/**
- * The share of the pool one neutral infuser pulls each second: the strongest
- * puller (placeholder, see `game_design/mana.md`, Infusers).
- */
-export const INFUSER_PULL_RATE = 0.012;
-
-/**
- * The aether per second each staffed infuser must capture, on average, to
- * work: higher than a diviner's `DIVINER_AETHER_NEED`.
- */
-export const INFUSER_AETHER_NEED = 0.45;
-
-/** The share of its full yield an infuser gives while it captures just `INFUSER_AETHER_NEED`. */
-export const INFUSER_MIN_EFFICIENCY = 0.1;
-
-/** The capture, as a multiple of `INFUSER_AETHER_NEED` per infuser, at which it reaches full yield. */
-export const INFUSER_FULL_EFFICIENCY_MULTIPLE = 3;
-
-/**
- * The jobs that pull aether and only work while each worker captures enough
- * of it: the capture they need per worker per second, and how their yield
- * scales above it (from `minEfficiency` at the need to 1 at `fullMultiple`
- * times the need).
- */
-export const AETHER_JOB_NEEDS: Readonly<Record<string, { need: number; minEfficiency: number; fullMultiple: number }>> = {
-  'diviner': { need: DIVINER_AETHER_NEED, minEfficiency: DIVINER_MIN_EFFICIENCY, fullMultiple: DIVINER_FULL_EFFICIENCY_MULTIPLE },
-  'infuser': { need: INFUSER_AETHER_NEED, minEfficiency: INFUSER_MIN_EFFICIENCY, fullMultiple: INFUSER_FULL_EFFICIENCY_MULTIPLE },
-};
-
-/** The share of the pool one neutral crystallizer pulls each second. */
-export const CRYSTALLIZER_PULL_RATE = 0.012;
 
 /**
  * The aether floor a player can leave in the next world, bought with aether

@@ -8,7 +8,6 @@ import { isSkillHidden } from '../../data/skills.js';
 import { RESOURCES } from '../../data/resources.js';
 import { STORIES } from '../../data/story.js';
 import { TECHNOLOGIES, TECH_PERIODS } from '../../data/technologies.js';
-import { DIVINER_AETHER_NEED, DIVINER_MIN_EFFICIENCY } from '../../data/mana.js';
 import { TICKS_PER_SECOND } from '../ticks.js';
 import type { WorldState } from '../../types/worldState.js';
 
@@ -133,10 +132,10 @@ describe('the Fusion Age oil line', () => {
   it('takes a haircut when the diviners barely capture enough aether', () => {
     expect.assertions(3);
     // One diviner captures pool × 0.0045: size the pool so it just clears the need.
-    const barely = new GameEngine(oilWorld({ pool: (DIVINER_AETHER_NEED / 0.0045) * 1.001 }));
+    const barely = new GameEngine(oilWorld({ pool: (JOBS['diviner']!.aetherNeed!.need / 0.0045) * 1.001 }));
     const efficiency = getDivinerEfficiencyState(barely.getState());
 
-    expect(efficiency).toBeCloseTo(DIVINER_MIN_EFFICIENCY, 2);
+    expect(efficiency).toBeCloseTo(JOBS['diviner']!.aetherNeed!.minEfficiency, 2);
     expect(efficiency).toBeLessThan(1);
     expect(oilRate(barely)).toBeCloseTo(JOBS['oil_driller']!.production.oil! * efficiency, 5);
   });

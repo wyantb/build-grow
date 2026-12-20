@@ -111,7 +111,8 @@ finished. Stop for ambiguity that must be resolved, not permission to push.
 | `npm run lint` | ESLint: style + Solid reactivity rules. The required pre-push lint gate. |
 | `npm run lint:fix` | Apply autofixable fixes (semicolons, whitespace, braces, quotes). |
 | `npm run typecheck` | `tsc --noEmit`: type errors. |
-| `npm run test` | `vitest run` (gated config): the engine test suite, excluding the pacing sim. |
+| `npm run test` | `vitest run` (gated config): the engine test suite, excluding the pacing sim and the slow tests. |
+| `npm run test:slow` | On demand only: the slow sim-style tests listed in `vitest.slow.ts` (`SLOW_TESTS`: aether uptime, steam engineer breakeven and sustainability). Never part of `npm run check`, a push or any routine check; run it when touching the systems those sims model. A test that takes several seconds joins `SLOW_TESTS`. |
 | `npm run sync:story-debug` | Bring every `src/utils/debugStates/*.json` and root `*.json.gz` save in line with the game data: re-inject `story.ts` / `skills.ts` copy by matching story-log entry ids, add beats a world has earned (discovered or friendly villages) but never logged, and fill `prestige.faithSeenOptions` for a world past its first loop with the Faith screen options its prior-loop skills and purchases offered (options only the current loop unlocked stay unseen). Idempotent; prints what it changed. Run it after any story, skill, village-story or Faith screen option edit. |
 
 Before pushing to `main`, the working tree must pass `npm run check`. Do not
@@ -130,7 +131,7 @@ Rules of the gate:
 1. **Make the change**: Edit the source files the task touches, and add or
    update engine tests alongside the behavior you changed.
 2. **Run the automated checks**: `npm run check` runs lint, typecheck, tests,
-   and the build in one command. This is the fast feedback loop, and it
+   and the build in one command (the slow tests and pacing sim are on demand only). This is the fast feedback loop, and it
    catches nearly everything.
 3. **Commit**: source files only, not generated files.
 4. **Offer followup ideas**, after pushing, of ideas that violated 80/20 rules

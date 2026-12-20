@@ -170,6 +170,22 @@ describe('Temple boost', () => {
     expect(engine.setTempleBoost(FORGE, 1, 'lumberjack')).toBe(false);
   });
 
+  it('refuses both infusers, and ignores a saved slot on them', () => {
+    expect.assertions(8);
+    const engine = lumberWorld(2);
+    const infusers = ['infuser', 'steel_infuser'];
+    for (const jobId of infusers) {
+      expect(isJobTempleBoostable(jobId)).toBe(false);
+      expect(engine.setTempleBoost(FORGE, 0, jobId)).toBe(false);
+    }
+    engine.getState().prestige.templeBoostTargets[FORGE] = infusers;
+    for (const jobId of infusers) {
+      expect(engine.getJobTempleBoost(jobId)).toBe(1);
+    }
+    expect(engine.getTempleBoostSlots().map((slot) => slot.jobId)).toEqual([null, null]);
+    expect(engine.getUnassignedTempleBoostCount()).toBe(2);
+  });
+
   it('refuses the shaman and the crystallizer, and ignores a saved slot on them', () => {
     expect.assertions(8);
     const engine = lumberWorld(2);

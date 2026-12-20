@@ -105,7 +105,7 @@ describe('the Aether Crystallizer chain', () => {
     const engine = new GameEngine(crystalWorld({ pool: 0, floor: 30 }));
     const captured = getManaCaptures(engine.getState()).get('crystallizer')!;
 
-    expect(captured).toBeCloseTo(0.012 * 2 * 30, 6);
+    expect(captured).toBeCloseTo(JOBS['crystallizer']!.aetherPull! * 2 * 30, 6);
 
     engine.runTicks(TICKS_PER_SECOND * 600);
 

@@ -3,7 +3,6 @@ import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 import { getManaCaptures, isDivinerWorkingState } from '../manaSystem.js';
 import { getJobWarnings } from '../jobWarnings.js';
-import { DIVINER_AETHER_NEED, DIVINER_PULL_RATE, SHAMAN_PULL_RATE } from '../../data/mana.js';
 import { JOBS } from '../../data/jobs.js';
 import { TECHNOLOGIES } from '../../data/technologies.js';
 import { formatNumber } from '../../utils/formatNumber.js';
@@ -35,6 +34,9 @@ const divinerWorld = (
 
   return world;
 };
+
+const SHAMAN_PULL = JOBS['shaman']!.aetherPull!;
+const DIVINER_PULL = JOBS['diviner']!.aetherPull!;
 
 describe('Diviner Dedication', () => {
   it('shows and researches only while the world wears the Diviner\'s Staff', () => {
@@ -118,8 +120,8 @@ describe('the diviner', () => {
     first.prestige.boostPreferences = { 'diviner': { divination_heavens: true, divination_deep: false } };
     const captures = getManaCaptures(first);
 
-    expect(captures.get('diviner')).toBeCloseTo(DIVINER_PULL_RATE * pool, 8);
-    expect(captures.get('shaman')).toBeCloseTo(SHAMAN_PULL_RATE * (pool - DIVINER_PULL_RATE * pool), 8);
+    expect(captures.get('diviner')).toBeCloseTo(DIVINER_PULL * pool, 8);
+    expect(captures.get('shaman')).toBeCloseTo(SHAMAN_PULL * (pool - DIVINER_PULL * pool), 8);
 
     const second = divinerWorld(1, pool, {
       workers: { 'diviner': 1, shaman: 1 },
@@ -129,8 +131,8 @@ describe('the diviner', () => {
 
     second.prestige.boostPreferences = { 'diviner': { divination_heavens: true, divination_deep: false } };
 
-    expect(getManaCaptures(second).get('shaman')).toBeCloseTo(SHAMAN_PULL_RATE * pool, 8);
-    expect(getManaCaptures(second).get('diviner')).toBeCloseTo(DIVINER_PULL_RATE * (pool - SHAMAN_PULL_RATE * pool), 8);
+    expect(getManaCaptures(second).get('shaman')).toBeCloseTo(SHAMAN_PULL * pool, 8);
+    expect(getManaCaptures(second).get('diviner')).toBeCloseTo(DIVINER_PULL * (pool - SHAMAN_PULL * pool), 8);
   });
 
   describe('species for a required-stat job', () => {
@@ -176,7 +178,7 @@ describe('the diviner', () => {
 
   it('works only while each diviner captures at least its need', () => {
     expect.assertions(4);
-    const enough = DIVINER_AETHER_NEED / DIVINER_PULL_RATE;
+    const enough = JOBS['diviner']!.aetherNeed!.need / DIVINER_PULL;
 
     expect(isDivinerWorkingState(divinerWorld(1, enough + 1))).toBe(true);
     expect(isDivinerWorkingState(divinerWorld(1, enough - 1))).toBe(false);
@@ -395,7 +397,7 @@ describe('the diviner aether pull rate', () => {
     const one = pull({ divination_heavens: true, divination_deep: false });
     const two = pull({ divination_heavens: true, divination_deep: true });
 
-    expect(one).toBeCloseTo(DIVINER_PULL_RATE * pool, 8);
+    expect(one).toBeCloseTo(DIVINER_PULL * pool, 8);
     expect(two / one).toBeCloseTo(1 + extra, 8);
     expect(new GameEngine(divinerWorld(1, pool)).getBoostTargets('diviner')?.aetherPullMultiplier)
       .toBeCloseTo(1 + extra, 8);

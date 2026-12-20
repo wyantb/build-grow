@@ -118,7 +118,7 @@ describe('manufactured resource tiers (catalog invariant)', () => {
   });
 
   it('every manufactured resource carries a tier', () => {
-    expect.assertions(16);
+    expect.assertions(17);
     for (const key of Object.keys(RESOURCES) as Array<keyof typeof RESOURCES>) {
       const entry = RESOURCES[key] as ResourceEntry;
       if (entry.category !== 'manufactured') { continue; }

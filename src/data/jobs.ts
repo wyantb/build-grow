@@ -26,7 +26,8 @@ type JobCatalogEntry = Omit<Job, 'workers' | 'species' | 'production' | 'consump
   /**
    * Marks a job a Temple Boost slot cannot be assigned to, though it produces
    * something. Its output is set by the aether it captures, not by the work
-   * of its people, so a flat production multiplier has no place on it.
+   * of its people, so a flat production multiplier has no place on it (the
+   * shaman, the infusers, the crystallizer).
    */
   noTempleBoost?: boolean;
   /** Marks a steam-age job; the Jobs tab's Steam category filter selects it. */
@@ -90,10 +91,23 @@ type JobCatalogEntry = Omit<Job, 'workers' | 'species' | 'production' | 'consump
   poweredBy?: string[];
   /**
    * Marks a job whose production scales with its own aether efficiency (see
-   * `getAetherEfficiencyState`): the infuser. The diviner's efficiency, by
+   * `getAetherEfficiencyState`, from its `aetherNeed`): the infuser. The diviner's efficiency, by
    * contrast, only scales the jobs it powers.
    */
   aetherScaled?: boolean;
+  /**
+   * Marks a job that pulls aether and works only while each worker captures
+   * enough of it: `need` is the capture it needs per worker per second (times
+   * its aether pull multiplier). Its yield scales above that, from
+   * `minEfficiency` at the need rising linearly to 1 at `fullMultiple` times
+   * the need.
+   */
+  aetherNeed?: { need: number; minEfficiency: number; fullMultiple: number };
+  /**
+   * Marks a job that pulls aether from the world pool: the share of the pool
+   * one neutral worker pulls each second. Pullers draw in job priority order.
+   */
+  aetherPull?: number;
   /**
    * Marks a job whose production is proportional to the aether each worker
    * captures per second: the crystallizer. Its `production` is what one worker
@@ -133,6 +147,12 @@ type JobCatalogEntry = Omit<Job, 'workers' | 'species' | 'production' | 'consump
     byTech?: Record<string, Array<string> | Record<string, number>>;
     /** Mode B: the resource whose overall rate this boosts. */
     resource?: ResourceEnum;
+    /**
+     * Replaces `perWorker` with a rate that follows the current World
+     * Influence: each worker adds `worldInfluenceCoef × log10(World
+     * Influence)` to the granter's boost (0 below 1 World Influence).
+     */
+    worldInfluenceCoef?: number;
   };
 };
 
@@ -228,6 +248,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'shaman_hut',
+    aetherPull: 0.00325,
     production: { research: 0.15 },
     consumption: ZERO,
     aetherTech: true,
@@ -253,6 +274,12 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'scrying_pavilion',
+    // Higher than a shaman's.
+    aetherPull: 0.0045,
+    // Below its need the diviners are starved: they boost nothing and produce
+    // no divination time. A job a diviner powers (the oil driller) scales by the
+    // same curve.
+    aetherNeed: { need: 0.17, minEfficiency: 0.25, fullMultiple: 3 },
     // 0.2 divination time/tick → 1 second of divining per second worked.
     production: { divination_time: 0.2 },
     consumption: ZERO,
@@ -761,14 +788,53 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'infusion_chamber',
+    // Placeholder: the strongest puller. Needs more aether than a diviner, and starts lower.
+    aetherPull: 0.012,
+    aetherNeed: { need: 0.45, minEfficiency: 0.1, fullMultiple: 3 },
     aetherTech: true,
     aetherScaled: true,
+    noTempleBoost: true,
     // Placeholder rates (see `game_design/mana.md`, Infusers). Production is
     // sized so one infuser, competing with a shaman and a diviner for aether,
     // takes about two real days to fill the 1000 cap. Consumption is 5 oil per
     // unit made at full efficiency, and it is paid whenever the job works.
     production: { infused_oil: 0.0042 },
     consumption: { oil: 0.021 },
+  },
+  steel_infuser: {
+    id: 'steel_infuser',
+    name: 'Steel Infuser',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Steeps steel in the world aether until it is harder and truer than any forge could make it. Pulls on the aether pool as hard as the oil infuser, and works only while enough of it reaches them; the more they capture, the more they make. Needs steel on hand.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'steel_infusion_hall',
+    aetherPull: 0.01,
+    aetherNeed: { need: 0.3, minEfficiency: 0.1, fullMultiple: 5 },
+    aetherTech: true,
+    aetherScaled: true,
+    noTempleBoost: true,
+    // 1/s on the high end from a natural world pulse; 0.2/s before it stops
+    // equates to maybe 6-14 or so infused steel per pulse at 'base' (loop4 elf, 1.15x from faith buy)
+    production: { infused_steel: 0.1 },
+    consumption: { steel: 0.2 },
+  },
+  lattice_tuner: {
+    id: 'lattice_tuner',
+    name: 'Lattice Tuner',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Tunes a lattice of infused material to the standing of your whole world. The greater your current World Influence, the more every infuser makes; the infusers pull and burn no more than before.',
+    capacity: 0, // set dynamically from buildings
+    canDefault: false,
+    buildingId: 'infusion_lattice',
+    // Placeholder coefficient: 1 + log10(World Influence) / 50, about 1.24x at 1e12.
+    boosts: {
+      perWorker: 0,
+      worldInfluenceCoef: 0.02,
+      byTech: { influenced_infusions: ['infuser', 'steel_infuser'] },
+    },
+    production: {},
+    consumption: {},
   },
   crystallizer: {
     id: 'crystallizer',
@@ -778,6 +844,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'crystallization_hall',
+    aetherPull: 0.011,
     aetherTech: true,
     noTempleBoost: true,
     aetherProportional: true,
@@ -865,6 +932,8 @@ export const JOB_STATS: JobStatsCompleteMap = {
   oil_driller: { primary: 'constitution', secondary: 'intelligence' },
   'crystallizer': { primary: 'wisdom', secondary: 'intelligence', requires: { stat: 'manaSensitivity', min: REQUIRED_STAT_MINIMUM } },
   'infuser': { primary: 'intelligence', secondary: 'wisdom', requires: { stat: 'manaSensitivity', min: REQUIRED_STAT_MINIMUM } },
+  'steel_infuser': { primary: 'intelligence', secondary: 'wisdom', requires: { stat: 'manaSensitivity', min: REQUIRED_STAT_MINIMUM } },
+  'lattice_tuner': null,
 };
 
 /**

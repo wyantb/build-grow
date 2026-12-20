@@ -3,6 +3,7 @@ import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 import { getManaCaptures } from '../manaSystem.js';
 import { getAetherFloorSchedule, getDiffusedAetherFloor } from '../../data/mana.js';
+import { JOBS } from '../../data/jobs.js';
 
 const HOUR = 3600;
 
@@ -94,7 +95,7 @@ describe('the diffusing aether floor', () => {
     };
     const captured = (engine: GameEngine): number => getManaCaptures(engine.getState()).get('crystallizer')!;
 
-    expect(captured(world(2 * HOUR))).toBeCloseTo(0.012 * 2 * 30, 6);
-    expect(captured(world(24 * HOUR))).toBeCloseTo(0.012 * 2 * getDiffusedAetherFloor(30, 24 * HOUR), 6);
+    expect(captured(world(2 * HOUR))).toBeCloseTo(JOBS['crystallizer']!.aetherPull! * 2 * 30, 6);
+    expect(captured(world(24 * HOUR))).toBeCloseTo(JOBS['crystallizer']!.aetherPull! * 2 * getDiffusedAetherFloor(30, 24 * HOUR), 6);
   });
 });

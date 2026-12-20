@@ -178,7 +178,8 @@ manufactured-value floor in `catalogValueInvariants`.
 | Resource | Category | Produced by | baseFactor | baseRarity | City Center storage | Half-life | Tradeable |
 |----------|----------|-------------|-----------:|-----------:|--------------------:|----------:|-----------|
 | Oil | rawMaterial | oil_driller (Steam Drill Derrick) | 9 | 5 | 500 | 10 s | no |
-| Infused Oil | manufactured (tier 4) | infuser (Infusion Chamber) | 70 | 8 | 1000 | — | no |
+| Infused Oil | manufactured (tier 4) | infuser (Infusion Chamber) | 70 | 8 | 20 (Oil Tanks add 100 each) | — | no |
+| Infused Steel | manufactured (tier 4) | steel_infuser (Steel Infusion Hall) | 290 (placeholder) | 9 (placeholder) | 200 (placeholder) | — | no |
 
 Oil is revealed, and has storage, once Drill for Oil is researched. It is
 unstable: a resource entry may carry `halfLifeSeconds`, and each tick the stock

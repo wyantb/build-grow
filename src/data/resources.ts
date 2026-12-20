@@ -490,6 +490,22 @@ export const RESOURCES = {
     production: 'infuser',
     unlocksTech: 'aether_infusion',
   }),
+  /** Steel a steel infuser has steeped in aether; stable, so it keeps. */
+  infused_steel: makeResource({
+    capped: true,
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    name: 'Infused Steel',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Steel steeped in aether until it is harder and truer than any forge could make it. The stuff of tanks and warehouses that hold a great deal.',
+    // Placeholder: eight steel per unit (see the steel infuser), at 1.5x the steel's value.
+    baseFactor: 290,
+    baseRarity: 9,
+    tradeable: false,
+    category: 'manufactured',
+    tier: 4,
+    production: 'steel_infuser',
+    unlocksTech: 'steel_infuser',
+  }),
   painting: makeResource({
     capped: true,
     name: 'Painting',

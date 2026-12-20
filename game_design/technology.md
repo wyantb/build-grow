@@ -199,6 +199,21 @@ resource that cannot simply be stockpiled.
 - `aether_infusion` (Aether Infusion, 40000 placeholder; needs Drill for Oil
   and the `mana_knowledge` skill from befriending village 5): unlocks the
   Infusion Chamber, the infuser and infused oil.
+- `steel_infuser` (Steel Infuser, 20000 placeholder, Steel Age, scale factor
+  2.5; needs Steel Production and the `mana_knowledge` skill): an `infinite`
+  tech whose level is the number of Steel Infusion Halls allowed. Unlocks the
+  steel infuser and infused steel.
+- `influenced_infusions` (Influenced Infusions, 55000, Fusion Age, scale factor
+  2.5; needs Aether Infusion and the `informed_infusion` skill, which the
+  Foundation - Informed Infusion Faith buy grants once Atlantis taught the
+  avatar `aether_study`): an `infinite` tech whose level is the number of
+  Infusion Lattices allowed. Unlocks the lattice tuner.
+- `infused_warehouses` (Infused Warehouses, 40000 placeholder + 150 infused
+  steel, Fusion Age; needs Steel Infuser): sheds become Warehouses and hold
+  more, including steam-age stock and infused steel. See `buildings.md`.
+- `secure_energy_storage` (Secure Energy Storage, 45000 placeholder, Fusion
+  Age; needs Steel Infuser and Aether Infusion, since the tanks hold infused
+  oil): unlocks the Oil Tank.
 - `aether_crystallization` (Aether Crystallization, 50000 placeholder; needs
   Divine for Oil, the `mana_knowledge` skill and the Aether Crystallizer
   equipment): an `infinite` tech whose level is capped by the copies of Aether

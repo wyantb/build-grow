@@ -38,6 +38,7 @@ export type SimpleFaithBuyId =
   | 'foundation_productivity'
   | 'foundation_craftsmanship'
   | 'foundation_shamanism'
+  | 'foundation_informed_infusion'
   | 'production_influence'
   | 'capped_influence'
   | 'instinctive_memory'
@@ -56,6 +57,7 @@ export const SIMPLE_FAITH_BUY_IDS: readonly SimpleFaithBuyId[] = [
   'foundation_productivity',
   'foundation_craftsmanship',
   'foundation_shamanism',
+  'foundation_informed_infusion',
   'production_influence',
   'capped_influence',
   'instinctive_memory',
@@ -130,6 +132,16 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
     repeatable: false,
     grantsSkill: 'shamanism',
     requiresSkills: ['mana_instinct'],
+  },
+  foundation_informed_infusion: {
+    id: 'foundation_informed_infusion',
+    name: 'Foundation - Informed Infusion',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Grants the Informed Infusion skill, which opens the Influenced Infusions tech. One-time.',
+    cost: 1,
+    repeatable: false,
+    grantsSkill: 'informed_infusion',
+    requiresSkills: ['aether_study'],
   },
   foundation_research_cap: {
     id: 'foundation_research_cap',

@@ -75,6 +75,19 @@ export const SKILLS = {
     name: 'Faith Production Knowledge',
     description: 'The gnomes of Per-Thoth had been tasked to maintain a device, which you have now taken to your lab for study. Slowly unravelling its secrets, you know this will prove to be a font of knowledge; immediately you expect you could reproduce its effects to convert more of the works of your people to faith, to world influence. Consumption need not prevent your people from bolstering your power.',
   },
+  aether_study: {
+    id: 'aether_study',
+    name: 'Aether Study',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'The people of Atlantis teach you much about aether, the properties of the materials of this universe, and more. You can better work aether into hardened, infused materials. Opens the Foundation - Informed Infusion Faith upgrade.',
+  },
+  informed_infusion: {
+    id: 'informed_infusion',
+    name: 'Informed Infusion',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'What Atlantis taught you about infusion is now second nature. Opens the Influenced Infusions tech.',
+    hidden: true,
+  },
   merchant_expertise: {
     id: 'merchant_expertise',
     name: 'Merchant Expertise',

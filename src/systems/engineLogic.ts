@@ -1115,6 +1115,7 @@ export function getMaxStorageState(
     curios: 'artisans',
     oil: 'drill_oil',
     infused_oil: 'aether_infusion',
+    infused_steel: 'steel_infuser',
   };
   if (techGate[resource] && !isTechnologyResearchedState(state, techGate[resource]!)) {
     return 0;
@@ -1183,6 +1184,7 @@ export function getStorageBreakdownState(
     curios: 'artisans',
     oil: 'drill_oil',
     infused_oil: 'aether_infusion',
+    infused_steel: 'steel_infuser',
   };
   if (techGate[resource] && !isTechnologyResearchedState(state, techGate[resource]!)) {
     return [];

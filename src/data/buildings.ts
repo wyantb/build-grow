@@ -225,17 +225,23 @@ export const BUILDING_TYPES: BuildingType[] = [
         requiresTech: 'reinforced_concrete_shed',
         bonus: { wood: 50, stone: 50, clay: 50, copper: 50, tin: 50, paper: 50, bronze: 50, iron_ore: 50, iron: 50, concrete: 100, glass: 20 },
       },
+      {
+        requiresTech: 'infused_warehouses',
+        bonus: { wood: 50, stone: 50, clay: 50, copper: 50, tin: 50, paper: 50, bronze: 50, iron_ore: 50, iron: 50, concrete: 100, glass: 30, coal: 100, zinc: 100, lime: 100, sand: 100, steel: 75, brass: 75, steam_parts: 50, infused_steel: 20, manuscript: 25, painting: 5, sculpture: 5, curios: 5 },
+      },
     ],
     costUpgrades: [
       { requiresTech: 'bronze_reinforcement', cost: { bronze: 15 } },
       { requiresTech: 'iron_reinforcement', cost: { iron: 15 } },
       { requiresTech: 'reinforced_concrete_shed', cost: { concrete: 15 } },
+      { requiresTech: 'infused_warehouses', cost: { infused_steel: 0.5 } },
     ],
     maxBuildings: 10,
     maxBuildingUpgrades: [
       { requiresTech: 'bronze_reinforcement', max: 15 },
       { requiresTech: 'iron_reinforcement', max: 20 },
       { requiresTech: 'reinforced_concrete_shed', max: 25 },
+      { requiresTech: 'infused_warehouses', max: 100 },
     ],
     category: 'Rural Countryside',
   },
@@ -445,7 +451,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     id: 'steam_works',
     name: 'Steam Works',
     description: 'A production factory that works many metals into steam parts (plates, pipes, valves, gauges, tanks etc). Provides work for steam fitters.',
-    cost: { concrete: 300, iron: 175, steel: 20, brass: 20 },
+    cost: { concrete: 275, iron: 175, steel: 20, brass: 20 },
     scaleFactor: 2,
     requiresTechs: ['steam_parts'],
     category: 'Steamworks Quarter',
@@ -478,6 +484,41 @@ export const BUILDING_TYPES: BuildingType[] = [
     cost: { concrete: 500, steel: 100, glass: 100 },
     requiresTechs: ['aether_infusion'],
     category: 'Mystic Circle',
+  },
+  {
+    id: 'steel_infusion_hall',
+    name: 'Steel Infusion Hall',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'A sealed hall where steel is steeped in the world aether. Provides work for a steel infuser. Adds no housing. You may build as many as you have levels of Steel Infuser.',
+    // Placeholder cost: the Infusion Chamber's.
+    cost: { concrete: 500, steel: 100, glass: 100 },
+    requiresTechs: ['steel_infuser'],
+    maxBuildings: 1,
+    maxBuildingsFromTechLevel: 'steel_infuser',
+    category: 'Mystic Circle',
+  },
+  {
+    id: 'infusion_lattice',
+    name: 'Infusion Lattice',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'A frame of infused steel and glass, strung to the standing of your whole world. Provides work for a lattice tuner, who makes every infuser more productive the greater your World Influence. Adds no housing. You may build as many as you have levels of Influenced Infusions.',
+    // Placeholder cost.
+    cost: { concrete: 400, infused_steel: 10, glass: 100 },
+    requiresTechs: ['influenced_infusions'],
+    maxBuildings: 1,
+    maxBuildingsFromTechLevel: 'influenced_infusions',
+    category: 'Mystic Circle',
+  },
+  {
+    id: 'oil_tank',
+    name: 'Oil Tank',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'A squat tank of infused steel and concrete that holds a great deal of infused oil.',
+    // Placeholder cost and storage: ten tanks add the 1000 infused oil the City Center once held.
+    cost: { concrete: 100, infused_steel: 4 },
+    storageBonus: { infused_oil: 100 },
+    requiresTechs: ['secure_energy_storage'],
+    category: 'Rural Countryside',
   },
   {
     id: 'crystallization_hall',
@@ -837,8 +878,9 @@ export const EXTRA_SLOT_JOB_IDS: ReadonlySet<string> = new Set(
  * The display name of a building, reflecting the highest reinforcement
  * tier whose tech is researched. A shed becomes a Bronze Shed once
  * bronze reinforcement is researched, and an Iron Shed once iron
- * reinforcement lands on top. A hut becomes a Rowhome with Urban
- * Rowhomes. Every other building returns its catalog name unchanged.
+ * reinforcement lands on top; Infused Warehouses makes it a Warehouse.
+ * A hut becomes a Rowhome with Urban Rowhomes. Every other building
+ * returns its catalog name unchanged.
  */
 export function getBuildingDisplayName(
   type: BuildingType,
@@ -846,6 +888,9 @@ export function getBuildingDisplayName(
 ): string {
   if (type.id === 'hut' && researchedTechs.has('urban_rowhomes')) {
     return 'Rowhome';
+  }
+  if (type.id === 'shed' && researchedTechs.has('infused_warehouses')) {
+    return 'Warehouse';
   }
   if (!type.storageBonusUpgrades || type.storageBonusUpgrades.length === 0) {
     return type.name;

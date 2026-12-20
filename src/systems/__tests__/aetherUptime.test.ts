@@ -12,7 +12,7 @@ import { TICKS_PER_SECOND } from '../ticks.js';
  * by several points, so each combo averages a few short runs.
  *
  * Diviners report their uptime (the share of ticks they were working, which
- * needs the instantaneous pool to cover `DIVINER_AETHER_NEED`). Shamans report
+ * needs the instantaneous pool to cover the diviner job's `aetherNeed.need`). Shamans report
  * the mean district boost they gave. Add a combo to `COMBOS` to snapshot it.
  */
 const SEEDS = ['aether-1', 'aether-2', 'aether-3'];

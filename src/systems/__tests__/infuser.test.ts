@@ -7,7 +7,6 @@ import { getBuildingType } from '../../data/buildings.js';
 import { JOBS } from '../../data/jobs.js';
 import { RESOURCES } from '../../data/resources.js';
 import { TECHNOLOGIES } from '../../data/technologies.js';
-import { AETHER_JOB_NEEDS } from '../../data/mana.js';
 import { TICKS_PER_SECOND } from '../ticks.js';
 import { createInitialState } from '../../types/worldState.js';
 import type { WorldState } from '../../types/worldState.js';
@@ -47,7 +46,7 @@ describe('the infuser', () => {
     expect(JOBS['infuser']!.buildingId).toBe('infusion_chamber');
   });
 
-  it('makes infused oil from oil, capped at 1000 in the city center, never traded', () => {
+  it('makes infused oil from oil, capped by the city center and oil tanks, never traded', () => {
     expect.assertions(4);
     const world = createInitialState();
     world.researchedTechnologies.push('aether_infusion');
@@ -55,20 +54,22 @@ describe('the infuser', () => {
 
     expect(RESOURCES.infused_oil.tradeable).toBe(false);
     expect(RESOURCES.infused_oil.production).toBe('infuser');
-    expect(engine.getMaxStorage('infused_oil')).toBe(1000);
+    expect(engine.getMaxStorage('infused_oil')).toBe(world.cityCenter.storage.infused_oil);
     expect(JOBS['infuser']!.consumption.oil).toBeGreaterThan(0);
   });
 
   it('needs more aether than a diviner and starts at a lower minimum efficiency', () => {
     expect.assertions(3);
-    expect(AETHER_JOB_NEEDS['infuser']!.need).toBeGreaterThan(AETHER_JOB_NEEDS['diviner']!.need);
-    expect(AETHER_JOB_NEEDS['infuser']!.minEfficiency).toBeLessThan(AETHER_JOB_NEEDS['diviner']!.minEfficiency);
-    expect(AETHER_JOB_NEEDS['infuser']!.fullMultiple).toBeGreaterThanOrEqual(AETHER_JOB_NEEDS['diviner']!.fullMultiple);
+    expect(JOBS['infuser']!.aetherNeed!.need).toBeGreaterThan(JOBS['diviner']!.aetherNeed!.need);
+    expect(JOBS['infuser']!.aetherNeed!.minEfficiency).toBeLessThan(JOBS['diviner']!.aetherNeed!.minEfficiency);
+    expect(JOBS['infuser']!.aetherNeed!.fullMultiple).toBeGreaterThanOrEqual(JOBS['diviner']!.aetherNeed!.fullMultiple);
   });
 
-  it('cannot fill the cap within a loop, even at full efficiency', () => {
+  it('cannot fill ten oil tanks within a loop, even at full efficiency', () => {
     expect.assertions(1);
-    const fastestSeconds = 1000 / (JOBS['infuser']!.production.infused_oil! * TICKS_PER_SECOND);
+    const tank = getBuildingType('oil_tank')!;
+    const cap = createInitialState().cityCenter.storage.infused_oil + 10 * tank.storageBonus!.infused_oil!;
+    const fastestSeconds = cap / (JOBS['infuser']!.production.infused_oil! * TICKS_PER_SECOND);
 
     // A loop lasts about four hours of game time.
     expect(fastestSeconds).toBeGreaterThan(4 * 3600);
@@ -98,7 +99,7 @@ describe('the infuser', () => {
 
   it('scales its output with the aether efficiency', () => {
     expect.assertions(2);
-    const need = AETHER_JOB_NEEDS['infuser']!.need;
+    const need = JOBS['infuser']!.aetherNeed!.need;
     // One infuser captures pool × pull per second; size the pool for 2× its need.
     const rich = new GameEngine(infuserWorld({ pool: 1e6 }));
     const captured = getManaCaptures(rich.getState()).get('infuser')! / 1e6;
