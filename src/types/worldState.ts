@@ -4,8 +4,8 @@ import { DEFAULT_JOB_ORDER, JOBS } from '../data/jobs.js';
 import { MARKET_RESOURCES } from '../data/market.js';
 import { DEFAULT_SPECIES_ID, NEUTRAL_STAT, SPECIES, STARTING_SPECIES_IDS } from '../data/species.js';
 import { GAME_VERSION } from '../systems/gameVersion.js';
-import { EMPTY_RESOURCE_BASE, RESOURCES, fillResource } from '../data/resources.js';
-import { CITY_CENTER } from '../data/cityCenter.js';
+import { RESOURCES, fillResource } from '../data/resources.js';
+import { STARTING_WORLD } from '../data/startingWorldCity.js';
 import { createInitialVillages } from '../data/villages.js';
 import { STORIES } from '../data/story.js';
 import { MONUMENTS } from '../data/monuments.js';
@@ -789,16 +789,13 @@ export type WorldState = z.infer<typeof WorldStateSchema>;
 // Create initial state
 export const createInitialState = (): WorldState => {
   // The starting population, as the number of humans in the roster.
-  const startingPopulation = 5;
+  const startingPopulation = STARTING_WORLD.population;
 
   const initialState: WorldState = {
     version: GAME_VERSION,
     tick: 0,
     resources: {
-      ...EMPTY_RESOURCE_BASE,
-      wood: 250,
-      stone: 250,
-      food: 500,
+      ...STARTING_WORLD.resources,
     },
     population: startingPopulation,
     jobs: Object.fromEntries(
@@ -833,7 +830,7 @@ export const createInitialState = (): WorldState => {
         startingCount: 0,
       }]),
     ),
-    unlockedBuildings: ['hut', 'lumberjack', 'quarry', 'farm', 'shed'],
+    unlockedBuildings: [...STARTING_WORLD.unlockedBuildings],
     researchedTechnologies: [],
     techLevels: {},
     researchQueue: [],
@@ -849,11 +846,11 @@ export const createInitialState = (): WorldState => {
      * Initial values can be upgraded through rebirth and other mechanics.
      */
     cityCenter: {
-      housing: CITY_CENTER.housing,
-      storage: { ...CITY_CENTER.storage },
+      housing: STARTING_WORLD.cityCenter.housing,
+      storage: { ...STARTING_WORLD.cityCenter.storage },
     },
     rebirthPool: {
-      [DEFAULT_SPECIES_ID]: 5,
+      [DEFAULT_SPECIES_ID]: startingPopulation,
     },
     equipment: {},
     rebirthSpeciesSeed: createRandomSeed(),
