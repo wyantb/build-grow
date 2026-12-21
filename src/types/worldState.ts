@@ -5,6 +5,7 @@ import { MARKET_RESOURCES } from '../data/market.js';
 import { DEFAULT_SPECIES_ID, NEUTRAL_STAT, SPECIES, STARTING_SPECIES_IDS } from '../data/species.js';
 import { GAME_VERSION } from '../systems/gameVersion.js';
 import { EMPTY_RESOURCE_BASE, RESOURCES, fillResource } from '../data/resources.js';
+import { CITY_CENTER } from '../data/cityCenter.js';
 import { createInitialVillages } from '../data/villages.js';
 import { STORIES } from '../data/story.js';
 import { MONUMENTS } from '../data/monuments.js';
@@ -848,40 +849,8 @@ export const createInitialState = (): WorldState => {
      * Initial values can be upgraded through rebirth and other mechanics.
      */
     cityCenter: {
-      housing: 5,
-      storage: {
-        ...EMPTY_RESOURCE_BASE,
-        wood: 750,
-        stone: 750,
-        food: 500,
-        research: 200,
-        clay: 250,
-        copper: 400,
-        tin: 350,
-        bronze: 150,
-        iron_ore: 400,
-        iron: 150,
-        coal: 150,
-        steel: 150,
-        zinc: 200,
-        brass: 100,
-        steam_parts: 100,
-        lime: 350,
-        sand: 350,
-        concrete: 150,
-        glass: 120,
-        paper: 200,
-        plays: 100,
-        discourse: 100,
-        manuscript: 80,
-        coffee: 100,
-        oil: 500,
-        infused_oil: 50,
-        infused_steel: 150,
-        painting: 10,
-        sculpture: 10,
-        curios: 10,
-      },
+      housing: CITY_CENTER.housing,
+      storage: { ...CITY_CENTER.storage },
     },
     rebirthPool: {
       [DEFAULT_SPECIES_ID]: 5,
