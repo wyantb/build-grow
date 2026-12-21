@@ -30,11 +30,18 @@ import {
   parseBoostableDistrict,
 } from '../../data/mana.js';
 
-// TODO BRIAN: Claude-written copy, needs a flavor pass.
+type SettingsTab = 'gameplay' | 'accessibility' | 'data';
+
+const SETTINGS_TABS: ReadonlyArray<{ id: SettingsTab; label: string }> = [
+  { id: 'gameplay', label: 'Gameplay' },
+  { id: 'accessibility', label: 'Accessibility' },
+  { id: 'data', label: 'Saves & Data' },
+];
+
 const BREAKPOINT_LABELS = {
-  mobile: 'Mobile screens',
-  tablet: 'Tablet screens',
-  desktop: 'Desktop screens',
+  mobile: 'Mobile width',
+  tablet: 'Tablet width',
+  desktop: 'Desktop width',
 } as const;
 
 const SettingsPanel: Component = () => {
@@ -60,6 +67,8 @@ const SettingsPanel: Component = () => {
   // does not fight the user while they are still editing it. It stays
   // undefined until they type, which lets the input fall back to the stored
   // setting.
+  const [activeTab, setActiveTab] = createSignal<SettingsTab>('gameplay');
+
   const [draft, setDraft] = createSignal<string | undefined>(undefined);
   const [error, setError] = createSignal('');
 
@@ -163,6 +172,22 @@ const SettingsPanel: Component = () => {
         Preferences are saved to this browser and apply immediately.
       </p>
 
+      <div class="faith-tabs">
+        <For each={SETTINGS_TABS}>
+          {(tab) => (
+            <button
+              class={`tab ${activeTab() === tab.id ? 'active' : ''}`}
+              id={`settings-tab-${tab.id}`}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+            >
+              {tab.label}
+            </button>
+          )}
+        </For>
+      </div>
+
+      <Show when={activeTab() === 'accessibility'}>
       <div class="settings-section">
         <h3>Tooltips</h3>
 
@@ -230,7 +255,6 @@ const SettingsPanel: Component = () => {
         </div>
 
         <p class="settings-help">
-          {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
           Atkinson Hyperlegible Next is a typeface designed by the Braille Institute for
           legibility, with letterforms that are easy to tell apart.
         </p>
@@ -262,12 +286,14 @@ const SettingsPanel: Component = () => {
         </div>
 
         <p class="settings-help">
-          {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
           Rates, shortages and warnings use green and red by default. The colorblind-safe
           palette uses blue and orange instead, for red/green color blindness.
         </p>
       </div>
 
+      </Show>
+
+      <Show when={activeTab() === 'gameplay'}>
       <div class="settings-section">
         <h3>Jobs</h3>
 
@@ -288,7 +314,6 @@ const SettingsPanel: Component = () => {
         </div>
 
         <p class="settings-help">
-          {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
           Where people with no other job go when a new loop or a fresh start begins.
         </p>
       </div>
@@ -296,7 +321,7 @@ const SettingsPanel: Component = () => {
       <div class="settings-section">
         <h3>Resource View</h3>
 
-        <p class="settings-intro">
+        <p class="settings-help">
           Which resource view each screen width uses. The width alone decides, so resizing the
           window switches views.
         </p>
@@ -328,7 +353,6 @@ const SettingsPanel: Component = () => {
         </For>
 
         <p class="settings-help">
-          {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
           Mobile is up to {MOBILE_MAX_WIDTH}px wide, tablet up to {TABLET_MAX_WIDTH}px, and desktop
           is wider. On mobile a tapped resource opens as a dialog instead of switching tabs.
         </p>
@@ -362,7 +386,7 @@ const SettingsPanel: Component = () => {
         <div class="settings-section">
           <h3>Shaman Prioritization</h3>
 
-          <p class="settings-intro">
+          <p class="settings-help">
             Shamans boost the district that would produce the largest share of the chosen
             monument's next 1% progress chunk.
           </p>
@@ -441,11 +465,14 @@ const SettingsPanel: Component = () => {
           <p class="settings-help">
             "At the start of the next loop" resets the fallback above to the chosen district when
             a new loop begins, so a mid-loop switch does not carry over. "Keep this loop's choice"
-            carries the fallback across as before.
+            carries the fallback across loops.
           </p>
         </div>
       </Show>
 
+      </Show>
+
+      <Show when={activeTab() === 'data'}>
       <div class="settings-section">
         <h3>Data</h3>
 
@@ -468,8 +495,8 @@ const SettingsPanel: Component = () => {
         </div>
 
         <p class="settings-help">
-          When on, the game saves the moment before the tab is closed or refreshed, so a
-          session that ends between two autosaves loses at most a moment. Turn it off to keep
+          When on, the game attempts a save the moment before the tab is closed or refreshed, so a
+          session that ends between two autosaves loses less time. Turn it off to keep
           the world exactly as the last autosave left it.
         </p>
 
@@ -682,6 +709,7 @@ const SettingsPanel: Component = () => {
           </p>
         </Show>
       </div>
+      </Show>
     </div>
   );
 };
