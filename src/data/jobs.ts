@@ -271,7 +271,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'scrying_pavilion',
-    // Higher than a shaman's.
+    // Higher than a shaman's; lower than production jobs
     aetherPull: 0.0045,
     // Below its need the diviners are starved: they boost nothing and produce
     // no divination time. A job a diviner powers (the oil driller) scales by the
@@ -766,6 +766,12 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     },
   },
   infuser: {
+    // initial loop6 test w/ concurrent steel, no infuser boost, 2 employed each -
+    //   42.4 oil, 874 steel infused per hour (x1.23 if infuser boosted)
+    //   oil @ 0.0042 ;; 0.012 pull, 0.45 need, minEff 0.1 fullMul 3
+    // after tweaks: 193/17 ;; 279/39.6 == 86/22.6 == 3.8x as much as infused steel
+    //     more with a better burst; at full efficiency I've seen infusr at ~5.75x steel
+    // after tweaks v2: half that
     id: 'infuser',
     name: 'Oil Infuser',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
@@ -773,9 +779,8 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'infusion_chamber',
-    // Placeholder: the strongest puller. Needs more aether than a diviner, and starts lower.
     aetherPull: 0.012,
-    aetherNeed: { need: 0.45, minEfficiency: 0.1, fullMultiple: 3 },
+    aetherNeed: { need: 0.4, minEfficiency: 0.1, fullMultiple: 3 },
     aetherTech: true,
     aetherScaled: true,
     noTempleBoost: true,
@@ -783,8 +788,8 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     // sized so one infuser, competing with a shaman and a diviner for aether,
     // takes about two real days to fill the 1000 cap. Consumption is 5 oil per
     // unit made at full efficiency, and it is paid whenever the job works.
-    production: { infused_oil: 0.0042 },
-    consumption: { oil: 0.021 },
+    production: { infused_oil: 0.25 },
+    consumption: { oil: 0.5 },
   },
   steel_infuser: {
     id: 'steel_infuser',
@@ -839,8 +844,6 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     consumption: {},
   },
   oil_driller: {
-    // initial test w/ concurrent steel, no infuser boost -
-    //   42.4 oil, 874 steel infused per hour (x1.23 if infuser boosted)
     id: 'oil_driller',
     name: 'Oil Driller',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
@@ -850,8 +853,8 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     buildingId: 'steam_drill_derrick',
     steamtech: true,
     poweredBy: ['steam_engineer', 'diviner'],
-    // Placeholder rate. Only gets full rate at full diviner efficiency
-    production: { oil: 1.0 },
+    // Only gets full rate at full diviner efficiency
+    production: { oil: 2.0 },
     consumption: ZERO,
   },
 };
