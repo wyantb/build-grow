@@ -168,7 +168,7 @@ const SettingsPanel: Component = () => {
 
   return (
     <div class="settings-panel">
-      <p class="settings-intro">
+      <p class="settings-help">
         Preferences are saved to this browser and apply immediately.
       </p>
 
@@ -476,7 +476,7 @@ const SettingsPanel: Component = () => {
       <div class="settings-section">
         <h3>Data</h3>
 
-        <p class="settings-intro">
+        <p class="settings-help">
           The game saves itself to this browser every {AUTOSAVE_INTERVAL_MS / 1000} seconds.
           You can also save by hand, move a game between browsers with a file, or start over.
         </p>
@@ -578,7 +578,7 @@ const SettingsPanel: Component = () => {
       <div class="settings-section">
         <h3>Story log</h3>
 
-        <p class="settings-intro">
+        <p class="settings-help">
           The story history grows with every loop. Loop entries are capped to keep the
           save from growing without end; story entries are always kept.
         </p>
@@ -660,7 +660,7 @@ const SettingsPanel: Component = () => {
       <div class="settings-section">
         <h3>Hard reset</h3>
 
-        <p class="settings-intro">
+        <p class="settings-help">
           Start the world over from nothing. The saved game is kept, so you can load it back
           if you change your mind.
         </p>
