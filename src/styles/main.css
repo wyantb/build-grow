@@ -2600,12 +2600,18 @@ body.light-mode .story-entry-hint {
 
 /* Settings */
 .settings-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
   max-width: 520px;
+}
+
+.settings-panel .faith-tabs {
+  margin-bottom: 0;
 }
 
 .settings-intro {
   color: #aaa;
-  margin-bottom: 15px;
 }
 
 body.light-mode .settings-intro {
@@ -2617,6 +2623,9 @@ body.light-mode .settings-intro {
   border-radius: 5px;
   padding: 12px;
   background-color: #222;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 body.light-mode .settings-section {
@@ -2626,7 +2635,6 @@ body.light-mode .settings-section {
 
 .settings-section h3 {
   font-size: 1rem;
-  margin-bottom: 12px;
 }
 
 .settings-row {
@@ -2687,7 +2695,6 @@ body.light-mode .settings-unit {
 .settings-help {
   font-size: 0.8rem;
   color: #999;
-  margin-top: 8px;
 }
 
 body.light-mode .settings-help {
@@ -2697,11 +2704,6 @@ body.light-mode .settings-help {
 .settings-error {
   font-size: 0.8rem;
   color: var(--negative);
-  margin-top: 6px;
-}
-
-.settings-actions {
-  margin-top: 12px;
 }
 
 .settings-button {
@@ -2797,7 +2799,6 @@ body.light-mode .settings-button-danger {
 
 .settings-status {
   font-size: 0.8rem;
-  margin-top: 10px;
 }
 
 .settings-status-info {
