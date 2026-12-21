@@ -839,6 +839,8 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     consumption: {},
   },
   oil_driller: {
+    // initial test w/ concurrent steel, no infuser boost -
+    //   42.4 oil, 874 steel infused per hour (x1.23 if infuser boosted)
     id: 'oil_driller',
     name: 'Oil Driller',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.

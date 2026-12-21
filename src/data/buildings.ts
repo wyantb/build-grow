@@ -490,7 +490,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     id: 'steel_infusion_hall',
     name: 'Steel Infusion Hall',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'A sealed hall where steel is steeped in the world aether. Provides work for a steel infuser. Adds no housing. You may build as many as you have levels of Steel Infuser.',
+    description: 'A sealed hall where steel is steeped in the world aether. Provides work for a steel infuser. You may build as many as you have levels of Steel Infuser.',
     // Placeholder cost: the Infusion Chamber's.
     cost: { concrete: 500, steel: 100, glass: 100 },
     requiresTechs: ['steel_infuser'],
@@ -502,7 +502,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     id: 'infusion_lattice',
     name: 'Infusion Lattice',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'A frame of infused steel and glass, strung to the standing of your whole world. Provides work for a lattice tuner, who makes every infuser more productive the greater your World Influence. Adds no housing. You may build as many as you have levels of Influenced Infusions.',
+    description: 'A frame of infused steel and glass, strung to the standing of your whole world. Provides work for a lattice tuner, who makes every infuser more productive the greater your World Influence. You may build as many as you have levels of Influenced Infusions.',
     // Placeholder cost.
     cost: { concrete: 400, infused_steel: 10, glass: 100 },
     requiresTechs: ['influenced_infusions'],
@@ -513,11 +513,9 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'oil_tank',
     name: 'Oil Tank',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'A squat tank of infused steel and concrete that holds a great deal of infused oil.',
-    // TODO Placeholder cost and storage: ten tanks add the 1000 infused oil the City Center once held.
-    cost: { concrete: 100, infused_steel: 4 },
-    storageBonus: { infused_oil: 100 },
+    description: 'A tank; reinforced with aether-strengthened, "infused" steel - the only thing you could work to be strong enough to hold the oil\'s energy content.',
+    cost: { concrete: 200, infused_steel: 10 },
+    storageBonus: { infused_oil: 350 },
     requiresTechs: ['secure_energy_storage'],
     category: 'Rural Countryside',
   },
@@ -525,7 +523,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     id: 'crystallization_hall',
     name: 'Crystallization Hall',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'A high hall of glass and brass where the world aether is coaxed to settle as crystals. Provides work for two crystallizers. Adds no housing. You may build as many as you have levels of Aether Crystallization.',
+    description: 'A high hall of glass and brass where the world aether is coaxed to settle as crystals. Provides work for two crystallizers. You may build as many as you have levels of Aether Crystallization.',
     // Placeholder cost.
     cost: { concrete: 300, brass: 80, glass: 150 },
     requiresTechs: ['aether_crystallization'],
