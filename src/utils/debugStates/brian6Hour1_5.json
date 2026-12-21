@@ -1632,9 +1632,6 @@
     "glassworks-10": {
       "id": "glassworks"
     },
-    "oil_tank-0": {
-      "id": "oil_tank"
-    },
     "glassworks-11": {
       "id": "glassworks"
     },
@@ -1702,7 +1699,7 @@
     "steam_drill_derrick": 2,
     "infusion_chamber": 1,
     "steam_engine_house": 1,
-    "oil_tank": 1
+    "oil_tank": 0
   },
   "unlockedBuildings": [
     "hut",
