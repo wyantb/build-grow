@@ -44,6 +44,30 @@ export const formatNumber = (num: number): string => {
   return (isNegative ? '-' : '') + absNum.toFixed(2);
 };
 
+/**
+ * Format a resource amount or rate to three significant figures ("3.08",
+ * "12.2", "196", "1.23K", "12.3K", "123K"), so its width barely changes as
+ * it ticks. Values under ten and beyond the millions follow `formatNumber`.
+ */
+export const formatAmount = (num: number): string => {
+  const absNum = Math.abs(num);
+  const sign = num < 0 ? '-' : '';
+
+  if (absNum < 9.995 || absNum >= 999500000) {
+    return formatNumber(num);
+  }
+
+  if (absNum < 999.5) {
+    return sign + absNum.toPrecision(3);
+  }
+
+  if (absNum < 999500) {
+    return sign + (absNum / 1000).toPrecision(3) + 'K';
+  }
+
+  return sign + (absNum / 1000000).toPrecision(3) + 'M';
+};
+
 // Alternative scientific notation formatter
 export const formatScientific = (num: number): string => {
   if (num === 0) {return '0';}

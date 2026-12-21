@@ -2,7 +2,7 @@ import { createMemo, For, Show } from 'solid-js';
 import type { Component } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { getGameState } from '../../hooks/useGameState.js';
-import { formatNumber } from '../../utils/formatNumber.js';
+import { formatAmount, formatNumber } from '../../utils/formatNumber.js';
 import Tooltip from '../ui/Tooltip.js';
 import { WarningIcon } from '../ui/icons.js';
 import { FAITH_POWER_DESCRIPTION, POPULATION_DESCRIPTION, populationTooltip, getStall, isResourceAtCap, resourceAmount, resourceAmountTooltip, resourceRateTooltip } from './ResourceTooltips.js';
@@ -50,7 +50,7 @@ const ResourceRow = (props: {
 
   const amountDisplay = (): JSX.Element => {
     if (!props.row.cappedKey) {
-      return formatNumber(amount());
+      return formatAmount(amount());
     }
 
     const resourceAmount = amount();
@@ -60,12 +60,12 @@ const ResourceRow = (props: {
     if (isFull) {
       return (
         <>
-          <span class="pill pill-capped">CAP</span> @ {formatNumber(cap)}
+          <span class="pill pill-capped">CAP</span> @ {formatAmount(cap)}
         </>
       );
     }
 
-    return <>{formatNumber(resourceAmount)} / {formatNumber(cap)}</>;
+    return <>{formatAmount(resourceAmount)} / {formatAmount(cap)}</>;
   };
 
   // A resource sitting at its storage cap shows its rate muted: the income
@@ -114,7 +114,7 @@ const ResourceRow = (props: {
         }}>
           {props.rates()[props.row.key] === 0
             ? '-'
-            : <>{props.rates()[props.row.key] >= 0 ? '+' : ''}{formatNumber(props.rates()[props.row.key])}/s</>
+            : <>{props.rates()[props.row.key] >= 0 ? '+' : ''}{formatAmount(props.rates()[props.row.key])}/s</>
           }
           <Show when={props.row.key === 'food' && gameState.getResources().food <= 0}>
             <span class="resource-stall-icon">
@@ -242,7 +242,7 @@ const ResourcePanel: Component<{ openTab: (tab: VillageTab) => void }> = (props)
             >
               <span class="resource-name">WI({row.lookback})</span>
             </Tooltip>
-            <span class="resource-amount">{formatNumber(row.total)}</span>
+            <span class="resource-amount">{formatAmount(row.total)}</span>
             <span class="resource-rate">-</span>
           </div>
         )}

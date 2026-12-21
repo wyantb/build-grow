@@ -1071,6 +1071,11 @@ body.light-mode .solid-resource-divider {
   text-align: center;
 }
 
+/* Equal-width digits keep an amount or rate from changing width as it ticks. */
+.resource-amount, .resource-rate {
+  font-variant-numeric: tabular-nums;
+}
+
 /* The amount is focusable so the exact value can be reached by keyboard. */
 .resource-amount:focus-visible {
   outline: 2px solid #4d9de0;

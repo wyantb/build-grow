@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatExact, formatNumber, formatPercent, formatRatePercent } from '../formatNumber.js';
+import { formatAmount, formatExact, formatNumber, formatPercent, formatRatePercent } from '../formatNumber.js';
 
 describe('formatNumber', () => {
   it('formats zero as 0.00', () => {
@@ -43,6 +43,38 @@ describe('formatNumber', () => {
     expect.assertions(2);
     expect(formatNumber(1500000)).toBe('1.50M');
     expect(formatNumber(1e9)).toBe('1.00e+9');
+  });
+});
+
+describe('formatAmount', () => {
+  it('keeps three significant figures below a thousand', () => {
+    expect.assertions(4);
+    expect(formatAmount(3.084)).toBe('3.08');
+    expect(formatAmount(12.17)).toBe('12.2');
+    expect(formatAmount(196.4)).toBe('196');
+    expect(formatAmount(9.999)).toBe('10.0');
+  });
+
+  it('keeps three significant figures in the thousands and millions', () => {
+    expect.assertions(5);
+    expect(formatAmount(1234)).toBe('1.23K');
+    expect(formatAmount(12900)).toBe('12.9K');
+    expect(formatAmount(123456)).toBe('123K');
+    expect(formatAmount(999600)).toBe('1.00M');
+    expect(formatAmount(1500000)).toBe('1.50M');
+  });
+
+  it('carries into the next suffix instead of reaching four digits', () => {
+    expect.assertions(2);
+    expect(formatAmount(999.6)).toBe('1.00K');
+    expect(formatAmount(999499)).toBe('999K');
+  });
+
+  it('keeps the sign and defers to formatNumber for tiny and huge values', () => {
+    expect.assertions(3);
+    expect(formatAmount(-12.17)).toBe('-12.2');
+    expect(formatAmount(0.5)).toBe(formatNumber(0.5));
+    expect(formatAmount(1e9)).toBe(formatNumber(1e9));
   });
 });
 
