@@ -1,47 +1,47 @@
 {
   "version": "0.3.1",
-  "tick": 20008,
-  "gameTime": 4001.5999999985515,
-  "population": 104,
+  "tick": 25950,
+  "gameTime": 5189.999999997471,
+  "population": 216,
   "resources": {
-    "gold": 0.6187499999999995,
-    "research": 25762.461509321143,
-    "food": 3745.9313054259305,
-    "wood": 4656.126747000004,
-    "stone": 7937.193513800016,
-    "copper": 4724.710093965926,
-    "tin": 1413.2116682657224,
-    "iron_ore": 3837.428165250722,
-    "coal": 991.6107904000049,
-    "zinc": 37.052320000000186,
-    "lime": 1604.0350074999085,
-    "sand": 1545.0255859377367,
-    "clay": 9976.179608481993,
-    "paper": 7837.839013053282,
-    "bronze": 2293.1428018803645,
-    "iron": 715.3552960275797,
-    "steel": 375,
-    "brass": 150,
-    "steam_parts": 0,
-    "concrete": 972.4991925565713,
-    "glass": 7.790838023456086,
-    "plays": 1020,
-    "discourse": 1253.4717943124158,
-    "manuscript": 693.75,
-    "coffee": 0.19696969696590655,
+    "gold": 909.50625,
+    "research": 6003.406288791702,
+    "food": 7824.029189123492,
+    "wood": 20605.849530000727,
+    "stone": 8813.237873599328,
+    "copper": 9368.402163968283,
+    "tin": 3779.0532857669505,
+    "iron_ore": 6107.005975874966,
+    "coal": 2238.025220928561,
+    "zinc": 337.0044799999815,
+    "lime": 2748.768499998859,
+    "sand": 4039.3513281254427,
+    "clay": 5568.987319827133,
+    "paper": 12212.5,
+    "bronze": 2677.6310936682944,
+    "iron": 2933.32313101535,
+    "steel": 1627.2861789676942,
+    "brass": 544.5065500000934,
+    "steam_parts": 480.4777419999953,
+    "concrete": 801.1134508169191,
+    "glass": 269.302122473481,
+    "plays": 917.7177361909728,
+    "discourse": 2718.75,
+    "manuscript": 1432.517435675004,
+    "coffee": 0.1560606060568155,
     "oil": 0,
     "infused_oil": 0,
-    "infused_steel": 106.27710471683673,
-    "painting": 31.32233010075104,
-    "sculpture": 37.128868328868215,
-    "curios": 30.95373624654059,
-    "geo_knowledge": 32682.414574938728,
-    "divination_time": 48.82279999999991,
+    "infused_steel": 61.05695145165208,
+    "painting": 15.316559615405014,
+    "sculpture": 30.47602253607887,
+    "curios": 140.09437400103005,
+    "geo_knowledge": 140170.0219226914,
+    "divination_time": 2910.315200000134,
     "aether_crystals": 19.670035456427172,
-    "cultural_influence": 29692653.195466127,
-    "production_influence": 20215403.272843774,
-    "scientific_influence": 32988003.78036905,
-    "aetheric_influence": 1190227.1910754933,
+    "cultural_influence": 1588572212.5666084,
+    "production_influence": 195242596.19373482,
+    "scientific_influence": 2111930969.2207804,
+    "aetheric_influence": 23311772.68700695,
     "world_influence": 0
   },
   "defaultJob": "settler",
@@ -51,30 +51,29 @@
       "species": {}
     },
     "settler": {
-      "workers": 7,
+      "workers": 4,
       "species": {
-        "human": 7,
+        "human": 4,
         "elf": 0,
         "gnome": 0
       }
     },
     "lumberjack": {
-      "workers": 7,
+      "workers": 6,
       "species": {
-        "elf": 7
+        "elf": 6
       }
     },
     "quarrier": {
-      "workers": 11,
+      "workers": 9,
       "species": {
-        "elf": 6,
-        "gnome": 5
+        "elf": 9
       }
     },
     "farmer": {
-      "workers": 12,
+      "workers": 14,
       "species": {
-        "human": 12
+        "human": 14
       }
     },
     "merchant": {
@@ -92,7 +91,8 @@
     "chief": {
       "workers": 6,
       "species": {
-        "gnome": 6
+        "elf": 5,
+        "gnome": 1
       }
     },
     "shaman": {
@@ -106,9 +106,9 @@
       "species": {}
     },
     "diviner": {
-      "workers": 1,
+      "workers": 2,
       "species": {
-        "elf": 1
+        "elf": 2
       }
     },
     "copper_miner": {
@@ -124,22 +124,20 @@
       }
     },
     "bronze_caster": {
-      "workers": 11,
+      "workers": 12,
       "species": {
-        "gnome": 11
+        "gnome": 12
       }
     },
     "paper_maker": {
-      "workers": 21,
+      "workers": 23,
       "species": {
-        "elf": 21
+        "elf": 23
       }
     },
     "librarian": {
-      "workers": 1,
-      "species": {
-        "human": 1
-      }
+      "workers": 0,
+      "species": {}
     },
     "brazier_tender": {
       "workers": 4,
@@ -148,27 +146,27 @@
       }
     },
     "explorer": {
-      "workers": 3,
+      "workers": 2,
       "species": {
-        "human": 3
+        "human": 2
       }
     },
     "playwright": {
-      "workers": 6,
+      "workers": 14,
       "species": {
-        "human": 6
+        "human": 14
       }
     },
     "iron_miner": {
-      "workers": 7,
+      "workers": 10,
       "species": {
-        "human": 7
+        "human": 10
       }
     },
     "iron_caster": {
-      "workers": 10,
+      "workers": 16,
       "species": {
-        "gnome": 10
+        "gnome": 16
       }
     },
     "coal_miner": {
@@ -184,21 +182,21 @@
       }
     },
     "sand_miner": {
-      "workers": 5,
-      "species": {
-        "human": 5
-      }
-    },
-    "concrete_mixer_job": {
-      "workers": 10,
-      "species": {
-        "gnome": 10
-      }
-    },
-    "glassblower": {
       "workers": 8,
       "species": {
         "human": 8
+      }
+    },
+    "concrete_mixer_job": {
+      "workers": 11,
+      "species": {
+        "gnome": 11
+      }
+    },
+    "glassblower": {
+      "workers": 12,
+      "species": {
+        "human": 12
       }
     },
     "astronomer": {
@@ -214,15 +212,16 @@
       }
     },
     "philosopher": {
-      "workers": 10,
+      "workers": 12,
       "species": {
+        "gnome": 2,
         "human": 10
       }
     },
     "scribe": {
       "workers": 6,
       "species": {
-        "human": 6
+        "gnome": 6
       }
     },
     "dramaturge": {
@@ -244,34 +243,33 @@
       }
     },
     "artist": {
-      "workers": 1,
-      "species": {
-        "human": 1
-      }
-    },
-    "sculptor": {
-      "workers": 1,
-      "species": {
-        "human": 1
-      }
-    },
-    "artisan": {
-      "workers": 1,
-      "species": {
-        "elf": 1
-      }
-    },
-    "researcher": {
-      "workers": 8,
-      "species": {
-        "gnome": 5,
-        "human": 3
-      }
-    },
-    "research_assistant": {
       "workers": 5,
       "species": {
         "human": 5
+      }
+    },
+    "sculptor": {
+      "workers": 5,
+      "species": {
+        "human": 5
+      }
+    },
+    "artisan": {
+      "workers": 3,
+      "species": {
+        "elf": 3
+      }
+    },
+    "researcher": {
+      "workers": 3,
+      "species": {
+        "gnome": 3
+      }
+    },
+    "research_assistant": {
+      "workers": 9,
+      "species": {
+        "human": 9
       }
     },
     "steelsmith": {
@@ -281,8 +279,10 @@
       }
     },
     "supply_administrator": {
-      "workers": 0,
-      "species": {}
+      "workers": 1,
+      "species": {
+        "human": 1
+      }
     },
     "zinc_miner": {
       "workers": 2,
@@ -297,8 +297,10 @@
       }
     },
     "steam_fitter": {
-      "workers": 0,
-      "species": {}
+      "workers": 1,
+      "species": {
+        "elf": 1
+      }
     },
     "steam_engineer": {
       "workers": 0,
@@ -309,10 +311,8 @@
       "species": {}
     },
     "steel_infuser": {
-      "workers": 1,
-      "species": {
-        "elf": 1
-      }
+      "workers": 0,
+      "species": {}
     },
     "lattice_tuner": {
       "workers": 0,
@@ -390,7 +390,7 @@
         "manaSensitivity": 5,
         "faithEfficiency": 5
       },
-      "count": 99,
+      "count": 118,
       "startingCount": 1
     },
     "elf": {
@@ -404,7 +404,7 @@
         "manaSensitivity": 100,
         "faithEfficiency": 75
       },
-      "count": 65,
+      "count": 77,
       "startingCount": 2
     },
     "gnome": {
@@ -418,7 +418,7 @@
         "manaSensitivity": 75,
         "faithEfficiency": 100
       },
-      "count": 52,
+      "count": 56,
       "startingCount": 2
     }
   },
@@ -1484,53 +1484,225 @@
     },
     "explorers_guild-15": {
       "id": "explorers_guild"
+    },
+    "market-2": {
+      "id": "market"
+    },
+    "caravanserai-2": {
+      "id": "caravanserai"
+    },
+    "steam_works-0": {
+      "id": "steam_works"
+    },
+    "steam_works-1": {
+      "id": "steam_works"
+    },
+    "academia-10": {
+      "id": "academia"
+    },
+    "scrying_pavilion-1": {
+      "id": "scrying_pavilion"
+    },
+    "library-17": {
+      "id": "library"
+    },
+    "glassworks-8": {
+      "id": "glassworks"
+    },
+    "sculpture_studio-10": {
+      "id": "sculpture_studio"
+    },
+    "sand_quarry-6": {
+      "id": "sand_quarry"
+    },
+    "school_supply_depot-0": {
+      "id": "school_supply_depot"
+    },
+    "research_lab-5": {
+      "id": "research_lab"
+    },
+    "insula-13": {
+      "id": "insula"
+    },
+    "hut-23": {
+      "id": "hut"
+    },
+    "concrete_mixer-10": {
+      "id": "concrete_mixer"
+    },
+    "research_lab-6": {
+      "id": "research_lab"
+    },
+    "research_club-8": {
+      "id": "research_club"
+    },
+    "compactor_hut-0": {
+      "id": "compactor_hut"
+    },
+    "explorers_guild-16": {
+      "id": "explorers_guild"
+    },
+    "artisan_workshop-4": {
+      "id": "artisan_workshop"
+    },
+    "insula-14": {
+      "id": "insula"
+    },
+    "lumberjack-11": {
+      "id": "lumberjack"
+    },
+    "copper_mine-3": {
+      "id": "copper_mine"
+    },
+    "tin_mine-6": {
+      "id": "tin_mine"
+    },
+    "iron_mine-9": {
+      "id": "iron_mine"
+    },
+    "market-3": {
+      "id": "market"
+    },
+    "caravanserai-3": {
+      "id": "caravanserai"
+    },
+    "insula-15": {
+      "id": "insula"
+    },
+    "artisan_workshop-5": {
+      "id": "artisan_workshop"
+    },
+    "iron_smelter-10": {
+      "id": "iron_smelter"
+    },
+    "sculpture_studio-11": {
+      "id": "sculpture_studio"
+    },
+    "research_lab-7": {
+      "id": "research_lab"
+    },
+    "iron_smelter-11": {
+      "id": "iron_smelter"
+    },
+    "explorers_guild-17": {
+      "id": "explorers_guild"
+    },
+    "steam_drill_derrick-0": {
+      "id": "steam_drill_derrick"
+    },
+    "steam_drill_derrick-1": {
+      "id": "steam_drill_derrick"
+    },
+    "glassworks-9": {
+      "id": "glassworks"
+    },
+    "iron_smelter-12": {
+      "id": "iron_smelter"
+    },
+    "iron_smelter-13": {
+      "id": "iron_smelter"
+    },
+    "infusion_chamber-0": {
+      "id": "infusion_chamber"
+    },
+    "shaman_hut-2": {
+      "id": "shaman_hut"
+    },
+    "copper_kiln-12": {
+      "id": "copper_kiln"
+    },
+    "steam_works-2": {
+      "id": "steam_works"
+    },
+    "iron_smelter-14": {
+      "id": "iron_smelter"
+    },
+    "artisan_workshop-6": {
+      "id": "artisan_workshop"
+    },
+    "brass_foundry-1": {
+      "id": "brass_foundry"
+    },
+    "brass_foundry-2": {
+      "id": "brass_foundry"
+    },
+    "steam_engine_house-0": {
+      "id": "steam_engine_house"
+    },
+    "glassworks-10": {
+      "id": "glassworks"
+    },
+    "oil_tank-0": {
+      "id": "oil_tank"
+    },
+    "glassworks-11": {
+      "id": "glassworks"
+    },
+    "artisan_workshop-7": {
+      "id": "artisan_workshop"
+    },
+    "sand_quarry-7": {
+      "id": "sand_quarry"
+    },
+    "sand_quarry-8": {
+      "id": "sand_quarry"
+    },
+    "sand_quarry-9": {
+      "id": "sand_quarry"
     }
   },
   "buildingCounts": {
-    "hut": 23,
-    "lumberjack": 11,
+    "hut": 24,
+    "lumberjack": 12,
     "quarry": 15,
     "farm": 22,
     "shed": 14,
-    "shaman_hut": 2,
+    "shaman_hut": 3,
     "estate": 6,
     "pottery_studio": 17,
     "paper_mill": 13,
-    "library": 17,
+    "library": 18,
     "grain_silo": 10,
-    "copper_mine": 3,
-    "tin_mine": 6,
-    "copper_kiln": 12,
+    "copper_mine": 4,
+    "tin_mine": 7,
+    "copper_kiln": 13,
     "brazier": 4,
-    "explorers_guild": 16,
+    "explorers_guild": 18,
     "theatre": 14,
-    "academia": 10,
-    "iron_mine": 9,
-    "iron_smelter": 10,
+    "academia": 11,
+    "iron_mine": 10,
+    "iron_smelter": 15,
     "blacksmith": 3,
     "limestone_quarry": 7,
-    "concrete_mixer": 10,
-    "insula": 13,
-    "market": 2,
-    "caravanserai": 2,
-    "glassworks": 8,
-    "sand_quarry": 6,
+    "concrete_mixer": 11,
+    "insula": 16,
+    "market": 4,
+    "caravanserai": 4,
+    "glassworks": 12,
+    "sand_quarry": 10,
     "scriptorium": 8,
     "drama_guild": 3,
     "observatory": 2,
     "coal_mine": 6,
-    "research_club": 8,
+    "research_club": 9,
     "bessemer_converter": 3,
     "steelsmith": 1,
     "salon": 3,
-    "research_lab": 5,
+    "research_lab": 8,
     "painter_studio": 9,
-    "sculpture_studio": 10,
+    "sculpture_studio": 12,
     "steel_infusion_hall": 1,
     "zinc_mine": 4,
-    "brass_foundry": 1,
-    "artisan_workshop": 4,
-    "scrying_pavilion": 1
+    "brass_foundry": 3,
+    "artisan_workshop": 8,
+    "scrying_pavilion": 2,
+    "steam_works": 3,
+    "school_supply_depot": 1,
+    "compactor_hut": 1,
+    "steam_drill_derrick": 2,
+    "infusion_chamber": 1,
+    "steam_engine_house": 1,
+    "oil_tank": 1
   },
   "unlockedBuildings": [
     "hut",
@@ -1578,7 +1750,12 @@
     "brass_foundry",
     "artisan_workshop",
     "scrying_pavilion",
-    "steam_works"
+    "steam_works",
+    "steam_engine_house",
+    "compactor_hut",
+    "steam_drill_derrick",
+    "infusion_chamber",
+    "oil_tank"
   ],
   "researchedTechnologies": [
     "shamanist_mana_rituals",
@@ -1652,19 +1829,36 @@
     "diviner_dedication",
     "divination_heavens",
     "divination_deep",
-    "steam_parts"
+    "steam_parts",
+    "steam_engine",
+    "steam_bronze",
+    "steam_iron",
+    "steam_paper",
+    "steam_concrete",
+    "steam_steel",
+    "infused_warehouses",
+    "optimized_coal",
+    "steam_brass",
+    "influence_compaction",
+    "divination_oil",
+    "drill_oil",
+    "aether_infusion",
+    "shamanist_expansion_2",
+    "secure_energy_storage"
   ],
   "techLevels": {
     "steel_infuser": 1,
-    "diviner_dedication": 1
+    "diviner_dedication": 2,
+    "influence_compaction": 1
   },
   "researchQueue": [],
   "market": {
     "buys": {
-      "coffee": 1
+      "coffee": 1,
+      "glass": 1
     },
     "sells": {
-      "bronze": 4
+      "bronze": 7
     }
   },
   "rebirthPool": {
@@ -1676,8 +1870,8 @@
     "proto_diviners_staff": 1,
     "aether_siphon": 2
   },
-  "rebirthSpeciesSeed": "gkaz0vt0l4u4",
-  "discoverySeed": "w7epveaduj1y",
+  "rebirthSpeciesSeed": "9eck1cf1an53",
+  "discoverySeed": "xm0n9xsoakhz",
   "storyLog": [
     {
       "id": "0218d60c-6224-4853-addd-b3333a0012a8",
@@ -1883,7 +2077,7 @@
     {
       "id": "story-village-3-friendly",
       "type": "story",
-      "text": "(\u00c1sgarth) Finally. With a second monument in place - a grand nexus of science after your own heart - your people's works are all the more appealing. They agree to interchange ideas, and share a few \"parlor tricks\".\n\nAnd oh, what parlor tricks - there's latent energy, call it aether, infusing the air. Aristotle's revenge - the heavenly bodies are entirely real here. (You quietly muse to yourself - you, Dr Aether - surely, nominative determinism only goes so far. You shake your head; you have real work to do.)\n\nYou can barely use any trick to observe or measure it, but your own elves seem to have some natural skill in manipulating it, when guided and pressed to do so. Your mind whirls with ideas - perhaps if you go back in time yet again, you could work this aether in from the very start of your society.",
+      "text": "(Ásgarth) Finally. With a second monument in place - a grand nexus of science after your own heart - your people's works are all the more appealing. They agree to interchange ideas, and share a few \"parlor tricks\".\n\nAnd oh, what parlor tricks - there's latent energy, call it aether, infusing the air. Aristotle's revenge - the heavenly bodies are entirely real here. (You quietly muse to yourself - you, Dr Aether - surely, nominative determinism only goes so far. You shake your head; you have real work to do.)\n\nYou can barely use any trick to observe or measure it, but your own elves seem to have some natural skill in manipulating it, when guided and pressed to do so. Your mind whirls with ideas - perhaps if you go back in time yet again, you could work this aether in from the very start of your society.",
       "gameTime": 6609.999999996179,
       "rebirthNumber": 1,
       "autoShow": true,
@@ -1900,7 +2094,7 @@
     {
       "id": "story-village-3",
       "type": "story",
-      "text": "(\u00c1sgarth) These elves seem immediately aware of your status as a being of some instinctive power, endowed from your people's trust. It seems it will take more effort to earn their trust. You expect it's worth it - they seem yet more organized, disciplined, intelligent...and you see odd flashes of light in the distance. They have great capabilities they're clearly not sharing with strangers.",
+      "text": "(Ásgarth) These elves seem immediately aware of your status as a being of some instinctive power, endowed from your people's trust. It seems it will take more effort to earn their trust. You expect it's worth it - they seem yet more organized, disciplined, intelligent...and you see odd flashes of light in the distance. They have great capabilities they're clearly not sharing with strangers.",
       "gameTime": 5423.599999997258,
       "rebirthNumber": 1,
       "autoShow": true,
@@ -2064,17 +2258,17 @@
     "font": "hyperlegible",
     "shamanAttunement": {
       "mode": "all_remaining",
-      "fallbackDistrict": "Research District",
+      "fallbackDistrict": "Metalworks",
       "nextLoopFallbackDistrict": "Rural Countryside"
     },
     "story": {
       "maxRebirthEntries": 100
     }
   },
-  "peakPopulation": 216,
+  "peakPopulation": 251,
   "cumulativeGameDays": 907,
   "prestige": {
-    "faithPower": 2,
+    "faithPower": 3,
     "purchases": {
       "foundation_steel": 1,
       "foundation_productivity": 1,
@@ -2114,7 +2308,7 @@
       ]
     },
     "rebirthCount": 5,
-    "faithPowerEarned": 38,
+    "faithPowerEarned": 39,
     "skills": [
       "faith_instinct",
       "inspiring_faith",
@@ -2147,11 +2341,11 @@
     },
     "templeBoostTargets": {
       "temple_of_the_grand_forge": [
-        "philosopher",
-        "concrete_mixer_job"
+        "glassblower",
+        "iron_caster"
       ],
       "monument_of_the_unknown": [
-        "steelworker"
+        "playwright"
       ]
     },
     "faithSeenOptions": [
@@ -2297,29 +2491,32 @@
       "drill_oil",
       "aether_infusion",
       "aether_crystallization",
-      "steel_infuser"
+      "steel_infuser",
+      "infused_warehouses",
+      "secure_energy_storage"
     ]
   },
   "monuments": {
     "temple_of_the_grand_forge": {
-      "completed": 1,
-      "progress": 13,
-      "building": true,
-      "target": 2,
-      "lastStepTime": 4000.199999998553
+      "completed": 2,
+      "progress": 0,
+      "building": false,
+      "target": 3,
+      "lastStepTime": 4976.199999997665
     },
     "monument_of_the_unknown": {
       "completed": 1,
-      "progress": 0,
-      "building": false,
-      "lastStepTime": 3867.5999999986734
+      "progress": 7,
+      "building": true,
+      "lastStepTime": 5183.199999997477,
+      "target": 2
     },
     "temple_of_the_muse": {
       "completed": 0,
-      "progress": 2,
+      "progress": 88,
       "building": true,
-      "target": 1,
-      "lastStepTime": 3976.799999998574
+      "target": 2,
+      "lastStepTime": 5185.399999997475
     }
   },
   "compaction": {
@@ -2327,12 +2524,12 @@
     "progress": 0,
     "building": false
   },
-  "worldMana": 19.24902995417964,
-  "worldManaSeed": "xreq8fw4i20l",
-  "lastPulseTime": 3960,
+  "worldMana": 45.17938625251985,
+  "worldManaSeed": "ze9nu620a3sh",
+  "lastPulseTime": 5160,
   "firstManaPulseDone": true,
   "aetherFloor": 29,
-  "shamanDistrict": "Cultural District",
+  "shamanDistrict": "Crafts",
   "exploration": {
     "villages": [
       {
@@ -2349,7 +2546,7 @@
       },
       {
         "id": "village-4",
-        "status": "undiscovered"
+        "status": "friendly"
       },
       {
         "id": "village-5",
