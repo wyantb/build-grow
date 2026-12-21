@@ -110,7 +110,7 @@ export const SPECIES: SpeciesType[] = [
       manaSensitivity: 5,
       faithEfficiency: 5,
     },
-    foodConsumption: 0.025,
+    foodConsumption: 0.0625,
     baseResearch: 0.02,
   },
   {
@@ -127,7 +127,7 @@ export const SPECIES: SpeciesType[] = [
       manaSensitivity: 100,
       faithEfficiency: 75,
     },
-    foodConsumption: 0.020,
+    foodConsumption: 0.05,
     baseResearch: 0.022,
   },
   {
@@ -144,7 +144,7 @@ export const SPECIES: SpeciesType[] = [
       manaSensitivity: 75,
       faithEfficiency: 100,
     },
-    foodConsumption: 0.019,
+    foodConsumption: 0.0475,
     baseResearch: 0.024,
   },
 ];

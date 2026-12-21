@@ -165,7 +165,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // uncapped
     canDefault: true,
     buildingId: null,
-    production: { food: 0.025 },
+    production: { food: 0.0625 },
     consumption: ZERO,
   },
   settler: {
@@ -175,8 +175,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // uncapped
     canDefault: true,
     buildingId: null,
-    // Per tick (5 ticks/sec): 0.5/5=0.1 wood, 0.2/5=0.04 stone, 0.1/5=0.02 food
-    production: { wood: 0.1, stone: 0.04, food: 0.01 },
+    production: { wood: 0.1, stone: 0.04, food: 0.025 },
     consumption: ZERO,
   },
   lumberjack: {
@@ -206,8 +205,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'farm',
-    // 2.5 × old DEFAULT_CONSUMPTION (0.025) = 0.0625 food/tick
-    production: { food: 0.08 },
+    production: { food: 0.2 },
     consumption: ZERO,
   },
   merchant: {

@@ -3,7 +3,7 @@
 exports[`market trade value snapshot > lists the units and gold of one trade position per tick 1`] = `
 "
 resource           rarity    units/tick      buy gold     sell gold
-food                    1         0.500         0.300         0.150
+food                  0.5         1.000         0.375         0.188
 wood                    1         0.500         0.338         0.169
 stone                   1         0.500         0.488         0.244
 copper                  3         0.167         0.625         0.313
