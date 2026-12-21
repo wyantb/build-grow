@@ -8,7 +8,7 @@ import type { InfluenceKey } from './monuments.js';
 
 /**
  * The compaction project's def: the job whose workers build it. A project that
- * is switched on (or has a target) while this job has no workers makes no
+ * is switched on while this job has no workers makes no
  * progress, which raises the `unstaffed_project` job warning.
  */
 export const COMPACTION_PROJECT = {

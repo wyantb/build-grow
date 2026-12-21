@@ -25,9 +25,9 @@ export interface JobWarning {
  * A staffed compactor warns while the compaction project is toggled off, since
  * the compactor then makes no progress.
  *
- * A project that is switched on or has a target (the compaction project) while
- * the job that builds it has no workers warns on that job, since it makes no
- * progress.
+ * A project that is switched on (the compaction project) while the job that
+ * builds it has no workers warns on that job, since it makes no progress. A
+ * paused project does not warn, even with a target set.
  *
  * A staffed diviner warns while the aether reaching them is below what they
  * need to work, since they then boost nothing.
@@ -80,7 +80,7 @@ export function getJobWarnings(state: WorldState): JobWarning[] {
 
   const compaction = state.compaction;
 
-  if ((compaction.building || compaction.target !== undefined) && !((state.jobs[COMPACTION_PROJECT.jobId]?.workers ?? 0) > 0)) {
+  if (compaction.building && !((state.jobs[COMPACTION_PROJECT.jobId]?.workers ?? 0) > 0)) {
     warnings.push({ kind: 'unstaffed_project', jobId: COMPACTION_PROJECT.jobId });
   }
 

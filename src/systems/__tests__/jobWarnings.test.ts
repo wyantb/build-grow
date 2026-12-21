@@ -90,13 +90,13 @@ describe('job warnings: unstaffed project', () => {
     expect(getJobWarnings(state)).not.toContainEqual(unstaffed);
   });
 
-  it('warns for a target set in advance even with the toggle off', () => {
+  it('does not warn for a target set in advance while the toggle is off', () => {
     expect.assertions(1);
     const state = createTestWorld({});
 
     state.compaction = { completed: 0, progress: 0, building: false, target: 2 };
 
-    expect(getJobWarnings(state)).toContainEqual(unstaffed);
+    expect(getJobWarnings(state)).not.toContainEqual(unstaffed);
   });
 
   it('does not warn while the project is off with no target', () => {
