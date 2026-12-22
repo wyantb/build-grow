@@ -1,4 +1,5 @@
 import type { ResourceOptional } from './resources.js';
+import { SKILLS } from './skills.js';
 import { STORIES } from './story.js';
 
 /**
@@ -32,6 +33,8 @@ export const ROCKET = {
   /** Held in stock and spent on launch; it takes a row of Oil Tanks to store it. */
   launchCost: { infused_oil: 10_000 } as ResourceOptional,
   launchStoryTriggerId: STORIES.rocketLaunch.id,
+  /** The skill the launch grants. */
+  launchSkillId: SKILLS.quest_for_power.id,
   stages: [
     {
       id: 'engine',

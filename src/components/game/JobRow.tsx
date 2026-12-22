@@ -316,13 +316,13 @@ const getJobTooltip = (
   // actually lifts output above the stat-only result.
   const boosts = producedResource
     ? engine.getJobProductionBoosts(jobId, producedResource[0] as ResourceEnum)
-    : { tool: 1, faith: 1, temple: 1, district: 1 };
+    : { tool: 1, faith: 1, temple: 1, district: 1, challenge: 1 };
   const resourceBoost = engine.getJobResourceBoost(jobId);
   const granted = JOBS[jobId]?.boosts?.byTech ? engine.getGranterBreakdown(jobId) : null;
   const perSecond = (perTick: number): string => (perTick * TICKS_PER_SECOND).toFixed(2);
   const netPerWorker = producedResource
     ? producedResource[1] * primaryFactor * secondaryFactor
-      * boosts.tool * boosts.faith * boosts.temple * boosts.district
+      * boosts.tool * boosts.faith * boosts.temple * boosts.district * boosts.challenge
     : 0;
   // Each side product gets one line with the same stat factors and the
   // engine's boosts for that resource.
@@ -331,7 +331,7 @@ const getJobTooltip = (
 
     return {
       name: RESOURCES[key as ResourceEnum]?.name ?? key,
-      perTick: rate * primaryFactor * secondaryFactor * b.tool * b.faith * b.temple * b.district,
+      perTick: rate * primaryFactor * secondaryFactor * b.tool * b.faith * b.temple * b.district * b.challenge,
     };
   });
 
@@ -387,6 +387,11 @@ const getJobTooltip = (
           {boosts.district > 1 && (
             <div class="tooltip-stat">
               {`× ${boosts.district.toFixed(2)} (shaman aether)`}
+            </div>
+          )}
+          {boosts.challenge > 1 && (
+            <div class="tooltip-stat">
+              {`× ${boosts.challenge.toFixed(2)} (challenges)`}
             </div>
           )}
           <div class="tooltip-stat">

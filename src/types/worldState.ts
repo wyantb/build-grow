@@ -525,6 +525,14 @@ export const PrestigeSchema = z.object({
    * researched techs.
    */
   discoveredTechnologies: z.array(z.string()).default([]),
+  /**
+   * The challenge the player is in (a `data/challenges.ts` id), or null. It
+   * outlives the world: a normal loop keeps it until its goal is met or the
+   * player cancels it.
+   */
+  activeChallenge: z.string().nullable().default(null),
+  /** Completions per challenge id. It never resets. */
+  challengeCompletions: z.record(z.string(), z.number()).default({}),
 });
 
 export type Prestige = z.infer<typeof PrestigeSchema>;
@@ -915,6 +923,8 @@ export const createInitialState = (): WorldState => {
       faithSeenOptions: [],
       compactionDone: false,
       discoveredTechnologies: [],
+      activeChallenge: null,
+      challengeCompletions: {},
     },
     monuments: Object.fromEntries(MONUMENTS.map((m) => [m.id, { completed: 0, progress: 0, building: false }])),
     compaction: { completed: 0, progress: 0, building: false },

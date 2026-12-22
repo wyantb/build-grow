@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getJobCategoryPills } from '../jobs.js';
-import { RESOURCES, type ResourceEntry } from '../resources.js';
+import { RESOURCES, isManufacturedCategory, type ResourceEntry } from '../resources.js';
 
 describe('getJobCategoryPills', () => {
   it('derives a single raw pill for a raw-material producer', () => {
@@ -97,7 +97,7 @@ describe('manufactured resource tiers (catalog invariant)', () => {
     expect.assertions(17);
     for (const key of Object.keys(RESOURCES) as Array<keyof typeof RESOURCES>) {
       const entry = RESOURCES[key] as ResourceEntry;
-      if (entry.category !== 'manufactured') { continue; }
+      if (!isManufacturedCategory(entry.category)) { continue; }
       expect(entry.tier, `${key} should have a tier`).toBeGreaterThanOrEqual(1);
     }
   });
@@ -106,7 +106,7 @@ describe('manufactured resource tiers (catalog invariant)', () => {
     expect.assertions(22);
     for (const key of Object.keys(RESOURCES) as Array<keyof typeof RESOURCES>) {
       const entry = RESOURCES[key] as ResourceEntry;
-      if (entry.category === 'manufactured') { continue; }
+      if (isManufacturedCategory(entry.category)) { continue; }
       expect(entry.tier, `${key} should not have a tier`).toBeUndefined();
     }
   });

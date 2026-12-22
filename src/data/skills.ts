@@ -120,6 +120,12 @@ export const SKILLS = {
     description: 'You learned, divining for oil, that it will not keep: left unstabilized it dissipates from storage.',
     hidden: true,
   },
+  quest_for_power: {
+    id: 'quest_for_power',
+    name: 'Quest for Power',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'You have left the world once, and know you can do it again. You may start a loop under a challenge: nothing carried over but what you know, and a lasting reward for reaching space once more.',
+  },
   research_skill: {
     id: 'research_skill',
     name: 'Research',

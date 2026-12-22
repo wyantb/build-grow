@@ -1,8 +1,10 @@
 # Challenges
 
-Status: ideas only, nothing here is decided or built. Challenges are the
-game's main long-term lever: a repeatable loop with a rule changed, a goal,
-and a reward that survives. Every number below is a placeholder.
+Status: the Plain Rebirth Challenge is built (the Basic Restart Challenge,
+`CHALLENGES` in `src/data/challenges.ts`); every other challenge below is
+ideas only. Challenges are the game's main long-term lever: a repeatable loop
+with a rule changed, a goal, and a reward that survives. Every number below is
+a placeholder.
 // TODO BRIAN: every count, percentage and reward here is a placeholder.
 
 Each challenge lists its **Type** (what the loop resets), **Restrictions**,
@@ -40,13 +42,47 @@ unlock a new species (species will start getting FP buys to multiply against the
   `monuments.md`): the Arcane (aether), the Trader (commerce), the Mystic
   (faith). A military monument is only a maybe.
 
+## How challenges work (built)
+
+- **Defs.** A `ChallengeDef` names its picker `tab` (`CHALLENGE_TABS`), its
+  `goal`, its `limit` and its `reward`. A later tab is a new entry in the tab
+  list plus defs that name it.
+- **Starting.** Having the `quest_for_power` skill (granted by the rocket
+  launch, see `rocket.md`) and being in no challenge shows a Challenge Loop
+  button on the Time Travel view's Confirm tab, beside Loop. It opens a picker
+  with a tab per group; each challenge shows its description, completions out
+  of limit and a Start button. Start is `confirmRebirth(challengeId)`: the
+  ordinary time travel (same composition) under the standard challenge reset.
+  Equipment and the aether floor are not bought, so unallocated compacted
+  influence does not block it.
+- **Active challenge.** `prestige.activeChallenge` outlives the world. A
+  normal Loop keeps it; the Challenge Loop button is hidden while one is
+  active.
+- **Completion.** When the goal is met (the rocket launches) the challenge's
+  completion count in `prestige.challengeCompletions` goes up, the challenge
+  ends and no story beat fires. A challenge at its limit cannot be started.
+- **Cancelling.** From the Time Travel view or the City Center, after a
+  confirm dialog, `cancelChallenge()` ends the active challenge with no
+  completion and no reward, and leaves the world as it is. Regular loop rules
+  apply again.
+- **Production reward.** `getChallengeMultiplierState` reads each completion
+  as `reward.perCompletion` on the reward's resource category, and the
+  completion that reaches the limit multiplies the whole bonus by
+  `reward.limitMultiplier`. It is a multiplier on production only, applied
+  with the engine's per-resource production multipliers, so it multiplies with
+  Faith buys and every other boost. Job tooltips show it as its own
+  "challenges" line. It applies to `manufactured` resources only: the
+  `aetherManufactured` infuser outputs get no challenge bonus.
+
 ## Plain Rebirth Challenge (PBC)
+
+Built as the Basic Restart Challenge (`basic_restart`, tab Normal).
 
 Type: Standard challenge reset.
 Restrictions: None.
 Goal: reach space, once again!
 Limit: 10 repeat count.
-Reward: +1% manufactured resource production per challenge completed.
+Reward: +2% manufactured resource production per challenge completed.
 Doubled upon hitting the 10th completion.
 
 AI Ideas: Let each completion also lower the research cost of one era a little, so ten clears feel like mastery of the whole tree rather than only a production bump. Pace the clears with a par time (reach space in under X hours) and give a small bonus for beating it, so repeat runs have a reason to be tighter.

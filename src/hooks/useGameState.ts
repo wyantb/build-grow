@@ -27,6 +27,8 @@ import { isSkillHidden } from '../data/skills.js';
 import type { WiSlotEffect, WiPanelRow, ResearchQueueWarning, TempleBoostSlot } from '../systems/engineLogic.js';
 import { getShamanBoostState } from '../systems/manaSystem.js';
 import { buildDebugState, consumeDebugTakeover } from '../utils/debugState.js';
+import { CHALLENGES } from '../data/challenges.js';
+import { canStartChallengeLoopState, canStartChallengeState } from '../systems/challenges.js';
 import { canRebirthState, isRebirthUnlockedState, isTechnologyResearchedState, getTechLevelState, getTechMaterialCostState, getTechResearchCostState, isResourceRevealedByVillageState, getWiPanelRows as getWiPanelRowsState, canResearchState, canAffordResearchState, canQueueTechState, isTechRememberedState, hasResearchQueueState, getResearchQueueWarningsState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, isMarketBuiltState, getMerchantCountState, getCaravanseraiCountState, getMarketTradeCapacityState, getFreeTradesState } from '../systems/engineLogic.js';
 
 /** Write the settings into the store leaf by leaf, so every reader reacts. */
@@ -66,6 +68,21 @@ const syncArray = <T, >(target: T[], source: T[]): void => {
 
   if (target.length > source.length) {
     target.splice(source.length, target.length - source.length);
+  }
+};
+
+/**
+ * Mirror the challenge standing: the active challenge and every challenge's
+ * completions. Each challenge's key is written even at zero, because a store
+ * reader of a key that did not exist yet is never notified.
+ */
+const syncChallenges = (state: WorldState, engineState: WorldState): void => {
+  state.prestige.activeChallenge = engineState.prestige.activeChallenge ?? null;
+  for (const challenge of CHALLENGES) {
+    const completions = engineState.prestige.challengeCompletions?.[challenge.id] ?? 0;
+    if (state.prestige.challengeCompletions[challenge.id] !== completions) {
+      state.prestige.challengeCompletions[challenge.id] = completions;
+    }
   }
 };
 
@@ -375,6 +392,7 @@ export const useGameState = () => {
       syncArray(state.prestige.discoveredTechnologies, engineState.prestige.discoveredTechnologies);
       syncArray(state.researchQueue, engineState.researchQueue);
       syncInfluenceHistory(state, engineState);
+      syncChallenges(state, engineState);
 
       // Village status, leaf by leaf so Diplomacy reacts to a discovery.
       for (const village of engineState.exploration.villages) {
@@ -477,6 +495,7 @@ export const useGameState = () => {
       state.prestige.discoveredTechnologies = [...engineState.prestige.discoveredTechnologies];
       state.researchQueue = [...engineState.researchQueue];
       syncInfluenceHistory(state, engineState);
+      syncChallenges(state, engineState);
 
       state.exploration.villages = engineState.exploration.villages.map((v) => ({ ...v }));
 
@@ -652,8 +671,8 @@ export const useGameState = () => {
    *
    * The world is replaced by a new one, so the store is replaced to match.
    */
-  const confirmRebirth = (): boolean => {
-    const confirmed = gameEngine.confirmRebirth();
+  const confirmRebirth = (challengeId?: string): boolean => {
+    const confirmed = gameEngine.confirmRebirth(challengeId);
 
     if (!confirmed) {
       return false;
@@ -662,6 +681,27 @@ export const useGameState = () => {
     replaceEngineState();
 
     return true;
+  };
+
+  /** The id of the challenge the player is in, or null. */
+  const getActiveChallengeId = (): string | null => state.prestige.activeChallenge ?? null;
+
+  /** How many times a challenge has been completed. */
+  const getChallengeCompletions = (challengeId: string): number =>
+    state.prestige.challengeCompletions[challengeId] ?? 0;
+
+  /** Whether the Challenge Loop button shows: the avatar has the skill and is in no challenge. */
+  const canStartChallengeLoop = (): boolean => canStartChallengeLoopState(state);
+
+  /** Whether a challenge can be started now. */
+  const canStartChallenge = (challengeId: string): boolean => canStartChallengeState(state, challengeId);
+
+  /** Give up the active challenge; no reward is granted and the world is left as it is. */
+  const cancelChallenge = (): boolean => {
+    const cancelled = gameEngine.cancelChallenge();
+    mirrorEngineState();
+
+    return cancelled;
   };
 
   /** The equipment the next world will wear while a rebirth is pending, else this world's. */
@@ -2097,6 +2137,11 @@ export const useGameState = () => {
     getPendingRebirth,
     beginRebirth,
     confirmRebirth,
+    getActiveChallengeId,
+    getChallengeCompletions,
+    canStartChallengeLoop,
+    canStartChallenge,
+    cancelChallenge,
     getRebirthPool,
     getOwnedEquipment,
     getUnallocatedCompactedInfluence,

@@ -172,8 +172,14 @@ manufactured good that is not a cultural product. Each job clears the manufactur
 | Resource | Category | Produced by | Tradeable |
 |----------|----------|-------------|-----------|
 | Oil | rawMaterial | oil_driller (Steam Drill Derrick) | no |
-| Infused Oil | manufactured | infuser (Infusion Chamber) | no |
-| Infused Steel | manufactured | steel_infuser (Steel Infusion Hall) | no |
+| Infused Oil | aetherManufactured | infuser (Infusion Chamber) | no |
+| Infused Steel | aetherManufactured | steel_infuser (Steel Infusion Hall) | no |
+
+`aetherManufactured` (`AETHER_MANUFACTURED_RESOURCES`) is the infusers'
+category. It counts as manufactured everywhere (influence from overflow and
+co-production, job pills with their tier, panel lists) except the production
+boosts that target `manufactured`: the Faith productivity buys and the
+challenge reward leave it out.
 
 Base factors, rarities, City Center storage and the oil half-life live on the
 resource defs; the infused steel numbers are placeholders. Oil's half-life is

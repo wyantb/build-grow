@@ -1,5 +1,5 @@
 import type { Job, ResourceOptional } from '../types/worldState.js';
-import { RESOURCES, type ResourceEnum } from './resources.js';
+import { RESOURCES, isManufacturedCategory, type ResourceEnum } from './resources.js';
 import { getUnitsPerTrade } from './market.js';
 import type { BuildingId } from './buildings.js';
 import type { JobStats } from '../systems/stats.js';
@@ -1093,10 +1093,11 @@ export const getJobCategoryPills = (jobId: string): JobCategoryPill[] => {
     if (!entry) { continue; }
     if (entry.category === 'rawMaterial') {
       hasRaw = true;
-    } else if (entry.category === 'manufactured') {
+    } else if (isManufacturedCategory(entry.category)) {
       hasManufactured = true;
-      if ((entry.tier ?? 0) > manufacturedTier) {
-        manufacturedTier = entry.tier ?? 0;
+      const tier = (entry as { tier?: number }).tier ?? 0;
+      if (tier > manufacturedTier) {
+        manufacturedTier = tier;
       }
     } else if (entry.category === 'metaphysical') {
       hasScientific = true;

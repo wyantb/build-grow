@@ -53,5 +53,7 @@ description.
 After every stage is finished, the Launch action needs `ROCKET.launchCost` held
 in stock (infused oil; Oil Tanks hold it), spends it, sets
 `WorldState.rocket.launched` and fires the launch story beat
-(`ROCKET.launchStoryTriggerId`, once ever). The launch does nothing else yet: it
-does not touch time travel or any other system.
+(`ROCKET.launchStoryTriggerId`, once ever). The launch grants the
+`quest_for_power` skill (`ROCKET.launchSkillId`), which opens the Challenge
+Loop, and completes the active challenge whose goal is the launch (see
+`challenges.md`). It does not touch time travel itself.

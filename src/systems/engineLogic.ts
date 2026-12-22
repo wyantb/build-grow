@@ -305,6 +305,7 @@ export function getCityVaultAddendState(state: WorldState, resource: CappedResou
  * repeatable and flat-cost-forever. Foundation Craftsmanship is the one-time,
  * cheaper early copy of a Craftsmanship buy (+5% manufactured), stacking with
  * it. Applied to production only, never to consumption, and only to raw-material and manufactured resources
+ * (the aether-manufactured infuser outputs get none)
  * (research and other metaphysical production are excluded). Stacks
  * multiplicatively with stat and tool boosts; see `game_design/rebirth.md`
  * (Faith Power). Given a raw `resource`, its Single Yield multiplier stacks

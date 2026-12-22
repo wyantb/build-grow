@@ -144,6 +144,8 @@ const MIGRATIONS: Migration[] = [
         faithSeenOptions: [],
         compactionDone: false,
         discoveredTechnologies: [],
+        activeChallenge: null,
+        challengeCompletions: {},
       },
     }),
   },
@@ -264,6 +266,8 @@ export const serializeState = (state: WorldState): SavePayload => {
       faithSeenOptions: [...(state.prestige.faithSeenOptions ?? [])],
       compactionDone: state.prestige.compactionDone ?? false,
       discoveredTechnologies: [...state.prestige.discoveredTechnologies],
+      activeChallenge: state.prestige.activeChallenge ?? null,
+      challengeCompletions: { ...(state.prestige.challengeCompletions ?? {}) },
     },
     monuments: Object.fromEntries(
       Object.entries(state.monuments).map(([id, m]) => [id, { ...m }]),
@@ -531,6 +535,8 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
       // A save written before the ledger existed knows only this world's
       // researched techs; the engine folds those in on load.
       discoveredTechnologies: [...(payload.prestige.discoveredTechnologies ?? [])],
+      activeChallenge: payload.prestige.activeChallenge ?? null,
+      challengeCompletions: { ...(payload.prestige.challengeCompletions ?? {}) },
     }
     : freshPrestige;
 

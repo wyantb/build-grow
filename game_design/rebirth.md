@@ -54,7 +54,12 @@ Five tabs:
   14) and the banked total, plus the catalog of permanent point-buys. The
   player spends here before confirming; the buys apply to the next world.
   See the "Faith Power" section below.
-- **Confirm.** Where the player carries the time travel out.
+- **Confirm.** Where the player carries the time travel out. The Loop button
+  does it with the regular rules. With the `quest_for_power` skill, and while
+  no challenge is active, a Challenge Loop button beside it opens the
+  challenge picker and carries the time travel out under that challenge's
+  standard reset instead (see `challenges.md`). While a challenge is active a
+  cancel button takes its place, behind a confirm dialog.
   The elf is on offer only once the first village is friendly: a village's
   `friendlyBoost.rebirthSpecies` (e.g. `{ elf: 1 }` for the first village and `{ gnome: 1 }` for the fourth, Per-Thoth) adds
   that many lives of the species to the time travel pool each time a time travel
@@ -114,6 +119,9 @@ the tick; it is a ledger. It holds:
   friendship grants `mana_instinct`; the first monument grants `inspiring_faith`;
   researching Electricity grants the hidden `electric_useless`, which is never
   announced in the story log).
+- `activeChallenge` — the id of the challenge the player is in, or null. It
+  survives a normal Loop.
+- `challengeCompletions` — completions per challenge id. Never resets.
 - `boostPreferences` — the player's wrench choices for configurable booster
   jobs (the steam engineer): job id, target tech id, on or off. They survive
   time travel; see `jobs.md`.
@@ -151,7 +159,7 @@ monument defs for Devotion); this table names the mechanism.
 | Foundation - Steel | once | Grants the Steel skill (later post-coal-mining techs will require it) |
 | Foundation Storage | once | Percentage boost to non-research storage caps |
 | Foundation Research Cap | once | Percentage boost to the research storage cap |
-| Foundation Productivity | once | Percentage boost to raw and manufactured production |
+| Foundation Productivity | once | Percentage boost to raw and manufactured production (not the aether-manufactured infuser outputs) |
 | Foundation Craftsmanship | once | Percentage boost to manufactured production; the early, cheap copy of a Craftsmanship buy, which stacks with it |
 | Foundation - Shamanist Aether Rituals | once | Needs the `mana_instinct` skill to be offered. Grants the `shamanism` skill, which opens the Shamanist Aether Rituals tech (see `mana.md`) |
 | Foundation - Informed Infusion | once | Needs the `aether_study` skill (village 6, friendly) to be offered. Grants the hidden `informed_infusion` skill, which opens the Influenced Infusions tech (see `mana.md`) |
@@ -159,7 +167,7 @@ monument defs for Devotion); this table names the mechanism.
 | Scholarship | forever | Percentage boost to research storage cap per buy |
 | Insight | forever | Percentage boost to research production per buy; multiplies the tick's whole research yield like the librarian and stacks multiplicatively with it. Yield and Craftsmanship never touch research |
 | Yield | forever | Percentage boost to raw material productivity per buy |
-| Craftsmanship | forever | Percentage boost to manufactured resource productivity per buy |
+| Craftsmanship | forever | Percentage boost to manufactured resource productivity per buy (not the aether-manufactured infuser outputs) |
 | Single Yield | levels per raw resource | Boosts production of one raw resource per level; the final level doubles the total boost |
 | Lineage | per-species-per-stat | Raises one species stat |
 | City Vault | per-resource | Flat storage for one resource, at an exponentially rising cost |
@@ -406,7 +414,9 @@ Aether Crystallization tech (see `technology.md`). The **Aether Siphon** has no 
 has a Diffusing Aether section: `<` and `>` choose a floor (`setAetherFloor`),
 priced in crystals by `getAetherFloorCost` (see `mana.md`), held on
 `pendingRebirth.aetherFloor`. Confirming carries the crystals, less the floor's
-cost, and starts the next world with `aetherFloor`.
+cost, and starts the next world with `aetherFloor`. A Challenge Loop buys no
+floor, and its standard reset zeroes the crystals, the equipment and the World
+Influence history.
 
 **Effects are data.** An `EquipmentEffect` is one of three kinds.
 `resourceProduction` is a multiplier: every job's production of one resource is

@@ -28,10 +28,12 @@ import { getSkill } from '../data/skills.js';
 import { ensureMonumentEntries, getMonumentType, INFLUENCE_HISTORY_DEPTH, INFLUENCE_KEYS, type InfluenceKey, monumentGrantsFaith, MONUMENT_STEPS, MONUMENTS } from '../data/monuments.js';
 import { TECHNOLOGIES, getTechnology } from '../data/technologies.js';
 import type { TechnologyEntry } from '../data/technologies.js';
-import { CAPPED_RESOURCES, type CappedResource, EMPTY_RESOURCE_BASE, getProductionInfluenceShares, RESOURCES, RESOURCE_DISPLAY_ORDER, type ResourceEnum, type ResourceEntry } from '../data/resources.js';
+import { CAPPED_RESOURCES, type CappedResource, EMPTY_RESOURCE_BASE, isManufacturedCategory, getProductionInfluenceShares, RESOURCES, RESOURCE_DISPLAY_ORDER, type ResourceEnum, type ResourceEntry, type ResourceCategory } from '../data/resources.js';
 import { FAITH_BUYS, simpleFaithBuyCost, type SimpleFaithBuyId, cityVaultBuyKey, cityVaultCost, lineageBuyKey, lineageCost, tradePartnerBuyKey, tradePartnerCost, EXTRA_TRADE_ROUTES_BUY_ID, devotionBuyKey, devotionMaxLevel, getSmithPerk, SMITH_PERK_MAX_LEVEL, smithPerkBuyKey, SINGLE_YIELD_MAX_LEVEL, SINGLE_YIELD_RESOURCES, isResourceEverDiscovered, singleYieldBuyKey, TRADE_PARTNER_ELIGIBLE_RESOURCES, CITY_VAULT_FLAT_STORAGE, CITY_VAULT_ELIGIBLE_RESOURCES, LINEAGE_STAT_GAIN, faithPurchaseName, faithPurchaseDescription, isRepeatableFaithPurchase, type FaithPurchase, type FaithTabId } from '../data/faithBuys.js';
 import type { StatName } from '../data/species.js';
 import { createSeededSource } from './seededRandom.js';
+import type { ChallengeDef, ChallengeGoal } from '../data/challenges.js';
+import { canStartChallengeState, getChallengeCompletionsState, getChallengeMultiplierState, getActiveChallengeState } from './challenges.js';
 import { getAetherFloorCost, MANA_FIRST_PULSE_TIME, MANA_HALF_LIFE, MANA_PULSE_BASE, MANA_PULSE_INTERVAL, MANA_PULSE_SPREAD, isAttunementMode, isBoostableDistrict } from '../data/mana.js';
 import type { ResearchQueueWarning } from './engineLogic.js';
 import type { ShamanAttunement } from '../data/mana.js';
@@ -1496,7 +1498,8 @@ class GameEngine {
    * The per-resource production multipliers the tick, the rate panel and the
    * breakdown share, so they never diverge: any resource in the influence
    * category that a job produces directly takes the influence accrual
-   * multiplier. Influence from co-production (`computeProductionInfluence`)
+   * multiplier, and every resource takes its equipment and challenge reward
+   * multipliers. Influence from co-production (`computeProductionInfluence`)
    * and from overflow carries the accrual multiplier in its own derivation,
    * not here. The per-job boosts (temple, shaman) are applied per job.
    */
@@ -1504,8 +1507,10 @@ class GameEngine {
     const accrualMult = getInfluenceAccrualMultiplierState(this.state);
     const mult: Partial<Record<string, number>> = {};
     for (const key of RESOURCE_DISPLAY_ORDER) {
-      mult[key] = (getResourceCategory(key) === 'influence' ? accrualMult : 1)
-        * getEquipmentResourceMultiplier(this.state.equipment, key);
+      const category = getResourceCategory(key);
+      mult[key] = (category === 'influence' ? accrualMult : 1)
+        * getEquipmentResourceMultiplier(this.state.equipment, key)
+        * getChallengeMultiplierState(this.state, category);
     }
 
     return mult;
@@ -1538,7 +1543,7 @@ class GameEngine {
       let shares = getProductionInfluenceShares(entry);
       let factor = entry.baseFactor;
       if (shares.length === 0 && coGeneratesProduction && entry.capped
-        && (entry.category === 'rawMaterial' || entry.category === 'manufactured')) {
+        && (entry.category === 'rawMaterial' || isManufacturedCategory(entry.category))) {
         // Production Influence: raw and manufactured production pays
         // production influence as it is produced, at the overflow rate.
         shares = [['production_influence', 1]];
@@ -2313,7 +2318,7 @@ class GameEngine {
         // at production; its overflow must not also become production
         // influence, or it would be counted twice.
         continue;
-      } else if (coGeneratesProduction && (category === 'rawMaterial' || category === 'manufactured')) {
+      } else if (coGeneratesProduction && (category === 'rawMaterial' || isManufacturedCategory(category))) {
         // With Production Influence owned, raw and manufactured resources
         // co-produce their influence (capped multiplier included), so their
         // overflow pays nothing more.
@@ -2321,7 +2326,7 @@ class GameEngine {
       } else if (category === 'rawMaterial') {
         productionGained += overflow * (entry.baseFactor / RAW_INFLUENCE_MOD) * getCappedInfluenceMultiplier(this.state)
           + this.capBonusPerTick('production_influence', cap);
-      } else if (category === 'manufactured') {
+      } else if (isManufacturedCategory(category)) {
         productionGained += overflow * entry.baseFactor * getCappedInfluenceMultiplier(this.state)
           + this.capBonusPerTick('production_influence', cap);
       }
@@ -3155,16 +3160,29 @@ class GameEngine {
    * The world is replaced by a new one, built from the player's chosen
    * composition. The pool carries into the new world as the player left it.
    * Jobs are auto-staffed by species quality.
+   *
+   * With a `challengeId` the loop starts that challenge under the standard
+   * challenge reset (`game_design/challenges.md`): the compacted influence
+   * need not be allocated, and the new world gets no equipment, no aether
+   * floor, no aether crystals and no World Influence history. Skills, Faith
+   * Power, Faith buys and the species pool carry as in any time travel.
    */
-  confirmRebirth(): boolean {
+  confirmRebirth(challengeId?: string): boolean {
     const pending = this.state.pendingRebirth;
 
     if (!pending) {
       return false;
     }
 
-    // Every compacted influence must be spent on equipment first.
-    if (this.getUnallocatedCompactedInfluence() > 0) {
+    const startsChallenge = challengeId !== undefined;
+
+    if (startsChallenge && !canStartChallengeState(this.state, challengeId)) {
+      return false;
+    }
+
+    // Every compacted influence must be spent on equipment first, unless the
+    // challenge reset drops it.
+    if (!startsChallenge && this.getUnallocatedCompactedInfluence() > 0) {
       return false;
     }
 
@@ -3175,14 +3193,16 @@ class GameEngine {
 
     // The next world wears what this rebirth compacted; this world's
     // equipment is not preserved.
-    next.equipment = { ...(pending.equipment ?? {}) };
+    next.equipment = startsChallenge ? {} : { ...(pending.equipment ?? {}) };
 
     // The aether crystals carry, less what bought the next world's aether
-    // floor.
-    const floor = pending.aetherFloor ?? 0;
+    // floor. The challenge reset clears both.
+    const floor = startsChallenge ? 0 : pending.aetherFloor ?? 0;
 
     next.aetherFloor = floor;
-    next.resources.aether_crystals = this.state.resources.aether_crystals - getAetherFloorCost(floor);
+    next.resources.aether_crystals = startsChallenge
+      ? 0
+      : this.state.resources.aether_crystals - getAetherFloorCost(floor);
 
     // The birth and discovery seeds carry on from where the old world left it.
     next.rebirthSpeciesSeed = this.state.rebirthSpeciesSeed;
@@ -3295,7 +3315,9 @@ class GameEngine {
     for (const key of INFLUENCE_KEYS) {
       const ring = this.state.prestige.influenceHistory[key] ?? [];
       const gained = snapshot[key] ?? 0;
-      nextHistory[key] = (gained > 0 ? [gained, ...ring] : [...ring]).slice(0, INFLUENCE_HISTORY_DEPTH);
+      nextHistory[key] = startsChallenge
+        ? []
+        : (gained > 0 ? [gained, ...ring] : [...ring]).slice(0, INFLUENCE_HISTORY_DEPTH);
     }
     next.prestige = {
       faithPower: this.state.prestige.faithPower,
@@ -3316,6 +3338,8 @@ class GameEngine {
         ...this.state.prestige.discoveredTechnologies,
         ...this.state.researchedTechnologies,
       ])],
+      activeChallenge: challengeId ?? this.state.prestige.activeChallenge ?? null,
+      challengeCompletions: { ...(this.state.prestige.challengeCompletions ?? {}) },
     };
 
     this.loadState(next);
@@ -4149,9 +4173,62 @@ class GameEngine {
 
     this.state.rocket.launched = true;
     this.fireStoryOnce(ROCKET.launchStoryTriggerId);
+
+    if (!this.state.prestige.skills.includes(ROCKET.launchSkillId)) {
+      this.state.prestige.skills.push(ROCKET.launchSkillId);
+    }
+
+    this.completeChallengeGoal('launchRocket');
     this.notify();
 
     return true;
+  }
+
+  /**
+   * Finish the active challenge if its goal is `goal`: count the completion
+   * and leave the challenge. No story beat fires.
+   */
+  private completeChallengeGoal(goal: ChallengeGoal): void {
+    const challenge = getActiveChallengeState(this.state);
+
+    if (!challenge || challenge.goal !== goal) {return;}
+
+    const completions = this.state.prestige.challengeCompletions;
+    completions[challenge.id] = Math.min(getChallengeCompletionsState(this.state, challenge.id) + 1, challenge.limit);
+    this.state.prestige.activeChallenge = null;
+  }
+
+  /**
+   * Give up the active challenge: it ends with no completion and no reward,
+   * and the world is left as it is. Returns whether one was active.
+   */
+  cancelChallenge(): boolean {
+    if (!this.state.prestige.activeChallenge) {return false;}
+
+    this.state.prestige.activeChallenge = null;
+    this.notify();
+
+    return true;
+  }
+
+  /** The challenge the player is in, or undefined. */
+  getActiveChallenge(): ChallengeDef | undefined {
+    return getActiveChallengeState(this.state);
+  }
+
+  /** How many times a challenge has been completed. */
+  getChallengeCompletions(challengeId: string): number {
+    return getChallengeCompletionsState(this.state, challengeId);
+  }
+
+  /** Whether a challenge can be started now (the skill is known, none is active, it is not maxed out). */
+  canStartChallenge(challengeId: string): boolean {
+    return canStartChallengeState(this.state, challengeId);
+  }
+
+  /** The production multiplier the challenge rewards give a resource category. */
+  getChallengeMultiplier(category: ResourceCategory): number {
+    return getChallengeMultiplierState(this.state, category);
   }
 
   /** Fire a catalog story beat once ever, deduped against the surviving log. */
@@ -4298,7 +4375,7 @@ class GameEngine {
    * The boosts, beyond worker stats, that scale one resource of a job's
    * production right now: the smiths' tool boost, the Faith productivity
    * buys, the temple boost assigned to the job, and the shamans' district
-   * boost. These are the same helpers the tick loop multiplies by, so the
+   * boost, and the challenge rewards. These are the same helpers the tick loop multiplies by, so the
    * tooltip matches the realized rate.
    */
   getJobProductionBoosts(jobId: string, resource: ResourceEnum): {
@@ -4306,6 +4383,7 @@ class GameEngine {
     faith: number;
     temple: number;
     district: number;
+    challenge: number;
   } {
     const category = getResourceCategory(resource);
 
@@ -4318,6 +4396,7 @@ class GameEngine {
       faith: category ? getFaithProductivityMultiplierState(this.state, category, resource) : 1,
       temple: getJobTempleBoostState(this.state, jobId),
       district: getJobShamanBoostState(this.state, jobId),
+      challenge: getChallengeMultiplierState(this.state, category),
     };
   }
 
@@ -5269,7 +5348,7 @@ class GameEngine {
       } else if (entry.productionInfluence) {
         // Co-produces its own influence at production; no overflow payout.
         continue;
-      } else if (entry.category === 'rawMaterial' || entry.category === 'manufactured') {
+      } else if (entry.category === 'rawMaterial' || isManufacturedCategory(entry.category)) {
         // With Production Influence owned this resource co-produces its
         // influence instead; no overflow payout.
         if (hasProductionInfluenceState(this.state)) {continue;}

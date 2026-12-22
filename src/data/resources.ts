@@ -9,8 +9,17 @@
  * a higher baseFactor and baseRarity than the raw materials they come from.
  */
 
-/** Where a resource comes from. */
-export type ResourceCategory = 'rawMaterial' | 'manufactured' | 'metaphysical' | 'influence';
+/**
+ * Where a resource comes from. `aetherManufactured` is the infusers' output:
+ * it behaves like `manufactured` everywhere (see `isManufacturedCategory`)
+ * except the Faith productivity buys and the challenge production reward,
+ * which leave it out.
+ */
+export type ResourceCategory = 'rawMaterial' | 'manufactured' | 'aetherManufactured' | 'metaphysical' | 'influence';
+
+/** Whether a category is a manufactured one: `manufactured` or `aetherManufactured`. */
+export const isManufacturedCategory = (category: ResourceCategory | undefined): boolean =>
+  category === 'manufactured' || category === 'aetherManufactured';
 
 /**
  * A single catalogued resource.
@@ -518,7 +527,7 @@ export const RESOURCES = {
     baseFactor: 70,
     baseRarity: 8,
     tradeable: false,
-    category: 'manufactured',
+    category: 'aetherManufactured',
     tier: 4,
     production: 'infuser',
     unlocksTech: 'aether_infusion',
@@ -535,7 +544,7 @@ export const RESOURCES = {
     baseFactor: 290,
     baseRarity: 9,
     tradeable: false,
-    category: 'manufactured',
+    category: 'aetherManufactured',
     tier: 4,
     production: 'steel_infuser',
     unlocksTech: 'steel_infuser',
@@ -803,11 +812,18 @@ export const RAW_MATERIAL_RESOURCES = (
   .filter(([, r]) => r.category === 'rawMaterial')
   .map(([key]) => key);
 
-/** Manufactured resources: crafted from raw materials. */
+/** Manufactured resources: crafted from raw materials (the aether-manufactured ones included). */
 export const MANUFACTURED_RESOURCES = (
   Object.entries(RESOURCES) as [ResourceEnum, ResourceEntry][]
 )
-  .filter(([, r]) => r.category === 'manufactured')
+  .filter(([, r]) => isManufacturedCategory(r.category))
+  .map(([key]) => key);
+
+/** Aether-manufactured resources: the infusers' output. They take no Faith productivity or challenge boost. */
+export const AETHER_MANUFACTURED_RESOURCES = (
+  Object.entries(RESOURCES) as [ResourceEnum, ResourceEntry][]
+)
+  .filter(([, r]) => r.category === 'aetherManufactured')
   .map(([key]) => key);
 
 /** Metaphysical resources, such as research or faith */

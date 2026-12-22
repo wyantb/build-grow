@@ -13,6 +13,7 @@ import AvatarSkills from './AvatarSkills.js';
 import EquipmentView from './EquipmentView.js';
 import { EQUIPMENT_SKILL_ID } from '../../data/equipment.js';
 import { getAetherFloorCost } from '../../data/mana.js';
+import { CancelChallengeControl, ChallengePickerDialog } from './ChallengeControls.js';
 
 type RebirthTab = 'avatar' | 'species' | 'faith' | 'confirm' | 'settings';
 
@@ -133,6 +134,14 @@ const RebirthView: Component = () => {
    */
   const confirm = () => {
     gameState.confirmRebirth();
+  };
+
+  const [challengePickerOpen, setChallengePickerOpen] = createSignal(false);
+
+  /** Carry out the rebirth as the start of a challenge. */
+  const startChallenge = (challengeId: string) => {
+    setChallengePickerOpen(false);
+    gameState.confirmRebirth(challengeId);
   };
 
   const [activeTab, setActiveTab] = createSignal<RebirthTab>('avatar');
@@ -491,10 +500,33 @@ const RebirthView: Component = () => {
                   disabled={usedLives() !== totalLives() || gameState.getUnallocatedCompactedInfluence() > 0}
                   onClick={confirm}
                 >
-                  Confirm Time Travel
+                  Loop
                 </button>
               </Tooltip>
+              <Show when={gameState.canStartChallengeLoop()}>
+                {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+                <Tooltip
+                  content="Time travel under a challenge: nothing carries over but your skills, Faith Power and people."
+                  placement="top"
+                >
+                  <button
+                    class="action-button"
+                    id="challenge-loop-button"
+                    type="button"
+                    disabled={usedLives() !== totalLives()}
+                    onClick={() => setChallengePickerOpen(true)}
+                  >
+                    Challenge Loop
+                  </button>
+                </Tooltip>
+              </Show>
+              <CancelChallengeControl variant="action" />
             </div>
+            <ChallengePickerDialog
+              open={challengePickerOpen()}
+              onClose={() => setChallengePickerOpen(false)}
+              onStart={startChallenge}
+            />
           </div>
         </div>
 
