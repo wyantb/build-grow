@@ -118,6 +118,14 @@ export const STORIES = {
     id: 'story-village-6-friendly',
     text: '(Atlantis) story-village-6-friendly', // TODO BRIAN: placeholder story text.
   },
+  rocketStudy: {
+    id: 'story-rocket-study',
+    text: 'story-rocket-study', // TODO BRIAN: placeholder story text.
+  },
+  rocketLaunch: {
+    id: 'story-rocket-launch',
+    text: 'story-rocket-launch', // TODO BRIAN: placeholder story text.
+  },
 } as const satisfies Record<string, StoryBeat>;
 
 /** Id prefix of the log entries written when the avatar gains a skill. */

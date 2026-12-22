@@ -18,6 +18,8 @@ import type { ResourceBreakdown, BreakdownEntry, ProductionStall } from '../syst
 import GameEngine from '../systems/gameEngine.js';
 import { DEBUG } from '../utils/debug.js';
 import { COMPACTION_SOURCE_INFLUENCES } from '../data/compaction.js';
+import { copyRocket, ROCKET } from '../data/rocket.js';
+import type { RocketStageStatus } from '../systems/rocket.js';
 import { INFLUENCE_KEYS, MONUMENTS } from '../data/monuments.js';
 import type { InfluenceKey } from '../data/monuments.js';
 import type { CompactionStatus } from '../systems/compaction.js';
@@ -357,6 +359,16 @@ export const useGameState = () => {
       state.compaction.progress = engineState.compaction.progress;
       state.compaction.building = engineState.compaction.building;
       state.compaction.target = engineState.compaction.target;
+      for (const [id, stage] of Object.entries(engineState.rocket.stages)) {
+        const mirrored = state.rocket.stages[id];
+        if (mirrored) {
+          mirrored.progress = stage.progress;
+        } else {
+          state.rocket.stages[id] = { ...stage };
+        }
+      }
+      state.rocket.building = engineState.rocket.building;
+      state.rocket.launched = engineState.rocket.launched;
       state.prestige.faithPower = engineState.prestige.faithPower;
       syncRecord(state.prestige.purchases, engineState.prestige.purchases);
       syncArray(state.prestige.skills, engineState.prestige.skills);
@@ -458,6 +470,7 @@ export const useGameState = () => {
         state.monuments[id] = { ...monument };
       }
       state.compaction = { ...engineState.compaction };
+      state.rocket = copyRocket(engineState.rocket);
       state.prestige.faithPower = engineState.prestige.faithPower;
       syncRecord(state.prestige.purchases, engineState.prestige.purchases);
       syncArray(state.prestige.skills, engineState.prestige.skills);
@@ -1817,6 +1830,72 @@ export const useGameState = () => {
     return result;
   };
 
+  // The rocket. The engine owns every rule; these read the mirrored progress
+  // and delegate the rest.
+  const isRocketAvailable = (): boolean => {
+    void state.researchedTechnologies.length;
+
+    return gameEngine.isRocketAvailable();
+  };
+  const getRocketStageProgress = (id: string): number => state.rocket.stages[id]?.progress ?? 0;
+  const isRocketBuilding = (): boolean => state.rocket.building;
+  const isRocketLaunched = (): boolean => state.rocket.launched;
+
+  /** Reads the leaves a rocket answer depends on, so a memo around the engine call tracks them. */
+  const trackRocket = (): void => {
+    for (const stage of ROCKET.stages) {
+      void state.rocket.stages[stage.id]?.progress;
+      for (const key of Object.keys(stage.cost)) {
+        void state.resources[key as keyof typeof state.resources];
+      }
+    }
+    void state.rocket.launched;
+    void state.rocket.building;
+    for (const key of Object.keys(ROCKET.launchCost)) {
+      void state.resources[key as keyof typeof state.resources];
+    }
+  };
+  const isRocketStageUnlocked = (id: string): boolean => {
+    trackRocket();
+
+    return gameEngine.isRocketStageUnlocked(id);
+  };
+  const hasStorageForRocketStep = (id: string): boolean => {
+    trackRocket();
+
+    return gameEngine.hasStorageForRocketStep(id);
+  };
+  const getRocketStageStatus = (id: string): RocketStageStatus => {
+    trackRocket();
+
+    return gameEngine.getRocketStageStatus(id);
+  };
+  const getRocketStepCost = (id: string) => gameEngine.getRocketStepCost(id);
+  const isRocketBuilt = (): boolean => {
+    trackRocket();
+
+    return gameEngine.isRocketBuilt();
+  };
+  const canLaunchRocket = (): boolean => {
+    trackRocket();
+
+    return gameEngine.canLaunchRocket();
+  };
+
+  const setRocketBuilding = (on: boolean): boolean => {
+    const result = gameEngine.setRocketBuilding(on);
+    mirrorEngineState();
+
+    return result;
+  };
+
+  const launchRocket = (): boolean => {
+    const result = gameEngine.launchRocket();
+    mirrorEngineState();
+
+    return result;
+  };
+
   const doResearch = (techId: string): boolean => {
     const researched = gameEngine.researchTechnology(techId);
     if (researched) {
@@ -1974,6 +2053,18 @@ export const useGameState = () => {
     getMonumentTarget,
     getMonumentMaxTarget,
     setMonumentTarget,
+    isRocketAvailable,
+    getRocketStageProgress,
+    isRocketBuilding,
+    isRocketLaunched,
+    isRocketStageUnlocked,
+    hasStorageForRocketStep,
+    getRocketStageStatus,
+    isRocketBuilt,
+    getRocketStepCost,
+    canLaunchRocket,
+    setRocketBuilding,
+    launchRocket,
     getCompactionTarget,
     setCompactionTarget,
     isCompactionAvailable,

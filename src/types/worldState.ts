@@ -9,6 +9,7 @@ import { STARTING_WORLD } from '../data/startingWorldCity.js';
 import { createInitialVillages } from '../data/villages.js';
 import { STORIES } from '../data/story.js';
 import { MONUMENTS } from '../data/monuments.js';
+import { createInitialRocket } from '../data/rocket.js';
 import { STARTING_SKILL_IDS } from '../data/skills.js';
 import { DEFAULT_NEW_LOOP_DEFAULT_JOB, DEFAULT_TOOLTIP_DELAY, DEFAULT_RESOURCE_VIEWS, DEFAULT_GRID_SCHEME, RESOURCE_VIEW_MODES, GRID_SCHEMES, COLOR_PALETTES, DEFAULT_COLOR_PALETTE, FONT_CHOICES, DEFAULT_FONT_CHOICE } from '../data/settings.js';
 import {
@@ -571,6 +572,24 @@ export const CompactionProgressSchema = z.object({
 export type CompactionProgress = z.infer<typeof CompactionProgressSchema>;
 
 /**
+ * Build progress on the rocket in this world: each stage's whole-percent
+ * progress, the project's one toggle, and whether the rocket has launched. Per-world: it
+ * resets on rebirth with the rest of the world. See `game_design/rocket.md`.
+ */
+export const RocketProgressSchema = z.object({
+  stages: z.record(z.string(), z.object({
+    /** Whole-percent progress (0-100; 100 is a finished stage). */
+    progress: z.number(),
+  })),
+  /** Whether the project is switched on: it carries on through every stage in order. */
+  building: z.boolean(),
+  /** Whether the launch has happened. */
+  launched: z.boolean(),
+});
+
+export type RocketProgress = z.infer<typeof RocketProgressSchema>;
+
+/**
  * The player's shaman settings: how the district to boost is chosen, and
  * which district to boost while no monument is being built.
  */
@@ -753,6 +772,8 @@ export const WorldStateSchema = z.object({
   monuments: z.record(z.string(), MonumentProgressSchema),
   /** The influence compaction project. Resets each rebirth. */
   compaction: CompactionProgressSchema,
+  /** The rocket project. Resets each rebirth. */
+  rocket: RocketProgressSchema,
   /**
    * The latent mana in the aether around the village: the world mana pool.
    * Pulses fill it, decay drains it, and staffed shamans pull from it. A
@@ -897,6 +918,7 @@ export const createInitialState = (): WorldState => {
     },
     monuments: Object.fromEntries(MONUMENTS.map((m) => [m.id, { completed: 0, progress: 0, building: false }])),
     compaction: { completed: 0, progress: 0, building: false },
+    rocket: createInitialRocket(),
     worldMana: 0,
     worldManaSeed: createRandomSeed(),
     lastPulseTime: 0,

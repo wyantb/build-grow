@@ -1,4 +1,7 @@
 import { getBuyPrice, getSellPrice } from '../data/market.js';
+import { createInitialRocket, ensureRocketEntries, ROCKET } from '../data/rocket.js';
+import { canAffordRocketStepState, canLaunchRocketState, getRocketStageProgressState, getRocketStageStatusState, getRocketStepCostState, hasStorageForRocketStepState, isRocketAvailableState, isRocketBuiltState, getRocketActiveStageId, isRocketStageDoneState, isRocketStageUnlockedState } from './rocket.js';
+import type { RocketStageStatus } from './rocket.js';
 import { COMPACTION_COMPLETE_EPSILON } from '../data/compaction.js';
 import { getCompactionCopyCostState, getCompactionRatePerSecond, getCompactionSourceState, getCompactionStatusState, getCompactionTickDraw, isCompactionAvailableState } from './compaction.js';
 import type { CompactionStatus } from './compaction.js';
@@ -236,6 +239,8 @@ class GameEngine {
     this.state.prestige.templeBoostTargets ??= {};
     this.state.equipment ??= {};
     this.state.compaction ??= { completed: 0, progress: 0, building: false };
+    this.state.rocket ??= createInitialRocket();
+    ensureRocketEntries(this.state.rocket);
     this.state.techLevels ??= {};
     this.state.prestige.faithSeenOptions ??= [];
     this.normalizeResearchMemory();
@@ -387,6 +392,8 @@ class GameEngine {
     this.state.prestige.templeBoostTargets ??= {};
     this.state.equipment ??= {};
     this.state.compaction ??= { completed: 0, progress: 0, building: false };
+    this.state.rocket ??= createInitialRocket();
+    ensureRocketEntries(this.state.rocket);
     this.state.techLevels ??= {};
     this.state.prestige.faithSeenOptions ??= [];
     this.normalizeResearchMemory();
@@ -583,6 +590,7 @@ class GameEngine {
     this.processResourceGeneration();
     this.processMonuments();
     this.processCompaction();
+    this.processRocket();
     this.marketSystem.processTrades();
     this.clampResources();
 
@@ -4020,6 +4028,125 @@ class GameEngine {
       if (compaction.target !== undefined && compaction.completed >= compaction.target) {compaction.target = undefined;}
       compaction.building = compaction.target !== undefined;
     }
+  }
+
+  // ---------------------------------------------------------------------
+  // Rocket (see game_design/rocket.md)
+  // ---------------------------------------------------------------------
+
+  /** Whether the rocket's techs are researched, so the project shows in the City Center. */
+  isRocketAvailable(): boolean {
+    return isRocketAvailableState(this.state);
+  }
+
+  /** Whole-percent progress on a stage. */
+  getRocketStageProgress(stageId: string): number {
+    return getRocketStageProgressState(this.state, stageId);
+  }
+
+  /** Whether the project's one switch is on. */
+  isRocketBuilding(): boolean {
+    return this.state.rocket.building;
+  }
+
+  isRocketStageDone(stageId: string): boolean {
+    return isRocketStageDoneState(this.state, stageId);
+  }
+
+  isRocketStageUnlocked(stageId: string): boolean {
+    return isRocketStageUnlockedState(this.state, stageId);
+  }
+
+  /** The bill of one 1% step of a stage. */
+  getRocketStepCost(stageId: string): Partial<Record<ResourceEnum, number>> {
+    return getRocketStepCostState(stageId);
+  }
+
+  hasStorageForRocketStep(stageId: string): boolean {
+    return hasStorageForRocketStepState(this.state, stageId);
+  }
+
+  getRocketStageStatus(stageId: string): RocketStageStatus {
+    return getRocketStageStatusState(this.state, stageId);
+  }
+
+  isRocketBuilt(): boolean {
+    return isRocketBuiltState(this.state);
+  }
+
+  isRocketLaunched(): boolean {
+    return this.state.rocket.launched;
+  }
+
+  canLaunchRocket(): boolean {
+    return canLaunchRocketState(this.state);
+  }
+
+  /**
+   * Switch the whole project on or off. On carries the rocket through every
+   * stage in order: it needs the rocket available, a stage left to build, and
+   * storage for one step of every capped resource in the first unfinished
+   * stage's bill. Off always works and keeps progress. Returns whether it is
+   * on afterward.
+   */
+  setRocketBuilding(on: boolean): boolean {
+    if (on) {
+      const active = getRocketActiveStageId(this.state);
+      if (!this.isRocketAvailable() || active === null || !this.hasStorageForRocketStep(active)) {
+        return this.state.rocket.building;
+      }
+    }
+
+    this.state.rocket.building = on;
+    this.notify();
+
+    return on;
+  }
+
+  /**
+   * Buy one 1% step of the active stage while the switch is on and the stock
+   * covers it. A step that cannot be paid for, or whose bill does not fit
+   * storage, just waits with the switch still on. A finished stage hands over
+   * to the next on the following tick; finishing the last turns the switch off.
+   */
+  private processRocket(): void {
+    if (!this.state.rocket.building) {return;}
+
+    const active = getRocketActiveStageId(this.state);
+    if (active === null) {
+      this.state.rocket.building = false;
+
+      return;
+    }
+
+    if (!hasStorageForRocketStepState(this.state, active)) {return;}
+    if (!canAffordRocketStepState(this.state, active)) {return;}
+
+    for (const [key, amount] of Object.entries(getRocketStepCostState(active))) {
+      this.state.resources[key as ResourceEnum] -= amount;
+    }
+
+    this.state.rocket.stages[active]!.progress += 1;
+
+    if (getRocketActiveStageId(this.state) === null) {this.state.rocket.building = false;}
+  }
+
+  /**
+   * Launch the rocket: needs every stage finished and the launch bill held in
+   * stock, spends it, and marks the rocket launched. Returns whether it launched.
+   */
+  launchRocket(): boolean {
+    if (!this.canLaunchRocket()) {return false;}
+
+    for (const [key, amount] of Object.entries(ROCKET.launchCost)) {
+      this.state.resources[key as ResourceEnum] -= amount;
+    }
+
+    this.state.rocket.launched = true;
+    this.fireStoryOnce(ROCKET.launchStoryTriggerId);
+    this.notify();
+
+    return true;
   }
 
   /** Fire a catalog story beat once ever, deduped against the surviving log. */

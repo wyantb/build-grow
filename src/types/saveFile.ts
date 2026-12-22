@@ -2,6 +2,7 @@ import { z } from 'zod';
 import {
   MarketSchema,
   CompactionProgressSchema,
+  RocketProgressSchema,
   MonumentProgressSchema,
   PendingRebirthSchema,
   StoryLogEntrySchema,
@@ -191,6 +192,8 @@ export const SavePayloadSchema = z.object({
   monuments: z.record(z.string(), MonumentProgressSchema).optional(),
   /** Influence compaction progress. Optional: a save without it loads unbuilt. */
   compaction: CompactionProgressSchema.optional(),
+  /** Rocket progress. Optional: a save without it loads unbuilt. */
+  rocket: RocketProgressSchema.optional(),
   /**
    * Mana: the pool, the seed its pulses draw from, the game time of the last
    * pulse, the shaman settings and the boosted district. All optional: a

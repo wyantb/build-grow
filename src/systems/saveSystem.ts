@@ -12,6 +12,7 @@ import { JOBS, normalizeJobOrder } from '../data/jobs.js';
 import { fillResource, EMPTY_RESOURCE_BASE } from '../data/resources.js';
 import { getBuildingType } from '../data/buildings.js';
 import { ensureMonumentEntries, getMonumentType } from '../data/monuments.js';
+import { copyRocket, createInitialRocket, ensureRocketEntries } from '../data/rocket.js';
 import { getSpecies } from '../data/species.js';
 import { withStartingSkills } from '../data/skills.js';
 import { MANA_PULSE_INTERVAL, parseBoostableDistrict } from '../data/mana.js';
@@ -268,6 +269,7 @@ export const serializeState = (state: WorldState): SavePayload => {
       Object.entries(state.monuments).map(([id, m]) => [id, { ...m }]),
     ),
     compaction: { ...state.compaction },
+    rocket: copyRocket(state.rocket),
     worldMana: state.worldMana,
     worldManaSeed: state.worldManaSeed,
     lastPulseTime: state.lastPulseTime,
@@ -546,6 +548,10 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
   state.compaction = payload.compaction
     ? { ...payload.compaction }
     : { completed: 0, progress: 0, building: false };
+
+  // A save written before the rocket existed loads it unbuilt.
+  state.rocket = payload.rocket ? copyRocket(payload.rocket) : createInitialRocket();
+  ensureRocketEntries(state.rocket);
 
   // Village status is restored from the save, matched by id against the
   // fresh villages a new game creates. A save written before villages were

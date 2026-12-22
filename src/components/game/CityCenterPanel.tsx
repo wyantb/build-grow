@@ -10,6 +10,8 @@ import type { ResourceEnum } from '../../data/resources.js';
 import type { Resource } from '../../types/worldState.js';
 import DiffusingAether from './DiffusingAether.js';
 import { timeToIncome, timeToAvailable, formatTime } from '../../utils/formatTimeToAfford.js';
+import { ROCKET } from '../../data/rocket.js';
+import type { RocketStage } from '../../data/rocket.js';
 import { MONUMENTS, MONUMENT_STEPS, getMonumentType, WI_TEMPLE_BOOST_DIVISOR } from '../../data/monuments.js';
 
 /** The City Center's sections: everything, just the monuments, or just the projects. */
@@ -381,13 +383,143 @@ const CompactionGroup: Component = () => {
   );
 };
 
+/**
+ * One rocket stage: its progress, its bill per step and its status. The
+ * project's one switch drives every stage; this only reads.
+ */
+const RocketStageRow: Component<{ stage: RocketStage }> = (props) => {
+  const gameState = getGameState();
+  const id = () => props.stage.id;
+  const progress = createMemo(() => gameState.getRocketStageProgress(id()));
+  const status = createMemo(() => gameState.getRocketStageStatus(id()));
+  const resources = createMemo(() => gameState.getResources());
+  const rates = createMemo(() => gameState.getResourceRates());
+  const stepCostRecord = createMemo(() => gameState.getRocketStepCost(id()) as Partial<Resource>);
+  const stepCost = createMemo(() => Object.entries(stepCostRecord()) as Array<[ResourceEnum, number]>);
+
+  const statusText = () => {
+    switch (status()) {
+      case 'locked': return 'Locked';
+      case 'done': return 'Done';
+      case 'paused': return 'Paused';
+      case 'storage': return 'Storage too small';
+      case 'waiting': return 'Waiting for resources';
+      default: return 'Building';
+    }
+  };
+
+  return (
+    <div class="rocket-stage">
+      <h4 class="rocket-stage-heading">
+        {props.stage.name}
+        <Tooltip content={<div class="tooltip-description">{props.stage.description}</div>} placement="right">
+          <span class="info-icon" tabindex="0" aria-label={`About ${props.stage.name}`}>i</span>
+        </Tooltip>
+      </h4>
+      <div class="monument-cost">
+        <For each={stepCost()}>
+          {([key, amount]) => (
+            <span class={`monument-cost-item ${resources()[key] >= amount ? '' : 'monument-cost-short'}`}>
+              {RESOURCES[key].name}: {formatNumber(amount)}
+            </span>
+          )}
+        </For>
+        <span class="monument-cost-item">per 1% step</span>
+      </div>
+      <Tooltip
+        content={
+          <div class="tooltip-city-item">
+            <div class="tooltip-description">
+              {status() === 'locked' ? 'Finish the earlier stages first.' : 'Each 1% step is bought as soon as the stock covers it.'}
+            </div>
+            <div class="tooltip-divider" />
+            <div class="tooltip-time">To buy 1% at current income: {formatTime(timeToIncome(stepCostRecord(), rates()) ?? 0)}</div>
+            <div class="tooltip-available">1% progress available in: {formatTime(timeToAvailable(stepCostRecord(), rates(), resources()) ?? 0)}</div>
+            <Show when={status() === 'storage'}>
+              <div class="tooltip-requirement">Storage cannot hold one step of every capped resource in this bill</div>
+            </Show>
+          </div>
+        }
+        placement="top"
+      >
+        <div class="city-source-btn monument-toggle">
+          <span
+            class="monument-toggle-fill"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={MONUMENT_STEPS}
+            aria-valuenow={progress()}
+            style={{ width: `${progress()}%` }}
+          />
+          <span class="city-source-name monument-toggle-text">{statusText()}</span>
+          <span class="city-source-value monument-toggle-text">{progress()}%</span>
+        </div>
+      </Tooltip>
+    </div>
+  );
+};
+
+/**
+ * The rocket project: one switch that builds every stage in order, the stage
+ * list and the launch. The engine owns every rule; this only reads and toggles.
+ */
+const RocketGroup: Component = () => {
+  const gameState = getGameState();
+  const resources = createMemo(() => gameState.getResources());
+  const launchCost = Object.entries(ROCKET.launchCost) as Array<[ResourceEnum, number]>;
+  const building = createMemo(() => gameState.isRocketBuilding());
+
+  return (
+    <Show when={gameState.isRocketAvailable()}>
+      <section class="city-section monument-group">
+        <h3 class="city-section-heading">
+          {ROCKET.name}
+          <Tooltip content={<div class="tooltip-description">{ROCKET.description}</div>} placement="right">
+            <span class="info-icon" tabindex="0" aria-label={`About ${ROCKET.name}`}>i</span>
+          </Tooltip>
+        </h3>
+        <button
+          class={`city-source-btn ${building() ? 'active' : ''}`}
+          disabled={!building() && (gameState.isRocketBuilt())}
+          onClick={() => gameState.setRocketBuilding(!building())}
+        >
+          <span class="city-source-name">{building() ? 'Building the rocket' : gameState.isRocketBuilt() ? 'Rocket built' : 'Build the rocket'}</span>
+          <span class="city-source-value">{building() ? 'click to pause' : gameState.isRocketBuilt() ? '' : 'click to build every stage in order'}</span>
+        </button>
+        <For each={ROCKET.stages}>
+          {(stage) => <RocketStageRow stage={stage} />}
+        </For>
+        <div class="monument-cost">
+          <For each={launchCost}>
+            {([key, amount]) => (
+              <span class={`monument-cost-item ${resources()[key] >= amount ? '' : 'monument-cost-short'}`}>
+                Launch needs {RESOURCES[key].name}: {formatNumber(amount)}
+              </span>
+            )}
+          </For>
+        </div>
+        <button
+          class="city-source-btn"
+          disabled={!gameState.canLaunchRocket()}
+          onClick={() => gameState.launchRocket()}
+        >
+          <span class="city-source-name">{gameState.isRocketLaunched() ? 'Launched' : 'Launch'}</span>
+          <span class="city-source-value">
+            {gameState.isRocketLaunched() ? '' : gameState.isRocketBuilt() ? 'ready when the fuel is held' : 'build every stage first'}
+          </span>
+        </button>
+      </section>
+    </Show>
+  );
+};
+
 const CityCenterPanel: Component = () => {
   const gameState = getGameState();
   const [activeDialog, setActiveDialog] = createSignal<ActiveDialog>(null);
   const [activeTab, setActiveTab] = createSignal<CityCenterTab>('all');
   // The Projects tab shows once a project is available; Diffusing Aether once a floor was bought.
   const visibleTabs = createMemo(() => CITY_CENTER_TABS.filter((tab) => {
-    if (tab.id === 'projects') {return gameState.isCompactionAvailable();}
+    if (tab.id === 'projects') {return gameState.isCompactionAvailable() || gameState.isRocketAvailable();}
     if (tab.id === 'diffusing') {return gameState.getAetherFloorSchedule().purchased > 0;}
 
     return true;
@@ -501,6 +633,7 @@ const CityCenterPanel: Component = () => {
       {/* Projects: incrementally built things that are not monuments. */}
       <Show when={shownTab() === 'all' || shownTab() === 'projects'}>
         <CompactionGroup />
+        <RocketGroup />
       </Show>
 
       {/* Population Breakdown Dialog */}

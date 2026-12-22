@@ -990,6 +990,17 @@ export const TECHNOLOGIES = {
     scaleFactor: 2,
     aetherTech: true,
   }),
+  rocketry: makeTech({
+    id: 'rocketry',
+    name: 'Rocketry',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Infused steel, infused oil and steam enough to lift a life off the world. Unlocks the rocket project in the City Center: an engine, a chassis, a cockpit, a landing pad and a fuel tank, built one stage at a time.',
+    // TODO BRIAN: placeholder research cost; may be able to push
+    researchCost: 55_000,
+    prereqs: ['drill_oil', 'secure_energy_storage', 'steel_infuser'],
+    period: 'fusion_age',
+    triggersStory: STORIES.rocketStudy.id,
+  }),
 };
 
 export type TechnologyId = keyof typeof TECHNOLOGIES;
