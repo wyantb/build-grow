@@ -103,3 +103,11 @@ export function canLaunchRocketState(state: WorldState): boolean {
 
   return Object.entries(ROCKET.launchCost).every(([key, amount]) => (state.resources[key as ResourceEnum] ?? 0) >= amount);
 }
+
+/**
+ * The stage the player is on, counting the launch as the last: 1 to the number
+ * of build stages while building, one more once every stage is finished.
+ */
+export function getRocketStageNumberState(state: WorldState): number {
+  return ROCKET.stages.filter((stage) => isRocketStageDoneState(state, stage.id)).length + 1;
+}

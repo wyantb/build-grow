@@ -980,7 +980,7 @@ export const TECHNOLOGIES = {
     name: 'Aether Crystallization',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'The Aether Crystallizer you carry lets your people settle the world aether into stone. Unlocks the Crystallization Hall, its crystallizers and aether crystals. Each level allows one more hall, and needs one more Aether Crystallizer worn this loop.',
-    researchCost: 52500,
+    researchCost: 52_500,
     prereqs: ['divination_oil'],
     period: 'fusion_age',
     requiresSkills: ['mana_knowledge'],
@@ -995,8 +995,7 @@ export const TECHNOLOGIES = {
     name: 'Rocketry',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Infused steel, infused oil and steam enough to lift a life off the world. Unlocks the rocket project in the City Center: an engine, a chassis, a cockpit, a landing pad and a fuel tank, built one stage at a time.',
-    // TODO BRIAN: placeholder research cost; may be able to push
-    researchCost: 55_000,
+    researchCost: 60_000,
     prereqs: ['drill_oil', 'secure_energy_storage', 'steel_infuser'],
     period: 'fusion_age',
     triggersStory: STORIES.rocketStudy.id,

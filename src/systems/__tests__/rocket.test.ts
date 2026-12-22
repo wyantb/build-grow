@@ -203,4 +203,19 @@ describe('rocket', () => {
     expect(loaded.rocket.launched).toBe(false);
     expect(loaded.rocket.stages[FIRST.id]!.progress).toBe(0);
   });
+
+  it('counts the stage the player is on, the launch being the last', () => {
+    expect.assertions(3);
+
+    const world = rocketWorld();
+    const engine = new GameEngine(world);
+
+    expect(engine.getRocketStageNumber()).toBe(1);
+
+    world.rocket.stages[FIRST.id]!.progress = MONUMENT_STEPS;
+    expect(engine.getRocketStageNumber()).toBe(2);
+
+    for (const stage of ROCKET.stages) {world.rocket.stages[stage.id]!.progress = MONUMENT_STEPS;}
+    expect(engine.getRocketStageNumber()).toBe(ROCKET.stages.length + 1);
+  });
 });

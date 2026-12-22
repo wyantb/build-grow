@@ -1,6 +1,6 @@
 import { getBuyPrice, getSellPrice } from '../data/market.js';
 import { createInitialRocket, ensureRocketEntries, ROCKET } from '../data/rocket.js';
-import { canAffordRocketStepState, canLaunchRocketState, getRocketStageProgressState, getRocketStageStatusState, getRocketStepCostState, hasStorageForRocketStepState, isRocketAvailableState, isRocketBuiltState, getRocketActiveStageId, isRocketStageDoneState, isRocketStageUnlockedState } from './rocket.js';
+import { canAffordRocketStepState, canLaunchRocketState, getRocketStageProgressState, getRocketStageStatusState, getRocketStepCostState, hasStorageForRocketStepState, isRocketAvailableState, isRocketBuiltState, getRocketActiveStageId, getRocketStageNumberState, isRocketStageDoneState, isRocketStageUnlockedState } from './rocket.js';
 import type { RocketStageStatus } from './rocket.js';
 import { COMPACTION_COMPLETE_EPSILON } from '../data/compaction.js';
 import { getCompactionCopyCostState, getCompactionRatePerSecond, getCompactionSourceState, getCompactionStatusState, getCompactionTickDraw, isCompactionAvailableState } from './compaction.js';
@@ -4068,6 +4068,11 @@ class GameEngine {
 
   getRocketStageStatus(stageId: string): RocketStageStatus {
     return getRocketStageStatusState(this.state, stageId);
+  }
+
+  /** The stage the player is on, the launch counting as the last. */
+  getRocketStageNumber(): number {
+    return getRocketStageNumberState(this.state);
   }
 
   isRocketBuilt(): boolean {

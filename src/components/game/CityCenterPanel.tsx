@@ -11,8 +11,7 @@ import type { Resource } from '../../types/worldState.js';
 import DiffusingAether from './DiffusingAether.js';
 import { timeToIncome, timeToAvailable, formatTime } from '../../utils/formatTimeToAfford.js';
 import { ROCKET } from '../../data/rocket.js';
-import type { RocketStage } from '../../data/rocket.js';
-import { MONUMENTS, MONUMENT_STEPS, getMonumentType, WI_TEMPLE_BOOST_DIVISOR } from '../../data/monuments.js';
+import { MONUMENTS, MONUMENT_STEPS, getMonumentType, getNextFaithCopy, monumentGrantsFaith, WI_TEMPLE_BOOST_DIVISOR } from '../../data/monuments.js';
 
 /** The City Center's sections: everything, just the monuments, or just the projects. */
 type CityCenterTab = 'all' | 'monuments' | 'projects' | 'diffusing';
@@ -149,6 +148,10 @@ const MonumentGroup: Component<{ id: string }> = (props) => {
     return `Waiting for resources (last 1% build: ${ago === null ? 'none yet' : (ago < 1 ? 'just now' : `${formatTime(ago)} ago`)})`;
   };
 
+  const [detailsOpen, setDetailsOpen] = createSignal(false);
+  // The first few copies that earn Faith Power, from the def's rule.
+  const faithCopies = () => Array.from({ length: 8 }, (_, i) => i + 1).filter(monumentGrantsFaith);
+
   const toggle = () => {
     gameState.setMonumentBuilding(props.id, !building());
   };
@@ -158,51 +161,8 @@ const MonumentGroup: Component<{ id: string }> = (props) => {
       <section class="city-section monument-group">
         <h3 class="city-section-heading">
           {type().name}
-          <Tooltip
-            content={
-              <div class="tooltip-city-item">
-                <div class="tooltip-description">{type().description}</div>
-                <Show when={effect()}>
-                  {(e) => (
-                    <>
-                      <div class="tooltip-divider" />
-                      <div class={e().accrualUnlocked ? '' : 'tooltip-requirement'}>
-                        Accrual (1st temple): all influence gain x{formatNumber(e().accrualFactor)}
-                        {' '}(log{e().accrualBase} of WI({e().historyLookback})){e().accrualUnlocked ? '' : ' — locked'}
-                      </div>
-                      <div class="tooltip-divider" />
-                      <div class={e().templeBoostUnlocked ? '' : 'tooltip-requirement'}>
-                        {e().templeBoostUnlocked ? '' : <>Locked: missing Faith Power skill<br/></>}
-                        <span class={e().templeBoostUnlocked ? '' : 'tooltip-struck'}>
-                          Temple Boost (each temple): x{formatNumber(e().templeBoostFactor)} to one job you pick on the Jobs tab
-                          {' '}
-                          (1 + log{e().templeBoostBase}/{WI_TEMPLE_BOOST_DIVISOR} of WI({e().historyLookback}); {e().templeBoostSlots} {e().templeBoostSlots === 1 ? 'slot' : 'slots'})
-                        </span>
-                      </div>
-                      <div class="tooltip-divider" />
-                      <div class={e().capBonusUnlocked ? '' : 'tooltip-requirement'}>
-                        {e().capBonusUnlocked ? '' : <>Locked: missing Faith Power skill or 3rd temple<br/></>}
-                        <span class={e().capBonusUnlocked ? '' : 'tooltip-struck'}>
-                          Capped storage (3rd temple): each capped resource adds temples x log10(cap) influence per second
-                          {' '}
-                          <span class={e().capBonusUnlocked ? '' : 'tooltip-struck'}>(now {e().capBonusCopies} x)</span>
-                        </span>
-                      </div>
-                      <div class="tooltip-divider" />
-                      <div>
-                        This temple uses the {RESOURCES[e().influenceType].name} component of WI at the end of
-                        {e().historyLookback === 1 ? ' your last loop' : ` the loop ${e().historyLookback} loops back`}
-                        {` (aka WI(${e().historyLookback}) for this temple)`}
-                      </div>
-                    </>
-                  )}
-                </Show>
-              </div>
-            }
-            placement="right"
-          >
-            <span class="info-icon" tabindex="0" aria-label={`About ${type().name}`}>i</span>
-          </Tooltip>
+          {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+          <button class="info-button" type="button" aria-label={`About ${type().name}`} onClick={() => setDetailsOpen(true)}>Details</button>
         </h3>
         <div class="monument-status">
           <span>Built: {completed()}</span>
@@ -267,6 +227,52 @@ const MonumentGroup: Component<{ id: string }> = (props) => {
             <span class="city-source-value monument-toggle-text">{progress()}% · {building() ? 'click to pause' : 'click to build'}</span>
           </button>
         </Tooltip>
+        <Dialog open={detailsOpen()} onClose={() => setDetailsOpen(false)} title={type().name}>
+          <div class="tooltip-city-item">
+            <div class="tooltip-description">{type().description}</div>
+                <Show when={effect()}>
+                  {(e) => (
+                    <>
+                      <div class="tooltip-divider" />
+                      <div class={e().accrualUnlocked ? '' : 'tooltip-requirement'}>
+                        Accrual (1st temple): all influence gain x{formatNumber(e().accrualFactor)}
+                        {' '}(log{e().accrualBase} of WI({e().historyLookback})){e().accrualUnlocked ? '' : ' — locked'}
+                      </div>
+                      <div class="tooltip-divider" />
+                      <div class={e().templeBoostUnlocked ? '' : 'tooltip-requirement'}>
+                        {e().templeBoostUnlocked ? '' : <>Locked: missing Faith Power skill<br/></>}
+                        <span class={e().templeBoostUnlocked ? '' : 'tooltip-struck'}>
+                          Temple Boost (each temple): x{formatNumber(e().templeBoostFactor)} to one job you pick on the Jobs tab
+                          {' '}
+                          (1 + log{e().templeBoostBase}/{WI_TEMPLE_BOOST_DIVISOR} of WI({e().historyLookback}); {e().templeBoostSlots} {e().templeBoostSlots === 1 ? 'slot' : 'slots'})
+                        </span>
+                      </div>
+                      <div class="tooltip-divider" />
+                      <div class={e().capBonusUnlocked ? '' : 'tooltip-requirement'}>
+                        {e().capBonusUnlocked ? '' : <>Locked: missing Faith Power skill or 3rd temple<br/></>}
+                        <span class={e().capBonusUnlocked ? '' : 'tooltip-struck'}>
+                          Capped storage (3rd temple): each capped resource adds temples x log10(cap) influence per second
+                          {' '}
+                          <span class={e().capBonusUnlocked ? '' : 'tooltip-struck'}>(now {e().capBonusCopies} x)</span>
+                        </span>
+                      </div>
+                      <div class="tooltip-divider" />
+                      <div>
+                        This temple uses the {RESOURCES[e().influenceType].name} component of WI at the end of
+                        {e().historyLookback === 1 ? ' your last loop' : ` the loop ${e().historyLookback} loops back`}
+                        {` (aka WI(${e().historyLookback}) for this temple)`}
+                      </div>
+                    </>
+                  )}
+                </Show>
+            <div class="tooltip-divider" />
+            {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+            <div>
+              Faith Power: each temple type earns Faith Power when its 1st and 2nd copies are finished, and then at every even copy after that.
+              {' '}Copies that earn it: {faithCopies().join(', ')}, and so on. Built: {completed()}; the next copy that earns Faith Power is copy {getNextFaithCopy(completed())}.
+            </div>
+          </div>
+        </Dialog>
       </section>
     </Show>
   );
@@ -316,7 +322,8 @@ const CompactionGroup: Component = () => {
             }
             placement="right"
           >
-            <span class="info-icon" tabindex="0" aria-label="About Influence Compaction">i</span>
+            {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+            <button class="info-button" type="button" aria-label="About Influence Compaction">Info</button>
           </Tooltip>
           <Show when={idle()}>
             {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
@@ -383,131 +390,168 @@ const CompactionGroup: Component = () => {
   );
 };
 
-/**
- * One rocket stage: its progress, its bill per step and its status. The
- * project's one switch drives every stage; this only reads.
- */
-const RocketStageRow: Component<{ stage: RocketStage }> = (props) => {
-  const gameState = getGameState();
-  const id = () => props.stage.id;
-  const progress = createMemo(() => gameState.getRocketStageProgress(id()));
-  const status = createMemo(() => gameState.getRocketStageStatus(id()));
-  const resources = createMemo(() => gameState.getResources());
-  const rates = createMemo(() => gameState.getResourceRates());
-  const stepCostRecord = createMemo(() => gameState.getRocketStepCost(id()) as Partial<Resource>);
-  const stepCost = createMemo(() => Object.entries(stepCostRecord()) as Array<[ResourceEnum, number]>);
-
-  const statusText = () => {
-    switch (status()) {
-      case 'locked': return 'Locked';
-      case 'done': return 'Done';
-      case 'paused': return 'Paused';
-      case 'storage': return 'Storage too small';
-      case 'waiting': return 'Waiting for resources';
-      default: return 'Building';
-    }
-  };
-
-  return (
-    <div class="rocket-stage">
-      <h4 class="rocket-stage-heading">
-        {props.stage.name}
-        <Tooltip content={<div class="tooltip-description">{props.stage.description}</div>} placement="right">
-          <span class="info-icon" tabindex="0" aria-label={`About ${props.stage.name}`}>i</span>
-        </Tooltip>
-      </h4>
-      <div class="monument-cost">
-        <For each={stepCost()}>
-          {([key, amount]) => (
-            <span class={`monument-cost-item ${resources()[key] >= amount ? '' : 'monument-cost-short'}`}>
-              {RESOURCES[key].name}: {formatNumber(amount)}
-            </span>
-          )}
-        </For>
-        <span class="monument-cost-item">per 1% step</span>
-      </div>
-      <Tooltip
-        content={
-          <div class="tooltip-city-item">
-            <div class="tooltip-description">
-              {status() === 'locked' ? 'Finish the earlier stages first.' : 'Each 1% step is bought as soon as the stock covers it.'}
-            </div>
-            <div class="tooltip-divider" />
-            <div class="tooltip-time">To buy 1% at current income: {formatTime(timeToIncome(stepCostRecord(), rates()) ?? 0)}</div>
-            <div class="tooltip-available">1% progress available in: {formatTime(timeToAvailable(stepCostRecord(), rates(), resources()) ?? 0)}</div>
-            <Show when={status() === 'storage'}>
-              <div class="tooltip-requirement">Storage cannot hold one step of every capped resource in this bill</div>
-            </Show>
-          </div>
-        }
-        placement="top"
-      >
-        <div class="city-source-btn monument-toggle">
-          <span
-            class="monument-toggle-fill"
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={MONUMENT_STEPS}
-            aria-valuenow={progress()}
-            style={{ width: `${progress()}%` }}
-          />
-          <span class="city-source-name monument-toggle-text">{statusText()}</span>
-          <span class="city-source-value monument-toggle-text">{progress()}%</span>
-        </div>
-      </Tooltip>
-    </div>
-  );
+/** The label of a rocket stage's status. */
+const rocketStatusText = (status: string): string => {
+  switch (status) {
+    case 'locked': return 'Locked';
+    case 'done': return 'Done';
+    case 'paused': return 'Paused';
+    case 'storage': return 'Storage too small';
+    case 'waiting': return 'Waiting for resources';
+    default: return 'Building';
+  }
 };
 
 /**
- * The rocket project: one switch that builds every stage in order, the stage
- * list and the launch. The engine owns every rule; this only reads and toggles.
+ * The rocket project, laid out like a monument: the current stage's whole bill,
+ * one progress-bar switch that builds every stage in order, and, once every
+ * stage is built, the Launch button. The All stages button opens the only view that
+ * lists all stages together. The engine owns every rule; this only reads and
+ * toggles.
  */
 const RocketGroup: Component = () => {
   const gameState = getGameState();
+  const [partsOpen, setPartsOpen] = createSignal(false);
   const resources = createMemo(() => gameState.getResources());
-  const launchCost = Object.entries(ROCKET.launchCost) as Array<[ResourceEnum, number]>;
+  const rates = createMemo(() => gameState.getResourceRates());
   const building = createMemo(() => gameState.isRocketBuilding());
+  const stageNumber = createMemo(() => gameState.getRocketStageNumber());
+  const stageCount = ROCKET.stages.length + 1;
+  const launching = createMemo(() => gameState.isRocketBuilt());
+  const stage = createMemo(() => ROCKET.stages[Math.min(stageNumber(), ROCKET.stages.length) - 1]!);
+  const status = createMemo(() => gameState.getRocketStageStatus(stage().id));
+  const progress = createMemo(() => gameState.getRocketStageProgress(stage().id));
+  const hasStorage = createMemo(() => gameState.hasStorageForRocketStep(stage().id));
+  // The list above the button: the current stage's whole bill, or the launch bill.
+  const bill = createMemo(() => Object.entries(launching() ? ROCKET.launchCost : stage().cost) as Array<[ResourceEnum, number]>);
+  const stepCostRecord = createMemo(() => gameState.getRocketStepCost(stage().id) as Partial<Resource>);
+  const stepCost = createMemo(() => Object.entries(stepCostRecord()) as Array<[ResourceEnum, number]>);
+  // Short of the whole launch bill, or of one step of the stage, reads red.
+  const isShort = (key: ResourceEnum, amount: number) =>
+    resources()[key] < (launching() ? amount : amount / MONUMENT_STEPS);
 
   return (
     <Show when={gameState.isRocketAvailable()}>
       <section class="city-section monument-group">
         <h3 class="city-section-heading">
           {ROCKET.name}
-          <Tooltip content={<div class="tooltip-description">{ROCKET.description}</div>} placement="right">
-            <span class="info-icon" tabindex="0" aria-label={`About ${ROCKET.name}`}>i</span>
+          {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+          <Tooltip content="See every stage of the rocket and its bill" placement="right">
+            <button class="info-button" type="button" aria-label="Rocket stages" onClick={() => setPartsOpen(true)}>All stages</button>
           </Tooltip>
         </h3>
-        <button
-          class={`city-source-btn ${building() ? 'active' : ''}`}
-          disabled={!building() && (gameState.isRocketBuilt())}
-          onClick={() => gameState.setRocketBuilding(!building())}
+        <div class="monument-status">
+          <span>Stage: {stageNumber()} / {stageCount}</span>
+        </div>
+        <Tooltip
+          content={
+            <div class="tooltip-city-item">
+              <div class="tooltip-description">{launching() ? 'Held in stock and spent on launch.' : `${stage().name}: each 1% step costs`}</div>
+              <Show when={!launching()}>
+                <div class="tooltip-costs">
+                  <For each={stepCost()}>
+                    {([key, amount]) => (
+                      <span class={`cost ${resources()[key] >= amount ? '' : 'cost-unaffordable'}`}>
+                        {formatNumber(amount)} {RESOURCES[key].name}
+                      </span>
+                    )}
+                  </For>
+                </div>
+                <div class="tooltip-divider" />
+                <div class="tooltip-time">To buy 1% at current income: {formatTime(timeToIncome(stepCostRecord(), rates()) ?? 0)}</div>
+                <div class="tooltip-available">1% progress available in: {formatTime(timeToAvailable(stepCostRecord(), rates(), resources()) ?? 0)}</div>
+              </Show>
+            </div>
+          }
+          placement="top"
         >
-          <span class="city-source-name">{building() ? 'Building the rocket' : gameState.isRocketBuilt() ? 'Rocket built' : 'Build the rocket'}</span>
-          <span class="city-source-value">{building() ? 'click to pause' : gameState.isRocketBuilt() ? '' : 'click to build every stage in order'}</span>
-        </button>
-        <For each={ROCKET.stages}>
-          {(stage) => <RocketStageRow stage={stage} />}
-        </For>
-        <div class="monument-cost">
-          <For each={launchCost}>
-            {([key, amount]) => (
-              <span class={`monument-cost-item ${resources()[key] >= amount ? '' : 'monument-cost-short'}`}>
-                Launch needs {RESOURCES[key].name}: {formatNumber(amount)}
-              </span>
+          <div class="monument-cost">
+            <For each={bill()}>
+              {([key, amount]) => (
+                <span class={`monument-cost-item ${isShort(key, amount) ? 'monument-cost-short' : ''}`}>
+                  {RESOURCES[key].name}: {formatNumber(amount)}
+                </span>
+              )}
+            </For>
+          </div>
+        </Tooltip>
+        <Show when={!launching()}>
+            <Tooltip
+              content={
+                <div class="tooltip-city-item">
+                  <div class="tooltip-description">
+                    {building()
+                      ? 'Building: each time the stock covers a 1% step, it is bought, stage after stage. Click to pause.'
+                      : 'Click to build every stage in order. Each 1% step is bought as soon as the stock covers it.'}
+                  </div>
+                  <Show when={!hasStorage()}>
+                    <div class="tooltip-requirement">Insufficient storage to build</div>
+                  </Show>
+                </div>
+              }
+              placement="top"
+            >
+              <button
+                class={`city-source-btn monument-toggle ${building() ? 'active' : ''}`}
+                disabled={!building() && !hasStorage()}
+                onClick={() => gameState.setRocketBuilding(!building())}
+              >
+                <span
+                  class="monument-toggle-fill"
+                  role="progressbar"
+                  aria-valuemin={0}
+                  aria-valuemax={MONUMENT_STEPS}
+                  aria-valuenow={progress()}
+                  style={{ width: `${progress()}%` }}
+                />
+                <span class="city-source-name monument-toggle-text">{rocketStatusText(status())}</span>
+                <span class="city-source-value monument-toggle-text">{progress()}% · {building() ? 'click to pause' : 'click to build'}</span>
+              </button>
+            </Tooltip>
+        </Show>
+        <Show when={launching()}>
+          <button
+            class="city-source-btn monument-toggle"
+            disabled={!gameState.canLaunchRocket()}
+            onClick={() => gameState.launchRocket()}
+          >
+            <span class="city-source-name monument-toggle-text">{gameState.isRocketLaunched() ? 'Launched' : 'Launch'}</span>
+            {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+            <span class="city-source-value monument-toggle-text">
+              {gameState.isRocketLaunched() ? '' : gameState.canLaunchRocket() ? 'click to launch' : 'locked: hold the fuel'}
+            </span>
+          </button>
+        </Show>
+
+        <Dialog open={partsOpen()} onClose={() => setPartsOpen(false)} title="Rocket stages">
+          <div class="tooltip-description">{ROCKET.description}</div>
+          <div class="dialog-divider" />
+          <For each={ROCKET.stages}>
+            {(entry) => (
+              <>
+                <div class="dialog-resource-header">
+                  {entry.name} · {gameState.getRocketStageProgress(entry.id)}% · {rocketStatusText(gameState.getRocketStageStatus(entry.id))}
+                </div>
+                <div class="monument-cost">
+                  <For each={Object.entries(entry.cost) as Array<[ResourceEnum, number]>}>
+                    {([key, amount]) => (
+                      <span class="monument-cost-item">{RESOURCES[key].name}: {formatNumber(amount)}</span>
+                    )}
+                  </For>
+                </div>
+                <div class="dialog-divider" />
+              </>
             )}
           </For>
-        </div>
-        <button
-          class="city-source-btn"
-          disabled={!gameState.canLaunchRocket()}
-          onClick={() => gameState.launchRocket()}
-        >
-          <span class="city-source-name">{gameState.isRocketLaunched() ? 'Launched' : 'Launch'}</span>
-          <span class="city-source-value">
-            {gameState.isRocketLaunched() ? '' : gameState.isRocketBuilt() ? 'ready when the fuel is held' : 'build every stage first'}
-          </span>
-        </button>
+          <div class="dialog-resource-header">Launch</div>
+          <div class="monument-cost">
+            <For each={Object.entries(ROCKET.launchCost) as Array<[ResourceEnum, number]>}>
+              {([key, amount]) => (
+                <span class="monument-cost-item">{RESOURCES[key].name}: {formatNumber(amount)}</span>
+              )}
+            </For>
+          </div>
+        </Dialog>
       </section>
     </Show>
   );

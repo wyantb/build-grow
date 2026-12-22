@@ -2099,34 +2099,48 @@ body.light-mode .city-source-btn:hover {
 }
 
 /* Monuments */
-.info-icon {
+.info-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
-  margin-left: 8px;
-  border-radius: 50%;
-  background-color: #4d9de0;
-  color: #1a1a1a;
-  font-size: 0.9rem;
+  min-height: 28px;
+  margin-left: 10px;
+  padding: 2px 12px;
+  border: 1px solid #4d9de0;
+  border-radius: 14px;
+  background-color: rgba(77, 157, 224, 0.15);
+  color: #4d9de0;
+  font: inherit;
+  font-size: 0.85rem;
   font-weight: bold;
-  font-style: italic;
   line-height: 1;
   vertical-align: middle;
-  position: relative;
-  top: -2px;
-  cursor: help;
+  cursor: pointer;
 }
 
-body.light-mode .info-icon {
-  background-color: #007acc;
-  color: #ffffff;
+.info-button:hover {
+  background-color: rgba(77, 157, 224, 0.3);
 }
 
-.info-icon:focus-visible {
+body.light-mode .info-button {
+  border-color: #007acc;
+  background-color: rgba(0, 122, 204, 0.1);
+  color: #007acc;
+}
+
+.info-button:focus-visible {
   outline: 2px solid #ffd700;
   outline-offset: 2px;
+}
+
+/* A proper touch target on narrow screens. */
+@media (max-width: 768px) {
+  .info-button {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 6px 16px;
+    font-size: 1rem;
+  }
 }
 
 .monument-status {

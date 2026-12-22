@@ -513,8 +513,9 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'oil_tank',
     name: 'Oil Tank',
-    description: 'A tank; reinforced with aether-strengthened, "infused" steel - the only thing you could work to be strong enough to hold the oil\'s energy content.',
-    cost: { concrete: 325, infused_steel: 12 },
+    description: 'A tank lined with aether-strengthened, infused steel - the only thing you could work to be strong enough to hold the oil\'s energy content.',
+    // TODO back to 12 infused? :thinking:
+    cost: { concrete: 325, steel: 125, infused_steel: 2 },
     storageBonus: { infused_oil: 700 },
     requiresTechs: ['secure_energy_storage'],
     category: 'Rural Countryside',

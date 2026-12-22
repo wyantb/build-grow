@@ -37,6 +37,17 @@ avatar's way off the world. Its defs live in `src/data/rocket.ts` (`ROCKET`,
 - **Per-world.** Progress lives on `WorldState.rocket` and resets at time travel,
   like monuments and compaction. No job is involved, so there is no job warning.
 
+## Screen
+
+The Rocket section reads like a single monument: a header with an All stages button, a `Stage: x / y` line where the launch counts as the last stage
+(`getRocketStageNumberState`), the current stage's whole bill (the per-1% step
+bill is in that list's tooltip), and one progress-bar switch showing the current
+stage's progress and status. Once every stage is built the same slot becomes the
+Launch button, locked until the launch bill is held, and the list above it shows
+that bill. The All stages dialog is the only place every stage is shown together, each
+with its whole bill, progress and status, plus the launch bill, under the rocket's
+description.
+
 ## Launch
 
 After every stage is finished, the Launch action needs `ROCKET.launchCost` held

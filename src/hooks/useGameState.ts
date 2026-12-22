@@ -1871,6 +1871,11 @@ export const useGameState = () => {
     return gameEngine.getRocketStageStatus(id);
   };
   const getRocketStepCost = (id: string) => gameEngine.getRocketStepCost(id);
+  const getRocketStageNumber = (): number => {
+    trackRocket();
+
+    return gameEngine.getRocketStageNumber();
+  };
   const isRocketBuilt = (): boolean => {
     trackRocket();
 
@@ -2061,6 +2066,7 @@ export const useGameState = () => {
     hasStorageForRocketStep,
     getRocketStageStatus,
     isRocketBuilt,
+    getRocketStageNumber,
     getRocketStepCost,
     canLaunchRocket,
     setRocketBuilding,

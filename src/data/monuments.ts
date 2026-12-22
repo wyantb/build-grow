@@ -113,6 +113,14 @@ export interface MonumentType {
 export const monumentGrantsFaith = (completedCopies: number): boolean =>
   completedCopies === 1 || (completedCopies > 0 && completedCopies % 2 === 0);
 
+/** The copy count of a monument type at which it next grants Faith Power, after `completedCopies` are finished. */
+export const getNextFaithCopy = (completedCopies: number): number => {
+  let copy = Math.max(0, completedCopies) + 1;
+  while (!monumentGrantsFaith(copy)) {copy += 1;}
+
+  return copy;
+};
+
 /**
  * The material cost multiplier of the Nth copy (0-based): `fib * 2` with a
  * cheaper first copy, so 1, 4, 6, 10, 16, 26, 42, 68, 110, ...
