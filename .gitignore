@@ -169,3 +169,5 @@ vite.config.ts.timestamp-*
 
 # Pacing sim run artifacts (measurements for the dev; never committed)
 src/systems/__tests__/__test_data__/
+
+__saves__
