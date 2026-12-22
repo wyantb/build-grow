@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { timeToEmpty, timeToFull, timeToIncome, timeToAvailable, formatTime } from '../formatTimeToAfford.js';
+import { timeToEmpty, timeToFull, biggestBlocker, timeToIncome, timeToAvailable, formatTime } from '../formatTimeToAfford.js';
 import type { Resource } from '../../types/worldState.js';
 import { EMPTY_RESOURCE_BASE, fillResource } from '../../data/resources.js';
 
@@ -180,5 +180,34 @@ describe('formatTime', () => {
   it('caps at 24+ h above 86400s', () => {
     expect.assertions(1);
     expect(formatTime(86401)).toBe('24+ h');
+  });
+});
+
+describe('biggestBlocker', () => {
+  it('picks the resource that takes longest to produce', () => {
+    expect.assertions(1);
+    const cost = res({ wood: 100, stone: 100 });
+    expect(biggestBlocker(cost, res({ wood: 10, stone: 1 }), res({}))).toBe('stone');
+  });
+
+  it('prefers a non-positive rate, most negative first', () => {
+    expect.assertions(2);
+    const cost = res({ wood: 100, stone: 100, food: 100 });
+    expect(biggestBlocker(cost, res({ wood: 0.001, stone: 0, food: 5 }), res({}))).toBe('stone');
+    expect(biggestBlocker(cost, res({ wood: 0.001, stone: 0, food: -2 }), res({}))).toBe('food');
+  });
+
+  it('measures the deficit, not the full cost', () => {
+    expect.assertions(1);
+    const cost = res({ wood: 100, stone: 100, food: 100 });
+    const rates = res({ wood: 1, stone: 1, food: 1 });
+    expect(biggestBlocker(cost, rates, res({ wood: 100, stone: 50, food: 99 }))).toBe('stone');
+  });
+
+  it('returns undefined when fewer than two resources are missing', () => {
+    expect.assertions(2);
+    const cost = res({ wood: 100, stone: 100 });
+    expect(biggestBlocker(cost, zeroRates, res({ wood: 100 }))).toBeUndefined();
+    expect(biggestBlocker(cost, zeroRates, res({ wood: 100, stone: 100 }))).toBeUndefined();
   });
 });

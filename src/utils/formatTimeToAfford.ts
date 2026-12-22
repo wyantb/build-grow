@@ -66,6 +66,46 @@ export function timeToAvailable(
 
   return hasDeficit ? maxTime : undefined;
 }
+/**
+ * The missing resource that blocks a cost the hardest: one with a zero or
+ * negative rate (it will never arrive; the most negative rate wins, then the
+ * largest deficit), otherwise the one that takes longest to produce.
+ *
+ * Returns `undefined` when fewer than two resources are missing, since a
+ * lone missing resource needs no flag to stand out.
+ */
+export function biggestBlocker(
+  cost: Partial<Resource>,
+  rates: Resource,
+  resources: Resource,
+): keyof Resource | undefined {
+  let worst: keyof Resource | undefined;
+  let worstRate = 0;
+  let worstDeficit = 0;
+  let worstTime = 0;
+  let missing = 0;
+
+  for (const key of Object.keys(cost) as Array<keyof Resource>) {
+    const deficit = (cost[key] ?? 0) - resources[key];
+    if (deficit <= 0) {continue;}
+
+    missing++;
+    const rate = rates[key];
+    const time = rate > 0 ? deficit / rate : Infinity;
+    const beats = worst === undefined
+      || (time === Infinity && worstTime === Infinity
+        ? (rate < worstRate || (rate === worstRate && deficit > worstDeficit))
+        : time > worstTime);
+    if (beats) {
+      worst = key;
+      worstRate = rate;
+      worstDeficit = deficit;
+      worstTime = time;
+    }
+  }
+
+  return missing >= 2 ? worst : undefined;
+}
 
 /**
  * How many seconds to fill a capped resource's storage at the current

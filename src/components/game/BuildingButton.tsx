@@ -12,7 +12,7 @@ import {
 import type { BuildingType } from '../../data/buildings.js';
 import type { Resource } from '../../types/worldState.js';
 import { getFocusedResource } from '../../hooks/useResourceFocus.js';
-import { timeToIncome, timeToAvailable, formatTime } from '../../utils/formatTimeToAfford.js';
+import { timeToIncome, timeToAvailable, biggestBlocker, formatTime } from '../../utils/formatTimeToAfford.js';
 import SteamParticles from './SteamParticles.js';
 import DivineParticles from './DivineParticles.js';
 import { BUILDING_JOB_MAP } from '../../data/jobs.js';
@@ -128,10 +128,11 @@ const BuildingButton: Component<{ type: BuildingType }> = (props) => {
                 const affordableKey = res[key] !== undefined ? (res[key as keyof Resource] as number) >= value : true;
                 const unaffordable = !affordable() && !affordableKey;
                 const label = RESOURCES[key].name;
+                const blocker = () => biggestBlocker(scaledCost(), rates(), resources()) === key;
 
                 return (
                   <span class={`cost ${unaffordable ? 'cost-unaffordable' : ''}`}>
-                    {value} {label}
+                    {value} {label}{unaffordable && blocker() ? ' (!)' : ''}
                   </span>
                 );
               }}
