@@ -54,12 +54,14 @@ Five tabs:
   14) and the banked total, plus the catalog of permanent point-buys. The
   player spends here before confirming; the buys apply to the next world.
   See the "Faith Power" section below.
-- **Confirm.** Where the player carries the time travel out. The Loop button
-  does it with the regular rules. With the `quest_for_power` skill, and while
-  no challenge is active, a Challenge Loop button beside it opens the
-  challenge picker and carries the time travel out under that challenge's
-  standard reset instead (see `challenges.md`). While a challenge is active a
-  cancel button takes its place, behind a confirm dialog.
+- **Loop tab.** Where the player carries a normal time travel out, with the
+  regular rules, from one Loop button.
+- **Challenge tab.** A top-level tab beside Loop, shown with the
+  `quest_for_power` skill or while a challenge is active. It lists each
+  challenge, which shows its details when picked (see `challenges.md`);
+  starting one takes two clicks and uses that challenge's standard reset.
+  While a challenge is active a cancel button takes the choices' place, behind
+  a confirm dialog.
   The elf is on offer only once the first village is friendly: a village's
   `friendlyBoost.rebirthSpecies` (e.g. `{ elf: 1 }` for the first village and `{ gnome: 1 }` for the fourth, Per-Thoth) adds
   that many lives of the species to the time travel pool each time a time travel
@@ -401,7 +403,7 @@ and fires `story-proto-diviners-staff`. That one is forced onto the Diviner's
 Staff. In every loop, each copy the influence compaction project finished (see
 `game_design/compaction.md`) adds one more compacted influence, left unspent.
 
-The Confirm tab's Influence Equipment sub-tab spends it with `<` and `>`
+The Loop tab's Influence Equipment sub-tab spends it with `<` and `>`
 buttons like the species lives (`setEquipmentAllocation`; an allocation past
 what was compacted, or past an equipment's `maxCount`, is rejected). The Diviner's Staff has a `maxCount` of one, so a later loop may spend on it once or not at all. Confirming is refused, by the engine and the button, while any
 compacted influence is unallocated and some equipment could still take it.
@@ -410,7 +412,7 @@ An equipment may carry a `cost` (compacted influence per copy) and
 skill (`mana_knowledge`); it is not offered without it, and unlocks the
 Aether Crystallization tech (see `technology.md`). The **Aether Siphon** has no `maxCount` (any number can be bought), needs the same skill, and each copy adds a flat amount to the base size of a world aether pulse and to the aether pool's half-life (see `mana.md`). More equipment options are planned.
 
-**Aether floor.** When the world holds aether crystals, the Confirm tab also
+**Aether floor.** When the world holds aether crystals, the Loop tab also
 has a Diffusing Aether section: `<` and `>` choose a floor (`setAetherFloor`),
 priced in crystals by `getAetherFloorCost` (see `mana.md`), held on
 `pendingRebirth.aetherFloor`. Confirming carries the crystals, less the floor's
@@ -433,7 +435,7 @@ tab has Species, Influence Equipment and Diffusing Aether sub-tabs, the latter l
 equipment option; the in-game info dialog has an Equipment tab between Dr Aether
 and Story. See `ux_design/general-ui.md`.
 
-The option menu in `aether-brainstorm.md` is not built. The Confirm tab shows
+The option menu in `aether-brainstorm.md` is not built. The Loop tab shows
 the copies finished this loop and the copies the last loop finished.
 
 ## The seeds

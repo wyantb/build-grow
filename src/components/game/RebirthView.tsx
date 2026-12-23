@@ -13,9 +13,9 @@ import AvatarSkills from './AvatarSkills.js';
 import EquipmentView from './EquipmentView.js';
 import { EQUIPMENT_SKILL_ID } from '../../data/equipment.js';
 import { getAetherFloorCost } from '../../data/mana.js';
-import { CancelChallengeControl, ChallengePickerDialog } from './ChallengeControls.js';
+import { ChallengeStartControl } from './ChallengeControls.js';
 
-type RebirthTab = 'avatar' | 'species' | 'faith' | 'confirm' | 'settings';
+type RebirthTab = 'avatar' | 'species' | 'faith' | 'confirm' | 'challenge' | 'settings';
 
 const RebirthView: Component = () => {
   const gameState = getGameState();
@@ -136,11 +136,8 @@ const RebirthView: Component = () => {
     gameState.confirmRebirth();
   };
 
-  const [challengePickerOpen, setChallengePickerOpen] = createSignal(false);
-
   /** Carry out the rebirth as the start of a challenge. */
   const startChallenge = (challengeId: string) => {
-    setChallengePickerOpen(false);
     gameState.confirmRebirth(challengeId);
   };
 
@@ -197,8 +194,17 @@ const RebirthView: Component = () => {
           type="button"
           onClick={() => setActiveTab('confirm')}
         >
-          Confirm
+          Loop
         </button>
+        <Show when={gameState.canStartChallengeLoop() || gameState.getActiveChallengeId()}>
+          <button
+            class={`tab ${activeTab() === 'challenge' ? 'active' : ''}`}
+            type="button"
+            onClick={() => setActiveTab('challenge')}
+          >
+            Challenge
+          </button>
+        </Show>
         <button
           class={`tab ${activeTab() === 'settings' ? 'active' : ''}`}
           type="button"
@@ -288,7 +294,7 @@ const RebirthView: Component = () => {
 
         <div class={`tab-pane ${activeTab() === 'confirm' ? 'active' : ''}`} id="rebirth-confirm-tab">
           <div class="equipment-panel">
-            <h2>Confirm</h2>
+            <h2>Loop</h2>
             <p class="rebirth-hint">
               Confirm your species, and other allocations, before heading into your next loop.
             </p>
@@ -503,29 +509,16 @@ const RebirthView: Component = () => {
                   Loop
                 </button>
               </Tooltip>
-              <Show when={gameState.canStartChallengeLoop()}>
-                {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
-                <Tooltip
-                  content="Time travel under a challenge: nothing carries over but your skills, Faith Power and people."
-                  placement="top"
-                >
-                  <button
-                    class="action-button"
-                    id="challenge-loop-button"
-                    type="button"
-                    disabled={usedLives() !== totalLives()}
-                    onClick={() => setChallengePickerOpen(true)}
-                  >
-                    Challenge Loop
-                  </button>
-                </Tooltip>
-              </Show>
-              <CancelChallengeControl variant="action" />
             </div>
-            <ChallengePickerDialog
-              open={challengePickerOpen()}
-              onClose={() => setChallengePickerOpen(false)}
-              onStart={startChallenge}
+          </div>
+        </div>
+
+        <div class={`tab-pane ${activeTab() === 'challenge' ? 'active' : ''}`} id="rebirth-challenge-tab">
+          <div class="equipment-panel">
+            <h2>Challenge</h2>
+            <ChallengeStartControl
+              peopleReady={usedLives() === totalLives()}
+              onStartChallenge={startChallenge}
             />
           </div>
         </div>

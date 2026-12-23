@@ -44,19 +44,19 @@ unlock a new species (species will start getting FP buys to multiply against the
 
 ## How challenges work (built)
 
-- **Defs.** A `ChallengeDef` names its picker `tab` (`CHALLENGE_TABS`), its
-  `goal`, its `limit` and its `reward`. A later tab is a new entry in the tab
-  list plus defs that name it.
-- **Starting.** Having the `quest_for_power` skill (granted by the rocket
-  launch, see `rocket.md`) and being in no challenge shows a Challenge Loop
-  button on the Time Travel view's Confirm tab, beside Loop. It opens a picker
-  with a tab per group; each challenge shows its description, completions out
-  of limit and a Start button. Start is `confirmRebirth(challengeId)`: the
+- **Defs.** A `ChallengeDef` names its
+  `goal`, its `limit` and its `reward`.
+- **Starting.** With the `quest_for_power` skill (granted by the rocket
+  launch, see `rocket.md`), or while a challenge is active, the Time Travel
+  view shows a top-level Challenge tab beside Loop. It lists every challenge
+  as a choice; picking one shows its description, goal, completions out of
+  limit and reward. The start button takes two clicks: the first arms it, the
+  second confirms. A challenge start is `confirmRebirth(challengeId)`: the
   ordinary time travel (same composition) under the standard challenge reset.
   Equipment and the aether floor are not bought, so unallocated compacted
   influence does not block it.
 - **Active challenge.** `prestige.activeChallenge` outlives the world. A
-  normal Loop keeps it; the Challenge Loop button is hidden while one is
+  normal Loop keeps it; the Challenge tab hides its choices while one is
   active.
 - **Completion.** When the goal is met (the rocket launches) the challenge's
   completion count in `prestige.challengeCompletions` goes up, the challenge

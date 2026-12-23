@@ -75,7 +75,7 @@ The one-time story compaction at time travel is separate (see "Equipment" in
 Each copy the loop completed is one **compacted influence** at time travel,
 added to pending time travel's `compactedInfluence` beside the one-time story
 compaction (see "Equipment" in `rebirth.md`). The player spends it on the
-Confirm tab's Influence Equipment sub-tab, and time travel stays locked while
+Loop tab's Influence Equipment sub-tab, and time travel stays locked while
 any compacted influence is unspent. This is the only place finished copies are
 spent; nothing carries into the next loop. The Diviner's Staff can be worn at most once (`maxCount`). The Aether Siphon has no limit,
 so every copy past the first has somewhere to go once the avatar knows

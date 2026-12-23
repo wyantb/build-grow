@@ -137,7 +137,7 @@ Rules:
   with the `faith_production_knowledge` skill; it lists the equipment the
   avatar holds (`EquipmentView`, one standard Faith buy row per item: name,
   description and effects) under a one-line note that all equipment takes
-  compacted influence and lasts one loop. The time travel Confirm tab shows the
+  compacted influence and lasts one loop. The time travel Loop tab shows the
   same view with `allocatable` in an "Influence Equipment" sub-tab, next to a
   "Species" sub-tab holding the lives picker (the sub-tabs only appear with the
   same skill gate). Each option row carries `<` and `>` buttons like the species

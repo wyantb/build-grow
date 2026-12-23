@@ -1,63 +1,121 @@
 import { createSignal, For, Show } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
-import { CHALLENGES, CHALLENGE_TABS, getChallenge } from '../../data/challenges.js';
-import type { ChallengeTabId } from '../../data/challenges.js';
+import { CHALLENGES, getChallenge } from '../../data/challenges.js';
+import type { ChallengeGoal } from '../../data/challenges.js';
+import type { ResourceCategory } from '../../data/resources.js';
 import Dialog from '../ui/Dialog.js';
 
-interface ChallengePickerProps {
-  open: boolean;
-  onClose: () => void;
-  /** Called with the chosen challenge's id when its Start button is pressed. */
-  onStart: (challengeId: string) => void;
+interface ChallengeStartProps {
+  /** Whether the chosen people are all placed, which a challenge loop needs. */
+  peopleReady: boolean;
+  /** Called with the chosen challenge's id once its start is confirmed. */
+  onStartChallenge: (challengeId: string) => void;
 }
 
+/** How a challenge's goal reads on screen. */
+const CHALLENGE_GOAL_LABELS: Record<ChallengeGoal, string> = {
+  // TODO BRIAN: Claude-written copy, needs a flavor pass.
+  launchRocket: 'Launch the rocket',
+};
+
+/** What a challenge's production reward is called on screen. */
+const REWARD_CATEGORY_LABELS: Record<ResourceCategory, string> = {
+  rawMaterial: 'raw material',
+  manufactured: 'manufactured goods',
+  aetherManufactured: 'aether goods',
+  metaphysical: 'metaphysical resource',
+  influence: 'influence',
+};
+
 /**
- * The challenge picker: a tab per challenge group, each listing its
- * challenges with their description, completions and a Start button.
+ * The Challenge tab: every challenge is listed as a choice, each showing its
+ * details when picked. Starting the chosen challenge takes two clicks, the
+ * first arms it and the second confirms. While a challenge is active the list
+ * gives way to the cancel control.
  */
-export const ChallengePickerDialog: Component<ChallengePickerProps> = (props) => {
+export const ChallengeStartControl: Component<ChallengeStartProps> = (props) => {
   const gameState = getGameState();
-  const [activeTab, setActiveTab] = createSignal<ChallengeTabId>(CHALLENGE_TABS[0].id);
+  const [selected, setSelected] = createSignal<string>(CHALLENGES[0]?.id ?? '');
+  const [armed, setArmed] = createSignal(false);
+  const challenge = () => getChallenge(selected());
+  const canStart = (): boolean => props.peopleReady && gameState.canStartChallenge(selected());
+  const select = (id: string) => {
+    setSelected(id);
+    setArmed(false);
+  };
+  const start = () => {
+    if (!armed()) {
+      setArmed(true);
+
+      return;
+    }
+
+    setArmed(false);
+    props.onStartChallenge(selected());
+  };
 
   return (
-    <Dialog open={props.open} onClose={props.onClose} title="Challenge Loop" panelId="challenge-picker">
-      <div class="faith-tabs">
-        <For each={CHALLENGE_TABS}>
-          {(tab) => (
-            <button
-              class={`tab ${activeTab() === tab.id ? 'active' : ''}`}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-            >
-              {tab.label}
-            </button>
-          )}
-        </For>
-      </div>
-      <For each={CHALLENGES.filter((challenge) => challenge.tab === activeTab())}>
-        {(challenge) => (
-          <div class="challenge-entry">
-            <div class="dialog-resource-header">{challenge.name}</div>
-            <div class="tooltip-description">{challenge.description}</div>
-            <div class="dialog-row">
-              <span class="dialog-label">Completed</span>
-              <span class="dialog-value">
-                {gameState.getChallengeCompletions(challenge.id)} / {challenge.limit}
-              </span>
+    <div id="challenge-start">
+      <Show when={!gameState.getActiveChallengeId()} fallback={<CancelChallengeControl variant="action" />}>
+        <div class="faith-tabs">
+          <For each={CHALLENGES}>
+            {(entry) => (
+              <button
+                class={`tab ${selected() === entry.id ? 'active' : ''}`}
+                id={`challenge-choice-${entry.id}`}
+                type="button"
+                onClick={() => select(entry.id)}
+              >
+                {entry.name}
+              </button>
+            )}
+          </For>
+        </div>
+        <Show when={challenge()}>
+          {(entry) => (
+            <div class="challenge-entry" id="challenge-details">
+              <div class="dialog-resource-header">{entry().name}</div>
+              <div class="tooltip-description">{entry().description}</div>
+              <div class="dialog-row">
+                <span class="dialog-label">Goal</span>
+                <span class="dialog-value">{CHALLENGE_GOAL_LABELS[entry().goal]}</span>
+              </div>
+              <div class="dialog-row">
+                <span class="dialog-label">Completed</span>
+                <span class="dialog-value">
+                  {gameState.getChallengeCompletions(entry().id)} / {entry().limit}
+                </span>
+              </div>
+              <div class="dialog-row">
+                <span class="dialog-label">Reward</span>
+                <span class="dialog-value">
+                  {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+                  +{Math.round(entry().reward.perCompletion * 100)}% {REWARD_CATEGORY_LABELS[entry().reward.category]} production
+                  per completion, times {entry().reward.limitMultiplier} at {entry().limit}
+                </span>
+              </div>
             </div>
-            <button
-              class="action-button"
-              type="button"
-              disabled={!gameState.canStartChallenge(challenge.id)}
-              onClick={() => props.onStart(challenge.id)}
-            >
-              Start
+          )}
+        </Show>
+        <div class="action-buttons">
+          <button
+            class="action-button"
+            id="start-challenge-button"
+            type="button"
+            disabled={!canStart()}
+            onClick={start}
+          >
+            {armed() ? 'Click again to confirm' : 'Start Challenge Loop'}
+          </button>
+          <Show when={armed()}>
+            <button class="action-button" type="button" onClick={() => setArmed(false)}>
+              Cancel
             </button>
-          </div>
-        )}
-      </For>
-    </Dialog>
+          </Show>
+        </div>
+      </Show>
+    </div>
   );
 };
 
