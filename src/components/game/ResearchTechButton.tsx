@@ -60,6 +60,10 @@ const ResearchTechButton: Component<{ tech: TechnologyEntry }> = (props) => {
   // Instinctive Memory: a tech that cannot be bought right now goes on the
   // research queue instead, along with its missing prerequisites.
   const buyableNow = () => prereqsMet() && affordable();
+  // Prerequisites still unresearched, named for the tooltip.
+  const missingPrereqs = () => (props.tech.prereqs ?? [])
+    .filter((id) => !gameState.isTechnologyResearched(id))
+    .map((id) => gameState.getTechnologyCatalog().find((t) => t.id === id)?.name ?? id);
   const queuePosition = () => gameState.getResearchQueuePosition(props.tech.id);
   const queueable = () => !isResearched() && !skillBlocked() && (queuePosition() > 0 || gameState.canQueueTechnology(props.tech.id));
 
@@ -137,6 +141,10 @@ const ResearchTechButton: Component<{ tech: TechnologyEntry }> = (props) => {
               )}
             </For>
           </div>
+          <Show when={!isResearched() && !skillBlocked() && missingPrereqs().length > 0}>
+            <div class="tooltip-divider" />
+            <div class="tooltip-requirement">Needs {missingPrereqs().join(', ')}</div>
+          </Show>
           <Show when={queueable() && !buyableNow()}>
             <div class="tooltip-divider" />
             <div class="tooltip-requirement">
@@ -167,7 +175,7 @@ const ResearchTechButton: Component<{ tech: TechnologyEntry }> = (props) => {
       placement="top"
     >
       <button
-        class={`research-btn ${isResearched() ? 'research-btn-done' : skillBlocked() ? 'research-btn-undiscovered' : !affordable() ? 'research-btn-unaffordable' : ''}${queuePosition() > 0 ? ' research-btn-queued' : ''}${storageBlocked() ? ' research-btn-over-cap' : ''}`}
+        class={`research-btn ${isResearched() ? 'research-btn-done' : skillBlocked() ? 'research-btn-undiscovered' : !buyableNow() ? 'research-btn-unaffordable' : ''}${queuePosition() > 0 ? ' research-btn-queued' : ''}${storageBlocked() ? ' research-btn-over-cap' : ''}`}
         disabled={isResearched() || (!buyableNow() && !queueable())}
         onClick={onClick}
       >
