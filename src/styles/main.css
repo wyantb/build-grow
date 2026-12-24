@@ -2050,6 +2050,7 @@ body.light-mode .city-section-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   min-height: 44px;
   padding: 0 20px;
   border: 1px solid #555;

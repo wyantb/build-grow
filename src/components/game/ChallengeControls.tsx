@@ -221,10 +221,8 @@ export const CancelChallengeControl: Component<{ variant: 'city' | 'action' }> =
             </button>
           </Show>
           <Dialog open={open()} onClose={() => setOpen(false)} title="Cancel challenge?">
-            {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
             <div class="tooltip-description">
-              Some challenges are risky to leave: the world you are in was shaped by its rules. Cancelling returns you
-              to regular loop rules, and the challenge's rewards will not be granted at its benchmark.
+              Cancelling returns you to regular loop rules; you will not earn challenge-specific rewards.
             </div>
             <div class="dialog-divider" />
             <div class="action-buttons">

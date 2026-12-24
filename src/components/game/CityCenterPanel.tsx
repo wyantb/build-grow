@@ -660,7 +660,6 @@ const CityCenterPanel: Component = () => {
             <span class="city-source-value">{formatNumber(gameState.getMaxStorage('research'))} research</span>
           </button>
         </Tooltip>
-        <CancelChallengeControl variant="city" />
         </div>
       </section>
       </Show>
@@ -680,6 +679,16 @@ const CityCenterPanel: Component = () => {
       <Show when={shownTab() === 'all' || shownTab() === 'projects'}>
         <CompactionGroup />
         <RocketGroup />
+      </Show>
+
+      {/* The active challenge, below the monuments and projects. */}
+      <Show when={shownTab() === 'all' && gameState.getActiveChallengeId()}>
+        <section class="city-section">
+          <h3 class="city-section-heading">Current Challenge</h3>
+          <div class="city-source-row">
+            <CancelChallengeControl variant="city" />
+          </div>
+        </section>
       </Show>
 
       {/* Population Breakdown Dialog */}
