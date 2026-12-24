@@ -62,6 +62,7 @@ describe('Temple boost', () => {
   const lumberWorld = (copies: number, devotion = 1, history: number[] = [10000]): GameEngine => {
     const engine = new GameEngine(createTestWorld({
       workers: { lumberjack: 1 },
+      buildings: ['lumberjack'],
       species: { [DEFAULT_SPECIES_ID]: NEUTRAL_STATS },
       monuments: { [FORGE]: copies },
     }));
@@ -130,6 +131,17 @@ describe('Temple boost', () => {
     expect(engine.getUnassignedTempleBoostCount()).toBe(2);
     engine.setTempleBoost(FORGE, 0, 'lumberjack');
     expect(engine.getUnassignedTempleBoostCount()).toBe(1);
+  });
+
+  it('counts a slot held by a job with no row this loop as available, and keeps its assignment', () => {
+    expect.assertions(4);
+    const engine = lumberWorld(1);
+    engine.getState().prestige.templeBoostTargets = { [FORGE]: ['steam_fitter'] };
+    expect(engine.getTempleBoostSlots()[0]?.locked).toBe(true);
+    expect(engine.getUnassignedTempleBoostCount()).toBe(1);
+    expect(engine.getTempleBoostSlots()[0]?.jobId).toBe('steam_fitter');
+    engine.setTempleBoost(FORGE, 0, 'lumberjack');
+    expect(engine.getUnassignedTempleBoostCount()).toBe(0);
   });
 
   it('counts a job as temple boosted only while it holds a slot in effect', () => {

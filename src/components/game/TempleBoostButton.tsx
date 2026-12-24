@@ -12,7 +12,7 @@ const shortName = (name: string): string => name.replace(/^(Temple|Monument) of 
 
 /** One option's label: `Forge - 1.24x - Paper Maker`. */
 const slotLabel = (slot: TempleBoostSlot): string =>
-  `${shortName(slot.name)} - ${slot.factor.toFixed(2)}x - ${slot.jobId ? (JOBS[slot.jobId]?.name ?? slot.jobId) : 'Unassigned'}`;
+  `${shortName(slot.name)} - ${slot.factor.toFixed(2)}x - ${slot.jobId ? `${JOBS[slot.jobId]?.name ?? slot.jobId}${slot.locked ? ' (locked)' : ''}` : 'Unassigned'}`;
 
 /**
  * The Temple Boost cell of a job row: a select-style button naming the temple

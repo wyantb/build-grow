@@ -846,7 +846,7 @@ export const useGameState = () => {
 
   /** Temple boost slots that are available but assigned to no job. */
   const getUnassignedTempleBoostCount = (): number =>
-    getTempleBoostSlots().filter((slot) => slot.jobId === null).length;
+    getTempleBoostSlots().filter((slot) => slot.jobId === null || slot.locked).length;
 
   /** Assign a temple boost slot to a job, or unassign it with null. */
   const setTempleBoost = (monumentId: string, slot: number, jobId: string | null): boolean => {

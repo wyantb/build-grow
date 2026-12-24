@@ -12,7 +12,7 @@
 import { BUILDING_TYPES, type BuildingType, getBuildingDisplayName, getHousingUpgradeBonus } from '../data/buildings.js';
 import { getTechCostAtLevel, getTechCostFactorAtLevel, getTechnology } from '../data/technologies.js';
 import type { Technology } from '../data/technologies.js';
-import { JOBS } from '../data/jobs.js';
+import { getAvailableJobIds, JOBS } from '../data/jobs.js';
 import {
   getMonumentCostMultiplier,
   getMonumentInfluenceCostMultiplier,
@@ -549,6 +549,8 @@ export interface TempleBoostSlot {
   factor: number;
   /** The job the slot is assigned to, or null while unassigned. */
   jobId: string | null;
+  /** Whether the assigned job has no row this loop (its building is not built), so the slot is idle until it is picked again. */
+  locked: boolean;
 }
 
 /** Whether a monument's copies are temple boost slots right now. */
@@ -560,6 +562,7 @@ function isTempleBoostUnlockedState(state: WorldState, monumentId: string): bool
 /** Every temple boost slot, in catalog order then copy order. */
 export function getTempleBoostSlotsState(state: WorldState): TempleBoostSlot[] {
   const slots: TempleBoostSlot[] = [];
+  const visibleJobs = new Set(getAvailableJobIds(state.buildingCounts, state.jobOrder));
   for (const type of MONUMENTS) {
     if (!isTempleBoostUnlockedState(state, type.id)) {continue;}
     const factor = getTempleBoostFactor(getInfluenceSnapshot(state, type.influenceType, type.historyLookback));
@@ -567,11 +570,16 @@ export function getTempleBoostSlotsState(state: WorldState): TempleBoostSlot[] {
     for (let slot = 0; slot < getMonumentCompleted(state, type.id); slot++) {
       const target = targets[slot] ?? null;
       const jobId = target !== null && isJobTempleBoostable(target) ? target : null;
-      slots.push({ monumentId: type.id, name: type.name, slot, factor, jobId });
+      slots.push({ monumentId: type.id, name: type.name, slot, factor, jobId, locked: jobId !== null && !visibleJobs.has(jobId) });
     }
   }
 
   return slots;
+}
+
+/** Temple boost slots with no usable job: unassigned, or assigned to a job locked this loop. */
+export function getIdleTempleBoostCountState(state: WorldState): number {
+  return getTempleBoostSlotsState(state).filter((slot) => slot.jobId === null || slot.locked).length;
 }
 
 /** Whether any monument's Devotion is owned to the level that unlocks temple boosts, which shows the Temple Boost column. */
