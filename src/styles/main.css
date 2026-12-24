@@ -788,7 +788,6 @@ body.light-mode .category-heading {
 
 .resource-tab-empty {
   color: #aaa;
-  font-size: 0.9rem;
 }
 
 body.light-mode .resource-tab-empty {
@@ -899,7 +898,6 @@ body.light-mode .building-count {
 }
 
 .tooltip-description {
-  font-size: 0.85rem;
   line-height: 1.4;
 }
 
@@ -920,7 +918,6 @@ body.light-mode .tooltip-divider {
 }
 
 .tooltip-costs .cost {
-  font-size: 0.85rem;
 }
 
 .tooltip-costs .cost.cost-unaffordable {
@@ -928,12 +925,10 @@ body.light-mode .tooltip-divider {
 }
 
 .tooltip-effects {
-  font-size: 0.85rem;
   line-height: 1.4;
 }
 
 .tooltip-storage {
-  font-size: 0.85rem;
   line-height: 1.4;
   color: #8ab4f8;
 }
@@ -943,7 +938,6 @@ body.light-mode .tooltip-storage {
 }
 
 .tooltip-requirement {
-  font-size: 0.85rem;
   line-height: 1.4;
   color: #e0b341;
 }
@@ -966,7 +960,6 @@ body.light-mode .tooltip-requirement {
 }
 
 .tooltip-stat {
-  font-size: 0.85rem;
   line-height: 1.4;
 }
 
@@ -2248,7 +2241,6 @@ body.light-mode .monument-toggle-fill {
 }
 
 .tooltip-city-stat {
-  font-size: 0.85rem;
   line-height: 1.4;
   color: #8ab4f8;
 }
@@ -2344,12 +2336,6 @@ body.light-mode .dialog-close:hover {
   gap: 4px;
 }
 
-/* Tooltip text classes reused in a dialog read at the dialog's own size. */
-.dialog-body .tooltip-description,
-.dialog-body .tooltip-requirement {
-  font-size: inherit;
-}
-
 .dialog-divider {
   height: 1px;
   background-color: #444;
@@ -2362,7 +2348,6 @@ body.light-mode .dialog-divider {
 
 .dialog-total {
   font-weight: 700;
-  font-size: 0.95rem;
   color: #ffd700;
 }
 
@@ -2374,7 +2359,6 @@ body.light-mode .dialog-total {
   display: flex;
   justify-content: space-between;
   padding: 4px 0;
-  font-size: 0.9rem;
 }
 
 .standard-font {
@@ -2577,7 +2561,6 @@ body.light-mode .story-entry-clickable:hover {
 }
 
 .story-entry-text {
-  font-size: 0.9rem;
   line-height: 1.35;
   white-space: pre-line;
 }
@@ -2623,7 +2606,6 @@ body.light-mode .story-entry-hint {
 }
 
 .story-stats-text {
-  font-size: 0.9rem;
   white-space: pre-line;
   margin-bottom: 4px;
 }
@@ -2676,7 +2658,6 @@ body.light-mode .settings-section {
 }
 
 .settings-label {
-  font-size: 0.9rem;
 }
 
 .settings-input-group {
@@ -2686,13 +2667,13 @@ body.light-mode .settings-section {
 }
 
 .settings-input {
+  font-size: inherit;
   width: 90px;
   padding: 5px 8px;
   border-radius: 3px;
   border: 1px solid #555;
   background-color: #333;
   color: white;
-  font-size: 0.9rem;
 }
 
 body.light-mode .settings-input {
@@ -2715,7 +2696,6 @@ body.light-mode .settings-input {
 
 .settings-unit {
   color: #aaa;
-  font-size: 0.85rem;
 }
 
 body.light-mode .settings-unit {
@@ -2723,7 +2703,6 @@ body.light-mode .settings-unit {
 }
 
 .settings-help {
-  font-size: 0.8rem;
   color: #999;
 }
 
@@ -2732,18 +2711,17 @@ body.light-mode .settings-help {
 }
 
 .settings-error {
-  font-size: 0.8rem;
   color: var(--negative);
 }
 
 .settings-button {
+  font-size: inherit;
   padding: 6px 12px;
   border-radius: 3px;
   border: 1px solid #555;
   background-color: #444;
   color: #fff;
   cursor: pointer;
-  font-size: 0.85rem;
 }
 
 .settings-button:hover {
@@ -2777,7 +2755,6 @@ body.light-mode .settings-button:hover {
 
 /* Data section */
 .settings-value {
-  font-size: 0.85rem;
   color: #aaa;
 }
 
@@ -2828,7 +2805,6 @@ body.light-mode .settings-button-danger {
 }
 
 .settings-status {
-  font-size: 0.8rem;
 }
 
 .settings-status-info {
@@ -2851,7 +2827,6 @@ body.light-mode .settings-button-danger {
 }
 
 .rebirth-intro {
-  font-size: 0.9rem;
   opacity: 0.85;
   margin-bottom: 15px;
   max-width: 60ch;
@@ -2998,7 +2973,6 @@ body.light-mode .stat-after {
 
 /* Race selector for the rebirth view. */
 .rebirth-hint {
-  font-size: 0.9rem;
   opacity: 0.75;
   margin-bottom: 15px;
 }
@@ -3295,7 +3269,6 @@ body.light-mode .research-toggle {
   text-align: center;
   padding: 24px 0;
   color: #888;
-  font-size: 0.9rem;
 }
 
 .research-btn {
@@ -3469,7 +3442,6 @@ body.light-mode .research-btn-done {
 
 /* --- Tooltip: buy time preview --- */
 .tooltip-time {
-  font-size: 0.85rem;
   line-height: 1.4;
   color: #f0c040;
 }
@@ -3480,7 +3452,6 @@ body.light-mode .tooltip-time {
 
 /* --- Tooltip: availability with resources --- */
 .tooltip-available {
-  font-size: 0.85rem;
   line-height: 1.4;
   color: #6fbf73;
 }
@@ -3508,7 +3479,6 @@ body.light-mode .tooltip-available {
 .diplomacy-empty,
 .village-note {
   margin: 0;
-  font-size: 0.85rem;
   color: #aaa;
 }
 
@@ -3609,7 +3579,6 @@ body.light-mode .village-status-discovered {
 }
 
 .village-trades {
-  font-size: 0.85rem;
   display: flex;
   flex-direction: column;
   gap: 2px;
