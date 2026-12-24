@@ -2344,6 +2344,12 @@ body.light-mode .dialog-close:hover {
   gap: 4px;
 }
 
+/* Tooltip text classes reused in a dialog read at the dialog's own size. */
+.dialog-body .tooltip-description,
+.dialog-body .tooltip-requirement {
+  font-size: inherit;
+}
+
 .dialog-divider {
   height: 1px;
   background-color: #444;
