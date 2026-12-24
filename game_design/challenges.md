@@ -1,8 +1,8 @@
 # Challenges
 
-Status: the Plain Rebirth Challenge is built (the Basic Restart Challenge,
-`CHALLENGES` in `src/data/challenges.ts`); every other challenge below is
-ideas only. Challenges are the game's main long-term lever: a repeatable loop
+Status: the Plain Rebirth Challenge (the Basic Restart Challenge) and the
+Research Surge Challenge are built (`CHALLENGES` in `src/data/challenges.ts`);
+every other challenge below is ideas only. Challenges are the game's main long-term lever: a repeatable loop
 with a rule changed, a goal, and a reward that survives. Every number below is
 a placeholder.
 // TODO BRIAN: every count, percentage and reward here is a placeholder.
@@ -18,7 +18,7 @@ unlock a new species (species will start getting FP buys to multiply against the
 
 ## Shared rules
 
-- **A standard challenge reset** clears World Influence from prior loops
+- **A standard challenge reset** (the `reset` type) clears World Influence from prior loops
   (the history ring), aether crystals and compacted influence. Skills, Faith
   Power and species survive, as in any time travel. A wiped player has no
   accrual multiplier and no staff, so the climb is slower by itself.
@@ -44,22 +44,35 @@ unlock a new species (species will start getting FP buys to multiply against the
 
 ## How challenges work (built)
 
-- **Defs.** A `ChallengeDef` names its
-  `goal`, its `limit` and its `reward`.
+- **Defs.** A `ChallengeDef` names its `tab` (its type, `CHALLENGE_TABS`:
+  `reset` or `infinite`), its `goal`, its `limit` and its `reward`. A goal is
+  `launchRocket` or `acquireResearch`. An `infinite` challenge has an
+  unbounded limit.
+- **Types.** A `reset` challenge starts under the standard challenge reset. An
+  `infinite` challenge does not clear anything: World Influence history,
+  aether crystals, the aether floor, equipment and compacted influence carry
+  as in a normal loop, so unallocated compacted influence blocks its start
+  like a normal Loop.
 - **Starting.** With the `quest_for_power` skill (granted by the rocket
   launch, see `rocket.md`), or while a challenge is active, the Time Travel
-  view shows a top-level Challenge tab beside Loop. It lists every challenge
-  as a choice; picking one shows its description, goal, completions out of
-  limit and reward. The start button takes two clicks: the first arms it, the
-  second confirms. A challenge start is `confirmRebirth(challengeId)`: the
-  ordinary time travel (same composition) under the standard challenge reset.
-  Equipment and the aether floor are not bought, so unallocated compacted
-  influence does not block it.
+  view shows a top-level Challenge tab beside Loop. With no challenge active
+  it shows a tab per challenge type that has challenges (Reset, Infinite),
+  and under the chosen type a tab per challenge, the first selected. The
+  chosen challenge's description, goal, completions out of limit and reward
+  show inline above a Select Challenge button; switching type reselects the
+  type's first challenge. The button opens a dialog with the same details and
+  the species allocation (the one the Loop tab uses), so the people can be
+  reviewed
+  before going. The dialog's Start button is enabled once every life is placed.
+  A challenge start is `confirmRebirth(challengeId)`: the ordinary time travel
+  (same composition), under the standard challenge reset for a `reset`
+  challenge. Equipment and the aether floor are not bought under a reset, so
+  unallocated compacted influence does not block it.
 - **Active challenge.** `prestige.activeChallenge` outlives the world. A
   normal Loop keeps it; the Challenge tab hides its choices while one is
   active.
-- **Completion.** When the goal is met (the rocket launches) the challenge's
-  completion count in `prestige.challengeCompletions` goes up, the challenge
+- **Completion.** When the goal is met (the rocket launches, or the loop's
+  research acquired reaches the target) the challenge's completion count in `prestige.challengeCompletions` goes up, the challenge
   ends and no story beat fires. A challenge at its limit cannot be started.
 - **Cancelling.** From the Time Travel view or the City Center, after a
   confirm dialog, `cancelChallenge()` ends the active challenge with no
@@ -76,7 +89,7 @@ unlock a new species (species will start getting FP buys to multiply against the
 
 ## Plain Rebirth Challenge (PBC)
 
-Built as the Basic Restart Challenge (`basic_restart`, tab Normal).
+Built as the Basic Restart Challenge (`basic_restart`, type `reset`).
 
 Type: Standard challenge reset.
 Restrictions: None.
@@ -86,6 +99,21 @@ Reward: +2% manufactured resource production per challenge completed.
 Doubled upon hitting the 10th completion.
 
 AI Ideas: Let each completion also lower the research cost of one era a little, so ten clears feel like mastery of the whole tree rather than only a production bump. Pace the clears with a par time (reach space in under X hours) and give a small bonus for beating it, so repeat runs have a reason to be tighter.
+
+## Research Surge Challenge
+
+Built as `research_surge`, type `infinite`.
+
+Type: Infinite; nothing is cleared (World Influence history, aether
+crystals, equipment and compacted influence carry).
+Restrictions: None.
+Goal: acquire a target amount of research within one loop. Research counts
+as it is produced, overflow past the storage cap included
+(`WorldState.researchAcquired`, zeroed by every new world). The target is the
+goal's `amount`, times `scalePerCompletion` for each completion so far.
+Limit: unlimited.
+Reward: a production bonus per completion on one resource category.
+// TODO BRIAN: the scaling per completion and the reward are placeholders.
 
 ## Restricted Pop Challenge
 

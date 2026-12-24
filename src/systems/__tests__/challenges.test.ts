@@ -2,16 +2,19 @@ import { describe, expect, it } from 'vitest';
 import GameEngine, { REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 import { CHALLENGES, CHALLENGE_SKILL_ID, getChallenge } from '../../data/challenges.js';
+import type { ChallengeDef } from '../../data/challenges.js';
 import { MONUMENT_STEPS } from '../../data/monuments.js';
 import { JOBS } from '../../data/jobs.js';
 import { AETHER_MANUFACTURED_RESOURCES, RESOURCES } from '../../data/resources.js';
 import type { ResourceEnum } from '../../data/resources.js';
 import { ROCKET } from '../../data/rocket.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
-import { getChallengeMultiplierState } from '../challenges.js';
+import { getChallengeMultiplierState, getChallengeResearchTargetState } from '../challenges.js';
 import type { WorldState } from '../../types/worldState.js';
 
-const CHALLENGE = CHALLENGES[0]!;
+const CHALLENGE = getChallenge('basic_restart')!;
+const INFINITE = CHALLENGES.find((challenge) => challenge.tab === 'infinite')!;
+const researchGoal = (INFINITE.goal as Extract<ChallengeDef['goal'], { type: 'acquireResearch' }>);
 
 /** A world past the time travel gate with the rocket built and fuelled. */
 const launchReadyWorld = (overrides: Parameters<typeof createTestWorld>[0] = {}): WorldState => {
@@ -199,5 +202,68 @@ describe('challenges', () => {
     for (const challenge of CHALLENGES) {
       expect(getChallenge(challenge.id)).toBe(challenge);
     }
+  });
+
+  describe('infinite challenge', () => {
+    it('keeps influence history, crystals, equipment and the floor through its start', () => {
+      expect.assertions(4);
+
+      const engine = withSkill();
+      const state = engine.getState();
+      state.resources.aether_crystals = 50;
+      state.equipment = { aether_siphon: 1 };
+      state.prestige.influenceHistory = { production_influence: [100] };
+      engine.beginRebirth();
+      engine.setAetherFloor(1);
+      const floorCost = engine.getState().pendingRebirth!.aetherFloor;
+      expect(engine.confirmRebirth(INFINITE.id)).toBe(true);
+
+      const next = engine.getState();
+      expect(next.prestige.activeChallenge).toBe(INFINITE.id);
+      expect(next.prestige.influenceHistory['production_influence']?.length).toBeGreaterThan(0);
+      expect(next.aetherFloor).toBe(floorCost);
+    });
+
+    it('completes when the loop has acquired the target and raises the next target', () => {
+      expect.assertions(5);
+
+      const world = launchReadyWorld();
+      world.prestige.skills.push(CHALLENGE_SKILL_ID);
+      world.prestige.activeChallenge = INFINITE.id;
+      const first = getChallengeResearchTargetState(world, INFINITE)!;
+      expect(first).toBe(researchGoal.amount);
+
+      world.researchAcquired = first;
+      const engine = new GameEngine(world);
+      engine.runTicks(1);
+
+      expect(engine.getChallengeCompletions(INFINITE.id)).toBe(1);
+      expect(engine.getState().prestige.activeChallenge).toBeNull();
+      expect(getChallengeResearchTargetState(engine.getState(), INFINITE)).toBe(first * researchGoal.scalePerCompletion);
+      expect(engine.canStartChallenge(INFINITE.id)).toBe(true);
+    });
+
+    it('counts research produced in a tick and clears the count on a new world', () => {
+      expect.assertions(3);
+
+      const engine = withSkill();
+      engine.runTicks(5);
+      expect(engine.getState().researchAcquired).toBeGreaterThan(0);
+
+      engine.beginRebirth();
+      engine.confirmRebirth(INFINITE.id);
+      expect(engine.getState().researchAcquired).toBe(0);
+      expect(engine.getState().prestige.activeChallenge).toBe(INFINITE.id);
+    });
+
+    it('round-trips the research count through a save', () => {
+      expect.assertions(1);
+
+      const world = launchReadyWorld();
+      world.researchAcquired = 1234;
+      const loaded = deserializePayload(JSON.parse(JSON.stringify(serializeState(world))));
+
+      expect(loaded.researchAcquired).toBe(1234);
+    });
   });
 });

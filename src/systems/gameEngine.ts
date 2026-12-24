@@ -32,8 +32,9 @@ import { CAPPED_RESOURCES, type CappedResource, EMPTY_RESOURCE_BASE, isManufactu
 import { FAITH_BUYS, simpleFaithBuyCost, type SimpleFaithBuyId, cityVaultBuyKey, cityVaultCost, lineageBuyKey, lineageCost, tradePartnerBuyKey, tradePartnerCost, EXTRA_TRADE_ROUTES_BUY_ID, devotionBuyKey, devotionMaxLevel, getSmithPerk, SMITH_PERK_MAX_LEVEL, smithPerkBuyKey, SINGLE_YIELD_MAX_LEVEL, SINGLE_YIELD_RESOURCES, isResourceEverDiscovered, singleYieldBuyKey, TRADE_PARTNER_ELIGIBLE_RESOURCES, CITY_VAULT_FLAT_STORAGE, CITY_VAULT_ELIGIBLE_RESOURCES, LINEAGE_STAT_GAIN, faithPurchaseName, faithPurchaseDescription, isRepeatableFaithPurchase, type FaithPurchase, type FaithTabId } from '../data/faithBuys.js';
 import type { StatName } from '../data/species.js';
 import { createSeededSource } from './seededRandom.js';
+import { getChallenge } from '../data/challenges.js';
 import type { ChallengeDef, ChallengeGoal } from '../data/challenges.js';
-import { canStartChallengeState, getChallengeCompletionsState, getChallengeMultiplierState, getActiveChallengeState } from './challenges.js';
+import { getChallengeResearchTargetState, isResetChallenge, canStartChallengeState, getChallengeCompletionsState, getChallengeMultiplierState, getActiveChallengeState } from './challenges.js';
 import { getAetherFloorCost, MANA_FIRST_PULSE_TIME, MANA_HALF_LIFE, MANA_PULSE_BASE, MANA_PULSE_INTERVAL, MANA_PULSE_SPREAD, isAttunementMode, isBoostableDistrict } from '../data/mana.js';
 import type { ResearchQueueWarning } from './engineLogic.js';
 import type { ShamanAttunement } from '../data/mana.js';
@@ -1033,6 +1034,8 @@ class GameEngine {
       const tickResearch = this.state.resources.research - researchBeforeTick;
       this.state.resources.research += tickResearch * (researchBoost - 1);
     }
+    this.state.researchAcquired += Math.max(0, this.state.resources.research - researchBeforeTick);
+    this.completeResearchChallenge();
 
     // Granting jobs (e.g. the bronzesmith) consume their resource via the
     // normal job loop above, gated on canAfford — no separate deduction here.
@@ -3165,7 +3168,9 @@ class GameEngine {
    * challenge reset (`game_design/challenges.md`): the compacted influence
    * need not be allocated, and the new world gets no equipment, no aether
    * floor, no aether crystals and no World Influence history. Skills, Faith
-   * Power, Faith buys and the species pool carry as in any time travel.
+   * Power, Faith buys and the species pool carry as in any time travel. An
+   * `infinite` challenge keeps all of those as a normal loop does, so its
+   * start needs the compacted influence allocated.
    */
   confirmRebirth(challengeId?: string): boolean {
     const pending = this.state.pendingRebirth;
@@ -3175,6 +3180,7 @@ class GameEngine {
     }
 
     const startsChallenge = challengeId !== undefined;
+    const resets = startsChallenge && isResetChallenge(getChallenge(challengeId));
 
     if (startsChallenge && !canStartChallengeState(this.state, challengeId)) {
       return false;
@@ -3182,7 +3188,7 @@ class GameEngine {
 
     // Every compacted influence must be spent on equipment first, unless the
     // challenge reset drops it.
-    if (!startsChallenge && this.getUnallocatedCompactedInfluence() > 0) {
+    if (!resets && this.getUnallocatedCompactedInfluence() > 0) {
       return false;
     }
 
@@ -3193,14 +3199,14 @@ class GameEngine {
 
     // The next world wears what this rebirth compacted; this world's
     // equipment is not preserved.
-    next.equipment = startsChallenge ? {} : { ...(pending.equipment ?? {}) };
+    next.equipment = resets ? {} : { ...(pending.equipment ?? {}) };
 
     // The aether crystals carry, less what bought the next world's aether
     // floor. The challenge reset clears both.
-    const floor = startsChallenge ? 0 : pending.aetherFloor ?? 0;
+    const floor = resets ? 0 : pending.aetherFloor ?? 0;
 
     next.aetherFloor = floor;
-    next.resources.aether_crystals = startsChallenge
+    next.resources.aether_crystals = resets
       ? 0
       : this.state.resources.aether_crystals - getAetherFloorCost(floor);
 
@@ -3315,7 +3321,7 @@ class GameEngine {
     for (const key of INFLUENCE_KEYS) {
       const ring = this.state.prestige.influenceHistory[key] ?? [];
       const gained = snapshot[key] ?? 0;
-      nextHistory[key] = startsChallenge
+      nextHistory[key] = resets
         ? []
         : (gained > 0 ? [gained, ...ring] : [...ring]).slice(0, INFLUENCE_HISTORY_DEPTH);
     }
@@ -4188,14 +4194,24 @@ class GameEngine {
    * Finish the active challenge if its goal is `goal`: count the completion
    * and leave the challenge. No story beat fires.
    */
-  private completeChallengeGoal(goal: ChallengeGoal): void {
+  private completeChallengeGoal(goal: ChallengeGoal['type']): void {
     const challenge = getActiveChallengeState(this.state);
 
-    if (!challenge || challenge.goal !== goal) {return;}
+    if (!challenge || challenge.goal.type !== goal) {return;}
 
     const completions = this.state.prestige.challengeCompletions;
     completions[challenge.id] = Math.min(getChallengeCompletionsState(this.state, challenge.id) + 1, challenge.limit);
     this.state.prestige.activeChallenge = null;
+  }
+
+  /** Finish the active challenge once this loop's research reaches its target. */
+  private completeResearchChallenge(): void {
+    const challenge = getActiveChallengeState(this.state);
+    const target = challenge && getChallengeResearchTargetState(this.state, challenge);
+
+    if (target !== undefined && this.state.researchAcquired >= target) {
+      this.completeChallengeGoal('acquireResearch');
+    }
   }
 
   /**

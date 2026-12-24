@@ -57,11 +57,13 @@ Five tabs:
 - **Loop tab.** Where the player carries a normal time travel out, with the
   regular rules, from one Loop button.
 - **Challenge tab.** A top-level tab beside Loop, shown with the
-  `quest_for_power` skill or while a challenge is active. It lists each
-  challenge, which shows its details when picked (see `challenges.md`);
-  starting one takes two clicks and uses that challenge's standard reset.
-  While a challenge is active a cancel button takes the choices' place, behind
-  a confirm dialog.
+  `quest_for_power` skill or while a challenge is active. It shows tabs
+  for the challenge types and, under them, for the type's challenges; the
+  chosen one's Select Challenge button opens a dialog with its details and the
+  species allocation (see `challenges.md`), whose Start button begins the
+  challenge loop. A `reset` challenge uses the standard challenge reset; an
+  `infinite` one carries everything a normal loop does. While a challenge is
+  active a cancel button takes the list's place, behind a confirm dialog.
   The elf is on offer only once the first village is friendly: a village's
   `friendlyBoost.rebirthSpecies` (e.g. `{ elf: 1 }` for the first village and `{ gnome: 1 }` for the fourth, Per-Thoth) adds
   that many lives of the species to the time travel pool each time a time travel

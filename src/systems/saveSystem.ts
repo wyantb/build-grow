@@ -253,6 +253,7 @@ export const serializeState = (state: WorldState): SavePayload => {
     storyLog: state.storyLog.map((entry) => ({ ...entry })),
     settings: copySettings(state.settings),
     peakPopulation: state.peakPopulation,
+    researchAcquired: state.researchAcquired,
     cumulativeGameDays: state.cumulativeGameDays,
     prestige: {
       faithPower: state.prestige.faithPower,
@@ -509,6 +510,7 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
   // Peak population defaults to the current population when the save
   // predates the tracker, so the high-water mark is never below the load.
   state.peakPopulation = payload.peakPopulation ?? totalPopulation;
+  state.researchAcquired = payload.researchAcquired ?? 0;
 
   // Cumulative game-days default to zero when the save predates the tracker.
   state.cumulativeGameDays = payload.cumulativeGameDays ?? 0;

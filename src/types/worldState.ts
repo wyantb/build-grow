@@ -760,6 +760,11 @@ export const WorldStateSchema = z.object({
    */
   peakPopulation: z.number(),
   /**
+   * The research produced during this run, overflow past the storage cap
+   * included. The research challenge's goal reads it.
+   */
+  researchAcquired: z.number().default(0),
+  /**
    * Total game-days across every run, including the current one.
    *
    * Persists across rebirths so the story can show the player's whole arc.
@@ -910,6 +915,7 @@ export const createInitialState = (): WorldState => {
       story: { maxRebirthEntries: 100 },
     },
     peakPopulation: startingPopulation,
+    researchAcquired: 0,
     cumulativeGameDays: 0,
     prestige: {
       faithPower: 0,

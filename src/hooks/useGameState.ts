@@ -27,8 +27,8 @@ import { isSkillHidden } from '../data/skills.js';
 import type { WiSlotEffect, WiPanelRow, ResearchQueueWarning, TempleBoostSlot } from '../systems/engineLogic.js';
 import { getShamanBoostState } from '../systems/manaSystem.js';
 import { buildDebugState, consumeDebugTakeover } from '../utils/debugState.js';
-import { CHALLENGES } from '../data/challenges.js';
-import { canStartChallengeLoopState, canStartChallengeState } from '../systems/challenges.js';
+import { CHALLENGES, getChallenge } from '../data/challenges.js';
+import { canStartChallengeLoopState, canStartChallengeState, getChallengeResearchTargetState } from '../systems/challenges.js';
 import { canRebirthState, isRebirthUnlockedState, isTechnologyResearchedState, getTechLevelState, getTechMaterialCostState, getTechResearchCostState, isResourceRevealedByVillageState, getWiPanelRows as getWiPanelRowsState, canResearchState, canAffordResearchState, canQueueTechState, isTechRememberedState, hasResearchQueueState, getResearchQueueWarningsState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, isMarketBuiltState, getMerchantCountState, getCaravanseraiCountState, getMarketTradeCapacityState, getFreeTradesState } from '../systems/engineLogic.js';
 
 /** Write the settings into the store leaf by leaf, so every reader reacts. */
@@ -695,6 +695,13 @@ export const useGameState = () => {
 
   /** Whether a challenge can be started now. */
   const canStartChallenge = (challengeId: string): boolean => canStartChallengeState(state, challengeId);
+
+  /** The research a challenge's goal asks for this time round, or undefined for another kind of goal. */
+  const getChallengeResearchTarget = (challengeId: string): number | undefined => {
+    const challenge = getChallenge(challengeId);
+
+    return challenge ? getChallengeResearchTargetState(state, challenge) : undefined;
+  };
 
   /** Give up the active challenge; no reward is granted and the world is left as it is. */
   const cancelChallenge = (): boolean => {
@@ -2141,6 +2148,7 @@ export const useGameState = () => {
     getChallengeCompletions,
     canStartChallengeLoop,
     canStartChallenge,
+    getChallengeResearchTarget,
     cancelChallenge,
     getRebirthPool,
     getOwnedEquipment,
