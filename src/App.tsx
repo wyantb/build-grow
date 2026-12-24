@@ -19,6 +19,7 @@ import RebirthPanel from './components/game/RebirthPanel.js';
 import RebirthView from './components/game/RebirthView.js';
 import SettingsPanel from './components/game/SettingsPanel.js';
 import DiplomacyPanel from './components/game/DiplomacyPanel.js';
+import { getChallenge } from './data/challenges.js';
 import Tooltip from './components/ui/Tooltip.js';
 import { useDiffusingAetherSummary } from './components/game/DiffusingAether.js';
 import {
@@ -418,10 +419,35 @@ const VillageView: Component<{
       : `Jump ${word} to ${getResourceTabName(target)} (${key}).`;
   };
 
+  const activeChallenge = () => {
+    const id = gameState.getActiveChallengeId();
+
+    return id === null ? undefined : getChallenge(id);
+  };
+
   return (
     <div class={{ 'game-content': true, 'resources-above': isAboveTabsMode(viewMode()) }}>
       <div class={{ 'panel': true, 'resources-panel': true, 'resources-panel-grid': isGridMode(viewMode()) }}>
         <h2>
+          <Show when={activeChallenge()}>
+            {(challenge) => (
+              <>
+                <Tooltip
+                  content={(
+                    <>
+                      <div>{challenge().name}</div>
+                      <div class="tooltip-divider" />
+                      <div>{challenge().description}</div>
+                    </>
+                  )}
+                  placement="bottom"
+                >
+                  <span class="challenge-tag" tabindex="0">{challenge().shortName}</span>
+                </Tooltip>
+                <span class="mana-bullet">•</span>
+              </>
+            )}
+          </Show>
           Resources
           <Show when={gameState.hasSkill('mana_instinct')}>
             <Tooltip

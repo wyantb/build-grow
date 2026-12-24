@@ -47,6 +47,8 @@ export interface ChallengeReward {
 export interface ChallengeDef {
   id: string;
   name: string;
+  /** Abbreviation shown in the Resources header while the challenge is active. */
+  shortName: string;
   description: string;
   tab: ChallengeTabId;
   goal: ChallengeGoal;
@@ -60,6 +62,7 @@ export const CHALLENGES: readonly ChallengeDef[] = [
     id: 'basic_restart',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     name: 'Basic Restart Challenge',
+    shortName: 'BRC',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Start again with nothing carried over but what you have learned: no influence from earlier loops, no aether crystals, no equipment. No other rules change. Launch the rocket once more.',
     tab: 'reset',
@@ -71,6 +74,8 @@ export const CHALLENGES: readonly ChallengeDef[] = [
     id: 'research_surge',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     name: 'Research Surge Challenge',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    shortName: 'RSC',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Learn as much as you can in a single loop. Your influence history, aether crystals, equipment and compacted influence all carry over as in any loop. Each completion raises the research target.',
     tab: 'infinite',
