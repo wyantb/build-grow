@@ -58,7 +58,8 @@ const MarketPanel: Component = () => {
                 <>
                   Buying:
                   <For each={Object.entries(orders().buys)}>{([resource, count]) =>
-                    count > 0 ? <div>{count} {resource} (costs {formatNumber(getBuyPrice(resource as MarketResource) * (flow().bought[resource as MarketResource] ?? 0))}/s)</div> : null}</For>
+                    count > 0 ? <div>{count} {resource} (costs {formatNumber(getBuyPrice(resource as MarketResource) * (flow().bought[resource as MarketResource] ?? 0))}/s)</div> : null}
+                  </For>
                 </>
               )}
               {Object.values(orders().buys).some(count => count > 0) && Object.values(orders().sells).some(count => count > 0) && <br />}
@@ -66,7 +67,8 @@ const MarketPanel: Component = () => {
                 <>
                   Selling:
                   <For each={Object.entries(orders().sells)}>{([resource, count]) =>
-                    count > 0 ? <div>{count} {resource} (gains {formatNumber(getSellPrice(resource as MarketResource) * (flow().sold[resource as MarketResource] ?? 0))}/s)</div> : null}</For>
+                    count > 0 ? <div>{count} {resource} (gains {formatNumber(getSellPrice(resource as MarketResource) * (flow().sold[resource as MarketResource] ?? 0))}/s)</div> : null}
+                  </For>
                 </>
               )}
             </div>
@@ -78,7 +80,8 @@ const MarketPanel: Component = () => {
           </span>
         </Tooltip>
         <span>
-          Gold/s: <strong class={goldPerSecond() >= 0 ? 'positive' : 'negative'}>
+          Gold/s:{' '}
+          <strong class={goldPerSecond() >= 0 ? 'positive' : 'negative'}>
             {goldPerSecond() >= 0 ? '+' : ''}{formatNumber(goldPerSecond())}
           </strong>
         </span>

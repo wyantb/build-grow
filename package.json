@@ -39,6 +39,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@solidjs/vite-plugin": "^3.0.1",
+    "@stylistic/eslint-plugin": "^6.1.1",
     "@types/node": "^26.6.6",
     "@typescript/native": "npm:typescript@^7.0.2",
     "@typpi/eslint-plugin-vite": "^1.0.22",

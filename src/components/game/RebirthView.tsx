@@ -242,7 +242,7 @@ const RebirthView: Component = () => {
                 <p class="rebirth-hint">
                   Influence compaction: {gameState.getCompactionCompleted()} finished this loop, each ready to spend as compacted influence on equipment before you travel.
                 </p>
-            </Show>
+              </Show>
 
             </Show>
 

@@ -173,7 +173,7 @@ const ResourceTabPanel: Component<{ resource: ResourceTabTarget }> = (props) => 
   <Show
     when={props.resource === 'influence'}
     fallback={<ResourceTabBody resource={props.resource as Exclude<ResourceTabTarget, 'influence'>} />}
-    >
+  >
     <InfluenceView />
   </Show>
 );

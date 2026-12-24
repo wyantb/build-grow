@@ -616,7 +616,7 @@ const JobRow: Component<{
       ref={props.rowRef}
       class={rowClass()}
       style={props.rowStyle?.()}
-      >
+    >
       {props.leading}
       <div class="job-row-job">
         <div class="job-row-name">

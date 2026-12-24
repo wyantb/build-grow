@@ -191,7 +191,7 @@ const BuildingButton: Component<{ type: BuildingType }> = (props) => {
         </div>
       }
       placement="top"
-      >
+    >
 
       <button
         class={btnClass()}

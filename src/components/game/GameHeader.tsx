@@ -29,7 +29,7 @@ const ThemeToggle: Component = () => {
     <Tooltip
       content={`Switch to ${theme() === 'light' ? 'dark' : 'light'} mode.`}
       placement="bottom"
-      >
+    >
       <button
         class="theme-toggle"
         id="theme-toggle"
@@ -307,7 +307,7 @@ const GameHeader: Component = () => {
         onClose={() => setDialogTab(null)}
         title="Info"
         panelId="story-history-dialog"
-        >
+      >
         <div class="tabs">
           <button
             class={`tab ${dialogTab() === 'avatar' ? 'active' : ''}`}

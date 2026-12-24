@@ -96,7 +96,7 @@ const ResourceRow = (props: {
       onMouseEnter={() => focusResource(props.row.key)}
       onMouseLeave={() => clearResourceFocus()}
       onClick={onRowClick}
-      >
+    >
       <Tooltip content={RESOURCES[props.row.key].description} placement="right">
         <span class="resource-name">{RESOURCES[props.row.key].name}</span>
       </Tooltip>
@@ -106,12 +106,14 @@ const ResourceRow = (props: {
         </span>
       </Tooltip>
       <Tooltip content={rateTooltip()} placement="right">
-        <span class={{
-          'resource-rate': true,
-          'positive': props.rates()[props.row.key] > 0,
-          'negative': props.rates()[props.row.key] < 0,
-          'resource-rate-capped': isAtCap(),
-        }}>
+        <span
+          class={{
+            'resource-rate': true,
+            'positive': props.rates()[props.row.key] > 0,
+            'negative': props.rates()[props.row.key] < 0,
+            'resource-rate-capped': isAtCap(),
+          }}
+        >
           {props.rates()[props.row.key] === 0
             ? '-'
             : <>{props.rates()[props.row.key] >= 0 ? '+' : ''}{formatAmount(props.rates()[props.row.key])}/s</>
@@ -123,11 +125,13 @@ const ResourceRow = (props: {
           </Show>
           <Show when={isStalled()}>
             <span class="resource-stall-icon">
-              <WarningIcon title={
-                stall()?.kind === 'input' ? 'In short supply'
-                  : stall()?.kind === 'gate' ? 'Needs a tool forge'
-                    : 'Production stalled'
-              } />
+              <WarningIcon
+                title={
+                  stall()?.kind === 'input' ? 'In short supply'
+                    : stall()?.kind === 'gate' ? 'Needs a tool forge'
+                      : 'Production stalled'
+                }
+              />
             </span>
           </Show>
         </span>

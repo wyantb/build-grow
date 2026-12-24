@@ -55,7 +55,7 @@ const TargetInput: Component<{
       onFocusOut={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {setOpen(false);}
       }}
-      >
+    >
       <span>Target</span>
       <input
         ref={input}

@@ -2,6 +2,7 @@ import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import solid from 'eslint-plugin-solid';
 import vite from '@typpi/eslint-plugin-vite';
+import stylistic from '@stylistic/eslint-plugin';
 
 export default tseslint.config(
   {
@@ -140,7 +141,7 @@ export default tseslint.config(
         {
           SwitchCase: 1,
           VariableDeclarator: 1,
-          ignoredNodes: ['TemplateLiteral *', 'JSXElement *', 'JSXElement > *'],
+          ignoredNodes: ['TemplateLiteral *', 'JSXElement', 'JSXElement *'],
         },
       ],
 
@@ -161,6 +162,19 @@ export default tseslint.config(
       // game-event logging; `console.log` is not.
       'no-console': ['error', { allow: ['info', 'warn', 'error'] }],
       'no-debugger': 'error',
+    },
+  },
+
+  {
+    // JSX layout. The core `indent` rule skips JSX, so these keep a closing tag
+    // and a wrapped tag's props where the surrounding markup puts them.
+    files: ['**/*.tsx'],
+    plugins: { '@stylistic': stylistic },
+    rules: {
+      '@stylistic/jsx-closing-tag-location': 'error',
+      '@stylistic/jsx-closing-bracket-location': ['error', 'line-aligned'],
+      '@stylistic/jsx-first-prop-new-line': ['error', 'multiline'],
+      '@stylistic/jsx-indent-props': ['error', 2],
     },
   },
 

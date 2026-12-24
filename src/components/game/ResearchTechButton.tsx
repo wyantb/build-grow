@@ -165,7 +165,7 @@ const ResearchTechButton: Component<{ tech: TechnologyEntry }> = (props) => {
         </div>
       }
       placement="top"
-      >
+    >
       <button
         class={`research-btn ${isResearched() ? 'research-btn-done' : skillBlocked() ? 'research-btn-undiscovered' : !affordable() ? 'research-btn-unaffordable' : ''}${queuePosition() > 0 ? ' research-btn-queued' : ''}${storageBlocked() ? ' research-btn-over-cap' : ''}`}
         disabled={isResearched() || (!buyableNow() && !queueable())}

@@ -132,7 +132,7 @@ const StoryView: Component<StoryViewProps> = (props) => {
       <Show
         when={props.embedded}
         fallback={<div class="story-scroll"><List /></div>}
-        >
+      >
         <List />
       </Show>
 
@@ -140,7 +140,7 @@ const StoryView: Component<StoryViewProps> = (props) => {
         open={selectedEntry() !== null}
         onClose={closeStats}
         title="Loop Stats"
-        >
+      >
         <Show when={selectedEntry()?.stats}>
           <div class="story-stats-text">{selectedEntry()?.text}</div>
           <div class="dialog-divider" />

@@ -311,7 +311,7 @@ const Tooltip: Component<TooltipProps> = (props) => {
           event.preventDefault();
         }
       }}
-      >
+    >
       {props.children}
       <Show when={open()}>
         <Portal>

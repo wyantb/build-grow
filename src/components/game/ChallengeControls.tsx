@@ -35,8 +35,7 @@ const ChallengeDetails: Component<{ challenge: ChallengeDef }> = (props) => {
   const goalText = (): string => {
     const { goal } = props.challenge;
 
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    if (goal.type === 'launchRocket') {return 'Launch the rocket';}
+    if (goal.type === 'launchRocket') {return 'Reach space yet again.';}
 
     const target = gameState.getChallengeResearchTarget(props.challenge.id) ?? goal.amount;
 
@@ -57,10 +56,11 @@ const ChallengeDetails: Component<{ challenge: ChallengeDef }> = (props) => {
           </Show>
         </div>
       </div>
-        
+
       <div class="dialog-row">
         <span>
-          <span class="dialog-label">Goal:</span> {goalText()}</span>
+          <span class="dialog-label">Goal:</span> {goalText()}
+        </span>
       </div>
       <div class="dialog-row">
         <span>

@@ -28,7 +28,7 @@ const JobConfigDialog: Component<{
       open={props.open}
       onClose={props.onClose}
       title={`${JOBS[props.jobId]?.name ?? props.jobId} configuration`}
-      >
+    >
       <Show
         when={(config()?.targets.length ?? 0) > 0}
         fallback={<div class="dialog-row">Research a technology that gives this job something to boost.</div>}
