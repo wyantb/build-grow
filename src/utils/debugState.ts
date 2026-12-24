@@ -27,6 +27,7 @@ import brian5RbReadyPayload from './debugStates/brian5RbReady.json';
 import brian6RebirthPayload from './debugStates/brian6Rebirth.json';
 import brian6Hour1_5Payload from './debugStates/brian6Hour1_5.json';
 import brian6ForSpacePayload from './debugStates/brian6ForSpace.json';
+import brian8Start2Payload from './debugStates/brian8Start2.json';
 /**
  * Named debug presets selectable via `?debugState=<name>`.
  *
@@ -37,7 +38,7 @@ import brian6ForSpacePayload from './debugStates/brian6ForSpace.json';
  * path so the catalog merge, species rebuild, and story-log defaults all
  * apply.
  */
-export const DEBUG_PRESETS = ['freshGame', 'brianIron', 'brianNearMonu1', 'brianMonuDone1', 'brianRebirth1', 'brianBirth2', 'brianMidMonu2', 'brianRb2Monu2', 'brian2VictorianDone', 'brian2RbReady', 'brian3Rebirth', 'brian3Monu2', 'brian3RbReady', 'brian4Rebirth', 'brian4Monu2StartQuick', 'brian4Monu3Steam', 'brian4InfSpike', 'brian5Maybe', 'brian5Mid', 'brian5RbReady', 'brian6Rebirth', 'brian6Hour1_5', 'brian6ForSpace'] as const;
+export const DEBUG_PRESETS = ['freshGame', 'brianIron', 'brianNearMonu1', 'brianMonuDone1', 'brianRebirth1', 'brianBirth2', 'brianMidMonu2', 'brianRb2Monu2', 'brian2VictorianDone', 'brian2RbReady', 'brian3Rebirth', 'brian3Monu2', 'brian3RbReady', 'brian4Rebirth', 'brian4Monu2StartQuick', 'brian4Monu3Steam', 'brian4InfSpike', 'brian5Maybe', 'brian5Mid', 'brian5RbReady', 'brian6Rebirth', 'brian6Hour1_5', 'brian6ForSpace', 'brian8Start2'] as const;
 export type DebugPreset = (typeof DEBUG_PRESETS)[number];
 
 /**
@@ -177,6 +178,7 @@ export function _resetDebugTakeoverForTests(): void {
  * * brian6Rebirth — the sixth life, loaded from debugStates/brian6Rebirth.json.
  * * brian6Hour1_5 — the core starting point for the near-infusion/space race, loaded from debugStates/brian6Hour1_5.json.
  * * brian6ForSpace — the true base for the space work, with the monuments done, loaded from debugStates/brian6ForSpace.json.
+ * * brian8Start2 — the start of the second stretch of the eighth life, loaded from debugStates/brian8Start2.json.
  */
 export function buildDebugState(preset: DebugPreset): WorldState {
   switch (preset) {
@@ -218,6 +220,8 @@ export function buildDebugState(preset: DebugPreset): WorldState {
       return loadDebugStatePayload(brian6RebirthPayload as unknown as SavePayload);
     case 'brian6Hour1_5':
       return loadDebugStatePayload(brian6Hour1_5Payload as unknown as SavePayload);
+    case 'brian8Start2':
+      return loadDebugStatePayload(brian8Start2Payload as unknown as SavePayload);
     case 'brian6ForSpace':
       return loadDebugStatePayload(brian6ForSpacePayload as unknown as SavePayload);
     case 'brian4InfSpike':
