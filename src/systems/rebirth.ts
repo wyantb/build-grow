@@ -258,3 +258,31 @@ export const pickPreservedBirthSpecies = (
  * raises it.
  */
 export const REBIRTH_DISPLAY_STATS = STAT_NAMES;
+
+/**
+ * The allocation a time travel starts with when an earlier loop left one:
+ * each species keeps the lives it had, capped by how many the pool offers now,
+ * and the total never passes `totalLives`. Species are taken in catalog order
+ * while places remain. Whatever no longer fits stays unplaced for the player
+ * to fill; nothing else is added in its place.
+ */
+export function prefillComposition(
+  remembered: Readonly<Record<string, number>>,
+  pool: Readonly<Record<string, number>>,
+  totalLives: number,
+  speciesOrder: readonly string[],
+): Record<string, number> {
+  const composition: Record<string, number> = {};
+  let remaining = totalLives;
+
+  for (const speciesId of speciesOrder) {
+    const lives = Math.min(Math.max(0, remembered[speciesId] ?? 0), pool[speciesId] ?? 0, remaining);
+
+    if (lives <= 0) {continue;}
+
+    composition[speciesId] = lives;
+    remaining -= lives;
+  }
+
+  return composition;
+}

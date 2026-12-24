@@ -533,6 +533,12 @@ export const PrestigeSchema = z.object({
   activeChallenge: z.string().nullable().default(null),
   /** Completions per challenge id. It never resets. */
   challengeCompletions: z.record(z.string(), z.number()).default({}),
+  /**
+   * The composition the last loop started with (lives per species, normal or
+   * challenge). The next time travel pre-fills its allocation from it. It
+   * never resets; empty before the first loop.
+   */
+  lastComposition: z.record(z.string(), z.number()).default({}),
 });
 
 export type Prestige = z.infer<typeof PrestigeSchema>;
@@ -931,6 +937,7 @@ export const createInitialState = (): WorldState => {
       discoveredTechnologies: [],
       activeChallenge: null,
       challengeCompletions: {},
+      lastComposition: {},
     },
     monuments: Object.fromEntries(MONUMENTS.map((m) => [m.id, { completed: 0, progress: 0, building: false }])),
     compaction: { completed: 0, progress: 0, building: false },

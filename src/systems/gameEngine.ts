@@ -19,7 +19,7 @@ import ExplorationSystem, { CACHE_CHANCE_PER_TICK } from './explorationSystem.js
 import type { Village } from '../types/worldState.js';
 import { GROWTH_INTERVAL_TICKS, MEDICINE_GROWTH_INTERVAL_TICKS, MEDICINE_RESEARCH_MULTIPLIER, getBirthChance } from './population.js';
 import { getAverageStats, getJobFactor } from './stats.js';
-import { getRebirthStatsPerSpecies, pickBirthSpecies, pickPreservedBirthSpecies } from './rebirth.js';
+import { getRebirthStatsPerSpecies, pickBirthSpecies, pickPreservedBirthSpecies, prefillComposition } from './rebirth.js';
 import { TICKS_PER_SECOND } from './ticks.js';
 import { DEBUG } from '../utils/debug.js';
 import { getCalendarDate, SECONDS_PER_DAY } from './calendar.js';
@@ -2976,20 +2976,28 @@ class GameEngine {
 
     const after = getRebirthStatsPerSpecies(speciesStats, speciesCounts, this.random);
 
-    // Default composition: every life is of the default species, minus the
-    // lives every other pooled species has earned, taken in catalog order
-    // while places remain. The player can change the split before confirming.
-    let remaining = pool[DEFAULT_SPECIES_ID] ?? REBIRTH_LIVES;
-    const composition: Record<string, number> = {};
+    // Default composition: the allocation the last loop started with, kept
+    // as far as the pool still offers it. With none remembered, every life is
+    // of the default species, minus the lives every other pooled species has
+    // earned, taken in catalog order while places remain. The player can
+    // change the split before confirming.
+    const remembered = this.state.prestige.lastComposition ?? {};
+    let composition: Record<string, number> = {};
 
-    for (const species of SPECIES) {
-      if (species.id === DEFAULT_SPECIES_ID) {continue;}
-      const lives = Math.min(pool[species.id] ?? 0, remaining);
-      if (lives <= 0) {continue;}
-      composition[species.id] = lives;
-      remaining -= lives;
+    if (Object.values(remembered).some((lives) => lives > 0)) {
+      composition = prefillComposition(remembered, pool, REBIRTH_LIVES, SPECIES.map((species) => species.id));
+    } else {
+      let remaining = pool[DEFAULT_SPECIES_ID] ?? REBIRTH_LIVES;
+
+      for (const species of SPECIES) {
+        if (species.id === DEFAULT_SPECIES_ID) {continue;}
+        const lives = Math.min(pool[species.id] ?? 0, remaining);
+        if (lives <= 0) {continue;}
+        composition[species.id] = lives;
+        remaining -= lives;
+      }
+      composition[DEFAULT_SPECIES_ID] = remaining;
     }
-    composition[DEFAULT_SPECIES_ID] = remaining;
 
     this.state.pendingRebirth = {
       before,
@@ -3346,6 +3354,7 @@ class GameEngine {
       ])],
       activeChallenge: challengeId ?? this.state.prestige.activeChallenge ?? null,
       challengeCompletions: { ...(this.state.prestige.challengeCompletions ?? {}) },
+      lastComposition: { ...comp },
     };
 
     this.loadState(next);

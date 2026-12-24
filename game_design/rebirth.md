@@ -33,6 +33,16 @@ ascension arrives, the tab can be relabeled and loops wrapped by it.
 - **Confirming starts a new world.** The new world is a fresh game: the same starting population, housed by the City Center, and no huts. The species carry the
   stats the time travel gave them. The world may end up exactly as it started:
   a time travel with no luck improves nothing.
+- **The allocation is remembered.** Confirming a time travel, normal or
+  challenge, records the composition it started with in
+  `prestige.lastComposition`, which never resets. The next time travel opens
+  with that allocation, shared by the Loop tab and the challenge dialog, kept
+  as far as it still fits: species are taken in catalog order, each limited to
+  the lives the pool offers now, and the total never passes the village's
+  lives. A species no longer in the pool is dropped and a species with fewer
+  lives keeps fewer. Whatever no longer fits stays unplaced for the player to
+  fill; no other species is added in its place. With nothing remembered, the
+  allocation is the default species plus the lives other pooled species earned.
 
 ## The time travel view
 

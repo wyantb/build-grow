@@ -146,6 +146,7 @@ const MIGRATIONS: Migration[] = [
         discoveredTechnologies: [],
         activeChallenge: null,
         challengeCompletions: {},
+        lastComposition: {},
       },
     }),
   },
@@ -269,6 +270,7 @@ export const serializeState = (state: WorldState): SavePayload => {
       discoveredTechnologies: [...state.prestige.discoveredTechnologies],
       activeChallenge: state.prestige.activeChallenge ?? null,
       challengeCompletions: { ...(state.prestige.challengeCompletions ?? {}) },
+      lastComposition: { ...(state.prestige.lastComposition ?? {}) },
     },
     monuments: Object.fromEntries(
       Object.entries(state.monuments).map(([id, m]) => [id, { ...m }]),
@@ -539,6 +541,7 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
       discoveredTechnologies: [...(payload.prestige.discoveredTechnologies ?? [])],
       activeChallenge: payload.prestige.activeChallenge ?? null,
       challengeCompletions: { ...(payload.prestige.challengeCompletions ?? {}) },
+      lastComposition: { ...(payload.prestige.lastComposition ?? {}) },
     }
     : freshPrestige;
 

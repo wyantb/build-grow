@@ -3,6 +3,7 @@ import GameEngine, { REBIRTH_LIVES, REBIRTH_SPRING_DAY_TIME } from '../gameEngin
 import {
   getBestStatIncrease,
   getRebirthStats,
+  prefillComposition,
   rollStatIncrease,
   FOUR_POINT_CHANCE,
   ONE_POINT_CHANCE,
@@ -869,5 +870,86 @@ describe('the pause in the time travel view', () => {
     engine.setPaused(false);
 
     expect(engine.getSettings().paused).toBe(false);
+  });
+});
+
+describe('remembering the last allocation', () => {
+  const ORDER = SPECIES.map((species) => species.id);
+  const OTHER = ORDER.find((id) => id !== DEFAULT_SPECIES_ID)!;
+  const rememberedWorld = (remembered: Record<string, number>, pool: Record<string, number>) => {
+    const world = createTestWorld({
+      monuments: { temple_of_the_grand_forge: 1 },
+      friendlyVillages: 0,
+      gameTime: REBIRTH_SPRING_DAY_TIME,
+      species: { [DEFAULT_SPECIES_ID]: HUMAN_BASE_STATS },
+    });
+    world.rebirthPool = { [DEFAULT_SPECIES_ID]: REBIRTH_LIVES, ...pool };
+    world.prestige.lastComposition = { ...remembered };
+
+    return new GameEngine(world);
+  };
+
+  it('records the composition a loop starts with', () => {
+    expect.assertions(1);
+
+    const engine = rememberedWorld({}, { [OTHER]: 2 });
+    engine.beginRebirth();
+    engine.setComposition({ [DEFAULT_SPECIES_ID]: REBIRTH_LIVES - 2, [OTHER]: 2 });
+    engine.confirmRebirth();
+
+    expect(engine.getState().prestige.lastComposition).toEqual({ [DEFAULT_SPECIES_ID]: REBIRTH_LIVES - 2, [OTHER]: 2 });
+  });
+
+  it('prefills the pending composition from the remembered one', () => {
+    expect.assertions(2);
+
+    const engine = rememberedWorld({ [DEFAULT_SPECIES_ID]: REBIRTH_LIVES - 2, [OTHER]: 2 }, { [OTHER]: 3 });
+    engine.beginRebirth();
+    const composition = engine.getPendingRebirth()!.composition;
+
+    expect(composition[OTHER]).toBe(2);
+    expect(composition[DEFAULT_SPECIES_ID]).toBe(REBIRTH_LIVES - 2);
+  });
+
+  it('keeps fewer lives of a species the pool now offers fewer of, and leaves the rest unplaced', () => {
+    expect.assertions(2);
+
+    const engine = rememberedWorld({ [DEFAULT_SPECIES_ID]: REBIRTH_LIVES - 3, [OTHER]: 3 }, { [OTHER]: 1 });
+    engine.beginRebirth();
+    const composition = engine.getPendingRebirth()!.composition;
+
+    expect(composition[OTHER]).toBe(1);
+    expect(Object.values(composition).reduce((sum, lives) => sum + lives, 0)).toBe(REBIRTH_LIVES - 2);
+  });
+
+  it('drops a species that is no longer in the pool', () => {
+    expect.assertions(2);
+
+    const engine = rememberedWorld({ [DEFAULT_SPECIES_ID]: REBIRTH_LIVES - 2, [OTHER]: 2 }, {});
+    engine.beginRebirth();
+    const composition = engine.getPendingRebirth()!.composition;
+
+    expect(composition[OTHER]).toBeUndefined();
+    expect(composition[DEFAULT_SPECIES_ID]).toBe(REBIRTH_LIVES - 2);
+  });
+
+  it('never places more lives than the total, and does not fill the remainder', () => {
+    expect.assertions(2);
+
+    const placed = prefillComposition({ [DEFAULT_SPECIES_ID]: 4, [OTHER]: 4 }, { [DEFAULT_SPECIES_ID]: 9, [OTHER]: 9 }, 5, ORDER);
+    expect(Object.values(placed).reduce((sum, lives) => sum + lives, 0)).toBe(5);
+
+    const fewer = prefillComposition({ [DEFAULT_SPECIES_ID]: 2 }, { [DEFAULT_SPECIES_ID]: 9 }, 5, ORDER);
+    expect(fewer).toEqual({ [DEFAULT_SPECIES_ID]: 2 });
+  });
+
+  it('round-trips the remembered composition through a save', () => {
+    expect.assertions(1);
+
+    const world = createTestWorld({});
+    world.prestige.lastComposition = { [DEFAULT_SPECIES_ID]: 3, [OTHER]: 2 };
+    const loaded = deserializePayload(JSON.parse(JSON.stringify(serializeState(world))));
+
+    expect(loaded.prestige.lastComposition).toEqual({ [DEFAULT_SPECIES_ID]: 3, [OTHER]: 2 });
   });
 });
