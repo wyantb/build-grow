@@ -183,9 +183,10 @@ export const getRebirthPreview = (
 ): Stats => getRebirthStats(current, population, random);
 
 /**
- * Pick a random species weighted by population count.
+ * Pick a random species weighted by the counts given. The engine passes the
+ * loop's starting counts, so the mix the loop began with sets the odds.
  *
- * With 1 elf and 4 humans, the chance of picking the elf is 1 / 5 = 20%.
+ * With weights of 1 elf and 4 humans, the chance of picking the elf is 1 / 5 = 20%.
  * Returns undefined when there is nobody or all counts are zero.
  */
 export const pickBirthSpecies = (

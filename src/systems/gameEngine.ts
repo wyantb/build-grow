@@ -1659,28 +1659,28 @@ class GameEngine {
     }
 
     // A new person joins the default job, which is where the unassigned
-    // people live. The child's species is picked by that species' share of
-    // the current population: 1 elf and 4 humans means a 20% chance of
-    // being an elf.
+    // people live. The child's species is drawn weighted by the loop's
+    // starting mix, so 1 human, 2 elves and 2 gnomes at the start means a 40%
+    // chance of an elf however the roster has drifted since. A species that
+    // started with nobody is never drawn. A world with no starting counts
+    // (an old save) draws by the current counts instead.
     const defaultJob = this.state.jobs[this.state.defaultJob];
     const counts: Record<string, number> = {};
+    const starting: Record<string, number> = {};
 
     for (const [speciesId, entry] of Object.entries(this.state.species)) {
       counts[speciesId] = entry.count;
+      starting[speciesId] = entry.startingCount;
     }
 
     // Birth Policy: Preserved replaces the roll with the species furthest
     // below its share of the starting people. It draws nothing.
     let birthSpecies: string | undefined;
     if ((this.state.prestige.purchases['birth_policy_preserved'] ?? 0) > 0) {
-      const starting: Record<string, number> = {};
-
-      for (const [speciesId, entry] of Object.entries(this.state.species)) {
-        starting[speciesId] = entry.startingCount;
-      }
       birthSpecies = pickPreservedBirthSpecies(counts, starting);
     }
-    birthSpecies ??= pickBirthSpecies(counts, this.birthRandom);
+    birthSpecies ??= pickBirthSpecies(starting, this.birthRandom)
+      ?? pickBirthSpecies(counts, this.birthRandom);
     if (!birthSpecies) {
       // Fallback: nobody has been counted yet, so use the default.
       if (defaultJob) {

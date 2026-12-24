@@ -106,3 +106,24 @@ describe('Birth Policy: Preserved', () => {
     expect(engine.getFaithTabOptions().lineage).not.toContain(BUY);
   });
 });
+
+describe('Birth species draw', () => {
+  it('weights newborns by the starting mix, not the current counts', () => {
+    expect.assertions(2);
+    const state = createTestWorld({ population: 3, maxPopulation: 1000 });
+    state.species['human']!.count = 1;
+    state.species['human']!.startingCount = 1;
+    state.species['elf']!.count = 20;
+    state.species['elf']!.startingCount = 1;
+    state.species['gnome']!.count = 0;
+    state.species['gnome']!.startingCount = 0;
+    // Draws alternate: the birth roll always succeeds, and the species draw
+    // lands past the first half of the starting weights.
+    let draws = 0;
+    const engine = new GameEngine(state, () => (draws++ % 2 === 0 ? 0 : 0.99));
+    engine.runTicks(GROWTH_INTERVAL_TICKS * 3);
+    const after = counts(engine);
+    expect(after['gnome']).toBe(0);
+    expect(after['elf']).toBeGreaterThan(20);
+  });
+});

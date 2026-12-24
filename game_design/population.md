@@ -89,6 +89,12 @@ population over a step boundary and raise the chance for the next one.
   can make every roll succeed or fail. Without one, the roll and the
   newborn's species draw from the world's `rebirthSpeciesSeed` (see
   `rebirth.md`, "The seeds").
+- The newborn's species is a random draw weighted by the loop's starting mix
+  (each species' `startingCount`), not by the current population, so a
+  species that misses the first few births does not keep getting rarer. A
+  species that started with no one is never drawn; a world with no starting
+  counts draws by the current counts. Species only enter the roster at time
+  travel, so none joins mid-loop with a zero weight.
 - With the Birth Policy: Preserved faith buy, the newborn's species is not
   drawn at all: it goes to the species furthest below its starting share
   (see `rebirth.md`, Faith buys). The birth roll itself is unchanged.
