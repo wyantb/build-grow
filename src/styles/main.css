@@ -2370,6 +2370,10 @@ body.light-mode .dialog-total {
   font-size: 0.9rem;
 }
 
+.standard-font {
+  font-size: 0.9rem;
+}
+
 .dialog-label {
   font-weight: 500;
 }

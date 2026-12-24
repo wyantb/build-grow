@@ -47,25 +47,24 @@ const ChallengeDetails: Component<{ challenge: ChallengeDef }> = (props) => {
   return (
     <div class="challenge-entry">
       <div class="tooltip-description">{props.challenge.description}</div>
-      <div class="dialog-row">
-        <span class="dialog-label">Goal</span>
-        <span class="dialog-value">{goalText()}</span>
-      </div>
-      <div class="dialog-row">
-        <span class="dialog-label">Completed</span>
-        <span class="dialog-value">
-          {gameState.getChallengeCompletions(props.challenge.id)} / {limitText()}
-        </span>
-      </div>
-      <div class="dialog-row">
-        <span class="dialog-label">Reward</span>
-        <span class="dialog-value">
-          {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+      <div class="standard-font">
+        <span class="dialog-label">Reward:</span>
+        <div class="standard-font">
           +{Math.round(props.challenge.reward.perCompletion * 100)}% {REWARD_CATEGORY_LABELS[props.challenge.reward.category]} production
           per completion
           <Show when={Number.isFinite(props.challenge.limit)}>
             , times {props.challenge.reward.limitMultiplier} at {props.challenge.limit} completed
           </Show>
+        </div>
+      </div>
+        
+      <div class="dialog-row">
+        <span>
+          <span class="dialog-label">Goal:</span> {goalText()}</span>
+      </div>
+      <div class="dialog-row">
+        <span>
+          <span class="dialog-label">Completed:</span> {gameState.getChallengeCompletions(props.challenge.id)} / {limitText()}
         </span>
       </div>
     </div>
