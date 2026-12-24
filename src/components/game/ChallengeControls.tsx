@@ -112,7 +112,7 @@ export const ChallengeStartControl: Component<ChallengeStartProps> = (props) => 
   };
 
   return (
-    <div id="challenge-start">
+    <div class="challenge-stack" id="challenge-start">
       <Show when={!gameState.getActiveChallengeId()} fallback={<CancelChallengeControl variant="action" />}>
         <div class="faith-tabs">
           <For each={LISTED_TABS}>
@@ -161,7 +161,7 @@ export const ChallengeStartControl: Component<ChallengeStartProps> = (props) => 
       <Dialog open={open()} onClose={() => setOpen(false)} title="Challenge Loop" panelId="challenge-dialog">
         <Show when={challenge()}>
           {(entry) => (
-            <div id="challenge-details">
+            <div class="challenge-stack" id="challenge-details">
               <div class="dialog-resource-header">{entry().name}</div>
               <ChallengeDetails challenge={entry()} />
               <div class="dialog-divider" />

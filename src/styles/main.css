@@ -3027,6 +3027,23 @@ body.light-mode .stat-after {
   margin-bottom: 0;
 }
 
+/* The Challenge tab and its dialog are columns; the gap spaces their sections, so margins inside them are zero. */
+.challenge-stack,
+.challenge-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.challenge-stack :is(.faith-tabs, .tooltip-description, .dialog-resource-header, .rebirth-hint, .dialog-divider) {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.challenge-entry .dialog-row {
+  padding: 0;
+}
+
 .race-row {
   display: flex;
   align-items: center;
