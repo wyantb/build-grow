@@ -3340,6 +3340,45 @@ body.light-mode .research-btn:disabled {
   border-color: #ccc;
 }
 
+/* Affordability shows in the fill: an affordable tech is bright on a lighter
+   fill; one still out of reach is dimmed on a darker fill but stays clickable
+   so it can be queued. Borders keep their own meanings (queued, over cap). */
+.research-btn:not(:disabled, .research-btn-unaffordable, .research-btn-done) {
+  background-color: #3a3a3a;
+  color: #fff;
+}
+
+.research-btn:not(:disabled, .research-btn-unaffordable, .research-btn-done):hover {
+  background-color: #484848;
+}
+
+.research-btn.research-btn-unaffordable:not(:disabled) {
+  background-color: #1e1e1e;
+  color: #888;
+}
+
+.research-btn.research-btn-unaffordable:not(:disabled):hover {
+  background-color: #262626;
+}
+
+body.light-mode .research-btn:not(:disabled, .research-btn-unaffordable, .research-btn-done) {
+  background-color: #fff;
+  color: #222;
+}
+
+body.light-mode .research-btn:not(:disabled, .research-btn-unaffordable, .research-btn-done):hover {
+  background-color: #f0f0f0;
+}
+
+body.light-mode .research-btn.research-btn-unaffordable:not(:disabled) {
+  background-color: #e0e0e0;
+  color: #888;
+}
+
+body.light-mode .research-btn.research-btn-unaffordable:not(:disabled):hover {
+  background-color: #d8d8d8;
+}
+
 /* Blocked by something still to discover (not an ordinary unmet prereq):
    flat diagonal hatch (an SVG pattern, not a gradient) and a dashed warning
    border. */
