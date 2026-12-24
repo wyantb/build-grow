@@ -28,7 +28,8 @@ import ResearchTechButton, { isUnresearchedTechVisible } from './ResearchTechBut
  * since.
  *
  * For research the tab also lists the technologies that are visible but not
- * yet researched, as the Research tab shows them, then the `infinite` techs
+ * yet researched, as the Research tab shows them (plus any queued tech whose
+ * prerequisites are not met yet, which Instinctive Memory allows), then the `infinite` techs
  * already bought at least once, under the same visibility rule.
  *
  * For the aether the tab lists the jobs that draw on the world aether and
@@ -89,7 +90,8 @@ const ResourceTabBody: Component<{ resource: Exclude<ResourceTabTarget, 'influen
   const isResearch = () => props.resource === 'research';
 
   const techs = createMemo(() => gameState.getTechnologyCatalog().filter((tech) =>
-    !gameState.isTechnologyResearched(tech.id) && isUnresearchedTechVisible(tech, gameState)));
+    !gameState.isTechnologyResearched(tech.id)
+    && (isUnresearchedTechVisible(tech, gameState) || gameState.getResearchQueuePosition(tech.id) > 0)));
 
   // An infinite tech stays buyable after its first level, so it moves from the
   // Research section into the list under the technologies.
