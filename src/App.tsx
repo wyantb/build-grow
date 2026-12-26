@@ -618,7 +618,7 @@ const VillageView: Component<{
             )}
           />
           <TabButton
-            label={shortLabels() ? 'CC' : 'City Center'}
+            label={shortLabels() ? 'Cent' : 'City Center'}
             active={props.activeTab() === 'citycenter'}
             onClick={() => chooseTab('citycenter')}
             tooltip={(
@@ -648,14 +648,14 @@ const VillageView: Component<{
             )}
           />
           <TabButton
-            label="Market"
+            label={shortLabels() ? 'Mar' : 'Market'}
             active={props.activeTab() === 'market'}
             onClick={() => chooseTab('market')}
             hidden={!marketBuilt()}
             tooltip="Buy and sell resources through merchants."
           />
           <TabButton
-            label="Diplomacy"
+            label={shortLabels() ? 'Dip' : 'Diplomacy'}
             active={props.activeTab() === 'diplomacy'}
             onClick={() => chooseTab('diplomacy')}
             hidden={!diplomacyUnlocked()}
@@ -670,14 +670,14 @@ const VillageView: Component<{
             badge={<TabBadge value={`${villageCounts().friendly} / ${villageCounts().discovered}`} />}
           />
           <TabButton
-            label="Time Travel"
+            label={shortLabels() ? 'Loop' : 'Time Travel'}
             active={props.activeTab() === 'rebirth'}
             onClick={() => chooseTab('rebirth')}
             hidden={!rebirthReady()}
             tooltip="Travel back in time in your lab and start a new loop with better species genes, powers, and skill."
           />
           <TabButton
-            label="Settings"
+            label={shortLabels() ? 'Set' : 'Settings'}
             active={props.activeTab() === 'settings'}
             onClick={() => chooseTab('settings')}
             tooltip="Tooltip delay, save data and resets."
