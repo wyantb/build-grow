@@ -17,6 +17,7 @@ import FaithPurchases from './FaithPurchases.js';
 import ControlsView from './ControlsView.js';
 import TipsView from './TipsView.js';
 import CreditsView from './CreditsView.js';
+import OfflineBoostMenu from './OfflineBoostMenu.js';
 import StoryButtonGlow from './StoryButtonGlow.js';
 import { getCurrentBreakpoint } from '../../hooks/useBreakpoint.js';
 import { DEBUG, GAME_SPEEDS } from '../../utils/debug.js';
@@ -285,6 +286,8 @@ const GameHeader: Component = () => {
             <span class="pause-icon">(C)</span>
           </button>
         </Tooltip>
+
+        <OfflineBoostMenu />
       </div>
 
       <div class="header-right">

@@ -4217,3 +4217,63 @@ body.light-mode .building-btn.building-btn-over-cap:hover:not(:disabled) {
 body.light-mode .building-queue-badge {
   color: #2a7bbf;
 }
+
+/* The time boost menu hangs from the stopwatch in the header's center; it
+   opens leftward so it stays on screen. Its rows stack with flex and gap. */
+.offline-boost-dropdown {
+  left: auto;
+  right: 0;
+  min-width: max-content;
+  gap: 4px;
+  padding: 6px;
+}
+
+.offline-boost-divider {
+  width: 100%;
+  margin: 0;
+  border: none;
+  border-top: 1px solid #333333;
+}
+
+body.light-mode .offline-boost-divider {
+  border-top-color: #cccccc;
+}
+
+.offline-boost-option {
+  cursor: pointer;
+  text-align: left;
+  border: none;
+  background: none;
+  color: inherit;
+  padding: 4px 6px;
+  font: inherit;
+}
+
+.offline-boost-option:hover:not(:disabled),
+.offline-boost-option.active,
+.offline-boost-toggle.active {
+  background-color: #4d9de0;
+  color: #fff;
+}
+
+.offline-boost-option:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* On a narrow viewport the menu hangs from the viewport edge, not the button,
+   and wraps, so it never runs off the screen. */
+@media (max-width: 768px) {
+  .offline-boost-dropdown {
+    position: fixed;
+    top: var(--header-height);
+    right: 4px;
+    min-width: 0;
+    max-width: calc(100vw - 8px);
+  }
+}
+
+/* The heading takes the rows' padding so their text lines up with it. */
+.offline-boost-info {
+  padding: 4px 6px;
+}

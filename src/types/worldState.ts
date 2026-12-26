@@ -651,6 +651,11 @@ export const SettingsSchema = z.object({
    * jump buttons "J B" / "J F". Turned on by the Building Queue Faith buy.
    */
   shortTabLabels: z.boolean().default(false),
+  /**
+   * Banked offline time boost, in milliseconds. It is real time, not world
+   * progress, so it carries across rebirth like the other settings.
+   */
+  offlineBank: z.number().default(0),
   /** Whether the resource tab shows the resource's icon in place of its name. */
   resourceTabIcons: z.boolean().default(true),
   /**
@@ -939,6 +944,7 @@ export const createInitialState = (): WorldState => {
       tooltipDelay: DEFAULT_TOOLTIP_DELAY,
       paused: false,
       saveOnExit: true,
+      offlineBank: 0,
       researchQueueAnyOrder: false,
       buildingQueueAnyOrder: false,
       shortTabLabels: false,

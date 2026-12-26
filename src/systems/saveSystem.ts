@@ -90,6 +90,7 @@ interface Migration {
 const copySettings = (settings: Settings): Settings => ({
   ...settings,
   resourceViews: { ...DEFAULT_RESOURCE_VIEWS, ...settings.resourceViews },
+  offlineBank: settings.offlineBank ?? 0,
   buildingQueueAnyOrder: settings.buildingQueueAnyOrder ?? false,
   shortTabLabels: settings.shortTabLabels ?? false,
   resourceTabIcons: settings.resourceTabIcons ?? true,

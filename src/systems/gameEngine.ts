@@ -21,6 +21,7 @@ import { GROWTH_INTERVAL_TICKS, MEDICINE_GROWTH_INTERVAL_TICKS, MEDICINE_RESEARC
 import { getAverageStats, getJobFactor } from './stats.js';
 import { getRebirthStatsPerSpecies, pickBirthSpecies, pickPreservedBirthSpecies, prefillComposition } from './rebirth.js';
 import { TICKS_PER_SECOND } from './ticks.js';
+import { BOOST_JUMPS, BOOST_SPEEDS, CATCHUP_MAX_MS, MAX_OFFLINE_BANK_MS, getJumpCostMs } from '../data/offlineBoost.js';
 import { DEBUG } from '../utils/debug.js';
 import { getCalendarDate, SECONDS_PER_DAY } from './calendar.js';
 import { rebirthStoryText, SKILL_ENTRY_ID_PREFIX, STORIES } from '../data/story.js';
@@ -162,6 +163,14 @@ class GameEngine {
   private intervalId: number | null = null;
   private tickRate: number = 1000 / TICKS_PER_SECOND;
   private tickMultiplier: number = 1;
+  /** The offline-boost speed being spent, or null; it overrides `tickMultiplier`. */
+  private boostSpeed: number | null = null;
+  /** When the clock was stopped; the stopped time accrues to the bank. */
+  private stoppedAt: number | null = null;
+  /** When the interval last fired. */
+  private lastFireAt = 0;
+  /** Real time the clock owes the world, kept for ticks that catch it up. */
+  private lagMs = 0;
   private marketSystem: MarketSystem;
   private explorationSystem: ExplorationSystem;
   private listeners = new Set<() => void>();
@@ -378,6 +387,8 @@ class GameEngine {
 
   // Get current game state
   getState(): WorldState {
+    this.settleStoppedTime();
+
     return { ...this.state };
   }
 
@@ -391,6 +402,9 @@ class GameEngine {
    */
   loadState(state: WorldState): void {
     this.state = state;
+    // Time stopped before the load belongs to the world that is gone.
+    if (this.stoppedAt !== null) {this.stoppedAt = Date.now();}
+    this.state.settings.offlineBank ??= 0;
     this.state.prestige.boostPreferences ??= {};
     this.state.prestige.templeBoostTargets ??= {};
     this.state.equipment ??= {};
@@ -454,6 +468,7 @@ class GameEngine {
 
   /** A deep copy of the player's settings, for carrying onto a new world. */
   private copySettings(): Settings {
+    this.settleStoppedTime();
     const { settings } = this.state;
 
     return {
@@ -550,9 +565,11 @@ class GameEngine {
   start(): void {
     if (this.intervalId !== null) {return;}
 
-    this.intervalId = window.setInterval(() => {
-      this.runTicks(this.tickMultiplier);
-    }, this.tickRate);
+    this.settleStoppedTime();
+    this.stoppedAt = null;
+    this.lastFireAt = Date.now();
+    this.lagMs = 0;
+    this.intervalId = window.setInterval(() => this.fire(), this.tickRate);
   }
 
   // Stop the game loop
@@ -560,7 +577,114 @@ class GameEngine {
     if (this.intervalId !== null) {
       clearInterval(this.intervalId);
       this.intervalId = null;
+      this.boostSpeed = null;
+      this.stoppedAt = Date.now();
     }
+  }
+
+  /**
+   * One interval of the loop. A boost spends the bank on extra ticks. At
+   * normal speed, an interval that fired late runs the ticks it missed, up to
+   * `CATCHUP_MAX_MS`; the part of a gap beyond that goes to the bank.
+   */
+  private fire(): void {
+    const now = Date.now();
+    const elapsed = now - this.lastFireAt;
+    this.lastFireAt = now;
+
+    if (this.boostSpeed !== null) {
+      this.runBoostTicks(this.boostSpeed);
+
+      return;
+    }
+
+    if (this.tickMultiplier !== 1) {
+      this.runTicks(this.tickMultiplier);
+
+      return;
+    }
+
+    let owed = this.lagMs + elapsed - this.tickRate;
+    if (owed > CATCHUP_MAX_MS) {
+      this.grantOfflineTime(owed - CATCHUP_MAX_MS);
+      owed = CATCHUP_MAX_MS;
+    }
+    const extra = Math.max(0, Math.floor(owed / this.tickRate));
+    this.lagMs = owed - extra * this.tickRate;
+    this.runTicks(1 + extra);
+  }
+
+  /** Move bank time stopped since the last settle into the bank. */
+  private settleStoppedTime(): void {
+    if (this.stoppedAt === null) {return;}
+
+    const now = Date.now();
+    this.addToBank(now - this.stoppedAt);
+    this.stoppedAt = now;
+  }
+
+  private addToBank(ms: number): void {
+    if (!Number.isFinite(ms) || ms <= 0) {return;}
+
+    const settings = this.state.settings;
+    settings.offlineBank = Math.min(MAX_OFFLINE_BANK_MS, settings.offlineBank + ms);
+  }
+
+  /** Add real time to the offline bank, up to the cap. */
+  grantOfflineTime(ms: number): void {
+    this.addToBank(ms);
+    this.notify();
+  }
+
+  /** The banked offline boost in milliseconds, with paused time counted. */
+  getOfflineBank(): number {
+    this.settleStoppedTime();
+
+    return this.state.settings.offlineBank;
+  }
+
+  /** The boost speed being spent, or null. */
+  getBoostSpeed(): number | null {
+    return this.boostSpeed;
+  }
+
+  /** Spend the bank at a boost speed (one of `BOOST_SPEEDS`), or stop with null. */
+  setBoostSpeed(speed: number | null): void {
+    if (speed !== null && !BOOST_SPEEDS.some((option) => option.speed === speed)) {return;}
+
+    this.boostSpeed = speed;
+    this.notify();
+  }
+
+  /** Run `speed` ticks paid from the bank, and end the boost when it cannot pay. */
+  private runBoostTicks(speed: number): void {
+    const rate = BOOST_SPEEDS.find((option) => option.speed === speed)!.rate;
+    const costPerTick = this.tickRate / rate;
+    const ticks = Math.min(speed, Math.floor(this.state.settings.offlineBank / costPerTick));
+
+    this.state.settings.offlineBank -= ticks * costPerTick;
+    this.runTicks(ticks);
+    if (ticks < speed) {
+      this.setBoostSpeed(null);
+    }
+  }
+
+  /**
+   * Jump the world ahead by `minutes` of game time, paid from the bank. It
+   * does nothing, and returns false, when the bank cannot pay for all of it
+   * or the Time Travel view holds the world.
+   */
+  jumpAhead(minutes: number): boolean {
+    const option = BOOST_JUMPS.find((jump) => jump.minutes === minutes);
+    if (!option || this.getPendingRebirth() !== null) {return false;}
+
+    const cost = getJumpCostMs(option.minutes, option.rate);
+    if (this.getOfflineBank() < cost) {return false;}
+
+    this.state.settings.offlineBank -= cost;
+    this.runTicks(Math.round(option.minutes * 60_000 / this.tickRate));
+
+    return true;
   }
 
   /**
@@ -574,9 +698,9 @@ class GameEngine {
     this.tickMultiplier = multiplier;
   }
 
-  /** The current tick multiplier. */
+  /** The tick multiplier in effect: the boost speed while one is spent. */
   getTickMultiplier(): number {
-    return this.tickMultiplier;
+    return this.boostSpeed ?? this.tickMultiplier;
   }
 
   // Advance the world by one tick without notifying subscribers.
@@ -4884,7 +5008,7 @@ class GameEngine {
    */
   getResourceRates(): Resource {
     const tickRates = this.getTickRates();
-    const ticksPerSecond = (1000 / this.tickRate) * this.tickMultiplier;
+    const ticksPerSecond = (1000 / this.tickRate) * this.getTickMultiplier();
 
     const rates: Resource = { ...EMPTY_RESOURCE_BASE };
     for (const key of RESOURCE_DISPLAY_ORDER) {
@@ -4969,7 +5093,7 @@ class GameEngine {
    * single list can hold both directions.
    */
   private ticksPerSecond(): number {
-    return (1000 / this.tickRate) * this.tickMultiplier;
+    return (1000 / this.tickRate) * this.getTickMultiplier();
   }
 
   /**

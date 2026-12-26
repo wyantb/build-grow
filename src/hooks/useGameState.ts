@@ -36,6 +36,7 @@ const mirrorSettingsLeaves = (target: Settings, source: Settings): void => {
   target.tooltipDelay = source.tooltipDelay;
   target.paused = source.paused;
   target.saveOnExit = source.saveOnExit;
+  target.offlineBank = source.offlineBank;
   target.researchQueueAnyOrder = source.researchQueueAnyOrder;
   target.buildingQueueAnyOrder = source.buildingQueueAnyOrder;
   target.shortTabLabels = source.shortTabLabels;

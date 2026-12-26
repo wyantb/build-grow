@@ -90,6 +90,16 @@ const runExclusive = <T>(operation: () => Promise<T>): Promise<T> => {
 };
 
 /**
+ * Bank the real time that has passed since a loaded save was written. A
+ * missing or unreadable timestamp, or one in the future, grants nothing.
+ */
+const grantTimeSinceSave = (savedAt: string): void => {
+  const elapsed = Date.now() - Date.parse(savedAt);
+
+  getGameState().gameEngine.grantOfflineTime(Number.isFinite(elapsed) ? Math.max(0, elapsed) : 0);
+};
+
+/**
  * Restore the game from the autosave, if there is one.
  *
  * A missing save is not an error; it just means the game is new. A damaged
@@ -108,6 +118,7 @@ const restoreOnBoot = async (): Promise<void> => {
   }
 
   gameState.loadState(deserializePayload(result.envelope.state));
+  grantTimeSinceSave(result.envelope.savedAt);
   setLastSavedAt(result.envelope.savedAt);
 
   if (result.warning) {
@@ -156,6 +167,7 @@ const loadNow = async (): Promise<LoadResult> =>
     }
 
     gameState.loadState(deserializePayload(result.envelope.state));
+    grantTimeSinceSave(result.envelope.savedAt);
     setLastSavedAt(result.envelope.savedAt);
     setAutosaveSuspended(false);
     setSaveStatus({
@@ -199,6 +211,7 @@ const importFromFile = async (file: File): Promise<LoadResult> =>
     }
 
     gameState.loadState(deserializePayload(result.envelope.state));
+    grantTimeSinceSave(result.envelope.savedAt);
     setLastSavedAt(result.envelope.savedAt);
     setAutosaveSuspended(false);
     setSaveStatus({

@@ -26,6 +26,7 @@ before modifying the systems it describes:
 | Aether | `game_design/mana.md` | The world aether pool, pulses and decay, shamans, the Faith/tech/building unlock chain, the district boost and how its district is chosen |
 | Resources | `game_design/resources.md` | Capped resources, job-based production, species consumption, resource lifetimes across loops, sand/glass/World Influence |
 | Technology | `game_design/technology.md` | Per-person research generation, research storage, period tags (incl. Classical/Steel), the Glass/Observatory chain |
+| Offline Boost | `game_design/offline-boost.md` | The banked offline time: how it accrues (paused, loaded saves, a late loop), the speed and jump spends, conversion rates |
 | Challenges | `game_design/challenges.md` | How challenges work (the built Basic Restart Challenge, the Challenge Loop, completion, cancelling, the production reward); ideas for later challenges: type, restrictions, goal, limit, reward; the village/monument tech gates |
 
 The docs describe mechanics and formulas and name the def, prop or constant
