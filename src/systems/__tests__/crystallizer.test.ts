@@ -4,6 +4,7 @@ import { createTestWorld } from './testWorld.js';
 import { getManaCaptures } from '../manaSystem.js';
 import { EQUIPMENT_SKILL_ID } from '../../data/equipment.js';
 import { JOBS } from '../../data/jobs.js';
+import { getTechnology } from '../../data/technologies.js';
 import { getAetherFloorCost } from '../../data/mana.js';
 import { TICKS_PER_SECOND } from '../ticks.js';
 import type { WorldState } from '../../types/worldState.js';
@@ -30,7 +31,7 @@ describe('the Aether Crystallizer chain', () => {
 
   it('cannot be researched without the equipment, and stops at the number worn', () => {
     expect.assertions(4);
-    const world = createTestWorld({ researchedTechs: ['divination_oil'], skills: ['mana_knowledge'], resources: { research: 1e9 } });
+    const world = createTestWorld({ researchedTechs: [...getTechnology('aether_crystallization')!.prereqs], skills: ['mana_knowledge'], resources: { research: 1e9 } });
     const none = new GameEngine(world);
 
     expect(none.canResearch('aether_crystallization')).toBe(false);

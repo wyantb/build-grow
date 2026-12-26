@@ -189,6 +189,42 @@ const SettingsPanel: Component = () => {
 
       <Show when={activeTab() === 'accessibility'}>
       <div class="settings-section">
+        <h3>Tabs</h3>
+
+        <div class="settings-row">
+          <label class="settings-label" for="short-tab-labels">
+            Use shorter tab labels
+          </label>
+          <input
+            id="short-tab-labels"
+            class="settings-checkbox"
+            type="checkbox"
+            checked={gameState.getSettings().shortTabLabels}
+            onChange={(event) => gameState.setShortTabLabels(event.currentTarget.checked)}
+          />
+        </div>
+
+        <div class="settings-row">
+          <label class="settings-label" for="resource-tab-icons">
+            Show the resource icon on the resource tab
+          </label>
+          <input
+            id="resource-tab-icons"
+            class="settings-checkbox"
+            type="checkbox"
+            checked={gameState.getSettings().resourceTabIcons}
+            onChange={(event) => gameState.setResourceTabIcons(event.currentTarget.checked)}
+          />
+        </div>
+
+        {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+        <p class="settings-help">
+          Shorter labels read Build for Buildings, Res for Research and CC for City Center, to make room for more tabs.
+          With the icon on, the resource tab shows the resource's icon in place of its name.
+        </p>
+      </div>
+
+      <div class="settings-section">
         <h3>Tooltips</h3>
 
         <div class="settings-row">

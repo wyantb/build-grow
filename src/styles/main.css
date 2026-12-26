@@ -3694,8 +3694,13 @@ body.light-mode .faith-purchase-row {
   white-space: nowrap;
   align-self: center;
   padding: 4px 10px;
-  margin-right: 5px;
+  margin-left: 5px;
   font-size: 0.8rem;
+}
+
+/* An icon standing in for a tab's label sits on the text's midline. */
+.tab .game-icon {
+  vertical-align: middle;
 }
 
 /* The resource pane's heading row: the title with the full-titled jump
@@ -3704,10 +3709,16 @@ body.light-mode .faith-purchase-row {
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-bottom: 0.83em;
 }
 
 .resource-tab-heading h2 {
-  margin-right: 8px;
+  margin: 0 8px 0 0;
+  line-height: 1.2;
+}
+
+.resource-tab-heading .tab-history-button {
+  margin: 0;
 }
 
 .faith-tabs {
@@ -4158,20 +4169,9 @@ body.light-mode .tabs-drawer {
   gap: 8px;
 }
 
-.building-subtabs {
-  display: flex;
-  gap: 4px;
-}
-
-.building-subtabs .tab {
-  padding: 4px 10px;
-  font-size: 0.95rem;
-}
-
-.building-queue-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.building-queue-size {
+  font-size: 0.85rem;
+  color: #888;
 }
 
 /* An unaffordable building stays clickable while it can be queued: dim it
@@ -4199,7 +4199,9 @@ body.light-mode .building-btn.building-btn-queued:hover:not(:disabled) {
 
 /* A queued entry whose cost exceeds a storage cap: red border (wins over the queued accent). */
 .building-btn.building-btn-over-cap,
-.building-btn.building-btn-over-cap:hover:not(:disabled) {
+.building-btn.building-btn-over-cap:hover:not(:disabled),
+body.light-mode .building-btn.building-btn-over-cap,
+body.light-mode .building-btn.building-btn-over-cap:hover:not(:disabled) {
   border-color: var(--negative);
 }
 

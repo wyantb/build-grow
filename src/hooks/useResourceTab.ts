@@ -1,5 +1,6 @@
 import { createSignal } from 'solid-js';
 import { RESOURCES } from '../data/resources.js';
+import { POPULATION_ICON, UI_ICONS } from '../data/icons.js';
 import type { ResourceEnum } from '../data/resources.js';
 import { isResourceFocusable } from './useResourceFocus.js';
 import type { MarketResource } from '../data/market.js';
@@ -18,6 +19,10 @@ export type ResourceTabTarget = ResourceEnum | 'population' | 'aether' | 'influe
 /** The tab and pane title for a target. */
 export const getResourceTabName = (target: ResourceTabTarget): string =>
   target === 'population' ? 'Population' : target === 'aether' ? 'Aether' : target === 'influence' ? 'Influence' : RESOURCES[target].name;
+
+/** The icon that stands for a target's tab. */
+export const getResourceTabIcon = (target: ResourceTabTarget): string =>
+  target === 'population' ? POPULATION_ICON : target === 'aether' ? UI_ICONS.aether : target === 'influence' ? RESOURCES.world_influence.icon : RESOURCES[target].icon;
 
 /** True when a target can have a tab: the population, the aether, gold, or a focusable resource. */
 export const isResourceTabTarget = (target: ResourceTabTarget): boolean =>

@@ -77,6 +77,13 @@ const ResourceTabBody: Component<{ resource: Exclude<ResourceTabTarget, 'influen
     return catalog.filter((type) => entries().buildingIds.has(type.id));
   });
 
+  // The buildings above that are also in the building queue.
+  const queuedHere = createMemo(() => {
+    const listed = new Set(buildings().map((type) => type.id));
+
+    return new Set(gameState.getBuildingQueue().filter((id) => listed.has(id)));
+  });
+
   const jobsOf = (jobIds: string[]) => {
     const all = gameState.getJobs();
 
@@ -113,9 +120,9 @@ const ResourceTabBody: Component<{ resource: Exclude<ResourceTabTarget, 'influen
           </For>
         </div>
       </Show>
-      <Show when={buildings().length > 0 && gameState.getBuildingQueue().length > 0}>
+      <Show when={queuedHere().size > 0}>
         <h3 class="category-heading">Building Queue</h3>
-        <BuildingQueueList />
+        <BuildingQueueList only={queuedHere()} />
       </Show>
       <Show when={!isPopulation() && producerJobs().length + consumerJobs().length === 0}>
         <h3 class="category-heading">Jobs</h3>

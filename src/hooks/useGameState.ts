@@ -38,6 +38,8 @@ const mirrorSettingsLeaves = (target: Settings, source: Settings): void => {
   target.saveOnExit = source.saveOnExit;
   target.researchQueueAnyOrder = source.researchQueueAnyOrder;
   target.buildingQueueAnyOrder = source.buildingQueueAnyOrder;
+  target.shortTabLabels = source.shortTabLabels;
+  target.resourceTabIcons = source.resourceTabIcons;
   target.resourceViews.mobile = source.resourceViews.mobile;
   target.resourceViews.tablet = source.resourceViews.tablet;
   target.resourceViews.desktop = source.resourceViews.desktop;
@@ -1794,6 +1796,16 @@ export const useGameState = () => {
     mirrorEngineState();
   };
 
+  const setShortTabLabels = (shortLabels: boolean): void => {
+    gameEngine.setShortTabLabels(shortLabels);
+    mirrorEngineState();
+  };
+
+  const setResourceTabIcons = (icons: boolean): void => {
+    gameEngine.setResourceTabIcons(icons);
+    mirrorEngineState();
+  };
+
   const setResearchQueueAnyOrder = (anyOrder: boolean): void => {
     gameEngine.setResearchQueueAnyOrder(anyOrder);
     mirrorEngineState();
@@ -2161,6 +2173,8 @@ export const useGameState = () => {
     setFont,
     setNewLoopDefaultJob,
     setResearchQueueAnyOrder,
+    setShortTabLabels,
+    setResourceTabIcons,
     hasSkill,
     getVisibleSkills,
     getMonumentCompleted,

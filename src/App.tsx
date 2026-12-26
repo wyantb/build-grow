@@ -10,7 +10,8 @@ import PausedBanner from './components/game/PausedBanner.js';
 import ResourcePanel from './components/game/ResourcePanel.js';
 import ResourceGrid from './components/game/ResourceGrid.js';
 import Dialog from './components/ui/Dialog.js';
-import BuildingsTab from './components/game/BuildingsTab.js';
+import BuildingGrid from './components/game/BuildingGrid.js';
+import BuildingQueueList from './components/game/BuildingQueueList.js';
 import JobPanel from './components/game/JobPanel.js';
 import ResearchPanel from './components/game/ResearchPanel.js';
 import CityCenterPanel from './components/game/CityCenterPanel.js';
@@ -23,7 +24,7 @@ import { getChallenge } from './data/challenges.js';
 import Tooltip from './components/ui/Tooltip.js';
 import { useDiffusingAetherSummary } from './components/game/DiffusingAether.js';
 import {
-  getResourceTab, getResourceTabName, openResourceTab,
+  getResourceTab, getResourceTabName, getResourceTabIcon, openResourceTab,
   jumpBack, jumpForward, canJumpBack, canJumpForward,
   getResourceTabHistory, getResourceTabIndex, getResourcePanelNeighbour,
 } from './hooks/useResourceTab.js';
@@ -55,7 +56,7 @@ declare global {
 /**
  * The tabs of the village.
  */
-export type VillageTab = 'resource' | 'buildings' | 'jobs' | 'research' | 'citycenter' | 'market' | 'diplomacy' | 'rebirth' | 'settings';
+export type VillageTab = 'resource' | 'buildings' | 'queue' | 'jobs' | 'research' | 'citycenter' | 'market' | 'diplomacy' | 'rebirth' | 'settings';
 
 // A separate component so the theme signal is read inside JSX, which is a
 // tracking scope. Reading it directly in a component body is a
@@ -100,6 +101,16 @@ const App: Component = () => {
     () => getVisibleVillageTabs().includes('resource'),
     (shown) => {
       if (!shown && activeTab() === 'resource') {
+        selectTab('buildings');
+      }
+    },
+  );
+
+  // An emptied building queue takes its tab away; fall back to Buildings.
+  createEffect(
+    () => getVisibleVillageTabs().includes('queue'),
+    (shown) => {
+      if (!shown && activeTab() === 'queue') {
         selectTab('buildings');
       }
     },
@@ -288,6 +299,8 @@ const TabButton: Component<{
   tooltip: JSX.Element;
   badge?: JSX.Element;
   hidden?: boolean;
+  /** An icon drawn in place of the label; the label stays its accessible name. */
+  icon?: string | undefined;
 }> = (props) => {
   return (
     <Tooltip content={props.tooltip} placement="bottom">
@@ -295,9 +308,10 @@ const TabButton: Component<{
         class={`tab ${props.active ? 'active' : ''}`}
         onClick={() => props.onClick()}
         hidden={props.hidden}
+        aria-label={props.icon ? props.label : undefined}
         type="button"
       >
-        {props.label}
+        {props.icon ? <GameIcon icon={props.icon} size={18} /> : props.label}
         {props.badge}
       </button>
     </Tooltip>
@@ -367,6 +381,8 @@ const VillageView: Component<{
   // The gated tabs show per the shared visible-tab list, which the d/f keys
   // also walk.
   const visibleTabs = createMemo(() => new Set(getVisibleVillageTabs()));
+  const queueShown = (): boolean => visibleTabs().has('queue');
+  const shortLabels = (): boolean => gameState.getSettings().shortTabLabels;
   const marketBuilt = (): boolean => visibleTabs().has('market');
   const rebirthReady = (): boolean => visibleTabs().has('rebirth');
   const diplomacyUnlocked = (): boolean => visibleTabs().has('diplomacy');
@@ -509,6 +525,7 @@ const VillageView: Component<{
             {(key) => (
               <TabButton
                 label={getResourceTabName(key())}
+                icon={gameState.getSettings().resourceTabIcons ? getResourceTabIcon(key()) : undefined}
                 active={props.activeTab() === 'resource'}
                 onClick={() => chooseTab('resource')}
                 tooltip={key() === 'population'
@@ -528,13 +545,21 @@ const VillageView: Component<{
             <JumpButton step={1} label="J F" tooltip={jumpTooltip} setActiveTab={props.setActiveTab} />
           </Show>
           <TabButton
-            label="Buildings"
+            label={shortLabels() ? 'Build' : 'Buildings'}
             active={props.activeTab() === 'buildings'}
             onClick={() => chooseTab('buildings')}
             tooltip={buildableCount() > 0
               ? `${buildableCount()} building${buildableCount() === 1 ? '' : 's'} you can afford to build right now`
               : 'Build and place new structures.'}
             badge={buildableCount() > 0 ? <TabBadge value={buildableCount()} /> : undefined}
+          />
+          <TabButton
+            label="Queue"
+            active={props.activeTab() === 'queue'}
+            onClick={() => chooseTab('queue')}
+            hidden={!queueShown()}
+            tooltip="The buildings waiting to be built, in order."
+            badge={<TabBadge value={gameState.getBuildingQueue().length} />}
           />
           <TabButton
             label="Jobs"
@@ -569,7 +594,7 @@ const VillageView: Component<{
             )}
           />
           <TabButton
-            label="Research"
+            label={shortLabels() ? 'Res' : 'Research'}
             active={props.activeTab() === 'research'}
             onClick={() => chooseTab('research')}
             tooltip={(
@@ -593,7 +618,7 @@ const VillageView: Component<{
             )}
           />
           <TabButton
-            label="City Center"
+            label={shortLabels() ? 'CC' : 'City Center'}
             active={props.activeTab() === 'citycenter'}
             onClick={() => chooseTab('citycenter')}
             tooltip={(
@@ -678,7 +703,14 @@ const VillageView: Component<{
           <div id="buildings-tab" class={`tab-pane ${props.activeTab() === 'buildings' ? 'active' : ''}`}>
             <h2>Buildings</h2>
             <div id="buildings-list">
-              <BuildingsTab />
+              <BuildingGrid />
+            </div>
+          </div>
+
+          <div id="queue-tab" class={`tab-pane ${props.activeTab() === 'queue' ? 'active' : ''}`}>
+            <h2>Building Queue</h2>
+            <div id="queue-content">
+              <BuildingQueueList />
             </div>
           </div>
 

@@ -1960,6 +1960,8 @@ class GameEngine {
     this.state.prestige.faithPower -= simpleFaithBuyCost(id, this.getFaithBuyCount(id));
     this.state.prestige.purchases[id] = (this.state.prestige.purchases[id] ?? 0) + 1;
     if (entry.grantsSkill) {this.grantSkill(entry.grantsSkill);}
+    // The queue adds a tab; the shorter labels make room for it.
+    if (id === 'building_queue') {this.state.settings.shortTabLabels = true;}
     this.notify();
 
     return true;
@@ -5717,6 +5719,18 @@ class GameEngine {
   clearBuildingQueue(): void {
     if (this.state.buildingQueue.length === 0) {return;}
     this.state.buildingQueue = [];
+    this.notify();
+  }
+
+  /** Choose whether the tab labels read short ("Build", "CC", "J B"). */
+  setShortTabLabels(shortLabels: boolean): void {
+    this.state.settings.shortTabLabels = shortLabels;
+    this.notify();
+  }
+
+  /** Choose whether the resource tab shows the resource's icon instead of its name. */
+  setResourceTabIcons(icons: boolean): void {
+    this.state.settings.resourceTabIcons = icons;
     this.notify();
   }
 

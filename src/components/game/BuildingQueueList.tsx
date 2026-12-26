@@ -8,27 +8,21 @@ import BuildingButton from './BuildingButton.js';
 /**
  * The building queue, front first: one button per entry (a building queued
  * twice has two), each showing its place. A click takes the entry off the
- * queue. A red border marks an entry whose cost a storage cap cannot hold.
+ * queue. With `only`, just the entries of those buildings show, each keeping
+ * its place in the whole queue. A red border marks an entry whose cost a storage cap cannot hold.
  */
-const BuildingQueueList: Component = () => {
+const BuildingQueueList: Component<{ only?: ReadonlySet<string> }> = (props) => {
   const gameState = getGameState();
 
   return (
     <div class="building-queue">
-      <div class="building-queue-toolbar">
+      <Show when={props.only === undefined}>
         <span class="building-queue-size">{gameState.getBuildingQueue().length} / {BUILDING_QUEUE_CAP}</span>
-        <button
-          class="action-button"
-          type="button"
-          onClick={() => gameState.clearBuildingQueue()}
-        >
-          Clear queue
-        </button>
-      </div>
+      </Show>
       <div class="building-list">
         <For each={gameState.getBuildingQueue()} keyed={false}>
           {(id, index) => (
-            <Show when={getBuildingType(id())}>
+            <Show when={(props.only === undefined || props.only.has(id())) ? getBuildingType(id()) : undefined}>
               {(type) => <BuildingButton type={type()} queueIndex={index} />}
             </Show>
           )}

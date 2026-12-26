@@ -8,7 +8,7 @@ import type { VillageTab } from '../App.js';
 
 /** Every village tab in the order the tab bar draws them. */
 export const VILLAGE_TAB_ORDER: readonly VillageTab[] = [
-  'resource', 'buildings', 'jobs', 'research', 'citycenter',
+  'resource', 'buildings', 'queue', 'jobs', 'research', 'citycenter',
   'market', 'diplomacy', 'rebirth', 'settings',
 ];
 
@@ -16,6 +16,8 @@ export const VILLAGE_TAB_ORDER: readonly VillageTab[] = [
 export type VillageTabGates = {
   /** The dedicated resource tab exists once the player has opened it. */
   resource: boolean;
+  /** The Queue tab appears while the building queue holds entries. */
+  queue?: boolean;
   /** The market tab appears once a market has been built. */
   market: boolean;
   /** The Diplomacy tab appears once the exploration technology is researched. */
@@ -29,6 +31,7 @@ export const getVisibleVillageTabsFrom = (gates: VillageTabGates): VillageTab[] 
   VILLAGE_TAB_ORDER.filter((tab) => {
     switch (tab) {
       case 'resource': return gates.resource;
+      case 'queue': return gates.queue === true;
       case 'market': return gates.market;
       case 'diplomacy': return gates.diplomacy;
       case 'rebirth': return gates.rebirth;
@@ -51,6 +54,7 @@ export const getVisibleVillageTabs = (): VillageTab[] => {
   return getVisibleVillageTabsFrom({
     resource: getResourceTab() !== null
       && !isResourceTabHidden(getCurrentBreakpoint(), useSettings().resourceViews()[getCurrentBreakpoint()]),
+    queue: gameState.getBuildingQueue().length > 0,
     market: (gameState.getBuildingCounts()['market'] ?? 0) > 0,
     diplomacy: gameState.isTechnologyResearched('exploration'),
     rebirth: gameState.isRebirthUnlocked(),

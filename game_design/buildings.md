@@ -199,11 +199,14 @@ are met.
 - By default only the front entry is built, once its costs are met. The
   Settings option **Build in any order** (kept in the settings bundle as
   `settings.buildingQueueAnyOrder`) builds any queued entry that is affordable.
-- The queue shows as a **Queue** sub-tab beside the district grid on the
-  Buildings tab while it holds entries, and as a **Building Queue** list under
-  the Buildings list on a resource tab. Each entry shows its place; clicking
-  one takes it off, **Clear queue** empties the list. An entry whose cost a
-  storage cap cannot hold has a red border
-  (`isQueuedBuildingOverCapState`).
+- The queue shows as a top-level **Queue** tab while it holds entries, and as a
+  **Building Queue** list under the Buildings list on a resource tab. Each
+  entry shows its place; clicking one takes it off. An entry whose cost a
+  storage cap cannot hold has a red border (`isQueuedBuildingOverCapState`).
+- The buy turns on the accessibility setting `settings.shortTabLabels`, which
+  shortens the Buildings tab to Build, the Research tab to Res and the City Center tab to CC. The
+  setting `settings.resourceTabIcons` (on by default) shows the resource's
+  icon on the resource tab in place of its name. Both live in Settings →
+  Accessibility.
 - The queue is per-world: it empties on time travel and is saved with the
   world. The order setting carries across time travel.

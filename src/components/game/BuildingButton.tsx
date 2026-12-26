@@ -248,7 +248,7 @@ const BuildingButton: Component<{ type: BuildingType; queueIndex?: number }> = (
             <SteamParticles radius={11} count={7} />
           </span>
         </Show>
-        <Show when={count() > 0}>
+        <Show when={count() > 0 && !inQueue()}>
           <span class="building-count">{count()}</span>
         </Show>
       </button>

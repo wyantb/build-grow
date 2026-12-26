@@ -647,6 +647,13 @@ export const SettingsSchema = z.object({
    */
   buildingQueueAnyOrder: z.boolean().default(false),
   /**
+   * Whether the Buildings tab reads "Build", the City Center tab "CC" and the
+   * jump buttons "J B" / "J F". Turned on by the Building Queue Faith buy.
+   */
+  shortTabLabels: z.boolean().default(false),
+  /** Whether the resource tab shows the resource's icon in place of its name. */
+  resourceTabIcons: z.boolean().default(true),
+  /**
    * The resource view each viewport breakpoint uses: the list or the grid,
    * beside the tabs or above them. The breakpoint is picked by viewport width.
    */
@@ -934,6 +941,8 @@ export const createInitialState = (): WorldState => {
       saveOnExit: true,
       researchQueueAnyOrder: false,
       buildingQueueAnyOrder: false,
+      shortTabLabels: false,
+      resourceTabIcons: true,
       resourceViews: { ...DEFAULT_RESOURCE_VIEWS },
       resourceGridScheme: DEFAULT_GRID_SCHEME,
       colorPalette: DEFAULT_COLOR_PALETTE,

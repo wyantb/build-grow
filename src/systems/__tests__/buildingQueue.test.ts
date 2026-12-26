@@ -29,6 +29,30 @@ describe('Building Queue buy', () => {
   });
 });
 
+describe('tab label settings', () => {
+  it('turns on shorter tab labels with the buy, and leaves them changeable', () => {
+    expect.assertions(3);
+    const engine = new GameEngine(createTestWorld({ skills: [] }));
+    engine.getState().prestige.faithPower = FAITH_BUYS.building_queue.cost;
+    expect(engine.getState().settings.shortTabLabels).toBe(false);
+    engine.purchaseFaithBuy('building_queue');
+    expect(engine.getState().settings.shortTabLabels).toBe(true);
+    engine.setShortTabLabels(false);
+    expect(engine.getState().settings.shortTabLabels).toBe(false);
+  });
+
+  it('defaults the resource tab icons on, including for a save without the setting', () => {
+    expect.assertions(2);
+    const engine = queueEngine();
+    expect(engine.getState().settings.resourceTabIcons).toBe(true);
+    const payload = serializeState(engine.getState()) as unknown as Record<string, unknown>;
+    delete (payload['settings'] as Record<string, unknown>)['resourceTabIcons'];
+    delete (payload['settings'] as Record<string, unknown>)['shortTabLabels'];
+    const loaded = deserializePayload(payload as unknown as ReturnType<typeof serializeState>);
+    expect([loaded.settings.resourceTabIcons, loaded.settings.shortTabLabels]).toEqual([true, false]);
+  });
+});
+
 describe('building queue', () => {
   it('queues repeats of a building and refuses entries without the skill', () => {
     expect.assertions(3);

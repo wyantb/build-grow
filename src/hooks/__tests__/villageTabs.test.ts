@@ -12,7 +12,7 @@ describe('visible village tabs', () => {
 
   it('shows every tab in order when all gates are open', () => {
     expect.assertions(1);
-    expect(getVisibleVillageTabsFrom({ resource: true, market: true, diplomacy: true, rebirth: true }))
+    expect(getVisibleVillageTabsFrom({ resource: true, queue: true, market: true, diplomacy: true, rebirth: true }))
       .toEqual(VILLAGE_TAB_ORDER);
   });
 

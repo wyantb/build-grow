@@ -91,6 +91,8 @@ const copySettings = (settings: Settings): Settings => ({
   ...settings,
   resourceViews: { ...DEFAULT_RESOURCE_VIEWS, ...settings.resourceViews },
   buildingQueueAnyOrder: settings.buildingQueueAnyOrder ?? false,
+  shortTabLabels: settings.shortTabLabels ?? false,
+  resourceTabIcons: settings.resourceTabIcons ?? true,
   resourceGridScheme: settings.resourceGridScheme ?? DEFAULT_GRID_SCHEME,
   colorPalette: settings.colorPalette ?? DEFAULT_COLOR_PALETTE,
   font: settings.font ?? DEFAULT_FONT_CHOICE,
