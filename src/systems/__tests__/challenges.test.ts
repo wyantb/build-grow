@@ -122,6 +122,31 @@ describe('challenges', () => {
     expect(engine.getState().storyLog.length - logBefore).toBeLessThanOrEqual(1);
   });
 
+  it('records the challenge in progress in the loop entry stats', () => {
+    expect.assertions(2);
+
+    const engine = withSkill();
+    engine.getState().prestige.activeChallenge = CHALLENGE.id;
+    engine.beginRebirth();
+
+    const stats = engine.getState().storyLog.find((entry) => entry.type === 'rebirth')!.stats!;
+    expect(stats.challenge).toBe(CHALLENGE.id);
+    expect(stats.challengesCompleted).toBeUndefined();
+  });
+
+  it('records a challenge completed during the run in the loop entry stats', () => {
+    expect.assertions(2);
+
+    const engine = withSkill();
+    engine.getState().prestige.activeChallenge = CHALLENGE.id;
+    engine.launchRocket();
+    engine.beginRebirth();
+
+    const stats = engine.getState().storyLog.find((entry) => entry.type === 'rebirth')!.stats!;
+    expect(stats.challengesCompleted).toEqual([CHALLENGE.id]);
+    expect(stats.challenge).toBeUndefined();
+  });
+
   it('reads the multiplier from the def and doubles the bonus at the limit', () => {
     expect.assertions(3);
 

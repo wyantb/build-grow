@@ -173,6 +173,7 @@ export const SavePayloadSchema = z.object({
    */
   peakPopulation: z.number().optional(),
   researchAcquired: z.number().optional(),
+  challengesCompleted: z.array(z.string()).optional(),
   /**
    * Total game-days across every run.
    *

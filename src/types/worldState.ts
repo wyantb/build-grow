@@ -384,6 +384,10 @@ export const StoryRebirthStatsSchema = z.object({
   weightedAvgStatTotal: z.number().optional(),
   /** The species present in the village, by display name. Optional. */
   speciesInVillage: z.array(z.string()).optional(),
+  /** The challenge (a `data/challenges.ts` id) the player was in when the loop ended. */
+  challenge: z.string().optional(),
+  /** The challenges (ids) completed during the run, in order. */
+  challengesCompleted: z.array(z.string()).optional(),
 });
 
 export type StoryRebirthStats = z.infer<typeof StoryRebirthStatsSchema>;
@@ -408,7 +412,8 @@ export const StoryLogEntrySchema = z.object({
   /**
    * The rebirth the entry belongs to, shown in its footer: the prestige
    * rebirth count when it was recorded (0 in the first world). A rebirth
-   * entry carries the number of the rebirth it records. Missing = not shown.
+   * entry carries the number of the loop that was running when the player
+   * clicked the loop button. Missing = not shown.
    */
   rebirthNumber: z.number().optional(),
   /** For rebirth entries: the kind of rebirth. */
@@ -771,6 +776,11 @@ export const WorldStateSchema = z.object({
    */
   researchAcquired: z.number().default(0),
   /**
+   * The challenges completed during this run (challenge ids, in order). The
+   * loop's story entry lists them.
+   */
+  challengesCompleted: z.array(z.string()).default([]),
+  /**
    * Total game-days across every run, including the current one.
    *
    * Persists across rebirths so the story can show the player's whole arc.
@@ -922,6 +932,7 @@ export const createInitialState = (): WorldState => {
     },
     peakPopulation: startingPopulation,
     researchAcquired: 0,
+    challengesCompleted: [],
     cumulativeGameDays: 0,
     prestige: {
       faithPower: 0,

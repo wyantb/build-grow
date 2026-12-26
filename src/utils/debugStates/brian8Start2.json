@@ -373,7 +373,7 @@
       "rebirthType": "observatory",
       "text": "You traveled through time on Year 1, Summer, Day 17. Species in village: Human, Elf, Gnome",
       "gameTime": 2807.199999999638,
-      "rebirthNumber": 7,
+      "rebirthNumber": 6,
       "stats": {
         "finalPopulation": 118,
         "peakPopulation": 146,
@@ -395,7 +395,7 @@
       "type": "rebirth",
       "text": "You traveled through time on Year 6, Summer, Day 18. Species in village: Human, Elf, Gnome",
       "gameTime": 38850.79999999563,
-      "rebirthNumber": 6,
+      "rebirthNumber": 5,
       "rebirthType": "observatory",
       "stats": {
         "finalPopulation": 313,
@@ -436,7 +436,7 @@
       "type": "rebirth",
       "text": "You traveled through time on Year 2, Winter, Day 16. Species in village: Human, Elf, Gnome",
       "gameTime": 13513.000000014097,
-      "rebirthNumber": 5,
+      "rebirthNumber": 4,
       "rebirthType": "observatory",
       "stats": {
         "finalPopulation": 286,
@@ -485,7 +485,7 @@
       "type": "rebirth",
       "text": "You traveled through time on Year 3, Winter, Day 9. Species in village: Human, Elf, Gnome",
       "gameTime": 20338.80000003893,
-      "rebirthNumber": 4,
+      "rebirthNumber": 3,
       "rebirthType": "observatory",
       "stats": {
         "finalPopulation": 261,
@@ -543,7 +543,7 @@
       "type": "rebirth",
       "text": "You traveled through time on Year 2, Spring, Day 11. Species in village: Human, Elf",
       "gameTime": 7820.599999995078,
-      "rebirthNumber": 3,
+      "rebirthNumber": 2,
       "rebirthType": "observatory",
       "stats": {
         "finalPopulation": 229,
@@ -609,7 +609,7 @@
       "type": "rebirth",
       "text": "You performed a rebirth on Year 1, Winter, Day 21. Species in village: Human, Elf",
       "gameTime": 6610.7999999961785,
-      "rebirthNumber": 2,
+      "rebirthNumber": 1,
       "rebirthType": "observatory",
       "stats": {
         "finalPopulation": 204,
@@ -698,7 +698,7 @@
       "type": "rebirth",
       "text": "You performed a rebirth on Year 1, Winter, Day 15. Species in village: Human",
       "gameTime": 6282.199999996477,
-      "rebirthNumber": 1,
+      "rebirthNumber": 0,
       "rebirthType": "observatory",
       "stats": {
         "finalPopulation": 131,

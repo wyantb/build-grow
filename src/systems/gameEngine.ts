@@ -3760,7 +3760,7 @@ class GameEngine {
       rebirthType: 'observatory',
       text,
       gameTime: this.state.gameTime,
-      rebirthNumber: this.state.prestige.rebirthCount + 1,
+      rebirthNumber: this.state.prestige.rebirthCount,
       stats: {
         finalPopulation,
         peakPopulation,
@@ -3770,6 +3770,8 @@ class GameEngine {
         faithPowerGained: this.state.pendingRebirth?.faithPowerGained ?? 0,
         weightedAvgStatTotal,
         speciesInVillage,
+        ...(this.state.prestige.activeChallenge ? { challenge: this.state.prestige.activeChallenge } : {}),
+        ...(this.state.challengesCompleted.length > 0 ? { challengesCompleted: [...this.state.challengesCompleted] } : {}),
       },
     };
 
@@ -4211,6 +4213,7 @@ class GameEngine {
     const completions = this.state.prestige.challengeCompletions;
     completions[challenge.id] = Math.min(getChallengeCompletionsState(this.state, challenge.id) + 1, challenge.limit);
     this.state.prestige.activeChallenge = null;
+    this.state.challengesCompleted.push(challenge.id);
   }
 
   /** Finish the active challenge once this loop's research reaches its target. */
