@@ -141,7 +141,7 @@ export const RESOURCES = {
   gold: makeResource({
     capped: false,
     name: 'Gold',
-    icon: 'delapouite/coins-pile',
+    icon: 'delapouite/two-coins',
     description: 'The medium of exchange. Spent and earned, never bought or sold.',
     baseFactor: 0,
     baseRarity: 0,
@@ -303,7 +303,7 @@ export const RESOURCES = {
   clay: makeResource({
     capped: true,
     name: 'Clay',
-    icon: 'delapouite/clay-brick',
+    icon: 'delapouite/amphora',
     description: 'Shaped into pottery and other useful wares.',
     baseFactor: 3,
     baseRarity: 2,
