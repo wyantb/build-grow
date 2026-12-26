@@ -580,7 +580,7 @@ export const RESOURCES = {
   curios: makeResource({
     capped: true,
     name: 'Curios',
-    icon: 'delapouite/glowing-artifact',
+    icon: 'delapouite/cuckoo-clock',
     description: 'Beautiful pieces for your people. They carry your culture into every room.',
     // Clears the 1.5x manufactured-value floor over its inputs with a modest
     // margin; its influence is baseFactor per unit, so it stays below the
