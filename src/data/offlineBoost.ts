@@ -13,7 +13,7 @@ export const MAX_OFFLINE_BANK_MS = 48 * 60 * MINUTE_MS;
  * The longest gap a running game catches up by processing ticks straight
  * away; time lost beyond it goes to the bank instead.
  */
-export const CATCHUP_MAX_MS = 2 * MINUTE_MS;
+export const CATCHUP_MAX_MS = 2.5 * MINUTE_MS;
 
 /** Running faster: `speed` ticks per interval, paid from the bank at `rate`. */
 export const BOOST_SPEEDS: readonly { speed: number; rate: number }[] = [
