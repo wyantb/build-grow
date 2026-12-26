@@ -3760,7 +3760,7 @@ class GameEngine {
       rebirthType: 'observatory',
       text,
       gameTime: this.state.gameTime,
-      rebirthNumber: this.state.prestige.rebirthCount,
+      rebirthNumber: this.state.prestige.rebirthCount + 1,
       stats: {
         finalPopulation,
         peakPopulation,

@@ -412,8 +412,7 @@ export const StoryLogEntrySchema = z.object({
   /**
    * The rebirth the entry belongs to, shown in its footer: the prestige
    * rebirth count when it was recorded (0 in the first world). A rebirth
-   * entry carries the number of the loop that was running when the player
-   * clicked the loop button. Missing = not shown.
+   * entry carries the number of the rebirth it records. Missing = not shown.
    */
   rebirthNumber: z.number().optional(),
   /** For rebirth entries: the kind of rebirth. */

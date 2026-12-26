@@ -125,7 +125,7 @@ const StoryView: Component<StoryViewProps> = (props) => {
                 </button>
               </div>
             </Show>
-            <div class="story-entry-date">{entry.stats?.challenge ? `${getChallenge(entry.stats.challenge)?.shortName ?? entry.stats.challenge} || ` : ''}{formatCalendarDateLong(entry.gameTime)}{entry.rebirthNumber !== undefined ? ` || ${formatLoopLabel(entry.rebirthNumber)}` : ''}</div>
+            <div class="story-entry-date">{entry.stats?.challenge ? `${getChallenge(entry.stats.challenge)?.shortName ?? entry.stats.challenge} || ` : ''}{formatCalendarDateLong(entry.gameTime)}{entry.rebirthNumber !== undefined ? ` || ${formatLoopLabel(entry.type === 'rebirth' ? entry.rebirthNumber - 1 : entry.rebirthNumber)}` : ''}</div>
             <Show when={entry.type === 'rebirth'}>
               <span class="story-entry-hint" aria-hidden="true">Tap for stats</span>
             </Show>
