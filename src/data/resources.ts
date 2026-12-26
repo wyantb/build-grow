@@ -290,7 +290,7 @@ export const RESOURCES = {
   sand: makeResource({
     capped: true,
     name: 'Sand',
-    icon: 'delapouite/sand-castle',
+    icon: 'delapouite/sandstorm',
     description: 'Silica-rich sand dug from pits. The raw material for glass.',
     baseFactor: 1.75,
     baseRarity: 2,
@@ -359,7 +359,7 @@ export const RESOURCES = {
   steel: makeResource({
     capped: true,
     name: 'Steel Ingot',
-    icon: 'delapouite/metal-plate',
+    icon: 'skoll/steel-claws',
     description: 'Iron refined with coal into a harder, tougher metal. The basis for sturdy, precise tools.',
     baseFactor: 24,
     baseRarity: 6,
@@ -373,7 +373,7 @@ export const RESOURCES = {
   brass: makeResource({
     capped: true,
     name: 'Brass Ingot',
-    icon: 'delapouite/melting-metal',
+    icon: 'willdabeast/gold-bar',
     description: 'A bright, workable alloy of copper and zinc. The metal of valves, gauges, and fittings; so too of beautiful artisanal crafts.',
     baseFactor: 12,
     baseRarity: 5.5,
@@ -472,7 +472,7 @@ export const RESOURCES = {
   manuscript: makeResource({
     capped: true,
     name: 'Manuscript',
-    icon: 'delapouite/scroll-quill',
+    icon: 'lorc/book-cover',
     description: 'A bound codex of recorded debates. The durable form of discourse, kept in libraries and academies.',
     baseFactor: 33,
     baseRarity: 7,
