@@ -247,20 +247,6 @@ const GameHeader: Component = () => {
           </button>
         </Tooltip>
 
-        <Show when={hasSkills()}>
-          <Tooltip content="Avatar" placement="bottom">
-            <button
-              class="pause-toggle avatar-toggle"
-              id="avatar-toggle"
-              type="button"
-              onClick={() => setDialogTab('avatar')}
-              aria-label="Avatar"
-            >
-              <GameIcon icon={UI_ICONS.avatar} size={16} class="pause-icon" />
-            </button>
-          </Tooltip>
-        </Show>
-
         <Tooltip content="Story History" placement="bottom">
           <button
             class="pause-toggle story-history-toggle"
