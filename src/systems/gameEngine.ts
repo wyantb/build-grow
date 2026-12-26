@@ -44,7 +44,7 @@ import type { Breakpoint, ColorPalette, FontChoice, GridScheme, ResourceViewMode
 import { getAethericInfluenceBases, getJobShamanBoostState, getManaCapturePerSecond, getTotalManaCapturePerSecond, getAetherCapturePerWorkerState, getAetherFloorScheduleState, getAetherEfficiencyState, getDivinerEfficiencyState, getAetherPullMultiplierState, isAetherJobWorkingState, getShamanBoostState, resolveShamanDistrict } from './manaSystem.js';
 import { getJobWarnings } from './jobWarnings.js';
 import type { JobWarning } from './jobWarnings.js';
-import { REBIRTH_SPRING_DAY_TIME as _REBIRTH_SPRING_DAY_TIME, isFoodStarvedState, canRebirthState as canRebirthFn, isTechnologyResearchedState as isTechnologyResearchedFn, canResearchState as canResearchFn, canAffordResearchState as canAffordResearchFn, getTechLevelState, getTechMaterialCostState, hasRequiredEquipmentState, getTechResearchCostState, getTechQueuePlanState, hasResearchQueueState, getResearchQueueWarningsState, canQueueTechState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, meetsTechReqs, getFaithPowerGainedState, getFaithProductivityMultiplierState, getFaithResearchMultiplierState, getResourceCategory, canAffordFaithBuyState, getWorldInfluenceState, getJobTempleBoostState, isJobTempleBoostedState, getTempleBoostSlotsState, getIdleTempleBoostCountState, hasAnyTempleBoostDevotionState, isJobTempleBoostable, type TempleBoostSlot, getCapInfluenceBonusPerSecond, getCappedInfluenceMultiplier, hasProductionInfluenceState, getWiSlotEffects, type WiSlotEffect, getInfluenceAccrualMultiplierState, hasTradePartnerState, getTradableResourcesState, getExtraTradeRoutesState, getExtraTradeRoutesCostState, getDevotionLevelState, getDevotionCostState, getSmithPerkLevelState, isSmithPerkOfferedState, getFaithTabOptionsState, getFaithTabsWithNewOptionsState, isSimpleFaithBuyOfferedState, getOfferedLineageStatsState, getSmithPerkCostState, getSingleYieldLevelState, getSingleYieldCostState, getExtraTradeRouteCapState, getMonumentCompleted, getMonumentProgress, isMonumentBuilding, isMonumentAvailableState, getMonumentCopyCostState, getMonumentStepCostState, getMonumentMaxTargetState, canAffordMonumentStepState, hasStorageForMonumentStepState, getMonumentJobSlots, hasRequiredSkillsState, isTechHiddenBySkillState, getEnabledBoostTechsState, isJobSteamPoweredState, isJobPoweredByState, isBoostTargetOnState } from './engineLogic.js';
+import { REBIRTH_SPRING_DAY_TIME as _REBIRTH_SPRING_DAY_TIME, isFoodStarvedState, canRebirthState as canRebirthFn, isTechnologyResearchedState as isTechnologyResearchedFn, canResearchState as canResearchFn, canAffordResearchState as canAffordResearchFn, getTechLevelState, getTechMaterialCostState, hasRequiredEquipmentState, getTechResearchCostState, getTechQueuePlanState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, getResearchQueueWarningsState, canQueueTechState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, meetsTechReqs, getFaithPowerGainedState, getFaithProductivityMultiplierState, getFaithResearchMultiplierState, getResourceCategory, canAffordFaithBuyState, getWorldInfluenceState, getJobTempleBoostState, isJobTempleBoostedState, getTempleBoostSlotsState, getIdleTempleBoostCountState, hasAnyTempleBoostDevotionState, isJobTempleBoostable, type TempleBoostSlot, getCapInfluenceBonusPerSecond, getCappedInfluenceMultiplier, hasProductionInfluenceState, getWiSlotEffects, type WiSlotEffect, getInfluenceAccrualMultiplierState, hasTradePartnerState, getTradableResourcesState, getExtraTradeRoutesState, getExtraTradeRoutesCostState, getDevotionLevelState, getDevotionCostState, getSmithPerkLevelState, isSmithPerkOfferedState, getFaithTabOptionsState, getFaithTabsWithNewOptionsState, isSimpleFaithBuyOfferedState, getOfferedLineageStatsState, getSmithPerkCostState, getSingleYieldLevelState, getSingleYieldCostState, getExtraTradeRouteCapState, getMonumentCompleted, getMonumentProgress, isMonumentBuilding, isMonumentAvailableState, getMonumentCopyCostState, getMonumentStepCostState, getMonumentMaxTargetState, canAffordMonumentStepState, hasStorageForMonumentStepState, getMonumentJobSlots, hasRequiredSkillsState, isTechHiddenBySkillState, getEnabledBoostTechsState, isJobSteamPoweredState, isJobPoweredByState, isBoostTargetOnState } from './engineLogic.js';
 
 // Re-export so existing consumers (tests, RebirthPanel) keep working
 export { _REBIRTH_SPRING_DAY_TIME as REBIRTH_SPRING_DAY_TIME };
@@ -599,6 +599,7 @@ class GameEngine {
 
     // Queued research is bought from the settled stock.
     this.processResearchQueue();
+    this.processBuildingQueue();
 
     // Mana runs after production, so a tick's boost reads the pool as the
     // last tick left it, the same state `getTickRates` reads.
@@ -5569,6 +5570,7 @@ class GameEngine {
     const prestige = this.state.prestige;
     prestige.discoveredTechnologies ??= [];
     this.state.researchQueue ??= [];
+    this.state.buildingQueue ??= [];
 
     for (const techId of this.state.researchedTechnologies) {
       this.recordDiscovered(techId);
@@ -5669,6 +5671,91 @@ class GameEngine {
         }
         if (!anyOrder) {break;}
       }
+    }
+  }
+
+  /** The building queue, front first. */
+  getBuildingQueue(): readonly string[] {
+    return this.state.buildingQueue;
+  }
+
+  /**
+   * Whether a building copy can be put on the building queue: see
+   * `canQueueBuildingState`, and the building must still have a copy left to
+   * build (a copy cap, a village gate).
+   */
+  canQueueBuilding(buildingId: string): boolean {
+    return canQueueBuildingState(this.state, buildingId) && !this.isBuildingCopyBlocked(buildingId);
+  }
+
+  /** Whether no further copy of a building can be built, whatever the stock: a copy cap or a village gate. */
+  private isBuildingCopyBlocked(buildingId: string): boolean {
+    if (this.isVillageGatedBuilding(buildingId) && this.getVillageGatedBuildRemaining(buildingId) <= 0) {return true;}
+
+    return (this.state.buildingCounts[buildingId] ?? 0) >= this.getBuildingCap(buildingId);
+  }
+
+  /** Append a building to the queue. A building may be queued again and again. Returns false when it cannot be queued. */
+  queueBuilding(buildingId: string): boolean {
+    if (!this.canQueueBuilding(buildingId)) {return false;}
+    this.state.buildingQueue = [...this.state.buildingQueue, buildingId];
+    this.notify();
+
+    return true;
+  }
+
+  /** Take the queue entry at `index` off the queue. Returns false when there is none. */
+  dequeueBuilding(index: number): boolean {
+    if (index < 0 || index >= this.state.buildingQueue.length) {return false;}
+    this.state.buildingQueue = this.state.buildingQueue.filter((_, i) => i !== index);
+    this.notify();
+
+    return true;
+  }
+
+  /** Empty the building queue. */
+  clearBuildingQueue(): void {
+    if (this.state.buildingQueue.length === 0) {return;}
+    this.state.buildingQueue = [];
+    this.notify();
+  }
+
+  /** Whether queued buildings are built in any order rather than front first. */
+  getBuildingQueueAnyOrder(): boolean {
+    return this.state.settings.buildingQueueAnyOrder;
+  }
+
+  /** Choose any-order or front-first queue building. Ignored without Building Queue. */
+  setBuildingQueueAnyOrder(anyOrder: boolean): void {
+    if (!hasBuildingQueueState(this.state)) {return;}
+    this.state.settings.buildingQueueAnyOrder = anyOrder;
+    this.notify();
+  }
+
+  /**
+   * Build queued buildings this tick. Front-first builds the head of the queue
+   * when its costs are met and stops at the first head it cannot afford; any
+   * order builds every queued building that is affordable. An entry that can
+   * no longer be built at all (a copy cap or village gate) is dropped, so it
+   * never holds up the queue.
+   */
+  private processBuildingQueue(): void {
+    if (this.state.buildingQueue.length === 0) {return;}
+    const anyOrder = this.state.settings.buildingQueueAnyOrder;
+
+    this.state.buildingQueue = this.state.buildingQueue.filter((id) => !this.isBuildingCopyBlocked(id));
+    for (let built = true; built && this.state.buildingQueue.length > 0;) {
+      built = false;
+      for (const [index, id] of this.state.buildingQueue.entries()) {
+        if (this.addBuilding(id)) {
+          this.state.buildingQueue = this.state.buildingQueue.filter((_, i) => i !== index);
+          built = true;
+          break;
+        }
+        if (!anyOrder) {break;}
+      }
+      // A built copy can take the next copy of its kind to its cap.
+      this.state.buildingQueue = this.state.buildingQueue.filter((id) => !this.isBuildingCopyBlocked(id));
     }
   }
 

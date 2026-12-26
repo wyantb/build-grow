@@ -5,7 +5,7 @@ import type { WorldState, Resource, Stats, Village, Settings } from '../types/wo
 import type { Breakpoint, ColorPalette, FontChoice, GridScheme, ResourceViewMode } from '../data/settings.js';
 import { createInitialState } from '../types/worldState.js';
 import type { CappedResource, ResourceEnum } from '../data/resources.js';
-import { RESOURCES, EMPTY_RESOURCE_BASE } from '../data/resources.js';
+import { RESOURCES, EMPTY_RESOURCE_BASE, CAPPED_RESOURCES } from '../data/resources.js';
 import type { FaithPurchase, FaithTabId, SimpleFaithBuyId } from '../data/faithBuys.js';
 import type { StatName } from '../data/species.js';
 import { BUILDING_TYPES, getBuildingType } from '../data/buildings.js';
@@ -29,7 +29,7 @@ import { getShamanBoostState } from '../systems/manaSystem.js';
 import { buildDebugState, consumeDebugTakeover } from '../utils/debugState.js';
 import { CHALLENGES, getChallenge } from '../data/challenges.js';
 import { canStartChallengeLoopState, canStartChallengeState, getChallengeResearchTargetState } from '../systems/challenges.js';
-import { canRebirthState, isRebirthUnlockedState, isTechnologyResearchedState, getTechLevelState, getTechMaterialCostState, getTechResearchCostState, isResourceRevealedByVillageState, getWiPanelRows as getWiPanelRowsState, canResearchState, canAffordResearchState, canQueueTechState, isTechRememberedState, hasResearchQueueState, getResearchQueueWarningsState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, isMarketBuiltState, getMerchantCountState, getCaravanseraiCountState, getMarketTradeCapacityState, getFreeTradesState } from '../systems/engineLogic.js';
+import { canRebirthState, isRebirthUnlockedState, isTechnologyResearchedState, getTechLevelState, getTechMaterialCostState, getTechResearchCostState, isResourceRevealedByVillageState, getWiPanelRows as getWiPanelRowsState, canResearchState, canAffordResearchState, canQueueTechState, isTechRememberedState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, isQueuedBuildingOverCapState, getResearchQueueWarningsState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, isMarketBuiltState, getMerchantCountState, getCaravanseraiCountState, getMarketTradeCapacityState, getFreeTradesState } from '../systems/engineLogic.js';
 
 /** Write the settings into the store leaf by leaf, so every reader reacts. */
 const mirrorSettingsLeaves = (target: Settings, source: Settings): void => {
@@ -37,6 +37,7 @@ const mirrorSettingsLeaves = (target: Settings, source: Settings): void => {
   target.paused = source.paused;
   target.saveOnExit = source.saveOnExit;
   target.researchQueueAnyOrder = source.researchQueueAnyOrder;
+  target.buildingQueueAnyOrder = source.buildingQueueAnyOrder;
   target.resourceViews.mobile = source.resourceViews.mobile;
   target.resourceViews.tablet = source.resourceViews.tablet;
   target.resourceViews.desktop = source.resourceViews.desktop;
@@ -391,6 +392,7 @@ export const useGameState = () => {
       syncArray(state.prestige.skills, engineState.prestige.skills);
       syncArray(state.prestige.discoveredTechnologies, engineState.prestige.discoveredTechnologies);
       syncArray(state.researchQueue, engineState.researchQueue);
+      syncArray(state.buildingQueue, engineState.buildingQueue);
       syncInfluenceHistory(state, engineState);
       syncChallenges(state, engineState);
 
@@ -494,6 +496,7 @@ export const useGameState = () => {
       syncArray(state.prestige.skills, engineState.prestige.skills);
       state.prestige.discoveredTechnologies = [...engineState.prestige.discoveredTechnologies];
       state.researchQueue = [...engineState.researchQueue];
+      state.buildingQueue = [...engineState.buildingQueue];
       syncInfluenceHistory(state, engineState);
       syncChallenges(state, engineState);
 
@@ -1693,6 +1696,62 @@ export const useGameState = () => {
   const getResearchQueueWarnings = (): ResearchQueueWarning[] =>
     getResearchQueueWarningsState(state);
 
+  /** Whether the avatar owns Building Queue, which opens the building queue. */
+  const hasBuildingQueue = (): boolean => hasBuildingQueueState(state);
+
+  /** The building queue, front first. */
+  const getBuildingQueue = (): readonly string[] => state.buildingQueue;
+
+  /** Whether a building can go on the queue now: the skill, an unlocked building, room in the queue, a copy left to build. */
+  const canQueueBuilding = (buildingId: string): boolean => {
+    void state.buildingQueue.length;
+    void state.unlockedBuildings.length;
+    void state.prestige.skills.length;
+
+    return canQueueBuildingState(state, buildingId)
+      && getBuildingBuildRemaining(buildingId) > 0
+      && getVillageGatedBuildRemaining(buildingId) > 0;
+  };
+
+  /** Whether the queue entry at `index` costs more of a resource than its storage cap holds. */
+  const isQueuedBuildingOverCap = (index: number): boolean => {
+    for (const id of state.buildingQueue) {void state.buildingCounts[id];}
+    void state.researchedTechnologies.length;
+    void state.prestige.skills.length;
+    for (const key of CAPPED_RESOURCES) {
+      void state.resources[key];
+      void getMaxStorage(key);
+    }
+
+    return isQueuedBuildingOverCapState(state, index);
+  };
+
+  const queueBuilding = (buildingId: string): boolean => {
+    const queued = gameEngine.queueBuilding(buildingId);
+    if (queued) {mirrorEngineState();}
+
+    return queued;
+  };
+
+  const dequeueBuilding = (index: number): boolean => {
+    const removed = gameEngine.dequeueBuilding(index);
+    if (removed) {mirrorEngineState();}
+
+    return removed;
+  };
+
+  const clearBuildingQueue = (): void => {
+    gameEngine.clearBuildingQueue();
+    mirrorEngineState();
+  };
+
+  const getBuildingQueueAnyOrder = (): boolean => state.settings.buildingQueueAnyOrder;
+
+  const setBuildingQueueAnyOrder = (anyOrder: boolean): void => {
+    gameEngine.setBuildingQueueAnyOrder(anyOrder);
+    mirrorEngineState();
+  };
+
   const getSettings = () => state.settings;
 
   const setTooltipDelay = (milliseconds: number): void => {
@@ -2074,6 +2133,15 @@ export const useGameState = () => {
     canAffordResearch,
     doResearch,
     hasResearchQueue,
+    hasBuildingQueue,
+    getBuildingQueue,
+    canQueueBuilding,
+    isQueuedBuildingOverCap,
+    queueBuilding,
+    dequeueBuilding,
+    clearBuildingQueue,
+    getBuildingQueueAnyOrder,
+    setBuildingQueueAnyOrder,
     isTechRemembered,
     canQueueTechnology,
     getResearchQueue,

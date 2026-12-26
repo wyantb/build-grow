@@ -21,9 +21,10 @@ import { RESOURCE_DISPLAY_ORDER, RESOURCES, type ResourceEnum, CAPPED_RESOURCES 
 /**
  * One building's build button and its tooltip. The Buildings tab lists these
  * grouped by district; the resource tab lists the ones that house a
- * resource's jobs.
+ * resource's jobs. In the building queue list (`queueIndex` set) the button
+ * shows its place in the queue and a click takes the entry off the queue.
  */
-const BuildingButton: Component<{ type: BuildingType }> = (props) => {
+const BuildingButton: Component<{ type: BuildingType; queueIndex?: number }> = (props) => {
   const gameState = getGameState();
 
   const resources = () => gameState.getResources();
@@ -42,9 +43,15 @@ const BuildingButton: Component<{ type: BuildingType }> = (props) => {
   };
 
   const count = () => gameState.getBuildingCounts()[props.type.id] ?? 0;
+  const inQueue = () => props.queueIndex !== undefined;
+  // A queued copy is priced as the copy it will be: after the copies built and
+  // the copies of the same building queued ahead of it.
+  const copiesAhead = () => (props.queueIndex === undefined
+    ? 0
+    : gameState.getBuildingQueue().slice(0, props.queueIndex).filter((id) => id === props.type.id).length);
   const scaledCost = () => getBuildingScaledCost(
     props.type,
-    count(),
+    count() + copiesAhead(),
     new Set(gameState.state.researchedTechnologies),
   );
   const affordable = () => canAfford(scaledCost());
@@ -59,6 +66,18 @@ const BuildingButton: Component<{ type: BuildingType }> = (props) => {
   const capRemaining = () => gameState.getBuildingBuildRemaining(props.type.id);
   const capBlocked = () => capRemaining() <= 0;
   const canBuild = () => affordable() && !villageBlocked() && !capBlocked();
+  // Building Queue: a building that cannot be built right now goes on the queue.
+  const queueable = () => !inQueue() && !canBuild() && gameState.canQueueBuilding(props.type.id);
+  const overCap = () => props.queueIndex !== undefined && gameState.isQueuedBuildingOverCap(props.queueIndex);
+  const onClick = () => {
+    if (props.queueIndex !== undefined) {
+      gameState.dequeueBuilding(props.queueIndex);
+    } else if (canBuild()) {
+      buildBuilding(props.type.id);
+    } else if (queueable()) {
+      gameState.queueBuilding(props.type.id);
+    }
+  };
 
   // A building whose cost for some capped resource exceeds
   // that resource's current storage cap can never be paid
@@ -108,6 +127,8 @@ const BuildingButton: Component<{ type: BuildingType }> = (props) => {
   const btnClass = () => {
     const classes = ['building-btn'];
     if (!canBuild()) { classes.push('building-btn-unaffordable'); }
+    if (inQueue()) { classes.push('building-btn-queued'); }
+    if (overCap()) { classes.push('building-btn-over-cap'); }
     if (isFocused()) { classes.push('building-btn-focused'); }
     if (steamPowered()) { classes.push('building-btn-steam'); }
 
@@ -188,6 +209,16 @@ const BuildingButton: Component<{ type: BuildingType }> = (props) => {
           <Show when={storageBlocked()}>
             <div class="tooltip-requirement">Insufficient storage to build</div>
           </Show>
+          <Show when={inQueue()}>
+            <div class="tooltip-divider" />
+            {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+            <div class="tooltip-requirement">Click to take this off the building queue.</div>
+          </Show>
+          <Show when={queueable()}>
+            <div class="tooltip-divider" />
+            {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+            <div class="tooltip-requirement">Click to add this to the building queue.</div>
+          </Show>
         </div>
       }
       placement="top"
@@ -195,9 +226,12 @@ const BuildingButton: Component<{ type: BuildingType }> = (props) => {
 
       <button
         class={btnClass()}
-        disabled={!canBuild()}
-        onClick={() => buildBuilding(props.type.id)}
+        disabled={!inQueue() && !canBuild() && !queueable()}
+        onClick={onClick}
       >
+        <Show when={props.queueIndex !== undefined}>
+          <span class="building-queue-badge">{(props.queueIndex ?? 0) + 1}</span>
+        </Show>
         <Show when={templeBoosted()}>
           <span class="divine-corner">
             <DivineParticles radius={16} />

@@ -188,6 +188,7 @@ monument defs for Devotion); this table names the mechanism.
 | Smith Perks (bronze / iron / steel) | 2 steps per smith perk, bought in order | Step 1 makes the smith's tool improvement compound per worker; step 2 opens a tech in future worlds that extends the improvement to the matching caster |
 | Production Influence | one-time; needs the `faith_production_knowledge` skill (village 4, friendly) | Raw and manufactured production co-produces production influence at the overflow rate, in place of overflow influence; a source at its cap takes the capped multiplier and cap bonus |
 | Capped Influence | levels bought in order; needs the `faith_production_knowledge` skill | Raises the capped multiplier a level at a time |
+| Building Queue | one-time | Grants the hidden `building_queue` skill, which opens the building queue (see `buildings.md`, "Building queue") |
 | Instinctive Memory | one-time | Grants the hidden `instinctive_memory` skill: every tech researched in any loop shows on the research tab and can be queued (see `technology.md`, "Research queue") |
 | Birth Policy: Preserved | one-time; needs `BIRTH_POLICY_MIN_SPECIES` chooseable species; Lineage tab | Births go to the species furthest below its starting share, so the starting mix holds at every multiple (see "Birth Policy: Preserved" below) |
 | Monument Devotion (Forge Devotion) | levels, one buy per monument | Level 1 makes that monument's finished copies Temple Boost slots, level 2 unlocks its cap bonus (with the copies; see `monuments.md`) |
@@ -272,7 +273,7 @@ sits in the district the shamans boost, and it applies to every resource the
 job produces (see `game_design/mana.md`). The world aether pool and the shaman
 settings are per-world: the pool resets at time travel, the settings carry over
 with the rest of the `settings` bundle (tooltip delay, pause, save on exit,
-research queue order, shaman attunement, story log settings), which is copied
+research queue order, building queue order, shaman attunement, story log settings), which is copied
 across, never reset.
 
 ## World Influence

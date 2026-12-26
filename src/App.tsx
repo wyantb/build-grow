@@ -10,7 +10,7 @@ import PausedBanner from './components/game/PausedBanner.js';
 import ResourcePanel from './components/game/ResourcePanel.js';
 import ResourceGrid from './components/game/ResourceGrid.js';
 import Dialog from './components/ui/Dialog.js';
-import BuildingGrid from './components/game/BuildingGrid.js';
+import BuildingsTab from './components/game/BuildingsTab.js';
 import JobPanel from './components/game/JobPanel.js';
 import ResearchPanel from './components/game/ResearchPanel.js';
 import CityCenterPanel from './components/game/CityCenterPanel.js';
@@ -678,7 +678,7 @@ const VillageView: Component<{
           <div id="buildings-tab" class={`tab-pane ${props.activeTab() === 'buildings' ? 'active' : ''}`}>
             <h2>Buildings</h2>
             <div id="buildings-list">
-              <BuildingGrid />
+              <BuildingsTab />
             </div>
           </div>
 

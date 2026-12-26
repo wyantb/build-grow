@@ -8,6 +8,7 @@ import type { ResourceTabTarget } from '../../hooks/useResourceTab.js';
 import { getListedTrades, getMaintainedTrades } from '../../data/market.js';
 import InfluenceView from './InfluenceView.js';
 import BuildingButton from './BuildingButton.js';
+import BuildingQueueList from './BuildingQueueList.js';
 import JobRow, { JobTableHeader } from './JobRow.js';
 import MarketRow from './MarketRow.js';
 import ResearchTechButton, { isUnresearchedTechVisible } from './ResearchTechButton.js';
@@ -111,6 +112,10 @@ const ResourceTabBody: Component<{ resource: Exclude<ResourceTabTarget, 'influen
             {(type) => <BuildingButton type={type()} />}
           </For>
         </div>
+      </Show>
+      <Show when={buildings().length > 0 && gameState.getBuildingQueue().length > 0}>
+        <h3 class="category-heading">Building Queue</h3>
+        <BuildingQueueList />
       </Show>
       <Show when={!isPopulation() && producerJobs().length + consumerJobs().length === 0}>
         <h3 class="category-heading">Jobs</h3>

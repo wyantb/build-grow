@@ -9,7 +9,7 @@
  * by passing `this.state`. The store passes its reactive `state` proxy.
  */
 
-import { BUILDING_TYPES, type BuildingType, getBuildingDisplayName, getHousingUpgradeBonus } from '../data/buildings.js';
+import { BUILDING_TYPES, type BuildingType, getBuildingDisplayName, getHousingUpgradeBonus, getBuildingType, getBuildingScaledCost } from '../data/buildings.js';
 import { getTechCostAtLevel, getTechCostFactorAtLevel, getTechnology } from '../data/technologies.js';
 import type { Technology } from '../data/technologies.js';
 import { getAvailableJobIds, JOBS } from '../data/jobs.js';
@@ -854,6 +854,48 @@ export function getTechQueuePlanState(state: WorldState, techId: string): string
 /** Whether the avatar owns Instinctive Memory, which opens the research queue. */
 export function hasResearchQueueState(state: WorldState): boolean {
   return state.prestige.skills.includes(RESEARCH_QUEUE_SKILL);
+}
+
+/** The hidden skill the Building Queue Faith buy grants. */
+export const BUILDING_QUEUE_SKILL = 'building_queue';
+
+/** How many entries the building queue holds; each repeat of a building is an entry. */
+export const BUILDING_QUEUE_CAP = 15;
+
+/** Whether the avatar owns Building Queue, which opens the building queue. */
+export function hasBuildingQueueState(state: WorldState): boolean {
+  return state.prestige.skills.includes(BUILDING_QUEUE_SKILL);
+}
+
+/**
+ * Whether a building can be put on the queue: the avatar owns Building Queue,
+ * the building is unlocked, and the queue has room. Whether the building can
+ * still be built at all (a copy cap, a village gate) is the engine's to say.
+ */
+export function canQueueBuildingState(state: WorldState, buildingId: string): boolean {
+  return hasBuildingQueueState(state)
+    && state.unlockedBuildings.includes(buildingId)
+    && getBuildingType(buildingId) !== undefined
+    && state.buildingQueue.length < BUILDING_QUEUE_CAP;
+}
+
+/**
+ * Whether the queue entry at `index` can never be paid for as things stand: a
+ * capped resource it costs is above that resource's storage cap. The entry is
+ * priced as the copy it will be, after the copies built and the copies of the
+ * same building queued ahead of it.
+ */
+export function isQueuedBuildingOverCapState(state: WorldState, index: number): boolean {
+  const type = getBuildingType(state.buildingQueue[index] ?? '');
+  if (!type) {return false;}
+  const ahead = state.buildingQueue.slice(0, index).filter((id) => id === type.id).length;
+  const cost = getBuildingScaledCost(type, (state.buildingCounts[type.id] ?? 0) + ahead, new Set(state.researchedTechnologies));
+
+  return Object.entries(cost).some(([key, amount]) => {
+    const resource = RESOURCES[key as ResourceEnum] as ResourceEntry | undefined;
+
+    return resource?.capped === true && (amount ?? 0) > getMaxStorageState(state, key as CappedResource);
+  });
 }
 
 /** A queued tech that can never be bought as things stand: storage cannot hold its cost. */

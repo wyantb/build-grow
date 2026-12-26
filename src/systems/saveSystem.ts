@@ -90,6 +90,7 @@ interface Migration {
 const copySettings = (settings: Settings): Settings => ({
   ...settings,
   resourceViews: { ...DEFAULT_RESOURCE_VIEWS, ...settings.resourceViews },
+  buildingQueueAnyOrder: settings.buildingQueueAnyOrder ?? false,
   resourceGridScheme: settings.resourceGridScheme ?? DEFAULT_GRID_SCHEME,
   colorPalette: settings.colorPalette ?? DEFAULT_COLOR_PALETTE,
   font: settings.font ?? DEFAULT_FONT_CHOICE,
@@ -228,6 +229,7 @@ export const serializeState = (state: WorldState): SavePayload => {
     researchedTechnologies: [...state.researchedTechnologies],
     techLevels: { ...state.techLevels },
     researchQueue: [...state.researchQueue],
+    buildingQueue: [...state.buildingQueue],
     market: {
       buys: { ...state.market.buys },
       sells: { ...state.market.sells },
@@ -339,6 +341,7 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
       .filter(([id, level]) => state.researchedTechnologies.includes(id) && level >= 1),
   );
   state.researchQueue = [...(payload.researchQueue ?? [])];
+  state.buildingQueue = [...(payload.buildingQueue ?? [])];
   state.market = {
     buys: { ...payload.market.buys },
     sells: { ...payload.market.sells },

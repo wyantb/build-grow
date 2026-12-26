@@ -181,3 +181,29 @@ The Salon of the Theatre tech gives every Theatre a second playwright slot.
   home building.
 - **Explorer's Guild** houses one more person per copy once Professional
   Explorers is researched.
+
+## Building queue
+
+The **Building Queue** Faith buy grants the hidden `building_queue` skill,
+which opens an ordered queue of buildings built automatically as their costs
+are met.
+
+- A building that cannot be built right now (unaffordable) is added to the
+  queue by clicking it; a building that can be built is built by the click, as
+  without the skill. The same building may be queued any number of times. The
+  queue holds at most `BUILDING_QUEUE_CAP` entries, repeats counted. A
+  building with no copy left to build (a copy cap, a village gate) cannot be
+  queued, and a queued entry that loses its last copy is dropped.
+- A queued copy is priced as the copy it will be: after the copies built and
+  the copies of the same building queued ahead of it.
+- By default only the front entry is built, once its costs are met. The
+  Settings option **Build in any order** (kept in the settings bundle as
+  `settings.buildingQueueAnyOrder`) builds any queued entry that is affordable.
+- The queue shows as a **Queue** sub-tab beside the district grid on the
+  Buildings tab while it holds entries, and as a **Building Queue** list under
+  the Buildings list on a resource tab. Each entry shows its place; clicking
+  one takes it off, **Clear queue** empties the list. An entry whose cost a
+  storage cap cannot hold has a red border
+  (`isQueuedBuildingOverCapState`).
+- The queue is per-world: it empties on time travel and is saved with the
+  world. The order setting carries across time travel.

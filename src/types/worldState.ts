@@ -642,6 +642,11 @@ export const SettingsSchema = z.object({
    */
   researchQueueAnyOrder: z.boolean(),
   /**
+   * Whether the building queue builds any queued building whose costs are met
+   * (true) or only the building at the front of the queue (false).
+   */
+  buildingQueueAnyOrder: z.boolean().default(false),
+  /**
    * The resource view each viewport breakpoint uses: the list or the grid,
    * beside the tabs or above them. The breakpoint is picked by viewport width.
    */
@@ -701,6 +706,12 @@ export const WorldStateSchema = z.object({
    * earlier in the queue. Per-world: it empties on time travel.
    */
   researchQueue: z.array(z.string()).default([]),
+  /**
+   * The building queue, front first: building type ids built automatically as
+   * their costs are met. The same building may be queued many times. Per-world:
+   * it empties on time travel.
+   */
+  buildingQueue: z.array(z.string()).default([]),
   gameTime: z.number(), // in seconds
   defaultJob: z.string(), // id of the job new workers go to
   market: MarketSchema,
@@ -883,6 +894,7 @@ export const createInitialState = (): WorldState => {
     researchedTechnologies: [],
     techLevels: {},
     researchQueue: [],
+    buildingQueue: [],
     gameTime: 0,
     defaultJob: 'unemployed',
     market: {
@@ -921,6 +933,7 @@ export const createInitialState = (): WorldState => {
       paused: false,
       saveOnExit: true,
       researchQueueAnyOrder: false,
+      buildingQueueAnyOrder: false,
       resourceViews: { ...DEFAULT_RESOURCE_VIEWS },
       resourceGridScheme: DEFAULT_GRID_SCHEME,
       colorPalette: DEFAULT_COLOR_PALETTE,

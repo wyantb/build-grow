@@ -107,6 +107,13 @@ export const SKILLS = {
     description: 'Every technology your people have ever mastered requires less of your attention to repeat. Shows past discoveries on the research tab and lets you queue them.',
     hidden: true,
   },
+  building_queue: {
+    id: 'building_queue',
+    name: 'Building Queue',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Your people remember what you asked them to raise. A building you cannot afford yet goes on a queue and is built as soon as its costs are met.',
+    hidden: true,
+  },
   electric_useless: {
     id: 'electric_useless',
     name: 'Electric Useless',

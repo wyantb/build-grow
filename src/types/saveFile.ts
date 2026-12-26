@@ -132,6 +132,8 @@ export const SavePayloadSchema = z.object({
    * does not have it, so it is optional and loads empty.
    */
   researchQueue: z.array(z.string()).optional(),
+  /** The building queue, front first; optional like the research queue. */
+  buildingQueue: z.array(z.string()).optional(),
   market: MarketSchema,
   /**
    * A rebirth the player has started but not confirmed.

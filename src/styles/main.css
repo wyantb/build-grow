@@ -4149,3 +4149,69 @@ body.light-mode .tabs-drawer {
     min-height: 44px;
   }
 }
+
+/* --- Building queue --- */
+.buildings-tab-body,
+.building-queue {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.building-subtabs {
+  display: flex;
+  gap: 4px;
+}
+
+.building-subtabs .tab {
+  padding: 4px 10px;
+  font-size: 0.95rem;
+}
+
+.building-queue-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* An unaffordable building stays clickable while it can be queued: dim it
+   like a disabled one. */
+.building-btn.building-btn-unaffordable:not(:disabled) {
+  background-color: #1e1e1e;
+  color: #888;
+}
+
+body.light-mode .building-btn.building-btn-unaffordable:not(:disabled) {
+  background-color: #e0e0e0;
+  color: #888;
+}
+
+/* A queued entry: accent border and its place number in the upper left. */
+.building-btn.building-btn-queued,
+.building-btn.building-btn-queued:hover:not(:disabled) {
+  border-color: #4d9de0;
+}
+
+body.light-mode .building-btn.building-btn-queued,
+body.light-mode .building-btn.building-btn-queued:hover:not(:disabled) {
+  border-color: #2a7bbf;
+}
+
+/* A queued entry whose cost exceeds a storage cap: red border (wins over the queued accent). */
+.building-btn.building-btn-over-cap,
+.building-btn.building-btn-over-cap:hover:not(:disabled) {
+  border-color: var(--negative);
+}
+
+.building-queue-badge {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  font-size: 0.7rem;
+  line-height: 1;
+  color: #4d9de0;
+}
+
+body.light-mode .building-queue-badge {
+  color: #2a7bbf;
+}

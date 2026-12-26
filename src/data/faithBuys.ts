@@ -42,6 +42,7 @@ export type SimpleFaithBuyId =
   | 'production_influence'
   | 'capped_influence'
   | 'instinctive_memory'
+  | 'building_queue'
   | 'birth_policy_preserved'
   | 'hoarding'
   | 'scholarship'
@@ -61,6 +62,7 @@ export const SIMPLE_FAITH_BUY_IDS: readonly SimpleFaithBuyId[] = [
   'production_influence',
   'capped_influence',
   'instinctive_memory',
+  'building_queue',
   'birth_policy_preserved',
   'hoarding',
   'scholarship',
@@ -160,11 +162,20 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
   },
   instinctive_memory: {
     id: 'instinctive_memory',
-    name: 'QoL: Instinctive Memory',
+    name: 'QoL: Instinctive Research Memory',
     description: 'Every technology your people have ever mastered requires less of your attention to repeat. Shows past discoveries on the research tab and lets you queue them.',
     cost: 5,
     repeatable: false,
     grantsSkill: 'instinctive_memory',
+  },
+  building_queue: {
+    id: 'building_queue',
+    name: 'QoL: Building Managers',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Your people are more self-sufficient; they can be told what to build, and will build it. A building you cannot afford yet goes on a queue and is built as soon as its costs are met.',
+    cost: 15,
+    repeatable: false,
+    grantsSkill: 'building_queue',
   },
   capped_influence: {
     id: 'capped_influence',

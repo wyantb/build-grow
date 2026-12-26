@@ -382,6 +382,31 @@ const SettingsPanel: Component = () => {
         </div>
       </Show>
 
+      <Show when={gameState.hasBuildingQueue()}>
+        <div class="settings-section">
+          <h3>Building Queue</h3>
+
+          <div class="settings-row">
+            <label class="settings-label" for="building-queue-any-order">
+              Build in any order
+            </label>
+            <input
+              id="building-queue-any-order"
+              class="settings-checkbox"
+              type="checkbox"
+              checked={gameState.getBuildingQueueAnyOrder()}
+              onChange={(event) => gameState.setBuildingQueueAnyOrder(event.currentTarget.checked)}
+            />
+          </div>
+
+          {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+          <p class="settings-help">
+            Off, queued buildings are built strictly in queue order, so a building waits for the ones
+            queued ahead of it. On, any queued building whose costs are met is built right away, whatever its place.
+          </p>
+        </div>
+      </Show>
+
       <Show when={gameState.hasSkill('mana_instinct')}>
         <div class="settings-section">
           <h3>Shaman Prioritization</h3>
