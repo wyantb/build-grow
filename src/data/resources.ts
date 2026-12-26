@@ -194,7 +194,7 @@ export const RESOURCES = {
   stone: makeResource({
     capped: true,
     name: 'Stone',
-    icon: 'lorc/stone-block',
+    icon: 'lorc/rock',
     description: 'Mined for sturdy buildings, clay, and other earthen projects.',
     baseFactor: 0.65,
     baseRarity: 1,
@@ -207,7 +207,7 @@ export const RESOURCES = {
   copper: makeResource({
     capped: true,
     name: 'Copper',
-    icon: 'delapouite/wire-coil',
+    icon: 'delapouite/gold-nuggets',
     description: 'A reddish metal mined from deep deposits. Used in alloys for tools.',
     baseFactor: 2.5,
     baseRarity: 3,
@@ -220,7 +220,7 @@ export const RESOURCES = {
   tin: makeResource({
     capped: true,
     name: 'Tin',
-    icon: 'lorc/metal-disc',
+    icon: 'delapouite/mineral-pearls',
     description: 'A soft, silver-white metal. Rare deposits make it prized. Used in alloys for tools.',
     baseFactor: 3.25,
     baseRarity: 4,
@@ -264,7 +264,7 @@ export const RESOURCES = {
   zinc: makeResource({
     capped: true,
     name: 'Zinc',
-    icon: 'lorc/metal-scales',
+    icon: 'lorc/crystal-bars',
     description: 'A bluish-white metal dug from scattered deposits. When alloyed with copper, it makes brass.',
     baseFactor: 3,
     baseRarity: 3.5,
@@ -277,7 +277,7 @@ export const RESOURCES = {
   lime: makeResource({
     capped: true,
     name: 'Lime',
-    icon: 'delapouite/powder-bag',
+    icon: 'lorc/powder',
     description: 'Limestone cut from deep quarries and burned to quicklime. The raw material for concrete.',
     baseFactor: 2.75,
     baseRarity: 3,
